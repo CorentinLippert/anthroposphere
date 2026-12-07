@@ -94,7 +94,7 @@ function renderLab() {
     } else h += `<p class="note">They are putting it into practice: ${dur(ps.left)} more.</p>`;
     $('lPend').innerHTML = h + '</div>';
     $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
-    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); closeLab(); openBench(); };
+    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openBench(); };
     if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
   } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again ${meetWhen(R, b)}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';

@@ -69,18 +69,27 @@ function opOk(band, opKey, best) { // can the band do this operation now?
   if (op.need.item === 'cord' && !hasCord(band)) return [false, 'needs a cord'];
   return [true, ''];
 }
-function hasCord(band) { for (const k in band.designs) if (band.designs[k].props.isCord && (band.items[k] || 0) > 0) return k; return null; }
-function bestCord(band) { let b = null, bs = 0; for (const k in band.designs) { const d = band.designs[k]; if (d.props.isCord && (band.items[k] || 0) > 0 && d.props.cordS > bs) { bs = d.props.cordS; b = k; } } return b; }
+// a cord: a twisted cord design, or a raw strand strong enough to tie with (sinew, bark strips), weaker than twisted cord
+const RAW_CORD = .75;
+function cordOf(band, k) { if (RAW[k]) return RAW[k].cls === 'fiber' && (RAW[k].cord || 0) >= .5 && (typeof matState !== 'function' || matState(band, k) >= 2) ? RAW[k].cord * RAW_CORD : 0; const d = band.designs[k]; return d && d.props.isCord ? d.props.cordS || 0 : 0; }
+function hasCord(band) { return bestCord(band); }
+function bestCord(band) { let b = null, bs = 0; for (const k of Object.keys(band.designs).concat(Object.keys(RAW))) { const s = cordOf(band, k); if (s > bs && (band.items[k] || 0) >= 1) { bs = s; b = k; } } return b; }
+const isBinder = p => p && (p.cls === 'fiber' || p.isCord) && !(p.cover >= .7 && !p.isCord);
 // Evaluate a whole design: parts laid along one axis, optional crosswise head
 function evaluate(band, design) {
   const parts = design.parts.map(p => shapePart(band, p)).filter(Boolean);
   const caps = {}, flaws = [], notes = [];
   if (!parts.length) return { caps, flaws: ['Put at least one material on the bench.'], parts, props: {}, days: 0, uses: {} };
   const joints = design.joints.slice(0, parts.length - 1);
-  const cordK = bestCord(band), cordS = cordK ? band.designs[cordK].props.cordS : 0;
+  // a strand laid on the bench next to solid parts is wrapped round the joint, not used as a piece of its own
+  const solid = parts.filter(p => !isBinder(p)), binders = parts.length > 1 && solid.length ? parts.filter(isBinder) : [];
+  const binderAt = design.parts.map((p, i) => parts.length > 1 && solid.length && isBinder(parts[i]));
+  let cordK = bestCord(band), cordS = cordK ? cordOf(band, cordK) : 0;
+  design.parts.forEach((p, i) => { if (binderAt[i]) { const s = cordOf(band, p.src) || (parts[i].isCord ? parts[i].cordS || 0 : (parts[i].cord || 0) * RAW_CORD); if (s >= cordS) { cordS = s; cordK = null; } } });
   let J = 1, rubPair = false;
   joints.forEach((j, k) => {
     const a = parts[k], b = parts[k + 1]; let s = 0;
+    if (binderAt[k] || binderAt[k + 1]) return;
     if (j === 'rub') { if (a.cls === 'wood' && b.cls === 'wood') rubPair = true; s = .08; }
     else if (j === 'lash') s = cordS ? .2 + .7 * cordS : 0;
     else if (j === 'wedgeLash') s = (a.slot || b.slot) && cordS ? .5 + .5 * cordS : cordS ? .2 + .7 * cordS : 0;
@@ -89,10 +98,12 @@ function evaluate(band, design) {
     else s = .08;
     J = Math.min(J, s);
   });
-  if (parts.length === 1) J = 1;
-  const head = parts[parts.length - 1], cross = !!design.cross && parts.length > 1;
-  const handle = parts.slice(0, -1).filter(p => p.cls === 'wood' || p.cls === 'bone');
-  const hLen = handle.reduce((a, p) => a + p.len, 0) + (parts.length === 1 && (head.cls === 'wood' || head.cls === 'bone') ? head.len : 0);
+  binderAt.forEach((isB, i) => { if (!isB || i === 0 || i >= parts.length - 1 || binderAt[i - 1] || binderAt[i + 1]) return; // a strand between two pieces: wrapped round them if tying is known
+    const j = [joints[i - 1], joints[i]].find(x => x === 'lash' || x === 'wedgeLash'); J = Math.min(J, j ? (j === 'wedgeLash' && (parts[i - 1].slot || parts[i + 1].slot) ? .5 + .5 * cordS : .2 + .7 * cordS) : .08); });
+  if (solid.length <= 1) J = 1;
+  const P = binders.length ? solid : parts, head = P[P.length - 1], cross = !!design.cross && P.length > 1;
+  const handle = P.slice(0, -1).filter(p => p.cls === 'wood' || p.cls === 'bone');
+  const hLen = handle.reduce((a, p) => a + p.len, 0) + (P.length === 1 && (head.cls === 'wood' || head.cls === 'bone') ? head.len : 0);
   const totalMass = parts.reduce((a, p) => a + p.mass, 0), totalLen = parts.reduce((a, p) => a + (p.cls === 'fiber' || p.cls === 'resin' ? 0 : p.len), 0);
   const lever = hLen >= .35 ? Math.min(1, .55 + hLen * .5) : .35;
   const hardF = Math.min(1, (head.hard || 0) / 7);
@@ -114,7 +125,7 @@ function evaluate(band, design) {
   if (parts.length === 1) { caps.contain = (head.contain || 0) * 100; caps.bind = head.isCord ? head.cordS * 100 : 0; caps.net = (head.net || 0) * 100; caps.cover = (head.cover || 0) * 100; }
   for (const k in caps) { caps[k] = Math.round(Math.max(0, Math.min(100, caps[k]))); if (!caps[k]) delete caps[k]; }
   // honest comments, never a name
-  if (parts.length > 1 && J < .15 && !rubPair) flaws.push('Nothing holds the parts together, so they work only as separate pieces.');
+  if (P.length > 1 && J < .15 && !rubPair) flaws.push('Nothing holds the parts together, so they work only as separate pieces.');
   if (joints.some(j => j === 'lash' || j === 'wedgeLash') && !cordS) flaws.push('You have no cord to lash with.');
   if (joints.includes('wedge') && !parts.some(p => p.slot)) flaws.push('A wedge joint needs a split end on one part.');
   if (joints.includes('glue') && !band.fire.lit) flaws.push('Resin only melts into glue over a fire.');
@@ -124,9 +135,9 @@ function evaluate(band, design) {
   // labour and materials
   let days = 0; const uses = {};
   design.parts.forEach(p => { const q = Math.max(1, ...p.ops.map(o => OPS[o].qty || 1)); uses[p.src] = (uses[p.src] || 0) + q; p.ops.forEach(o => { days += OPS[o].days; if (OPS[o].need && OPS[o].need.item === 'cord') { const c = bestCord(band); if (c) uses[c] = (uses[c] || 0) + 1; } }); days += .05; });
-  joints.forEach(j => { if ((j === 'lash' || j === 'wedgeLash') && cordK) uses[cordK] = (uses[cordK] || 0) + 1; if (j === 'glue') uses.resin = (uses.resin || 0) + 1; days += j === 'none' ? 0 : .2; });
+  joints.forEach((j, i) => { if (binderAt[i] || binderAt[i + 1]) return; if ((j === 'lash' || j === 'wedgeLash') && cordK) uses[cordK] = (uses[cordK] || 0) + 1; if (j === 'glue') uses.resin = (uses.resin || 0) + 1; days += j === 'none' ? 0 : .2; });
   // properties when this object is itself used as a part later
-  const props = parts.length === 1 ? Object.assign({}, head) : { cls: 'tool', len: totalLen, mass: totalMass, hard: head.hard, tough: Math.min(...parts.map(p => p.tough || .5)) * (.5 + J * .5), edge: head.edge, point: head.point };
+  const props = P.length === 1 && !binders.length ? Object.assign({}, head) : { cls: 'tool', len: totalLen, mass: totalMass, hard: head.hard, tough: Math.min(...parts.map(p => p.tough || .5)) * (.5 + J * .5), edge: head.edge, point: head.point };
   delete props.key; delete props.raw; delete props.note; delete props.name; delete props.ops;
   let C = 0; for (const k in uses) C += (itemC(band, k)) * uses[k];
   props.C = C; props.caps = caps;

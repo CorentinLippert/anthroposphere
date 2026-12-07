@@ -56,3 +56,63 @@ function wiseGather(R, b) {
 }
 // small, lasting effects of the wise
 function wiseBonus(b, d) { return hasWise(b, d) ? 1 : 0; }
+// ------------------------------------------------------------- a wise maker tries something new at the workbench
+// The maker works it out alone; the band only learns it once the maker shares it at the council.
+const BENCH_TRIES = 3; // tries per maker per day
+function benchTriesLeft(R, b, p) { const d = Math.floor(R.day / TICKS_PER_DAY); if (p.bDay !== d) { p.bDay = d; p.bTries = BENCH_TRIES; } return p.bTries; }
+const bName = k => k === 'cross' ? 'mount a head crosswise on a handle' : k === 'rub' ? 'spin one stick against another' : techName0(k).toLowerCase();
+function privyOf(b, k) { k = OP_ALIAS[k] || k; return (b.privy || []).find(x => x.k === k); }
+function benchCanUse(b, k) { return knowsFlag(b, k) || !!privyOf(b, k); }
+function benchJudge(R, b, design, what, at) {
+  const ev = evaluate(b, design), P = ev.parts, solid = P.filter(p => !isBinder(p));
+  const nm = p => (p.name || (RAW[p.key] && RAW[p.key].name) || 'it').toLowerCase();
+  const binder = P.some((p, i) => isBinder(p) && solid.length) || !!bestCord(b);
+  if (what === 'op') { const part = design.parts[at.part], base = itemProps(b, part.src), op = OPS[at.k];
+    if (!base || !opApplies(op, base)) return [false, `That does nothing to ${nm(base || {})}.`];
+    const [can, why] = opOk(b, at.k, b.caps || bestCaps(b)); if (!can) return [false, `It does not work yet: it ${why}.`];
+    return [true, ''] }
+  if (what === 'cross') { if (!benchCanUse(b, 'lash')) return [false, 'The head will not stay across the handle. They would need to tie it first.'];
+    if (!solid.some(p => p.cls === 'stone' || p.cls === 'bone') || !solid.some(p => p.cls === 'wood')) return [false, 'It flops about. A heavy stone across a wooden handle might be more interesting.'];
+    return [true, ''] }
+  const k = at.k, a = P[at.j], c = P[at.j + 1];
+  const pair = isBinder(a) || isBinder(c) ? solid : [a, c];
+  const wood = pair.some(p => p && p.cls === 'wood'), hard = pair.some(p => p && (p.cls === 'stone' || p.cls === 'bone' || p.cls === 'tool'));
+  switch (k) {
+    case 'lash': return binder ? [true, ''] : [false, 'Nothing long and bendy to tie them with. Sinew, bark strips or twisted cord might do.'];
+    case 'wedge': if (!(wood && hard)) return [false, 'Nothing to push into anything. A stone pushed into wood, perhaps?']; return pair.some(p => p.slot) ? [true, ''] : [false, 'The stone will not go into the wood. If the end of the wood were split open first...'];
+    case 'glue': if (!(b.items.resin >= 1)) return [false, 'They have nothing sticky. Tree resin, perhaps?']; return b.fire.lit ? [true, ''] : [false, 'The resin is hard as stone. Warmth might soften it.'];
+    case 'wedgeLash': return benchCanUse(b, 'lash') && benchCanUse(b, 'wedge') ? (pair.some(p => p.slot) && binder ? [true, ''] : [false, 'A split end and something to tie with would both be needed.']) : [false, 'First they would need to know how to tie things and how to wedge them, each on its own.'];
+    case 'rub': return pair.length >= 2 && pair.every(p => p.cls === 'wood') ? [true, ''] : [false, 'Nothing happens. Two pieces of dry wood rubbed hard together, perhaps?'];
+  }
+  return [false, 'Nothing comes of it.'];
+}
+function benchTry(R, b, pid, design, what, at) {
+  const p = b.people.find(q => q.id == pid) || opensFor(b, 'bench')[0]; if (!p) return { ok: false, text: 'Only someone who has become a maker can work out new ways alone.' };
+  const who = nameOf(R, p), k = what === 'cross' ? 'cross' : OP_ALIAS[at.k] || at.k;
+  if (benchCanUse(b, k)) return { ok: true, text: `${who} already knows this.` };
+  if (benchTriesLeft(R, b, p) <= 0) return { ok: false, text: `${who} is tired of trying for today. Tomorrow, maybe.` };
+  p.bTries--; xp(p, 'craft', 2);
+  const [ok, why] = benchJudge(R, b, design, what, at), name = bName(k);
+  if (!ok) { const text = `${who} tries to ${name}. ${why}`; (b.benchLog = b.benchLog || []).unshift({ day: R.day, who, k, ok: false, text }); b.benchLog.length = Math.min(b.benchLog.length, 8); return { ok: false, text }; }
+  giveSkill(p, k, 1); (b.skillMax = b.skillMax || {})[k] = Math.max(b.skillMax[k] || 0, 1);
+  (b.privy = b.privy || []).push({ k, pid: p.id, who, day: R.day, t: what === 'cross' ? 'cross' : what === 'op' ? 'op' : 'joint' });
+  const text = `${who} worked it out alone at the bench: ${name}! Nobody else can do it yet. ${who} will show the band at the next council (${meetWhen(R, b)}), and then the makers can build with it.`;
+  (b.benchLog = b.benchLog || []).unshift({ day: R.day, who, k, ok: true, text }); b.benchLog.length = Math.min(b.benchLog.length, 8);
+  msg(R, text, 'good'); return { ok: true, text, k };
+}
+// at the gathering each new way found alone is shown to everyone; it takes one of the council's topics
+function wiseShare(R, b) {
+  if (!(b.privy || []).length) return;
+  for (const s of b.privy.slice()) {
+    const p = b.people.find(q => q.id === s.pid); if (!p) { b.privy = b.privy.filter(x => x !== s); msg(R, `${s.who} died before showing anyone how to ${bName(s.k)}. It is lost.`, 'bad'); continue; }
+    if ((b.tries || 0) <= 0) break;
+    b.tries--; b.privy = b.privy.filter(x => x !== s);
+    if (s.t === 'op') b.know.ops[s.k] = 1; else if (s.t === 'joint') b.know.joints[s.k] = 1; else b.know.cross = true;
+    b.know.who[s.k] = s.who; b.know.from[s.k] = inspiredBy(b, s.k, b.caps || bestCaps(b));
+    const learners = b.people.filter(q => q !== p && q.age >= 12).sort(() => R.rnd() - .5).slice(0, 3);
+    for (const q of learners) giveSkill(q, s.k, .35 * Math.max(.5, (b.needs || { m: 1 }).m));
+    const name = bName(s.k), text = `At the council ${s.who} showed everyone how to ${name}. ${learners.map(q => nameOf(R, q)).join(', ')} tried it too. Now the makers can build with it.`;
+    b.tried = b.tried || []; b.tried.unshift({ who: s.who, v: 'share', a: null, c: null, k: s.k, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12);
+    xp(p, 'craft', 6); msg(R, text, 'good');
+  }
+}

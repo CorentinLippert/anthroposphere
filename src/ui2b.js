@@ -577,6 +577,7 @@ $('bClose').onclick = closeBench; $('bClear').onclick = () => { bench = { parts:
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };
 function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
+  const mk = b.people.find(q => q.id == ui.designerId && q.enl) || opensFor(b, 'bench')[0], maker = mk ? nameOf(R, mk) : '';
   drawHero($('bHero'), b);
   const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k]));
   const addPart = (k, at) => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (at == null || at >= bench.parts.length) { if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: k, ops: [] }); } else bench.parts[at] = { src: k, ops: [] }; renderBench(); };
@@ -588,26 +589,30 @@ function renderBench() {
   let h = '';
   bench.parts.forEach((p, k) => {
     if (k > 0) {
-      const js = Object.entries(JOINTS).filter(([jk]) => b.know.joints[jk] || bench.joints[k - 1] === jk);
-      h += `<div class="joint">${js.map(([jk, j]) => `<button class="jc ${bench.joints[k - 1] === jk ? 'on' : ''}" data-j="${k - 1}" data-jk="${jk}" data-sym="${jk === 'rub' ? 'rubJ' : jk}" title="${esc(j.name)}"><span>${esc(j.name)}</span></button>`).join('')}</div>`;
+      const js = Object.entries(JOINTS);
+      h += `<div class="joint">${js.map(([jk, j]) => { const kn = benchCanUse(b, jk), pv = !knowsFlag(b, jk) && privyOf(b, jk); return `<button class="jc ${bench.joints[k - 1] === jk ? 'on' : ''} ${kn ? '' : 'unk'}" data-j="${k - 1}" data-jk="${jk}" ${kn ? '' : 'data-try="joint"'} data-sym="${jk === 'rub' ? 'rubJ' : jk}" title="${esc(kn ? j.name + (pv ? ` (only ${pv.who} knows this so far)` : '') : `Nobody knows how yet. ${maker ? `Let ${maker} try it.` : ''}`)}"><span>${esc(j.name)}${kn ? (pv ? '<small>only ' + esc(pv.who) + '</small>' : '') : '<small>? try it</small>'}</span></button>`; }).join('')}</div>`;
     }
     const base = itemProps(b, p.src);
-    const ops = Object.entries(OPS).filter(([ok, op]) => base && opApplies(op, base) && (knowsFlag(b, ok) || p.ops.includes(ok)));
+    const ops = Object.entries(OPS).filter(([ok, op]) => base && opApplies(op, base));
     h += `<div class="part" data-slot="${k}"><div class="ph"><span class="pic" data-ic="${p.src}"></span><b>${esc(itemName(p.src))}</b><button class="x" data-rm="${k}" aria-label="Remove part">×</button></div>`;
-    h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok); return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}"><span>${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : ''}</span></button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
+    h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const kn = benchCanUse(b, ok), pv = !knowsFlag(b, ok) && privyOf(b, ok); const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok);
+      if (!kn) return `<button class="op unk" data-p="${k}" data-o="${ok}" data-try="op" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" title="Nobody knows how yet.${maker ? ` Let ${esc(maker)} try it.` : ''}"><span>${op.name}<small>? try it</small></span></button>`;
+      return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}"><span>${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : pv ? `<small>only ${esc(pv.who)}</small>` : ''}</span></button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
     h += `</div>`;
   });
   if (bench.parts.length < 5) h += `<div class="dropz" id="bDrop"><span>${bench.parts.length ? 'Drag the next part here' : 'Drag a material here to start'}</span></div>`;
-  const unk = unknownCount(b);
-  $('bRow').innerHTML = h + (bench.parts.length ? `<p class="note" style="flex-basis:100%;margin:4px 2px 0">${unk} ways of shaping and joining things are still unknown to your people. Try things in the council to discover them. Drop a material on a part to swap it.</p>` : '');
+  const left = mk ? benchTriesLeft(R, b, mk) : 0, last = (b.benchLog || [])[0], binds = bench.parts.filter(q => isBinder(itemProps(b, q.src))), sol = bench.parts.length - binds.length;
+  $('bRow').innerHTML = h + (bench.parts.length ? `<p class="note" style="flex-basis:100%;margin:4px 2px 0">${binds.length && sol ? `The ${esc(itemName(binds[0].src).toLowerCase())} is wrapped round the other parts when they are lashed. ` : ''}Dashed ways are still unknown. ${mk ? `Click one and ${esc(maker)} will try it at the bench (${left} ${left === 1 ? 'try' : 'tries'} left today). A way found alone is shown to the band at the next council, and then the makers can build with it.` : 'Only an enlightened maker can work out new ways alone.'} Drop a material on a part to swap it.</p>${last && R.day - last.day < TICKS_PER_DAY * 2 ? `<p class="flaw" style="flex-basis:100%;margin:2px;color:${last.ok ? 'var(--good)' : 'var(--ink)'}">${esc(last.text)}</p>` : ''}` : '');
   $('bRow').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 52)));
   addSyms($('bRow'), 22);
   if ($('bDrop')) dropTarget($('bDrop'), k => addPart(k));
   $('bRow').querySelectorAll('[data-slot]').forEach(x => dropTarget(x, k => addPart(k, +x.dataset.slot)));
   $('bRow').querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const k = +x.dataset.rm; bench.parts.splice(k, 1); bench.joints.splice(Math.max(0, k - 1), 1); renderBench(); });
-  $('bRow').querySelectorAll('[data-o]').forEach(x => x.onclick = () => { const p = bench.parts[+x.dataset.p], o = x.dataset.o; p.ops = p.ops.includes(o) ? p.ops.filter(q => q !== o) : [...p.ops, o]; renderBench(); });
-  $('bRow').querySelectorAll('[data-jk]').forEach(x => x.onclick = () => { bench.joints[+x.dataset.j] = x.dataset.jk; renderBench(); });
-  $('bCross').checked = bench.cross; $('bCross').disabled = bench.parts.length < 2 || !b.know.cross; $('bCross').parentElement.style.opacity = b.know.cross ? 1 : .45; $('bCross').parentElement.title = b.know.cross ? '' : 'Nobody has thought of this yet.'; $('bCross').onchange = e => { bench.cross = e.target.checked; renderBench(); };
+  $('bRow').querySelectorAll('[data-try]').forEach(x => x.onclick = e => { e.stopImmediatePropagation(); const r = benchTry(R, b, mk && mk.id, bench, x.dataset.try, x.dataset.try === 'op' ? { k: x.dataset.o, part: +x.dataset.p } : { k: x.dataset.jk, j: +x.dataset.j }); toast(r.text); if (r.ok) { if (x.dataset.try === 'op') { const p = bench.parts[+x.dataset.p]; if (!p.ops.includes(x.dataset.o)) p.ops.push(x.dataset.o); } else bench.joints[+x.dataset.j] = x.dataset.jk; } renderBench(); });
+  $('bRow').querySelectorAll('[data-o]:not([data-try])').forEach(x => x.onclick = () => { const p = bench.parts[+x.dataset.p], o = x.dataset.o; p.ops = p.ops.includes(o) ? p.ops.filter(q => q !== o) : [...p.ops, o]; renderBench(); });
+  $('bRow').querySelectorAll('[data-jk]:not([data-try])').forEach(x => x.onclick = () => { bench.joints[+x.dataset.j] = x.dataset.jk; renderBench(); });
+  const crossK = benchCanUse(b, 'cross'); $('bCross').checked = bench.cross; $('bCross').disabled = bench.parts.length < 2 || (!crossK && !mk); $('bCross').parentElement.style.opacity = crossK ? 1 : .6; $('bCross').parentElement.title = crossK ? '' : mk ? `Nobody knows how yet. Tick it and ${maker} will try it.` : 'Nobody has thought of this yet.';
+  $('bCross').onchange = e => { if (!crossK && e.target.checked) { const r = benchTry(R, b, mk && mk.id, bench, 'cross', {}); toast(r.text); bench.cross = r.ok; } else bench.cross = e.target.checked; renderBench(); };
   const ev = evaluate(b, bench);
   const cs = Object.entries(ev.caps).sort((a, c) => c[1] - a[1]);
   $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => knowsUse(b, k) ? `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>` : `<div class="cap" style="opacity:.45" title="Nobody has thought of this use yet: find it in the council"><span>${CAPS[k]}?</span><div class="bar"><i style="width:${v}%;background:var(--mute)"></i></div><output>${v}</output></div>`).join('') + (cs.some(([k]) => !knowsUse(b, k)) ? '<p class="note">Greyed uses are possible, but nobody has thought of them yet. Find them in the council first; until then they do nothing.</p>' : '') : '<p class="note">Nothing yet.</p>';
@@ -738,7 +743,7 @@ function renderWise(b) {
   close.sort((x, y) => y[2] - x[2]);
   if (close.length) h += `<p class="note" style="margin-top:8px">Growing in experience:</p>` + close.slice(0, 5).map(([d, p, v]) => `<div class="cap"><span>${esc(nameOf(R, p))} · ${esc(DISC[d].name.toLowerCase())}</span><div class="bar"><i style="width:${Math.min(100, v / WISE_XP * 100)}%;background:var(--fire)"></i></div><output>${v >= WISE_XP ? 'ready' : fmt(v / WISE_XP * 100) + '%'}</output></div>`).join('');
   const el = $('bWise'); if (el.dataset.k === h) return; el.dataset.k = h; el.innerHTML = h;
-  el.querySelectorAll('[data-wo]').forEach(x => x.onclick = () => { ui.designer = nameOf(R, b.people.find(q => q.id == x.dataset.wp)); if (x.dataset.wo === 'bench') openBench(); else openKiln(); });
+  el.querySelectorAll('[data-wo]').forEach(x => x.onclick = () => { ui.designer = nameOf(R, b.people.find(q => q.id == x.dataset.wp)); ui.designerId = x.dataset.wp; if (x.dataset.wo === 'bench') openBench(); else openKiln(); });
 }
 // The council's words appear one by one as speech bubbles over the people around the fire
 function heroLines(b) {
