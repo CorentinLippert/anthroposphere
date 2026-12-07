@@ -143,7 +143,9 @@ function bandStep(R, planet) {
   b.caps = caps;
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
-  if (R.day >= (b.nextMeet || 0)) { b.tries = Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); }
+  b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
+  if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
+    b.tries = b.needs.m < .3 ? 0 : Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
@@ -222,10 +224,13 @@ function bandStep(R, planet) {
     const q = b.queue[0], d = b.designs[q.key];
     if (!q.started) {
       const ev = evaluate(b, d.design); let ok = Math.abs(ev.props.C - d.props.C) < 1e-12; for (const k in ev.uses) if ((b.items[k] || 0) < ev.uses[k] - 1e-9) ok = false;
-      for (const pt of d.design.parts) for (const o of pt.ops) if (!opOk(b, o, caps)[0]) ok = false;
+      for (const pt of d.design.parts) for (const o of pt.ops) if (!opOk(b, o, caps)[0] || !knows(b, o)) ok = false;
+      for (const j of d.design.joints) if (j !== 'none' && !knows(b, j)) ok = false; // nobody left who can do it
       if (!ok) { q.blocked = true; break; }
       let held = 0; for (const k in ev.uses) { held += itemC(b, k) * ev.uses[k]; useItem(b, k, ev.uses[k]); }
-      b.C += held; q.Cheld = held; q.started = true; q.left = Math.max(.2, ev.days); q.blocked = false;
+      b.C += held; q.Cheld = held; q.started = true; q.blocked = false;
+      const tks = d.design.parts.flatMap(pt => pt.ops).concat(d.design.joints.filter(j => j !== 'none')), sk = tks.length ? tks.reduce((a2, k) => a2 + ((b.skillMax || {})[k] || 0), 0) / tks.length : 1;
+      q.left = Math.max(.2, ev.days / (.4 + .6 * sk)); // skilled hands work faster
     }
     const w = Math.min(cl, q.left); q.left -= w; cl -= w;
     if (q.left <= 1e-9) { b.queue.shift(); b.items[q.key] = (b.items[q.key] || 0) + 1; b.C += d.props.C - q.Cheld; if (!d.made) { d.made = true; msg(R, `First ${d.name} made. ${capLine(d.props.caps)}`, 'good'); } if (q.repeat > 1) b.queue.push({ key: q.key, repeat: q.repeat - 1 }); }
@@ -244,9 +249,9 @@ function bandStep(R, planet) {
     const tinder = fung ? 1.4 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
     if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (R.rainToday > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
     else if (tinder > 0) {
-      const p = (caps.fire / 100) * tinder * (R.rainToday > 2 ? .4 : 1) * .7;
+      const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (R.rainToday > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
       const tk = (b.items.grass || 0) >= 1 ? 'grass' : 'bark'; useItem(b, tk, 1); R.co2[a] += RAW[tk].C;
-      if (R.rnd() < p) { b.fire.lit = true; if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, 'Smoke, then a glow in the tinder: your people made fire themselves.', 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
+      if (R.rnd() < p) { b.fire.lit = true; const maker = fm || someAdult(R, b); if (maker) giveSkill(maker, 'fire', Math.max(.8, fv + .05)); if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, `Smoke, then a glow in the tinder: ${maker ? nameOf(R, maker) : 'someone'} made fire. The band will look up to whoever can do this, and they must teach it at the gatherings.`, 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
     }
   }
   if (b.fire.lit && !b.know.fireFrom) b.know.fireFrom = b.known.fireFound ? ['wildfire'] : [caps.src.fire, knownFind(b, 'pyrite') && 'f:pyrite', knownFind(b, 'fungus') && 'f:fungus'].filter(Boolean); // for the tech tree
@@ -274,9 +279,11 @@ function bandStep(R, planet) {
   }
   const dead = b.people.filter(p => p.health <= 0 || (p.age > 55 && R.rnd() < .0003));
   for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; }
+  for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
   if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
+  skillStep(R, b);
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   // --- warnings
@@ -332,7 +339,7 @@ function itemC(b, k) { const base = RAW[k] ? RAW[k].C : b.designs[k] ? b.designs
 function dangerStep(R, b, caps, s) {
   const out = b.jobs.forage + b.jobs.hunt + b.jobs.gather + b.jobs.fish, weap = Math.max(caps.pierce || 0, caps.throw || 0, (caps.launch || 0) * .8);
   const inCave = R.cave && R.cave[b.camp], heal = (knows(b, 'bandage') ? .25 : 0) + (knows(b, 'poultice') ? .15 : 0);
-  const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); const nm = nameOf(R, p);
+  const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); b.harm = (b.harm || 0) + .35; const nm = nameOf(R, p);
     if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; msg(R, `${nm} was killed by ${what}.`, 'bad'); }
     else msg(R, `${nm} was badly hurt by ${what}${heal ? ', but the wound was dressed' : ''}.`, 'bad'); };
   for (const pr of R.preds.slice()) {

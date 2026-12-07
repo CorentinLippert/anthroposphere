@@ -130,6 +130,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .dropz{width:150px;min-height:110px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:13px;padding:8px}
 .dragging .dropz,.dragging .slot,.dragging .part{border-color:var(--fire)}.over{background:#2a2a1c!important;border-color:var(--fire)!important}
 .ic[draggable=true]{cursor:grab}
+.council .cap{grid-template-columns:70px minmax(0,1fr) 42px;font-size:13px;margin:3px 0}
+.skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
@@ -1174,7 +1176,9 @@ function bandStep(R, planet) {
   b.caps = caps;
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
-  if (R.day >= (b.nextMeet || 0)) { b.tries = Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); }
+  b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
+  if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
+    b.tries = b.needs.m < .3 ? 0 : Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
@@ -1253,10 +1257,13 @@ function bandStep(R, planet) {
     const q = b.queue[0], d = b.designs[q.key];
     if (!q.started) {
       const ev = evaluate(b, d.design); let ok = Math.abs(ev.props.C - d.props.C) < 1e-12; for (const k in ev.uses) if ((b.items[k] || 0) < ev.uses[k] - 1e-9) ok = false;
-      for (const pt of d.design.parts) for (const o of pt.ops) if (!opOk(b, o, caps)[0]) ok = false;
+      for (const pt of d.design.parts) for (const o of pt.ops) if (!opOk(b, o, caps)[0] || !knows(b, o)) ok = false;
+      for (const j of d.design.joints) if (j !== 'none' && !knows(b, j)) ok = false; // nobody left who can do it
       if (!ok) { q.blocked = true; break; }
       let held = 0; for (const k in ev.uses) { held += itemC(b, k) * ev.uses[k]; useItem(b, k, ev.uses[k]); }
-      b.C += held; q.Cheld = held; q.started = true; q.left = Math.max(.2, ev.days); q.blocked = false;
+      b.C += held; q.Cheld = held; q.started = true; q.blocked = false;
+      const tks = d.design.parts.flatMap(pt => pt.ops).concat(d.design.joints.filter(j => j !== 'none')), sk = tks.length ? tks.reduce((a2, k) => a2 + ((b.skillMax || {})[k] || 0), 0) / tks.length : 1;
+      q.left = Math.max(.2, ev.days / (.4 + .6 * sk)); // skilled hands work faster
     }
     const w = Math.min(cl, q.left); q.left -= w; cl -= w;
     if (q.left <= 1e-9) { b.queue.shift(); b.items[q.key] = (b.items[q.key] || 0) + 1; b.C += d.props.C - q.Cheld; if (!d.made) { d.made = true; msg(R, `First ${d.name} made. ${capLine(d.props.caps)}`, 'good'); } if (q.repeat > 1) b.queue.push({ key: q.key, repeat: q.repeat - 1 }); }
@@ -1275,9 +1282,9 @@ function bandStep(R, planet) {
     const tinder = fung ? 1.4 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
     if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (R.rainToday > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
     else if (tinder > 0) {
-      const p = (caps.fire / 100) * tinder * (R.rainToday > 2 ? .4 : 1) * .7;
+      const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (R.rainToday > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
       const tk = (b.items.grass || 0) >= 1 ? 'grass' : 'bark'; useItem(b, tk, 1); R.co2[a] += RAW[tk].C;
-      if (R.rnd() < p) { b.fire.lit = true; if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, 'Smoke, then a glow in the tinder: your people made fire themselves.', 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
+      if (R.rnd() < p) { b.fire.lit = true; const maker = fm || someAdult(R, b); if (maker) giveSkill(maker, 'fire', Math.max(.8, fv + .05)); if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, `Smoke, then a glow in the tinder: ${maker ? nameOf(R, maker) : 'someone'} made fire. The band will look up to whoever can do this, and they must teach it at the gatherings.`, 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
     }
   }
   if (b.fire.lit && !b.know.fireFrom) b.know.fireFrom = b.known.fireFound ? ['wildfire'] : [caps.src.fire, knownFind(b, 'pyrite') && 'f:pyrite', knownFind(b, 'fungus') && 'f:fungus'].filter(Boolean); // for the tech tree
@@ -1305,9 +1312,11 @@ function bandStep(R, planet) {
   }
   const dead = b.people.filter(p => p.health <= 0 || (p.age > 55 && R.rnd() < .0003));
   for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; }
+  for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
   if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
+  skillStep(R, b);
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   // --- warnings
@@ -1363,7 +1372,7 @@ function itemC(b, k) { const base = RAW[k] ? RAW[k].C : b.designs[k] ? b.designs
 function dangerStep(R, b, caps, s) {
   const out = b.jobs.forage + b.jobs.hunt + b.jobs.gather + b.jobs.fish, weap = Math.max(caps.pierce || 0, caps.throw || 0, (caps.launch || 0) * .8);
   const inCave = R.cave && R.cave[b.camp], heal = (knows(b, 'bandage') ? .25 : 0) + (knows(b, 'poultice') ? .15 : 0);
-  const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); const nm = nameOf(R, p);
+  const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); b.harm = (b.harm || 0) + .35; const nm = nameOf(R, p);
     if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; msg(R, `${nm} was killed by ${what}.`, 'bad'); }
     else msg(R, `${nm} was badly hurt by ${what}${heal ? ', but the wound was dressed' : ''}.`, 'bad'); };
   for (const pr of R.preds.slice()) {
@@ -1414,7 +1423,7 @@ function someAdult(R, b) { const a = b.people.filter(p => p.age >= 12); return a
 // ---------------------------------------------------------------- insights
 // p = chance per day while the condition holds. {n} is the person who noticed it.
 const has = (b, k, n = 1) => (b.items[k] || 0) >= n;
-const knows = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (b.know.misc && b.know.misc[k]) || (k === 'cross' && b.know.cross));
+const knowsFlag = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (b.know.misc && b.know.misc[k]) || (k === 'cross' && b.know.cross));
 const INSIGHTS = [
   { k: 'knapHeavy', t: 'op', p: .04, c: (b) => has(b, 'pebble') || has(b, 'flint'), s: '{n} struck two stones hard together. One split and left a sharp edge: stones can be broken on purpose.' },
   { k: 'knapThin', t: 'op', p: .05, c: (b) => knows(b, 'knapHeavy') && has(b, 'flint'), s: '{n} struck flint with glancing blows. It peels off thin flakes, sharper than anything in camp.' },
@@ -1444,6 +1453,45 @@ const INSIGHTS = [
   { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
   { k: 'fireClay', t: 'op', p: .05, c: (b) => knows(b, 'shapePot') && b.fire.lit, s: '{n} put shaped clay in the embers. It came out hard as stone and no longer softens in water.' },
 ];
+// A technique is only of use while someone alive can do it (b.skillMax is refreshed daily by skillStep)
+const knows = (b, k) => knowsFlag(b, k) && (!b.skillMax || k === 'none' || (b.skillMax[k] || 0) >= SKILL_MIN);
+const SKILL_MIN = .15;
+// ---------------------------------------------------------------- skills belong to people
+// Whoever finds a technique can do it well. Others learn it from them at the fire gatherings, faster when
+// the band is fed, warm, sheltered, safe and healthy. When the last person who knows it dies, it is lost.
+function skillOf(p, k) { return (p.skills && p.skills[k]) || 0; }
+function giveSkill(p, k, v) { p.skills = p.skills || {}; p.skills[k] = Math.max(p.skills[k] || 0, v); }
+function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); return ks; }
+function bestOf(b, k) { let best = null, v = 0; for (const p of b.people) if (skillOf(p, k) > v) { v = skillOf(p, k); best = p; } return [best, v]; }
+function skillStep(R, b) {
+  const prev = b.skillMax || {}, now = {};
+  for (const p of b.people) for (const k in (p.skills || {})) now[k] = Math.max(now[k] || 0, p.skills[k]);
+  for (const k in prev) if (prev[k] >= SKILL_MIN && !((now[k] || 0) >= SKILL_MIN)) {
+    const name = k === 'fire' ? 'make fire' : techName0(k).toLowerCase();
+    msg(R, `Nobody left alive knows how to ${name}. ${k === 'fire' ? 'Keep the fire burning, or find out again how to make it.' : 'It must be found again in the concept lab.'}`, 'bad');
+  }
+  b.skillMax = now;
+}
+const techName0 = k => (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
+// how well basic needs are met (0..1) and what that does to thinking and learning
+function needsOf(R, b) {
+  const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
+  const n = { food: clamp(b.fed, 0, 1), warmth: clamp(b.warm, 0, 1), shelter: clamp((b.shelter || 0) / pop, 0, 1), safety: 1 - clamp(b.harm || 0, 0, 1), health };
+  n.all = n.food * .3 + n.warmth * .2 + n.shelter * .15 + n.safety * .15 + n.health * .2;
+  n.m = clamp(.15 + 1.1 * (n.all - .35) / .55, .15, 1.25); // multiplier on new ideas, learning and talking things over
+  return n;
+}
+// at a gathering the skilled show the others how; children and the well-fed learn fastest
+function teachStep(R, b) {
+  const m = (b.needs || needsOf(R, b)).m, fire = b.fire.lit ? 1.3 : 1;
+  for (const k of skillKeys(b)) {
+    const [t, tv] = bestOf(b, k); if (!t || tv < .5) continue;
+    const learners = b.people.filter(p => p !== t && p.age >= 6 && skillOf(p, k) < tv - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k) || R.rnd() - .5).slice(0, 2);
+    if (!learners.length) continue;
+    for (const p of learners) giveSkill(p, k, Math.min(tv - .05, skillOf(p, k) + .15 * m * fire * tv * (p.age < 16 ? 1.3 : 1)));
+    b.taught = b.taught || {}; if (!b.taught[k]) { b.taught[k] = 1; msg(R, `At the gathering, ${nameOf(R, t)} showed ${learners.map(p => nameOf(R, p)).join(' and ')} how to ${k === 'fire' ? 'make fire' : techName0(k).toLowerCase()}.`, 'info'); }
+  }
+}
 function knowInit(b) { b.know = { ops: {}, joints: { none: 1 }, food: {}, misc: {}, cross: false, who: {}, from: {}, order: [], sawFire: false }; b.ideas = []; b.talks = []; b.finds = {}; }
 function insightStep(R, b, caps) {
   const n = adults(b); if (!n) return;
@@ -1462,7 +1510,7 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
@@ -1717,6 +1765,7 @@ function experiment(R, b, v, a, c) {
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const [k, why] = judge(b, R, v, a, c);
+  if (k && p) { giveSkill(p, k, 1); (b.skillMax = b.skillMax || {})[k] = Math.max(b.skillMax[k] || 0, 1); }
   const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
@@ -2168,7 +2217,7 @@ function refreshBand(force) {
   if (force || !el.dataset.built) {
     el.dataset.built = 1;
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
-      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
+      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the concept lab, and are gathered once a use is found.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
@@ -2184,6 +2233,10 @@ function refreshBand(force) {
   const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
   if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
   const dk = dl.join(''); if ($('bDanger').dataset.k !== dk) { $('bDanger').dataset.k = dk; $('bDanger').innerHTML = dk + '<p class="note">People out working are at risk. A fire at camp, a cave, working in numbers and good spears or throwing weapons keep predators off; with strong weapons the band may kill one and take its hide. Dressing wounds saves lives.</p>'; }
+  { const ks = skillKeys(b), rows = ks.map(k => { const ppl = b.people.filter(p => skillOf(p, k) >= .1).sort((x, y) => skillOf(y, k) - skillOf(x, k));
+      const nm = k === 'fire' ? 'Making fire' : techName(k);
+      return `<div class="skr"><b>${esc(nm)}</b>${ppl.length ? ppl.slice(0, 6).map(p => `<span title="${fmt(skillOf(p, k) * 100)}%">${esc(nameOf(R, p))} <i>${'●'.repeat(Math.max(1, Math.round(skillOf(p, k) * 3)))}${'○'.repeat(3 - Math.max(1, Math.round(skillOf(p, k) * 3)))}</i></span>`).join('') + (ppl.length > 6 ? `<span>+${ppl.length - 6}</span>` : '') : '<span style="color:var(--bad)">nobody left: find it again</span>'}</div>`; }).join('');
+    const sk = rows || '<p class="note">Nobody has found a technique yet.</p>'; if ($('bSkills').dataset.k !== sk) { $('bSkills').dataset.k = sk; $('bSkills').innerHTML = sk; } }
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
@@ -2252,11 +2305,13 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
+  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
-  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} days (a fire brings them together more often, more people bring more tries).`} In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
+  const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
+  h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'} (a fire brings them together more often, more people bring more tries).`} In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');

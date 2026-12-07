@@ -12,7 +12,7 @@ function someAdult(R, b) { const a = b.people.filter(p => p.age >= 12); return a
 // ---------------------------------------------------------------- insights
 // p = chance per day while the condition holds. {n} is the person who noticed it.
 const has = (b, k, n = 1) => (b.items[k] || 0) >= n;
-const knows = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (b.know.misc && b.know.misc[k]) || (k === 'cross' && b.know.cross));
+const knowsFlag = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (b.know.misc && b.know.misc[k]) || (k === 'cross' && b.know.cross));
 const INSIGHTS = [
   { k: 'knapHeavy', t: 'op', p: .04, c: (b) => has(b, 'pebble') || has(b, 'flint'), s: '{n} struck two stones hard together. One split and left a sharp edge: stones can be broken on purpose.' },
   { k: 'knapThin', t: 'op', p: .05, c: (b) => knows(b, 'knapHeavy') && has(b, 'flint'), s: '{n} struck flint with glancing blows. It peels off thin flakes, sharper than anything in camp.' },
@@ -42,6 +42,45 @@ const INSIGHTS = [
   { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
   { k: 'fireClay', t: 'op', p: .05, c: (b) => knows(b, 'shapePot') && b.fire.lit, s: '{n} put shaped clay in the embers. It came out hard as stone and no longer softens in water.' },
 ];
+// A technique is only of use while someone alive can do it (b.skillMax is refreshed daily by skillStep)
+const knows = (b, k) => knowsFlag(b, k) && (!b.skillMax || k === 'none' || (b.skillMax[k] || 0) >= SKILL_MIN);
+const SKILL_MIN = .15;
+// ---------------------------------------------------------------- skills belong to people
+// Whoever finds a technique can do it well. Others learn it from them at the fire gatherings, faster when
+// the band is fed, warm, sheltered, safe and healthy. When the last person who knows it dies, it is lost.
+function skillOf(p, k) { return (p.skills && p.skills[k]) || 0; }
+function giveSkill(p, k, v) { p.skills = p.skills || {}; p.skills[k] = Math.max(p.skills[k] || 0, v); }
+function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); return ks; }
+function bestOf(b, k) { let best = null, v = 0; for (const p of b.people) if (skillOf(p, k) > v) { v = skillOf(p, k); best = p; } return [best, v]; }
+function skillStep(R, b) {
+  const prev = b.skillMax || {}, now = {};
+  for (const p of b.people) for (const k in (p.skills || {})) now[k] = Math.max(now[k] || 0, p.skills[k]);
+  for (const k in prev) if (prev[k] >= SKILL_MIN && !((now[k] || 0) >= SKILL_MIN)) {
+    const name = k === 'fire' ? 'make fire' : techName0(k).toLowerCase();
+    msg(R, `Nobody left alive knows how to ${name}. ${k === 'fire' ? 'Keep the fire burning, or find out again how to make it.' : 'It must be found again in the concept lab.'}`, 'bad');
+  }
+  b.skillMax = now;
+}
+const techName0 = k => (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
+// how well basic needs are met (0..1) and what that does to thinking and learning
+function needsOf(R, b) {
+  const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
+  const n = { food: clamp(b.fed, 0, 1), warmth: clamp(b.warm, 0, 1), shelter: clamp((b.shelter || 0) / pop, 0, 1), safety: 1 - clamp(b.harm || 0, 0, 1), health };
+  n.all = n.food * .3 + n.warmth * .2 + n.shelter * .15 + n.safety * .15 + n.health * .2;
+  n.m = clamp(.15 + 1.1 * (n.all - .35) / .55, .15, 1.25); // multiplier on new ideas, learning and talking things over
+  return n;
+}
+// at a gathering the skilled show the others how; children and the well-fed learn fastest
+function teachStep(R, b) {
+  const m = (b.needs || needsOf(R, b)).m, fire = b.fire.lit ? 1.3 : 1;
+  for (const k of skillKeys(b)) {
+    const [t, tv] = bestOf(b, k); if (!t || tv < .5) continue;
+    const learners = b.people.filter(p => p !== t && p.age >= 6 && skillOf(p, k) < tv - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k) || R.rnd() - .5).slice(0, 2);
+    if (!learners.length) continue;
+    for (const p of learners) giveSkill(p, k, Math.min(tv - .05, skillOf(p, k) + .15 * m * fire * tv * (p.age < 16 ? 1.3 : 1)));
+    b.taught = b.taught || {}; if (!b.taught[k]) { b.taught[k] = 1; msg(R, `At the gathering, ${nameOf(R, t)} showed ${learners.map(p => nameOf(R, p)).join(' and ')} how to ${k === 'fire' ? 'make fire' : techName0(k).toLowerCase()}.`, 'info'); }
+  }
+}
 function knowInit(b) { b.know = { ops: {}, joints: { none: 1 }, food: {}, misc: {}, cross: false, who: {}, from: {}, order: [], sawFire: false }; b.ideas = []; b.talks = []; b.finds = {}; }
 function insightStep(R, b, caps) {
   const n = adults(b); if (!n) return;
@@ -60,7 +99,7 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
@@ -315,6 +354,7 @@ function experiment(R, b, v, a, c) {
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const [k, why] = judge(b, R, v, a, c);
+  if (k && p) { giveSkill(p, k, 1); (b.skillMax = b.skillMax || {})[k] = Math.max(b.skillMax[k] || 0, 1); }
   const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
