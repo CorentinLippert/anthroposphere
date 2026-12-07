@@ -397,15 +397,22 @@ function refreshTile() {
     h += `<button id="aPlant">Plant seed</button>`;
     if (R.burn[i]) h += `<button id="aTake" class="primary">Carry fire home</button>`;
     h += `</div>`;
-    if (placeable.length && dist(R, i, b.camp) <= 3) h += `<div class="place"><select id="pItem">${placeable.map(k => `<option value="${k}">${esc(itemName(k))} (${fmt(b.items[k])})</option>`).join('')}</select><input type="number" id="pN" value="3" min="1" max="99"><button id="aPlace">Put down here</button></div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
+    if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
   } else if (R.type[i] === 2) h += `<p>Water flowing: ${fmt(R.sw[i])} mm. Fish live in the rivers (whole valley: ${fmt(R.fishC * 1000)} kgC).</p>`;
+  // only rebuild when something changed, so buttons and choices stay usable between game ticks
+  const sig = i + '|' + h; if ($('pTile').dataset.sig === sig) return; $('pTile').dataset.sig = sig;
   $('pTile').innerHTML = h;
+  $('pTile').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 40)));
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
+  const place = k => { const n = ui.placeN || 3, got = placeOnTile(R, b, i, k, n); toast(`Placed ${fmt(got)} ${itemName(k)}.`); ui.dirty = true; ui.staticV = (ui.staticV || 0) + 1; refreshTile(); };
+  $('pTile').querySelectorAll('[data-pk]').forEach(x => { makeDraggable(x, x.dataset.pk); x.onclick = () => place(x.dataset.pk); });
+  if ($('pDrop')) dropTarget($('pDrop'), place);
+  on('pMinus', () => { ui.placeN = Math.max(1, (ui.placeN || 3) - 1); $('pN').textContent = ui.placeN; });
+  on('pPlus', () => { ui.placeN = Math.min(99, (ui.placeN || 3) + 1); $('pN').textContent = ui.placeN; });
   on('aMove', () => { toast(moveCamp(R, b, i) || 'Camp moved.'); ui.dirty = true; refreshTile(); });
   on('aDig', () => { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); });
   on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
-  on('aPlace', () => { const k = $('pItem').value, n = Math.max(1, +$('pN').value || 1); const got = placeOnTile(R, b, i, k, n); toast(`Placed ${fmt(got)} ${itemName(k)}.`); ui.dirty = true; refreshTile(); });
 }
 function refreshLedger() {
   const d = drift(R, planet), L = R.log, o = R.total0;
