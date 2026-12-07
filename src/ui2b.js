@@ -548,26 +548,34 @@ function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
   drawHero($('bHero'), b);
   const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k]));
-  $('bMats').innerHTML = mats.length ? mats.map(k => { const p = itemProps(b, k); return `<button class="mat" data-k="${k}" title="${esc(RAW[k] ? RAW[k].note : capLine(p.caps))}"><i style="background:${CLS_COL[p.cls] || '#777'}"></i><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`; }).join('') : '<p class="note">You hold nothing. Send people to gather.</p>';
-  $('bMats').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: x.dataset.k, ops: [] }); renderBench(); });
-  // the bench row
+  const addPart = (k, at) => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (at == null || at >= bench.parts.length) { if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: k, ops: [] }); } else bench.parts[at] = { src: k, ops: [] }; renderBench(); };
+  const tile = (k, n, title) => { const el = document.createElement('button'); el.className = 'ic'; el.title = title || itemName(k); el.appendChild(iconCanvas(k, 46)); el.insertAdjacentHTML('beforeend', `<span>${esc(itemName(k))}</span><b>${n}</b>`); return el; };
+  $('bMats').innerHTML = ''; $('bMats').className = 'inv';
+  for (const k of mats) { const p = itemProps(b, k), el = tile(k, fmt(b.items[k]), RAW[k] ? RAW[k].note : capLine(p.caps)); makeDraggable(el, k); el.onclick = () => addPart(k); $('bMats').appendChild(el); }
+  if (!mats.length) $('bMats').innerHTML = '<p class="note">You hold nothing your people have talked over. Send people to gather.</p>';
+  // the bench row: part cards with their shaping steps, joint chips between them, and a drop zone at the end
   let h = '';
   bench.parts.forEach((p, k) => {
     if (k > 0) {
-      const opts = Object.entries(JOINTS).filter(([jk]) => b.know.joints[jk] || bench.joints[k - 1] === jk).map(([jk, j]) => `<option value="${jk}" ${bench.joints[k - 1] === jk ? 'selected' : ''}>${j.name}</option>`).join('');
-      h += `<div class="joint"><label class="sr" for="j${k}">Joint</label><select id="j${k}" data-j="${k - 1}">${opts}</select></div>`;
+      const js = Object.entries(JOINTS).filter(([jk]) => b.know.joints[jk] || bench.joints[k - 1] === jk);
+      h += `<div class="joint">${js.map(([jk, j]) => `<button class="jc ${bench.joints[k - 1] === jk ? 'on' : ''}" data-j="${k - 1}" data-jk="${jk}" data-sym="${jk === 'rub' ? 'rubJ' : jk}" title="${esc(j.name)}"><span>${esc(j.name)}</span></button>`).join('')}</div>`;
     }
-    const base = itemProps(b, p.src); const cls = base ? base.cls : '';
+    const base = itemProps(b, p.src);
     const ops = Object.entries(OPS).filter(([ok, op]) => base && opApplies(op, base) && (b.know.ops[ok] || p.ops.includes(ok)));
-    h += `<div class="part"><div class="ph"><i style="background:${CLS_COL[cls] || '#777'}"></i><b>${esc(itemName(p.src))}</b><button class="x" data-rm="${k}" aria-label="Remove part">×</button></div>`;
-    h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok); return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}">${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : ''}</button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
+    h += `<div class="part" data-slot="${k}"><div class="ph"><span class="pic" data-ic="${p.src}"></span><b>${esc(itemName(p.src))}</b><button class="x" data-rm="${k}" aria-label="Remove part">×</button></div>`;
+    h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok); return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}"><span>${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : ''}</span></button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
     h += `</div>`;
   });
-  const unk = unknownCount(b); h += bench.parts.length ? `<p class="note" style="align-self:center;padding:0 8px">${unk} ways of shaping and joining things are still unknown to your people. Try things out in the council to discover them.</p>` : '';
-  $('bRow').innerHTML = h || '<p class="note" style="padding:18px">Click materials on the left to lay them on the bench, left to right, like a handle running to a tip. Shape each one, choose how neighbouring parts are joined, and see what the result can do. Nothing is named for you.</p>';
+  if (bench.parts.length < 5) h += `<div class="dropz" id="bDrop"><span>${bench.parts.length ? 'Drag the next part here' : 'Drag a material here to start'}</span></div>`;
+  const unk = unknownCount(b);
+  $('bRow').innerHTML = h + (bench.parts.length ? `<p class="note" style="flex-basis:100%;margin:4px 2px 0">${unk} ways of shaping and joining things are still unknown to your people. Try things in the concept lab to discover them. Drop a material on a part to swap it.</p>` : '');
+  $('bRow').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 52)));
+  addSyms($('bRow'), 22);
+  if ($('bDrop')) dropTarget($('bDrop'), k => addPart(k));
+  $('bRow').querySelectorAll('[data-slot]').forEach(x => dropTarget(x, k => addPart(k, +x.dataset.slot)));
   $('bRow').querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const k = +x.dataset.rm; bench.parts.splice(k, 1); bench.joints.splice(Math.max(0, k - 1), 1); renderBench(); });
   $('bRow').querySelectorAll('[data-o]').forEach(x => x.onclick = () => { const p = bench.parts[+x.dataset.p], o = x.dataset.o; p.ops = p.ops.includes(o) ? p.ops.filter(q => q !== o) : [...p.ops, o]; renderBench(); });
-  $('bRow').querySelectorAll('[data-j]').forEach(x => x.onchange = () => { bench.joints[+x.dataset.j] = x.value; renderBench(); });
+  $('bRow').querySelectorAll('[data-jk]').forEach(x => x.onclick = () => { bench.joints[+x.dataset.j] = x.dataset.jk; renderBench(); });
   $('bCross').checked = bench.cross; $('bCross').disabled = bench.parts.length < 2 || !b.know.cross; $('bCross').parentElement.style.opacity = b.know.cross ? 1 : .45; $('bCross').parentElement.title = b.know.cross ? '' : 'Nobody has thought of this yet.'; $('bCross').onchange = e => { bench.cross = e.target.checked; renderBench(); };
   const ev = evaluate(b, bench);
   const cs = Object.entries(ev.caps).sort((a, c) => c[1] - a[1]);
@@ -581,8 +589,9 @@ function renderBench() {
   $('bMake').textContent = ag ? 'Keep one more' : 'Agree on it'; if (!ag && bench.parts.length) $('bUses').innerHTML += ` Talking it over first takes about ${fmt(talkDays(bench, !!bench.idea), 1)} evenings${b.fire.lit ? '' : ' (longer without a fire to sit around)'}.`;
   drawObject(ev);
   const inv = Object.entries(b.designs);
-  $('bKnown').innerHTML = inv.length ? inv.map(([k, d]) => `<button class="mat" data-load="${k}"><i style="background:${CLS_COL[d.props.cls] || '#777'}"></i><span>${esc(d.name)}</span><b>${fmt(b.items[k] || 0)}</b></button>`).join('') : '<p class="note">None yet.</p>';
-  $('bKnown').querySelectorAll('[data-load]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.load]; bench = JSON.parse(JSON.stringify(d.design)); bench.name = d.name; bench.qty = 1; bench.key = x.dataset.load; renderBench(); });
+  $('bKnown').innerHTML = ''; $('bKnown').className = 'inv';
+  for (const [k, d] of inv) { const el = tile(k, fmt(b.items[k] || 0), 'Open this design on the bench'); el.onclick = () => { bench = JSON.parse(JSON.stringify(d.design)); bench.name = d.name; bench.qty = 1; bench.key = k; renderBench(); }; $('bKnown').appendChild(el); }
+  if (!inv.length) $('bKnown').innerHTML = '<p class="note">None yet.</p>';
 }
 $('bMake').onclick = () => {
   const b = R.band; if (!bench.parts.length) return;

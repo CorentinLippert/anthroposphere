@@ -83,6 +83,7 @@ function renderLab() {
       el.appendChild(iconCanvas(it.k, 46, it.sample));
       const nm = it.sample ? 'New: talk it over' : itemName(it.k);
       el.insertAdjacentHTML('beforeend', `<span>${esc(nm)}</span><b>${labCount(b, it.k)}</b>`); el.title = it.sample ? `${SAMPLE[it.k].look}: talk it over first` : itemName(it.k);
+      if (!it.sample) makeDraggable(el, it.k);
       el.onclick = () => {
         if (it.sample) return labDiscuss(it.k);
         if (L.a === it.k) L.a = null; else if (L.c === it.k) L.c = null;
@@ -97,10 +98,11 @@ function renderLab() {
   slot('lA', L.a, 'Pick something'); const two = L.v && VERBS[L.v].two;
   slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
-  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" class="${L.v === k ? 'on' : ''}">${esc(v.name)}${v.two ? ' …' : ''}</button>`).join('');
+  if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
+  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`).join(''); addSyms($('lVerbs'), 22);
   $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0;
-  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Pick a thing on the left, then what to do with it.';
+  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
   $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; renderLab(); refreshTalk(true); };
   const last = L.last;
@@ -126,3 +128,52 @@ function renderLab() {
   $('lDesign').onclick = () => { closeLab(); openBench(); };
 }
 function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
+
+// ------------------------------------------------------------- little symbols for every action, shaping step and joint
+const SYM_OF = { strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
+  knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
+  none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };
+function drawSym(g, k, s) {
+  const u = s / 24, L = (pts, col, w) => strokeL(g, pts.map(([x, y]) => [x * u, y * u]), col, (w || 2) * u), B = (x, y, rx, ry, col, r) => blob(g, x * u, y * u, rx * u, ry * u, col, r);
+  const wood = '#c08a50', stone = '#b8b4aa', cord = '#e6d08a', ink = '#efe6d0', fire = '#f2a43a';
+  switch (k) {
+    case 'strike': B(8, 15, 5, 4, stone); B(16, 9, 5, 4, stone); L([[11, 6], [9, 3]], fire, 1.5); L([[13, 5], [14, 2]], fire, 1.5); L([[7, 9], [4, 7]], fire, 1.5); break;
+    case 'glance': B(9, 15, 6, 4, stone, -.4); L([[22, 3], [12, 11]], ink, 1.5); L([[12, 11], [15, 11]], ink, 1.5); L([[12, 11], [13, 8]], ink, 1.5); B(18, 18, 2.5, 1.2, '#2c2f36', .5); break;
+    case 'rub': L([[4, 19], [20, 5]], wood, 2.5); L([[4, 5], [20, 19]], wood, 2.5); L([[10, 3], [11, 1]], fire, 1); L([[14, 3], [13, 1]], fire, 1); break;
+    case 'scrape': L([[3, 18], [21, 18]], wood, 3); g.fillStyle = stone; g.beginPath(); g.moveTo(9 * u, 15 * u); g.lineTo(17 * u, 7 * u); g.lineTo(19 * u, 10 * u); g.lineTo(12 * u, 16 * u); g.fill(); L([[6, 14], [5, 11]], wood, 1); L([[8, 13], [8, 10]], wood, 1); break;
+    case 'press': L([[3, 12], [16, 12]], wood, 4); g.fillStyle = stone; g.beginPath(); g.moveTo(16 * u, 12 * u); g.lineTo(22 * u, 7 * u); g.lineTo(22 * u, 17 * u); g.fill(); L([[14, 10], [17, 12], [14, 14]], '#1b2721', 1); break;
+    case 'push': L([[2, 12], [12, 12]], stone, 3); L([[10, 9], [13, 12], [10, 15]], ink, 1.5); L([[14, 6], [22, 6]], wood, 3); L([[14, 18], [22, 18]], wood, 3); L([[22, 6], [22, 18]], wood, 3); break;
+    case 'wrap': L([[3, 12], [21, 12]], wood, 4); for (let i = 0; i < 4; i++) L([[9 + i * 2.2, 7], [11 + i * 2.2, 17]], cord, 1.3); break;
+    case 'across': L([[12, 22], [12, 7]], wood, 3); B(12, 6, 8, 2.5, stone); L([[10, 9], [14, 4]], cord, 1.2); L([[14, 9], [10, 4]], cord, 1.2); break;
+    case 'bend': g.strokeStyle = wood; g.lineWidth = 2.5 * u; g.beginPath(); g.arc(20 * u, 12 * u, 13 * u, Math.PI * .68, Math.PI * 1.32); g.stroke(); L([[10, 4], [10, 20]], cord, 1); break;
+    case 'twist': g.strokeStyle = cord; g.lineWidth = 1.6 * u; for (const ph of [0, Math.PI]) { g.beginPath(); for (let x = 3; x <= 21; x += .5) { const y = 12 + Math.sin(x * .7 + ph) * 4; x === 3 ? g.moveTo(x * u, y * u) : g.lineTo(x * u, y * u); } g.stroke(); } break;
+    case 'weave': for (let i = 0; i < 4; i++) { L([[4 + i * 5, 4], [4 + i * 5, 20]], i % 2 ? '#9fb070' : '#c9b27a', 2.5); L([[3, 5 + i * 5], [21, 5 + i * 5]], i % 2 ? '#c9b27a' : '#9fb070', 2.5); } break;
+    case 'pinch': g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(5 * u, 10 * u); g.lineTo(19 * u, 10 * u); g.quadraticCurveTo(19 * u, 20 * u, 12 * u, 20 * u); g.quadraticCurveTo(5 * u, 20 * u, 5 * u, 10 * u); g.fill(); B(12, 10, 7, 2, '#6a3a20'); L([[8, 6], [10, 3]], ink, 1.3); L([[16, 6], [14, 3]], ink, 1.3); break;
+    case 'fire': case 'kiln': case 'harden': {
+      if (k === 'kiln') { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(7 * u, 5 * u); g.lineTo(17 * u, 5 * u); g.lineTo(15 * u, 13 * u); g.lineTo(9 * u, 13 * u); g.fill(); }
+      if (k === 'harden') { L([[4, 6], [18, 6]], wood, 3); g.fillStyle = wood; g.beginPath(); g.moveTo(18 * u, 4 * u); g.lineTo(22 * u, 6 * u); g.lineTo(18 * u, 8 * u); g.fill(); }
+      g.fillStyle = fire; g.beginPath(); g.moveTo(12 * u, (k === 'fire' ? 3 : 9) * u); g.quadraticCurveTo(19 * u, 15 * u, 12 * u, 22 * u); g.quadraticCurveTo(5 * u, 15 * u, 12 * u, (k === 'fire' ? 3 : 9) * u); g.fill();
+      g.fillStyle = '#ffe08a'; g.beginPath(); g.ellipse(12 * u, 18 * u, 2.5 * u, 3.5 * u, 0, 0, 7); g.fill(); break; }
+    case 'sun': B(12, 12, 5, 5, '#f2c84a'); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; L([[12 + Math.cos(a) * 7, 12 + Math.sin(a) * 7], [12 + Math.cos(a) * 10, 12 + Math.sin(a) * 10]], '#f2c84a', 1.5); } break;
+    case 'thread': g.strokeStyle = cord; g.lineWidth = 1.3 * u; g.beginPath(); g.arc(12 * u, 8 * u, 9 * u, .3, Math.PI - .3); g.stroke(); B(12, 17, 2.5, 2.5, '#e6dcc4'); B(7, 15, 2, 2, '#e6dcc4'); B(17, 15, 2, 2, '#e6dcc4'); break;
+    case 'smear': L([[4, 18], [20, 18]], '#c8906a', 4); L([[9, 18], [15, 18]], '#8a2a20', 1.5); g.fillStyle = '#d9a441'; g.beginPath(); g.moveTo(12 * u, 3 * u); g.quadraticCurveTo(17 * u, 10 * u, 12 * u, 13 * u); g.quadraticCurveTo(7 * u, 10 * u, 12 * u, 3 * u); g.fill(); break;
+    case 'soak': g.fillStyle = '#8a6a4a'; g.beginPath(); g.moveTo(5 * u, 10 * u); g.lineTo(19 * u, 10 * u); g.lineTo(16 * u, 21 * u); g.lineTo(8 * u, 21 * u); g.fill(); B(12, 10, 7, 2, '#5aa6d0'); B(9, 5, 1.3, 2, '#5aa6d0'); B(15, 4, 1.3, 2, '#5aa6d0'); break;
+    case 'flake': g.fillStyle = '#2c2f36'; g.beginPath(); g.moveTo(5 * u, 18 * u); g.lineTo(12 * u, 4 * u); g.lineTo(19 * u, 18 * u); g.closePath(); g.fill(); L([[12, 4], [19, 18]], '#f4f1e8', 1.2); L([[12, 4], [5, 18]], '#f4f1e8', 1.2); break;
+    case 'grind': B(12, 17, 9, 4, '#a08a6a'); B(12, 11, 4, 3, stone); g.strokeStyle = ink; g.lineWidth = 1.2 * u; g.beginPath(); g.arc(12 * u, 11 * u, 7 * u, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); L([[18, 6], [19, 8], [17, 8]], ink, 1.2); break;
+    case 'point': L([[3, 18], [16, 8]], wood, 3.5); g.fillStyle = wood; g.beginPath(); g.moveTo(14 * u, 6 * u); g.lineTo(22 * u, 3 * u); g.lineTo(18 * u, 10 * u); g.fill(); break;
+    case 'split': L([[3, 12], [13, 12]], wood, 4); L([[13, 11], [21, 6]], wood, 2.5); L([[13, 13], [21, 18]], wood, 2.5); break;
+    case 'apart': L([[3, 12], [10, 12]], wood, 4); B(17, 12, 4, 3, stone); break;
+    case 'wedgelash': L([[3, 12], [14, 12]], wood, 4); g.fillStyle = stone; g.beginPath(); g.moveTo(13 * u, 12 * u); g.lineTo(22 * u, 7 * u); g.lineTo(22 * u, 17 * u); g.fill(); for (let i = 0; i < 3; i++) L([[9 + i * 2, 8], [10 + i * 2, 16]], cord, 1.2); break;
+    default: B(12, 12, 4, 4, ink);
+  }
+}
+function symCanvas(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; cv.className = 'sym'; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round'; drawSym(g, SYM_OF[k] || k, s); return cv; }
+// put a symbol in front of every element marked data-sym
+function addSyms(root, s) { root.querySelectorAll('[data-sym]').forEach(x => { if (!x.querySelector('canvas.sym')) x.prepend(symCanvas(x.dataset.sym, s || 22)); }); }
+// drag and drop: inventory tiles carry their key, drop targets get it
+function makeDraggable(el, k) { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', k); e.dataTransfer.effectAllowed = 'copy'; document.body.classList.add('dragging'); }); el.addEventListener('dragend', () => document.body.classList.remove('dragging')); }
+function dropTarget(el, f) {
+  el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); const k = e.dataTransfer.getData('text/plain'); if (k) f(k); });
+}

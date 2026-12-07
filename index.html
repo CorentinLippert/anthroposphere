@@ -121,6 +121,14 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .res{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14.5px}.res.hit{background:#24361f;border:1px solid var(--good)}.resb{margin-top:8px}
 .samp{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px;margin-bottom:6px;font-size:13.5px}.samp button{grid-column:2;justify-self:start}
 .proj{display:grid;grid-template-columns:36px minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.proj small{display:block;color:var(--mute);font-size:12px}.proj output{text-align:center}
+.bgrid{grid-template-columns:minmax(250px,300px) minmax(0,1fr) 300px}
+.part{width:200px}.ph{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:8px;align-items:center;margin-bottom:6px}.pic canvas{display:block}
+.op,.jc,.verbs button{display:flex;align-items:center;gap:6px;text-align:left}.op canvas.sym,.jc canvas.sym,.verbs canvas.sym{flex:none}
+.op.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.op.on small{color:#5a2a08}
+.joint{flex-direction:column;justify-content:center;gap:4px;width:auto}.jc{font-size:12px;padding:3px 7px;min-height:30px;max-width:150px;border-radius:15px}.jc.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
+.dropz{width:150px;min-height:110px;border:2px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--mute);font-size:13px;padding:8px}
+.dragging .dropz,.dragging .slot,.dragging .part{border-color:var(--fire)}.over{background:#2a2a1c!important;border-color:var(--fire)!important}
+.ic[draggable=true]{cursor:grab}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
@@ -202,9 +210,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 <div class="modal" id="bench">
   <div class="sheet">
     <canvas id="bHero" class="hero" aria-label="Your people talking around the fire"></canvas>
-    <div class="shead"><h2>Around the fire</h2><span class="note">Sketch an idea together: lay materials end to end, shape them, join them. Only what your people have worked out can be used. The world decides what it is good for.</span><span class="spacer"></span><button id="bClear">Clear bench</button><button id="bClose">Close</button></div>
+    <div class="shead"><h2>The workbench</h2><span class="note">Sketch an idea together: lay parts end to end, like a handle running to a tip, shape each one and choose how they join. Only what your people have worked out can be used. The world decides what it is good for.</span><span class="spacer"></span><button id="bClear">Clear bench</button><button id="bClose">Close</button></div>
     <div class="bgrid">
-      <div><h3>Your materials</h3><div class="mats" id="bMats"></div><h3>Your inventions</h3><div class="mats" id="bKnown"></div></div>
+      <div><h3>Your materials</h3><p class="note" style="margin-top:-4px">Drag onto the bench, or click.</p><div class="inv" id="bMats"></div><h3>Your inventions</h3><p class="note" style="margin-top:-4px">Click to open one on the bench. Inventions can also be parts of new things.</p><div class="inv" id="bKnown"></div></div>
       <div>
         <div class="row2" id="bRow"></div>
         <label class="check"><input type="checkbox" id="bCross"><span>The last part sits crosswise to the rest<small>Like a head set across a handle, instead of continuing the line.</small></span></label>
@@ -2334,26 +2342,34 @@ function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
   drawHero($('bHero'), b);
   const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k]));
-  $('bMats').innerHTML = mats.length ? mats.map(k => { const p = itemProps(b, k); return `<button class="mat" data-k="${k}" title="${esc(RAW[k] ? RAW[k].note : capLine(p.caps))}"><i style="background:${CLS_COL[p.cls] || '#777'}"></i><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`; }).join('') : '<p class="note">You hold nothing. Send people to gather.</p>';
-  $('bMats').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: x.dataset.k, ops: [] }); renderBench(); });
-  // the bench row
+  const addPart = (k, at) => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (at == null || at >= bench.parts.length) { if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: k, ops: [] }); } else bench.parts[at] = { src: k, ops: [] }; renderBench(); };
+  const tile = (k, n, title) => { const el = document.createElement('button'); el.className = 'ic'; el.title = title || itemName(k); el.appendChild(iconCanvas(k, 46)); el.insertAdjacentHTML('beforeend', `<span>${esc(itemName(k))}</span><b>${n}</b>`); return el; };
+  $('bMats').innerHTML = ''; $('bMats').className = 'inv';
+  for (const k of mats) { const p = itemProps(b, k), el = tile(k, fmt(b.items[k]), RAW[k] ? RAW[k].note : capLine(p.caps)); makeDraggable(el, k); el.onclick = () => addPart(k); $('bMats').appendChild(el); }
+  if (!mats.length) $('bMats').innerHTML = '<p class="note">You hold nothing your people have talked over. Send people to gather.</p>';
+  // the bench row: part cards with their shaping steps, joint chips between them, and a drop zone at the end
   let h = '';
   bench.parts.forEach((p, k) => {
     if (k > 0) {
-      const opts = Object.entries(JOINTS).filter(([jk]) => b.know.joints[jk] || bench.joints[k - 1] === jk).map(([jk, j]) => `<option value="${jk}" ${bench.joints[k - 1] === jk ? 'selected' : ''}>${j.name}</option>`).join('');
-      h += `<div class="joint"><label class="sr" for="j${k}">Joint</label><select id="j${k}" data-j="${k - 1}">${opts}</select></div>`;
+      const js = Object.entries(JOINTS).filter(([jk]) => b.know.joints[jk] || bench.joints[k - 1] === jk);
+      h += `<div class="joint">${js.map(([jk, j]) => `<button class="jc ${bench.joints[k - 1] === jk ? 'on' : ''}" data-j="${k - 1}" data-jk="${jk}" data-sym="${jk === 'rub' ? 'rubJ' : jk}" title="${esc(j.name)}"><span>${esc(j.name)}</span></button>`).join('')}</div>`;
     }
-    const base = itemProps(b, p.src); const cls = base ? base.cls : '';
+    const base = itemProps(b, p.src);
     const ops = Object.entries(OPS).filter(([ok, op]) => base && opApplies(op, base) && (b.know.ops[ok] || p.ops.includes(ok)));
-    h += `<div class="part"><div class="ph"><i style="background:${CLS_COL[cls] || '#777'}"></i><b>${esc(itemName(p.src))}</b><button class="x" data-rm="${k}" aria-label="Remove part">×</button></div>`;
-    h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok); return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}">${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : ''}</button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
+    h += `<div class="part" data-slot="${k}"><div class="ph"><span class="pic" data-ic="${p.src}"></span><b>${esc(itemName(p.src))}</b><button class="x" data-rm="${k}" aria-label="Remove part">×</button></div>`;
+    h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok); return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}"><span>${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : ''}</span></button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
     h += `</div>`;
   });
-  const unk = unknownCount(b); h += bench.parts.length ? `<p class="note" style="align-self:center;padding:0 8px">${unk} ways of shaping and joining things are still unknown to your people. Try things out in the council to discover them.</p>` : '';
-  $('bRow').innerHTML = h || '<p class="note" style="padding:18px">Click materials on the left to lay them on the bench, left to right, like a handle running to a tip. Shape each one, choose how neighbouring parts are joined, and see what the result can do. Nothing is named for you.</p>';
+  if (bench.parts.length < 5) h += `<div class="dropz" id="bDrop"><span>${bench.parts.length ? 'Drag the next part here' : 'Drag a material here to start'}</span></div>`;
+  const unk = unknownCount(b);
+  $('bRow').innerHTML = h + (bench.parts.length ? `<p class="note" style="flex-basis:100%;margin:4px 2px 0">${unk} ways of shaping and joining things are still unknown to your people. Try things in the concept lab to discover them. Drop a material on a part to swap it.</p>` : '');
+  $('bRow').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 52)));
+  addSyms($('bRow'), 22);
+  if ($('bDrop')) dropTarget($('bDrop'), k => addPart(k));
+  $('bRow').querySelectorAll('[data-slot]').forEach(x => dropTarget(x, k => addPart(k, +x.dataset.slot)));
   $('bRow').querySelectorAll('[data-rm]').forEach(x => x.onclick = () => { const k = +x.dataset.rm; bench.parts.splice(k, 1); bench.joints.splice(Math.max(0, k - 1), 1); renderBench(); });
   $('bRow').querySelectorAll('[data-o]').forEach(x => x.onclick = () => { const p = bench.parts[+x.dataset.p], o = x.dataset.o; p.ops = p.ops.includes(o) ? p.ops.filter(q => q !== o) : [...p.ops, o]; renderBench(); });
-  $('bRow').querySelectorAll('[data-j]').forEach(x => x.onchange = () => { bench.joints[+x.dataset.j] = x.value; renderBench(); });
+  $('bRow').querySelectorAll('[data-jk]').forEach(x => x.onclick = () => { bench.joints[+x.dataset.j] = x.dataset.jk; renderBench(); });
   $('bCross').checked = bench.cross; $('bCross').disabled = bench.parts.length < 2 || !b.know.cross; $('bCross').parentElement.style.opacity = b.know.cross ? 1 : .45; $('bCross').parentElement.title = b.know.cross ? '' : 'Nobody has thought of this yet.'; $('bCross').onchange = e => { bench.cross = e.target.checked; renderBench(); };
   const ev = evaluate(b, bench);
   const cs = Object.entries(ev.caps).sort((a, c) => c[1] - a[1]);
@@ -2367,8 +2383,9 @@ function renderBench() {
   $('bMake').textContent = ag ? 'Keep one more' : 'Agree on it'; if (!ag && bench.parts.length) $('bUses').innerHTML += ` Talking it over first takes about ${fmt(talkDays(bench, !!bench.idea), 1)} evenings${b.fire.lit ? '' : ' (longer without a fire to sit around)'}.`;
   drawObject(ev);
   const inv = Object.entries(b.designs);
-  $('bKnown').innerHTML = inv.length ? inv.map(([k, d]) => `<button class="mat" data-load="${k}"><i style="background:${CLS_COL[d.props.cls] || '#777'}"></i><span>${esc(d.name)}</span><b>${fmt(b.items[k] || 0)}</b></button>`).join('') : '<p class="note">None yet.</p>';
-  $('bKnown').querySelectorAll('[data-load]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.load]; bench = JSON.parse(JSON.stringify(d.design)); bench.name = d.name; bench.qty = 1; bench.key = x.dataset.load; renderBench(); });
+  $('bKnown').innerHTML = ''; $('bKnown').className = 'inv';
+  for (const [k, d] of inv) { const el = tile(k, fmt(b.items[k] || 0), 'Open this design on the bench'); el.onclick = () => { bench = JSON.parse(JSON.stringify(d.design)); bench.name = d.name; bench.qty = 1; bench.key = k; renderBench(); }; $('bKnown').appendChild(el); }
+  if (!inv.length) $('bKnown').innerHTML = '<p class="note">None yet.</p>';
 }
 $('bMake').onclick = () => {
   const b = R.band; if (!bench.parts.length) return;
@@ -2697,6 +2714,7 @@ function renderLab() {
       el.appendChild(iconCanvas(it.k, 46, it.sample));
       const nm = it.sample ? 'New: talk it over' : itemName(it.k);
       el.insertAdjacentHTML('beforeend', `<span>${esc(nm)}</span><b>${labCount(b, it.k)}</b>`); el.title = it.sample ? `${SAMPLE[it.k].look}: talk it over first` : itemName(it.k);
+      if (!it.sample) makeDraggable(el, it.k);
       el.onclick = () => {
         if (it.sample) return labDiscuss(it.k);
         if (L.a === it.k) L.a = null; else if (L.c === it.k) L.c = null;
@@ -2711,10 +2729,11 @@ function renderLab() {
   slot('lA', L.a, 'Pick something'); const two = L.v && VERBS[L.v].two;
   slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
-  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" class="${L.v === k ? 'on' : ''}">${esc(v.name)}${v.two ? ' …' : ''}</button>`).join('');
+  if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
+  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`).join(''); addSyms($('lVerbs'), 22);
   $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0;
-  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Pick a thing on the left, then what to do with it.';
+  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
   $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; renderLab(); refreshTalk(true); };
   const last = L.last;
@@ -2740,6 +2759,55 @@ function renderLab() {
   $('lDesign').onclick = () => { closeLab(); openBench(); };
 }
 function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
+
+// ------------------------------------------------------------- little symbols for every action, shaping step and joint
+const SYM_OF = { strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
+  knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
+  none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };
+function drawSym(g, k, s) {
+  const u = s / 24, L = (pts, col, w) => strokeL(g, pts.map(([x, y]) => [x * u, y * u]), col, (w || 2) * u), B = (x, y, rx, ry, col, r) => blob(g, x * u, y * u, rx * u, ry * u, col, r);
+  const wood = '#c08a50', stone = '#b8b4aa', cord = '#e6d08a', ink = '#efe6d0', fire = '#f2a43a';
+  switch (k) {
+    case 'strike': B(8, 15, 5, 4, stone); B(16, 9, 5, 4, stone); L([[11, 6], [9, 3]], fire, 1.5); L([[13, 5], [14, 2]], fire, 1.5); L([[7, 9], [4, 7]], fire, 1.5); break;
+    case 'glance': B(9, 15, 6, 4, stone, -.4); L([[22, 3], [12, 11]], ink, 1.5); L([[12, 11], [15, 11]], ink, 1.5); L([[12, 11], [13, 8]], ink, 1.5); B(18, 18, 2.5, 1.2, '#2c2f36', .5); break;
+    case 'rub': L([[4, 19], [20, 5]], wood, 2.5); L([[4, 5], [20, 19]], wood, 2.5); L([[10, 3], [11, 1]], fire, 1); L([[14, 3], [13, 1]], fire, 1); break;
+    case 'scrape': L([[3, 18], [21, 18]], wood, 3); g.fillStyle = stone; g.beginPath(); g.moveTo(9 * u, 15 * u); g.lineTo(17 * u, 7 * u); g.lineTo(19 * u, 10 * u); g.lineTo(12 * u, 16 * u); g.fill(); L([[6, 14], [5, 11]], wood, 1); L([[8, 13], [8, 10]], wood, 1); break;
+    case 'press': L([[3, 12], [16, 12]], wood, 4); g.fillStyle = stone; g.beginPath(); g.moveTo(16 * u, 12 * u); g.lineTo(22 * u, 7 * u); g.lineTo(22 * u, 17 * u); g.fill(); L([[14, 10], [17, 12], [14, 14]], '#1b2721', 1); break;
+    case 'push': L([[2, 12], [12, 12]], stone, 3); L([[10, 9], [13, 12], [10, 15]], ink, 1.5); L([[14, 6], [22, 6]], wood, 3); L([[14, 18], [22, 18]], wood, 3); L([[22, 6], [22, 18]], wood, 3); break;
+    case 'wrap': L([[3, 12], [21, 12]], wood, 4); for (let i = 0; i < 4; i++) L([[9 + i * 2.2, 7], [11 + i * 2.2, 17]], cord, 1.3); break;
+    case 'across': L([[12, 22], [12, 7]], wood, 3); B(12, 6, 8, 2.5, stone); L([[10, 9], [14, 4]], cord, 1.2); L([[14, 9], [10, 4]], cord, 1.2); break;
+    case 'bend': g.strokeStyle = wood; g.lineWidth = 2.5 * u; g.beginPath(); g.arc(20 * u, 12 * u, 13 * u, Math.PI * .68, Math.PI * 1.32); g.stroke(); L([[10, 4], [10, 20]], cord, 1); break;
+    case 'twist': g.strokeStyle = cord; g.lineWidth = 1.6 * u; for (const ph of [0, Math.PI]) { g.beginPath(); for (let x = 3; x <= 21; x += .5) { const y = 12 + Math.sin(x * .7 + ph) * 4; x === 3 ? g.moveTo(x * u, y * u) : g.lineTo(x * u, y * u); } g.stroke(); } break;
+    case 'weave': for (let i = 0; i < 4; i++) { L([[4 + i * 5, 4], [4 + i * 5, 20]], i % 2 ? '#9fb070' : '#c9b27a', 2.5); L([[3, 5 + i * 5], [21, 5 + i * 5]], i % 2 ? '#c9b27a' : '#9fb070', 2.5); } break;
+    case 'pinch': g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(5 * u, 10 * u); g.lineTo(19 * u, 10 * u); g.quadraticCurveTo(19 * u, 20 * u, 12 * u, 20 * u); g.quadraticCurveTo(5 * u, 20 * u, 5 * u, 10 * u); g.fill(); B(12, 10, 7, 2, '#6a3a20'); L([[8, 6], [10, 3]], ink, 1.3); L([[16, 6], [14, 3]], ink, 1.3); break;
+    case 'fire': case 'kiln': case 'harden': {
+      if (k === 'kiln') { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(7 * u, 5 * u); g.lineTo(17 * u, 5 * u); g.lineTo(15 * u, 13 * u); g.lineTo(9 * u, 13 * u); g.fill(); }
+      if (k === 'harden') { L([[4, 6], [18, 6]], wood, 3); g.fillStyle = wood; g.beginPath(); g.moveTo(18 * u, 4 * u); g.lineTo(22 * u, 6 * u); g.lineTo(18 * u, 8 * u); g.fill(); }
+      g.fillStyle = fire; g.beginPath(); g.moveTo(12 * u, (k === 'fire' ? 3 : 9) * u); g.quadraticCurveTo(19 * u, 15 * u, 12 * u, 22 * u); g.quadraticCurveTo(5 * u, 15 * u, 12 * u, (k === 'fire' ? 3 : 9) * u); g.fill();
+      g.fillStyle = '#ffe08a'; g.beginPath(); g.ellipse(12 * u, 18 * u, 2.5 * u, 3.5 * u, 0, 0, 7); g.fill(); break; }
+    case 'sun': B(12, 12, 5, 5, '#f2c84a'); for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; L([[12 + Math.cos(a) * 7, 12 + Math.sin(a) * 7], [12 + Math.cos(a) * 10, 12 + Math.sin(a) * 10]], '#f2c84a', 1.5); } break;
+    case 'thread': g.strokeStyle = cord; g.lineWidth = 1.3 * u; g.beginPath(); g.arc(12 * u, 8 * u, 9 * u, .3, Math.PI - .3); g.stroke(); B(12, 17, 2.5, 2.5, '#e6dcc4'); B(7, 15, 2, 2, '#e6dcc4'); B(17, 15, 2, 2, '#e6dcc4'); break;
+    case 'smear': L([[4, 18], [20, 18]], '#c8906a', 4); L([[9, 18], [15, 18]], '#8a2a20', 1.5); g.fillStyle = '#d9a441'; g.beginPath(); g.moveTo(12 * u, 3 * u); g.quadraticCurveTo(17 * u, 10 * u, 12 * u, 13 * u); g.quadraticCurveTo(7 * u, 10 * u, 12 * u, 3 * u); g.fill(); break;
+    case 'soak': g.fillStyle = '#8a6a4a'; g.beginPath(); g.moveTo(5 * u, 10 * u); g.lineTo(19 * u, 10 * u); g.lineTo(16 * u, 21 * u); g.lineTo(8 * u, 21 * u); g.fill(); B(12, 10, 7, 2, '#5aa6d0'); B(9, 5, 1.3, 2, '#5aa6d0'); B(15, 4, 1.3, 2, '#5aa6d0'); break;
+    case 'flake': g.fillStyle = '#2c2f36'; g.beginPath(); g.moveTo(5 * u, 18 * u); g.lineTo(12 * u, 4 * u); g.lineTo(19 * u, 18 * u); g.closePath(); g.fill(); L([[12, 4], [19, 18]], '#f4f1e8', 1.2); L([[12, 4], [5, 18]], '#f4f1e8', 1.2); break;
+    case 'grind': B(12, 17, 9, 4, '#a08a6a'); B(12, 11, 4, 3, stone); g.strokeStyle = ink; g.lineWidth = 1.2 * u; g.beginPath(); g.arc(12 * u, 11 * u, 7 * u, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); L([[18, 6], [19, 8], [17, 8]], ink, 1.2); break;
+    case 'point': L([[3, 18], [16, 8]], wood, 3.5); g.fillStyle = wood; g.beginPath(); g.moveTo(14 * u, 6 * u); g.lineTo(22 * u, 3 * u); g.lineTo(18 * u, 10 * u); g.fill(); break;
+    case 'split': L([[3, 12], [13, 12]], wood, 4); L([[13, 11], [21, 6]], wood, 2.5); L([[13, 13], [21, 18]], wood, 2.5); break;
+    case 'apart': L([[3, 12], [10, 12]], wood, 4); B(17, 12, 4, 3, stone); break;
+    case 'wedgelash': L([[3, 12], [14, 12]], wood, 4); g.fillStyle = stone; g.beginPath(); g.moveTo(13 * u, 12 * u); g.lineTo(22 * u, 7 * u); g.lineTo(22 * u, 17 * u); g.fill(); for (let i = 0; i < 3; i++) L([[9 + i * 2, 8], [10 + i * 2, 16]], cord, 1.2); break;
+    default: B(12, 12, 4, 4, ink);
+  }
+}
+function symCanvas(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; cv.className = 'sym'; const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round'; drawSym(g, SYM_OF[k] || k, s); return cv; }
+// put a symbol in front of every element marked data-sym
+function addSyms(root, s) { root.querySelectorAll('[data-sym]').forEach(x => { if (!x.querySelector('canvas.sym')) x.prepend(symCanvas(x.dataset.sym, s || 22)); }); }
+// drag and drop: inventory tiles carry their key, drop targets get it
+function makeDraggable(el, k) { el.draggable = true; el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', k); e.dataTransfer.effectAllowed = 'copy'; document.body.classList.add('dragging'); }); el.addEventListener('dragend', () => document.body.classList.remove('dragging')); }
+function dropTarget(el, f) {
+  el.addEventListener('dragover', e => { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; el.classList.add('over'); });
+  el.addEventListener('dragleave', () => el.classList.remove('over'));
+  el.addEventListener('drop', e => { e.preventDefault(); el.classList.remove('over'); const k = e.dataTransfer.getData('text/plain'); if (k) f(k); });
+}
 
 }
 
