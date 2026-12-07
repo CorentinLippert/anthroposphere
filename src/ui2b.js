@@ -123,7 +123,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
   if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }
   // trees, drawn back to front inside the tile
-  const bio = R.bioC[i];
+  const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
   if (bio > 3) {
     const n = Math.min(6, Math.ceil(bio / 7)), size = .6 + .45 * clamp(bio / CFG.FOREST_K, 0, 1), conifer = R.elev[i] > .55;
     const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * .8, .1 + hash2(x, y, k * 3 + 2) * .8, k]);
@@ -136,6 +136,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
       else { const rr = z * .32 * size, cy2 = py - hgt * .62, hue = hash2(x, y, k + 50); g.fillStyle = hue > .5 ? '#2d5a26' : '#33622a'; for (const [ox, oy, rf] of [[-.45, .15, .7], [.45, .15, .7], [0, -.3, .75], [0, .1, .85]]) { g.beginPath(); g.arc(px + ox * rr, cy2 + oy * rr, rr * rf, 0, 7); g.fill(); } g.fillStyle = hue > .5 ? '#4f8a3a' : '#5a9440'; g.beginPath(); g.arc(px - rr * .25, cy2 - rr * .35, rr * .45, 0, 7); g.fill(); g.fillStyle = 'rgba(190,220,120,.35)'; g.beginPath(); g.arc(px - rr * .35, cy2 - rr * .5, rr * .2, 0, 7); g.fill(); if (R.day % 360 > 200 && R.day % 360 < 270) { g.fillStyle = 'rgba(214,140,50,.55)'; g.beginPath(); g.arc(px + rr * .3, py - hgt * .6, rr * .5, 0, 7); g.fill(); } }
     }
   }
+  if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   // herds
   for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
@@ -171,6 +172,7 @@ function overlayVal(i) {
   switch (ui.overlay) {
     case 'soilW': return [R.soilW[i] / CFG.SOIL_CAP, 'water']; case 'gw': return [R.gw[i] / 1600, 'water'];
     case 'bioC': return [R.bioC[i] / CFG.FOREST_K, 'f']; case 'herbC': return [R.herbC[i] / 1.2, 'f'];
+    case 'picked': return [(1 - R.picked[i]) * Math.min(1, R.herbC[i] / .6 + R.bioC[i] / 20), 'f'];
     case 'minN': return [R.minN[i] / 120, 'n']; case 'rain': return [R.fRain[i] / 12, 'water'];
   }
   return null;
@@ -233,6 +235,7 @@ function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
   $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, day ${doy % 90 + 1}`;
+  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${b.daysHere || 0} days at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
   $('hWeather').textContent = `${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`;
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
   if (on('pBand') || on('pStores')) refreshBand(force);
@@ -279,8 +282,10 @@ function refreshBand(force) {
 function refreshTile() {
   const i = ui.sel, b = R.band; if (i < 0) { $('pTile').innerHTML = '<p class="note">Click any tile on the map.</p>'; return; }
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
-  const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
+  const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
+  if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src));
     h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
@@ -351,7 +356,7 @@ function refreshFinds(force) {
   el.innerHTML = h;
   el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { toast(testFind(R, b, x.dataset.f, x.dataset.t)); refreshFinds(true); });
 }
-const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food' };
+const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song' };
 function techName(k) { return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -359,7 +364,7 @@ function techGraph(b) {
   const add = (id, kind, label, sub) => { if (!nodes.has(id)) nodes.set(id, { id, kind, label, sub, ins: [] }); };
   for (const k in RAW) if ((b.items[k] || 0) > 0 || b.known[k]) add(k, 'mat', RAW[k].name, RAW[k].cls);
   for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', FINDS[f].look, FINDS[f].use.split(/[:.]/)[0]);
-  for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
+  for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
   for (const k in b.designs) { const d = b.designs[k], c = Object.entries(d.props.caps || {}).sort((x, y) => y[1] - x[1])[0]; add(k, 'inv', d.name, c ? `${CAPS[c[0]].toLowerCase()} ${c[1]}${d.by ? ' · idea of ' + d.by : ''}` : 'not much use'); }
   const link = (a, c) => { if (a && c && a !== c && nodes.has(a) && nodes.has(c)) { edges.add(a + '>' + c); } };
@@ -378,13 +383,13 @@ function techGraph(b) {
   for (const id of nodes.keys()) nodes.get(id).d = dep(id);
   return { nodes, edges };
 }
-const TREE_COL = { mat: '#a08a5e', find: '#b38ad9', tech: '#5fb2e3', fire: '#e8664f', inv: '#f2a43a' };
+const TREE_COL = { mat: '#a08a5e', find: '#b38ad9', tech: '#5fb2e3', food: '#86bb5c', med: '#e88aa8', spirit: '#e6c75a', fire: '#e8664f', inv: '#f2a43a' };
 function refreshTree(force) {
   const b = R.band, el = $('pTree'), { nodes, edges } = techGraph(b);
   const sig = nodes.size + ':' + edges.size + ':' + Object.values(b.designs).map(d => d.name).join(',');
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   const cols = []; for (const n of nodes.values()) (cols[n.d] = cols[n.d] || []).push(n);
-  const W = 176, H = 42, GX = 58, GY = 12, order = { mat: 0, find: 1, tech: 2, fire: 3, inv: 4 };
+  const W = 176, H = 42, GX = 58, GY = 12, order = { mat: 0, find: 1, tech: 2, food: 2, med: 2, spirit: 2, fire: 3, inv: 4 };
   cols.forEach((c, ci) => { c.sort((x, y) => ci === 0 ? order[x.kind] - order[y.kind] || x.label.localeCompare(y.label) : (x.py - y.py) || order[x.kind] - order[y.kind]); c.forEach((n, k) => { n.x = 14 + ci * (W + GX); n.y = 34 + k * (H + GY); }); if (cols[ci + 1]) cols[ci + 1].forEach(m => m.py = m.ins.length ? m.ins.reduce((a, id) => a + nodes.get(id).y, 0) / m.ins.length : 1e9); });
   const unk = unknownCount(b), nc = cols.length, w = 28 + (nc + (unk ? 1 : 0)) * (W + GX), h = 50 + Math.max(...cols.map(c => c ? c.length : 0), 3) * (H + GY);
   let svg = `<svg width="${w}" height="${h}" role="img" aria-label="Tech tree">`;
@@ -395,7 +400,7 @@ function refreshTree(force) {
   for (const n of nodes.values()) svg += `<g><title>${esc(n.label)}${n.sub ? ' — ' + esc(n.sub) : ''}</title><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="7" fill="#22312a" stroke="${TREE_COL[n.kind]}" stroke-opacity=".7"/><rect x="${n.x}" y="${n.y}" width="5" height="${H}" rx="2" fill="${TREE_COL[n.kind]}"/><text x="${n.x + 12}" y="${n.y + 17}">${esc(cut(n.label, 22))}</text><text class="sub" x="${n.x + 12}" y="${n.y + 33}">${esc(cut(n.sub || '', 28))}</text></g>`;
   if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">${unk} ideas nobody has had</text>`; }
   svg += '</svg>';
-  el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['find', 'Understood find'], ['tech', 'Technique someone noticed'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
+  el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
 }
 function describeDesign(b, d) {
   const part = p => (p.ops.length ? p.ops.map(o => OPS[o].name.toLowerCase()).join(', ') + ': ' : '') + itemName(p.src).toLowerCase();
@@ -447,6 +452,7 @@ $('bClose').onclick = closeBench; $('bClear').onclick = () => { bench = { parts:
 const CLS_COL = { wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };
 function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
+  drawHero($('bHero'), b);
   const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k]));
   $('bMats').innerHTML = mats.length ? mats.map(k => { const p = itemProps(b, k); return `<button class="mat" data-k="${k}" title="${esc(RAW[k] ? RAW[k].note : capLine(p.caps))}"><i style="background:${CLS_COL[p.cls] || '#777'}"></i><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`; }).join('') : '<p class="note">You hold nothing. Send people to gather.</p>';
   $('bMats').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: x.dataset.k, ops: [] }); renderBench(); });
@@ -498,6 +504,44 @@ $('bMake').onclick = () => {
   bench.idea = null;
   bench.key = key; renderBench();
 };
+// the picture at the top of the design screen: your own people, talking it over at the fire
+function drawHero(cv, b) {
+  const r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1, W = r.width, H = r.height; if (!W) return; cv.width = W * dpr; cv.height = H * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#2a2140'); sky.addColorStop(.55, '#6b3a3a'); sky.addColorStop(.56, '#2a2a1e'); sky.addColorStop(1, '#16140e'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,240,200,.7)'; for (let k = 0; k < 40; k++) g.fillRect(hash2(k, 1, 5) * W, hash2(k, 2, 5) * H * .45, 1.3, 1.3);
+  g.fillStyle = '#1d1a12'; g.beginPath(); g.moveTo(0, H * .58); for (let x = 0; x <= W; x += 40) g.lineTo(x, H * .56 - 14 * Math.sin(x / 90) - 8 * hash2(x, 3, 5)); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  const fx = W / 2, fy = H * .86, lit = b.fire.lit;
+  if (lit) { const gl = g.createRadialGradient(fx, fy, 4, fx, fy, W * .35); gl.addColorStop(0, 'rgba(255,170,70,.55)'); gl.addColorStop(1, 'rgba(255,170,70,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); flame(g, fx, fy, 46, performance.now() / 1000); }
+  else { g.fillStyle = '#3a2a1c'; g.beginPath(); g.ellipse(fx, fy, 22, 6, 0, 0, 7); g.fill(); }
+  const ad = b.people.filter(p => p.age >= 12).slice(0, 10), n = ad.length, c = clothing(b);
+  const icons = ['stone', 'stick', 'cord', 'spark', 'hand', 'bowl'];
+  ad.forEach((p, k) => {
+    const side = k % 2 ? 1 : -1, slot = Math.floor(k / 2), x = fx + side * (70 + slot * 62), y = fy + 4 - slot * 3, s = 13 - slot * .6, d = -side;
+    const L = personLook(b, p, k), skin = L.skin;
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, s * 1.3, s * .3, 0, 0, 7); g.fill();
+    g.lineCap = 'round'; g.strokeStyle = skin; g.lineWidth = s * .5; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * 1.1 * d, y - s * .3); g.lineTo(x + s * 1.2 * d, y); g.stroke();
+    g.lineWidth = s * .85; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * .15 * d, y - s * 2); g.stroke();
+    const wear = { cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear];
+    if (L.wear === 'cloak' || L.wear === 'raw') { g.fillStyle = wear; g.beginPath(); g.moveTo(x - s * .7, y - s * 2.1); g.lineTo(x + s * .8, y - s * 2.1); g.lineTo(x + s * .9, y - s * .2); g.lineTo(x - s * .9, y - s * .2); g.fill(); }
+    else { g.fillStyle = wear; g.fillRect(x - s * .5, y - s * .7, s, s * .5); }
+    const talk = Math.sin(performance.now() / 400 + k * 1.7) > 0;
+    g.strokeStyle = skin; g.lineWidth = s * .32; g.beginPath(); g.moveTo(x + s * .1 * d, y - s * 1.8); g.lineTo(x + s * (talk ? 1.1 : .6) * d, y - s * (talk ? 2.4 : 1.1)); g.stroke();
+    g.fillStyle = skin; g.beginPath(); g.arc(x + s * .2 * d, y - s * 2.5, s * .55, 0, 7); g.fill();
+    g.fillStyle = L.hair; g.beginPath(); g.arc(x + s * .2 * d, y - s * 2.6, s * .58, Math.PI, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + s * .2 * d - s * .3 * d, y - s * 2.45, s * .4, 0, 7); g.fill();
+    if (L.ochre) { g.fillStyle = '#b3402a'; g.fillRect(x + s * .3 * d - 2, y - s * 2.4, s * .4, 1.5); }
+    if (talk && k < 6) { // a speech bubble with a sketch of the idea
+      const bx = x + s * .9 * d, by = y - s * 4.2; g.fillStyle = 'rgba(239,233,214,.92)'; g.beginPath(); g.ellipse(bx, by, 17, 12, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(bx - 4 * d, by + 9); g.lineTo(x + s * .4 * d, y - s * 3.1); g.lineTo(bx + 2 * d, by + 10); g.fill();
+      const ic = icons[(k + Math.floor(R.day / 3)) % icons.length]; g.strokeStyle = '#3a2a1c'; g.fillStyle = '#3a2a1c'; g.lineWidth = 2;
+      if (ic === 'stone') { g.beginPath(); g.moveTo(bx - 7, by + 4); g.lineTo(bx - 2, by - 6); g.lineTo(bx + 8, by - 2); g.lineTo(bx + 4, by + 5); g.closePath(); g.fill(); }
+      else if (ic === 'stick') { g.beginPath(); g.moveTo(bx - 9, by + 5); g.lineTo(bx + 9, by - 5); g.stroke(); }
+      else if (ic === 'cord') { g.beginPath(); for (let t = 0; t <= 12; t++) g.lineTo(bx - 9 + t * 1.5, by + Math.sin(t) * 3); g.stroke(); }
+      else if (ic === 'spark') { g.fillStyle = '#d9741c'; g.beginPath(); g.moveTo(bx, by - 8); g.quadraticCurveTo(bx + 7, by + 2, bx, by + 6); g.quadraticCurveTo(bx - 7, by + 2, bx, by - 8); g.fill(); }
+      else if (ic === 'hand') { g.fillStyle = '#a8432a'; g.beginPath(); g.arc(bx, by + 1, 5, 0, 7); g.fill(); for (let f = -2; f <= 2; f++) g.fillRect(bx + f * 2.2 - 1, by - 8, 2, 6); }
+      else { g.beginPath(); g.arc(bx, by - 2, 7, 0, Math.PI); g.stroke(); }
+    }
+  });
+  g.fillStyle = 'rgba(239,233,214,.85)'; g.font = '13px Rubik, sans-serif'; g.fillText(lit ? 'Around the fire, the band talks the idea through.' : 'In the dark, the band talks the idea through. A fire would help.', 14, 22);
+}
 function drawObject(ev) {
   const cv = $('bObj'), r = cv.getBoundingClientRect(), dpr = devicePixelRatio || 1; cv.width = r.width * dpr; cv.height = r.height * dpr; const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   g.clearRect(0, 0, r.width, r.height); const parts = ev.parts; if (!parts.length) return;
@@ -533,6 +577,7 @@ function frame(now) {
     if (n) ui.dirty = true;
   }
   if (R && R.band && !busy) stepPeople(dt);
+  if (R && $('bench').classList.contains('on') && now - (ui.heroT || 0) > 90) { ui.heroT = now; drawHero($('bHero'), R.band); }
   if (R && !busy && now - (ui.drawn || 0) > 40) { drawIso(now); ui.drawn = now; }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; refreshPanels(); }
 }

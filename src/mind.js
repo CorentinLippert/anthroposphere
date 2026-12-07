@@ -12,7 +12,7 @@ function someAdult(R, b) { const a = b.people.filter(p => p.age >= 12); return a
 // ---------------------------------------------------------------- insights
 // p = chance per day while the condition holds. {n} is the person who noticed it.
 const has = (b, k, n = 1) => (b.items[k] || 0) >= n;
-const knows = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (k === 'cross' && b.know.cross));
+const knows = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (b.know.misc && b.know.misc[k]) || (k === 'cross' && b.know.cross));
 const INSIGHTS = [
   { k: 'knapHeavy', t: 'op', p: .04, c: (b) => has(b, 'pebble') || has(b, 'flint'), s: '{n} struck two stones hard together. One split and left a sharp edge: stones can be broken on purpose.' },
   { k: 'knapThin', t: 'op', p: .05, c: (b) => knows(b, 'knapHeavy') && has(b, 'flint'), s: '{n} struck flint with glancing blows. It peels off thin flakes, sharper than anything in camp.' },
@@ -32,10 +32,17 @@ const INSIGHTS = [
   { k: 'grind', t: 'op', p: .008, c: (b) => has(b, 'pebble') || has(b, 'bone'), s: '{n} rubbed it on a rough stone for a long time. It came out smooth and keen.' },
   { k: 'smoke', t: 'food', p: .04, c: (b) => b.fire.lit && (b.stats.hunted > 0 || b.stats.fished > 0), s: '{n} hung food above the fire. Days later it was still good: smoke keeps food.' },
   { k: 'dry', t: 'food', p: .015, c: (b, cp, R) => seasonOf(R) === 1 || seasonOf(R) === 2, s: '{n} laid food out in the sun and wind. It shrivelled but did not rot: dried food keeps.' },
+  { k: 'seedmeal', t: 'food', s: '{n} crushed wild seed between two stones. The meal is good to eat, and seed keeps for months: something to live on in winter.' },
+  { k: 'poultice', t: 'med', s: '{n} smeared pine resin into a cut. It stayed clean and closed quickly.' },
+  { k: 'tea', t: 'med', s: '{n} soaked the bitter bark in water and drank it. Aches and fever ease: the band has its first medicine.' },
+  { k: 'bandage', t: 'med', s: '{n} wrapped a wound tightly with soft bark. The bleeding stopped.' },
+  { k: 'paint', t: 'spirit', s: '{n} rubbed red earth onto the rock and left the shape of a hand. People stand in front of it a long time.' },
+  { k: 'ornament', t: 'spirit', s: '{n} threaded pieces of bone onto a cord and wore them. Others want one too: it says who belongs to the band.' },
+  { k: 'rhythm', t: 'spirit', s: '{n} beat two sticks together in a steady rhythm. Everyone joined in, and the evening became a song.' },
   { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
   { k: 'fireClay', t: 'op', p: .05, c: (b) => knows(b, 'shapePot') && b.fire.lit, s: '{n} put shaped clay in the embers. It came out hard as stone and no longer softens in water.' },
 ];
-function knowInit(b) { b.know = { ops: {}, joints: { none: 1 }, food: {}, cross: false, who: {}, from: {}, order: [], sawFire: false }; b.ideas = []; b.talks = []; b.finds = {}; }
+function knowInit(b) { b.know = { ops: {}, joints: { none: 1 }, food: {}, misc: {}, cross: false, who: {}, from: {}, order: [], sawFire: false }; b.ideas = []; b.talks = []; b.finds = {}; }
 function insightStep(R, b, caps) {
   const n = adults(b); if (!n) return;
   const talk = councilPower(b); // more people and a fire = more ideas shared
@@ -53,9 +60,11 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)); }
+function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
+function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
-const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [] };
+const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'] };
 function inspiredBy(b, k, caps) {
   return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
 }
@@ -223,10 +232,13 @@ const VERBS = {
   pinch:  { name: 'Pinch and press into shape', two: false },
   fire:   { name: 'Hold in the fire', two: false },
   sun:    { name: 'Lay out in the sun and wind', two: false },
+  thread: { name: 'Thread onto', two: true },
+  smear:  { name: 'Smear into a cut', two: false },
+  soak:   { name: 'Soak in water and drink', two: false },
 };
-function expProps(b, k) { if (k === '_food') return { cls: 'food', name: 'Food' }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
-function expHas(b, k) { return k === '_food' ? b.foodC > 1e-6 : (b.items[k] || 0) >= 1; }
-function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); if (b.foodC > 1e-6) l.push('_food'); return l; }
+function expProps(b, k) { if (k === '_food') return { cls: 'food', name: 'Food' }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
+function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k === '_food' ? b.foodC > 1e-6 : (b.items[k] || 0) >= 1; }
+function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); if (b.foodC > 1e-6) l.push('_food'); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
 const stoneLike = p => p && p.cls === 'stone';
 const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 // returns [technique found or null, what happened]
@@ -234,9 +246,12 @@ function judge(b, R, v, a, c) {
   const A = expProps(b, a), C = c ? expProps(b, c) : null, either = f => (f(A, C) ? [A, C] : C && f(C, A) ? [C, A] : null);
   const sharp = p => p && p.cut >= 10;
   switch (v) {
-    case 'strike': if (stoneLike(A) && stoneLike(C)) return knows(b, 'knapHeavy') ? [null, 'Chips fly off, as expected.'] : ['knapHeavy', '']; if (stoneLike(A) || stoneLike(C)) return [null, 'The softer one just gets dented.']; return [null, 'A dull thud. Nothing breaks.'];
+    case 'strike': if (A.cls === 'wood' && C && C.cls === 'wood') return knows(b, 'rhythm') ? [null, 'Tock, tock. Everyone knows the song now.'] : ['rhythm', ''];
+      if (stoneLike(A) && stoneLike(C)) return knows(b, 'knapHeavy') ? [null, 'Chips fly off, as expected.'] : ['knapHeavy', '']; if (stoneLike(A) || stoneLike(C)) return [null, 'The softer one just gets dented.']; return [null, 'A dull thud. Nothing breaks.'];
     case 'glance': if (!(stoneLike(A) && stoneLike(C))) return [null, 'That does nothing useful.']; if (!knows(b, 'knapHeavy')) return [null, 'The stone skids off. Maybe first find out how stones break at all.']; if (a !== 'flint' && c !== 'flint') return [null, 'Cobbles only crumble. A glassier stone might peel instead.']; return knows(b, 'knapThin') ? [null, 'More thin flakes. You know this already.'] : ['knapThin', ''];
     case 'rub': { if (woodLike(A) && woodLike(C) && A.cls === 'wood' && C.cls === 'wood') return knows(b, 'rub') ? [null, 'Warm again. You know this.'] : ['rub', ''];
+      if (either((x, y) => x.cls === 'seed' && y.cls === 'stone')) return knows(b, 'seedmeal') ? [null, 'More meal. You know this.'] : ['seedmeal', ''];
+      if (either((x, y) => x.find === 'ochre' && (y.cls === 'stone' || y.cls === 'hide'))) return knows(b, 'paint') ? [null, 'Red marks again. You know this.'] : ['paint', ''];
       const g = either((x, y) => (x.cls === 'bone' || x.cls === 'stone') && y.cls === 'stone'); if (g) return knows(b, 'grind') ? [null, 'Smoother. You know this.'] : ['grind', ''];
       return [null, 'Nothing much happens.']; }
     case 'scrape': { const w = either((x, y) => woodLike(x) && sharp(y)); if (w) return knows(b, 'point') ? [null, 'Shavings curl off. You know this.'] : ['point', ''];
@@ -245,7 +260,8 @@ function judge(b, R, v, a, c) {
       return [null, 'Nothing comes of it.']; }
     case 'press': { if (sharp(A) && woodLike(C)) return knows(b, 'split') ? [null, 'It splits again. You know this.'] : ['split', '']; if (woodLike(C)) return [null, 'It will not go in. It needs a sharp edge.']; return [null, 'Nothing.']; }
     case 'push': { if (!woodLike(C)) return [null, 'There is nothing to push it into.']; if (!C.slot) return [null, knows(b, 'split') ? 'It will not go in. Split the end first.' : 'It will not go in. If only the end were open.']; return knows(b, 'wedge') ? [null, 'It sits in the split. You know this.'] : ['wedge', '']; }
-    case 'wrap': { if (!A || !A.isCord) return [null, 'Too stiff to wrap around anything. Something long and thin and bendy might.']; if (C && C.slot && knows(b, 'lash') && knows(b, 'wedge') && !knows(b, 'wedgeLash')) return ['wedgeLash', '']; return knows(b, 'lash') ? [null, 'It holds. You know this.'] : ['lash', '']; }
+    case 'wrap': { if (A && (a === 'bark' || A.cls === 'hide' || A.scraped) && !A.isCord) return knows(b, 'bandage') ? [null, 'A neat wrapping. You know this: it binds wounds.'] : ['bandage', ''];
+      if (!A || !A.isCord) return [null, 'Too stiff to wrap around anything. Something long and thin and bendy might.']; if (C && C.slot && knows(b, 'lash') && knows(b, 'wedge') && !knows(b, 'wedgeLash')) return ['wedgeLash', '']; return knows(b, 'lash') ? [null, 'It holds. You know this.'] : ['lash', '']; }
     case 'across': { if (!knows(b, 'lash')) return [null, 'There is no way to make it stay. Something to tie with first.']; if (!hasCord(b)) return [null, 'You need a cord to tie with.']; if (stoneLike(A) && woodLike(C)) return knows(b, 'cross') ? [null, 'A head across a handle. You know this.'] : ['cross', '']; return [null, 'It flops about. A heavy stone across a stick might be more interesting.']; }
     case 'bend': { if (!(A && A.cls === 'wood' && (A.flex || 0) >= .3)) return [null, 'It does not bend, it breaks.']; if (!(C && C.isCord)) return [null, 'It springs back. Something to tie the ends with would hold the bend.']; return knows(b, 'string') ? [null, 'It twangs. You know this.'] : ['string', '']; }
     case 'twist': { if (A && (A.cls === 'fiber' || A.cls === 'reed') && !A.isCord) return knows(b, 'twist') ? [null, 'More cord. You know this.'] : ['twist', '']; return [null, 'It does not twist into anything.']; }
@@ -259,6 +275,9 @@ function judge(b, R, v, a, c) {
       if (A.cls === 'resin') return knows(b, 'glue') ? [null, 'Runny glue. You know this.'] : ['glue', ''];
       return [null, 'It blackens. Nothing else.']; }
     case 'sun': { if (A.cls !== 'food') return [null, A.cls === 'clay' ? 'It dries and cracks.' : 'It just dries.']; if (R.T < 8 || R.rainToday > 2) return [null, 'Too cold and damp: it goes mouldy. Try on a warm dry day.']; return knows(b, 'dry') ? [null, 'Dried. You know this.'] : ['dry', '']; }
+    case 'thread': { if (A && A.cls === 'bone' && C && C.isCord) return knows(b, 'ornament') ? [null, 'Another necklace. You know this.'] : ['ornament', '']; if (A && A.cls === 'bone') return [null, 'There is nothing to thread it onto. A cord would do.']; return [null, 'It will not thread.']; }
+    case 'smear': { if (A && A.cls === 'resin') return knows(b, 'poultice') ? [null, 'Clean and closed. You know this.'] : ['poultice', '']; if (A && A.find) return [null, A.find === 'willow' ? 'It eases the sting a little. Maybe it works better from the inside.' : 'It does nothing for the cut.']; return [null, 'It only makes the cut dirty.']; }
+    case 'soak': { if (A && A.find === 'willow') return knows(b, 'tea') ? [null, 'Bitter tea. You know this.'] : ['tea', '']; if (A && A.food || (A && A.find && FINDS[A.find].poison)) return [null, 'The drinker feels sick. Careful.']; return [null, 'Just wet.']; }
   }
   return [null, 'Nothing.'];
 }
@@ -271,7 +290,7 @@ function experiment(R, b, v, a, c) {
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
   const ins = INSIGHTS.find(i => i.k === k);
-  if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else b.know.cross = true;
+  if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && x !== '_food'));
   const text = ins.s.replace('{n}', who); b.tried[0].text = text;
   msg(R, text, 'good'); return { ok: true, text, k };

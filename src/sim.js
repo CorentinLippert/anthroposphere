@@ -543,6 +543,14 @@ function prehistoryInit(R) {
   let rv = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) rv++;
   R.fishC = rv * .0012; R.fish0 = R.fishC; R.rivers = rv;
   R.fires = []; // burning tiles
+  // how picked-over the wild food on each tile is (0 fresh, 1 stripped); it grows back over a season or two
+  R.picked = new Float32Array(R.N);
+  // caves: in steep rock faces and in cliffs above the sea
+  R.cave = new Uint8Array(R.N); const cc = [];
+  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; let steep = 0, sea = false; for (const j of nbrs8(R, i)) { steep = Math.max(steep, R.elev[i] - R.elev[j]); if (R.type[j] === 1) sea = true; }
+    if ((steep > .09 && R.elev[i] > .45) || (sea && R.elev[i] > .22 && steep > .1)) cc.push([hash2(i, 31, R.seed), i]); }
+  cc.sort((a, b) => a[0] - b[0]); const caves = [];
+  for (const [, i] of cc) { if (caves.length >= 7) break; if (caves.some(j => dist(R, i, j) < 6)) continue; caves.push(i); R.cave[i] = 1; }
 }
 function prehistoryStep(R, T, doy) {
   const S = R.S;
