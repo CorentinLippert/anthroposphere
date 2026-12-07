@@ -108,6 +108,20 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .ops{display:flex;flex-direction:column;gap:4px}.op{font-size:13px;padding:5px 8px;min-height:30px;text-align:left}.op small{display:block;color:#e0a070;font-size:11.5px}
 .joint{display:flex;align-items:center}.joint select{font-size:13px;max-width:150px}
 .objwrap{position:relative;height:130px;margin-top:10px;background:linear-gradient(#1e2a23,#16201b);border-radius:12px}.objwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.lgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.15fr) minmax(280px,1fr);gap:18px;padding:16px}
+.lcol h3{font-size:16px;color:var(--fire);margin:4px 0 8px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-bottom:12px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:96px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.2;text-align:center}
+.ic span{color:var(--ink);overflow-wrap:anywhere;max-width:100%}.try a{color:var(--fire)}.ic b{font-weight:500;color:var(--mute);font-size:11.5px}.ic.sel{outline:2px solid var(--fire);background:#2a2a1c}.ic.isnew span{color:#f2c27a}
+.combo{display:flex;align-items:center;gap:10px}.plus{font-size:26px;color:var(--mute)}
+.slot{flex:1;min-height:120px;border:2px dashed var(--line);border-radius:14px;background:#111a16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute);font-size:13.5px}
+.slot.full{border-style:solid;border-color:var(--fire);color:var(--ink)}.slot.off{opacity:.35}
+.verbs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.verbs button{font-size:13px;padding:5px 9px;min-height:32px;border-radius:16px}.verbs button.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
+.say{font-size:15px;color:var(--ink);min-height:22px}.big{width:100%;font-size:17px;min-height:44px}
+.res{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14.5px}.res.hit{background:#24361f;border:1px solid var(--good)}.resb{margin-top:8px}
+.samp{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px;margin-bottom:6px;font-size:13.5px}.samp button{grid-column:2;justify-self:start}
+.proj{display:grid;grid-template-columns:36px minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.proj small{display:block;color:var(--mute);font-size:12px}.proj output{text-align:center}
+@media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
@@ -202,6 +216,28 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
         <label for="bName" class="note">Name it yourself</label>
         <input type="text" id="bName" maxlength="28" placeholder="Your word for it" style="width:100%">
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><button id="bMake" class="primary">Agree on it</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="lab">
+  <div class="sheet">
+    <canvas id="lHero" class="hero" aria-label="Your people looking at things together around the fire"></canvas>
+    <div class="shead"><h2>The concept lab</h2><span class="note">Your people sit together with what they have. You guide their hands: pick things, pick what to do with them. Only what the band has talked over can be used.</span><span class="spacer"></span><span class="note" id="lTries"></span><button id="lClose">Close</button></div>
+    <div class="lgrid">
+      <div class="lcol"><div id="lInv"></div></div>
+      <div class="lcol">
+        <h3>Try a combination</h3>
+        <div class="combo"><button class="slot" id="lA"></button><span class="plus">+</span><button class="slot" id="lC"></button></div>
+        <div class="verbs" id="lVerbs"></div>
+        <p class="say" id="lSay"></p>
+        <button class="primary big" id="lTry">Try it</button>
+        <div id="lRes"></div><div id="lHist"></div>
+      </div>
+      <div class="lcol">
+        <h3>Brought back to show</h3><div id="lSamp"></div>
+        <h3>Inventions and who works on them</h3><div id="lProj"></div>
+        <button id="lDesign" style="width:100%;margin-top:8px">Design a tool or object from parts</button>
       </div>
     </div>
   </div>
@@ -1018,6 +1054,30 @@ const GATHER = { // what one gatherer brings back in a day, where it comes from,
   resin:  { rate: 2, src: 'conifer', need: { cut: 10 }, slow: .4 },
   seeds:  { rate: 4, src: 'open', need: null, season: 'seed' },
 };
+// What people make of a material before and after they have looked at it together.
+// mats[k]: 0 unknown, 1 a sample was brought back, 2 talked over (usable in the lab), 3 a use was found (gatherers fetch more)
+const SAMPLE = {
+  stick:  { look: 'a dead branch', saw: 'Dry, light and easy to break. It burns.', hint: '' },
+  pebble: { look: 'a rounded river stone', saw: 'Hard and heavy. Good to hit with.', hint: '' },
+  grass:  { look: 'a bundle of dry grass', saw: 'Light, dry, catches a spark.', hint: '' },
+  pole:   { look: 'a long straight young tree', saw: 'Straight, springy, longer than a person. It bends without breaking.', hint: 'Something that bends and springs back could be tied into a curve, or made into a long handle.' },
+  log:    { look: 'a heavy fallen trunk', saw: 'Heavy, burns for a long time. Too big to carry far.', hint: 'A part for something big, or fuel that lasts the night.' },
+  flint:  { look: 'a dark glassy stone with a white crust', saw: 'When it cracks, the edge is sharper than any cobble: it cuts the skin of a finger.', hint: 'Strike it, or glance blows off its edge, and see what comes away.' },
+  bark:   { look: 'strips of peeling bark', saw: 'It peels in long, tough strips that do not snap.', hint: 'It could be rolled into cord, or wrapped around a wound or a handle.' },
+  reed:   { look: 'a bundle of tall hollow stems from the river', saw: 'Long, light and bendy. They float.', hint: 'Passed over and under each other they might make something flat that holds things.' },
+  clay:   { look: 'a lump of sticky grey earth from the river bank', saw: 'Soft and sticky; it keeps the print of a thumb. A bit left by the embers went hard.', hint: 'Pinch it into a shape, then think about what fire does to it.' },
+  resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp, melts near the fire and burns bright.', hint: 'It sticks things together. Would it close a cut?' },
+  seeds:  { look: 'a handful of grass heads full of seed', saw: 'Small hard grains. Chewed raw they are tough, but they keep for months.', hint: 'Crushed between stones they might become food. Pushed into the ground, they might grow.' },
+  hide:   { look: 'the raw skin of the animal', saw: 'Warm and tough, but it stiffens and stinks as it dries.', hint: 'Scraped clean with an edge it might keep. Wrapped around a body, it is warm.' },
+  sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },
+  bone:   { look: 'bones from the kill', saw: 'Hard; they can be ground or sharpened.', hint: 'Rubbed on stone it smooths. With a hole, a cord could pass through it.' },
+};
+function matState(b, k) { return RAW[k] ? (b.mats && b.mats[k]) || 0 : 3; }
+function noticeSample(R, b, k, who) { // a first piece of something nobody has looked at yet
+  if (!RAW[k] || matState(b, k)) return; b.mats[k] = 1; (b.samples = b.samples || []).push({ k, who, day: R.day });
+  msg(R, `${who || 'Someone'} came back curious, holding ${SAMPLE[k].look}. Look at it together at the council.`, 'info');
+}
+function learnUse(R, b, k) { if (!RAW[k] || matState(b, k) >= 3) return; b.mats[k] = 3; if (GATHER[k]) msg(R, `Now that they know what ${RAW[k].name.toLowerCase()} is good for, gatherers can fetch more of it.`, 'good'); }
 const SRC_NAME = { forest: 'woodland', stony: 'stony ground or a riverbed', flint: 'a flint outcrop', open: 'open grassland', wet: 'a riverbank or shore', clay: 'a clay bank', conifer: 'pine woods on the hills' };
 function bandInit(R, planet) {
   const S = R.S; let best = -1, bs = -1e9;
@@ -1030,7 +1090,7 @@ function bandInit(R, planet) {
   const people = [];
   for (let k = 0; k < 14; k++) people.push({ id: k, age: k < 9 ? 18 + Math.floor(hash2(k, 1, R.seed) * 25) : 4 + Math.floor(hash2(k, 2, R.seed) * 12), health: 1, x: best % S + .5, y: ((best / S) | 0) + .5, tx: 0, ty: 0, job: 'idle' });
   R.band = {
-    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, designs: {}, nextId: 1,
+    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, mats: { stick: 3, pebble: 3, grass: 3 }, samples: [], designs: {}, nextId: 1,
     jobs: { forage: 7, hunt: 0, fish: 0, gather: 1, craft: 1, fire: 0 }, wish: { stick: 20, pebble: 6, grass: 12 }, queue: [], orders: [],
     fire: { lit: false, fuel: 0 }, tiles: {}, fields: [], settled: false, makeFire: true,
     stats: { food: 0, hunted: 0, fished: 0, years: [] }, known: {}, yearLog: [], warm: 1, fed: 1, births: 0, deaths: 0,
@@ -1065,8 +1125,29 @@ function nearestSrc(R, from, src, maxD = 14) {
   return [best, bd];
 }
 function seasonOf(R) { return Math.floor((R.day % 360) / 90); } // 0 spring 1 summer 2 autumn 3 winter
+// take what was gathered out of the world store it really comes from (carbon stays balanced)
+function takeFromWorld(R, k, src, got) {
+  const c = RAW[k].C * got;
+  if (c > 0) {
+      if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
+      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin') { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
+      else if (k === 'grass' || k === 'seeds' || k === 'reed') { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
+  }
+  return got;
+}
+// curious people sometimes bring back a piece of something the band has never looked at
+function sampleStep(R, b) {
+  const n = b.jobs.forage + b.jobs.gather + b.jobs.hunt; if (!n) return;
+  for (let k = 0; k < n; k++) {
+    if (R.rnd() > .012) continue;
+    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
+    if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, b.camp, GATHER[m].src, 10);
+    if (takeFromWorld(R, m, src, 1) < 1) continue; addItem(b, m, 1); const p = someAdult(R, b); noticeSample(R, b, m, p ? nameOf(R, p) : null); return;
+  }
+}
 function gatherBlock(R, b, k, caps) {
   const g = GATHER[k]; const s = seasonOf(R);
+  if (matState(b, k) < 3) return matState(b, k) ? 'nobody has found a use for it yet' : 'nobody knows it yet';
   if (g.season === 'dry' && (s === 0 || s === 3)) return 'only dry in summer and autumn';
   if (g.season === 'seed' && s !== 2 && !(s === 1 && R.day % 90 > 60)) return 'ripens in late summer and autumn';
   if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) return `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
@@ -1118,7 +1199,7 @@ function bandStep(R, planet) {
     const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3);
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
-      addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3);
+      addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
       const by = RAW.hide.C + RAW.sinew.C * 2 + RAW.bone.C * 3, meat = (kill - by) * .85;
       addFood(b, 'meat', meat); R.litC[hb.idx] += kill - by - meat; // offal stays where the animal fell
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
@@ -1144,15 +1225,11 @@ function bandStep(R, planet) {
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
-    const c = RAW[k].C * got;
-    if (c > 0) {
-      if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
-      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin') { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
-      else if (k === 'grass' || k === 'seeds' || k === 'reed') { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
-    }
+    got = takeFromWorld(R, k, src, got);
     if (got > 0) { addItem(b, k, got); if (!b.known[k]) { b.known[k] = 1; } }
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
+  sampleStep(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
@@ -1252,7 +1329,7 @@ function harvestField(R, i) {
   if (dist(R, i, b.camp) > 8) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; msg(R, 'Grain ripened at a spot you planted, but nobody was there to harvest it. Birds and mice took it. Come back to your fields in late summer.', 'warn'); return; }
   const cutF = clamp(.4 + (b.caps.cut || 0) / 100, .4, 1);
   const seedC = Math.min(R.cropC[i] * .5, RAW.seeds.C * 6), got = (R.cropC[i] - seedC) * cutF;
-  addItem(b, 'seeds', seedC / RAW.seeds.C); addFood(b, 'grain', got);
+  addItem(b, 'seeds', seedC / RAW.seeds.C); noticeSample(R, b, 'seeds', null); addFood(b, 'grain', got);
   R.litC[i] += R.cropC[i] - got - seedC; R.litN[i] += R.cropN[i];
   b.stats.harvest = (b.stats.harvest || 0) + got;
 }
@@ -1438,7 +1515,7 @@ function talkStep(R, b) {
   const rate = councilPower(b) * .8; // evenings, round the fire if there is one
   const t = b.talks[0]; t.left -= rate;
   if (t.left <= 0) {
-    b.talks.shift(); const d = b.designs[t.key]; if (!d) return; d.agreed = true;
+    b.talks.shift(); const d = b.designs[t.key]; if (!d) return; d.agreed = true; for (const p of d.design.parts) learnUse(R, b, p.src);
     if (t.repeat) b.queue.push({ key: t.key, repeat: t.repeat }); d.keep = Math.max(d.keep || 0, 1);
     msg(R, `After talking it over, the band agreed how to make "${d.name}". ${b.jobs.craft ? 'The makers have started.' : 'Nobody is assigned to make things yet.'}`, 'good');
   }
@@ -1548,7 +1625,7 @@ const VERBS = {
 };
 function expProps(b, k) { if (k.startsWith('food:')) return { cls: 'food', food: k.slice(5), name: FOODS[k.slice(5)].name }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
 function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : (b.items[k] || 0) >= 1; }
-function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); for (const k in b.food) if (b.food[k] > 1e-6) l.push('food:' + k); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
+function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k])); for (const k in b.food) if (b.food[k] > 1e-6) l.push('food:' + k); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
 const stoneLike = p => p && p.cls === 'stone';
 const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 // returns [technique found or null, what happened]
@@ -1591,8 +1668,17 @@ function judge(b, R, v, a, c) {
   }
   return [null, 'Nothing.'];
 }
+// show and tell: the band passes a new sample around and imagines uses for it (costs one evening try)
+function discussSample(R, b, k) {
+  const i = (b.samples || []).findIndex(x => x.k === k); if (i < 0 || matState(b, k) !== 1) return { ok: false, text: 'Nothing new to look at.' };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Look at it tomorrow evening.' };
+  b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  const text = `They passed ${S.look} around the circle. ${S.saw}${S.hint ? ' ' + who + ' wonders: ' + S.hint.charAt(0).toLowerCase() + S.hint.slice(1) : ''}`;
+  msg(R, `The band talked over ${RAW[k].name.toLowerCase()}. It can now be used in the concept lab.`, 'info'); return { ok: true, text };
+}
 function experiment(R, b, v, a, c) {
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Try again tomorrow evening.' };
+  if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const [k, why] = judge(b, R, v, a, c);
@@ -1602,7 +1688,7 @@ function experiment(R, b, v, a, c) {
   const ins = INSIGHTS.find(i => i.k === k);
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
-  const text = ins.s.replace('{n}', who); b.tried[0].text = text;
+  const text = ins.s.replace('{n}', who); b.tried[0].text = text; learnUse(R, b, a); if (c) learnUse(R, b, c);
   msg(R, text, 'good'); return { ok: true, text, k };
 }
 
@@ -1757,10 +1843,11 @@ function groundCol(i) {
   const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
 }
-function drawIso(now) {
-  if (!R) return;
-  vertexHeights();
-  const r = map.getBoundingClientRect(), g = mg, z = cam.z, S = R.S, t = now / 1000;
+// The landscape (ground, rivers, trees, rocks) is drawn once into a cache canvas twice the size of the view,
+// then only moved or scaled while you pan and zoom. It is redrawn when the view leaves it, when zooming stops,
+// or every couple of game days. Animals, people, fire and fog are drawn on top every frame.
+function drawStatic(g, r, t) {
+  const z = cam.z, S = R.S;
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, r.width, r.height);
   const vis = [];
   // ground colour per tile corner, so neighbouring tiles blend instead of making a chessboard
@@ -1794,7 +1881,7 @@ function drawIso(now) {
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
       }
-      if (R.type[i] === 1 && z > 10 && hash2(x, y + Math.floor(t * 1.2), 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
+      if (R.type[i] === 1 && z > 10 && hash2(x, y, 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
     }
   }
   // pass 2: rivers as smooth ribbons, curving through each tile centre between midpoints
@@ -1812,14 +1899,51 @@ function drawIso(now) {
     if (d >= 0 && R.type[d] === 2) { const dd = R.down[d]; let cx2, cy2; if (dd >= 0) [cx2, cy2] = C(dd); else { cx2 = bx - z; cy2 = by - z * .5; } g.moveTo(m1[0], m1[1]); g.quadraticCurveTo(bx, by, (bx + cx2) / 2, (by + cy2) / 2); }
     else { g.moveTo(m1[0], m1[1]); g.lineTo(bx, by); }
     g.stroke();
-    if (pass && z > 14 && hash2(x, y + Math.floor(t * 3), 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
+    if (pass && z > 14 && hash2(x, y, 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
   }
-  // pass 3: everything standing on the ground, back to front
+  return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
+}
+// The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
+// the old cache stays on screen until the new one is complete.
+const CACHE_M = 1.6; // the cache covers this many view widths, so short pans need no redraw
+function startCache(now, W, H) {
+  const dpr = devicePixelRatio || 1, M = CACHE_M, old = ui.job;
+  const cv = (old && old.cv) || ui.spare || document.createElement('canvas'); ui.spare = null;
+  if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
+  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000); });
+  ui.job = J; return J;
+}
+function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
+function stepCache(now, budget) {
+  const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
+  withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
+  if (J.pos >= J.list.length) { if (ui.cache) ui.spare = ui.cache.cv; ui.cache = J; ui.job = null; }
+}
+const cacheKey = () => [ui.overlay, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
+function drawIso(now) {
+  if (!R) return;
+  vertexHeights();
+  const r = map.getBoundingClientRect(), W = r.width, H = r.height, g = mg, z = cam.z, S = R.S, t = now / 1000;
+  let C = ui.cache;
+  const settled = now - (ui.zoomT || 0) > 160, key = cacheKey();
+  const covers = A => A && A.cz === z && A.W === W && A.H === H && A.key === key && cam.x >= A.cx && cam.y >= A.cy && cam.x + W <= A.cx + A.W * CACHE_M && cam.y + H <= A.cy + A.H * CACHE_M;
+  const stale = !C || !covers(C) || (R.day !== C.day && now - C.t > 1500);
+  if (stale && (settled || !C) && !(ui.job && covers(ui.job) && (R.day === ui.job.day || now - ui.job.t < 1500))) startCache(now, W, H);
+  if (ui.job) { stepCache(now, C ? 10 : 1e9); C = ui.cache; }
+  g.fillStyle = '#0c1410'; g.fillRect(0, 0, W, H);
+  const k = z / C.cz; // while zooming, stretch the cached picture until zooming stops
+  g.drawImage(C.cv, C.cx * k - cam.x, C.cy * k - cam.y, C.W * CACHE_M * k, C.H * CACHE_M * k);
+  // what is on screen now
+  const vis = [];
+  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
+  vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   bucketPeople();
-  for (const i of vis) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
   if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
-    for (const i of vis) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1);
+    for (let i = 0; i < R.N; i++) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1); if (p1[0] < -z || p3[0] > W + z || p2[1] < -z * 2 || p0[1] - z * 2 > H) continue;
       if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
@@ -1829,9 +1953,23 @@ function drawIso(now) {
 function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - z * .5); g.lineTo(cx + z, cy); g.lineTo(cx, cy + z * .5); g.lineTo(cx - z, cy); g.closePath(); g.stroke(); }
 // local tile coords (u,v in 0..1) → screen
 function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * .5]; }
+// Trees are drawn once per zoom level into small sprites, then stamped: this keeps panning and zooming smooth
+const TREES = { z: 0, dpr: 0, m: new Map() };
+function treeSprite(zIgnored, conifer, size, hfac, hueB, autumn) {
+  const z = 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
+  if (TREES.dpr !== dpr) { TREES.dpr = dpr; TREES.m.clear(); }
+  const key = (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = Math.ceil(z * 1.2 * dpr); cv.height = Math.ceil(z * 2 * dpr); const g = cv.getContext('2d'); g.scale(cv.width / (z * 1.2), cv.height / (z * 2));
+  const px = z * .6, py = z * 1.8, hgt = z * 1.1 * size * hfac;
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
+      g.fillStyle = '#5c3d22'; g.fillRect(px - z * .04, py - hgt * .45, z * .08, hgt * .45);
+      if (conifer) { for (let l = 0; l < 3; l++) { const w = z * .3 * size * (1 - l * .25), yy = py - hgt * (.3 + l * .25); g.fillStyle = l % 2 ? '#2c6436' : '#235a2f'; g.beginPath(); g.moveTo(px, yy - hgt * .35); g.lineTo(px + w, yy); g.lineTo(px - w, yy); g.fill(); } }
+      else { const rr = z * .32 * size, cy2 = py - hgt * .62, hue = hueB; g.fillStyle = hue ? '#2d5a26' : '#33622a'; for (const [ox, oy, rf] of [[-.45, .15, .7], [.45, .15, .7], [0, -.3, .75], [0, .1, .85]]) { g.beginPath(); g.arc(px + ox * rr, cy2 + oy * rr, rr * rf, 0, 7); g.fill(); } g.fillStyle = hue ? '#4f8a3a' : '#5a9440'; g.beginPath(); g.arc(px - rr * .25, cy2 - rr * .35, rr * .45, 0, 7); g.fill(); g.fillStyle = 'rgba(190,220,120,.35)'; g.beginPath(); g.arc(px - rr * .35, cy2 - rr * .5, rr * .2, 0, 7); g.fill(); if (autumn) { g.fillStyle = 'rgba(214,140,50,.55)'; g.beginPath(); g.arc(px + rr * .3, py - hgt * .6, rr * .5, 0, 7); g.fill(); } }
+  TREES.m.set(key, cv); return cv;
+}
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
-  if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { g.strokeStyle = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; g.lineWidth = 1; for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 40), hash2(y, x, k + 41)); g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); } }
+  if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { g.strokeStyle = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 40), hash2(y, x, k + 41)); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); } g.stroke(); }
   if (R.flint[i]) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i]) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
   if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); g.beginPath(); g.ellipse(px, py, z * .07, z * .045, 0, 0, 7); g.fill(); } }
@@ -1845,14 +1983,16 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
     const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * .8, .1 + hash2(x, y, k * 3 + 2) * .8, k]);
     pts.sort((a, b2) => (a[0] + a[1]) - (b2[0] + b2[1]));
     for (const [u, v, k] of pts) {
-      const [px, py] = tp(cx, cy, z, u, v), hgt = z * 1.1 * size * (.8 + .4 * hash2(x, y, k + 9));
-      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
-      g.fillStyle = '#5c3d22'; g.fillRect(px - z * .04, py - hgt * .45, z * .08, hgt * .45);
-      if (conifer) { for (let l = 0; l < 3; l++) { const w = z * .3 * size * (1 - l * .25), yy = py - hgt * (.3 + l * .25); g.fillStyle = l % 2 ? '#2c6436' : '#235a2f'; g.beginPath(); g.moveTo(px, yy - hgt * .35); g.lineTo(px + w, yy); g.lineTo(px - w, yy); g.fill(); } }
-      else { const rr = z * .32 * size, cy2 = py - hgt * .62, hue = hash2(x, y, k + 50); g.fillStyle = hue > .5 ? '#2d5a26' : '#33622a'; for (const [ox, oy, rf] of [[-.45, .15, .7], [.45, .15, .7], [0, -.3, .75], [0, .1, .85]]) { g.beginPath(); g.arc(px + ox * rr, cy2 + oy * rr, rr * rf, 0, 7); g.fill(); } g.fillStyle = hue > .5 ? '#4f8a3a' : '#5a9440'; g.beginPath(); g.arc(px - rr * .25, cy2 - rr * .35, rr * .45, 0, 7); g.fill(); g.fillStyle = 'rgba(190,220,120,.35)'; g.beginPath(); g.arc(px - rr * .35, cy2 - rr * .5, rr * .2, 0, 7); g.fill(); if (R.day % 360 > 200 && R.day % 360 < 270) { g.fillStyle = 'rgba(214,140,50,.55)'; g.beginPath(); g.arc(px + rr * .3, py - hgt * .6, rr * .5, 0, 7); g.fill(); } }
+      const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
+      const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
+      g.drawImage(sp, px - z * .6, py - z * 1.8, z * 1.2, z * 2);
     }
   }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
+}
+// things that move or flicker: drawn every frame on top of the cached landscape
+function drawTileDyn(g, i, x, y, cx, cy, z, t) {
+  const b = R.band;
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
@@ -1926,9 +2066,9 @@ map.addEventListener('pointermove', e => {
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
 });
 map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved)) return; const t = tileAt(e); if (t >= 0) clickTile(t); });
-map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 80), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.dirty = true; }, { passive: false });
+map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 80), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
-  const b = R.band;
+  const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
   if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
   else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }
@@ -1994,7 +2134,7 @@ function refreshBand(force) {
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
       <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
-      <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies.</p><div id="bWish"></div>
+      <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the concept lab, and are gathered once a use is found.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
       <h3>Making queue</h3><div id="bQueue"></div>
       <h3>What you can do best</h3><div id="bCaps"></div>`;
@@ -2011,7 +2151,7 @@ function refreshBand(force) {
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
-  $('bWish').innerHTML = Object.keys(GATHER).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
+  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
   $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
@@ -2069,23 +2209,19 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([b.tries, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
+  const sig = JSON.stringify([(b.samples || []).length, b.tries, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
-  h += `<button class="primary" id="cBench" style="width:100%">Talk over a new design</button>`;
-  const mats = expMaterials(b), ex = ui.exp || (ui.exp = { a: 'pebble', v: 'strike', c: 'pebble' });
-  const opt = (sel) => mats.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(itemName(k))}</option>`).join('');
-  h += `<h3 style="margin-top:16px">Try something</h3><p class="note">You guide your people. Pick what to work with and what to do with it. If it reveals something, someone in the band gets the idea. <b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more).</p>
-    <div class="exp"><select id="eA" aria-label="Take">${opt(ex.a)}</select><select id="eV" aria-label="Action">${Object.entries(VERBS).map(([k, v]) => `<option value="${k}" ${k === ex.v ? 'selected' : ''}>${v.name}</option>`).join('')}</select><select id="eC" aria-label="With" ${VERBS[ex.v].two ? '' : 'disabled'}>${opt(ex.c)}</select><button class="primary" id="eTry" ${(b.tries || 0) > 0 ? '' : 'disabled'}>Try it</button></div>`;
-  h += (b.tried || []).slice(0, 4).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Discovery!</b> ' : `<b>${esc(t.who)}</b>: ${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. `}${esc(t.text || '')}</p>`).join('');
+  const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0"><b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more). In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
+  if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
+  const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
   const kn = Object.keys(b.know.who).slice(-3).reverse();
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
-  $('cBench').onclick = () => openBench(); $('cTree').onclick = () => openWin('wTree', true);
-  const sync = () => { ex.a = $('eA').value; ex.v = $('eV').value; ex.c = $('eC').value; $('eC').disabled = !VERBS[ex.v].two; };
-  ['eA', 'eV', 'eC'].forEach(id => $(id).onchange = sync);
-  $('eTry').onclick = () => { sync(); const r = experiment(R, b, ex.v, ex.a, VERBS[ex.v].two ? ex.c : null); toast(r.text); refreshTalk(true); if (r.ok) refreshPanels(true); };
+  $('cLab').onclick = () => openLab(); $('cTree').onclick = () => openWin('wTree', true);
+  el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { const i = b.ideas[+x.dataset.ti]; bench = JSON.parse(JSON.stringify(i.design)); bench.name = ''; bench.qty = 1; bench.idea = i; openBench(); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
@@ -2106,7 +2242,7 @@ function techName(k) { return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k
 function techGraph(b) {
   const nodes = new Map(), edges = new Set();
   const add = (id, kind, label, sub) => { if (!nodes.has(id)) nodes.set(id, { id, kind, label, sub, ins: [] }); };
-  for (const k in RAW) if ((b.items[k] || 0) > 0 || b.known[k]) add(k, 'mat', RAW[k].name, RAW[k].cls);
+  for (const k in RAW) if (matState(b, k) >= 2 && ((b.items[k] || 0) > 0 || b.known[k])) add(k, 'mat', RAW[k].name, RAW[k].cls);
   for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', itemName('f:' + f), FINDS[f].use.split(/[:.]/)[0]);
   for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
@@ -2197,7 +2333,7 @@ const CLS_COL = { wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9
 function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
   drawHero($('bHero'), b);
-  const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k]));
+  const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k]));
   $('bMats').innerHTML = mats.length ? mats.map(k => { const p = itemProps(b, k); return `<button class="mat" data-k="${k}" title="${esc(RAW[k] ? RAW[k].note : capLine(p.caps))}"><i style="background:${CLS_COL[p.cls] || '#777'}"></i><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`; }).join('') : '<p class="note">You hold nothing. Send people to gather.</p>';
   $('bMats').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: x.dataset.k, ops: [] }); renderBench(); });
   // the bench row
@@ -2314,14 +2450,14 @@ function drawObject(ev) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
-  const busy = $('planet').classList.contains('on') || $('bench').classList.contains('on');
+  const busy = $('planet').classList.contains('on') || $('bench').classList.contains('on') || $('lab').classList.contains('on');
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0;
     while (ui.acc >= 1 && n < 64) { stepDay(R, planet); ui.acc -= 1; n++; }
     if (n) ui.dirty = true;
   }
   if (R && R.band && !busy) stepPeople(dt);
-  if (R && $('bench').classList.contains('on') && now - (ui.heroT || 0) > 90) { ui.heroT = now; drawHero($('bHero'), R.band); }
+  if (R && now - (ui.heroT || 0) > 90) { if ($('bench').classList.contains('on')) { ui.heroT = now; drawHero($('bHero'), R.band); } else if ($('lab').classList.contains('on')) { ui.heroT = now; drawHero($('lHero'), R.band); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { drawIso(now); ui.drawn = now; }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; refreshPanels(); }
 }
@@ -2476,6 +2612,134 @@ function drawPerson(g, p, t) {
   if (pose === 'bend' && v.st === 'work' && p.role === 'forage' && (caps.contain || 0) >= 20) { g.fillStyle = '#b8a26a'; g.fillRect(px - s * .9 * d - s * .3, py - s * .55, s * .6, s * .5); }
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+
+// ------------------------------------------------------------- the concept lab: the band's combination screen
+// Every thing the band holds is drawn as an icon. Only what has been talked over can be used.
+function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function blob(g, x, y, rx, ry, col, rot) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 7); g.fill(); }
+function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
+// draw the icon for any key into a box of size s at (0,0)
+function drawIcon(g, k, s) {
+  const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
+  const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
+  const shade = (x, y, rx, ry) => blob(g, x, y, rx, ry, 'rgba(0,0,0,.25)');
+  shade(c, s * .82, s * .32, s * .07);
+  if (raw === 'stick') { strokeL(g, [[10 * u, 38 * u], [38 * u, 12 * u]], '#7b5232', 4 * u); strokeL(g, [[26 * u, 24 * u], [34 * u, 26 * u]], '#7b5232', 2.5 * u); strokeL(g, [[18 * u, 31 * u], [16 * u, 22 * u]], '#7b5232', 2 * u); }
+  else if (raw === 'pole') { strokeL(g, [[6 * u, 40 * u], [42 * u, 8 * u]], '#a07a48', 4 * u); strokeL(g, [[38 * u, 11 * u], [44 * u, 10 * u]], '#6fa84a', 2.5 * u); }
+  else if (raw === 'log') { g.fillStyle = '#6b4a2e'; rr(g, 8 * u, 18 * u, 30 * u, 16 * u, 3 * u); g.fill(); blob(g, 38 * u, 26 * u, 6 * u, 8 * u, '#c9a070'); g.strokeStyle = '#8a6440'; g.lineWidth = u; g.beginPath(); g.ellipse(38 * u, 26 * u, 3 * u, 4.5 * u, 0, 0, 7); g.stroke(); }
+  else if (raw === 'pebble') { blob(g, 20 * u, 28 * u, 10 * u, 8 * u, '#8f8c84'); blob(g, 32 * u, 31 * u, 8 * u, 6 * u, '#a9a59a'); blob(g, 18 * u, 25 * u, 4 * u, 2 * u, 'rgba(255,255,255,.25)'); }
+  else if (raw === 'flint') { g.fillStyle = '#e9e4d6'; g.beginPath(); g.moveTo(12 * u, 30 * u); g.lineTo(20 * u, 14 * u); g.lineTo(34 * u, 12 * u); g.lineTo(40 * u, 26 * u); g.lineTo(28 * u, 38 * u); g.closePath(); g.fill(); g.fillStyle = '#2c2f36'; g.beginPath(); g.moveTo(18 * u, 28 * u); g.lineTo(23 * u, 18 * u); g.lineTo(33 * u, 17 * u); g.lineTo(36 * u, 26 * u); g.lineTo(27 * u, 33 * u); g.closePath(); g.fill(); blob(g, 26 * u, 21 * u, 4 * u, 1.5 * u, 'rgba(255,255,255,.35)', -.4); }
+  else if (raw === 'grass' || raw === 'seeds') { for (let i = 0; i < 9; i++) strokeL(g, [[24 * u + (i - 4) * 1.2 * u, 40 * u], [24 * u + (i - 4) * 3 * u, 10 * u + Math.abs(i - 4) * 2 * u]], raw === 'grass' ? '#cbb26a' : '#b89a50', 1.6 * u); strokeL(g, [[17 * u, 32 * u], [31 * u, 32 * u]], '#8a6a3a', 2 * u); if (raw === 'seeds') for (let i = 0; i < 9; i++) blob(g, 24 * u + (i - 4) * 3 * u, 10 * u + Math.abs(i - 4) * 2 * u, 1.8 * u, 3 * u, '#e0c66a'); }
+  else if (raw === 'bark') { for (let i = 0; i < 3; i++) { g.fillStyle = ['#8a6a4a', '#7a5a3a', '#9a7a52'][i]; g.beginPath(); g.moveTo(12 * u + i * 8 * u, 40 * u); g.quadraticCurveTo(8 * u + i * 8 * u, 24 * u, 16 * u + i * 8 * u, 8 * u); g.lineTo(21 * u + i * 8 * u, 9 * u); g.quadraticCurveTo(14 * u + i * 8 * u, 24 * u, 18 * u + i * 8 * u, 40 * u); g.fill(); } }
+  else if (raw === 'reed') { for (let i = 0; i < 5; i++) { strokeL(g, [[14 * u + i * 5 * u, 42 * u], [12 * u + i * 6 * u, 8 * u]], '#9fb070', 2.2 * u); blob(g, 12 * u + i * 6 * u, 9 * u, 1.8 * u, 4 * u, '#7a5a3a'); } }
+  else if (raw === 'clay') { blob(g, 24 * u, 28 * u, 15 * u, 10 * u, '#9a7a68'); blob(g, 20 * u, 24 * u, 7 * u, 4 * u, '#b8988a'); blob(g, 30 * u, 29 * u, 2.5 * u, 2 * u, '#7a5a4a'); }
+  else if (raw === 'resin') { for (const [x, y, r] of [[18, 26, 6], [30, 22, 5], [26, 34, 4]]) { blob(g, x * u, y * u, r * u, r * 1.2 * u, '#d9a441'); blob(g, (x - 1.5) * u, (y - 2) * u, r * .35 * u, r * .4 * u, 'rgba(255,255,220,.7)'); } }
+  else if (raw === 'hide') { g.fillStyle = '#a77b52'; g.beginPath(); g.moveTo(10 * u, 14 * u); g.lineTo(18 * u, 18 * u); g.lineTo(30 * u, 18 * u); g.lineTo(38 * u, 12 * u); g.lineTo(36 * u, 26 * u); g.lineTo(40 * u, 38 * u); g.lineTo(28 * u, 34 * u); g.lineTo(20 * u, 34 * u); g.lineTo(8 * u, 38 * u); g.lineTo(13 * u, 26 * u); g.closePath(); g.fill(); blob(g, 24 * u, 26 * u, 7 * u, 5 * u, '#b88d62'); }
+  else if (raw === 'sinew') { for (let i = 0; i < 4; i++) strokeL(g, [[10 * u, (18 + i * 4) * u], [20 * u, (14 + i * 5) * u], [30 * u, (22 + i * 3) * u], [40 * u, (18 + i * 4) * u]], '#e6d8b8', 1.5 * u); }
+  else if (raw === 'bone') { strokeL(g, [[14 * u, 34 * u], [34 * u, 14 * u]], '#e6dcc4', 5 * u); for (const [x, y] of [[12, 32], [16, 36], [32, 12], [36, 16]]) blob(g, x * u, y * u, 3.5 * u, 3.5 * u, '#e6dcc4'); }
+  else if (food === 'meat') { blob(g, 24 * u, 26 * u, 14 * u, 10 * u, '#a8443a', -.3); blob(g, 22 * u, 25 * u, 8 * u, 5 * u, '#c8645a', -.3); strokeL(g, [[34 * u, 20 * u], [42 * u, 14 * u]], '#efe6d0', 3 * u); }
+  else if (food === 'fish') { blob(g, 22 * u, 26 * u, 14 * u, 7 * u, '#7aa6b8'); g.fillStyle = '#5a8698'; g.beginPath(); g.moveTo(34 * u, 26 * u); g.lineTo(44 * u, 18 * u); g.lineTo(44 * u, 34 * u); g.fill(); blob(g, 13 * u, 24 * u, 1.5 * u, 1.5 * u, '#10181c'); }
+  else if (food === 'greens') { for (let i = 0; i < 4; i++) blob(g, (16 + i * 5) * u, (28 - (i % 2) * 6) * u, 5 * u, 10 * u, ['#6fa84a', '#5a9a3a', '#7cba56', '#4f8a34'][i], (i - 1.5) * .4); }
+  else if (food === 'berries') { for (const [x, y] of [[18, 26], [26, 24], [22, 32], [30, 31], [34, 24], [14, 33]]) { blob(g, x * u, y * u, 4.5 * u, 4.5 * u, '#8a3a6a'); blob(g, (x - 1.3) * u, (y - 1.5) * u, 1.2 * u, 1.2 * u, 'rgba(255,255,255,.5)'); } strokeL(g, [[26 * u, 20 * u], [30 * u, 12 * u]], '#5a7a3a', 1.5 * u); }
+  else if (food === 'roots') { blob(g, 22 * u, 28 * u, 9 * u, 13 * u, '#a07a4a', .5); strokeL(g, [[28 * u, 38 * u], [36 * u, 42 * u]], '#a07a4a', 1.5 * u); for (let i = 0; i < 3; i++) strokeL(g, [[16 * u, 18 * u], [(10 + i * 4) * u, 8 * u]], '#6fa84a', 2 * u); }
+  else if (food === 'nuts') { for (const [x, y] of [[18, 28], [30, 30], [24, 22]]) { blob(g, x * u, (y + 2) * u, 6 * u, 7 * u, '#9a6a36'); g.fillStyle = '#5a3a1e'; rr(g, (x - 6.5) * u, (y - 5) * u, 13 * u, 5 * u, 2 * u); g.fill(); } }
+  else if (food === 'grain' || food === 'seedmeal') { if (food === 'seedmeal') { blob(g, 24 * u, 32 * u, 15 * u, 7 * u, '#c8b48a'); blob(g, 24 * u, 28 * u, 10 * u, 6 * u, '#ddcca4'); } else for (let i = 0; i < 3; i++) { strokeL(g, [[(18 + i * 6) * u, 42 * u], [(16 + i * 8) * u, 12 * u]], '#b89a50', 1.5 * u); for (let j = 0; j < 4; j++) blob(g, (16 + i * 8) * u, (14 + j * 4) * u, 2 * u, 3 * u, '#d8b45a'); } }
+  else if (find) {
+    const F = FINDS[find], col = F.col;
+    if (find === 'redberry' || find === 'blueberry') { for (const [x, y] of [[18, 28], [26, 25], [22, 33], [31, 31], [33, 23]]) { blob(g, x * u, y * u, 4.5 * u, 4.5 * u, col); blob(g, (x - 1.3) * u, (y - 1.5) * u, 1.2 * u, 1.2 * u, 'rgba(255,255,255,.55)'); } }
+    else if (find === 'palecap' || find === 'browncap') { g.fillStyle = '#e8e0cc'; rr(g, 20 * u, 22 * u, 8 * u, 16 * u, 3 * u); g.fill(); g.fillStyle = col; g.beginPath(); g.ellipse(24 * u, 22 * u, 14 * u, 9 * u, 0, Math.PI, 0); g.fill(); }
+    else if (find === 'fungus') { g.fillStyle = col; g.beginPath(); g.moveTo(10 * u, 30 * u); g.quadraticCurveTo(24 * u, 6 * u, 40 * u, 30 * u); g.closePath(); g.fill(); for (let i = 0; i < 3; i++) strokeL(g, [[(14 + i * 2) * u, (28 - i * 4) * u], [(34 - i * 2) * u, (28 - i * 4) * u]], 'rgba(0,0,0,.2)', u); }
+    else if (find === 'willow') { for (let i = 0; i < 3; i++) strokeL(g, [[(14 + i * 8) * u, 40 * u], [(12 + i * 8) * u, 12 * u]], col, 5 * u); }
+    else if (find === 'salt') { for (const [x, y] of [[18, 30], [28, 28], [24, 22], [32, 33]]) { g.fillStyle = col; g.beginPath(); g.moveTo(x * u, (y - 6) * u); g.lineTo((x + 5) * u, y * u); g.lineTo(x * u, (y + 5) * u); g.lineTo((x - 5) * u, y * u); g.fill(); } }
+    else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
+  } else if (des) {
+    const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
+    if (p.isCord) { g.strokeStyle = '#d9c38a'; g.lineWidth = 2.5 * u; for (let r = 4; r < 16; r += 3.5) { g.beginPath(); g.arc(24 * u, 26 * u, r * u, 0, 6); g.stroke(); } }
+    else if (p.bow || caps.launch) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5 * u; g.beginPath(); g.arc(34 * u, 24 * u, 18 * u, Math.PI * .6, Math.PI * 1.4); g.stroke(); strokeL(g, [[28 * u, 8 * u], [28 * u, 40 * u]], '#d9c38a', u); }
+    else if (p.contain && head && RAW[head.src] && RAW[head.src].cls === 'clay') { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(14 * u, 16 * u); g.lineTo(34 * u, 16 * u); g.quadraticCurveTo(42 * u, 38 * u, 24 * u, 40 * u); g.quadraticCurveTo(6 * u, 38 * u, 14 * u, 16 * u); g.fill(); blob(g, 24 * u, 16 * u, 10 * u, 2.5 * u, '#6a3a20'); }
+    else if (p.contain) { g.fillStyle = '#b89a5a'; g.beginPath(); g.moveTo(10 * u, 18 * u); g.lineTo(38 * u, 18 * u); g.lineTo(34 * u, 40 * u); g.lineTo(14 * u, 40 * u); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = u; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo((12 + i * 6) * u, 18 * u); g.lineTo((15 + i * 4) * u, 40 * u); g.stroke(); } }
+    else if (parts.length > 1 || (p.len || 0) > 1.1) { // something on a handle
+      strokeL(g, [[8 * u, 40 * u], [36 * u, 12 * u]], '#8a5c33', 3 * u);
+      if (des.design.cross) { g.fillStyle = hc; g.beginPath(); g.moveTo(30 * u, 6 * u); g.lineTo(42 * u, 18 * u); g.lineTo(38 * u, 22 * u); g.lineTo(26 * u, 10 * u); g.fill(); }
+      else if (head && RAW[head.src] && RAW[head.src].cls !== 'wood') { g.fillStyle = hc; g.beginPath(); g.moveTo(33 * u, 15 * u); g.lineTo(44 * u, 4 * u); g.lineTo(37 * u, 17 * u); g.closePath(); g.fill(); g.beginPath(); g.moveTo(32 * u, 12 * u); g.lineTo(44 * u, 4 * u); g.lineTo(36 * u, 16 * u); g.fill(); }
+      else { g.fillStyle = '#8a5c33'; g.beginPath(); g.moveTo(34 * u, 10 * u); g.lineTo(42 * u, 5 * u); g.lineTo(38 * u, 14 * u); g.fill(); }
+      if (des.design.joints.some(j => j === 'lash' || j === 'wedgeLash')) strokeL(g, [[29 * u, 17 * u], [33 * u, 21 * u]], '#d9c38a', 2.5 * u);
+    } else if (p.edge) { g.fillStyle = hc; g.beginPath(); g.moveTo(24 * u, 6 * u); g.quadraticCurveTo(40 * u, 22 * u, 30 * u, 40 * u); g.lineTo(18 * u, 40 * u); g.quadraticCurveTo(8 * u, 22 * u, 24 * u, 6 * u); g.fill(); g.strokeStyle = '#f4f1e8'; g.lineWidth = 1.2 * u; g.beginPath(); g.moveTo(24 * u, 6 * u); g.quadraticCurveTo(40 * u, 22 * u, 30 * u, 40 * u); g.stroke(); }
+    else { blob(g, 24 * u, 26 * u, 13 * u, 10 * u, hc); }
+  } else { g.fillStyle = '#777'; g.font = `${20 * u}px sans-serif`; g.textAlign = 'center'; g.fillText('?', c, c + 7 * u); }
+  g.restore();
+}
+function iconCanvas(k, s, dim) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = s * dpr; cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); if (dim) g.globalAlpha = .45; drawIcon(g, k, s); if (dim) { g.globalAlpha = 1; g.fillStyle = '#f2b24a'; g.font = `bold ${s * .42}px sans-serif`; g.textAlign = 'center'; g.fillText('?', s * .72, s * .42); } return cv; }
+function labCount(b, k) { if (k.startsWith('food:')) return fmt(b.food[k.slice(5)] * 1000, 1) + ' kgC'; if (k.startsWith('f:')) return fmt(b.finds[k.slice(2)].n); return fmt(b.items[k] || 0); }
+function labInventory(b) {
+  const out = [];
+  for (const k in RAW) if ((b.items[k] || 0) >= 1 && matState(b, k) >= 1) out.push({ k, sample: matState(b, k) === 1, group: 'Materials' });
+  for (const k in b.finds) if (b.finds[k].n >= 1) out.push({ k: 'f:' + k, group: 'Finds', untested: !b.finds[k].known });
+  for (const k in FOODS) if ((b.food[k] || 0) > 1e-6) out.push({ k: 'food:' + k, group: 'Food' });
+  for (const k in b.designs) if ((b.items[k] || 0) >= 1) out.push({ k, group: 'Things you made' });
+  return out;
+}
+function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); renderLab(); }
+function closeLab() { $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
+$('lClose').onclick = closeLab;
+function renderLab() {
+  const b = R.band, L = ui.lab, inv = labInventory(b);
+  drawHero($('lHero'), b);
+  $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left this evening`;
+  // inventory, by group
+  const box = $('lInv'); box.innerHTML = '';
+  for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
+    const items = inv.filter(x => x.group === grp); if (!items.length) continue;
+    const h = document.createElement('h3'); h.textContent = grp; box.appendChild(h);
+    const grid = document.createElement('div'); grid.className = 'inv'; box.appendChild(grid);
+    for (const it of items) {
+      const el = document.createElement('button'); el.className = 'ic' + (it.sample ? ' isnew' : '') + (L.a === it.k || L.c === it.k ? ' sel' : '');
+      el.appendChild(iconCanvas(it.k, 46, it.sample));
+      const nm = it.sample ? 'New: talk it over' : itemName(it.k);
+      el.insertAdjacentHTML('beforeend', `<span>${esc(nm)}</span><b>${labCount(b, it.k)}</b>`); el.title = it.sample ? `${SAMPLE[it.k].look}: talk it over first` : itemName(it.k);
+      el.onclick = () => {
+        if (it.sample) return labDiscuss(it.k);
+        if (L.a === it.k) L.a = null; else if (L.c === it.k) L.c = null;
+        else if (!L.a) L.a = it.k; else if (L.v && VERBS[L.v].two && !L.c) L.c = it.k; else if (!L.v || !VERBS[L.v].two) L.a = it.k; else L.c = it.k;
+        renderLab(); };
+      grid.appendChild(el);
+    }
+  }
+  if (!inv.length) box.innerHTML = '<p class="note">The band holds nothing. Send people to gather and forage.</p>';
+  // the combination
+  const slot = (id, k, label) => { const el = $(id); el.innerHTML = ''; if (k && (k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : expHas(b, k))) { el.appendChild(iconCanvas(k, 64)); el.insertAdjacentHTML('beforeend', `<span>${esc(itemName(k))}</span>`); el.classList.add('full'); } else { el.innerHTML = `<span>${label}</span>`; el.classList.remove('full'); } };
+  slot('lA', L.a, 'Pick something'); const two = L.v && VERBS[L.v].two;
+  slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
+  $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
+  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" class="${L.v === k ? 'on' : ''}">${esc(v.name)}${v.two ? ' …' : ''}</button>`).join('');
+  $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
+  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0;
+  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Pick a thing on the left, then what to do with it.';
+  $('lTry').disabled = !ready;
+  $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; renderLab(); refreshTalk(true); };
+  const last = L.last;
+  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}${last.ok ? `<div class="resb"><button id="lBuild" class="primary">Design something with it</button></div>` : ''}</div>` : '';
+  if ($('lBuild')) $('lBuild').onclick = () => { closeLab(); openBench(); };
+  $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
+  // samples to talk over
+  const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
+  $('lSamp').innerHTML = sm.length ? '' : '<p class="note">Nothing new. Curious foragers and gatherers bring back things nobody knows yet; they show up here.</p>';
+  for (const x of sm) { const d = document.createElement('div'); d.className = 'samp'; d.appendChild(iconCanvas(x.k, 46, true)); d.insertAdjacentHTML('beforeend', `<span>${esc(x.who || 'Someone')} brought back ${esc(SAMPLE[x.k].look)}.</span><button class="primary">Talk it over</button>`); d.querySelector('button').onclick = () => labDiscuss(x.k); d.querySelector('button').disabled = !(b.tries > 0); $('lSamp').appendChild(d); }
+  // projects: what has been invented, how many to keep, who works on it
+  const ad = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), made = Object.entries(b.designs);
+  let h = `<div class="job"><span><b>People making things</b><small>${ad - used} adults free</small></span><button data-j="craft" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.craft}</output><button data-j="craft" data-d="1" aria-label="more">+</button></div>
+    <div class="job"><span><b>People gathering materials</b><small>fetch what is on the wish list</small></span><button data-j="gather" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.gather}</output><button data-j="gather" data-d="1" aria-label="more">+</button></div>`;
+  h += made.length ? made.map(([k, d]) => { const need = {}; for (const p of d.design.parts) need[p.src] = (need[p.src] || 0) + Math.max(1, ...p.ops.map(o => (OPS[o] && OPS[o].qty) || 1)); const miss = Object.entries(need).filter(([m, n]) => (b.items[m] || 0) < n).map(([m]) => itemName(m).toLowerCase());
+      return `<div class="proj"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b><small>${d.agreed ? `have ${fmt(b.items[k] || 0)}` : b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet'}${miss.length ? ` · short of ${esc(miss.join(', '))}` : ''}</small></span><button data-k="${k}" data-d="-1" aria-label="fewer">−</button><output>${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="more">+</button></div>`; }).join('') : '<p class="note">Nothing invented yet. Once a technique is found, design something with it.</p>';
+  $('lProj').innerHTML = h;
+  $('lProj').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 36)));
+  $('lProj').querySelectorAll('[data-j]').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= ad) return toast('Everyone already has a job. Take someone off foraging in the People window.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); renderLab(); });
+  $('lProj').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d));
+    for (const p of d.design.parts) if (GATHER[p.src] && matState(b, p.src) >= 3) b.wish[p.src] = Math.max(b.wish[p.src] || 0, (d.keep || 0) * 3); // ask the gatherers for what it needs
+    if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
+  $('lDesign').onclick = () => { closeLab(); openBench(); };
+}
+function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
 
 }
 

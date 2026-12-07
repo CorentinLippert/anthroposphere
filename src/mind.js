@@ -128,7 +128,7 @@ function talkStep(R, b) {
   const rate = councilPower(b) * .8; // evenings, round the fire if there is one
   const t = b.talks[0]; t.left -= rate;
   if (t.left <= 0) {
-    b.talks.shift(); const d = b.designs[t.key]; if (!d) return; d.agreed = true;
+    b.talks.shift(); const d = b.designs[t.key]; if (!d) return; d.agreed = true; for (const p of d.design.parts) learnUse(R, b, p.src);
     if (t.repeat) b.queue.push({ key: t.key, repeat: t.repeat }); d.keep = Math.max(d.keep || 0, 1);
     msg(R, `After talking it over, the band agreed how to make "${d.name}". ${b.jobs.craft ? 'The makers have started.' : 'Nobody is assigned to make things yet.'}`, 'good');
   }
@@ -238,7 +238,7 @@ const VERBS = {
 };
 function expProps(b, k) { if (k.startsWith('food:')) return { cls: 'food', food: k.slice(5), name: FOODS[k.slice(5)].name }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
 function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : (b.items[k] || 0) >= 1; }
-function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); for (const k in b.food) if (b.food[k] > 1e-6) l.push('food:' + k); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
+function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k])); for (const k in b.food) if (b.food[k] > 1e-6) l.push('food:' + k); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
 const stoneLike = p => p && p.cls === 'stone';
 const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 // returns [technique found or null, what happened]
@@ -281,8 +281,17 @@ function judge(b, R, v, a, c) {
   }
   return [null, 'Nothing.'];
 }
+// show and tell: the band passes a new sample around and imagines uses for it (costs one evening try)
+function discussSample(R, b, k) {
+  const i = (b.samples || []).findIndex(x => x.k === k); if (i < 0 || matState(b, k) !== 1) return { ok: false, text: 'Nothing new to look at.' };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Look at it tomorrow evening.' };
+  b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  const text = `They passed ${S.look} around the circle. ${S.saw}${S.hint ? ' ' + who + ' wonders: ' + S.hint.charAt(0).toLowerCase() + S.hint.slice(1) : ''}`;
+  msg(R, `The band talked over ${RAW[k].name.toLowerCase()}. It can now be used in the concept lab.`, 'info'); return { ok: true, text };
+}
 function experiment(R, b, v, a, c) {
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Try again tomorrow evening.' };
+  if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const [k, why] = judge(b, R, v, a, c);
@@ -292,6 +301,6 @@ function experiment(R, b, v, a, c) {
   const ins = INSIGHTS.find(i => i.k === k);
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
-  const text = ins.s.replace('{n}', who); b.tried[0].text = text;
+  const text = ins.s.replace('{n}', who); b.tried[0].text = text; learnUse(R, b, a); if (c) learnUse(R, b, c);
   msg(R, text, 'good'); return { ok: true, text, k };
 }

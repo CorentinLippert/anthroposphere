@@ -36,6 +36,30 @@ const GATHER = { // what one gatherer brings back in a day, where it comes from,
   resin:  { rate: 2, src: 'conifer', need: { cut: 10 }, slow: .4 },
   seeds:  { rate: 4, src: 'open', need: null, season: 'seed' },
 };
+// What people make of a material before and after they have looked at it together.
+// mats[k]: 0 unknown, 1 a sample was brought back, 2 talked over (usable in the lab), 3 a use was found (gatherers fetch more)
+const SAMPLE = {
+  stick:  { look: 'a dead branch', saw: 'Dry, light and easy to break. It burns.', hint: '' },
+  pebble: { look: 'a rounded river stone', saw: 'Hard and heavy. Good to hit with.', hint: '' },
+  grass:  { look: 'a bundle of dry grass', saw: 'Light, dry, catches a spark.', hint: '' },
+  pole:   { look: 'a long straight young tree', saw: 'Straight, springy, longer than a person. It bends without breaking.', hint: 'Something that bends and springs back could be tied into a curve, or made into a long handle.' },
+  log:    { look: 'a heavy fallen trunk', saw: 'Heavy, burns for a long time. Too big to carry far.', hint: 'A part for something big, or fuel that lasts the night.' },
+  flint:  { look: 'a dark glassy stone with a white crust', saw: 'When it cracks, the edge is sharper than any cobble: it cuts the skin of a finger.', hint: 'Strike it, or glance blows off its edge, and see what comes away.' },
+  bark:   { look: 'strips of peeling bark', saw: 'It peels in long, tough strips that do not snap.', hint: 'It could be rolled into cord, or wrapped around a wound or a handle.' },
+  reed:   { look: 'a bundle of tall hollow stems from the river', saw: 'Long, light and bendy. They float.', hint: 'Passed over and under each other they might make something flat that holds things.' },
+  clay:   { look: 'a lump of sticky grey earth from the river bank', saw: 'Soft and sticky; it keeps the print of a thumb. A bit left by the embers went hard.', hint: 'Pinch it into a shape, then think about what fire does to it.' },
+  resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp, melts near the fire and burns bright.', hint: 'It sticks things together. Would it close a cut?' },
+  seeds:  { look: 'a handful of grass heads full of seed', saw: 'Small hard grains. Chewed raw they are tough, but they keep for months.', hint: 'Crushed between stones they might become food. Pushed into the ground, they might grow.' },
+  hide:   { look: 'the raw skin of the animal', saw: 'Warm and tough, but it stiffens and stinks as it dries.', hint: 'Scraped clean with an edge it might keep. Wrapped around a body, it is warm.' },
+  sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },
+  bone:   { look: 'bones from the kill', saw: 'Hard; they can be ground or sharpened.', hint: 'Rubbed on stone it smooths. With a hole, a cord could pass through it.' },
+};
+function matState(b, k) { return RAW[k] ? (b.mats && b.mats[k]) || 0 : 3; }
+function noticeSample(R, b, k, who) { // a first piece of something nobody has looked at yet
+  if (!RAW[k] || matState(b, k)) return; b.mats[k] = 1; (b.samples = b.samples || []).push({ k, who, day: R.day });
+  msg(R, `${who || 'Someone'} came back curious, holding ${SAMPLE[k].look}. Look at it together at the council.`, 'info');
+}
+function learnUse(R, b, k) { if (!RAW[k] || matState(b, k) >= 3) return; b.mats[k] = 3; if (GATHER[k]) msg(R, `Now that they know what ${RAW[k].name.toLowerCase()} is good for, gatherers can fetch more of it.`, 'good'); }
 const SRC_NAME = { forest: 'woodland', stony: 'stony ground or a riverbed', flint: 'a flint outcrop', open: 'open grassland', wet: 'a riverbank or shore', clay: 'a clay bank', conifer: 'pine woods on the hills' };
 function bandInit(R, planet) {
   const S = R.S; let best = -1, bs = -1e9;
@@ -48,7 +72,7 @@ function bandInit(R, planet) {
   const people = [];
   for (let k = 0; k < 14; k++) people.push({ id: k, age: k < 9 ? 18 + Math.floor(hash2(k, 1, R.seed) * 25) : 4 + Math.floor(hash2(k, 2, R.seed) * 12), health: 1, x: best % S + .5, y: ((best / S) | 0) + .5, tx: 0, ty: 0, job: 'idle' });
   R.band = {
-    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, designs: {}, nextId: 1,
+    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, mats: { stick: 3, pebble: 3, grass: 3 }, samples: [], designs: {}, nextId: 1,
     jobs: { forage: 7, hunt: 0, fish: 0, gather: 1, craft: 1, fire: 0 }, wish: { stick: 20, pebble: 6, grass: 12 }, queue: [], orders: [],
     fire: { lit: false, fuel: 0 }, tiles: {}, fields: [], settled: false, makeFire: true,
     stats: { food: 0, hunted: 0, fished: 0, years: [] }, known: {}, yearLog: [], warm: 1, fed: 1, births: 0, deaths: 0,
@@ -83,8 +107,29 @@ function nearestSrc(R, from, src, maxD = 14) {
   return [best, bd];
 }
 function seasonOf(R) { return Math.floor((R.day % 360) / 90); } // 0 spring 1 summer 2 autumn 3 winter
+// take what was gathered out of the world store it really comes from (carbon stays balanced)
+function takeFromWorld(R, k, src, got) {
+  const c = RAW[k].C * got;
+  if (c > 0) {
+      if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
+      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin') { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
+      else if (k === 'grass' || k === 'seeds' || k === 'reed') { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
+  }
+  return got;
+}
+// curious people sometimes bring back a piece of something the band has never looked at
+function sampleStep(R, b) {
+  const n = b.jobs.forage + b.jobs.gather + b.jobs.hunt; if (!n) return;
+  for (let k = 0; k < n; k++) {
+    if (R.rnd() > .012) continue;
+    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
+    if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, b.camp, GATHER[m].src, 10);
+    if (takeFromWorld(R, m, src, 1) < 1) continue; addItem(b, m, 1); const p = someAdult(R, b); noticeSample(R, b, m, p ? nameOf(R, p) : null); return;
+  }
+}
 function gatherBlock(R, b, k, caps) {
   const g = GATHER[k]; const s = seasonOf(R);
+  if (matState(b, k) < 3) return matState(b, k) ? 'nobody has found a use for it yet' : 'nobody knows it yet';
   if (g.season === 'dry' && (s === 0 || s === 3)) return 'only dry in summer and autumn';
   if (g.season === 'seed' && s !== 2 && !(s === 1 && R.day % 90 > 60)) return 'ripens in late summer and autumn';
   if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) return `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
@@ -136,7 +181,7 @@ function bandStep(R, planet) {
     const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3);
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
-      addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3);
+      addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
       const by = RAW.hide.C + RAW.sinew.C * 2 + RAW.bone.C * 3, meat = (kill - by) * .85;
       addFood(b, 'meat', meat); R.litC[hb.idx] += kill - by - meat; // offal stays where the animal fell
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
@@ -162,15 +207,11 @@ function bandStep(R, planet) {
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
-    const c = RAW[k].C * got;
-    if (c > 0) {
-      if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
-      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin') { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
-      else if (k === 'grass' || k === 'seeds' || k === 'reed') { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
-    }
+    got = takeFromWorld(R, k, src, got);
     if (got > 0) { addItem(b, k, got); if (!b.known[k]) { b.known[k] = 1; } }
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
+  sampleStep(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
@@ -270,7 +311,7 @@ function harvestField(R, i) {
   if (dist(R, i, b.camp) > 8) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; msg(R, 'Grain ripened at a spot you planted, but nobody was there to harvest it. Birds and mice took it. Come back to your fields in late summer.', 'warn'); return; }
   const cutF = clamp(.4 + (b.caps.cut || 0) / 100, .4, 1);
   const seedC = Math.min(R.cropC[i] * .5, RAW.seeds.C * 6), got = (R.cropC[i] - seedC) * cutF;
-  addItem(b, 'seeds', seedC / RAW.seeds.C); addFood(b, 'grain', got);
+  addItem(b, 'seeds', seedC / RAW.seeds.C); noticeSample(R, b, 'seeds', null); addFood(b, 'grain', got);
   R.litC[i] += R.cropC[i] - got - seedC; R.litN[i] += R.cropN[i];
   b.stats.harvest = (b.stats.harvest || 0) + got;
 }

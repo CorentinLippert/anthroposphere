@@ -108,6 +108,20 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .ops{display:flex;flex-direction:column;gap:4px}.op{font-size:13px;padding:5px 8px;min-height:30px;text-align:left}.op small{display:block;color:#e0a070;font-size:11.5px}
 .joint{display:flex;align-items:center}.joint select{font-size:13px;max-width:150px}
 .objwrap{position:relative;height:130px;margin-top:10px;background:linear-gradient(#1e2a23,#16201b);border-radius:12px}.objwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.lgrid{display:grid;grid-template-columns:minmax(260px,1fr) minmax(320px,1.15fr) minmax(280px,1fr);gap:18px;padding:16px}
+.lcol h3{font-size:16px;color:var(--fire);margin:4px 0 8px}
+.inv{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;margin-bottom:12px}
+.ic{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:96px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;font-size:12px;line-height:1.2;text-align:center}
+.ic span{color:var(--ink);overflow-wrap:anywhere;max-width:100%}.try a{color:var(--fire)}.ic b{font-weight:500;color:var(--mute);font-size:11.5px}.ic.sel{outline:2px solid var(--fire);background:#2a2a1c}.ic.isnew span{color:#f2c27a}
+.combo{display:flex;align-items:center;gap:10px}.plus{font-size:26px;color:var(--mute)}
+.slot{flex:1;min-height:120px;border:2px dashed var(--line);border-radius:14px;background:#111a16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute);font-size:13.5px}
+.slot.full{border-style:solid;border-color:var(--fire);color:var(--ink)}.slot.off{opacity:.35}
+.verbs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.verbs button{font-size:13px;padding:5px 9px;min-height:32px;border-radius:16px}.verbs button.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
+.say{font-size:15px;color:var(--ink);min-height:22px}.big{width:100%;font-size:17px;min-height:44px}
+.res{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14.5px}.res.hit{background:#24361f;border:1px solid var(--good)}.resb{margin-top:8px}
+.samp{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px;margin-bottom:6px;font-size:13.5px}.samp button{grid-column:2;justify-self:start}
+.proj{display:grid;grid-template-columns:36px minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.proj small{display:block;color:var(--mute);font-size:12px}.proj output{text-align:center}
+@media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
@@ -202,6 +216,28 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
         <label for="bName" class="note">Name it yourself</label>
         <input type="text" id="bName" maxlength="28" placeholder="Your word for it" style="width:100%">
         <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><button id="bMake" class="primary">Agree on it</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="lab">
+  <div class="sheet">
+    <canvas id="lHero" class="hero" aria-label="Your people looking at things together around the fire"></canvas>
+    <div class="shead"><h2>The concept lab</h2><span class="note">Your people sit together with what they have. You guide their hands: pick things, pick what to do with them. Only what the band has talked over can be used.</span><span class="spacer"></span><span class="note" id="lTries"></span><button id="lClose">Close</button></div>
+    <div class="lgrid">
+      <div class="lcol"><div id="lInv"></div></div>
+      <div class="lcol">
+        <h3>Try a combination</h3>
+        <div class="combo"><button class="slot" id="lA"></button><span class="plus">+</span><button class="slot" id="lC"></button></div>
+        <div class="verbs" id="lVerbs"></div>
+        <p class="say" id="lSay"></p>
+        <button class="primary big" id="lTry">Try it</button>
+        <div id="lRes"></div><div id="lHist"></div>
+      </div>
+      <div class="lcol">
+        <h3>Brought back to show</h3><div id="lSamp"></div>
+        <h3>Inventions and who works on them</h3><div id="lProj"></div>
+        <button id="lDesign" style="width:100%;margin-top:8px">Design a tool or object from parts</button>
       </div>
     </div>
   </div>

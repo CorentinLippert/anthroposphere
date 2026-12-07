@@ -57,10 +57,11 @@ function groundCol(i) {
   const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
 }
-function drawIso(now) {
-  if (!R) return;
-  vertexHeights();
-  const r = map.getBoundingClientRect(), g = mg, z = cam.z, S = R.S, t = now / 1000;
+// The landscape (ground, rivers, trees, rocks) is drawn once into a cache canvas twice the size of the view,
+// then only moved or scaled while you pan and zoom. It is redrawn when the view leaves it, when zooming stops,
+// or every couple of game days. Animals, people, fire and fog are drawn on top every frame.
+function drawStatic(g, r, t) {
+  const z = cam.z, S = R.S;
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, r.width, r.height);
   const vis = [];
   // ground colour per tile corner, so neighbouring tiles blend instead of making a chessboard
@@ -94,7 +95,7 @@ function drawIso(now) {
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
       }
-      if (R.type[i] === 1 && z > 10 && hash2(x, y + Math.floor(t * 1.2), 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
+      if (R.type[i] === 1 && z > 10 && hash2(x, y, 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
     }
   }
   // pass 2: rivers as smooth ribbons, curving through each tile centre between midpoints
@@ -112,14 +113,51 @@ function drawIso(now) {
     if (d >= 0 && R.type[d] === 2) { const dd = R.down[d]; let cx2, cy2; if (dd >= 0) [cx2, cy2] = C(dd); else { cx2 = bx - z; cy2 = by - z * .5; } g.moveTo(m1[0], m1[1]); g.quadraticCurveTo(bx, by, (bx + cx2) / 2, (by + cy2) / 2); }
     else { g.moveTo(m1[0], m1[1]); g.lineTo(bx, by); }
     g.stroke();
-    if (pass && z > 14 && hash2(x, y + Math.floor(t * 3), 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
+    if (pass && z > 14 && hash2(x, y, 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
   }
-  // pass 3: everything standing on the ground, back to front
+  return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
+}
+// The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
+// the old cache stays on screen until the new one is complete.
+const CACHE_M = 1.6; // the cache covers this many view widths, so short pans need no redraw
+function startCache(now, W, H) {
+  const dpr = devicePixelRatio || 1, M = CACHE_M, old = ui.job;
+  const cv = (old && old.cv) || ui.spare || document.createElement('canvas'); ui.spare = null;
+  if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
+  const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
+  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000); });
+  ui.job = J; return J;
+}
+function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
+function stepCache(now, budget) {
+  const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
+  withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
+  if (J.pos >= J.list.length) { if (ui.cache) ui.spare = ui.cache.cv; ui.cache = J; ui.job = null; }
+}
+const cacheKey = () => [ui.overlay, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
+function drawIso(now) {
+  if (!R) return;
+  vertexHeights();
+  const r = map.getBoundingClientRect(), W = r.width, H = r.height, g = mg, z = cam.z, S = R.S, t = now / 1000;
+  let C = ui.cache;
+  const settled = now - (ui.zoomT || 0) > 160, key = cacheKey();
+  const covers = A => A && A.cz === z && A.W === W && A.H === H && A.key === key && cam.x >= A.cx && cam.y >= A.cy && cam.x + W <= A.cx + A.W * CACHE_M && cam.y + H <= A.cy + A.H * CACHE_M;
+  const stale = !C || !covers(C) || (R.day !== C.day && now - C.t > 1500);
+  if (stale && (settled || !C) && !(ui.job && covers(ui.job) && (R.day === ui.job.day || now - ui.job.t < 1500))) startCache(now, W, H);
+  if (ui.job) { stepCache(now, C ? 10 : 1e9); C = ui.cache; }
+  g.fillStyle = '#0c1410'; g.fillRect(0, 0, W, H);
+  const k = z / C.cz; // while zooming, stretch the cached picture until zooming stops
+  g.drawImage(C.cv, C.cx * k - cam.x, C.cy * k - cam.y, C.W * CACHE_M * k, C.H * CACHE_M * k);
+  // what is on screen now
+  const vis = [];
+  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
+  vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   bucketPeople();
-  for (const i of vis) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
   if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
-    for (const i of vis) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1);
+    for (let i = 0; i < R.N; i++) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1); if (p1[0] < -z || p3[0] > W + z || p2[1] < -z * 2 || p0[1] - z * 2 > H) continue;
       if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
@@ -129,9 +167,23 @@ function drawIso(now) {
 function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - z * .5); g.lineTo(cx + z, cy); g.lineTo(cx, cy + z * .5); g.lineTo(cx - z, cy); g.closePath(); g.stroke(); }
 // local tile coords (u,v in 0..1) → screen
 function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * .5]; }
+// Trees are drawn once per zoom level into small sprites, then stamped: this keeps panning and zooming smooth
+const TREES = { z: 0, dpr: 0, m: new Map() };
+function treeSprite(zIgnored, conifer, size, hfac, hueB, autumn) {
+  const z = 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
+  if (TREES.dpr !== dpr) { TREES.dpr = dpr; TREES.m.clear(); }
+  const key = (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = Math.ceil(z * 1.2 * dpr); cv.height = Math.ceil(z * 2 * dpr); const g = cv.getContext('2d'); g.scale(cv.width / (z * 1.2), cv.height / (z * 2));
+  const px = z * .6, py = z * 1.8, hgt = z * 1.1 * size * hfac;
+      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
+      g.fillStyle = '#5c3d22'; g.fillRect(px - z * .04, py - hgt * .45, z * .08, hgt * .45);
+      if (conifer) { for (let l = 0; l < 3; l++) { const w = z * .3 * size * (1 - l * .25), yy = py - hgt * (.3 + l * .25); g.fillStyle = l % 2 ? '#2c6436' : '#235a2f'; g.beginPath(); g.moveTo(px, yy - hgt * .35); g.lineTo(px + w, yy); g.lineTo(px - w, yy); g.fill(); } }
+      else { const rr = z * .32 * size, cy2 = py - hgt * .62, hue = hueB; g.fillStyle = hue ? '#2d5a26' : '#33622a'; for (const [ox, oy, rf] of [[-.45, .15, .7], [.45, .15, .7], [0, -.3, .75], [0, .1, .85]]) { g.beginPath(); g.arc(px + ox * rr, cy2 + oy * rr, rr * rf, 0, 7); g.fill(); } g.fillStyle = hue ? '#4f8a3a' : '#5a9440'; g.beginPath(); g.arc(px - rr * .25, cy2 - rr * .35, rr * .45, 0, 7); g.fill(); g.fillStyle = 'rgba(190,220,120,.35)'; g.beginPath(); g.arc(px - rr * .35, cy2 - rr * .5, rr * .2, 0, 7); g.fill(); if (autumn) { g.fillStyle = 'rgba(214,140,50,.55)'; g.beginPath(); g.arc(px + rr * .3, py - hgt * .6, rr * .5, 0, 7); g.fill(); } }
+  TREES.m.set(key, cv); return cv;
+}
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
-  if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { g.strokeStyle = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; g.lineWidth = 1; for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 40), hash2(y, x, k + 41)); g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); } }
+  if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { g.strokeStyle = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 40), hash2(y, x, k + 41)); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); } g.stroke(); }
   if (R.flint[i]) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i]) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
   if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); g.beginPath(); g.ellipse(px, py, z * .07, z * .045, 0, 0, 7); g.fill(); } }
@@ -145,14 +197,16 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
     const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * .8, .1 + hash2(x, y, k * 3 + 2) * .8, k]);
     pts.sort((a, b2) => (a[0] + a[1]) - (b2[0] + b2[1]));
     for (const [u, v, k] of pts) {
-      const [px, py] = tp(cx, cy, z, u, v), hgt = z * 1.1 * size * (.8 + .4 * hash2(x, y, k + 9));
-      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
-      g.fillStyle = '#5c3d22'; g.fillRect(px - z * .04, py - hgt * .45, z * .08, hgt * .45);
-      if (conifer) { for (let l = 0; l < 3; l++) { const w = z * .3 * size * (1 - l * .25), yy = py - hgt * (.3 + l * .25); g.fillStyle = l % 2 ? '#2c6436' : '#235a2f'; g.beginPath(); g.moveTo(px, yy - hgt * .35); g.lineTo(px + w, yy); g.lineTo(px - w, yy); g.fill(); } }
-      else { const rr = z * .32 * size, cy2 = py - hgt * .62, hue = hash2(x, y, k + 50); g.fillStyle = hue > .5 ? '#2d5a26' : '#33622a'; for (const [ox, oy, rf] of [[-.45, .15, .7], [.45, .15, .7], [0, -.3, .75], [0, .1, .85]]) { g.beginPath(); g.arc(px + ox * rr, cy2 + oy * rr, rr * rf, 0, 7); g.fill(); } g.fillStyle = hue > .5 ? '#4f8a3a' : '#5a9440'; g.beginPath(); g.arc(px - rr * .25, cy2 - rr * .35, rr * .45, 0, 7); g.fill(); g.fillStyle = 'rgba(190,220,120,.35)'; g.beginPath(); g.arc(px - rr * .35, cy2 - rr * .5, rr * .2, 0, 7); g.fill(); if (R.day % 360 > 200 && R.day % 360 < 270) { g.fillStyle = 'rgba(214,140,50,.55)'; g.beginPath(); g.arc(px + rr * .3, py - hgt * .6, rr * .5, 0, 7); g.fill(); } }
+      const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
+      const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
+      g.drawImage(sp, px - z * .6, py - z * 1.8, z * 1.2, z * 2);
     }
   }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
+}
+// things that move or flicker: drawn every frame on top of the cached landscape
+function drawTileDyn(g, i, x, y, cx, cy, z, t) {
+  const b = R.band;
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
@@ -226,9 +280,9 @@ map.addEventListener('pointermove', e => {
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
 });
 map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved)) return; const t = tileAt(e); if (t >= 0) clickTile(t); });
-map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 80), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.dirty = true; }, { passive: false });
+map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 80), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
-  const b = R.band;
+  const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
   if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
   else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }
@@ -294,7 +348,7 @@ function refreshBand(force) {
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
       <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
-      <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies.</p><div id="bWish"></div>
+      <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the concept lab, and are gathered once a use is found.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
       <h3>Making queue</h3><div id="bQueue"></div>
       <h3>What you can do best</h3><div id="bCaps"></div>`;
@@ -311,7 +365,7 @@ function refreshBand(force) {
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
-  $('bWish').innerHTML = Object.keys(GATHER).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
+  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
   $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
@@ -369,23 +423,19 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([b.tries, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
+  const sig = JSON.stringify([(b.samples || []).length, b.tries, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
-  h += `<button class="primary" id="cBench" style="width:100%">Talk over a new design</button>`;
-  const mats = expMaterials(b), ex = ui.exp || (ui.exp = { a: 'pebble', v: 'strike', c: 'pebble' });
-  const opt = (sel) => mats.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(itemName(k))}</option>`).join('');
-  h += `<h3 style="margin-top:16px">Try something</h3><p class="note">You guide your people. Pick what to work with and what to do with it. If it reveals something, someone in the band gets the idea. <b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more).</p>
-    <div class="exp"><select id="eA" aria-label="Take">${opt(ex.a)}</select><select id="eV" aria-label="Action">${Object.entries(VERBS).map(([k, v]) => `<option value="${k}" ${k === ex.v ? 'selected' : ''}>${v.name}</option>`).join('')}</select><select id="eC" aria-label="With" ${VERBS[ex.v].two ? '' : 'disabled'}>${opt(ex.c)}</select><button class="primary" id="eTry" ${(b.tries || 0) > 0 ? '' : 'disabled'}>Try it</button></div>`;
-  h += (b.tried || []).slice(0, 4).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Discovery!</b> ' : `<b>${esc(t.who)}</b>: ${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. `}${esc(t.text || '')}</p>`).join('');
+  const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0"><b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more). In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
+  if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
+  const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
   const kn = Object.keys(b.know.who).slice(-3).reverse();
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
-  $('cBench').onclick = () => openBench(); $('cTree').onclick = () => openWin('wTree', true);
-  const sync = () => { ex.a = $('eA').value; ex.v = $('eV').value; ex.c = $('eC').value; $('eC').disabled = !VERBS[ex.v].two; };
-  ['eA', 'eV', 'eC'].forEach(id => $(id).onchange = sync);
-  $('eTry').onclick = () => { sync(); const r = experiment(R, b, ex.v, ex.a, VERBS[ex.v].two ? ex.c : null); toast(r.text); refreshTalk(true); if (r.ok) refreshPanels(true); };
+  $('cLab').onclick = () => openLab(); $('cTree').onclick = () => openWin('wTree', true);
+  el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { const i = b.ideas[+x.dataset.ti]; bench = JSON.parse(JSON.stringify(i.design)); bench.name = ''; bench.qty = 1; bench.idea = i; openBench(); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
@@ -406,7 +456,7 @@ function techName(k) { return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k
 function techGraph(b) {
   const nodes = new Map(), edges = new Set();
   const add = (id, kind, label, sub) => { if (!nodes.has(id)) nodes.set(id, { id, kind, label, sub, ins: [] }); };
-  for (const k in RAW) if ((b.items[k] || 0) > 0 || b.known[k]) add(k, 'mat', RAW[k].name, RAW[k].cls);
+  for (const k in RAW) if (matState(b, k) >= 2 && ((b.items[k] || 0) > 0 || b.known[k])) add(k, 'mat', RAW[k].name, RAW[k].cls);
   for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', itemName('f:' + f), FINDS[f].use.split(/[:.]/)[0]);
   for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
@@ -497,7 +547,7 @@ const CLS_COL = { wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9
 function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
   drawHero($('bHero'), b);
-  const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k]));
+  const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k]));
   $('bMats').innerHTML = mats.length ? mats.map(k => { const p = itemProps(b, k); return `<button class="mat" data-k="${k}" title="${esc(RAW[k] ? RAW[k].note : capLine(p.caps))}"><i style="background:${CLS_COL[p.cls] || '#777'}"></i><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`; }).join('') : '<p class="note">You hold nothing. Send people to gather.</p>';
   $('bMats').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: x.dataset.k, ops: [] }); renderBench(); });
   // the bench row
@@ -614,14 +664,14 @@ function drawObject(ev) {
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
-  const busy = $('planet').classList.contains('on') || $('bench').classList.contains('on');
+  const busy = $('planet').classList.contains('on') || $('bench').classList.contains('on') || $('lab').classList.contains('on');
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0;
     while (ui.acc >= 1 && n < 64) { stepDay(R, planet); ui.acc -= 1; n++; }
     if (n) ui.dirty = true;
   }
   if (R && R.band && !busy) stepPeople(dt);
-  if (R && $('bench').classList.contains('on') && now - (ui.heroT || 0) > 90) { ui.heroT = now; drawHero($('bHero'), R.band); }
+  if (R && now - (ui.heroT || 0) > 90) { if ($('bench').classList.contains('on')) { ui.heroT = now; drawHero($('bHero'), R.band); } else if ($('lab').classList.contains('on')) { ui.heroT = now; drawHero($('lHero'), R.band); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { drawIso(now); ui.drawn = now; }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; refreshPanels(); }
 }
