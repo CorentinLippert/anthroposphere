@@ -43,7 +43,9 @@ function drawIcon(g, k, s) {
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
-    if (p.isTube) { g.fillStyle = '#b8693f'; rr(g, 8 * u, 20 * u, 32 * u, 10 * u, 5 * u); g.fill(); blob(g, 39 * u, 25 * u, 3 * u, 4.5 * u, '#5a2a18'); }
+    if ((caps.music || 0) >= 45 && parts.some(q => q.ops.includes('scrape')) && !p.holes) { g.fillStyle = '#7a4a2a'; g.beginPath(); g.moveTo(13 * u, 18 * u); g.lineTo(35 * u, 18 * u); g.quadraticCurveTo(30 * u, 30 * u, 33 * u, 42 * u); g.lineTo(15 * u, 42 * u); g.quadraticCurveTo(18 * u, 30 * u, 13 * u, 18 * u); g.fill(); g.fillStyle = '#e8d6b0'; g.beginPath(); g.ellipse(24 * u, 18 * u, 11 * u, 4 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = u; for (let i = 0; i < 4; i++) strokeL(g, [[(15 + i * 6) * u, 19 * u], [(17 + i * 5) * u, 40 * u]], '#d9c38a', u); }
+    else if (p.holes || parts.some(q => q.ops.includes('bore'))) { g.fillStyle = '#e8e0cc'; rr(g, 6 * u, 20 * u, 36 * u, 8 * u, 4 * u); g.fill(); for (let i = 0; i < 4; i++) blob(g, (16 + i * 6) * u, 24 * u, 1.6 * u, 1.6 * u, '#3a2a1a'); }
+    else if (p.isTube) { g.fillStyle = '#b8693f'; rr(g, 8 * u, 20 * u, 32 * u, 10 * u, 5 * u); g.fill(); blob(g, 39 * u, 25 * u, 3 * u, 4.5 * u, '#5a2a18'); }
     else if (p.isCord) { g.strokeStyle = '#d9c38a'; g.lineWidth = 2.5 * u; for (let r = 4; r < 16; r += 3.5) { g.beginPath(); g.arc(24 * u, 26 * u, r * u, 0, 6); g.stroke(); } }
     else if (p.bow || caps.launch) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5 * u; g.beginPath(); g.arc(34 * u, 24 * u, 18 * u, Math.PI * .6, Math.PI * 1.4); g.stroke(); strokeL(g, [[28 * u, 8 * u], [28 * u, 40 * u]], '#d9c38a', u); }
     else if (p.contain && head && RAW[head.src] && RAW[head.src].cls === 'clay') { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(14 * u, 16 * u); g.lineTo(34 * u, 16 * u); g.quadraticCurveTo(42 * u, 38 * u, 24 * u, 40 * u); g.quadraticCurveTo(6 * u, 38 * u, 14 * u, 16 * u); g.fill(); blob(g, 24 * u, 16 * u, 10 * u, 2.5 * u, '#6a3a20'); }
@@ -174,7 +176,7 @@ function renderTalk(b, L) {
 }
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
-const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
+const SYM_OF = { hollow: 'fire', bore: 'point', useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
   knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
   blow: 'blow', bury: 'bury', hammerOut: 'strike', tubeClay: 'pipe',
   none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };

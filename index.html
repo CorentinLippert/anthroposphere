@@ -73,6 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 /* crafting sheet */
 .modal{position:fixed;inset:0;background:rgba(5,8,7,.78);display:none;z-index:30;padding:18px;overflow:auto}
 .modal.on{display:block}
+#mile .mile{max-width:760px;margin:6vh auto;padding:18px 20px;text-align:left}#mileC{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}#mile h2{font-size:26px;margin:4px 0 8px}#mile p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
 .sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .shead h2{font-size:22px;color:var(--fire);margin-right:10px}
@@ -279,6 +280,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     </div>
   </div>
 </div>
+<div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button></div></div>
 <div class="modal" id="kiln">
   <div class="sheet">
     <div class="shead"><h2>Fire pits and kilns <span id="kWho" class="who"></span></h2><span class="note">Design where the fire sits, what holds its heat and how air is pushed through it. Then fire it with something inside. The physics is fixed: clay needs 600 °C, copper runs at 1085 °C.</span><span class="spacer"></span><button id="kClose" class="primary">Done</button></div>
@@ -958,6 +960,8 @@ const OPS = {
   shapePot:  { name: 'Shape a hollow', on: ['clay'], qty: 2, days: .5, f: p => { p.contain = .6; p.shape = 'hollow'; } },
   hammerOut: { name: 'Hammer cold into a blade', on: ['metal'], need: { hammer: 1 }, days: 1, f: p => { p.edge = .8; p.point = .7; p.hard = 5; p.tough = 1; p.shape = 'blade'; } },
   tubeClay:  { name: 'Roll into a pipe', on: ['clay'], qty: 2, days: .3, f: p => { p.isTube = 1; p.len = .4; } },
+  hollow:    { name: 'Burn and scrape hollow', on: ['wood'], need: { cut: 15, fire: 1 }, days: 1.5, f: p => { p.contain = .55; p.hollow = 1; p.shape = 'hollow'; p.mass *= .6; } },
+  bore:      { name: 'Bore finger holes', on: ['bone', 'reed'], need: { pierce: 15 }, days: .6, f: p => { p.holes = p.cls === 'bone' ? 1 : .75; } },
   fireClay:  { name: 'Fire in a kiln (600 °C or more)', on: ['clay'], need: { kiln: 600 }, days: .5, f: p => { p.hard = 5; p.tough = .3; p.fired = 1; if (p.contain) p.holdsWater = 1; } },
 };
 const JOINTS = {
@@ -969,7 +973,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);
@@ -987,6 +991,7 @@ function opOk(band, opKey, best) { // can the band do this operation now?
   const op = OPS[opKey]; if (!op.need) return [true, ''];
   if (op.need.hammer && !((band.items.pebble || 0) + (band.items.flint || 0) > 0 || best.hammer >= 20)) return [false, 'needs a loose stone to strike with'];
   if (op.need.cut && best.cut < op.need.cut) return [false, `needs something that cuts (${op.need.cut}+)`];
+  if (op.need.pierce && best.pierce < op.need.pierce) return [false, `needs something with a sharp point (${op.need.pierce}+)`];
   if (op.need.fire && !band.fire.lit) return [false, 'needs a burning fire'];
   if (op.need.kiln) { const T = typeof kilnBest === 'function' ? kilnBest(band) : 0; if (T < op.need.kiln) return [false, `needs a kiln near camp that reaches ${op.need.kiln} °C (${T ? 'best so far ' + Math.round(T) + ' °C' : 'an open fire only reaches about 550 °C'})`]; }
   if (op.need.item === 'cord' && !hasCord(band)) return [false, 'needs a cord'];
@@ -1046,6 +1051,15 @@ function evaluate(band, design) {
   caps.hammer = head.cls === 'stone' && !head.edge ? Math.min(100, head.mass / .5 * 60) : 0;
   if (rubPair) { const dry = parts.every(p => p.cls !== 'wood' || (p.dry || .75) > .6); caps.fire = (bowPart ? 30 + bowPart.bow * 60 : 22) * (dry ? 1 : .4); }
   if (parts.length === 1) { caps.contain = (head.contain || 0) * 100; caps.bind = head.isCord ? head.cordS * 100 : 0; caps.net = (head.net || 0) * 100; caps.cover = (head.cover || 0) * 100; }
+  // sound: the world decides what rings, booms or whistles (instruments are never named for the player)
+  { let m = 0; const sound = [];
+    const hardP = P.filter(p => (p.cls === 'wood' && (p.dry || .75) > .6) || p.cls === 'bone' || p.cls === 'stone');
+    if (P.length >= 2 && J <= .1 && hardP.length >= 2) { m = Math.max(m, 18 + 4 * Math.min(6, Math.max(...hardP.map(p => p.hard || 0)))); sound.push('Struck together, the pieces click out a clear beat.'); }
+    const body = P.find(p => p.contain >= .5 && (p.hollow || p.fired || p.shape === 'hollow' || p.weave)), skin = P.find(p => p.scraped);
+    if (body && skin && body !== skin) { const tied = cordS > 0 && (binders.length || joints.some(j => j === 'lash' || j === 'wedgeLash')); m = Math.max(m, (tied ? 50 : 22) + 40 * body.contain * (body.fired ? 1 : body.hollow ? .9 : .5)); sound.push(tied ? 'The skin stretched over the hollow booms when struck.' : 'The skin flaps loose over the hollow. Tied down tight it would boom.'); }
+    const pipe = P.find(p => p.holes); if (pipe) { m = Math.max(m, 35 + 35 * pipe.holes * (P.length === 1 ? 1 : .8)); sound.push('Blown across the end, it whistles, and the finger holes change the note.'); }
+    if (bowPart && P.length === 1) { m = Math.max(m, 15 + 15 * bowPart.bow); sound.push('Plucked, the string hums.'); }
+    if (m) { caps.music = m; notes.push(...sound); } }
   for (const k in caps) { caps[k] = Math.round(Math.max(0, Math.min(100, caps[k]))); if (!caps[k]) delete caps[k]; }
   // honest comments, never a name
   if (P.length > 1 && J < .15 && !rubPair) flaws.push('Nothing holds the parts together, so they work only as separate pieces.');
@@ -1068,7 +1082,7 @@ function evaluate(band, design) {
 }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
-  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0 };
+  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };
   const src = {};
   // an object only counts for a use the band has thought of (see USES in mind.js)
   const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);
@@ -1231,7 +1245,7 @@ function bandStep(R, planet) {
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
   if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
-    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ if (typeof wiseShare === 'function') wiseShare(R, b); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
+    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ if (typeof wiseShare === 'function') wiseShare(R, b); if (typeof feastGather === 'function') feastGather(R, b); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
@@ -1273,7 +1287,7 @@ function bandStep(R, planet) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
       const by = RAW.hide.C + RAW.sinew.C * 2 + RAW.bone.C * 3, meat = (kill - by) * .85;
-      addFood(b, 'meat', meat); R.litC[hb.idx] += kill - by - meat; // offal stays where the animal fell
+      addFood(b, 'meat', meat); R.litC[hb.idx] += kill - by - meat; b.lastKill = { day: R.day, meat: meat + ((b.lastKill && R.day - b.lastKill.day < TICKS_PER_DAY) ? b.lastKill.meat : 0) }; // offal stays where the animal fell
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
@@ -1370,7 +1384,7 @@ function bandStep(R, planet) {
     if (R.day % 360 === 0) p.age++;
   }
   const dead = b.people.filter(p => p.health <= 0 || (p.age > 55 && R.rnd() < .0003));
-  for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; }
+  for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); }
   for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
   if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
@@ -1432,7 +1446,7 @@ function dangerStep(R, b, caps, s) {
   const out = b.jobs.forage + b.jobs.hunt + b.jobs.gather + b.jobs.fish, weap = Math.max(caps.pierce || 0, caps.throw || 0, (caps.launch || 0) * .8);
   const inCave = R.cave && R.cave[b.camp], heal = (knows(b, 'bandage') ? .25 : 0) + (knows(b, 'poultice') ? .15 : 0);
   const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); b.harm = (b.harm || 0) + .35; const nm = nameOf(R, p);
-    if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; msg(R, `${nm} was killed by ${what}.`, 'bad'); }
+    if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); }
     else msg(R, `${nm} was badly hurt by ${what}${heal ? ', but the wound was dressed' : ''}.`, 'bad'); };
   for (const pr of R.preds.slice()) {
     const K = PREDS[pr.kind], d = dist(R, pr.idx, b.camp);
@@ -1449,7 +1463,7 @@ function dangerStep(R, b, caps, s) {
     const fight = weap >= 25 && (b.jobs.hunt >= 2 || out >= 4) ? clamp(.15 + weap / 160 + b.jobs.hunt * .05, 0, .8) : 0;
     if (R.rnd() < fight) { // the people kill it: hide, bone and meat come home, the rest stays on the ground
       R.preds.splice(R.preds.indexOf(pr), 1); const by = RAW.hide.C + RAW.bone.C * 3; addItem(b, 'hide', 1); addItem(b, 'bone', 3);
-      const meat = Math.max(0, (pr.C - by) * .5); addFood(b, 'meat', meat); R.litC[pr.idx] += pr.C - by - meat;
+      const meat = Math.max(0, (pr.C - by) * .5); addFood(b, 'meat', meat); b.lastKill = { day: R.day, meat }; R.litC[pr.idx] += pr.C - by - meat;
       R.predBack.push({ kind: pr.kind, day: R.day + 90 + Math.floor(R.rnd() * 150) }); R.predBack.sort((x, y) => x.day - y.day);
       b.stats.predKills = (b.stats.predKills || 0) + 1;
       msg(R, `${K.one[0].toUpperCase() + K.one.slice(1)} attacked, but the band's spears drove it down and killed it. Its hide and bone are theirs now.`, 'good'); continue; }
@@ -1512,6 +1526,8 @@ const INSIGHTS = [
   { k: 'paint', t: 'spirit', s: '{n} rubbed red earth onto the rock and left the shape of a hand. People stand in front of it a long time.' },
   { k: 'ornament', t: 'spirit', s: '{n} threaded pieces of bone onto a cord and wore them. Others want one too: it says who belongs to the band.' },
   { k: 'rhythm', t: 'spirit', s: '{n} beat two sticks together in a steady rhythm. Everyone joined in, and the evening became a song.' },
+  { k: 'hollow', t: 'op', s: '{n} burned a pit into a log with embers and scraped out the char, again and again, until it was hollow.' },
+  { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
   { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
   { k: 'fireClay', t: 'op', s: '{n} took the shaped clay out of the hot kiln. It rang like stone and no longer softens in water: pottery.' },
   // fire technology: hotter fires come from holding the heat in and pushing more air through
@@ -1547,12 +1563,13 @@ function needsOf(R, b) {
   const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
   const n = { food: clamp(b.fed, 0, 1), warmth: clamp(b.warm, 0, 1), shelter: clamp((b.shelter || 0) / pop, 0, 1), safety: 1 - clamp(b.harm || 0, 0, 1), health };
   n.all = n.food * .3 + n.warmth * .2 + n.shelter * .15 + n.safety * .15 + n.health * .2;
+  n.music = typeof musicLevel === 'function' ? musicLevel(b) : 0; n.all = Math.min(1, n.all + .08 * n.music + ((b.feastUntil || 0) > (R ? R.day : 0) ? .1 : 0)); // songs at the fire lift the mood
   n.m = clamp(.15 + 1.1 * (n.all - .35) / .55, .15, 1.25); // multiplier on new ideas, learning and talking things over
   return n;
 }
 // at a gathering the skilled show the others how; children and the well-fed learn fastest
 function teachStep(R, b) {
-  const m = (b.needs || needsOf(R, b)).m, fire = (b.fire.lit ? 1.3 : 1) * (typeof hasWise === 'function' && hasWise(b, 'story') ? 1.3 : 1);
+  const m = (b.needs || needsOf(R, b)).m, fire = (b.fire.lit ? 1.3 : 1) * (typeof hasWise === 'function' && hasWise(b, 'story') ? 1.3 : 1) * (knows(b, 'paint') ? 1.25 : 1); // pictures on the rock help show the young how a hunt goes
   for (const k of skillKeys(b)) {
     const [t, tv] = bestOf(b, k); if (!t || tv < .5) continue;
     const learners = b.people.filter(p => p !== t && p.age >= 6 && skillOf(p, k) < tv - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k) || R.rnd() - .5).slice(0, 2);
@@ -1579,11 +1596,11 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (b.needs ? b.needs.m : 1); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
-const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'] };
+const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'] };
 function inspiredBy(b, k, caps) {
   return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
 }
@@ -1757,7 +1774,7 @@ const USES = {
 };
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
-const USE_VIA = { fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
+const USE_VIA = { music: 'rhythm', fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
 function knowsUse(b, cap) { if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
@@ -2196,6 +2213,7 @@ function hasWise(b, d) { return b.people.some(p => enl(p, d)); }
 function opensFor(b, screen) { return b.people.filter(p => p.enl && Object.keys(p.enl).some(d => DISC[d].opens === screen)); }
 // give n units of experience in d to the workers on a job: whoever already does it most often does it again
 function workXp(R, b, d, n, v) {
+  v *= 1 + .4 * musicLevel(b); // a band that sings together learns from its work faster
   const ad = b.people.filter(p => p.age >= 12); if (!ad.length || n <= 0) return;
   ad.sort((x, y) => ((y.xp || {})[d] || 0) - ((x.xp || {})[d] || 0));
   for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v); }
@@ -2214,13 +2232,13 @@ function wiseDay(R, b) {
 function wiseGather(R, b) {
   const old = b.people.filter(p => p.age >= 35); for (const p of old.slice(0, 2)) xp(p, 'story', 2.5);
   workXp(R, b, 'thought', 1, (b.tried || []).filter(t => R.day - t.day < 6).length * 1.5 + 1);
-  if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 3);
+  if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 3 + 6 * musicLevel(b));
   if (knows(b, 'paint') || knows(b, 'ornament')) workXp(R, b, 'spirit', 1, 3); else workXp(R, b, 'spirit', 1, .8);
   const m = (b.needs || { m: 1 }).m;
   let done = false; // at most one person sees further at any one gathering
   for (const p of b.people) { if (done) break; if (p.age < 16 || !p.xp) continue;
     for (const d in p.xp) { if (enl(p, d) || p.xp[d] < WISE_XP) continue;
-      if (R.rnd() < .06 * m * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
+      if (R.rnd() < .06 * m * (1 + musicLevel(b)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
         const text = `At the fire, ${nm} spoke for a long time: they ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
         (b.wiseLog = b.wiseLog || []).unshift({ day: R.day, who: nm, d, text }); b.wiseLog.length = Math.min(b.wiseLog.length, 10);
         msg(R, text, 'good'); break; } }
@@ -2287,6 +2305,31 @@ function wiseShare(R, b) {
     b.tried = b.tried || []; b.tried.unshift({ who: s.who, v: 'share', a: null, c: null, k: s.k, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12);
     xp(p, 'craft', 6); msg(R, text, 'good');
   }
+}
+
+// instruments: the best one the band owns, and whether there are enough to play together (0..1)
+function musicLevel(b) { if (typeof knowsUse === 'function' && !knowsUse(b, 'music')) return 0; let best = 0, n = 0;
+  for (const k in b.designs) { const m = ((b.designs[k].props || {}).caps || {}).music || 0; if (m > 0 && (b.items[k] || 0) >= 1) { best = Math.max(best, m); n += Math.min(3, b.items[k]); } }
+  return best ? Math.min(1, best / 100 * Math.min(1, .6 + .2 * n)) : 0; }
+
+// ------------------------------------------------------------- rites: feasts after a big hunt, burials that keep what the dead knew
+function feastGather(R, b) {
+  const pop = b.people.length, k = b.lastKill, day = FOOD_PER_DAY * TICKS_PER_DAY * pop;
+  if (!b.fire.lit || !k || R.day - k.day > TICKS_PER_DAY || k.meat < day * .15 || b.fed < .8 || R.day - (b.lastFeast || -1e9) < TICKS_PER_DAY * 4) return;
+  b.lastFeast = R.day; b.feastUntil = R.day + TICKS_PER_DAY * 2; b.feasts = (b.feasts || 0) + 1;
+  workXp(R, b, 'story', 2, 4); if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 4); workXp(R, b, 'spirit', 1, 3); workXp(R, b, 'hunt', 2, 3);
+  const h = b.people.filter(p => p.age >= 16).sort((x, y) => ((y.xp || {}).hunt || 0) - ((x.xp || {}).hunt || 0))[0];
+  msg(R, `A feast at the fire after a big kill: everyone ate their fill.${h ? ` ${nameOf(R, h)} acted out the hunt while the others laughed and cheered.` : ''} Spirits are high for days.`, 'good');
+}
+function ritesOnDeath(R, b, p) {
+  if (!(knows(b, 'paint') || knows(b, 'ornament')) || !b.people.length) return;
+  b.burials = (b.burials || 0) + 1; const nm = nameOf(R, p), m = (b.needs || { m: 1 }).m;
+  const kept = [];
+  for (const [k, v] of Object.entries(p.skills || {})) { if (v < .5) continue;
+    const heirs = b.people.filter(q => q.age >= 8 && skillOf(q, k) < v - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k)).slice(0, 2);
+    for (const q of heirs) giveSkill(q, k, Math.min(v - .05, skillOf(q, k) + .2 * Math.max(.5, m))); if (heirs.length) kept.push(k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); }
+  workXp(R, b, 'spirit', 1, 4); workXp(R, b, 'story', 1, 3);
+  msg(R, `The band laid ${nm} in the earth with red ochre${knows(b, 'ornament') ? ' and bone beads' : ''}. Around the fire they told what ${nm} had done${kept.length ? `, and went over how ${nm} would ${kept.slice(0, 3).join(', ')}, so it is not forgotten` : ''}.`, 'info');
 }
 
 </script>
@@ -2835,7 +2878,7 @@ function refreshTalk(force) {
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
-  h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
+  h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
   h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
@@ -3098,6 +3141,7 @@ $('duskAuto').onchange = e => { ui.duskAuto = e.target.checked; };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
+  if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
   const busy = $('planet').classList.contains('on') || $('bench').classList.contains('on') || $('lab').classList.contains('on');
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0;
@@ -3365,7 +3409,9 @@ function drawIcon(g, k, s) {
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
-    if (p.isTube) { g.fillStyle = '#b8693f'; rr(g, 8 * u, 20 * u, 32 * u, 10 * u, 5 * u); g.fill(); blob(g, 39 * u, 25 * u, 3 * u, 4.5 * u, '#5a2a18'); }
+    if ((caps.music || 0) >= 45 && parts.some(q => q.ops.includes('scrape')) && !p.holes) { g.fillStyle = '#7a4a2a'; g.beginPath(); g.moveTo(13 * u, 18 * u); g.lineTo(35 * u, 18 * u); g.quadraticCurveTo(30 * u, 30 * u, 33 * u, 42 * u); g.lineTo(15 * u, 42 * u); g.quadraticCurveTo(18 * u, 30 * u, 13 * u, 18 * u); g.fill(); g.fillStyle = '#e8d6b0'; g.beginPath(); g.ellipse(24 * u, 18 * u, 11 * u, 4 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = u; for (let i = 0; i < 4; i++) strokeL(g, [[(15 + i * 6) * u, 19 * u], [(17 + i * 5) * u, 40 * u]], '#d9c38a', u); }
+    else if (p.holes || parts.some(q => q.ops.includes('bore'))) { g.fillStyle = '#e8e0cc'; rr(g, 6 * u, 20 * u, 36 * u, 8 * u, 4 * u); g.fill(); for (let i = 0; i < 4; i++) blob(g, (16 + i * 6) * u, 24 * u, 1.6 * u, 1.6 * u, '#3a2a1a'); }
+    else if (p.isTube) { g.fillStyle = '#b8693f'; rr(g, 8 * u, 20 * u, 32 * u, 10 * u, 5 * u); g.fill(); blob(g, 39 * u, 25 * u, 3 * u, 4.5 * u, '#5a2a18'); }
     else if (p.isCord) { g.strokeStyle = '#d9c38a'; g.lineWidth = 2.5 * u; for (let r = 4; r < 16; r += 3.5) { g.beginPath(); g.arc(24 * u, 26 * u, r * u, 0, 6); g.stroke(); } }
     else if (p.bow || caps.launch) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5 * u; g.beginPath(); g.arc(34 * u, 24 * u, 18 * u, Math.PI * .6, Math.PI * 1.4); g.stroke(); strokeL(g, [[28 * u, 8 * u], [28 * u, 40 * u]], '#d9c38a', u); }
     else if (p.contain && head && RAW[head.src] && RAW[head.src].cls === 'clay') { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(14 * u, 16 * u); g.lineTo(34 * u, 16 * u); g.quadraticCurveTo(42 * u, 38 * u, 24 * u, 40 * u); g.quadraticCurveTo(6 * u, 38 * u, 14 * u, 16 * u); g.fill(); blob(g, 24 * u, 16 * u, 10 * u, 2.5 * u, '#6a3a20'); }
@@ -3496,7 +3542,7 @@ function renderTalk(b, L) {
 }
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
-const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
+const SYM_OF = { hollow: 'fire', bore: 'point', useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
   knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
   blow: 'blow', bury: 'bury', hammerOut: 'strike', tubeClay: 'pipe',
   none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };
@@ -3678,6 +3724,143 @@ function drawKilnScene(cv, S, T, ph, mini) {
 function arrow(g, x0, y0, x1, y1, col, u) { strokeL(g, [[x0, y0], [x1, y1]], col, 1 * u); const a = Math.atan2(y1 - y0, x1 - x0); g.fillStyle = col; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(a - .5) * 3 * u, y1 - Math.sin(a - .5) * 3 * u); g.lineTo(x1 - Math.cos(a + .5) * 3 * u, y1 - Math.sin(a + .5) * 3 * u); g.fill(); }
 // keep the flames moving while the screen is open
 (function kAnim() { if ($('kiln').classList.contains('on') && R && ui.kiln) { const b = R.band, K = ui.kiln, sel = (b.kilns || []).find(k => k.id === K.sel), S = sel ? sel.spec : K.spec, ph = kPhysics(b, S); drawKilnScene($('kSec'), S, sel && !sel.built ? null : sel && sel.last && performance.now() - kFlash < 4000 ? sel.last.T : ph.T, ph); } requestAnimationFrame(kAnim); })();
+// ------------------------------------------------------------- big moments: a small illustrated scene that explains a major discovery
+const MILES = [
+  { k: 'fire', test: b => !!(b.known.fireMade || b.known.fireFound), title: 'Fire!',
+    text: b => `${b.known.fireMade ? 'Your people made fire with their own hands.' : 'Your people carried fire home from the wildfire.'} That night nobody sleeps. They dance around the flames, the old ones tell stories, and someone beats out a rhythm. Fire keeps the cold and the beasts away, cooks food so it goes further, and keeps the band talking late into the night: the council grows stronger and meets every evening. Now it must never go out.` },
+  { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
+    text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for at the workbench, and tell the band how many to keep.`; } },
+  { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
+    text: b => { const w = (b.wiseLog || [])[(b.wiseLog || []).length - 1]; return `${w ? w.text.split('. ').slice(0, 2).join('. ') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the People window: through them you open the workbench and the fire designer.`; } },
+  { k: 'music', test: b => typeof musicLevel === 'function' && musicLevel(b) > 0, title: 'Music',
+    text: () => 'The first instrument is played at the fire. Beat sticks, a drum or a flute: the evenings fill with song. Music lifts the mood when life is hard, makes the council stronger, and helps people learn from their work, so the wise appear sooner. Better instruments, and more of them, do more.' },
+  { k: 'paint', test: b => knows(b, 'paint'), title: 'Pictures on the rock',
+    text: () => 'Red ochre on stone: a hand, then a deer, then the whole hunt. The young can now see how a hunt goes before they ever join one. Teaching at the gatherings goes faster, and the dead can be buried with ochre.' },
+  { k: 'feast', test: b => (b.feasts || 0) > 0, title: 'A feast',
+    text: () => 'The hunters came home with a big kill while everyone was well fed. Instead of letting the meat rot, everyone eats their fill around the fire, and the best hunter acts out the chase. A feast lifts everyone\'s spirits for days and gives the storytellers and musicians something to sing about.' },
+  { k: 'burial', test: b => (b.burials || 0) > 0, title: 'Remembering the dead',
+    text: () => 'For the first time the band buries one of its own with red ochre and keeps watch at the fire. They tell what the dead person did and go over the skills they had, so that what their hands knew is not lost with them. From now on, the skills of those who die pass partly to others.' },
+  { k: 'pottery', test: b => knowsFlag(b, 'fireClay'), title: 'Pottery',
+    text: () => 'Clay that went into the kiln soft came out hard and ringing like stone, and water no longer melts it. Fired pots hold water and food, and keep them safe from mice and damp.' },
+  { k: 'copper', test: b => knowsFlag(b, 'smelt'), title: 'Metal',
+    text: () => 'Green stone went into the sealed furnace, and red metal came out. Copper can be hammered into blades and bent without breaking. Only the hottest fires, fed with charcoal and air, can do this.' },
+];
+function mileWatch() {
+  if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
+  ui.mileQ = ui.mileQ || [];
+  for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
+  const busy = ['planet', 'bench', 'lab', 'kiln', 'mile'].some(id => $(id) && $(id).classList.contains('on'));
+  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
+}
+function openMile(k) {
+  const m = MILES.find(x => x.k === k); if (!m) return;
+  ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0);
+  $('mileT').textContent = m.title; $('mileP').textContent = m.text(R.band);
+  $('mile').classList.add('on'); mileAnim();
+}
+function closeMile() { $('mile').classList.remove('on'); ui.mile = null; setSpeed(ui.wasSpeedM || 1); }
+function mileAnim() {
+  if (!ui.mile) return; requestAnimationFrame(mileAnim);
+  const cv = $('mileC'), g = cv.getContext('2d'), W = cv.width, H = cv.height, t = (performance.now() - ui.mile.t0) / 1000;
+  drawScene(g, W, H, t, ui.mile.k);
+}
+// --- the scene: night, a fire in the middle, figures in silhouette lit from the fire
+function drawScene(g, W, H, t, k) {
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b0f22'); sky.addColorStop(.6, '#2a1a2a'); sky.addColorStop(1, '#3a2418');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { const x = hash2(i, 1, 7) * W, y = hash2(i, 2, 7) * H * .5, a = .4 + .6 * Math.abs(Math.sin(t * .8 + i)); g.fillStyle = `rgba(255,250,230,${a * .7})`; g.fillRect(x, y, 1.4, 1.4); }
+  // hills and ground
+  g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .6 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  const gy = H * .78, fx = W / 2, fy = gy + 6;
+  if (k === 'paint') { // a rock face behind, with pictures
+    g.fillStyle = '#4a3a30'; g.beginPath(); g.moveTo(0, H * .12); g.quadraticCurveTo(W * .3, H * .02, W * .55, H * .18); g.lineTo(W * .62, gy); g.lineTo(0, gy); g.fill();
+    const n = Math.min(6, Math.floor(t / .8) + 1);
+    for (let i = 0; i < n; i++) { const x = 40 + i * 52, y = 70 + (i % 2) * 40; g.fillStyle = 'rgba(179,64,42,.85)';
+      if (i % 3 === 0) { blobHand(g, x, y); } else { g.beginPath(); g.ellipse(x, y, 16, 8, 0, 0, 7); g.fill(); g.fillRect(x - 12, y + 4, 3, 12); g.fillRect(x + 9, y + 4, 3, 12); g.fillRect(x + 12, y - 14, 3, 10); g.fillRect(x + 14, y - 16, 8, 3); } }
+  }
+  // the ground lit by the fire
+  const glow = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 13.7) * .04;
+  const lg = g.createRadialGradient(fx, fy, 5, fx, fy, 260 * glow); lg.addColorStop(0, 'rgba(255,160,60,.55)'); lg.addColorStop(.4, 'rgba(200,90,30,.18)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  // figures behind the fire, then the fire, then figures in front
+  const cast = SCENES[k] || SCENES.fire, ring = cast.map((pose, i) => { const a = Math.PI * 2 * i / cast.length + .3; const c = Math.cos(a), front = Math.sin(a) > 0; return { pose, i, x: fx + c * 210 + (front && Math.abs(c) < .45 ? (c < 0 ? -1 : 1) * 110 : 0), y: fy + Math.sin(a) * 40, back: !front }; });
+  if (k === 'burial') { g.fillStyle = '#5a3a28'; g.beginPath(); g.ellipse(fx + 120, gy + 8, 46, 12, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(179,64,42,.9)'; for (let i = 0; i < 9; i++) g.fillRect(fx + 84 + i * 8, gy + 2 - Math.sin(i / 8 * Math.PI) * 9, 4, 3); }
+  for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t, f.i);
+  if (k === 'pottery' || k === 'copper') kilnGlow(g, fx, fy, t, k); else fireAt(g, fx, fy, t, k === 'feast');
+  for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t, f.i);
+}
+const SCENES = {
+  fire: ['dance', 'sit', 'story', 'dance', 'drum', 'clap', 'dance', 'sit', 'child'],
+  tool: ['sit', 'hold', 'knap', 'sit', 'hold', 'sit', 'child'],
+  wise: ['sit', 'sit', 'story', 'sit', 'sit', 'sit', 'child'],
+  music: ['drum', 'dance', 'flute', 'clap', 'dance', 'sit', 'dance', 'child'],
+  paint: ['sit', 'paint', 'sit', 'story', 'child', 'sit'],
+  feast: ['eat', 'dance', 'hunt', 'eat', 'drum', 'eat', 'dance', 'child'],
+  burial: ['mourn', 'mourn', 'sit', 'story', 'mourn', 'sit', 'mourn'],
+  pottery: ['sit', 'hold', 'sit', 'blow', 'sit', 'child'],
+  copper: ['blow', 'sit', 'hold', 'blow', 'sit', 'sit'],
+};
+function blobHand(g, x, y) { g.beginPath(); g.ellipse(x, y + 6, 9, 11, 0, 0, 7); g.fill(); for (let f = 0; f < 5; f++) { const a = -2.4 + f * .45; g.beginPath(); g.ellipse(x + Math.cos(a) * 15, y + 4 + Math.sin(a) * 15, 2.6, 6, a + Math.PI / 2, 0, 7); g.fill(); } }
+function fireAt(g, x, y, t, spit) {
+  g.strokeStyle = '#3a2414'; g.lineWidth = 5; g.lineCap = 'round'; for (const a of [-.5, .5, 0]) { g.beginPath(); g.moveTo(x - Math.cos(a) * 26, y + 4); g.lineTo(x + Math.cos(a) * 26, y - 2 + a * 4); g.stroke(); }
+  for (let i = 0; i < 7; i++) { const ph = t * 6 + i * 1.7, h = 40 + Math.sin(ph) * 12 + i * 3, w = 9 + (i % 3) * 3, ox = (i - 3) * 5 + Math.sin(ph * .7) * 3;
+    const fg = g.createLinearGradient(0, y - h, 0, y); fg.addColorStop(0, 'rgba(255,220,120,0)'); fg.addColorStop(.4, 'rgba(255,170,50,.85)'); fg.addColorStop(1, 'rgba(230,80,20,.95)');
+    g.fillStyle = fg; g.beginPath(); g.moveTo(x + ox - w, y); g.quadraticCurveTo(x + ox - w * .6, y - h * .5, x + ox + Math.sin(ph) * 4, y - h); g.quadraticCurveTo(x + ox + w * .6, y - h * .5, x + ox + w, y); g.fill(); }
+  for (let i = 0; i < 8; i++) { const p = (t * .6 + i / 8) % 1; g.fillStyle = `rgba(255,200,90,${1 - p})`; g.fillRect(x + Math.sin(i * 3 + t * 2) * 14 * p, y - 40 - p * 90, 2, 2); }
+  if (spit) { g.strokeStyle = '#2a1a10'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 40, y - 60); g.lineTo(x - 36, y + 2); g.moveTo(x + 40, y - 60); g.lineTo(x + 36, y + 2); g.moveTo(x - 44, y - 56); g.lineTo(x + 44, y - 56); g.stroke(); g.fillStyle = '#8a3a22'; g.beginPath(); g.ellipse(x, y - 52, 22, 10, Math.sin(t) * .05, 0, 7); g.fill(); }
+}
+function kilnGlow(g, x, y, t, k) {
+  const r = 34, hot = .75 + Math.sin(t * 5) * .1; g.fillStyle = '#7a4a2e'; g.beginPath(); g.ellipse(x, y, r + 8, 10, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x - r, y - 70, x, y - 74); g.quadraticCurveTo(x + r, y - 70, x + r, y); g.fill();
+  g.fillStyle = `rgba(255,${k === 'copper' ? 230 : 160},80,${hot})`; g.beginPath(); g.ellipse(x, y - 6, 12, 9, 0, Math.PI, 0); g.fill();
+  if (k === 'copper') { g.fillStyle = '#d9824a'; g.beginPath(); g.ellipse(x + 60, y + 2, 10, 4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,240,200,.9)'; g.fillRect(x + 56, y - 1, 3, 2); }
+  else for (let i = 0; i < 3; i++) { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(x + 52 + i * 20, y - 14); g.lineTo(x + 64 + i * 20, y - 14); g.quadraticCurveTo(x + 68 + i * 20, y + 2, x + 58 + i * 20, y + 3); g.quadraticCurveTo(x + 48 + i * 20, y + 2, x + 52 + i * 20, y - 14); g.fill(); }
+  for (let i = 0; i < 6; i++) { const p = (t * .4 + i / 6) % 1; g.fillStyle = `rgba(120,110,100,${.5 * (1 - p)})`; g.beginPath(); g.arc(x + Math.sin(i + t) * 8 * p, y - 78 - p * 70, 4 + p * 10, 0, 7); g.fill(); }
+}
+// one figure in silhouette; s = height scale
+function fig(g, x, y, s, pose, t, i) {
+  const ph = t * 4 + i * 1.3, sw = Math.sin(ph), d = x < g.canvas.width / 2 ? 1 : -1, child = pose === 'child';
+  if (child) { s *= .65; pose = 'dance'; }
+  const col = '#1c120c', rim = 'rgba(255,150,60,.55)';
+  let hip = y - s * 1.0, sit = false, aF = .2, aB = -.2, lF = .15, lB = -.15, bob = 0, head = 0;
+  if (pose === 'dance') { bob = Math.abs(sw) * s * .12; aF = 2.4 + sw * .6; aB = 2.4 - sw * .6; lF = sw * .5; lB = -sw * .5; }
+  if (pose === 'sit' || pose === 'drum' || pose === 'clap' || pose === 'knap' || pose === 'eat' || pose === 'blow') { sit = true; hip = y - s * .35; }
+  if (pose === 'drum') { aF = 1.2 + Math.max(0, Math.sin(ph * 2)) * .7; aB = 1.2 + Math.max(0, -Math.sin(ph * 2)) * .7; }
+  if (pose === 'clap') { aF = 1.3 + Math.abs(Math.sin(ph * 2)) * .4; aB = 1.3 - Math.abs(Math.sin(ph * 2)) * .3; }
+  if (pose === 'knap') { aF = .9 + Math.abs(Math.sin(ph * 2.5)) * .9; aB = .8; }
+  if (pose === 'eat') { aF = 1.6 + Math.sin(ph) * .5; aB = .5; }
+  if (pose === 'blow') { aF = 1.5; aB = 1.3; head = .3; }
+  if (pose === 'story') { aF = 2.2 + Math.sin(t * 1.6 + i) * .7; aB = .9 + Math.sin(t * 1.1) * .4; }
+  if (pose === 'hunt') { const c = (t * .8 + i * .3) % 2; aF = c < 1.4 ? 2.6 : 1.2; aB = .6; lF = .4; lB = -.35; }
+  if (pose === 'flute') { aF = 1.55; aB = 1.45; }
+  if (pose === 'hold') { aF = 2.9; aB = .3; }
+  if (pose === 'paint') { aF = 1.7 + Math.sin(ph * .5) * .2; aB = .3; }
+  if (pose === 'mourn') { aF = .1; aB = -.1; head = .5; }
+  const T = s * .95, shX = x, shY = hip - bob - T, hr = s * .22;
+  g.lineCap = 'round';
+  const limb = (x1, y1, x2, y2, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  const arm = a => [shX + Math.sin(a) * s * .7 * d, shY + Math.cos(a) * s * .7];
+  // legs
+  if (sit) { limb(x, hip, x + s * .45 * d, hip - s * .12, s * .2); limb(x + s * .45 * d, hip - s * .12, x + s * .5 * d, y, s * .17); limb(x - s * .1 * d, hip, x - s * .1 * d, y, s * .2); }
+  else { limb(x, hip - bob, x + Math.sin(lF) * s * d, y - bob * .3, s * .19); limb(x, hip - bob, x + Math.sin(lB) * s * d, y - bob * .3, s * .19); }
+  // body and head
+  limb(x, hip - bob, shX, shY, s * .42); g.fillStyle = col; g.beginPath(); g.ellipse(x, hip - bob + s * .05, s * .24, s * .16, 0, 0, 7); g.fill();
+  const hx = shX + Math.sin(head) * hr * d, hy = shY - hr * 1.2 + Math.abs(Math.sin(head)) * hr * .6;
+  g.fillStyle = col; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill();
+  const [ax, ay] = arm(aF), [bx, by] = arm(aB);
+  limb(shX, shY, bx, by, s * .15); limb(shX, shY, ax, ay, s * .15);
+  // rim light on the side facing the fire
+  g.strokeStyle = rim; g.lineWidth = 1.2; g.beginPath(); g.arc(hx, hy, hr, d > 0 ? -1.2 : 1.9, d > 0 ? 1.2 : 4.3); g.stroke();
+  // what they hold
+  if (pose === 'drum') { g.fillStyle = '#5a3a24'; g.fillRect(x + s * .55 * d - s * .14, hip - s * .45, s * .28, s * .45); g.fillStyle = '#d9c7a0'; g.beginPath(); g.ellipse(x + s * .55 * d, hip - s * .45, s * .15, s * .05, 0, 0, 7); g.fill(); }
+  if (pose === 'flute') { limb(ax - s * .05 * d, ay, hx + hr * d, hy + hr * .4, s * .05); g.strokeStyle = '#e8e0cc'; g.lineWidth = s * .05; g.beginPath(); g.moveTo(hx + hr * d, hy + hr * .3); g.lineTo(hx + s * .7 * d, hy + s * .2); g.stroke(); const n = (t * 2 + i) % 1; g.fillStyle = `rgba(255,230,180,${1 - n})`; g.font = `${Math.round(s * .4)}px serif`; g.fillText('♪', hx + s * .8 * d, hy - n * s); }
+  if (pose === 'hunt') { g.strokeStyle = '#6a4a2a'; g.lineWidth = s * .05; g.beginPath(); g.moveTo(ax - s * .6 * d, ay + s * .3); g.lineTo(ax + s * .5 * d, ay - s * .25); g.stroke(); }
+  if (pose === 'hold') { g.fillStyle = '#9d988c'; g.beginPath(); g.ellipse(ax, ay - s * .1, s * .12, s * .08, .4, 0, 7); g.fill(); }
+  if (pose === 'paint') { g.fillStyle = '#b3402a'; g.beginPath(); g.arc(ax, ay, s * .05, 0, 7); g.fill(); }
+  if (pose === 'drum' || pose === 'clap') { const n = (t * 1.5 + i * .4) % 1; g.fillStyle = `rgba(255,230,180,${.8 * (1 - n)})`; g.font = `${Math.round(s * .35)}px serif`; g.fillText('♫', hx - s * .2 * d, hy - s * .4 - n * s * .8); }
+}
+
+$('mileOk').onclick = closeMile;
 
 }
 

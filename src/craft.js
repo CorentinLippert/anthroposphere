@@ -35,6 +35,8 @@ const OPS = {
   shapePot:  { name: 'Shape a hollow', on: ['clay'], qty: 2, days: .5, f: p => { p.contain = .6; p.shape = 'hollow'; } },
   hammerOut: { name: 'Hammer cold into a blade', on: ['metal'], need: { hammer: 1 }, days: 1, f: p => { p.edge = .8; p.point = .7; p.hard = 5; p.tough = 1; p.shape = 'blade'; } },
   tubeClay:  { name: 'Roll into a pipe', on: ['clay'], qty: 2, days: .3, f: p => { p.isTube = 1; p.len = .4; } },
+  hollow:    { name: 'Burn and scrape hollow', on: ['wood'], need: { cut: 15, fire: 1 }, days: 1.5, f: p => { p.contain = .55; p.hollow = 1; p.shape = 'hollow'; p.mass *= .6; } },
+  bore:      { name: 'Bore finger holes', on: ['bone', 'reed'], need: { pierce: 15 }, days: .6, f: p => { p.holes = p.cls === 'bone' ? 1 : .75; } },
   fireClay:  { name: 'Fire in a kiln (600 °C or more)', on: ['clay'], need: { kiln: 600 }, days: .5, f: p => { p.hard = 5; p.tough = .3; p.fired = 1; if (p.contain) p.holdsWater = 1; } },
 };
 const JOINTS = {
@@ -46,7 +48,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);
@@ -64,6 +66,7 @@ function opOk(band, opKey, best) { // can the band do this operation now?
   const op = OPS[opKey]; if (!op.need) return [true, ''];
   if (op.need.hammer && !((band.items.pebble || 0) + (band.items.flint || 0) > 0 || best.hammer >= 20)) return [false, 'needs a loose stone to strike with'];
   if (op.need.cut && best.cut < op.need.cut) return [false, `needs something that cuts (${op.need.cut}+)`];
+  if (op.need.pierce && best.pierce < op.need.pierce) return [false, `needs something with a sharp point (${op.need.pierce}+)`];
   if (op.need.fire && !band.fire.lit) return [false, 'needs a burning fire'];
   if (op.need.kiln) { const T = typeof kilnBest === 'function' ? kilnBest(band) : 0; if (T < op.need.kiln) return [false, `needs a kiln near camp that reaches ${op.need.kiln} °C (${T ? 'best so far ' + Math.round(T) + ' °C' : 'an open fire only reaches about 550 °C'})`]; }
   if (op.need.item === 'cord' && !hasCord(band)) return [false, 'needs a cord'];
@@ -123,6 +126,15 @@ function evaluate(band, design) {
   caps.hammer = head.cls === 'stone' && !head.edge ? Math.min(100, head.mass / .5 * 60) : 0;
   if (rubPair) { const dry = parts.every(p => p.cls !== 'wood' || (p.dry || .75) > .6); caps.fire = (bowPart ? 30 + bowPart.bow * 60 : 22) * (dry ? 1 : .4); }
   if (parts.length === 1) { caps.contain = (head.contain || 0) * 100; caps.bind = head.isCord ? head.cordS * 100 : 0; caps.net = (head.net || 0) * 100; caps.cover = (head.cover || 0) * 100; }
+  // sound: the world decides what rings, booms or whistles (instruments are never named for the player)
+  { let m = 0; const sound = [];
+    const hardP = P.filter(p => (p.cls === 'wood' && (p.dry || .75) > .6) || p.cls === 'bone' || p.cls === 'stone');
+    if (P.length >= 2 && J <= .1 && hardP.length >= 2) { m = Math.max(m, 18 + 4 * Math.min(6, Math.max(...hardP.map(p => p.hard || 0)))); sound.push('Struck together, the pieces click out a clear beat.'); }
+    const body = P.find(p => p.contain >= .5 && (p.hollow || p.fired || p.shape === 'hollow' || p.weave)), skin = P.find(p => p.scraped);
+    if (body && skin && body !== skin) { const tied = cordS > 0 && (binders.length || joints.some(j => j === 'lash' || j === 'wedgeLash')); m = Math.max(m, (tied ? 50 : 22) + 40 * body.contain * (body.fired ? 1 : body.hollow ? .9 : .5)); sound.push(tied ? 'The skin stretched over the hollow booms when struck.' : 'The skin flaps loose over the hollow. Tied down tight it would boom.'); }
+    const pipe = P.find(p => p.holes); if (pipe) { m = Math.max(m, 35 + 35 * pipe.holes * (P.length === 1 ? 1 : .8)); sound.push('Blown across the end, it whistles, and the finger holes change the note.'); }
+    if (bowPart && P.length === 1) { m = Math.max(m, 15 + 15 * bowPart.bow); sound.push('Plucked, the string hums.'); }
+    if (m) { caps.music = m; notes.push(...sound); } }
   for (const k in caps) { caps[k] = Math.round(Math.max(0, Math.min(100, caps[k]))); if (!caps[k]) delete caps[k]; }
   // honest comments, never a name
   if (P.length > 1 && J < .15 && !rubPair) flaws.push('Nothing holds the parts together, so they work only as separate pieces.');
@@ -145,7 +157,7 @@ function evaluate(band, design) {
 }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
-  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0 };
+  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };
   const src = {};
   // an object only counts for a use the band has thought of (see USES in mind.js)
   const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);

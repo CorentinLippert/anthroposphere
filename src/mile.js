@@ -1,0 +1,135 @@
+// ------------------------------------------------------------- big moments: a small illustrated scene that explains a major discovery
+const MILES = [
+  { k: 'fire', test: b => !!(b.known.fireMade || b.known.fireFound), title: 'Fire!',
+    text: b => `${b.known.fireMade ? 'Your people made fire with their own hands.' : 'Your people carried fire home from the wildfire.'} That night nobody sleeps. They dance around the flames, the old ones tell stories, and someone beats out a rhythm. Fire keeps the cold and the beasts away, cooks food so it goes further, and keeps the band talking late into the night: the council grows stronger and meets every evening. Now it must never go out.` },
+  { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
+    text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for at the workbench, and tell the band how many to keep.`; } },
+  { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
+    text: b => { const w = (b.wiseLog || [])[(b.wiseLog || []).length - 1]; return `${w ? w.text.split('. ').slice(0, 2).join('. ') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the People window: through them you open the workbench and the fire designer.`; } },
+  { k: 'music', test: b => typeof musicLevel === 'function' && musicLevel(b) > 0, title: 'Music',
+    text: () => 'The first instrument is played at the fire. Beat sticks, a drum or a flute: the evenings fill with song. Music lifts the mood when life is hard, makes the council stronger, and helps people learn from their work, so the wise appear sooner. Better instruments, and more of them, do more.' },
+  { k: 'paint', test: b => knows(b, 'paint'), title: 'Pictures on the rock',
+    text: () => 'Red ochre on stone: a hand, then a deer, then the whole hunt. The young can now see how a hunt goes before they ever join one. Teaching at the gatherings goes faster, and the dead can be buried with ochre.' },
+  { k: 'feast', test: b => (b.feasts || 0) > 0, title: 'A feast',
+    text: () => 'The hunters came home with a big kill while everyone was well fed. Instead of letting the meat rot, everyone eats their fill around the fire, and the best hunter acts out the chase. A feast lifts everyone\'s spirits for days and gives the storytellers and musicians something to sing about.' },
+  { k: 'burial', test: b => (b.burials || 0) > 0, title: 'Remembering the dead',
+    text: () => 'For the first time the band buries one of its own with red ochre and keeps watch at the fire. They tell what the dead person did and go over the skills they had, so that what their hands knew is not lost with them. From now on, the skills of those who die pass partly to others.' },
+  { k: 'pottery', test: b => knowsFlag(b, 'fireClay'), title: 'Pottery',
+    text: () => 'Clay that went into the kiln soft came out hard and ringing like stone, and water no longer melts it. Fired pots hold water and food, and keep them safe from mice and damp.' },
+  { k: 'copper', test: b => knowsFlag(b, 'smelt'), title: 'Metal',
+    text: () => 'Green stone went into the sealed furnace, and red metal came out. Copper can be hammered into blades and bent without breaking. Only the hottest fires, fed with charcoal and air, can do this.' },
+];
+function mileWatch() {
+  if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
+  ui.mileQ = ui.mileQ || [];
+  for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
+  const busy = ['planet', 'bench', 'lab', 'kiln', 'mile'].some(id => $(id) && $(id).classList.contains('on'));
+  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
+}
+function openMile(k) {
+  const m = MILES.find(x => x.k === k); if (!m) return;
+  ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0);
+  $('mileT').textContent = m.title; $('mileP').textContent = m.text(R.band);
+  $('mile').classList.add('on'); mileAnim();
+}
+function closeMile() { $('mile').classList.remove('on'); ui.mile = null; setSpeed(ui.wasSpeedM || 1); }
+function mileAnim() {
+  if (!ui.mile) return; requestAnimationFrame(mileAnim);
+  const cv = $('mileC'), g = cv.getContext('2d'), W = cv.width, H = cv.height, t = (performance.now() - ui.mile.t0) / 1000;
+  drawScene(g, W, H, t, ui.mile.k);
+}
+// --- the scene: night, a fire in the middle, figures in silhouette lit from the fire
+function drawScene(g, W, H, t, k) {
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b0f22'); sky.addColorStop(.6, '#2a1a2a'); sky.addColorStop(1, '#3a2418');
+  g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 60; i++) { const x = hash2(i, 1, 7) * W, y = hash2(i, 2, 7) * H * .5, a = .4 + .6 * Math.abs(Math.sin(t * .8 + i)); g.fillStyle = `rgba(255,250,230,${a * .7})`; g.fillRect(x, y, 1.4, 1.4); }
+  // hills and ground
+  g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .6 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  const gy = H * .78, fx = W / 2, fy = gy + 6;
+  if (k === 'paint') { // a rock face behind, with pictures
+    g.fillStyle = '#4a3a30'; g.beginPath(); g.moveTo(0, H * .12); g.quadraticCurveTo(W * .3, H * .02, W * .55, H * .18); g.lineTo(W * .62, gy); g.lineTo(0, gy); g.fill();
+    const n = Math.min(6, Math.floor(t / .8) + 1);
+    for (let i = 0; i < n; i++) { const x = 40 + i * 52, y = 70 + (i % 2) * 40; g.fillStyle = 'rgba(179,64,42,.85)';
+      if (i % 3 === 0) { blobHand(g, x, y); } else { g.beginPath(); g.ellipse(x, y, 16, 8, 0, 0, 7); g.fill(); g.fillRect(x - 12, y + 4, 3, 12); g.fillRect(x + 9, y + 4, 3, 12); g.fillRect(x + 12, y - 14, 3, 10); g.fillRect(x + 14, y - 16, 8, 3); } }
+  }
+  // the ground lit by the fire
+  const glow = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 13.7) * .04;
+  const lg = g.createRadialGradient(fx, fy, 5, fx, fy, 260 * glow); lg.addColorStop(0, 'rgba(255,160,60,.55)'); lg.addColorStop(.4, 'rgba(200,90,30,.18)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = lg; g.fillRect(0, 0, W, H);
+  // figures behind the fire, then the fire, then figures in front
+  const cast = SCENES[k] || SCENES.fire, ring = cast.map((pose, i) => { const a = Math.PI * 2 * i / cast.length + .3; const c = Math.cos(a), front = Math.sin(a) > 0; return { pose, i, x: fx + c * 210 + (front && Math.abs(c) < .45 ? (c < 0 ? -1 : 1) * 110 : 0), y: fy + Math.sin(a) * 40, back: !front }; });
+  if (k === 'burial') { g.fillStyle = '#5a3a28'; g.beginPath(); g.ellipse(fx + 120, gy + 8, 46, 12, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(179,64,42,.9)'; for (let i = 0; i < 9; i++) g.fillRect(fx + 84 + i * 8, gy + 2 - Math.sin(i / 8 * Math.PI) * 9, 4, 3); }
+  for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t, f.i);
+  if (k === 'pottery' || k === 'copper') kilnGlow(g, fx, fy, t, k); else fireAt(g, fx, fy, t, k === 'feast');
+  for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t, f.i);
+}
+const SCENES = {
+  fire: ['dance', 'sit', 'story', 'dance', 'drum', 'clap', 'dance', 'sit', 'child'],
+  tool: ['sit', 'hold', 'knap', 'sit', 'hold', 'sit', 'child'],
+  wise: ['sit', 'sit', 'story', 'sit', 'sit', 'sit', 'child'],
+  music: ['drum', 'dance', 'flute', 'clap', 'dance', 'sit', 'dance', 'child'],
+  paint: ['sit', 'paint', 'sit', 'story', 'child', 'sit'],
+  feast: ['eat', 'dance', 'hunt', 'eat', 'drum', 'eat', 'dance', 'child'],
+  burial: ['mourn', 'mourn', 'sit', 'story', 'mourn', 'sit', 'mourn'],
+  pottery: ['sit', 'hold', 'sit', 'blow', 'sit', 'child'],
+  copper: ['blow', 'sit', 'hold', 'blow', 'sit', 'sit'],
+};
+function blobHand(g, x, y) { g.beginPath(); g.ellipse(x, y + 6, 9, 11, 0, 0, 7); g.fill(); for (let f = 0; f < 5; f++) { const a = -2.4 + f * .45; g.beginPath(); g.ellipse(x + Math.cos(a) * 15, y + 4 + Math.sin(a) * 15, 2.6, 6, a + Math.PI / 2, 0, 7); g.fill(); } }
+function fireAt(g, x, y, t, spit) {
+  g.strokeStyle = '#3a2414'; g.lineWidth = 5; g.lineCap = 'round'; for (const a of [-.5, .5, 0]) { g.beginPath(); g.moveTo(x - Math.cos(a) * 26, y + 4); g.lineTo(x + Math.cos(a) * 26, y - 2 + a * 4); g.stroke(); }
+  for (let i = 0; i < 7; i++) { const ph = t * 6 + i * 1.7, h = 40 + Math.sin(ph) * 12 + i * 3, w = 9 + (i % 3) * 3, ox = (i - 3) * 5 + Math.sin(ph * .7) * 3;
+    const fg = g.createLinearGradient(0, y - h, 0, y); fg.addColorStop(0, 'rgba(255,220,120,0)'); fg.addColorStop(.4, 'rgba(255,170,50,.85)'); fg.addColorStop(1, 'rgba(230,80,20,.95)');
+    g.fillStyle = fg; g.beginPath(); g.moveTo(x + ox - w, y); g.quadraticCurveTo(x + ox - w * .6, y - h * .5, x + ox + Math.sin(ph) * 4, y - h); g.quadraticCurveTo(x + ox + w * .6, y - h * .5, x + ox + w, y); g.fill(); }
+  for (let i = 0; i < 8; i++) { const p = (t * .6 + i / 8) % 1; g.fillStyle = `rgba(255,200,90,${1 - p})`; g.fillRect(x + Math.sin(i * 3 + t * 2) * 14 * p, y - 40 - p * 90, 2, 2); }
+  if (spit) { g.strokeStyle = '#2a1a10'; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 40, y - 60); g.lineTo(x - 36, y + 2); g.moveTo(x + 40, y - 60); g.lineTo(x + 36, y + 2); g.moveTo(x - 44, y - 56); g.lineTo(x + 44, y - 56); g.stroke(); g.fillStyle = '#8a3a22'; g.beginPath(); g.ellipse(x, y - 52, 22, 10, Math.sin(t) * .05, 0, 7); g.fill(); }
+}
+function kilnGlow(g, x, y, t, k) {
+  const r = 34, hot = .75 + Math.sin(t * 5) * .1; g.fillStyle = '#7a4a2e'; g.beginPath(); g.ellipse(x, y, r + 8, 10, 0, 0, 7); g.fill();
+  g.beginPath(); g.moveTo(x - r, y); g.quadraticCurveTo(x - r, y - 70, x, y - 74); g.quadraticCurveTo(x + r, y - 70, x + r, y); g.fill();
+  g.fillStyle = `rgba(255,${k === 'copper' ? 230 : 160},80,${hot})`; g.beginPath(); g.ellipse(x, y - 6, 12, 9, 0, Math.PI, 0); g.fill();
+  if (k === 'copper') { g.fillStyle = '#d9824a'; g.beginPath(); g.ellipse(x + 60, y + 2, 10, 4, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(255,240,200,.9)'; g.fillRect(x + 56, y - 1, 3, 2); }
+  else for (let i = 0; i < 3; i++) { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(x + 52 + i * 20, y - 14); g.lineTo(x + 64 + i * 20, y - 14); g.quadraticCurveTo(x + 68 + i * 20, y + 2, x + 58 + i * 20, y + 3); g.quadraticCurveTo(x + 48 + i * 20, y + 2, x + 52 + i * 20, y - 14); g.fill(); }
+  for (let i = 0; i < 6; i++) { const p = (t * .4 + i / 6) % 1; g.fillStyle = `rgba(120,110,100,${.5 * (1 - p)})`; g.beginPath(); g.arc(x + Math.sin(i + t) * 8 * p, y - 78 - p * 70, 4 + p * 10, 0, 7); g.fill(); }
+}
+// one figure in silhouette; s = height scale
+function fig(g, x, y, s, pose, t, i) {
+  const ph = t * 4 + i * 1.3, sw = Math.sin(ph), d = x < g.canvas.width / 2 ? 1 : -1, child = pose === 'child';
+  if (child) { s *= .65; pose = 'dance'; }
+  const col = '#1c120c', rim = 'rgba(255,150,60,.55)';
+  let hip = y - s * 1.0, sit = false, aF = .2, aB = -.2, lF = .15, lB = -.15, bob = 0, head = 0;
+  if (pose === 'dance') { bob = Math.abs(sw) * s * .12; aF = 2.4 + sw * .6; aB = 2.4 - sw * .6; lF = sw * .5; lB = -sw * .5; }
+  if (pose === 'sit' || pose === 'drum' || pose === 'clap' || pose === 'knap' || pose === 'eat' || pose === 'blow') { sit = true; hip = y - s * .35; }
+  if (pose === 'drum') { aF = 1.2 + Math.max(0, Math.sin(ph * 2)) * .7; aB = 1.2 + Math.max(0, -Math.sin(ph * 2)) * .7; }
+  if (pose === 'clap') { aF = 1.3 + Math.abs(Math.sin(ph * 2)) * .4; aB = 1.3 - Math.abs(Math.sin(ph * 2)) * .3; }
+  if (pose === 'knap') { aF = .9 + Math.abs(Math.sin(ph * 2.5)) * .9; aB = .8; }
+  if (pose === 'eat') { aF = 1.6 + Math.sin(ph) * .5; aB = .5; }
+  if (pose === 'blow') { aF = 1.5; aB = 1.3; head = .3; }
+  if (pose === 'story') { aF = 2.2 + Math.sin(t * 1.6 + i) * .7; aB = .9 + Math.sin(t * 1.1) * .4; }
+  if (pose === 'hunt') { const c = (t * .8 + i * .3) % 2; aF = c < 1.4 ? 2.6 : 1.2; aB = .6; lF = .4; lB = -.35; }
+  if (pose === 'flute') { aF = 1.55; aB = 1.45; }
+  if (pose === 'hold') { aF = 2.9; aB = .3; }
+  if (pose === 'paint') { aF = 1.7 + Math.sin(ph * .5) * .2; aB = .3; }
+  if (pose === 'mourn') { aF = .1; aB = -.1; head = .5; }
+  const T = s * .95, shX = x, shY = hip - bob - T, hr = s * .22;
+  g.lineCap = 'round';
+  const limb = (x1, y1, x2, y2, w) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  const arm = a => [shX + Math.sin(a) * s * .7 * d, shY + Math.cos(a) * s * .7];
+  // legs
+  if (sit) { limb(x, hip, x + s * .45 * d, hip - s * .12, s * .2); limb(x + s * .45 * d, hip - s * .12, x + s * .5 * d, y, s * .17); limb(x - s * .1 * d, hip, x - s * .1 * d, y, s * .2); }
+  else { limb(x, hip - bob, x + Math.sin(lF) * s * d, y - bob * .3, s * .19); limb(x, hip - bob, x + Math.sin(lB) * s * d, y - bob * .3, s * .19); }
+  // body and head
+  limb(x, hip - bob, shX, shY, s * .42); g.fillStyle = col; g.beginPath(); g.ellipse(x, hip - bob + s * .05, s * .24, s * .16, 0, 0, 7); g.fill();
+  const hx = shX + Math.sin(head) * hr * d, hy = shY - hr * 1.2 + Math.abs(Math.sin(head)) * hr * .6;
+  g.fillStyle = col; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill();
+  const [ax, ay] = arm(aF), [bx, by] = arm(aB);
+  limb(shX, shY, bx, by, s * .15); limb(shX, shY, ax, ay, s * .15);
+  // rim light on the side facing the fire
+  g.strokeStyle = rim; g.lineWidth = 1.2; g.beginPath(); g.arc(hx, hy, hr, d > 0 ? -1.2 : 1.9, d > 0 ? 1.2 : 4.3); g.stroke();
+  // what they hold
+  if (pose === 'drum') { g.fillStyle = '#5a3a24'; g.fillRect(x + s * .55 * d - s * .14, hip - s * .45, s * .28, s * .45); g.fillStyle = '#d9c7a0'; g.beginPath(); g.ellipse(x + s * .55 * d, hip - s * .45, s * .15, s * .05, 0, 0, 7); g.fill(); }
+  if (pose === 'flute') { limb(ax - s * .05 * d, ay, hx + hr * d, hy + hr * .4, s * .05); g.strokeStyle = '#e8e0cc'; g.lineWidth = s * .05; g.beginPath(); g.moveTo(hx + hr * d, hy + hr * .3); g.lineTo(hx + s * .7 * d, hy + s * .2); g.stroke(); const n = (t * 2 + i) % 1; g.fillStyle = `rgba(255,230,180,${1 - n})`; g.font = `${Math.round(s * .4)}px serif`; g.fillText('♪', hx + s * .8 * d, hy - n * s); }
+  if (pose === 'hunt') { g.strokeStyle = '#6a4a2a'; g.lineWidth = s * .05; g.beginPath(); g.moveTo(ax - s * .6 * d, ay + s * .3); g.lineTo(ax + s * .5 * d, ay - s * .25); g.stroke(); }
+  if (pose === 'hold') { g.fillStyle = '#9d988c'; g.beginPath(); g.ellipse(ax, ay - s * .1, s * .12, s * .08, .4, 0, 7); g.fill(); }
+  if (pose === 'paint') { g.fillStyle = '#b3402a'; g.beginPath(); g.arc(ax, ay, s * .05, 0, 7); g.fill(); }
+  if (pose === 'drum' || pose === 'clap') { const n = (t * 1.5 + i * .4) % 1; g.fillStyle = `rgba(255,230,180,${.8 * (1 - n)})`; g.font = `${Math.round(s * .35)}px serif`; g.fillText('♫', hx - s * .2 * d, hy - s * .4 - n * s * .8); }
+}

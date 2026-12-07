@@ -24,6 +24,7 @@ function hasWise(b, d) { return b.people.some(p => enl(p, d)); }
 function opensFor(b, screen) { return b.people.filter(p => p.enl && Object.keys(p.enl).some(d => DISC[d].opens === screen)); }
 // give n units of experience in d to the workers on a job: whoever already does it most often does it again
 function workXp(R, b, d, n, v) {
+  v *= 1 + .4 * musicLevel(b); // a band that sings together learns from its work faster
   const ad = b.people.filter(p => p.age >= 12); if (!ad.length || n <= 0) return;
   ad.sort((x, y) => ((y.xp || {})[d] || 0) - ((x.xp || {})[d] || 0));
   for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v); }
@@ -42,13 +43,13 @@ function wiseDay(R, b) {
 function wiseGather(R, b) {
   const old = b.people.filter(p => p.age >= 35); for (const p of old.slice(0, 2)) xp(p, 'story', 2.5);
   workXp(R, b, 'thought', 1, (b.tried || []).filter(t => R.day - t.day < 6).length * 1.5 + 1);
-  if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 3);
+  if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 3 + 6 * musicLevel(b));
   if (knows(b, 'paint') || knows(b, 'ornament')) workXp(R, b, 'spirit', 1, 3); else workXp(R, b, 'spirit', 1, .8);
   const m = (b.needs || { m: 1 }).m;
   let done = false; // at most one person sees further at any one gathering
   for (const p of b.people) { if (done) break; if (p.age < 16 || !p.xp) continue;
     for (const d in p.xp) { if (enl(p, d) || p.xp[d] < WISE_XP) continue;
-      if (R.rnd() < .06 * m * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
+      if (R.rnd() < .06 * m * (1 + musicLevel(b)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
         const text = `At the fire, ${nm} spoke for a long time: they ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
         (b.wiseLog = b.wiseLog || []).unshift({ day: R.day, who: nm, d, text }); b.wiseLog.length = Math.min(b.wiseLog.length, 10);
         msg(R, text, 'good'); break; } }
@@ -115,4 +116,29 @@ function wiseShare(R, b) {
     b.tried = b.tried || []; b.tried.unshift({ who: s.who, v: 'share', a: null, c: null, k: s.k, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12);
     xp(p, 'craft', 6); msg(R, text, 'good');
   }
+}
+
+// instruments: the best one the band owns, and whether there are enough to play together (0..1)
+function musicLevel(b) { if (typeof knowsUse === 'function' && !knowsUse(b, 'music')) return 0; let best = 0, n = 0;
+  for (const k in b.designs) { const m = ((b.designs[k].props || {}).caps || {}).music || 0; if (m > 0 && (b.items[k] || 0) >= 1) { best = Math.max(best, m); n += Math.min(3, b.items[k]); } }
+  return best ? Math.min(1, best / 100 * Math.min(1, .6 + .2 * n)) : 0; }
+
+// ------------------------------------------------------------- rites: feasts after a big hunt, burials that keep what the dead knew
+function feastGather(R, b) {
+  const pop = b.people.length, k = b.lastKill, day = FOOD_PER_DAY * TICKS_PER_DAY * pop;
+  if (!b.fire.lit || !k || R.day - k.day > TICKS_PER_DAY || k.meat < day * .15 || b.fed < .8 || R.day - (b.lastFeast || -1e9) < TICKS_PER_DAY * 4) return;
+  b.lastFeast = R.day; b.feastUntil = R.day + TICKS_PER_DAY * 2; b.feasts = (b.feasts || 0) + 1;
+  workXp(R, b, 'story', 2, 4); if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 4); workXp(R, b, 'spirit', 1, 3); workXp(R, b, 'hunt', 2, 3);
+  const h = b.people.filter(p => p.age >= 16).sort((x, y) => ((y.xp || {}).hunt || 0) - ((x.xp || {}).hunt || 0))[0];
+  msg(R, `A feast at the fire after a big kill: everyone ate their fill.${h ? ` ${nameOf(R, h)} acted out the hunt while the others laughed and cheered.` : ''} Spirits are high for days.`, 'good');
+}
+function ritesOnDeath(R, b, p) {
+  if (!(knows(b, 'paint') || knows(b, 'ornament')) || !b.people.length) return;
+  b.burials = (b.burials || 0) + 1; const nm = nameOf(R, p), m = (b.needs || { m: 1 }).m;
+  const kept = [];
+  for (const [k, v] of Object.entries(p.skills || {})) { if (v < .5) continue;
+    const heirs = b.people.filter(q => q.age >= 8 && skillOf(q, k) < v - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k)).slice(0, 2);
+    for (const q of heirs) giveSkill(q, k, Math.min(v - .05, skillOf(q, k) + .2 * Math.max(.5, m))); if (heirs.length) kept.push(k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); }
+  workXp(R, b, 'spirit', 1, 4); workXp(R, b, 'story', 1, 3);
+  msg(R, `The band laid ${nm} in the earth with red ochre${knows(b, 'ornament') ? ' and bone beads' : ''}. Around the fire they told what ${nm} had done${kept.length ? `, and went over how ${nm} would ${kept.slice(0, 3).join(', ')}, so it is not forgotten` : ''}.`, 'info');
 }
