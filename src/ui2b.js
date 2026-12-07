@@ -254,7 +254,7 @@ function refreshBand(force) {
       <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies.</p><div id="bWish"></div>
-      <h3>Things your people made</h3><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
+      <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
       <h3>Making queue</h3><div id="bQueue"></div>
       <h3>What you can do best</h3><div id="bCaps"></div>`;
     $('bBench').onclick = () => openBench();
@@ -269,8 +269,8 @@ function refreshBand(force) {
   $('bWish').innerHTML = Object.keys(GATHER).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
-  $('bMade').innerHTML = made.length ? made.map(([k, d]) => `<div class="mach"><span><b>${esc(d.name)}</b> × ${fmt(b.items[k] || 0)}<br><small class="note">${esc(capLine(d.props.caps))}</small></span><button data-m="${k}">Make</button></div>`).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
-  $('bMade').querySelectorAll('[data-m]').forEach(x => x.onclick = () => { const k = x.dataset.m; if (b.designs[k].agreed) b.queue.push({ key: k, repeat: 1 }); else if (!b.talks.some(t => t.key === k)) b.talks.push({ key: k, left: talkDays(b.designs[k].design), repeat: 1 }); refreshBand(true); });
+  $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
+  $('bMade').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d)); if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design), repeat: 0 }); refreshBand(true); });
   $('bQueue').innerHTML = b.queue.length ? b.queue.map((q, k) => `<div class="mach"><span>${esc(b.designs[q.key].name)}${q.repeat > 1 ? ' × ' + q.repeat : ''}<br><small class="note">${q.blocked ? 'waiting for materials or a missing skill' : q.started ? fmt(q.left, 1) + ' person-days left' : 'waiting'}${b.jobs.craft ? '' : ' · nobody is assigned to make things'}</small></span><button data-q="${k}">Drop</button></div>`).join('') : '<p class="note">Empty.</p>';
   $('bQueue').querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const q = b.queue.splice(+x.dataset.q, 1)[0]; if (q && q.started) { R.litC[b.camp] += q.Cheld; b.C -= q.Cheld; } refreshBand(true); });
   const cs = Object.entries(CAPS).map(([k, n]) => [k, n, caps[k] || 0]).filter(c => c[2] > 0).sort((a, c) => c[2] - a[2]);
@@ -478,7 +478,7 @@ function renderBench() {
   $('bName').value = bench.name; $('bName').oninput = e => bench.name = e.target.value;
   $('bMake').disabled = !bench.parts.length;
   const ag = bench.key && b.designs[bench.key] && b.designs[bench.key].agreed && JSON.stringify(b.designs[bench.key].design) === JSON.stringify({ parts: bench.parts, joints: bench.joints, cross: bench.cross });
-  $('bMake').textContent = ag ? 'Make it' : 'Agree on it'; if (!ag && bench.parts.length) $('bUses').innerHTML += ` Talking it over first takes about ${fmt(talkDays(bench, !!bench.idea), 1)} evenings${b.fire.lit ? '' : ' (longer without a fire to sit around)'}.`;
+  $('bMake').textContent = ag ? 'Keep one more' : 'Agree on it'; if (!ag && bench.parts.length) $('bUses').innerHTML += ` Talking it over first takes about ${fmt(talkDays(bench, !!bench.idea), 1)} evenings${b.fire.lit ? '' : ' (longer without a fire to sit around)'}.`;
   drawObject(ev);
   const inv = Object.entries(b.designs);
   $('bKnown').innerHTML = inv.length ? inv.map(([k, d]) => `<button class="mat" data-load="${k}"><i style="background:${CLS_COL[d.props.cls] || '#777'}"></i><span>${esc(d.name)}</span><b>${fmt(b.items[k] || 0)}</b></button>`).join('') : '<p class="note">None yet.</p>';
@@ -490,10 +490,10 @@ $('bMake').onclick = () => {
   let key = bench.key && b.designs[bench.key] && JSON.stringify(b.designs[bench.key].design) === JSON.stringify({ parts: bench.parts, joints: bench.joints, cross: bench.cross }) ? bench.key : null;
   if (!key) { key = 'd' + (b.nextId++); b.designs[key] = { name, design: JSON.parse(JSON.stringify({ parts: bench.parts, joints: bench.joints, cross: bench.cross })), props: ev.props }; }
   else b.designs[key].name = name;
-  const q = Math.max(1, Math.min(20, +$('bQty').value || 1));
+  const q = 1;
   if (bench.idea) { b.ideas = b.ideas.filter(i => i !== bench.idea); b.designs[key].by = bench.idea.who; }
-  if (b.designs[key].agreed) { b.queue.push({ key, repeat: q }); if (!b.jobs.craft && adults(b) - Object.values(b.jobs).reduce((a, v) => a + v, 0) <= 0) toast(`${name} is queued, but nobody is free to make it. Move someone to "Make things".`); else toast(`${name} is queued.`); }
-  else if (!b.talks.some(t => t.key === key)) { b.talks.push({ key, left: talkDays(b.designs[key].design, !!bench.idea), repeat: q }); toast(`The band will talk "${name}" over in the evenings, then the makers build it.`); }
+  if (b.designs[key].agreed) { b.designs[key].keep = (b.designs[key].keep || 0) + 1; toast(`Your people will now keep ${b.designs[key].keep} of ${name}.${b.jobs.craft ? '' : ' Nobody is assigned to make things yet.'}`); }
+  else if (!b.talks.some(t => t.key === key)) { b.talks.push({ key, left: talkDays(b.designs[key].design, !!bench.idea), repeat: q }); b.designs[key].keep = Math.max(1, b.designs[key].keep || 0); toast(`The band will talk "${name}" over in the evenings. Then the makers build one. Set how many to keep in the Stores window.`); }
   else toast('They are already talking that one over.');
   bench.idea = null;
   bench.key = key; renderBench();

@@ -120,7 +120,7 @@ function talkStep(R, b) {
   const t = b.talks[0]; t.left -= rate;
   if (t.left <= 0) {
     b.talks.shift(); const d = b.designs[t.key]; if (!d) return; d.agreed = true;
-    b.queue.push({ key: t.key, repeat: t.repeat || 1 });
+    if (t.repeat) b.queue.push({ key: t.key, repeat: t.repeat }); d.keep = Math.max(d.keep || 0, 1);
     msg(R, `After talking it over, the band agreed how to make "${d.name}". ${b.jobs.craft ? 'The makers have started.' : 'Nobody is assigned to make things yet.'}`, 'good');
   }
 }
