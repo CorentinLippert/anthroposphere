@@ -1,0 +1,146 @@
+// ------------------------------------------------------------- the little people on the map
+// Purely visual: each person walks out to the job the band gave them, works there with a
+// pose of their own, carries something home and sits by the fire. Looks follow what the
+// band owns (hides, woven covers, ochre, cord), shared out person by person.
+const SKINS = ['#a8724a', '#8f5f3d', '#b9845a', '#7d5236'], HAIRS = ['#22170f', '#3a2616', '#2c2420', '#4a3020'];
+function hAt(x, y) { // terrain height in pixels at any point, from the four corners around it
+  const S = R.S, x0 = clamp(Math.floor(x), 0, S - 1), y0 = clamp(Math.floor(y), 0, S - 1), fx = clamp(x - x0, 0, 1), fy = clamp(y - y0, 0, 1);
+  return (vh(x0, y0) * (1 - fx) + vh(x0 + 1, y0) * fx) * (1 - fy) + (vh(x0, y0 + 1) * (1 - fx) + vh(x0 + 1, y0 + 1) * fx) * fy;
+}
+const firePos = () => { const b = R.band; return [b.camp % R.S + .55, ((b.camp / R.S) | 0) + .45]; };
+function seatOf(p, k, n) { const [fx, fy] = firePos(), a = k / Math.max(1, n) * Math.PI * 2 + .4; return [fx + Math.cos(a) * .32, fy + Math.sin(a) * .32]; }
+function assignRoles(b) {
+  const sig = JSON.stringify(b.jobs) + b.people.length + ':' + b.camp;
+  if (b._roleSig === sig) return; b._roleSig = sig;
+  const ad = b.people.filter(p => p.age >= 12).sort((a, c) => a.id - c.id); let k = 0;
+  for (const j of ['hunt', 'fish', 'forage', 'gather', 'craft', 'fire']) for (let n = 0; n < b.jobs[j] && k < ad.length; n++) ad[k++].role = j;
+  for (; k < ad.length; k++) ad[k].role = 'idle';
+  for (const p of b.people) if (p.age < 12) p.role = 'child';
+}
+function workSpot(b, p) {
+  const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, rnd = Math.random;
+  const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
+  if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
+  if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
+  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const s = near(GATHER[k].src, 14); if (s) { p.fetch = k; return s; } } }
+  for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
+    const x = cx + Math.round((rnd() - .5) * 10), y = cy + Math.round((rnd() - .5) * 10); if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue;
+    const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5)) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
+  }
+  return [cx + .5, cy + .5];
+}
+function stepPeople(dt) {
+  const b = R.band; if (!b || b.gone) return; assignRoles(b);
+  const moving = ui.speed > 0, walk = 1.1 * (moving ? 1 + (ui.speed - 1) * .5 : 0);
+  if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
+  const n = b.people.length;
+  b.people.forEach((p, k) => {
+    if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
+    const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
+    v.t -= moving ? dt : 0;
+    const goTo = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    if (p.role === 'child') { // play around camp
+      if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 1 + Math.random() * 3; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
+      if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
+    }
+    if (p.role === 'craft' || p.role === 'fire' || p.role === 'idle') {
+      if (v.st === 'stroll') { if (!moving || goTo(v.tx, v.ty, walk * .6)) { if (v.t <= 0) v.st = 'back'; } return; }
+      if (goTo(seat[0], seat[1], walk) || !moving) { v.st = p.role === 'idle' ? 'rest' : 'work'; if (p.role === 'idle' && v.t <= 0 && Math.random() < .3) { v.st = 'stroll'; v.t = 3; v.tx = seat[0] + (Math.random() - .5) * 2; v.ty = seat[1] + (Math.random() - .5) * 2; } else if (v.t <= 0) v.t = 3 + Math.random() * 4; }
+      return;
+    }
+    // workers who go out: go → work → back → rest
+    if (v.st === 'rest' || v.st === 'work' && !v.tx) { if (v.t <= 0) { [v.tx, v.ty] = workSpot(b, p); v.st = 'go'; } else goTo(seat[0], seat[1], walk); return; }
+    if (v.st === 'go') { if (moving && goTo(v.tx, v.ty, walk)) { v.st = 'work'; v.t = 3 + Math.random() * 5; } return; }
+    if (v.st === 'work') { if (v.t <= 0) { v.st = 'back'; v.carry = p.role; } return; }
+    if (v.st === 'back') { if (moving && goTo(seat[0], seat[1], walk * .85)) { v.st = 'rest'; v.carry = null; v.t = 1.5 + Math.random() * 3; } }
+  });
+}
+function personLook(b, p, k) {
+  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
+  const rank = (k + .5) / n; // shares out the band's covers person by person
+  const wear = rank < c.cloak ? 'cloak' : rank < c.cloak + c.mat ? 'mat' : rank < c.cloak + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
+  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
+}
+function drawPeopleOn(g, i, t) {
+  const b = R.band; if (!b || !b._buckets) return; const list = b._buckets.get(i); if (!list) return;
+  list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
+  for (const p of list) drawPerson(g, p, t);
+}
+function bucketPeople() {
+  const b = R.band; if (!b) return; const m = new Map();
+  for (const p of b.people) { if (!p.v) continue; const x = clamp(Math.floor(p.v.x), 0, R.S - 1), y = clamp(Math.floor(p.v.y), 0, R.S - 1), i = y * R.S + x; if (!m.has(i)) m.set(i, []); m.get(i).push(p); }
+  b._buckets = m;
+}
+function drawPerson(g, p, t) {
+  const b = R.band, v = p.v, z = cam.z, k = b.people.indexOf(p), L = p._look && p._lookT > t - 2 ? p._look : (p._look = personLook(b, p, k), p._lookT = t, p._look);
+  const px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
+  const s = z * (p.age < 12 ? .12 : .17) * (p.age < 12 ? 1 : .95 + hash2(p.id, 27, 1) * .12), d = v.dir || 1;
+  const caps = b.caps || {}, src = caps.src || {};
+  // choose a pose
+  let st = v.st, pose = 'stand', ph = v.ph;
+  const walking = st === 'go' || st === 'back' || st === 'play' || st === 'stroll';
+  if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
+  else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
+  else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
+  const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
+  // skeleton
+  let hipY = py - s * 1.05, lean = 0, fA = 0, fB = 0, sit = false, armF = .15, armB = -.15;
+  if (pose === 'walk' || pose === 'run') { const w = Math.sin(ph); fA = w * s * .45; fB = -w * s * .45; armF = -w * .6; armB = w * .6; lean = pose === 'run' ? .25 : .06; if (v.carry) armF = .9; }
+  if (pose === 'bend') { const c = (Math.sin(tt * 2) + 1) / 2; lean = .5 + c * .7; armF = .3 + c * .5; armB = .1; fA = s * .2; fB = -s * .2; }
+  if (pose === 'chop') { const c = Math.sin(tt * 5); lean = .15 + Math.max(0, c) * .3; armF = 2.6 - (c + 1) * 1.1; armB = armF - .2; fA = s * .3; fB = -s * .2; }
+  if (pose === 'throw') { const c = (tt * .7) % 1; lean = c < .7 ? -.1 : .35; armF = c < .7 ? 2.7 : 1.2; armB = .6; fA = s * .4; fB = -s * .35; }
+  if (pose === 'spear') { const c = (tt * .8) % 1; lean = .3; armF = c < .8 ? 2.3 : 1.0; armB = armF - .3; fA = s * .3; fB = -s * .3; }
+  if (pose === 'sit' || pose === 'knap' || pose === 'drill') { sit = true; hipY = py - s * .3; lean = pose === 'knap' ? .25 : .05; if (pose === 'knap') { armF = 1.0 + Math.abs(Math.sin(tt * 7)) * .9; armB = .9; } else if (pose === 'drill') { const c = Math.sin(tt * 12); armF = .9 + c * .25; armB = .9 - c * .25; lean = .3; } else { armF = .5 + Math.sin(tt * .8) * .1; armB = .4; } }
+  const T = s * 1.05, shX = px + Math.sin(lean) * T * d, shY = hipY - Math.cos(lean) * T, hr = s * .4;
+  const hx = shX + Math.sin(lean) * hr * 1.1 * d, hy = shY - Math.cos(lean) * hr * 1.15;
+  // shadow
+  g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px, py, s * .7, s * .26, 0, 0, 7); g.fill();
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const limb = (x1, y1, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
+  const skin = p.health < .4 ? '#8c7a6a' : L.skin, dark = shadeRGB(hexRGB(skin), .8);
+  const arm = (a, c) => { const la = s * .95; return [shX + Math.sin(a) * la * d, shY + Math.cos(a) * la * (a > 1.6 ? .9 : 1), c]; };
+  // back arm, back leg
+  const [bx2, by2] = arm(armB);
+  limb(shX, shY, bx2, by2, s * .26, dark);
+  if (sit) { limb(px, hipY, px + s * .75 * d, hipY - s * .05, s * .3, dark); limb(px + s * .75 * d, hipY - s * .05, px + s * .85 * d, py, s * .28, dark); }
+  else limb(px, hipY, px + fB * d, py, s * .3, dark);
+  // cloak behind the body
+  if (L.wear === 'cloak') { g.fillStyle = '#b88c5c'; g.beginPath(); g.moveTo(shX - s * .45 * d, shY - s * .05); g.lineTo(shX + s * .35 * d, shY - s * .05); g.lineTo(px + s * .3 * d, hipY + s * (sit ? .2 : .6)); g.lineTo(px - s * .6 * d, hipY + s * (sit ? .25 : .7)); g.closePath(); g.fill(); }
+  // bundle on the back when bringing things home
+  if (v.carry && v.st === 'back') { const col = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a'; g.fillStyle = col; g.beginPath(); g.ellipse(shX - s * .45 * d, shY + s * .35, s * .38, s * .45, 0, 0, 7); g.fill(); }
+  // torso
+  limb(px, hipY, shX, shY, s * .62, skin);
+  if (L.ochre && !sit) { g.strokeStyle = '#b3402a'; g.lineWidth = 1; g.beginPath(); g.moveTo(px - s * .15, hipY - T * .55); g.lineTo(px + s * .15, hipY - T * .6); g.stroke(); }
+  // what they wear
+  if (L.wear === 'raw') { g.fillStyle = '#6e4a30'; g.beginPath(); g.ellipse((shX + px) / 2, shY + T * .25, s * .42, s * .38, lean * d, 0, 7); g.fill(); }
+  if (L.wear === 'cloak') { g.fillStyle = '#c49a6a'; g.beginPath(); g.ellipse(shX, shY + s * .12, s * .42, s * .26, 0, 0, 7); g.fill(); }
+  const skirt = { mat: '#b8a26a', grass: '#c9b27a', loin: '#6a4a30', raw: '#6a4a30', cloak: '#8a6a44' }[L.wear];
+  g.fillStyle = skirt; g.beginPath(); g.moveTo(px - s * .36, hipY - s * .12); g.lineTo(px + s * .36, hipY - s * .12);
+  const sl = L.wear === 'loin' ? .35 : L.wear === 'grass' ? .6 : .7; g.lineTo(px + s * .42, hipY + s * sl * (sit ? .4 : 1)); g.lineTo(px - s * .42, hipY + s * sl * (sit ? .4 : 1)); g.closePath(); g.fill();
+  if (L.wear === 'grass') { g.strokeStyle = '#a8904e'; g.lineWidth = .8; for (let q = -2; q <= 2; q++) { g.beginPath(); g.moveTo(px + q * s * .15, hipY - s * .1); g.lineTo(px + q * s * .17, hipY + s * .55); g.stroke(); } }
+  if (L.tied) limb(px - s * .34, hipY - s * .12, px + s * .34, hipY - s * .12, 1.3, '#d9c38a');
+  // front leg
+  if (sit) { limb(px, hipY, px + s * .8 * d, hipY - s * .15, s * .3, skin); limb(px + s * .8 * d, hipY - s * .15, px + s * .95 * d, py + s * .05, s * .28, skin); }
+  else limb(px, hipY, px + fA * d, py, s * .3, skin);
+  // head and hair
+  g.fillStyle = skin; g.beginPath(); g.arc(hx, hy, hr, 0, 7); g.fill();
+  g.fillStyle = L.hair; g.beginPath(); g.arc(hx, hy - hr * .12, hr * 1.04, Math.PI, Math.PI * 2); g.fill(); g.beginPath(); g.arc(hx - hr * .4 * d, hy, hr * .72, 0, 7); g.fill();
+  if (L.tied) { g.beginPath(); g.arc(hx - hr * .95 * d, hy - hr * .3, hr * .38, 0, 7); g.fill(); }
+  else if (L.long) g.fillRect(hx - hr * (d > 0 ? 1.0 : .2), hy - hr * .2, hr * 1.2, hr * 1.3);
+  g.fillStyle = '#1a120c'; g.fillRect(hx + hr * .45 * d - 1, hy - hr * .1, 1.6, 1.6);
+  if (L.ochre) { g.fillStyle = '#b3402a'; g.fillRect(hx + hr * .2 * d - 1, hy + hr * .25, hr * .5, 1.3); }
+  if (L.bone) { g.fillStyle = '#efe6cf'; for (let q = -1; q <= 1; q++) { g.beginPath(); g.arc(shX + q * s * .14, shY + s * .14 + Math.abs(q) * -1, 1.1, 0, 7); g.fill(); } }
+  // front arm and what the hand holds
+  const [fx2, fy2] = arm(armF);
+  limb(shX, shY, fx2, fy2, s * .26, skin);
+  const toolK = p.role === 'hunt' ? (src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
+  if (toolK && p.age >= 12 && !sit) {
+    const dd = b.designs[toolK], ang = armF, ux = Math.sin(ang) * d, uy = Math.cos(ang);
+    if (p.role === 'hunt' || p.role === 'fish') { const ex = fx2 + (pose === 'throw' || pose === 'spear' ? ux : .35 * d) * s * 2.6, ey = fy2 + (pose === 'throw' || pose === 'spear' ? uy : -1) * s * 2.6; limb(fx2 - (ex - fx2) * .35, fy2 - (ey - fy2) * .35, ex, ey, 1.6, '#8a5c33'); g.fillStyle = dd && dd.design.parts.some(q => q.src === 'flint' || q.src === 'pebble') ? '#a9a59a' : '#5a3a20'; g.beginPath(); g.arc(ex, ey, 1.6, 0, 7); g.fill(); }
+    else { const ex = fx2 + ux * s * 1.1, ey = fy2 + uy * s * 1.1; limb(fx2, fy2, ex, ey, 1.6, '#8a5c33'); if (dd && dd.design.cross) { g.fillStyle = '#a9a59a'; g.fillRect(ex - 2, ey - 2, 4, 4); } }
+  }
+  if (pose === 'knap' && Math.sin(tt * 7) > .9) { g.fillStyle = '#ffe9b0'; g.fillRect(fx2 + 2 * d, fy2 - 2, 1.5, 1.5); }
+  if (pose === 'drill') limb(fx2 - s * .1 * d, fy2 - s * .6, fx2 + s * .1 * d, fy2 + s * .5, 1.5, '#8a5c33');
+  if (pose === 'bend' && v.st === 'work' && p.role === 'forage' && (caps.contain || 0) >= 20) { g.fillStyle = '#b8a26a'; g.fillRect(px - s * .9 * d - s * .3, py - s * .55, s * .6, s * .5); }
+}
+function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }

@@ -1,0 +1,278 @@
+'use strict';
+// ================= What the band knows, talks about, and finds =================
+// Nobody is handed a technique. Someone notices something while working, tells the
+// others at the fire, and only then can the band design with it. Designs are talked
+// over before anyone builds them. Foragers bring back things nobody understands yet.
+const SYL1 = ['A', 'Ka', 'Mo', 'Ri', 'Tu', 'Ne', 'Sa', 'Lo', 'Bi', 'Ya', 'Ko', 'E', 'I', 'Du', 'Ma', 'Ze', 'Ho', 'U'];
+const SYL2 = ['ra', 'ko', 'ni', 'sa', 'tu', 'la', 'me', 'ro', 'ki', 'na', 'li', 'mu', 'da', 'ye'];
+function personName(id, seed) { const a = SYL1[Math.floor(hash2(id, 11, seed) * SYL1.length)], b2 = SYL2[Math.floor(hash2(id, 12, seed) * SYL2.length)], c = hash2(id, 13, seed) < .4 ? SYL2[Math.floor(hash2(id, 14, seed) * SYL2.length)] : ''; return a + b2 + c; }
+function nameOf(R, p) { if (!p.name) p.name = personName(p.id, R.seed); return p.name; }
+function someAdult(R, b) { const a = b.people.filter(p => p.age >= 12); return a.length ? a[Math.floor(R.rnd() * a.length)] : null; }
+
+// ---------------------------------------------------------------- insights
+// p = chance per day while the condition holds. {n} is the person who noticed it.
+const has = (b, k, n = 1) => (b.items[k] || 0) >= n;
+const knows = (b, k) => !!(b.know.ops[k] || b.know.joints[k] || (b.know.food && b.know.food[k]) || (k === 'cross' && b.know.cross));
+const INSIGHTS = [
+  { k: 'knapHeavy', t: 'op', p: .04, c: (b) => has(b, 'pebble') || has(b, 'flint'), s: '{n} struck two stones hard together. One split and left a sharp edge: stones can be broken on purpose.' },
+  { k: 'knapThin', t: 'op', p: .05, c: (b) => knows(b, 'knapHeavy') && has(b, 'flint'), s: '{n} struck flint with glancing blows. It peels off thin flakes, sharper than anything in camp.' },
+  { k: 'twist', t: 'op', p: .03, c: (b) => has(b, 'grass') || has(b, 'bark') || has(b, 'sinew'), s: '{n} rolled the fibres and twisted them. They became a string that holds.' },
+  { k: 'point', t: 'op', p: .05, c: (b, cp) => cp.cut >= 10 && has(b, 'stick'), s: '{n} scraped a stick with a sharp edge until it came to a point.' },
+  { k: 'split', t: 'op', p: .03, c: (b, cp) => cp.cut >= 10, s: '{n} worked a sharp edge into the end of a stick. It split along the grain: something could sit in that gap.' },
+  { k: 'rub', t: 'joint', p: .012, c: (b) => has(b, 'stick', 2), boost: (b) => b.know.sawFire ? 3 : 1, s: '{n} rubbed two dry sticks hard together. They grew hot and smelled of smoke.' },
+  { k: 'harden', t: 'op', p: .06, c: (b) => b.fire.lit && knows(b, 'point'), s: '{n} held a pointed stick in the fire. The tip came out darker and much harder.' },
+  { k: 'lash', t: 'joint', p: .08, c: (b) => !!hasCord(b), s: '{n} wrapped a cord tightly round something and it stayed put. Things can be tied together.' },
+  { k: 'wedge', t: 'joint', p: .05, c: (b) => knows(b, 'split'), s: '{n} pushed it into the split end. It holds, a little.' },
+  { k: 'wedgeLash', t: 'joint', p: .05, c: (b) => knows(b, 'lash') && knows(b, 'wedge'), s: '{n} wedged it into a split, then wrapped cord over it. It barely moves now.' },
+  { k: 'cross', t: 'cross', p: .04, c: (b) => knows(b, 'lash'), s: '{n} tied a stone across the end of a stick instead of along it. It swings down like a fist.' },
+  { k: 'string', t: 'op', p: .03, c: (b) => !!hasCord(b) && (has(b, 'pole') || has(b, 'stick')), s: '{n} bent a springy stick and tied its ends with cord. It snaps back hard when plucked.' },
+  { k: 'weave', t: 'op', p: .03, c: (b) => has(b, 'reed') || !!hasCord(b), s: '{n} passed the stems over and under each other into a flat sheet that holds together.' },
+  { k: 'scrape', t: 'op', p: .06, c: (b, cp) => has(b, 'hide') && cp.cut >= 10, s: '{n} scraped the fat off a hide and dried it. It stays soft and does not rot.' },
+  { k: 'glue', t: 'joint', p: .05, c: (b) => has(b, 'resin') && b.fire.lit, s: '{n} warmed pine resin by the fire. It went runny, then set hard on whatever it touched.' },
+  { k: 'grind', t: 'op', p: .008, c: (b) => has(b, 'pebble') || has(b, 'bone'), s: '{n} rubbed it on a rough stone for a long time. It came out smooth and keen.' },
+  { k: 'smoke', t: 'food', p: .04, c: (b) => b.fire.lit && (b.stats.hunted > 0 || b.stats.fished > 0), s: '{n} hung food above the fire. Days later it was still good: smoke keeps food.' },
+  { k: 'dry', t: 'food', p: .015, c: (b, cp, R) => seasonOf(R) === 1 || seasonOf(R) === 2, s: '{n} laid food out in the sun and wind. It shrivelled but did not rot: dried food keeps.' },
+  { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
+  { k: 'fireClay', t: 'op', p: .05, c: (b) => knows(b, 'shapePot') && b.fire.lit, s: '{n} put shaped clay in the embers. It came out hard as stone and no longer softens in water.' },
+];
+function knowInit(b) { b.know = { ops: {}, joints: { none: 1 }, food: {}, cross: false, who: {}, from: {}, order: [], sawFire: false }; b.ideas = []; b.talks = []; b.finds = {}; }
+function insightStep(R, b, caps) {
+  const n = adults(b); if (!n) return;
+  const talk = councilPower(b); // more people and a fire = more ideas shared
+  for (const ins of INSIGHTS) {
+    if (knows(b, ins.k) || !ins.c(b, caps, R)) continue;
+    if (R.rnd() < ins.p * talk * (ins.boost ? ins.boost(b) : 1)) {
+      const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+      if (ins.t === 'op') b.know.ops[ins.k] = 1; else if (ins.t === 'joint') b.know.joints[ins.k] = 1; else if (ins.t === 'food') b.know.food[ins.k] = 1; else b.know.cross = true;
+      b.know.from[ins.k] = inspiredBy(b, ins.k, caps);
+      b.know.who[ins.k] = who;
+      msg(R, ins.s.replace('{n}', who) + ' Everyone heard about it at the fire.', 'good');
+    }
+  }
+}
+// all techniques the band could ever think of, to show how much is still unknown
+function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length; }
+// the council: everyone who sits together in the evening. A fire keeps them talking longer.
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8); }
+// what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
+const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [] };
+function inspiredBy(b, k, caps) {
+  return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
+}
+// how long food keeps: day by day at first, longer with each way of keeping it
+function foodKeeping(R, b) {
+  let r = .5; const m = [];
+  if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
+  if (b.know.food.dry && R.rainToday < 2 && R.T > 8) { r *= .45; m.push('dried in sun and wind'); }
+  if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
+  if (R.dug[b.camp]) { r *= .6; m.push('kept in a pit'); }
+  if (((b.caps && b.caps.contain) || 0) >= 40) { r *= .8; m.push('kept in containers'); }
+  if (R.T < 0) { r *= .4; m.push('frozen by the cold'); }
+  return { r, m };
+}
+
+// ---------------------------------------------------------------- ideas people propose
+const NEEDS = { dig: 1.3, cut: 1.3, pierce: 1, throw: 1.2, fire: 1.5, contain: 1, bind: 1.1, chop: 1, net: .8, scrape: .6, launch: .7, cover: .8 };
+function randomDesign(R, b, mats) {
+  const np = 1 + Math.floor(R.rnd() * 3), parts = [], joints = [];
+  const jks = Object.keys(b.know.joints);
+  for (let k = 0; k < np; k++) {
+    const src = mats[Math.floor(R.rnd() * mats.length)], base = itemProps(b, src);
+    const ops = Object.keys(b.know.ops).filter(o => opApplies(OPS[o], base) && opOk(b, o, b.caps || bestCaps(b))[0] && R.rnd() < .45);
+    // an order that makes sense: shaping before hardening or firing
+    ops.sort((x, y) => (x === 'harden' || x === 'fireClay') - (y === 'harden' || y === 'fireClay'));
+    parts.push({ src, ops }); if (k) joints.push(jks[Math.floor(R.rnd() * jks.length)]);
+  }
+  return { parts, joints, cross: np > 1 && b.know.cross && R.rnd() < .35 };
+}
+function proposeIdea(R, b) {
+  const caps = b.caps || bestCaps(b);
+  const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k]));
+  if (!mats.length) return null;
+  const owned = new Set(Object.values(b.designs).map(d => JSON.stringify(d.design)));
+  b.ideas.forEach(i => owned.add(JSON.stringify(i.design)));
+  let best = null, bs = 6;
+  for (let t = 0; t < 80; t++) {
+    const d = randomDesign(R, b, mats), key = JSON.stringify(d); if (owned.has(key)) continue;
+    if (d.parts.length === 1 && !d.parts[0].ops.length) continue; // a bare material is not an idea
+    const ev = evaluate(b, d); if (ev.flaws.length) continue;
+    let sc = 0, top = null, tv = 0;
+    for (const c in ev.caps) { const gain = (ev.caps[c] - (caps[c] || 0)) * (NEEDS[c] || .4); if (gain > 0) { sc += gain; if (gain > tv) { tv = gain; top = c; } } }
+    sc -= ev.days * 2 + d.parts.length; // simpler ideas win
+    if (b.ideas.some(i => i.cap === top && i.v >= ev.caps[top])) continue; // someone already suggested something as good
+    if (sc > bs && top) { bs = sc; best = { design: d, cap: top, v: ev.caps[top] }; }
+  }
+  if (!best) return null;
+  const p = someAdult(R, b); best.who = p ? nameOf(R, p) : 'Someone'; best.day = R.day;
+  return best;
+}
+const CAP_WHY = { dig: 'digging up roots and clay', cut: 'cutting bark and meat', pierce: 'spearing fish and game', throw: 'hunting from a distance', fire: 'making fire', contain: 'carrying food home', bind: 'tying things together', chop: 'chopping wood', net: 'catching fish', scrape: 'cleaning hides', launch: 'shooting', cover: 'keeping the rain off', pound: 'pounding', hammer: 'breaking stones' };
+function ideaStep(R, b) {
+  b.ideas = b.ideas.filter(i => R.day - i.day < 120); // ideas nobody took up are forgotten
+  if (b.ideas.length >= 3) return;
+  if (R.rnd() < .04 * councilPower(b)) { const i = proposeIdea(R, b); if (i) { b.ideas.push(i); msg(R, `${i.who} has an idea that could help with ${CAP_WHY[i.cap] || CAPS[i.cap].toLowerCase()}.`, 'info'); } }
+}
+// ---------------------------------------------------------------- talking a design over before building it
+function talkDays(design, proposed) { const ops = design.parts.reduce((a, p) => a + p.ops.length, 0); return (.6 + design.parts.length * .4 + ops * .25 + (design.cross ? .3 : 0)) * (proposed ? .6 : 1); }
+function talkStep(R, b) {
+  if (!b.talks.length) return;
+  const rate = councilPower(b) * .8; // evenings, round the fire if there is one
+  const t = b.talks[0]; t.left -= rate;
+  if (t.left <= 0) {
+    b.talks.shift(); const d = b.designs[t.key]; if (!d) return; d.agreed = true;
+    b.queue.push({ key: t.key, repeat: t.repeat || 1 });
+    msg(R, `After talking it over, the band agreed how to make "${d.name}". ${b.jobs.craft ? 'The makers have started.' : 'Nobody is assigned to make things yet.'}`, 'good');
+  }
+}
+
+// ---------------------------------------------------------------- unknown finds
+// Each find has a look (all you see at first) and hidden truths that tests reveal.
+const FINDS = {
+  ochre:   { look: 'Crumbly red earth', src: 'stony', C: 0, col: '#a8432a', tests: { taste: 'Gritty and earthy. Nothing else happens.', rub: 'It stains skin a deep red that does not wash off easily.', fire: 'It darkens to a richer red.', strike: 'It just crumbles to powder.', soak: 'It turns the water red, then settles.' }, key: 'rub', use: 'Red paint for skin and hides.' },
+  pyrite:  { look: 'Heavy brassy stone', src: 'stony', C: 0, col: '#b9a04a', tests: { taste: 'Metallic and nasty. Nothing happens.', rub: 'It leaves a dark smear.', fire: 'It stinks like rotten eggs.', strike: 'Struck against hard stone it throws bright hot sparks!', soak: 'Nothing happens.' }, key: 'strike', use: 'Struck on flint it throws sparks into tinder: a way to make fire.' },
+  fungus:  { look: 'Hoof-shaped tree fungus', src: 'forest', C: .00005, col: '#7a6248', tests: { taste: 'Like chewing old wood.', rub: 'Its inside is soft and felty.', fire: 'An ember on it smoulders for hours and does not go out.', strike: 'Nothing happens.', soak: 'It soaks up water like a sponge.' }, key: 'fire', use: 'The best tinder, and it carries a glowing ember for a day when camp moves.' },
+  redberry: { look: 'Shiny red berries', src: 'forest', C: .00002, food: true, col: '#c4202a', poison: .35, tests: { taste: 'Bitter. The taster vomits all night.', rub: 'Nothing happens.', fire: 'They burst and hiss.', strike: 'They squash.', soak: 'They float.' }, key: 'taste', use: 'Poisonous: foragers now leave them alone.' },
+  blueberry: { look: 'Dusky blue berries', src: 'open', C: .00002, food: true, col: '#3a4a8a', tests: { taste: 'Sweet. The taster asks for more and stays well.', rub: 'They stain blue.', fire: 'They burst and hiss.', strike: 'They squash.', soak: 'They float.' }, key: 'taste', use: 'Good food: foragers gather them in summer and autumn.', bonus: .12, seasons: [1, 2] },
+  palecap: { look: 'Pale white mushroom', src: 'forest', C: .00003, food: true, col: '#e8e4d8', poison: .75, tests: { taste: 'Mild and pleasant... then, a day later, terrible cramps.', rub: 'Nothing happens.', fire: 'It shrivels.', strike: 'It squashes.', soak: 'Nothing happens.' }, key: 'taste', use: 'Deadly: foragers now leave it alone.' },
+  browncap: { look: 'Brown fleshy mushroom', src: 'forest', C: .00003, food: true, col: '#8a5a32', tests: { taste: 'Nutty and filling. The taster is fine.', rub: 'Nothing happens.', fire: 'It roasts and smells good.', strike: 'It squashes.', soak: 'Nothing happens.' }, key: 'taste', use: 'Good food: foragers gather them in autumn.', bonus: .1, seasons: [2] },
+  willow:  { look: 'Bitter bark from riverside trees', src: 'wet', C: .00004, col: '#9a8a5a', tests: { taste: 'Very bitter. The taster\'s aching tooth eases.', rub: 'Nothing happens.', fire: 'It burns.', strike: 'Nothing happens.', soak: 'The water turns bitter.' }, key: 'taste', use: 'A medicine: the sick and injured recover faster.' },
+  salt:    { look: 'White crust on rocks', src: 'stony', C: 0, col: '#f0eee6', tests: { taste: 'Sharply salty. Meat rubbed with it stops smelling.', rub: 'It stings small cuts.', fire: 'It crackles.', strike: 'It crumbles.', soak: 'It vanishes into the water.' }, key: 'taste', use: 'Rubbed into food it keeps much longer.' },
+};
+const TESTS = { taste: 'Taste it', rub: 'Rub it on skin', fire: 'Put it in the fire', strike: 'Strike it against stone', soak: 'Soak it in water' };
+function findStep(R, b) {
+  // foragers sometimes come back with something nobody recognises
+  const s = seasonOf(R);
+  for (let k = 0; k < b.jobs.forage; k++) {
+    if (R.rnd() > .03) continue;
+    const keys = Object.keys(FINDS).filter(f => nearestSrc(R, b.camp, FINDS[f].src, 8)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)));
+    if (!keys.length) continue;
+    const f = keys[Math.floor(R.rnd() * keys.length)], F = FINDS[f];
+    const n = 1 + Math.floor(R.rnd() * 3), c = F.C * n;
+    if (c > b.foodC) continue; // organic finds are part of what was foraged
+    b.foodC -= c; // carbon stays with the band, moved from food to the find
+    const e = b.finds[f] || (b.finds[f] = { n: 0, tests: {}, known: false, day: R.day });
+    e.n += n; e.C = (e.C || 0) + c;
+    if (!e.seen) { e.seen = true; const p = someAdult(R, b); msg(R, `${p ? nameOf(R, p) : 'A forager'} brought back something nobody knows: ${F.look.toLowerCase()}.`, 'info'); }
+  }
+  // until people know better, poisonous finds get eaten by mistake
+  for (const f in b.finds) {
+    const F = FINDS[f], e = b.finds[f]; if (!F.poison || e.known || !b.jobs.forage) continue;
+    if (R.rnd() < .006) { const p = someAdult(R, b); if (p) { p.health -= F.poison * .4; e.ill = (e.ill || 0) + 1; const nm = nameOf(R, p);
+      if (e.ill >= 3) { e.known = true; e.who = nm; msg(R, `${nm} fell ill again after eating ${F.look.toLowerCase()}. The band learned the hard way: ${F.use}`, 'warn'); }
+      else msg(R, `${nm} fell ill after eating ${F.look.toLowerCase()} while foraging.`, 'bad'); } }
+  }
+}
+function useFind(R, b, f, n) { const e = b.finds[f]; if (!e || e.n < n) return 0; const c = e.n ? e.C * n / e.n : 0; e.n -= n; e.C -= c; b.C -= c; R.co2[airOf(R, b.camp)] += c; return n; } // used up: any carbon returns to the air
+function testFind(R, b, f, test) {
+  const F = FINDS[f], e = b.finds[f]; if (!e || e.n < 1) return 'There is none left to test.';
+  if (test === 'fire' && !b.fire.lit) return 'You need a burning fire for that test.';
+  if (test === 'strike' && !((b.items.pebble || 0) + (b.items.flint || 0) >= 1)) return 'You need a loose stone to strike it against.';
+  const p = someAdult(R, b); if (!p) return 'Nobody can do it.';
+  const who = nameOf(R, p); useFind(R, b, f, 1);
+  if (test === 'taste' && F.poison) p.health -= F.poison;
+  if (test === 'taste' && f === 'willow') p.health = Math.min(1, p.health + .1);
+  e.tests[test] = F.tests[test];
+  let out = `${who}: ${F.tests[test]}`;
+  if (test === F.key && !e.known) { e.known = true; e.who = who; out += ` Now the band knows: ${F.use}`; msg(R, `${who} tested ${F.look.toLowerCase()}. ${F.tests[test]} ${F.use}`, F.poison ? 'warn' : 'good'); }
+  if (test === 'taste' && F.poison) { const dead = b.people.filter(q => q.health <= 0); for (const q of dead) { b.people.splice(b.people.indexOf(q), 1); b.deaths++; msg(R, `${nameOf(R, q)} died from what they tasted.`, 'bad'); } }
+  return out;
+}
+const knownFind = (b, f, min = 1) => b.finds && b.finds[f] && b.finds[f].known && b.finds[f].n >= min;
+function findLabel(b, f) { const e = b.finds[f]; return e && e.known ? FINDS[f].look + ' (' + FINDS[f].use.split(':')[0].split('.')[0].toLowerCase() + ')' : FINDS[f].look; }
+
+// ---------------------------------------------------------------- how the average person looks
+function clothing(b) {
+  let cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0;
+  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props; if (!n) continue; if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
+  const pop = Math.max(1, b.people.length);
+  const clothed = Math.min(1, (cloak + mat * .7 + raw * .4) / pop);
+  return { cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
+}
+function looksLine(b) {
+  const c = clothing(b), bits = [];
+  const thin = b.fed < .85 ? 'thin and hungry-eyed' : b.fed > .97 ? 'well fed' : 'lean';
+  bits.push(thin);
+  if (c.cloak > .5) bits.push('wrapped in a scraped hide cloak'); else if (c.cloak > 0) bits.push('a few wear scraped hide cloaks');
+  if (c.mat > .3) bits.push('a woven cape or skirt');
+  if (c.raw > .3 && c.cloak < .5) bits.push('stiff, smelly raw hides over the shoulders');
+  if (c.clothed < .2) bits.push(c.grass ? 'little more than a grass skirt' : 'almost naked');
+  if (knownFind(b, 'ochre')) bits.push('red ochre on the face');
+  if (c.bone) bits.push('a bone necklace');
+  if (c.cord) bits.push('hair tied back with cord');
+  const caps = b.caps || {}; const tool = caps.src && (caps.src.throw || caps.src.pierce || caps.src.chop || caps.src.cut || caps.src.dig);
+  if (tool) bits.push('carries a ' + b.designs[tool].name);
+  return bits.join(', ') + '.';
+}
+if (typeof module !== 'undefined') module.exports = { INSIGHTS, FINDS };
+
+// ---------------------------------------------------------------- experiments: the player nudges the band
+// Nothing is discovered by itself. You pick materials and a plain action; if it reveals
+// something, a member of the band gets the credit, as if they had thought of it.
+const VERBS = {
+  strike: { name: 'Strike hard against', two: true },
+  glance: { name: 'Strike with glancing blows against', two: true },
+  rub:    { name: 'Rub hard against', two: true },
+  scrape: { name: 'Scrape with', two: true },
+  press:  { name: 'Work into the end of', two: true },
+  push:   { name: 'Push into', two: true },
+  wrap:   { name: 'Wrap around', two: true },
+  across: { name: 'Tie across the end of', two: true },
+  bend:   { name: 'Bend, and tie the ends with', two: true },
+  twist:  { name: 'Roll and twist', two: false },
+  weave:  { name: 'Pass over and under itself', two: false },
+  pinch:  { name: 'Pinch and press into shape', two: false },
+  fire:   { name: 'Hold in the fire', two: false },
+  sun:    { name: 'Lay out in the sun and wind', two: false },
+};
+function expProps(b, k) { if (k === '_food') return { cls: 'food', name: 'Food' }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
+function expHas(b, k) { return k === '_food' ? b.foodC > 1e-6 : (b.items[k] || 0) >= 1; }
+function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); if (b.foodC > 1e-6) l.push('_food'); return l; }
+const stoneLike = p => p && p.cls === 'stone';
+const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
+// returns [technique found or null, what happened]
+function judge(b, R, v, a, c) {
+  const A = expProps(b, a), C = c ? expProps(b, c) : null, either = f => (f(A, C) ? [A, C] : C && f(C, A) ? [C, A] : null);
+  const sharp = p => p && p.cut >= 10;
+  switch (v) {
+    case 'strike': if (stoneLike(A) && stoneLike(C)) return knows(b, 'knapHeavy') ? [null, 'Chips fly off, as expected.'] : ['knapHeavy', '']; if (stoneLike(A) || stoneLike(C)) return [null, 'The softer one just gets dented.']; return [null, 'A dull thud. Nothing breaks.'];
+    case 'glance': if (!(stoneLike(A) && stoneLike(C))) return [null, 'That does nothing useful.']; if (!knows(b, 'knapHeavy')) return [null, 'The stone skids off. Maybe first find out how stones break at all.']; if (a !== 'flint' && c !== 'flint') return [null, 'Cobbles only crumble. A glassier stone might peel instead.']; return knows(b, 'knapThin') ? [null, 'More thin flakes. You know this already.'] : ['knapThin', ''];
+    case 'rub': { if (woodLike(A) && woodLike(C) && A.cls === 'wood' && C.cls === 'wood') return knows(b, 'rub') ? [null, 'Warm again. You know this.'] : ['rub', ''];
+      const g = either((x, y) => (x.cls === 'bone' || x.cls === 'stone') && y.cls === 'stone'); if (g) return knows(b, 'grind') ? [null, 'Smoother. You know this.'] : ['grind', ''];
+      return [null, 'Nothing much happens.']; }
+    case 'scrape': { const w = either((x, y) => woodLike(x) && sharp(y)); if (w) return knows(b, 'point') ? [null, 'Shavings curl off. You know this.'] : ['point', ''];
+      const h = either((x, y) => x.cls === 'hide' && sharp(y)); if (h) return knows(b, 'scrape') ? [null, 'Clean hide. You know this.'] : ['scrape', ''];
+      if (either((x, y) => woodLike(x) || x.cls === 'hide')) return [null, 'It only bruises the surface. Something with a sharp edge would cut.'];
+      return [null, 'Nothing comes of it.']; }
+    case 'press': { if (sharp(A) && woodLike(C)) return knows(b, 'split') ? [null, 'It splits again. You know this.'] : ['split', '']; if (woodLike(C)) return [null, 'It will not go in. It needs a sharp edge.']; return [null, 'Nothing.']; }
+    case 'push': { if (!woodLike(C)) return [null, 'There is nothing to push it into.']; if (!C.slot) return [null, knows(b, 'split') ? 'It will not go in. Split the end first.' : 'It will not go in. If only the end were open.']; return knows(b, 'wedge') ? [null, 'It sits in the split. You know this.'] : ['wedge', '']; }
+    case 'wrap': { if (!A || !A.isCord) return [null, 'Too stiff to wrap around anything. Something long and thin and bendy might.']; if (C && C.slot && knows(b, 'lash') && knows(b, 'wedge') && !knows(b, 'wedgeLash')) return ['wedgeLash', '']; return knows(b, 'lash') ? [null, 'It holds. You know this.'] : ['lash', '']; }
+    case 'across': { if (!knows(b, 'lash')) return [null, 'There is no way to make it stay. Something to tie with first.']; if (!hasCord(b)) return [null, 'You need a cord to tie with.']; if (stoneLike(A) && woodLike(C)) return knows(b, 'cross') ? [null, 'A head across a handle. You know this.'] : ['cross', '']; return [null, 'It flops about. A heavy stone across a stick might be more interesting.']; }
+    case 'bend': { if (!(A && A.cls === 'wood' && (A.flex || 0) >= .3)) return [null, 'It does not bend, it breaks.']; if (!(C && C.isCord)) return [null, 'It springs back. Something to tie the ends with would hold the bend.']; return knows(b, 'string') ? [null, 'It twangs. You know this.'] : ['string', '']; }
+    case 'twist': { if (A && (A.cls === 'fiber' || A.cls === 'reed') && !A.isCord) return knows(b, 'twist') ? [null, 'More cord. You know this.'] : ['twist', '']; return [null, 'It does not twist into anything.']; }
+    case 'weave': { if (A && (A.cls === 'reed' || A.isCord || A.cls === 'fiber')) return knows(b, 'weave') ? [null, 'A flat sheet. You know this.'] : ['weave', '']; return [null, 'It is too stiff.']; }
+    case 'pinch': { if (A && A.cls === 'clay') return knows(b, 'shapePot') ? [null, 'A little bowl. You know this.'] : ['shapePot', '']; return [null, 'It will not take a shape.']; }
+    case 'fire': { if (!b.fire.lit) return [null, 'You have no fire to hold it in.'];
+      if (A.cls === 'food') return knows(b, 'smoke') ? [null, 'Smoked. You know this.'] : ['smoke', ''];
+      if (A.cls === 'wood' && A.point) return knows(b, 'harden') ? [null, 'Hardened. You know this.'] : ['harden', ''];
+      if (A.cls === 'wood') return [null, 'It just burns. A thin pointed end might come out different.'];
+      if (A.cls === 'clay') return !knows(b, 'shapePot') ? [null, 'The lump cracks apart. Maybe give it a shape first.'] : knows(b, 'fireClay') ? [null, 'Hard as stone. You know this.'] : ['fireClay', ''];
+      if (A.cls === 'resin') return knows(b, 'glue') ? [null, 'Runny glue. You know this.'] : ['glue', ''];
+      return [null, 'It blackens. Nothing else.']; }
+    case 'sun': { if (A.cls !== 'food') return [null, A.cls === 'clay' ? 'It dries and cracks.' : 'It just dries.']; if (R.T < 8 || R.rainToday > 2) return [null, 'Too cold and damp: it goes mouldy. Try on a warm dry day.']; return knows(b, 'dry') ? [null, 'Dried. You know this.'] : ['dry', '']; }
+  }
+  return [null, 'Nothing.'];
+}
+function experiment(R, b, v, a, c) {
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Try again tomorrow evening.' };
+  if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
+  b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  const [k, why] = judge(b, R, v, a, c);
+  const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
+  b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
+  if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
+  const ins = INSIGHTS.find(i => i.k === k);
+  if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else b.know.cross = true;
+  b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && x !== '_food'));
+  const text = ins.s.replace('{n}', who); b.tried[0].text = text;
+  msg(R, text, 'good'); return { ok: true, text, k };
+}

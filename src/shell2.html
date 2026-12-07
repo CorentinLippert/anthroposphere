@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anthroposphere: first fire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@500;700&family=Rubik:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a field station's operator console for a small civilisation, calm and readable
+   IDEA: a surveyor's tile map beside a ledger and a furnace control panel
+   PICTURE: the living region map itself, trees, rivers, fields and smoke
+   COLOUR and TYPE: forest-night ground, parchment ink, fire-orange accent, water blue; Pixelify Sans titles, Rubik body
+   LAYOUT: top bar, map fills the left, tabbed ledger on the right, crafting as a full sheet */
+:root{color-scheme:dark;--bg:#121b17;--panel:#1b2721;--panel2:#22312a;--line:#34493d;--ink:#efe9d6;--mute:#a8b3a2;--fire:#f2a43a;--water:#5fb2e3;--leaf:#86bb5c;--bad:#e8664f;--good:#9fd36b}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Rubik,system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:'Pixelify Sans',Rubik,sans-serif;font-weight:700;margin:0;line-height:1.1;font-variant-ligatures:none;font-feature-settings:'liga' 0}
+button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px 12px;min-height:38px;cursor:pointer}
+button:hover{border-color:#577463}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--fire);outline-offset:2px}
+button.on{background:#3a5644;border-color:var(--leaf)}button.primary{background:var(--fire);color:#1d1408;border-color:var(--fire);font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+select,input[type=text]{font:inherit;font-size:15px;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:7px 9px;min-height:38px}
+input[type=range]{width:100%;accent-color:var(--fire)}input[type=checkbox]{accent-color:var(--fire);width:18px;height:18px}
+.app{display:grid;grid-template-rows:auto 1fr;height:100vh}
+header{display:flex;align-items:center;gap:8px;padding:6px 10px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:22px;color:var(--fire);letter-spacing:.5px}
+.chip{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:5px 12px;font-size:14px;white-space:nowrap}
+.spacer{flex:1}
+.speed{display:flex;gap:4px}.speed button{min-width:44px;padding:6px 8px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 360px;min-height:0}
+.mapwrap{position:relative;min-height:0;overflow:hidden;background:#0b120f}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+.tools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 220px)}
+.tools button{background:rgba(27,39,33,.92);font-size:14px}.tools button.primary{background:var(--fire)}
+.scroll{overflow-x:auto}
+.ovl{position:absolute;right:10px;top:10px;display:flex;gap:6px;align-items:center;background:rgba(27,39,33,.92);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px}
+.legend{position:absolute;left:10px;bottom:10px;background:rgba(14,21,18,.9);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mute);max-width:min(460px,70%)}
+.toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--fire);border-radius:10px;padding:8px 14px;font-size:14px;display:none;max-width:80%}
+aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--line)}
+.tabs button{flex:1;border:0;border-radius:0;background:transparent;padding:10px 4px;color:var(--mute);border-bottom:3px solid transparent}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--fire);background:transparent}
+.pane{overflow:auto;padding:14px;display:none;flex:1}.pane.on{display:block}
+.pane h3{font-size:16px;margin:18px 0 8px;color:var(--fire)}.pane h3:first-child{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stat{background:var(--panel2);border-radius:8px;padding:7px 9px}.stat b{display:block;font-size:19px;font-weight:600}.stat span{font-size:12.5px;color:var(--mute)}
+.stocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 14px;font-size:14px}
+.stocks div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:3px 0}.stocks b{font-weight:500;font-variant-numeric:tabular-nums}
+.slider{margin:6px 0 10px}.slider label{display:flex;justify-content:space-between;font-size:14px}
+.check{display:flex;gap:9px;align-items:flex-start;margin:7px 0;font-size:14px}.check small{color:var(--mute);display:block}
+.goal{display:flex;gap:8px;font-size:14px;margin:5px 0;color:var(--mute)}.goal.done{color:var(--good)}.goal i{font-style:normal;width:18px;flex:none}
+.mach{display:flex;align-items:center;gap:8px;background:var(--panel2);border-radius:8px;padding:6px 8px;margin:5px 0;font-size:14px}.mach span{flex:1}
+.risk{margin:8px 0 12px}.risk .top{display:flex;justify-content:space-between;font-size:14px;font-weight:500}
+.bar{height:8px;background:#0f1713;border-radius:5px;overflow:hidden;margin:4px 0}.bar i{display:block;height:100%;border-radius:5px}
+.risk p{margin:0;font-size:13px;color:var(--mute)}
+.chart{height:78px;position:relative;margin:2px 0 10px}.chart canvas{position:absolute;inset:0;width:100%;height:100%}
+.clab{display:flex;justify-content:space-between;font-size:13px;color:var(--mute)}.clab b{color:var(--ink);font-weight:500}
+.log{font-size:13px;color:var(--mute)}.log div{padding:4px 0;border-bottom:1px dotted var(--line)}.log .bad{color:#f0a090}.log .warn{color:#f2c27a}.log .good{color:var(--good)}
+table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.note{font-size:13px;color:var(--mute)}
+/* planet */
+.planet{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18263a,#070b10 75%);display:none;z-index:20;padding:24px;overflow:auto}
+.planet.on{display:block}
+.pgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1280px;margin:0 auto;align-items:start}
+.pgrid h2{font-size:clamp(32px,4vw,48px);color:var(--fire)}
+.pmap{position:relative;aspect-ratio:2/1;border-radius:18px;overflow:hidden;box-shadow:0 0 0 1px #2c3d52,0 20px 60px rgba(0,0,0,.5)}
+.pmap canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
+.pcard{background:rgba(27,39,33,.9);border:1px solid var(--line);border-radius:14px;padding:16px}
+.pcard p{margin:6px 0}.lead{font-size:16.5px;max-width:70ch;color:#d9d3c0;margin:10px 0 18px}
+/* crafting sheet */
+.modal{position:fixed;inset:0;background:rgba(5,8,7,.78);display:none;z-index:30;padding:18px;overflow:auto}
+.modal.on{display:block}
+.sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.shead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.shead h2{font-size:22px;color:var(--fire);margin-right:10px}
+.steps button{border-radius:20px}
+.sbody{padding:16px;display:none}.sbody.on{display:grid;gap:18px}
+#buildPane.on{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+#procPane.on{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr)}
+.looks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.look{text-align:left;padding:10px;min-height:auto}.look b{display:block}.look small{color:var(--mute);font-size:12.5px}
+.parts{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px 14px;align-items:center;margin-top:14px;font-size:14px}
+.seg{display:flex;gap:4px;flex-wrap:wrap}.seg button{padding:6px 10px;min-height:36px;font-size:14px}
+.preview{background:linear-gradient(#9cc7e6,#d7e7ee 60%,#7a9a55 60%,#5f7d43);border-radius:12px;aspect-ratio:4/3;position:relative;overflow:hidden}
+.preview canvas{position:absolute;inset:0;width:100%;height:100%}
+.hmi{background:#0d1a1f;border:1px solid #2b4650;border-radius:12px;position:relative;aspect-ratio:16/10}
+.hmi svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;gap:10px;font-size:14px}.ctl .row{display:grid;grid-template-columns:110px minmax(0,1fr) 72px;gap:8px;align-items:center}.ctl .row output{text-align:right;font-variant-numeric:tabular-nums}
+.result{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px;min-height:60px}
+.result.ok{border-left:4px solid var(--good)}.result.fail{border-left:4px solid var(--bad)}
+.trend{height:120px;position:relative;background:#0d1a1f;border:1px solid #2b4650;border-radius:10px}.trend svg{position:absolute;inset:0;width:100%;height:100%}
+
+.job,.wish{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
+.job small,.wish small{display:block;color:var(--mute);font-size:12.5px}.wish small.blk{color:#e0a070}.wish .cnt{color:var(--fire);font-variant-numeric:tabular-nums}
+.job button,.wish button{min-height:34px;padding:2px 0}.job output,.wish output{text-align:center;font-variant-numeric:tabular-nums}
+.cap{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px;margin:4px 0}.cap output{text-align:right}
+.takes{padding-left:18px;margin:4px 0;font-size:14px}.takes small{color:var(--mute)}
+.acts{display:flex;gap:6px;flex-wrap:wrap}.place{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}.place input{width:64px;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:6px}
+.bgrid{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:18px;padding:16px}
+.bgrid h3{font-size:16px;color:var(--fire);margin:0 0 8px}.bgrid h3+*{margin-bottom:14px}
+.mats{display:flex;flex-direction:column;gap:5px}.mat{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:6px 9px;min-height:36px;font-size:14px}.mat i{width:12px;height:12px;border-radius:3px}
+.row2{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;min-height:120px;background:#16201b;border:1px dashed var(--line);border-radius:12px;padding:10px}
+.part{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px;width:190px}
+.ph{display:flex;gap:6px;align-items:center;margin-bottom:6px}.ph i{width:12px;height:12px;border-radius:3px;flex:none}.ph b{flex:1;font-size:14px}.ph .x{min-height:28px;padding:0 8px}
+.ops{display:flex;flex-direction:column;gap:4px}.op{font-size:13px;padding:5px 8px;min-height:30px;text-align:left}.op small{display:block;color:#e0a070;font-size:11.5px}
+.joint{display:flex;align-items:center}.joint select{font-size:13px;max-width:150px}
+.objwrap{position:relative;height:130px;margin-top:10px;background:linear-gradient(#1e2a23,#16201b);border-radius:12px}.objwrap canvas{position:absolute;inset:0;width:100%;height:100%}
+.flaw{font-size:13px;color:#f2c27a;margin:6px 0}
+.portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
+.idea{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.idea .acts{margin-top:6px}
+.find{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.find .sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.find .tests{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.find .tests button{font-size:12.5px;padding:4px 8px}.find ul{margin:5px 0 0 16px;padding:0;font-size:13px;color:var(--mute)}
+.knowl{font-size:13.5px;margin:3px 0}.knowl b{font-weight:600}
+@media(max-width:1600px){#hRegion{display:none}}@media(max-width:1350px){#hWeather{display:none}}
+.menu{display:flex;gap:3px;flex-wrap:wrap;padding-left:6px;border-left:1px solid var(--line)}.menu button{min-height:32px;padding:4px 10px;font-size:14px;border-radius:6px;background:#1b2721}.menu button.on{background:#3a5644;border-color:var(--leaf)}
+.ahead{padding:12px 14px 8px;border-bottom:1px solid var(--line);background:#16211b}.ahead h2{font-size:22px;color:var(--fire)}
+.win{position:absolute;display:none;flex-direction:column;width:390px;max-width:calc(100% - 20px);max-height:calc(100% - 70px);background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 34px rgba(0,0,0,.55);z-index:5}
+.win.on{display:flex}.win.wide{width:min(1000px,calc(100% - 20px))}
+.wh{display:flex;align-items:center;gap:8px;padding:5px 5px 5px 12px;background:#0e1512;border-bottom:1px solid var(--line);border-radius:10px 10px 0 0;cursor:move;user-select:none;touch-action:none}.wh b{flex:1;font-family:'Pixelify Sans',Rubik,sans-serif;color:var(--fire);font-size:16px}.wx{min-height:28px;padding:0 10px}
+.win .pane{display:block}
+.exp{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:8px}.exp select{width:100%}.try{font-size:13px;color:var(--mute);margin:5px 0;padding:6px 8px;background:var(--panel2);border-radius:7px}.try.hit{color:var(--good);border-left:3px solid var(--good)}
+.council{background:var(--panel2);border-radius:10px;padding:10px;margin-bottom:10px}.council .bar{height:10px}.council p{margin:6px 0 0;font-size:13.5px}
+.tree{overflow:auto;background:#141e19;border-radius:8px}.tree svg{display:block}.tree text{font:13px Rubik,sans-serif;fill:var(--ink)}.tree .sub{font-size:11px;fill:var(--mute)}.tree .colh{font:12px Rubik,sans-serif;fill:var(--mute)}
+.tkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:0 0 8px}.tkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:1000px){.bgrid{grid-template-columns:1fr}}
+@media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="app">
+<header>
+  <h1>Anthroposphere</h1>
+  <span class="chip" id="hRegion">Pick a region</span>
+  <span class="chip" id="hDate">Year 1</span>
+  <span class="chip" id="hWeather">—</span>
+  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
+  <span class="spacer"></span>
+  <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">4×</button><button data-s="3">16×</button></div>
+  <button id="toPlanet">Planet</button>
+</header>
+<div class="game">
+  <section class="mapwrap">
+    <canvas id="map"></canvas>
+    <div class="tools" id="tools">
+      <button data-t="inspect" class="on">Inspect</button>
+      <button data-t="move">Move camp</button>
+      <button data-t="dig">Dig</button>
+      <button data-t="plant">Plant seed</button>
+    </div>
+    <div class="ovl"><label for="overlay">Overlay</label>
+      <select id="overlay"><option value="none">None</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
+    <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
+    <div class="toast" id="toast"></div>
+    <div class="win" id="wPeople" style="left:10px;top:60px"><div class="wh"><b>People</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pBand"></div></div>
+    <div class="win" id="wStores" style="left:60px;top:80px"><div class="wh"><b>Stores</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
+    <div class="win wide" id="wTree" style="left:10px;top:60px"><div class="wh"><b>Tech tree</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTree"></div></div>
+    <div class="win" id="wFinds" style="left:110px;top:100px"><div class="wh"><b>Finds</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFinds"></div></div>
+    <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
+    <div class="win" id="wLedger" style="left:210px;top:90px"><div class="wh"><b>Ledger</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win" id="wNotes" style="left:260px;top:110px"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
+  </section>
+  <aside>
+    <div class="ahead"><h2>Council</h2><span class="note">Where your people talk over new ideas</span></div>
+    <div class="pane on" id="pTalk"></div>
+  </aside>
+</div>
+</div>
+
+<div class="planet on" id="planet">
+  <div class="pgrid">
+    <div>
+      <h2>Where does your band wander?</h2>
+      <p class="lead">Long before fields and towns, a small band of people wanders a planet of connected water, carbon and nitrogen cycles. Pick the valley where their story starts. They arrive with nothing: no tools, no fire.</p>
+      <div class="pmap"><canvas id="pcan"></canvas></div>
+    </div>
+    <div class="pcard" id="pinfo"></div>
+  </div>
+</div>
+
+<div class="modal" id="bench">
+  <div class="sheet">
+    <div class="shead"><h2>Around the fire</h2><span class="note">Sketch an idea together: lay materials end to end, shape them, join them. Only what your people have worked out can be used. The world decides what it is good for.</span><span class="spacer"></span><button id="bClear">Clear bench</button><button id="bClose">Close</button></div>
+    <div class="bgrid">
+      <div><h3>Your materials</h3><div class="mats" id="bMats"></div><h3>Your inventions</h3><div class="mats" id="bKnown"></div></div>
+      <div>
+        <div class="row2" id="bRow"></div>
+        <label class="check"><input type="checkbox" id="bCross"><span>The last part sits crosswise to the rest<small>Like a head set across a handle, instead of continuing the line.</small></span></label>
+        <div class="objwrap"><canvas id="bObj"></canvas></div>
+      </div>
+      <div>
+        <h3>What it can do</h3><div id="bCaps2"></div><div id="bFlaws"></div>
+        <p class="note" id="bUses"></p>
+        <label for="bName" class="note">Name it yourself</label>
+        <input type="text" id="bName" maxlength="28" placeholder="Your word for it" style="width:100%">
+        <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><label for="bQty" class="note">How many</label><input type="number" id="bQty" value="1" min="1" max="20" style="width:70px"><button id="bMake" class="primary">Agree on it</button></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+/*SIM*/
+</script>
+<script>
+/*CRAFT*/
+</script>
+<script>
+/*BAND*/
+</script>
+<script>
+/*UI*/
+</script>
+</body>
+</html>

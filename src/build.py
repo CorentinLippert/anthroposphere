@@ -1,0 +1,9 @@
+# Bundles the sources into ../index.html. Run from the repo root: python3 src/build.py
+import os
+d = os.path.dirname(os.path.abspath(__file__)); r = lambda f: open(os.path.join(d, f)).read()
+s = r('shell2.html')
+u2 = r('ui2b.js').rstrip(); assert u2.endswith('}')
+ui = r('ui2a.js') + u2[:-1] + r('people.js') + '\n}\n'
+for k, v in [('/*SIM*/', r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js')), ('/*UI*/', ui)]:
+    s = s.replace(k, v)
+open(os.path.join(d, '..', 'index.html'), 'w').write(s)
