@@ -97,7 +97,7 @@ function insightStep(R, b, caps) {
   }
 }
 // all techniques the band could ever think of, to show how much is still unknown
-function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length; }
+function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
 function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
@@ -256,6 +256,34 @@ if (typeof module !== 'undefined') module.exports = { INSIGHTS, FINDS };
 // ---------------------------------------------------------------- experiments: the player nudges the band
 // Nothing is discovered by itself. You pick materials and a plain action; if it reveals
 // something, a member of the band gets the credit, as if they had thought of it.
+// ---------------------------------------------------------------- uses: a stone is just a stone until someone thinks of hitting with it
+// Each use is a concept the band invents once, from one material; after that every object good at it counts,
+// and it grows into a lineage (stone hammer -> hafted hammer -> ... -> a mill is an elaborated stone).
+const USES = {
+  pound: { verb: 'useHit', name: 'Hitting with things', short: 'hammer', s: '{n} picked up {m} and cracked a nut open with it. Now everyone sees a hammer in it.' },
+  throw: { verb: 'useThrow', name: 'Throwing things', short: 'thrown weapon', s: '{n} threw {m} at a bird and knocked it down. Things can strike from afar.' },
+  dig:   { verb: 'useDig', name: 'Digging with things', short: 'digging tool', s: '{n} dug for roots with {m}, deeper than fingers ever could.' },
+  cut:   { verb: 'useCut', name: 'Cutting with things', short: 'cutting edge', s: '{n} drew {m} across a hide and it parted. An edge is a cutter.' },
+  pierce:{ verb: 'useStab', name: 'Stabbing with things', short: 'stabbing weapon', s: '{n} stabbed at a fish with {m}. A point goes in.' },
+  chop:  { verb: 'useChop', name: 'Chopping with things', short: 'chopper', s: '{n} swung {m} at a branch, again and again, until it fell.' },
+  contain: { verb: 'useCarry', name: 'Carrying things in things', short: 'container', s: '{n} gathered berries into {m} instead of a fist. More comes home.' },
+  cover: { verb: 'useCover', name: 'Covering with things', short: 'cover', s: '{n} pulled {m} over their shoulders against the wind. Warm, and dry.' },
+  bind:  { verb: 'useTie', name: 'Tying things', short: 'binding', s: '{n} tied a bundle of sticks with {m}. It held them all together.' },
+  build: { verb: 'useBuild', name: 'Building with things', short: 'building', s: '{n} piled up {m} into a ring around the hearth. Things can be built.' },
+};
+const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
+// which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
+const USE_VIA = { fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
+function knowsUse(b, cap) { if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+// what a thing could do if anyone had the idea (a lone, unshaped piece)
+// what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
+const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },
+  hide: { contain: 25, cover: 50 }, bark: { contain: 15, bind: 25 }, grass: { bind: 12 }, sinew: { bind: 40 }, reed: { bind: 8 } };
+function rawUseValue(b, k, cap) {
+  if (cap === 'build') { const p = expProps(b, k); return p && ['stone', 'wood', 'clay'].includes(p.cls) ? 40 : 0; }
+  if (b.designs[k]) return (b.designs[k].props.caps || {})[cap] || 0;
+  if (!RAW[k]) return 0; const ev = evaluate(b, { parts: [{ src: k, ops: [] }], joints: [], cross: false }); return Math.max((ev.caps || {})[cap] || 0, (NATURAL[k] || {})[cap] || 0);
+}
 const VERBS = {
   strike: { name: 'Strike hard against', two: true },
   glance: { name: 'Strike with glancing blows against', two: true },
@@ -274,6 +302,16 @@ const VERBS = {
   thread: { name: 'Thread onto', two: true },
   smear:  { name: 'Smear into a cut', two: false },
   soak:   { name: 'Soak in water and drink', two: false },
+  useHit:   { name: 'Hit things with it', two: false, use: true },
+  useThrow: { name: 'Throw it at something', two: false, use: true },
+  useDig:   { name: 'Dig with it', two: false, use: true },
+  useCut:   { name: 'Cut with it', two: false, use: true },
+  useStab:  { name: 'Stab with it', two: false, use: true },
+  useChop:  { name: 'Chop with it', two: false, use: true },
+  useCarry: { name: 'Carry things in it', two: false, use: true },
+  useCover: { name: 'Cover yourself with it', two: false, use: true },
+  useTie:   { name: 'Tie things with it', two: false, use: true },
+  useBuild: { name: 'Pile up and build with it', two: false, use: true },
 };
 function expProps(b, k) { if (k.startsWith('food:')) return { cls: 'food', food: k.slice(5), name: FOODS[k.slice(5)].name }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
 function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : (b.items[k] || 0) >= 1; }
@@ -284,6 +322,10 @@ const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 function judge(b, R, v, a, c) {
   const A = expProps(b, a), C = c ? expProps(b, c) : null, either = f => (f(A, C) ? [A, C] : C && f(C, A) ? [C, A] : null);
   const sharp = p => p && p.cut >= 10;
+  if (USE_OF_VERB[v]) { const cap = USE_OF_VERB[v], val = rawUseValue(b, a, cap);
+    if (knowsUse(b, cap)) return [null, `They already know ${USES[cap].name.toLowerCase()}. ${val >= 8 ? 'This one works too.' : 'This one is poor at it.'}`];
+    if (val >= 8) return ['use:' + cap, ''];
+    return [null, { pound: 'It is too soft or light to hit anything with.', throw: 'It flutters or falls short. Something heavier and compact would fly.', dig: 'It bends or breaks in the soil. Something stiff and long would dig.', cut: 'It has no edge. Maybe a stone could be broken to give one.', pierce: 'It has no point to go in.', chop: 'Too light, or no edge to bite.', contain: 'Nothing stays in it.', cover: 'It is too small or stiff to wrap around anyone.', bind: 'It snaps or will not bend round. Something long and pliant would tie.', build: 'It will not stack or stand up.' }[cap] || 'Nothing comes of it.']; }
   switch (v) {
     case 'strike': if (A.cls === 'wood' && C && C.cls === 'wood') return knows(b, 'rhythm') ? [null, 'Tock, tock. Everyone knows the song now.'] : ['rhythm', ''];
       if (stoneLike(A) && stoneLike(C)) return knows(b, 'knapHeavy') ? [null, 'Chips fly off, as expected.'] : ['knapHeavy', '']; if (stoneLike(A) || stoneLike(C)) return [null, 'The softer one just gets dented.']; return [null, 'A dull thud. Nothing breaks.'];
@@ -340,13 +382,15 @@ function pendingState(R, b) {
     const built = ds.find(([, d]) => d.made);
     return { build: true, done: !!built, ds, built };
   }
-  return { build: false, done: R.day - P.day >= PRACTICE_DAYS, left: Math.max(0, PRACTICE_DAYS - (R.day - P.day)) };
+  const need = P.t === 'use' ? 2 : PRACTICE_DAYS;
+  return { build: false, done: R.day - P.day >= need, left: Math.max(0, need - (R.day - P.day)) };
 }
 function pendingStep(R, b) {
   const st = pendingState(R, b); if (!st || !st.done) return;
   const P = b.pending; b.pending = null; b.nextMeet = R.day; // they gather to celebrate, and to talk about what is next
   msg(R, st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
+function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
 function experiment(R, b, v, a, c) {
   if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for new ideas until the band gathers again.' };
@@ -358,6 +402,10 @@ function experiment(R, b, v, a, c) {
   const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
+  if (k.startsWith('use:')) { const cap = k.slice(4), u = USES[cap], m = itemName0(b, a).toLowerCase();
+    (b.uses = b.uses || {})[cap] = { who, from: a, day: R.day }; learnUse(R, b, a);
+    const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); b.tried[0].text = text;
+    b.pending = { k, t: 'use', who, day: R.day }; msg(R, text, 'good'); return { ok: true, text, k }; }
   const ins = INSIGHTS.find(i => i.k === k);
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));

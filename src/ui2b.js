@@ -401,7 +401,8 @@ function refreshTile() {
     h += `<button id="aPlant">Plant seed</button>`;
     if (R.burn[i]) h += `<button id="aTake" class="primary">Carry fire home</button>`;
     h += `</div>`;
-    if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
+    if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. In the concept lab, try "Pile up and build with it" with a stone or a branch.</p>`;
+    else if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
   } else if (R.type[i] === 2) h += `<p>Water flowing: ${fmt(R.sw[i])} mm. Fish live in the rivers (whole valley: ${fmt(R.fishC * 1000)} kgC).</p>`;
   // only rebuild when something changed, so buttons and choices stay usable between game ticks
   const sig = i + '|' + h; if ($('pTile').dataset.sig === sig) return; $('pTile').dataset.sig = sig;
@@ -464,7 +465,7 @@ function refreshFinds(force) {
   el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { toast(testFind(R, b, x.dataset.f, x.dataset.t)); refreshFinds(true); });
 }
 const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song' };
-function techName(k) { return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
+function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
   const nodes = new Map(), edges = new Set();
@@ -473,9 +474,11 @@ function techGraph(b) {
   for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', itemName('f:' + f), FINDS[f].use.split(/[:.]/)[0]);
   for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
+  for (const cap in (b.uses || {})) add('use:' + cap, 'use', USES[cap].name, `first: ${itemName(b.uses[cap].from).toLowerCase()} as a ${USES[cap].short} · ${b.uses[cap].who}`);
   for (const k in b.designs) { const d = b.designs[k], c = Object.entries(d.props.caps || {}).sort((x, y) => y[1] - x[1])[0]; add(k, 'inv', d.name, c ? `${CAPS[c[0]].toLowerCase()} ${c[1]}${d.by ? ' · idea of ' + d.by : ''}` : 'not much use'); }
   const link = (a, c) => { if (a && c && a !== c && nodes.has(a) && nodes.has(c)) { edges.add(a + '>' + c); } };
   for (const ins of INSIGHTS) if (knows(b, ins.k)) for (const a of (b.know.from[ins.k] || [])) link(a, ins.k);
+  for (const cap in (b.uses || {})) link(b.uses[cap].from, 'use:' + cap); // a material becomes a tool once a use is found
   if (b.know.fireFrom) for (const a of b.know.fireFrom) link(a, 'fire');
   for (const k in b.designs) {
     const d = b.designs[k].design;
@@ -483,6 +486,7 @@ function techGraph(b) {
     for (const j of d.joints) if (j !== 'none') link(j, k);
     if (d.cross) link('cross', k);
     for (const u in evaluate(b, d).uses) link(u, k);
+    const top = Object.entries(b.designs[k].props.caps || {}).filter(([c, v]) => v >= 15 && b.uses && b.uses[c]).sort((x, y) => y[1] - x[1]).slice(0, 2); for (const [c] of top) link('use:' + c, k); // the lineage of each use
   }
   for (const e of edges) { const [a, c] = e.split('>'); nodes.get(c).ins.push(a); }
   const depth = new Map(), busy = new Set();
@@ -490,7 +494,7 @@ function techGraph(b) {
   for (const id of nodes.keys()) nodes.get(id).d = dep(id);
   return { nodes, edges };
 }
-const TREE_COL = { mat: '#a08a5e', find: '#b38ad9', tech: '#5fb2e3', food: '#86bb5c', med: '#e88aa8', spirit: '#e6c75a', fire: '#e8664f', inv: '#f2a43a' };
+const TREE_COL = { use: '#7fd1b9', mat: '#a08a5e', find: '#b38ad9', tech: '#5fb2e3', food: '#86bb5c', med: '#e88aa8', spirit: '#e6c75a', fire: '#e8664f', inv: '#f2a43a' };
 function refreshTree(force) {
   const b = R.band, el = $('pTree'), { nodes, edges } = techGraph(b);
   const sig = nodes.size + ':' + edges.size + ':' + Object.values(b.designs).map(d => d.name).join(',');
@@ -507,7 +511,7 @@ function refreshTree(force) {
   for (const n of nodes.values()) svg += `<g><title>${esc(n.label)}${n.sub ? ' — ' + esc(n.sub) : ''}</title><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="7" fill="#22312a" stroke="${TREE_COL[n.kind]}" stroke-opacity=".7"/><rect x="${n.x}" y="${n.y}" width="5" height="${H}" rx="2" fill="${TREE_COL[n.kind]}"/><text x="${n.x + 12}" y="${n.y + 17}">${esc(cut(n.label, 22))}</text><text class="sub" x="${n.x + 12}" y="${n.y + 33}">${esc(cut(n.sub || '', 28))}</text></g>`;
   if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">${unk} ideas nobody has had</text>`; }
   svg += '</svg>';
-  el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
+  el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['use', 'Use invented'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
 }
 function describeDesign(b, d) {
   const part = p => (p.ops.length ? p.ops.map(o => OPS[o].name.toLowerCase()).join(', ') + ': ' : '') + itemName(p.src).toLowerCase();
@@ -592,7 +596,7 @@ function renderBench() {
   $('bCross').checked = bench.cross; $('bCross').disabled = bench.parts.length < 2 || !b.know.cross; $('bCross').parentElement.style.opacity = b.know.cross ? 1 : .45; $('bCross').parentElement.title = b.know.cross ? '' : 'Nobody has thought of this yet.'; $('bCross').onchange = e => { bench.cross = e.target.checked; renderBench(); };
   const ev = evaluate(b, bench);
   const cs = Object.entries(ev.caps).sort((a, c) => c[1] - a[1]);
-  $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>`).join('') : '<p class="note">Nothing yet.</p>';
+  $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => knowsUse(b, k) ? `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>` : `<div class="cap" style="opacity:.45" title="Nobody has thought of this use yet: find it in the concept lab"><span>${CAPS[k]}?</span><div class="bar"><i style="width:${v}%;background:var(--mute)"></i></div><output>${v}</output></div>`).join('') + (cs.some(([k]) => !knowsUse(b, k)) ? '<p class="note">Greyed uses are possible, but nobody has thought of them yet. Find them in the concept lab first; until then they do nothing.</p>' : '') : '<p class="note">Nothing yet.</p>';
   $('bFlaws').innerHTML = ev.flaws.concat(ev.notes || []).map(f => `<p class="flaw">${esc(f)}</p>`).join('');
   const lack = Object.entries(ev.uses).filter(([k, v]) => (b.items[k] || 0) < v);
   $('bUses').innerHTML = bench.parts.length ? `Uses ${Object.entries(ev.uses).map(([k, v]) => `${fmt(v)} ${esc(itemName(k))}`).join(', ')}. About ${fmt(ev.days, 1)} person-days of work.${lack.length ? ` <span style="color:var(--bad)">Not enough ${lack.map(([k]) => esc(itemName(k))).join(', ')} right now: it will wait in the queue.</span>` : ''}` : '';

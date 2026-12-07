@@ -117,7 +117,8 @@ function renderLab() {
   slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
-  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`).join(''); addSyms($('lVerbs'), 22);
+  const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
+  $('lVerbs').innerHTML = `<p class="vh">Find a use for it</p>` + Object.entries(VERBS).filter(([, v]) => v.use).map(chip).join('') + `<p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
   $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
@@ -147,7 +148,7 @@ function renderLab() {
 function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
-const SYM_OF = { strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
+const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
   knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
   none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };
 function drawSym(g, k, s) {
@@ -181,6 +182,12 @@ function drawSym(g, k, s) {
     case 'split': L([[3, 12], [13, 12]], wood, 4); L([[13, 11], [21, 6]], wood, 2.5); L([[13, 13], [21, 18]], wood, 2.5); break;
     case 'apart': L([[3, 12], [10, 12]], wood, 4); B(17, 12, 4, 3, stone); break;
     case 'wedgelash': L([[3, 12], [14, 12]], wood, 4); g.fillStyle = stone; g.beginPath(); g.moveTo(13 * u, 12 * u); g.lineTo(22 * u, 7 * u); g.lineTo(22 * u, 17 * u); g.fill(); for (let i = 0; i < 3; i++) L([[9 + i * 2, 8], [10 + i * 2, 16]], cord, 1.2); break;
+    case 'throw': B(5, 18, 3, 3, stone); g.strokeStyle = ink; g.lineWidth = 1.3 * u; g.setLineDash([2 * u, 2 * u]); g.beginPath(); g.moveTo(5 * u, 15 * u); g.quadraticCurveTo(12 * u, 0, 21 * u, 12 * u); g.stroke(); g.setLineDash([]); L([[18, 11], [21, 12], [21, 9]], ink, 1.3); break;
+    case 'dig': L([[6, 3], [16, 17]], wood, 3); B(16, 20, 8, 3, '#7a5a3a'); B(12, 19, 2, 1.5, '#a07a4a'); break;
+    case 'chop': L([[5, 21], [16, 6]], wood, 3); g.fillStyle = stone; g.beginPath(); g.moveTo(13 * u, 3 * u); g.lineTo(22 * u, 8 * u); g.lineTo(19 * u, 13 * u); g.lineTo(12 * u, 8 * u); g.fill(); break;
+    case 'carry': g.fillStyle = '#b89a5a'; g.beginPath(); g.moveTo(4 * u, 10 * u); g.lineTo(20 * u, 10 * u); g.lineTo(17 * u, 21 * u); g.lineTo(7 * u, 21 * u); g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(12 * u, 10 * u, 6 * u, Math.PI, 0); g.stroke(); B(10, 9, 2, 2, '#8a3a6a'); B(14, 9, 2, 2, '#8a3a6a'); break;
+    case 'cover': g.fillStyle = '#a77b52'; g.beginPath(); g.moveTo(12 * u, 3 * u); g.lineTo(22 * u, 20 * u); g.lineTo(2 * u, 20 * u); g.fill(); L([[12, 3], [12, 20]], '#7a5532', 1.2); break;
+    case 'build': for (const [x, y] of [[7, 19], [13, 19], [19, 19], [10, 14], [16, 14], [13, 9]]) B(x, y, 3.2, 2.6, stone); break;
     default: B(12, 12, 4, 4, ink);
   }
 }

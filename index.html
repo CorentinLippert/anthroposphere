@@ -116,7 +116,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .combo{display:flex;align-items:center;gap:10px}.plus{font-size:26px;color:var(--mute)}
 .slot{flex:1;min-height:120px;border:2px dashed var(--line);border-radius:14px;background:#111a16;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:var(--mute);font-size:13.5px}
 .slot.full{border-style:solid;border-color:var(--fire);color:var(--ink)}.slot.off{opacity:.35}
-.verbs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.verbs button{font-size:13px;padding:5px 9px;min-height:32px;border-radius:16px}.verbs button.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
+.verbs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.verbs button{font-size:13px;padding:5px 9px;min-height:32px;border-radius:16px}.vh{flex-basis:100%;margin:6px 0 0;font-size:12.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}.verbs button.known{border-color:#3f6a5a}
+.verbs button.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
 .say{font-size:15px;color:var(--ink);min-height:22px}.big{width:100%;font-size:17px;min-height:44px}
 .pend{background:#2a2a1c;border:1px solid var(--fire);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}.pend h3{margin-top:0}.pend .st{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}.pend .ok{color:var(--good)}
 .res{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14.5px}.res.hit{background:#24361f;border:1px solid var(--good)}.resb{margin-top:8px}
@@ -1022,9 +1023,10 @@ function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.desi
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0 };
   const src = {};
-  for (const k in band.designs) { if (!(band.items[k] > 0)) continue; const c = band.designs[k].props.caps || {}; for (const cap in c) if (c[cap] > b[cap]) { b[cap] = c[cap]; src[cap] = k; } }
-  if ((band.items.pebble || 0) > 0 && b.hammer < 50) { b.hammer = 50; b.pound = Math.max(b.pound, 25); }
-  if ((band.items.flint || 0) > 0) b.hammer = Math.max(b.hammer, 40);
+  // an object only counts for a use the band has thought of (see USES in mind.js)
+  const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);
+  for (const k in band.designs) { if (!(band.items[k] > 0)) continue; const c = band.designs[k].props.caps || {}; for (const cap in c) if (ok(cap) && c[cap] > b[cap]) { b[cap] = c[cap]; src[cap] = k; } }
+  if (ok('pound')) { if ((band.items.pebble || 0) > 0 && b.hammer < 50) { b.hammer = 50; b.pound = Math.max(b.pound, 25); } if ((band.items.flint || 0) > 0) b.hammer = Math.max(b.hammer, 40); }
   b.src = src; return b;
 }
 if (typeof module !== 'undefined') module.exports = { RAW, OPS, JOINTS, CAPS, evaluate, bestCaps, shapePart, opOk };
@@ -1508,7 +1510,7 @@ function insightStep(R, b, caps) {
   }
 }
 // all techniques the band could ever think of, to show how much is still unknown
-function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length; }
+function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
 function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
@@ -1667,6 +1669,34 @@ if (typeof module !== 'undefined') module.exports = { INSIGHTS, FINDS };
 // ---------------------------------------------------------------- experiments: the player nudges the band
 // Nothing is discovered by itself. You pick materials and a plain action; if it reveals
 // something, a member of the band gets the credit, as if they had thought of it.
+// ---------------------------------------------------------------- uses: a stone is just a stone until someone thinks of hitting with it
+// Each use is a concept the band invents once, from one material; after that every object good at it counts,
+// and it grows into a lineage (stone hammer -> hafted hammer -> ... -> a mill is an elaborated stone).
+const USES = {
+  pound: { verb: 'useHit', name: 'Hitting with things', short: 'hammer', s: '{n} picked up {m} and cracked a nut open with it. Now everyone sees a hammer in it.' },
+  throw: { verb: 'useThrow', name: 'Throwing things', short: 'thrown weapon', s: '{n} threw {m} at a bird and knocked it down. Things can strike from afar.' },
+  dig:   { verb: 'useDig', name: 'Digging with things', short: 'digging tool', s: '{n} dug for roots with {m}, deeper than fingers ever could.' },
+  cut:   { verb: 'useCut', name: 'Cutting with things', short: 'cutting edge', s: '{n} drew {m} across a hide and it parted. An edge is a cutter.' },
+  pierce:{ verb: 'useStab', name: 'Stabbing with things', short: 'stabbing weapon', s: '{n} stabbed at a fish with {m}. A point goes in.' },
+  chop:  { verb: 'useChop', name: 'Chopping with things', short: 'chopper', s: '{n} swung {m} at a branch, again and again, until it fell.' },
+  contain: { verb: 'useCarry', name: 'Carrying things in things', short: 'container', s: '{n} gathered berries into {m} instead of a fist. More comes home.' },
+  cover: { verb: 'useCover', name: 'Covering with things', short: 'cover', s: '{n} pulled {m} over their shoulders against the wind. Warm, and dry.' },
+  bind:  { verb: 'useTie', name: 'Tying things', short: 'binding', s: '{n} tied a bundle of sticks with {m}. It held them all together.' },
+  build: { verb: 'useBuild', name: 'Building with things', short: 'building', s: '{n} piled up {m} into a ring around the hearth. Things can be built.' },
+};
+const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
+// which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
+const USE_VIA = { fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
+function knowsUse(b, cap) { if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+// what a thing could do if anyone had the idea (a lone, unshaped piece)
+// what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
+const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },
+  hide: { contain: 25, cover: 50 }, bark: { contain: 15, bind: 25 }, grass: { bind: 12 }, sinew: { bind: 40 }, reed: { bind: 8 } };
+function rawUseValue(b, k, cap) {
+  if (cap === 'build') { const p = expProps(b, k); return p && ['stone', 'wood', 'clay'].includes(p.cls) ? 40 : 0; }
+  if (b.designs[k]) return (b.designs[k].props.caps || {})[cap] || 0;
+  if (!RAW[k]) return 0; const ev = evaluate(b, { parts: [{ src: k, ops: [] }], joints: [], cross: false }); return Math.max((ev.caps || {})[cap] || 0, (NATURAL[k] || {})[cap] || 0);
+}
 const VERBS = {
   strike: { name: 'Strike hard against', two: true },
   glance: { name: 'Strike with glancing blows against', two: true },
@@ -1685,6 +1715,16 @@ const VERBS = {
   thread: { name: 'Thread onto', two: true },
   smear:  { name: 'Smear into a cut', two: false },
   soak:   { name: 'Soak in water and drink', two: false },
+  useHit:   { name: 'Hit things with it', two: false, use: true },
+  useThrow: { name: 'Throw it at something', two: false, use: true },
+  useDig:   { name: 'Dig with it', two: false, use: true },
+  useCut:   { name: 'Cut with it', two: false, use: true },
+  useStab:  { name: 'Stab with it', two: false, use: true },
+  useChop:  { name: 'Chop with it', two: false, use: true },
+  useCarry: { name: 'Carry things in it', two: false, use: true },
+  useCover: { name: 'Cover yourself with it', two: false, use: true },
+  useTie:   { name: 'Tie things with it', two: false, use: true },
+  useBuild: { name: 'Pile up and build with it', two: false, use: true },
 };
 function expProps(b, k) { if (k.startsWith('food:')) return { cls: 'food', food: k.slice(5), name: FOODS[k.slice(5)].name }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
 function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : (b.items[k] || 0) >= 1; }
@@ -1695,6 +1735,10 @@ const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 function judge(b, R, v, a, c) {
   const A = expProps(b, a), C = c ? expProps(b, c) : null, either = f => (f(A, C) ? [A, C] : C && f(C, A) ? [C, A] : null);
   const sharp = p => p && p.cut >= 10;
+  if (USE_OF_VERB[v]) { const cap = USE_OF_VERB[v], val = rawUseValue(b, a, cap);
+    if (knowsUse(b, cap)) return [null, `They already know ${USES[cap].name.toLowerCase()}. ${val >= 8 ? 'This one works too.' : 'This one is poor at it.'}`];
+    if (val >= 8) return ['use:' + cap, ''];
+    return [null, { pound: 'It is too soft or light to hit anything with.', throw: 'It flutters or falls short. Something heavier and compact would fly.', dig: 'It bends or breaks in the soil. Something stiff and long would dig.', cut: 'It has no edge. Maybe a stone could be broken to give one.', pierce: 'It has no point to go in.', chop: 'Too light, or no edge to bite.', contain: 'Nothing stays in it.', cover: 'It is too small or stiff to wrap around anyone.', bind: 'It snaps or will not bend round. Something long and pliant would tie.', build: 'It will not stack or stand up.' }[cap] || 'Nothing comes of it.']; }
   switch (v) {
     case 'strike': if (A.cls === 'wood' && C && C.cls === 'wood') return knows(b, 'rhythm') ? [null, 'Tock, tock. Everyone knows the song now.'] : ['rhythm', ''];
       if (stoneLike(A) && stoneLike(C)) return knows(b, 'knapHeavy') ? [null, 'Chips fly off, as expected.'] : ['knapHeavy', '']; if (stoneLike(A) || stoneLike(C)) return [null, 'The softer one just gets dented.']; return [null, 'A dull thud. Nothing breaks.'];
@@ -1751,13 +1795,15 @@ function pendingState(R, b) {
     const built = ds.find(([, d]) => d.made);
     return { build: true, done: !!built, ds, built };
   }
-  return { build: false, done: R.day - P.day >= PRACTICE_DAYS, left: Math.max(0, PRACTICE_DAYS - (R.day - P.day)) };
+  const need = P.t === 'use' ? 2 : PRACTICE_DAYS;
+  return { build: false, done: R.day - P.day >= need, left: Math.max(0, need - (R.day - P.day)) };
 }
 function pendingStep(R, b) {
   const st = pendingState(R, b); if (!st || !st.done) return;
   const P = b.pending; b.pending = null; b.nextMeet = R.day; // they gather to celebrate, and to talk about what is next
   msg(R, st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
+function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
 function experiment(R, b, v, a, c) {
   if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for new ideas until the band gathers again.' };
@@ -1769,6 +1815,10 @@ function experiment(R, b, v, a, c) {
   const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
+  if (k.startsWith('use:')) { const cap = k.slice(4), u = USES[cap], m = itemName0(b, a).toLowerCase();
+    (b.uses = b.uses || {})[cap] = { who, from: a, day: R.day }; learnUse(R, b, a);
+    const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); b.tried[0].text = text;
+    b.pending = { k, t: 'use', who, day: R.day }; msg(R, text, 'good'); return { ok: true, text, k }; }
   const ins = INSIGHTS.find(i => i.k === k);
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
@@ -2272,7 +2322,8 @@ function refreshTile() {
     h += `<button id="aPlant">Plant seed</button>`;
     if (R.burn[i]) h += `<button id="aTake" class="primary">Carry fire home</button>`;
     h += `</div>`;
-    if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
+    if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. In the concept lab, try "Pile up and build with it" with a stone or a branch.</p>`;
+    else if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
   } else if (R.type[i] === 2) h += `<p>Water flowing: ${fmt(R.sw[i])} mm. Fish live in the rivers (whole valley: ${fmt(R.fishC * 1000)} kgC).</p>`;
   // only rebuild when something changed, so buttons and choices stay usable between game ticks
   const sig = i + '|' + h; if ($('pTile').dataset.sig === sig) return; $('pTile').dataset.sig = sig;
@@ -2335,7 +2386,7 @@ function refreshFinds(force) {
   el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { toast(testFind(R, b, x.dataset.f, x.dataset.t)); refreshFinds(true); });
 }
 const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song' };
-function techName(k) { return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
+function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
   const nodes = new Map(), edges = new Set();
@@ -2344,9 +2395,11 @@ function techGraph(b) {
   for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', itemName('f:' + f), FINDS[f].use.split(/[:.]/)[0]);
   for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
+  for (const cap in (b.uses || {})) add('use:' + cap, 'use', USES[cap].name, `first: ${itemName(b.uses[cap].from).toLowerCase()} as a ${USES[cap].short} · ${b.uses[cap].who}`);
   for (const k in b.designs) { const d = b.designs[k], c = Object.entries(d.props.caps || {}).sort((x, y) => y[1] - x[1])[0]; add(k, 'inv', d.name, c ? `${CAPS[c[0]].toLowerCase()} ${c[1]}${d.by ? ' · idea of ' + d.by : ''}` : 'not much use'); }
   const link = (a, c) => { if (a && c && a !== c && nodes.has(a) && nodes.has(c)) { edges.add(a + '>' + c); } };
   for (const ins of INSIGHTS) if (knows(b, ins.k)) for (const a of (b.know.from[ins.k] || [])) link(a, ins.k);
+  for (const cap in (b.uses || {})) link(b.uses[cap].from, 'use:' + cap); // a material becomes a tool once a use is found
   if (b.know.fireFrom) for (const a of b.know.fireFrom) link(a, 'fire');
   for (const k in b.designs) {
     const d = b.designs[k].design;
@@ -2354,6 +2407,7 @@ function techGraph(b) {
     for (const j of d.joints) if (j !== 'none') link(j, k);
     if (d.cross) link('cross', k);
     for (const u in evaluate(b, d).uses) link(u, k);
+    const top = Object.entries(b.designs[k].props.caps || {}).filter(([c, v]) => v >= 15 && b.uses && b.uses[c]).sort((x, y) => y[1] - x[1]).slice(0, 2); for (const [c] of top) link('use:' + c, k); // the lineage of each use
   }
   for (const e of edges) { const [a, c] = e.split('>'); nodes.get(c).ins.push(a); }
   const depth = new Map(), busy = new Set();
@@ -2361,7 +2415,7 @@ function techGraph(b) {
   for (const id of nodes.keys()) nodes.get(id).d = dep(id);
   return { nodes, edges };
 }
-const TREE_COL = { mat: '#a08a5e', find: '#b38ad9', tech: '#5fb2e3', food: '#86bb5c', med: '#e88aa8', spirit: '#e6c75a', fire: '#e8664f', inv: '#f2a43a' };
+const TREE_COL = { use: '#7fd1b9', mat: '#a08a5e', find: '#b38ad9', tech: '#5fb2e3', food: '#86bb5c', med: '#e88aa8', spirit: '#e6c75a', fire: '#e8664f', inv: '#f2a43a' };
 function refreshTree(force) {
   const b = R.band, el = $('pTree'), { nodes, edges } = techGraph(b);
   const sig = nodes.size + ':' + edges.size + ':' + Object.values(b.designs).map(d => d.name).join(',');
@@ -2378,7 +2432,7 @@ function refreshTree(force) {
   for (const n of nodes.values()) svg += `<g><title>${esc(n.label)}${n.sub ? ' — ' + esc(n.sub) : ''}</title><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="7" fill="#22312a" stroke="${TREE_COL[n.kind]}" stroke-opacity=".7"/><rect x="${n.x}" y="${n.y}" width="5" height="${H}" rx="2" fill="${TREE_COL[n.kind]}"/><text x="${n.x + 12}" y="${n.y + 17}">${esc(cut(n.label, 22))}</text><text class="sub" x="${n.x + 12}" y="${n.y + 33}">${esc(cut(n.sub || '', 28))}</text></g>`;
   if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">${unk} ideas nobody has had</text>`; }
   svg += '</svg>';
-  el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
+  el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['use', 'Use invented'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
 }
 function describeDesign(b, d) {
   const part = p => (p.ops.length ? p.ops.map(o => OPS[o].name.toLowerCase()).join(', ') + ': ' : '') + itemName(p.src).toLowerCase();
@@ -2463,7 +2517,7 @@ function renderBench() {
   $('bCross').checked = bench.cross; $('bCross').disabled = bench.parts.length < 2 || !b.know.cross; $('bCross').parentElement.style.opacity = b.know.cross ? 1 : .45; $('bCross').parentElement.title = b.know.cross ? '' : 'Nobody has thought of this yet.'; $('bCross').onchange = e => { bench.cross = e.target.checked; renderBench(); };
   const ev = evaluate(b, bench);
   const cs = Object.entries(ev.caps).sort((a, c) => c[1] - a[1]);
-  $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>`).join('') : '<p class="note">Nothing yet.</p>';
+  $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => knowsUse(b, k) ? `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>` : `<div class="cap" style="opacity:.45" title="Nobody has thought of this use yet: find it in the concept lab"><span>${CAPS[k]}?</span><div class="bar"><i style="width:${v}%;background:var(--mute)"></i></div><output>${v}</output></div>`).join('') + (cs.some(([k]) => !knowsUse(b, k)) ? '<p class="note">Greyed uses are possible, but nobody has thought of them yet. Find them in the concept lab first; until then they do nothing.</p>' : '') : '<p class="note">Nothing yet.</p>';
   $('bFlaws').innerHTML = ev.flaws.concat(ev.notes || []).map(f => `<p class="flaw">${esc(f)}</p>`).join('');
   const lack = Object.entries(ev.uses).filter(([k, v]) => (b.items[k] || 0) < v);
   $('bUses').innerHTML = bench.parts.length ? `Uses ${Object.entries(ev.uses).map(([k, v]) => `${fmt(v)} ${esc(itemName(k))}`).join(', ')}. About ${fmt(ev.days, 1)} person-days of work.${lack.length ? ` <span style="color:var(--bad)">Not enough ${lack.map(([k]) => esc(itemName(k))).join(', ')} right now: it will wait in the queue.</span>` : ''}` : '';
@@ -2838,7 +2892,8 @@ function renderLab() {
   slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
-  $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`).join(''); addSyms($('lVerbs'), 22);
+  const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
+  $('lVerbs').innerHTML = `<p class="vh">Find a use for it</p>` + Object.entries(VERBS).filter(([, v]) => v.use).map(chip).join('') + `<p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
   $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
@@ -2868,7 +2923,7 @@ function renderLab() {
 function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
-const SYM_OF = { strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
+const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
   knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
   none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };
 function drawSym(g, k, s) {
@@ -2902,6 +2957,12 @@ function drawSym(g, k, s) {
     case 'split': L([[3, 12], [13, 12]], wood, 4); L([[13, 11], [21, 6]], wood, 2.5); L([[13, 13], [21, 18]], wood, 2.5); break;
     case 'apart': L([[3, 12], [10, 12]], wood, 4); B(17, 12, 4, 3, stone); break;
     case 'wedgelash': L([[3, 12], [14, 12]], wood, 4); g.fillStyle = stone; g.beginPath(); g.moveTo(13 * u, 12 * u); g.lineTo(22 * u, 7 * u); g.lineTo(22 * u, 17 * u); g.fill(); for (let i = 0; i < 3; i++) L([[9 + i * 2, 8], [10 + i * 2, 16]], cord, 1.2); break;
+    case 'throw': B(5, 18, 3, 3, stone); g.strokeStyle = ink; g.lineWidth = 1.3 * u; g.setLineDash([2 * u, 2 * u]); g.beginPath(); g.moveTo(5 * u, 15 * u); g.quadraticCurveTo(12 * u, 0, 21 * u, 12 * u); g.stroke(); g.setLineDash([]); L([[18, 11], [21, 12], [21, 9]], ink, 1.3); break;
+    case 'dig': L([[6, 3], [16, 17]], wood, 3); B(16, 20, 8, 3, '#7a5a3a'); B(12, 19, 2, 1.5, '#a07a4a'); break;
+    case 'chop': L([[5, 21], [16, 6]], wood, 3); g.fillStyle = stone; g.beginPath(); g.moveTo(13 * u, 3 * u); g.lineTo(22 * u, 8 * u); g.lineTo(19 * u, 13 * u); g.lineTo(12 * u, 8 * u); g.fill(); break;
+    case 'carry': g.fillStyle = '#b89a5a'; g.beginPath(); g.moveTo(4 * u, 10 * u); g.lineTo(20 * u, 10 * u); g.lineTo(17 * u, 21 * u); g.lineTo(7 * u, 21 * u); g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(12 * u, 10 * u, 6 * u, Math.PI, 0); g.stroke(); B(10, 9, 2, 2, '#8a3a6a'); B(14, 9, 2, 2, '#8a3a6a'); break;
+    case 'cover': g.fillStyle = '#a77b52'; g.beginPath(); g.moveTo(12 * u, 3 * u); g.lineTo(22 * u, 20 * u); g.lineTo(2 * u, 20 * u); g.fill(); L([[12, 3], [12, 20]], '#7a5532', 1.2); break;
+    case 'build': for (const [x, y] of [[7, 19], [13, 19], [19, 19], [10, 14], [16, 14], [13, 9]]) B(x, y, 3.2, 2.6, stone); break;
     default: B(12, 12, 4, 4, ink);
   }
 }

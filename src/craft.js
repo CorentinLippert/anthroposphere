@@ -131,9 +131,10 @@ function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.desi
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0 };
   const src = {};
-  for (const k in band.designs) { if (!(band.items[k] > 0)) continue; const c = band.designs[k].props.caps || {}; for (const cap in c) if (c[cap] > b[cap]) { b[cap] = c[cap]; src[cap] = k; } }
-  if ((band.items.pebble || 0) > 0 && b.hammer < 50) { b.hammer = 50; b.pound = Math.max(b.pound, 25); }
-  if ((band.items.flint || 0) > 0) b.hammer = Math.max(b.hammer, 40);
+  // an object only counts for a use the band has thought of (see USES in mind.js)
+  const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);
+  for (const k in band.designs) { if (!(band.items[k] > 0)) continue; const c = band.designs[k].props.caps || {}; for (const cap in c) if (ok(cap) && c[cap] > b[cap]) { b[cap] = c[cap]; src[cap] = k; } }
+  if (ok('pound')) { if ((band.items.pebble || 0) > 0 && b.hammer < 50) { b.hammer = 50; b.pound = Math.max(b.pound, 25); } if ((band.items.flint || 0) > 0) b.hammer = Math.max(b.hammer, 40); }
   b.src = src; return b;
 }
 if (typeof module !== 'undefined') module.exports = { RAW, OPS, JOINTS, CAPS, evaluate, bestCaps, shapePart, opOk };
