@@ -452,7 +452,7 @@ function refreshTalk(force) {
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
-  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'} (a fire brings them together more often, more people bring more tries).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
@@ -648,6 +648,7 @@ function drawHero(cv, b) {
   else { g.fillStyle = '#3a2a1c'; g.beginPath(); g.ellipse(fx, fy, 22, 6, 0, 0, 7); g.fill(); }
   const ad = b.people.filter(p => p.age >= 12).slice(0, 10), n = ad.length, c = clothing(b);
   const icons = ['stone', 'stick', 'cord', 'spark', 'hand', 'bowl'];
+  const lines = cv.id === 'lHero' ? heroLines(b) : [], seats = [], speaking = new Set(lines.map(l => l.who));
   ad.forEach((p, k) => {
     const side = k % 2 ? 1 : -1, slot = Math.floor(k / 2), x = fx + side * (70 + slot * 62), y = fy + 4 - slot * 3, s = 13 - slot * .6, d = -side;
     const L = personLook(b, p, k), skin = L.skin;
@@ -662,7 +663,8 @@ function drawHero(cv, b) {
     g.fillStyle = skin; g.beginPath(); g.arc(x + s * .2 * d, y - s * 2.5, s * .55, 0, 7); g.fill();
     g.fillStyle = L.hair; g.beginPath(); g.arc(x + s * .2 * d, y - s * 2.6, s * .58, Math.PI, Math.PI * 2); g.fill(); g.beginPath(); g.arc(x + s * .2 * d - s * .3 * d, y - s * 2.45, s * .4, 0, 7); g.fill();
     if (L.ochre) { g.fillStyle = '#b3402a'; g.fillRect(x + s * .3 * d - 2, y - s * 2.4, s * .4, 1.5); }
-    if (talk && k < 6) { // a speech bubble with a sketch of the idea
+    seats.push({ name: nameOf(R, p), x: x + s * .2 * d, y: y - s * 3.2, d });
+    if (!lines.length && talk && k < 6) { // a speech bubble with a sketch of the idea
       const bx = x + s * .9 * d, by = y - s * 4.2; g.fillStyle = 'rgba(239,233,214,.92)'; g.beginPath(); g.ellipse(bx, by, 17, 12, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(bx - 4 * d, by + 9); g.lineTo(x + s * .4 * d, y - s * 3.1); g.lineTo(bx + 2 * d, by + 10); g.fill();
       const ic = icons[(k + Math.floor(R.day / 3)) % icons.length]; g.strokeStyle = '#3a2a1c'; g.fillStyle = '#3a2a1c'; g.lineWidth = 2;
       if (ic === 'stone') { g.beginPath(); g.moveTo(bx - 7, by + 4); g.lineTo(bx - 2, by - 6); g.lineTo(bx + 8, by - 2); g.lineTo(bx + 4, by + 5); g.closePath(); g.fill(); }
@@ -673,6 +675,7 @@ function drawHero(cv, b) {
       else { g.beginPath(); g.arc(bx, by - 2, 7, 0, Math.PI); g.stroke(); }
     }
   });
+  if (lines.length) { drawBubbles(g, W, H, lines, seats); return; }
   g.fillStyle = 'rgba(239,233,214,.85)'; g.font = '13px Rubik, sans-serif'; g.fillText(lit ? 'Around the fire, the band talks the idea through.' : 'In the dark, the band talks the idea through. A fire would help.', 14, 22);
 }
 function drawObject(ev) {
@@ -730,5 +733,37 @@ function renderWise(b) {
   if (close.length) h += `<p class="note" style="margin-top:8px">Growing in experience:</p>` + close.slice(0, 5).map(([d, p, v]) => `<div class="cap"><span>${esc(nameOf(R, p))} · ${esc(DISC[d].name.toLowerCase())}</span><div class="bar"><i style="width:${Math.min(100, v / WISE_XP * 100)}%;background:var(--fire)"></i></div><output>${v >= WISE_XP ? 'ready' : fmt(v / WISE_XP * 100) + '%'}</output></div>`).join('');
   const el = $('bWise'); if (el.dataset.k === h) return; el.dataset.k = h; el.innerHTML = h;
   el.querySelectorAll('[data-wo]').forEach(x => x.onclick = () => { ui.designer = nameOf(R, b.people.find(q => q.id == x.dataset.wp)); if (x.dataset.wo === 'bench') openBench(); else openKiln(); });
+}
+// The council's words appear one by one as speech bubbles over the people around the fire
+function heroLines(b) {
+  const L = ui.lab || {}, now = performance.now();
+  let src = [];
+  if (L.talk && talkOf(b, L.talk)) src = talkOf(b, L.talk).lines.map((l, i) => ({ id: L.talk + ':' + i, who: l.who, t: l.t, kind: l.kind }));
+  else { src = (b.tried || []).slice(0, 3).reverse().map(t => ({ id: 'x' + t.day + t.v + t.a + (t.c || ''), who: t.who, t: t.text || '', kind: t.k ? 'found' : 'no' }));
+    for (const w of (b.wiseLog || []).filter(w => R.day - w.day < 6).slice(0, 1)) src.push({ id: 'w' + w.day + w.who, who: w.who, t: w.text.split('. ')[0] + '.', kind: 'found' }); }
+  const Q = ui.bubbles = ui.bubbles || { seen: {}, next: 0 };
+  for (const l of src) if (!Q.seen[l.id]) { Q.next = Math.max(Q.next, now); Q.seen[l.id] = Q.next; Q.next += 1100; } // a new line waits for the one before it
+  return src.filter(l => Q.seen[l.id] <= now).slice(-3).map(l => Object.assign({ age: now - Q.seen[l.id] }, l));
+}
+function drawBubbles(g, W, H, lines, seats) {
+  g.font = '12.5px Rubik, sans-serif'; const used = [], placed = [];
+  lines.forEach((l, i) => {
+    let seat = seats.find(z => z.name === l.who) || (ui.bubbles.seat || {})[l.who]; if (!seat) { let h = 0; for (const ch of l.who) h = (h * 31 + ch.charCodeAt(0)) >>> 0; const free = seats.filter(z => !used.includes(z)); seat = free.length ? free[h % free.length] : seats[0]; } if (!seat) return; used.push(seat); (ui.bubbles.seat = ui.bubbles.seat || {})[l.who] = seat;
+    const maxW = Math.min(210, W * .26), words = (l.kind === 'you' ? '' : '') + l.t, out = []; let cur = '';
+    for (const w of words.split(' ')) { const t = cur ? cur + ' ' + w : w; if (g.measureText(t).width > maxW && cur) { out.push(cur); cur = w; } else cur = t; } if (cur) out.push(cur);
+    const rows = out.slice(0, 4); if (out.length > 4) rows[3] = rows[3].replace(/.{0,2}$/, '…');
+    const bw = Math.max(...rows.map(r => g.measureText(r).width), g.measureText(l.who).width) + 18, bh = rows.length * 15 + 24;
+    let bx = Math.max(6, Math.min(W - bw - 6, seat.x - bw / 2)), by = seat.y - bh - 14;
+    for (let t = 0; t < 4; t++) { const hit = placed.find(q => bx < q.x + q.w + 4 && bx + bw + 4 > q.x && by < q.y + q.h + 4 && by + bh + 4 > q.y); if (!hit) break; by = hit.y - bh - 6; }
+    by = Math.max(4, by); placed.push({ x: bx, y: by, w: bw, h: bh });
+    const a = Math.min(1, l.age / 300); g.globalAlpha = a;
+    const fill = l.kind === 'found' ? '#dff0d4' : l.kind === 'you' ? '#f6e3b0' : l.kind === 'end' ? '#d8d6e4' : 'rgba(239,233,214,.95)';
+    const edge = l.kind === 'yes' || l.kind === 'found' ? '#4a9a3a' : l.kind === 'no' ? '#b8402a' : l.kind === 'you' ? '#d9902a' : 'rgba(0,0,0,.25)';
+    g.fillStyle = fill; g.strokeStyle = edge; g.lineWidth = 1.5; rr(g, bx, by, bw, bh, 8); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(Math.max(bx + 10, Math.min(bx + bw - 10, seat.x)) - 6, by + bh - 1); g.lineTo(seat.x, seat.y - 4); g.lineTo(Math.max(bx + 10, Math.min(bx + bw - 10, seat.x)) + 6, by + bh - 1); g.fillStyle = fill; g.fill();
+    g.fillStyle = '#6a5a40'; g.font = 'bold 11px Rubik, sans-serif'; g.fillText(l.kind === 'you' ? l.who + ' (your idea)' : l.who, bx + 9, by + 13);
+    g.fillStyle = '#2a2014'; g.font = (l.kind === 'end' ? 'italic ' : '') + '12.5px Rubik, sans-serif'; rows.forEach((r, k) => g.fillText(r, bx + 9, by + 29 + k * 15));
+    g.globalAlpha = 1;
+  });
 }
 }

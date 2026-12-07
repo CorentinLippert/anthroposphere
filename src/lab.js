@@ -76,7 +76,7 @@ function renderLab() {
   const b = R.band, L = ui.lab, inv = labInventory(b);
   drawHero($('lHero'), b);
   const meetIn = Math.max(0, (b.nextMeet || 0) - R.day);
-  $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left · next gathering in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}`;
+  $('lTries').innerHTML = `<b>${b.tries || 0}</b> of ${b.triesMax || b.tries || 0} topics left tonight · next council in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}`;
   // after a discovery, the band first wants to see it work
   const ps = pendingState(R, b), P = b.pending;
   $('lCombo').style.display = P || L.talk ? 'none' : ''; $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
@@ -97,7 +97,7 @@ function renderLab() {
     if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); closeLab(); openBench(); };
     if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
-  } else $('lPend').innerHTML = '';
+  } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';
   // inventory, by group
   const box = $('lInv'); box.innerHTML = '';
   for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
@@ -163,7 +163,7 @@ function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok)
 function renderTalk(b, L) {
   const el = $('lTalk'); if (!L.talk || !talkOf(b, L.talk)) { el.innerHTML = ''; el.style.display = 'none'; return; }
   el.style.display = ''; const k = L.talk, D = talkOf(b, k);
-  let h = `<div class="tkh"><span class="pi" id="lTalkIc"></span><span><b>The council talks over the ${esc(itemName(k).toLowerCase())}</b><small>${b.tries || 0} ${(b.tries || 0) === 1 ? 'suggestion' : 'suggestions'} left this gathering · each one takes an evening</small></span><button id="lTalkX">Leave it for now</button></div><div class="tlog" id="lTlog">`;
+  let h = `<div class="tkh"><span class="pi" id="lTalkIc"></span><span><b>The council talks over the ${esc(itemName(k).toLowerCase())}</b><small>${b.tries || 0} of ${b.triesMax || b.tries || 0} topics left tonight · each suggestion is one topic</small></span><button id="lTalkX">Leave it for now</button></div><div class="tlog" id="lTlog">`;
   h += D.lines.map(l => `<p class="tl ${l.kind}"><b>${l.kind === 'you' ? esc(l.who) + ' (your idea)' : esc(l.who)}</b>${esc(l.t)}</p>`).join('') + '</div>';
   h += `<p class="vh">Suggest a use</p><div class="verbs">` + Object.entries(USES).map(([cap, u]) => { const st = D.tried[cap]; return `<button data-cap="${cap}" data-sym="${SYM_OF[u.verb]}" class="${st === 'new' || st === 'yes' ? 'known' : ''} ${st === 'no' ? 'nope' : ''}" ${(b.tries || 0) <= 0 || st === 'new' || st === 'yes' ? 'disabled' : ''} title="${st === 'no' ? 'They thought it would not work. You can raise it again.' : knowsUse(b, cap) ? 'The band already knows this use; does this thing do it too?' : ''}"><span>${esc(USE_ASK[cap].replace(/^could (we |it )?/, '').replace('?', ''))}${st === 'new' || st === 'yes' ? ' ✓' : st === 'no' ? ' ✗' : ''}</span></button>`; }).join('') + '</div>';
   if ((b.tries || 0) <= 0) h += `<p class="note">The talk goes on at the next gathering, in ${Math.max(0, (b.nextMeet || 0) - R.day)} days. Uses nobody thought of yet can be raised then.</p>`;

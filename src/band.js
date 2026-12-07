@@ -145,7 +145,7 @@ function bandStep(R, planet) {
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
   if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
-    b.tries = b.needs.m < .3 ? 0 : Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); if (hasWise(b, 'thought') && b.tries > 0) b.tries++; } }
+    b.tries = b.triesMax = councilCap(b); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults

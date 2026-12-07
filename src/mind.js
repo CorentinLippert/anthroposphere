@@ -424,7 +424,8 @@ function pendingStep(R, b) {
   msg(R, st.kiln ? `The fire builders put ${P.who}'s idea to work. The band is ready to talk about something new.` : st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
 function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
-function experiment(R, b, v, a, c) {
+function experiment(R, b, v, a, c) { const t0 = b.tries || 0, r = experiment0(R, b, v, a, c); if (t0 > 0 && (b.tries || 0) <= 0) { const e = councilEnd(R, b, null); if (r && r.text) r.text += ' ' + e; } return r; }
+function experiment0(R, b, v, a, c) {
   if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for new ideas until the band gathers again.' };
   if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
@@ -495,7 +496,8 @@ function aspectsOf(b, k) { // what the band notices by looking, weighing, bendin
 function talkLine(R, b, D, t, kind) { const p = someAdult(R, b); D.lines.push({ who: p ? nameOf(R, p) : 'Someone', t, kind: kind || 'say', day: R.day }); if (D.lines.length > 40) D.lines.splice(0, D.lines.length - 40); }
 function talkOf(b, k) { return (b.disc = b.disc || {})[k]; }
 // open a talk; looking at a new sample costs one evening try
-function examineThing(R, b, k) {
+function examineThing(R, b, k) { const t0 = b.tries || 0, r = examineThing0(R, b, k); if (r.ok && t0 > 0 && (b.tries || 0) <= 0) councilEnd(R, b, r.D); return r; }
+function examineThing0(R, b, k) {
   b.disc = b.disc || {}; let D = b.disc[k];
   const isNew = RAW[k] && matState(b, k) === 1;
   if (D && !isNew) return { ok: true, D };
@@ -510,7 +512,8 @@ function examineThing(R, b, k) {
   return { ok: true, D };
 }
 // the player suggests one use; the band argues it out
-function suggestUse(R, b, k, cap) {
+function suggestUse(R, b, k, cap) { const t0 = b.tries || 0, r = suggestUse0(R, b, k, cap); if (t0 > 0 && (b.tries || 0) <= 0) councilEnd(R, b, talkOf(b, k)); return r; }
+function suggestUse0(R, b, k, cap) {
   const D = talkOf(b, k); if (!D) return { ok: false, text: 'Bring it to the council first.' };
   if ((b.tries || 0) <= 0) return { ok: false, text: 'The evening is over. The band will talk again at the next gathering.' };
   b.tries--; const val = rawUseValue(b, k, cap), m = itemName0(b, k).toLowerCase(), known = knowsUse(b, cap), u = USES[cap];
@@ -543,4 +546,13 @@ function firstDesign(R, b, k, a, c, who) {
   b.designs[key] = { name: F[0], design: d, props: ev.props, by: who, first: true, keep: 1 };
   b.talks.push({ key, left: talkDays(d) * .5 });
   return key;
+}
+// How many things one council can talk over: few when people are hungry, cold or afraid, more when their needs are met
+function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0; const n = adults(b);
+  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0)); }
+function councilEnd(R, b, D) {
+  const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder', meet = Math.max(0, (b.nextMeet || 0) - R.day);
+  const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again in ${meet} ${meet === 1 ? 'day' : 'days'}.`;
+  if (D) D.lines.push({ who, t: `We have talked well tonight. Let us sleep on it.`, kind: 'end', day: R.day });
+  b.councilEnded = R.day; msg(R, t, 'info'); return t;
 }
