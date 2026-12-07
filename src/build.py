@@ -4,6 +4,6 @@ d = os.path.dirname(os.path.abspath(__file__)); r = lambda f: open(os.path.join(
 s = r('shell2.html')
 u2 = r('ui2b.js').rstrip(); assert u2.endswith('}')
 ui = r('ui2a.js') + u2[:-1] + r('people.js') + r('lab.js') + r('kilnui.js') + '\n}\n'
-for k, v in [('/*SIM*/', r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('kiln.js')), ('/*UI*/', ui)]:
+for k, v in [('/*SIM*/', r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('kiln.js') + r('wise.js')), ('/*UI*/', ui)]:
     s = s.replace(k, v)
 open(os.path.join(d, '..', 'index.html'), 'w').write(s)

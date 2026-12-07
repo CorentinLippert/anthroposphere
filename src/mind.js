@@ -80,7 +80,7 @@ function needsOf(R, b) {
 }
 // at a gathering the skilled show the others how; children and the well-fed learn fastest
 function teachStep(R, b) {
-  const m = (b.needs || needsOf(R, b)).m, fire = b.fire.lit ? 1.3 : 1;
+  const m = (b.needs || needsOf(R, b)).m, fire = (b.fire.lit ? 1.3 : 1) * (typeof hasWise === 'function' && hasWise(b, 'story') ? 1.3 : 1);
   for (const k of skillKeys(b)) {
     const [t, tv] = bestOf(b, k); if (!t || tv < .5) continue;
     const learners = b.people.filter(p => p !== t && p.age >= 6 && skillOf(p, k) < tv - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k) || R.rnd() - .5).slice(0, 2);
@@ -107,7 +107,7 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b)) * (b.needs ? b.needs.m : 1); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
@@ -444,6 +444,8 @@ function experiment(R, b, v, a, c) {
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
   const text = ins.s.replace('{n}', who); b.tried[0].text = text; learnUse(R, b, a); if (c) learnUse(R, b, c);
   b.pending = { k, t: ins.t, who, day: R.day }; // no new concepts until this one is put to use
+  if (['op', 'joint', 'cross'].includes(ins.t)) firstDesign(R, b, k, a, c, who); // the finder makes the first one the plain way
+  if (p) xp(p, ['op', 'joint', 'cross'].includes(ins.t) ? 'craft' : ins.t === 'kiln' ? 'build' : ins.t === 'med' ? 'heal' : ins.t === 'spirit' ? 'spirit' : 'nature', 8);
   msg(R, text, 'good'); return { ok: true, text, k };
 }
 // When the player is stuck: an elder notices which things might be worth trying together (the verb stays the player's to find)
@@ -524,4 +526,21 @@ function suggestUse(R, b, k, cap) {
   D.tried[cap] = 'no'; talkLine(R, b, D, USE_MISS[cap], 'no');
   if (val > 0 || (RAW[k] && RAW[k].knap)) talkLine(R, b, D, 'Not as it is. Maybe once it is worked into a different shape.', 'say');
   return { ok: false, text: USE_MISS[cap] };
+}
+// Before anyone is enlightened in crafting, a discovery still gives one plain thing: the way the finder first did it.
+const FIRST = { knapHeavy: ['Knapped cobble', 'stone'], knapThin: ['Flint flake', 'stone'], point: ['Pointed stick', 'wood'], split: ['Split stick', 'wood'], twist: ['Twisted cord', 'fiber'], weave: ['Woven mat', 'reed'], scrape: ['Scraped hide', 'hide'], grind: ['Ground stone', 'stone'], shapePot: ['Pinched pot', 'clay'], harden: ['Fire-hardened stick', 'wood'], string: ['Bent bow', 'wood'],
+  lash: ['Lashed sticks'], wedge: ['Wedged stone'], rub: ['Fire drill'], glue: ['Glued stone'], wedgeLash: ['Wedged and lashed stone'], cross: ['Hafted stone'] };
+function firstDesign(R, b, k, a, c, who) {
+  const F = FIRST[k]; if (!F) return null; let d;
+  const pick = (cls, def) => [a, c].find(x => x && RAW[x] && (RAW[x].cls === cls || (cls === 'reed' && RAW[x].cls === 'fiber') || (cls === 'stone' && RAW[x].cls === 'bone'))) || def;
+  const stone = pick('stone', 'pebble');
+  if (FIRST[k][1]) { const src = pick(F[1], { stone: 'pebble', wood: k === 'string' ? 'pole' : 'stick', fiber: 'grass', reed: 'reed', hide: 'hide', clay: 'clay' }[F[1]]); d = { parts: [{ src: k === 'weave' && a && !RAW[a] ? a : src, ops: k === 'harden' ? ['point', 'harden'] : [k] }], joints: [], cross: false }; }
+  else if (k === 'lash') d = { parts: [{ src: 'stick', ops: [] }, { src: 'stick', ops: knows(b, 'point') ? ['point'] : [] }], joints: ['lash'], cross: false };
+  else if (k === 'rub') d = { parts: [{ src: 'stick', ops: [] }, { src: 'stick', ops: [] }], joints: ['rub'], cross: false };
+  else if (k === 'cross') d = { parts: [{ src: 'stick', ops: [] }, { src: stone, ops: [] }], joints: ['lash'], cross: true };
+  else d = { parts: [{ src: 'stick', ops: k === 'glue' ? [] : ['split'] }, { src: stone, ops: knows(b, 'knapHeavy') ? ['knapHeavy'] : [] }], joints: [k], cross: false };
+  const key = 'd' + (b.nextId++), ev = evaluate(b, d);
+  b.designs[key] = { name: F[0], design: d, props: ev.props, by: who, first: true, keep: 1 };
+  b.talks.push({ key, left: talkDays(d) * .5 });
+  return key;
 }

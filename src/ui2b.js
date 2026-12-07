@@ -357,13 +357,12 @@ function refreshBand(force) {
   if (force || !el.dataset.built) {
     el.dataset.built = 1;
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
-      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
+      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the council, and are gathered once a use is found.</p><div id="bWish"></div>
-      <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
+      <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div>
       <h3>Making queue</h3><div id="bQueue"></div>
       <h3>What you can do best</h3><div id="bCaps"></div>`;
-    $('bBench').onclick = () => openBench();
   }
   const keep = b.keep || { r: .5, m: [] };
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n">${fmt(b.food[k] * 1000, 1)} kgC</td><td class="n">${fmt(1 / Math.min(1, keep.r * FOODS[k].rot), 1)} d</td></tr>`).join('');
@@ -376,6 +375,7 @@ function refreshBand(force) {
   { const ks = skillKeys(b), rows = ks.map(k => { const ppl = b.people.filter(p => skillOf(p, k) >= .1).sort((x, y) => skillOf(y, k) - skillOf(x, k));
       const nm = k === 'fire' ? 'Making fire' : techName(k);
       return `<div class="skr"><b>${esc(nm)}</b>${ppl.length ? ppl.slice(0, 6).map(p => `<span title="${fmt(skillOf(p, k) * 100)}%">${esc(nameOf(R, p))} <i>${'●'.repeat(Math.max(1, Math.round(skillOf(p, k) * 3)))}${'○'.repeat(3 - Math.max(1, Math.round(skillOf(p, k) * 3)))}</i></span>`).join('') + (ppl.length > 6 ? `<span>+${ppl.length - 6}</span>` : '') : '<span style="color:var(--bad)">nobody left: find it again</span>'}</div>`; }).join('');
+    renderWise(b);
     const sk = rows || '<p class="note">Nobody has found a technique yet.</p>'; if ($('bSkills').dataset.k !== sk) { $('bSkills').dataset.k = sk; $('bSkills').innerHTML = sk; } }
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
@@ -446,20 +446,21 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built)]);
+  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
-  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button><button id="cKiln" style="width:100%;margin-top:6px">Fire pits and kilns${(b.kilns || []).length ? ` (${b.kilns.length})` : ''}</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'} (a fire brings them together more often, more people bring more tries).`} In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'} (a fire brings them together more often, more people bring more tries).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
   const kn = Object.keys(b.know.who).slice(-3).reverse();
+  const wz = b.people.filter(p => p.enl && Object.keys(p.enl).length); h += `<h3>The wise</h3>` + (wz.length ? wz.map(p => `<p class="knowl"><b>${esc(nameOf(R, p))}</b> <span class="note">${Object.keys(p.enl).map(d => DISC[d].who).join(', ')}</span></p>`).join('') + '<p class="note">Their design work opens from the People window.</p>' : '<p class="note">Nobody yet. Experience in a kind of work may make someone see further one day.</p>');
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
-  $('cLab').onclick = () => openLab(); $('cKiln').onclick = () => openKiln(); $('cTree').onclick = () => openWin('wTree', true);
+  $('cLab').onclick = () => openLab(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { const i = b.ideas[+x.dataset.ti]; bench = JSON.parse(JSON.stringify(i.design)); bench.name = ''; bench.qty = 1; bench.idea = i; openBench(); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
@@ -569,7 +570,7 @@ function drawPortrait(cv, b, season) {
 
 // ------------------------------------------------------------- the workbench (free-form design)
 let bench = null;
-function openBench() { if (!R) return; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
+function openBench() { if (!R) return; $('bWho').textContent = ui.designer ? 'with ' + ui.designer : ''; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
 function closeBench() { $('bench').classList.remove('on'); setSpeed(ui.wasSpeed || 1); refreshPanels(true); }
 $('bClose').onclick = closeBench; $('bClear').onclick = () => { bench = { parts: [], joints: [], cross: false, name: '', qty: 1 }; renderBench(); };
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };
@@ -718,4 +719,16 @@ new ResizeObserver(() => { if ($('planet').classList.contains('on')) drawPlanet(
 drawPlanet(); setLegend();
 window.__game = { get R() { return R; }, get planet() { return planet; }, cam, centerOn, get bench() { return bench; } };
 requestAnimationFrame(frame);
+// the wise: who has become enlightened, and who is getting close; design work is reached through them
+function renderWise(b) {
+  const wise = b.people.filter(p => p.enl && Object.keys(p.enl).length);
+  let h = wise.length ? '' : '<p class="note">Nobody yet. People who do the same work for a long time, and talk about it at the gatherings, may one day see further than the rest: in crafting, weapons, building, hunting, gathering, fishing, wood cutting, music, stories, questions, nature, the spirits or healing.</p>';
+  for (const p of wise) for (const d of Object.keys(p.enl)) { const D = DISC[d];
+    h += `<div class="wise"><span><b>${esc(nameOf(R, p))}</b>, the band's ${esc(D.who)}<small>${esc(D.fx)}</small></span>${D.opens ? `<button class="primary" data-wo="${D.opens}" data-wp="${p.id}">${D.opens === 'bench' ? 'Design tools with them' : 'Design fire pits with them'}</button>` : ''}</div>`; }
+  const close = []; for (const d in DISC) { let best = null, v = 0; for (const p of b.people) { if (enl(p, d) || p.age < 12) continue; const x = (p.xp || {})[d] || 0; if (x > v) { v = x; best = p; } } if (best && v >= WISE_XP * .25) close.push([d, best, v]); }
+  close.sort((x, y) => y[2] - x[2]);
+  if (close.length) h += `<p class="note" style="margin-top:8px">Growing in experience:</p>` + close.slice(0, 5).map(([d, p, v]) => `<div class="cap"><span>${esc(nameOf(R, p))} · ${esc(DISC[d].name.toLowerCase())}</span><div class="bar"><i style="width:${Math.min(100, v / WISE_XP * 100)}%;background:var(--fire)"></i></div><output>${v >= WISE_XP ? 'ready' : fmt(v / WISE_XP * 100) + '%'}</output></div>`).join('');
+  const el = $('bWise'); if (el.dataset.k === h) return; el.dataset.k = h; el.innerHTML = h;
+  el.querySelectorAll('[data-wo]').forEach(x => x.onclick = () => { ui.designer = nameOf(R, b.people.find(q => q.id == x.dataset.wp)); if (x.dataset.wo === 'bench') openBench(); else openKiln(); });
+}
 }

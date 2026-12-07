@@ -84,18 +84,18 @@ function renderLab() {
     const name = techName(P.k).toLowerCase();
     let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
     if (ps.kiln) {
-      h += `<p class="note">Design a fire pit or kiln that uses ${esc(name)} and let the makers build it. New samples can still be talked over meanwhile.</p><button class="primary" id="lGoKiln" style="margin-top:6px">Open the fire designer</button>`;
+      h += `<p class="note">Design a fire pit or kiln that uses ${esc(name)} and let the makers build it. New samples can still be talked over meanwhile.</p>${opensFor(b, 'kiln').length ? `<button class="primary" id="lGoKiln" style="margin-top:6px">Design it with ${esc(nameOf(R, opensFor(b, 'kiln')[0]))}</button>` : '<p class="note">Only someone the band sees as its builder can design fire pits. Nobody has become one yet.</p>'}`;
       if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button>`;
     } else if (ps.build) {
       h += `<p class="note">Design something on the workbench that uses ${esc(name)}, agree on it, and let the makers build one. New samples can still be talked over meanwhile.</p>`;
       h += ps.ds.length ? ps.ds.map(([k, d]) => { const inQ = b.queue.some(q => q.key === k), talk = b.talks.some(t => t.key === k); return `<div class="st"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b>: ${d.made ? '<span class="ok">built</span>' : talk ? 'still being talked over' : inQ ? (b.jobs.craft ? 'the makers are working on it' : '<span style="color:var(--bad)">waiting: nobody is making things</span>') : d.agreed ? 'agreed, waiting for materials' : 'not agreed yet'}</span></div>`; }).join('') : '';
-      h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design it on the workbench</button>`;
+      if (opensFor(b, 'bench').length) h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design something else with ${esc(nameOf(R, opensFor(b, 'bench')[0]))}</button>`;
       if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`; else h += `<p class="note">If it cannot be built, it can be set aside after ${ASIDE_DAYS - (R.day - P.day)} more ${ASIDE_DAYS - (R.day - P.day) === 1 ? 'day' : 'days'}.</p>`;
     } else h += `<p class="note">They are putting it into practice: about ${ps.left} more ${ps.left === 1 ? 'day' : 'days'}.</p>`;
     $('lPend').innerHTML = h + '</div>';
     $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
-    if ($('lGoBench')) $('lGoBench').onclick = () => { closeLab(); openBench(); };
-    if ($('lGoKiln')) $('lGoKiln').onclick = () => { closeLab(); openKiln(null); };
+    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); closeLab(); openBench(); };
+    if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
   } else $('lPend').innerHTML = '';
   // inventory, by group
@@ -139,6 +139,7 @@ function renderLab() {
   const last = L.last;
   $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}</div>` : '';
   $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
+  const wl = (b.wiseLog || []).filter(w => R.day - w.day < 30).slice(0, 2); if (wl.length) $('lHist').insertAdjacentHTML('afterbegin', wl.map(w => `<p class="try hit"><b>${esc(w.who)} speaks:</b> ${esc(w.text)}</p>`).join(''));
   // samples to talk over
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   $('lSamp').innerHTML = sm.length ? '' : '<p class="note">Nothing new. Curious foragers and gatherers bring back things nobody knows yet; they show up here.</p>';
@@ -155,7 +156,7 @@ function renderLab() {
   $('lProj').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d));
     for (const p of d.design.parts) if (GATHER[p.src] && matState(b, p.src) >= 3) b.wish[p.src] = Math.max(b.wish[p.src] || 0, (d.keep || 0) * 3); // ask the gatherers for what it needs
     if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
-  $('lDesign').onclick = () => { closeLab(); openBench(); };
+  
 }
 function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
 // the council talk: what they see in it, then your suggestions one at a time

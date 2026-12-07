@@ -145,7 +145,7 @@ function bandStep(R, planet) {
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
   if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
-    b.tries = b.needs.m < .3 ? 0 : Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); }
+    b.tries = b.needs.m < .3 ? 0 : Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); if (hasWise(b, 'thought') && b.tries > 0) b.tries++; } }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
@@ -160,7 +160,7 @@ function bandStep(R, planet) {
   let forage = 0; const fk = {};
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
   for (let k = 0; k < b.jobs.forage; k++) {
-    let got = 0, want = .0013 * seasonF * contain * digB;
+    let got = 0, want = .0013 * seasonF * contain * digB * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1);
     for (let t = 0; t < 12 && got < want; t++) {
       const x = (b.camp % R.S) + Math.round((R.rnd() - .5) * 12), y = ((b.camp / R.S) | 0) + Math.round((R.rnd() - .5) * 12);
       if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue; const i = y * R.S + x; if (R.type[i] !== 0) continue;
@@ -182,7 +182,7 @@ function bandStep(R, planet) {
   for (let k = 0; k < b.jobs.hunt; k++) {
     let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } }
     if (!hb || hd > 30) continue;
-    const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3);
+    const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1);
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
@@ -196,7 +196,7 @@ function bandStep(R, planet) {
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
   for (let k = 0; k < b.jobs.fish; k++) {
-    if (riv < 0) break; const c = Math.min(R.fishC * .004, .00004 + fishCap / 100 * .0006); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
+    if (riv < 0) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
   }
   if (b.jobs.fish) { wearOut('net'); wearOut('pierce'); }
   // --- gathering: work through the wish list, nearest sources first
@@ -216,6 +216,7 @@ function bandStep(R, planet) {
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
   sampleStep(R, b);
+  if (typeof wiseDay === 'function') wiseDay(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
@@ -305,7 +306,7 @@ function shelterAt(R, b, i) {
   if (frame < 3) return cave; return Math.max(cave, Math.floor(Math.min(frame * 2, cover)));
 }
 function placeOnTile(R, b, i, k, n) {
-  n = useItem(b, k, n); if (n <= 0) return 0; const t = b.tiles[i] || (b.tiles[i] = {});
+  n = useItem(b, k, n); if (n <= 0) return 0; const t = b.tiles[i] || (b.tiles[i] = {}); if (typeof workXp === 'function') workXp(R, b, 'build', 1, Math.min(4, n * .5));
   const key = b.designs[k] && b.designs[k].props.cover >= .7 ? 'mat' : k; t[key] = (t[key] || 0) + n;
   t.C = (t.C || 0) + itemC(b, k) * n; b.C += itemC(b, k) * n; // still counted with the band's matter
   return n;

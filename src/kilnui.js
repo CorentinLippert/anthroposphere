@@ -6,10 +6,10 @@ const KAIR = [
   ['tubes', 'Clay pipes into the fire', 'pipe', 4, 'Clay pipes carry the breath or bellows into the hottest part without burning.'],
   ['bellows', 'Hide bellows', 'bellows', 2, 'A scraped hide bag on a pipe pushes far more air than a mouth.'],
 ];
-function openKiln(selId) { if (!R) return; if (!$('kiln').classList.contains('on')) { ui.wasSpeedK = ui.speed; setSpeed(0); }
+function openKiln(selId) { if (!R) return; $('kWho').textContent = ui.designer ? 'with ' + ui.designer : ''; if (!$('kiln').classList.contains('on')) { ui.wasSpeedK = ui.speed; setSpeed(0); }
   ui.kiln = ui.kiln || { spec: kSpec0(), name: '', sel: null, load: '', n: 1 }; if (selId !== undefined) ui.kiln.sel = selId; $('kiln').classList.add('on'); renderKiln(); }
 function closeKiln() { $('kiln').classList.remove('on'); setSpeed(ui.wasSpeedK || 1); refreshPanels(true); }
-$('kClose').onclick = closeKiln; $('mKiln').onclick = () => openKiln();
+$('kClose').onclick = closeKiln;
 function kLoads(b) { // what can go in to be fired
   const out = [{ k: '', name: 'Nothing: just measure the heat' }];
   for (const k in b.designs) if ((b.items[k] || 0) >= 1 && b.designs[k].design.parts.some(p => RAW[p.src] && RAW[p.src].cls === 'clay') && !b.designs[k].design.parts.some(p => p.ops.includes('fireClay'))) out.push({ k, name: b.designs[k].name });
