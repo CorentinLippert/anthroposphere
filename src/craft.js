@@ -16,6 +16,8 @@ const RAW = {
   hide:   { name: 'Raw hide', cls: 'hide', len: 1.2, mass: 3, hard: 1, tough: .8, cover: .5, C: .0006, note: 'From game. Rots unless scraped.' },
   sinew:  { name: 'Sinew', cls: 'fiber', len: .5, mass: .05, hard: 0, tough: .9, cord: .9, C: .00003, note: 'Tendon. Dries into very strong binding.' },
   bone:   { name: 'Bone', cls: 'bone', len: .3, mass: .3, hard: 5, tough: .6, C: .00005, note: 'Hard and grindable.' },
+  charcoal: { name: 'Charcoal', cls: 'charcoal', len: .1, mass: .2, hard: 1, tough: .1, tinder: .4, C: .002, note: 'Wood charred with little air. Burns far hotter than wood, without smoke.' },
+  copper: { name: 'Copper', cls: 'metal', len: .12, mass: .5, hard: 3.5, tough: .95, C: 0, note: 'Soft red metal. Hammered cold it grows harder and holds an edge.' },
   seeds:  { name: 'Wild grass seed', cls: 'seed', len: 0, mass: .5, hard: 0, tough: 0, C: .0002, note: 'Edible. Some might grow if put in the ground.' },
 };
 // shaping operations: what they need and what they change
@@ -31,7 +33,9 @@ const OPS = {
   weave:     { name: 'Weave flat', on: ['reed', 'fiber', 'cordItem'], qty: 6, days: 1, f: p => { p.contain = .5 + (p.weave || .3) * .4; p.cover = Math.max(p.cover || 0, .7); if (p.isCord) { p.net = .8; } p.len = 1; } },
   scrape:    { name: 'Scrape and dry', on: ['hide'], need: { cut: 10 }, days: 1, f: p => { p.contain = .75; p.cover = .95; p.scraped = 1; } },
   shapePot:  { name: 'Shape a hollow', on: ['clay'], qty: 2, days: .5, f: p => { p.contain = .6; p.shape = 'hollow'; } },
-  fireClay:  { name: 'Fire in the embers', on: ['clay'], need: { fire: 1 }, days: .5, f: p => { p.hard = 5; p.tough = .3; p.fired = 1; if (p.contain) p.holdsWater = 1; } },
+  hammerOut: { name: 'Hammer cold into a blade', on: ['metal'], need: { hammer: 1 }, days: 1, f: p => { p.edge = .8; p.point = .7; p.hard = 5; p.tough = 1; p.shape = 'blade'; } },
+  tubeClay:  { name: 'Roll into a pipe', on: ['clay'], qty: 2, days: .3, f: p => { p.isTube = 1; p.len = .4; } },
+  fireClay:  { name: 'Fire in a kiln (600 °C or more)', on: ['clay'], need: { kiln: 600 }, days: .5, f: p => { p.hard = 5; p.tough = .3; p.fired = 1; if (p.contain) p.holdsWater = 1; } },
 };
 const JOINTS = {
   none:  { name: 'Separate pieces', s: .08 },
@@ -61,6 +65,7 @@ function opOk(band, opKey, best) { // can the band do this operation now?
   if (op.need.hammer && !((band.items.pebble || 0) + (band.items.flint || 0) > 0 || best.hammer >= 20)) return [false, 'needs a loose stone to strike with'];
   if (op.need.cut && best.cut < op.need.cut) return [false, `needs something that cuts (${op.need.cut}+)`];
   if (op.need.fire && !band.fire.lit) return [false, 'needs a burning fire'];
+  if (op.need.kiln) { const T = typeof kilnBest === 'function' ? kilnBest(band) : 0; if (T < op.need.kiln) return [false, `needs a kiln near camp that reaches ${op.need.kiln} °C (${T ? 'best so far ' + Math.round(T) + ' °C' : 'an open fire only reaches about 550 °C'})`]; }
   if (op.need.item === 'cord' && !hasCord(band)) return [false, 'needs a cord'];
   return [true, ''];
 }

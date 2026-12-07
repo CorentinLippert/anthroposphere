@@ -215,6 +215,17 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
+  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
+}
+function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side of the hearth; it glows for a day after a firing
+  const [px, py] = tp(cx, cy, z, .78, .3), s = z * .16, S = k.spec, col = S.wall === 'clay' || S.top !== 'none' ? '#9a6a48' : '#8f8c84';
+  g.globalAlpha = k.built ? 1 : .55;
+  if (S.seal) { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(px, py, s * 1.4, s * .8, 0, Math.PI, 0); g.fill(); }
+  else if (S.top !== 'none') { g.fillStyle = col; g.beginPath(); g.ellipse(px, py, s * 1.1, s * 1.3, 0, Math.PI, 0); g.fill(); if (S.top === 'chimney') g.fillRect(px - s * .2, py - s * 1.9, s * .4, s * .7); g.fillStyle = '#1a120c'; g.fillRect(px - s * .3, py - s * .45, s * .6, s * .45); }
+  else if (S.wall !== 'none') { g.fillStyle = col; g.fillRect(px - s, py - s * .8, s * 2, s * .8); g.fillStyle = '#1a120c'; g.beginPath(); g.ellipse(px, py - s * .8, s, s * .3, 0, 0, 7); g.fill(); }
+  else { g.fillStyle = '#2a2018'; g.beginPath(); g.ellipse(px, py, s * 1.1, s * .45, 0, 0, 7); g.fill(); if (S.base === 'ring') for (let a = 0; a < 6; a++) { g.fillStyle = '#8f8c84'; g.beginPath(); g.ellipse(px + Math.cos(a) * s * 1.1, py + Math.sin(a) * s * .45, s * .25, s * .17, 0, 0, 7); g.fill(); } }
+  g.globalAlpha = 1;
+  if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
 function animal(g, px, py, z, kind, k) { const s = z * .16; g.fillStyle = kind === 'boar' ? '#4a3a30' : '#9a6a3c'; g.beginPath(); g.ellipse(px, py - s, s * 1.2, s * .6, 0, 0, 7); g.fill(); g.fillRect(px - s, py - s, 2, s); g.fillRect(px + s * .8, py - s, 2, s); g.beginPath(); g.arc(px + s * 1.2, py - s * 1.6, s * .45, 0, 7); g.fill(); if (kind === 'deer') { g.strokeStyle = '#d8c7a0'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + s * 1.2, py - s * 2); g.lineTo(px + s * 1.5, py - s * 2.6); g.moveTo(px + s * 1.1, py - s * 2); g.lineTo(px + s * .9, py - s * 2.6); g.stroke(); } }
@@ -435,20 +446,20 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
+  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built)]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
-  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'} (a fire brings them together more often, more people bring more tries).`} In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><button id="cKiln" style="width:100%;margin-top:6px">Fire pits and kilns${(b.kilns || []).length ? ` (${b.kilns.length})` : ''}</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} ${Math.max(0, (b.nextMeet || 0) - R.day) === 1 ? 'day' : 'days'} (a fire brings them together more often, more people bring more tries).`} In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
   const kn = Object.keys(b.know.who).slice(-3).reverse();
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
-  $('cLab').onclick = () => openLab(); $('cTree').onclick = () => openWin('wTree', true);
+  $('cLab').onclick = () => openLab(); $('cKiln').onclick = () => openKiln(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { const i = b.ideas[+x.dataset.ti]; bench = JSON.parse(JSON.stringify(i.design)); bench.name = ''; bench.qty = 1; bench.idea = i; openBench(); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
@@ -464,7 +475,7 @@ function refreshFinds(force) {
   el.innerHTML = h;
   el.querySelectorAll('[data-f]').forEach(x => x.onclick = () => { toast(testFind(R, b, x.dataset.f, x.dataset.t)); refreshFinds(true); });
 }
-const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song' };
+const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -488,6 +499,7 @@ function techGraph(b) {
     for (const u in evaluate(b, d).uses) link(u, k);
     const top = Object.entries(b.designs[k].props.caps || {}).filter(([c, v]) => v >= 15 && b.uses && b.uses[c]).sort((x, y) => y[1] - x[1]).slice(0, 2); for (const [c] of top) link('use:' + c, k); // the lineage of each use
   }
+  for (const k of b.kilns || []) if (k.built) { add(k.id, 'inv', k.name, `fire structure · about ${Math.round(kPhysics(b, k.spec).T / 10) * 10} °C`); link('fire', k.id); link(k.spec.base === 'pit' ? 'use:dig' : k.spec.base === 'ring' ? 'use:build' : null, k.id); for (const u of kUses(k.spec)) link(u, k.id); if (k.spec.fuel === 'charcoal') link('charcoal', k.id); if (k.spec.wall === 'clay' || k.spec.top !== 'none') link('clay', k.id); }
   for (const e of edges) { const [a, c] = e.split('>'); nodes.get(c).ins.push(a); }
   const depth = new Map(), busy = new Set();
   const dep = id => { if (depth.has(id)) return depth.get(id); if (busy.has(id)) return 0; busy.add(id); const n = nodes.get(id); const d = n.ins.length ? 1 + Math.max(...n.ins.map(dep)) : 0; busy.delete(id); depth.set(id, d); return d; };
@@ -560,7 +572,7 @@ let bench = null;
 function openBench() { if (!R) return; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
 function closeBench() { $('bench').classList.remove('on'); setSpeed(ui.wasSpeed || 1); refreshPanels(true); }
 $('bClose').onclick = closeBench; $('bClear').onclick = () => { bench = { parts: [], joints: [], cross: false, name: '', qty: 1 }; renderBench(); };
-const CLS_COL = { wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };
+const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };
 function renderBench() {
   const b = R.band, caps = b.caps || bestCaps(b);
   drawHero($('bHero'), b);
@@ -578,7 +590,7 @@ function renderBench() {
       h += `<div class="joint">${js.map(([jk, j]) => `<button class="jc ${bench.joints[k - 1] === jk ? 'on' : ''}" data-j="${k - 1}" data-jk="${jk}" data-sym="${jk === 'rub' ? 'rubJ' : jk}" title="${esc(j.name)}"><span>${esc(j.name)}</span></button>`).join('')}</div>`;
     }
     const base = itemProps(b, p.src);
-    const ops = Object.entries(OPS).filter(([ok, op]) => base && opApplies(op, base) && (b.know.ops[ok] || p.ops.includes(ok)));
+    const ops = Object.entries(OPS).filter(([ok, op]) => base && opApplies(op, base) && (knowsFlag(b, ok) || p.ops.includes(ok)));
     h += `<div class="part" data-slot="${k}"><div class="ph"><span class="pic" data-ic="${p.src}"></span><b>${esc(itemName(p.src))}</b><button class="x" data-rm="${k}" aria-label="Remove part">×</button></div>`;
     h += ops.length ? `<div class="ops">${ops.map(([ok, op]) => { const [can, why] = opOk(b, ok, caps); const onp = p.ops.includes(ok); return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}"><span>${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : ''}</span></button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
     h += `</div>`;

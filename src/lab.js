@@ -23,6 +23,8 @@ function drawIcon(g, k, s) {
   else if (raw === 'hide') { g.fillStyle = '#a77b52'; g.beginPath(); g.moveTo(10 * u, 14 * u); g.lineTo(18 * u, 18 * u); g.lineTo(30 * u, 18 * u); g.lineTo(38 * u, 12 * u); g.lineTo(36 * u, 26 * u); g.lineTo(40 * u, 38 * u); g.lineTo(28 * u, 34 * u); g.lineTo(20 * u, 34 * u); g.lineTo(8 * u, 38 * u); g.lineTo(13 * u, 26 * u); g.closePath(); g.fill(); blob(g, 24 * u, 26 * u, 7 * u, 5 * u, '#b88d62'); }
   else if (raw === 'sinew') { for (let i = 0; i < 4; i++) strokeL(g, [[10 * u, (18 + i * 4) * u], [20 * u, (14 + i * 5) * u], [30 * u, (22 + i * 3) * u], [40 * u, (18 + i * 4) * u]], '#e6d8b8', 1.5 * u); }
   else if (raw === 'bone') { strokeL(g, [[14 * u, 34 * u], [34 * u, 14 * u]], '#e6dcc4', 5 * u); for (const [x, y] of [[12, 32], [16, 36], [32, 12], [36, 16]]) blob(g, x * u, y * u, 3.5 * u, 3.5 * u, '#e6dcc4'); }
+  else if (raw === 'charcoal') { for (const [x, y, r] of [[18, 30, 7], [30, 31, 6], [24, 22, 6]]) { blob(g, x * u, y * u, r * u, r * .8 * u, '#1d1d1f'); blob(g, (x - 2) * u, (y - 2) * u, r * .35 * u, r * .2 * u, 'rgba(255,255,255,.18)'); } }
+  else if (raw === 'copper') { g.fillStyle = '#b8642e'; g.beginPath(); g.moveTo(10 * u, 32 * u); g.lineTo(16 * u, 20 * u); g.lineTo(36 * u, 20 * u); g.lineTo(40 * u, 32 * u); g.closePath(); g.fill(); g.fillStyle = '#e0925a'; g.beginPath(); g.moveTo(16 * u, 20 * u); g.lineTo(36 * u, 20 * u); g.lineTo(33 * u, 24 * u); g.lineTo(19 * u, 24 * u); g.fill(); }
   else if (food === 'meat') { blob(g, 24 * u, 26 * u, 14 * u, 10 * u, '#a8443a', -.3); blob(g, 22 * u, 25 * u, 8 * u, 5 * u, '#c8645a', -.3); strokeL(g, [[34 * u, 20 * u], [42 * u, 14 * u]], '#efe6d0', 3 * u); }
   else if (food === 'fish') { blob(g, 22 * u, 26 * u, 14 * u, 7 * u, '#7aa6b8'); g.fillStyle = '#5a8698'; g.beginPath(); g.moveTo(34 * u, 26 * u); g.lineTo(44 * u, 18 * u); g.lineTo(44 * u, 34 * u); g.fill(); blob(g, 13 * u, 24 * u, 1.5 * u, 1.5 * u, '#10181c'); }
   else if (food === 'greens') { for (let i = 0; i < 4; i++) blob(g, (16 + i * 5) * u, (28 - (i % 2) * 6) * u, 5 * u, 10 * u, ['#6fa84a', '#5a9a3a', '#7cba56', '#4f8a34'][i], (i - 1.5) * .4); }
@@ -36,11 +38,13 @@ function drawIcon(g, k, s) {
     else if (find === 'palecap' || find === 'browncap') { g.fillStyle = '#e8e0cc'; rr(g, 20 * u, 22 * u, 8 * u, 16 * u, 3 * u); g.fill(); g.fillStyle = col; g.beginPath(); g.ellipse(24 * u, 22 * u, 14 * u, 9 * u, 0, Math.PI, 0); g.fill(); }
     else if (find === 'fungus') { g.fillStyle = col; g.beginPath(); g.moveTo(10 * u, 30 * u); g.quadraticCurveTo(24 * u, 6 * u, 40 * u, 30 * u); g.closePath(); g.fill(); for (let i = 0; i < 3; i++) strokeL(g, [[(14 + i * 2) * u, (28 - i * 4) * u], [(34 - i * 2) * u, (28 - i * 4) * u]], 'rgba(0,0,0,.2)', u); }
     else if (find === 'willow') { for (let i = 0; i < 3; i++) strokeL(g, [[(14 + i * 8) * u, 40 * u], [(12 + i * 8) * u, 12 * u]], col, 5 * u); }
+    else if (find === 'malachite') { blob(g, 24 * u, 28 * u, 14 * u, 10 * u, '#2f7a52'); g.strokeStyle = '#6fcf9a'; g.lineWidth = 1.4 * u; for (const r of [4, 7, 10]) { g.beginPath(); g.ellipse(22 * u, 28 * u, r * u, r * .6 * u, .3, 0, 7); g.stroke(); } }
     else if (find === 'salt') { for (const [x, y] of [[18, 30], [28, 28], [24, 22], [32, 33]]) { g.fillStyle = col; g.beginPath(); g.moveTo(x * u, (y - 6) * u); g.lineTo((x + 5) * u, y * u); g.lineTo(x * u, (y + 5) * u); g.lineTo((x - 5) * u, y * u); g.fill(); } }
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
-    if (p.isCord) { g.strokeStyle = '#d9c38a'; g.lineWidth = 2.5 * u; for (let r = 4; r < 16; r += 3.5) { g.beginPath(); g.arc(24 * u, 26 * u, r * u, 0, 6); g.stroke(); } }
+    if (p.isTube) { g.fillStyle = '#b8693f'; rr(g, 8 * u, 20 * u, 32 * u, 10 * u, 5 * u); g.fill(); blob(g, 39 * u, 25 * u, 3 * u, 4.5 * u, '#5a2a18'); }
+    else if (p.isCord) { g.strokeStyle = '#d9c38a'; g.lineWidth = 2.5 * u; for (let r = 4; r < 16; r += 3.5) { g.beginPath(); g.arc(24 * u, 26 * u, r * u, 0, 6); g.stroke(); } }
     else if (p.bow || caps.launch) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5 * u; g.beginPath(); g.arc(34 * u, 24 * u, 18 * u, Math.PI * .6, Math.PI * 1.4); g.stroke(); strokeL(g, [[28 * u, 8 * u], [28 * u, 40 * u]], '#d9c38a', u); }
     else if (p.contain && head && RAW[head.src] && RAW[head.src].cls === 'clay') { g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(14 * u, 16 * u); g.lineTo(34 * u, 16 * u); g.quadraticCurveTo(42 * u, 38 * u, 24 * u, 40 * u); g.quadraticCurveTo(6 * u, 38 * u, 14 * u, 16 * u); g.fill(); blob(g, 24 * u, 16 * u, 10 * u, 2.5 * u, '#6a3a20'); }
     else if (p.contain) { g.fillStyle = '#b89a5a'; g.beginPath(); g.moveTo(10 * u, 18 * u); g.lineTo(38 * u, 18 * u); g.lineTo(34 * u, 40 * u); g.lineTo(14 * u, 40 * u); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = u; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo((12 + i * 6) * u, 18 * u); g.lineTo((15 + i * 4) * u, 40 * u); g.stroke(); } }
@@ -79,15 +83,19 @@ function renderLab() {
   if (P) {
     const name = techName(P.k).toLowerCase();
     let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
-    if (ps.build) {
+    if (ps.kiln) {
+      h += `<p class="note">Design a fire pit or kiln that uses ${esc(name)} and let the makers build it. New samples can still be talked over meanwhile.</p><button class="primary" id="lGoKiln" style="margin-top:6px">Open the fire designer</button>`;
+      if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button>`;
+    } else if (ps.build) {
       h += `<p class="note">Design something on the workbench that uses ${esc(name)}, agree on it, and let the makers build one. New samples can still be talked over meanwhile.</p>`;
       h += ps.ds.length ? ps.ds.map(([k, d]) => { const inQ = b.queue.some(q => q.key === k), talk = b.talks.some(t => t.key === k); return `<div class="st"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b>: ${d.made ? '<span class="ok">built</span>' : talk ? 'still being talked over' : inQ ? (b.jobs.craft ? 'the makers are working on it' : '<span style="color:var(--bad)">waiting: nobody is making things</span>') : d.agreed ? 'agreed, waiting for materials' : 'not agreed yet'}</span></div>`; }).join('') : '';
       h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design it on the workbench</button>`;
-      if (R.day - P.day > 30) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">It has been a month. If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`;
+      if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`; else h += `<p class="note">If it cannot be built, it can be set aside after ${ASIDE_DAYS - (R.day - P.day)} more ${ASIDE_DAYS - (R.day - P.day) === 1 ? 'day' : 'days'}.</p>`;
     } else h += `<p class="note">They are putting it into practice: about ${ps.left} more ${ps.left === 1 ? 'day' : 'days'}.</p>`;
     $('lPend').innerHTML = h + '</div>';
     $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
     if ($('lGoBench')) $('lGoBench').onclick = () => { closeLab(); openBench(); };
+    if ($('lGoKiln')) $('lGoKiln').onclick = () => { closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
   } else $('lPend').innerHTML = '';
   // inventory, by group
@@ -123,7 +131,9 @@ function renderLab() {
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
-  $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; renderLab(); refreshTalk(true); };
+  $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; L.hint = ''; renderLab(); refreshTalk(true); };
+  if (!$('lHint').dataset.on) { $('lHint').dataset.on = 1; $('lHint').onclick = () => { const r = hintNext(R, R.band); ui.lab.hint = r ? r.text : 'Nobody has an idea right now. Bring back new things to look at (gatherers and foragers find them), or make something new on the workbench.'; renderLab(); }; }
+  $('lHint').disabled = !!b.pending; $('lHintT').textContent = L.hint || '';
   const last = L.last;
   $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}</div>` : '';
   $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
@@ -150,6 +160,7 @@ function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.la
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
 const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
   knapThin: 'flake', knapHeavy: 'strike', grind: 'grind', point: 'point', harden: 'harden', split: 'split', string: 'bend', scrapeHide: 'scrape', shapePot: 'pinch', fireClay: 'kiln',
+  blow: 'blow', bury: 'bury', hammerOut: 'strike', tubeClay: 'pipe',
   none: 'apart', lash: 'wrap', wedge: 'press', glue: 'smear', wedgeLash: 'wedgelash', rubJ: 'rub' };
 function drawSym(g, k, s) {
   const u = s / 24, L = (pts, col, w) => strokeL(g, pts.map(([x, y]) => [x * u, y * u]), col, (w || 2) * u), B = (x, y, rx, ry, col, r) => blob(g, x * u, y * u, rx * u, ry * u, col, r);
@@ -188,6 +199,15 @@ function drawSym(g, k, s) {
     case 'carry': g.fillStyle = '#b89a5a'; g.beginPath(); g.moveTo(4 * u, 10 * u); g.lineTo(20 * u, 10 * u); g.lineTo(17 * u, 21 * u); g.lineTo(7 * u, 21 * u); g.fill(); g.strokeStyle = '#8a6a3a'; g.lineWidth = 1.5 * u; g.beginPath(); g.arc(12 * u, 10 * u, 6 * u, Math.PI, 0); g.stroke(); B(10, 9, 2, 2, '#8a3a6a'); B(14, 9, 2, 2, '#8a3a6a'); break;
     case 'cover': g.fillStyle = '#a77b52'; g.beginPath(); g.moveTo(12 * u, 3 * u); g.lineTo(22 * u, 20 * u); g.lineTo(2 * u, 20 * u); g.fill(); L([[12, 3], [12, 20]], '#7a5532', 1.2); break;
     case 'build': for (const [x, y] of [[7, 19], [13, 19], [19, 19], [10, 14], [16, 14], [13, 9]]) B(x, y, 3.2, 2.6, stone); break;
+    case 'blow': B(5, 12, 3.5, 4, '#c99a74'); L([[8, 12], [17, 14]], '#9fb070', 1.6); B(19, 17, 4, 2, '#c8401a'); B(19, 15, 2.5, 2.5, fire); L([[10, 8], [15, 9]], '#9fd0ff', 1); break;
+    case 'bury': B(12, 15, 10, 6, '#5a4632'); B(12, 19, 6, 2, '#c8401a'); L([[8, 6], [9, 3]], 'rgba(200,200,200,.6)', 1.2); L([[14, 6], [15, 2]], 'rgba(200,200,200,.6)', 1.2); break;
+    case 'kOpen': L([[2, 20], [22, 20]], '#5a4632', 2); for (let i = 0; i < 3; i++) L([[7 + i * 5, 19], [9 + i * 3, 15]], wood, 2); g.fillStyle = fire; g.beginPath(); g.moveTo(8 * u, 17 * u); g.quadraticCurveTo(12 * u, 4 * u, 16 * u, 17 * u); g.fill(); break;
+    case 'kDome': case 'kChim': g.strokeStyle = '#b8693f'; g.lineWidth = 3 * u; g.beginPath(); g.arc(12 * u, 20 * u, 9 * u, Math.PI, 0); g.stroke(); if (k === 'kChim') { g.fillStyle = '#b8693f'; g.fillRect(10 * u, 3 * u, 4 * u, 8 * u); } B(12, 18, 3, 2.5, fire); break;
+    case 'tunnel': L([[2, 8], [22, 8]], '#5a4632', 1.5); g.fillStyle = '#5a4632'; g.fillRect(2 * u, 8 * u, 20 * u, 14 * u); L([[3, 18], [18, 13]], '#1a140e', 3.5); L([[5, 18], [14, 15]], '#9fd0ff', 1); B(19, 12, 2.5, 2, fire); break;
+    case 'blower': B(6, 7, 3, 3, '#c99a74'); g.fillStyle = '#7a5532'; g.fillRect(3 * u, 10 * u, 6 * u, 10 * u); L([[8, 8], [19, 16]], '#9fb070', 1.4); B(20, 18, 3, 2.5, fire); break;
+    case 'pipe': g.fillStyle = '#b8693f'; rr(g, 2 * u, 9 * u, 18 * u, 6 * u, 3 * u); g.fill(); B(20, 12, 2, 3, '#5a2a18'); L([[4, 6], [10, 6]], '#9fd0ff', 1); break;
+    case 'bellows': B(9, 13, 7, 5, '#a77b52'); L([[2, 13], [4, 13]], '#7a5532', 2); g.fillStyle = '#b8693f'; g.fillRect(15 * u, 12 * u, 8 * u, 2.5 * u); break;
+    case 'seal': B(12, 16, 10, 6, '#5a4632'); L([[6, 9], [7, 5]], 'rgba(200,200,200,.6)', 1.2); L([[12, 9], [13, 4]], 'rgba(200,200,200,.6)', 1.2); L([[18, 9], [19, 5]], 'rgba(200,200,200,.6)', 1.2); break;
     default: B(12, 12, 4, 4, ink);
   }
 }

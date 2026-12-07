@@ -220,20 +220,24 @@ function bandStep(R, planet) {
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
   let cl = b.jobs.craft + idle * .3;
-  while (cl > 0 && b.queue.length) {
-    const q = b.queue[0], d = b.designs[q.key];
+  // kilns and fire pits under construction take the makers' time first
+  if (typeof kilnBuildStep === 'function') cl = kilnBuildStep(R, b, cl);
+  let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
+  while (cl > 0 && qi < b.queue.length) {
+    const q = b.queue[qi], d = b.designs[q.key];
     if (!q.started) {
       const ev = evaluate(b, d.design); let ok = Math.abs(ev.props.C - d.props.C) < 1e-12; for (const k in ev.uses) if ((b.items[k] || 0) < ev.uses[k] - 1e-9) ok = false;
       for (const pt of d.design.parts) for (const o of pt.ops) if (!opOk(b, o, caps)[0] || !knows(b, o)) ok = false;
       for (const j of d.design.joints) if (j !== 'none' && !knows(b, j)) ok = false; // nobody left who can do it
-      if (!ok) { q.blocked = true; break; }
+      if (!ok) { q.blocked = true; qi++; continue; }
+      if (d.design.parts.some(pt => pt.ops.includes('fireClay')) && typeof kilnFuel === 'function') kilnFuel(R, b); // firing pottery burns fuel in the kiln
       let held = 0; for (const k in ev.uses) { held += itemC(b, k) * ev.uses[k]; useItem(b, k, ev.uses[k]); }
       b.C += held; q.Cheld = held; q.started = true; q.blocked = false;
       const tks = d.design.parts.flatMap(pt => pt.ops).concat(d.design.joints.filter(j => j !== 'none')), sk = tks.length ? tks.reduce((a2, k) => a2 + ((b.skillMax || {})[k] || 0), 0) / tks.length : 1;
       q.left = Math.max(.2, ev.days / (.4 + .6 * sk)); // skilled hands work faster
     }
     const w = Math.min(cl, q.left); q.left -= w; cl -= w;
-    if (q.left <= 1e-9) { b.queue.shift(); b.items[q.key] = (b.items[q.key] || 0) + 1; b.C += d.props.C - q.Cheld; if (!d.made) { d.made = true; msg(R, `First ${d.name} made. ${capLine(d.props.caps)}`, 'good'); } if (q.repeat > 1) b.queue.push({ key: q.key, repeat: q.repeat - 1 }); }
+    if (q.left <= 1e-9) { b.queue.splice(qi, 1); b.items[q.key] = (b.items[q.key] || 0) + 1; b.C += d.props.C - q.Cheld; if (!d.made) { d.made = true; msg(R, `First ${d.name} made. ${capLine(d.props.caps)}`, 'good'); } if (q.repeat > 1) b.queue.push({ key: q.key, repeat: q.repeat - 1 }); }
   }
   // --- fire: tend it, feed it, or try to make one
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
@@ -254,6 +258,7 @@ function bandStep(R, planet) {
       if (R.rnd() < p) { b.fire.lit = true; const maker = fm || someAdult(R, b); if (maker) giveSkill(maker, 'fire', Math.max(.8, fv + .05)); if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, `Smoke, then a glow in the tinder: ${maker ? nameOf(R, maker) : 'someone'} made fire. The band will look up to whoever can do this, and they must teach it at the gatherings.`, 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
     }
   }
+  if (b.fire.lit && matState(b, 'log') < 3) { b.mats.log = 3; msg(R, 'With a fire to feed, everyone sees what fallen logs are good for. Gatherers can now fetch them.', 'good'); }
   if (b.fire.lit && !b.know.fireFrom) b.know.fireFrom = b.known.fireFound ? ['wildfire'] : [caps.src.fire, knownFind(b, 'pyrite') && 'f:pyrite', knownFind(b, 'fungus') && 'f:fungus'].filter(Boolean); // for the tech tree
   // --- eating: cooked food goes further
   const pop = b.people.length, need = pop * FOOD_PER_DAY * (T < 5 && !b.fire.lit ? 1.25 : 1);

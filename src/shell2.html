@@ -135,6 +135,17 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
+.kgrid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(380px,1.5fr) minmax(260px,.9fr);gap:18px;padding:16px}
+@media(max-width:1100px){.kgrid{grid-template-columns:1fr}}
+.ksec{width:100%;height:300px;display:block;border-radius:12px;background:#17221d}
+.khead{margin:0 0 8px;font-size:15px}
+.kcard{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 8px;margin-bottom:6px;min-height:52px}.kcard small{display:block;color:var(--mute);font-size:12px}.kcard.sel,.kcard.on{outline:2px solid var(--fire);background:#2a2a1c}.kcard canvas{flex:none;border-radius:6px;background:#17221d}
+.kphys .mt{display:grid;grid-template-columns:64px minmax(0,1fr);gap:6px;font-size:12.5px;padding:2px 0;color:var(--mute)}.kphys .mt.ok{color:var(--good)}.kphys b{font-weight:600}
+.krow{display:flex;flex-wrap:wrap;gap:5px;flex-basis:100%}.kc i,.kair i{color:#f2b24a;font-style:normal;font-weight:700}.kc:disabled{opacity:.45}
+.kair{display:grid;grid-template-columns:minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;flex-basis:100%;font-size:13.5px}.kair span{display:flex;align-items:center;gap:6px}.kair.dim span{opacity:.55}.kair output{text-align:center}
+.kcost{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:13.5px}.kcost span{display:flex;align-items:center;gap:6px}.kcost .short{color:var(--bad)}.kcost small{color:var(--mute)}
+.kprob{color:#e0a070;font-size:13.5px}#kName{width:100%;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
@@ -168,7 +179,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <span class="chip" id="hDate">Year 1</span>
   <span class="chip" id="hWeather">—</span>
   <span class="chip" id="hLife" title="How your people live">—</span>
-  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
+  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button><button id="mKiln">Fire pits and kilns</button></nav>
   <span class="spacer"></span>
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">4×</button><button data-s="3">16×</button></div>
   <button id="toPlanet">Planet</button>
@@ -248,6 +259,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
         <p class="say" id="lSay"></p>
         <button class="primary big" id="lTry">Try it</button>
         </div>
+        <div class="hintb"><button id="lHint">Stuck? Ask the elders</button><p class="note" id="lHintT"></p></div>
         <div id="lRes"></div><div id="lHist"></div>
       </div>
       <div class="lcol">
@@ -255,6 +267,16 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
         <h3>Inventions and who works on them</h3><div id="lProj"></div>
         <button id="lDesign" style="width:100%;margin-top:8px">Design a tool or object from parts</button>
       </div>
+    </div>
+  </div>
+</div>
+<div class="modal" id="kiln">
+  <div class="sheet">
+    <div class="shead"><h2>Fire pits and kilns</h2><span class="note">Design where the fire sits, what holds its heat and how air is pushed through it. Then fire it with something inside. The physics is fixed: clay needs 600 °C, copper runs at 1085 °C.</span><span class="spacer"></span><button id="kClose" class="primary">Done</button></div>
+    <div class="kgrid">
+      <div class="lcol"><h3>What your band has built</h3><div id="kList"></div><h3 style="margin-top:14px">What heat does</h3><div id="kPhys" class="kphys"></div></div>
+      <div class="lcol"><p class="khead" id="kHead"></p><canvas id="kSec" class="ksec"></canvas><p class="note" id="kWhy"></p><div id="kParts" class="verbs kparts"></div></div>
+      <div class="lcol" id="kAct"></div>
     </div>
   </div>
 </div>
