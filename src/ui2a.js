@@ -7,7 +7,7 @@ const SEASONS = ['Spring', 'Summer', 'Autumn', 'Winter'];
 let planet = makePlanet(20261206), R = null, selCell = suggestCell(planet);
 const ui = { tool: 'inspect', overlay: 'none', speed: 1, sel: -1, placing: null, dirty: true, acc: 0, last: 0, hover: -1, panelT: 0 };
 const cam = { x: 0, y: 0, z: 14 };
-const SPEEDS = [0, 2, 8, 32]; // days per second
+const SPEEDS = [0, .3, .9, 3.6]; // world ticks per second: at 1x a day (18 ticks) lasts a minute
 
 // ------------------------------------------------------------- planet view
 const pcan = $('pcan');

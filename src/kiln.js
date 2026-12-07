@@ -79,7 +79,7 @@ function kilnStart(R, b, S, name) {
   let held = 0; for (const k in c.items) { held += itemC(b, k) * c.items[k]; useItem(b, k, c.items[k]); } // carbon in hide and cord stays with the structure
   b.kilns = b.kilns || []; const k = { id: 'k' + (b.nextId++), name: name || 'Fire pit', spec: Object.assign({}, S), tile: b.camp, left: c.days, built: false, C: held, day: R.day, runs: 0 };
   b.C += held; k.near = true; b.kilns.push(k);
-  msg(R, `The band started building "${k.name}". ${b.jobs.craft ? 'The makers will take about ' + Math.ceil(c.days) + ' days.' : 'Nobody is assigned to make things yet.'}`, 'info');
+  msg(R, `The band started building "${k.name}". ${b.jobs.craft ? 'The makers will take ' + dur(c.days) + '.' : 'Nobody is assigned to make things yet.'}`, 'info');
   return { ok: true, k };
 }
 function kilnBuildStep(R, b, cl) {

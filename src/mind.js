@@ -418,9 +418,9 @@ const ASIDE_DAYS = 12, FADE_DAYS = 45;
 function pendingStep(R, b) {
   const st = pendingState(R, b); if (!st) return;
   if (!st.done && R.day - b.pending.day >= FADE_DAYS) { // nobody managed to build it: the band moves on, the idea is not forgotten
-    msg(R, `Nobody has managed to use ${b.pending.who}'s idea yet. The band sets it aside for now and is ready to talk about other things.`, 'info'); b.pending = null; b.nextMeet = R.day; return; }
+    msg(R, `Nobody has managed to use ${b.pending.who}'s idea yet. The band sets it aside for now and is ready to talk about other things.`, 'info'); b.pending = null; b.nextMeet = nextDusk(R); return; }
   if (!st.done) return;
-  const P = b.pending; b.pending = null; b.nextMeet = R.day; // they gather to celebrate, and to talk about what is next
+  const P = b.pending; b.pending = null; b.nextMeet = nextDusk(R); // they gather tonight to celebrate, and to talk about what is next
   msg(R, st.kiln ? `The fire builders put ${P.who}'s idea to work. The band is ready to talk about something new.` : st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
 function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
@@ -551,8 +551,9 @@ function firstDesign(R, b, k, a, c, who) {
 function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0; const n = adults(b);
   return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0)); }
 function councilEnd(R, b, D) {
-  const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder', meet = Math.max(0, (b.nextMeet || 0) - R.day);
-  const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again in ${meet} ${meet === 1 ? 'day' : 'days'}.`;
+  const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder';
+  const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again ${meetWhen(R, b)}.`;
   if (D) D.lines.push({ who, t: `We have talked well tonight. Let us sleep on it.`, kind: 'end', day: R.day });
   b.councilEnded = R.day; msg(R, t, 'info'); return t;
 }
+function meetWhen(R, b) { const d = Math.floor((b.nextMeet || 0) / TICKS_PER_DAY) - Math.floor(R.day / TICKS_PER_DAY); return d <= 0 ? (R.day >= (b.nextMeet || 0) ? 'now' : 'tonight at dusk') : d === 1 ? 'tomorrow at dusk' : `in ${d} days, at dusk`; }

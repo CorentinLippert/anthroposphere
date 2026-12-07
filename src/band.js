@@ -106,6 +106,10 @@ function nearestSrc(R, from, src, maxD = 14) {
   }
   return [best, bd];
 }
+// The calendar: a year is 360 ticks of the world model but only 20 days of play (4 seasons of 5 days);
+// each day is 18 ticks, so things keep happening through the day. The band gathers at dusk.
+const TICKS_PER_DAY = 18, DUSK_TICK = 13;
+function nextDusk(R, after) { const t = R.day - R.day % TICKS_PER_DAY + DUSK_TICK; return t > (after == null ? R.day - 1 : after) ? t : t + TICKS_PER_DAY; }
 function seasonOf(R) { return Math.floor((R.day % 360) / 90); } // 0 spring 1 summer 2 autumn 3 winter
 // take what was gathered out of the world store it really comes from (carbon stays balanced)
 function takeFromWorld(R, k, src, got) {
@@ -145,7 +149,7 @@ function bandStep(R, planet) {
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
   if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
-    b.tries = b.triesMax = councilCap(b); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
+    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
@@ -382,3 +386,5 @@ if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER
 
 // share of wild food left within a forager's walk of a tile (1 = untouched)
 function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
+// a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
+function dur(t) { if (!(t > 0)) return 'no time'; const h = t * 24 / TICKS_PER_DAY; if (h < 20) { const r = Math.max(1, Math.round(h)); return `about ${r} ${r === 1 ? 'hour' : 'hours'}`; } const d = Math.round(t / TICKS_PER_DAY * 2) / 2; return `about ${d} ${d === 1 ? 'day' : 'days'}`; }

@@ -151,6 +151,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .verbs button.nope{border-color:var(--bad)}.verbs button.known{border-color:var(--good)}.tk{font-size:13px;padding:4px 10px;min-height:30px;margin-left:6px}
 .wise{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.wise small{display:block;color:var(--mute);font-size:12.5px}.wise button{font-size:13px;min-height:34px}
 .who{font-size:15px;color:var(--mute);font-family:inherit}
+.dusk{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,18,30,.94);border:1px solid var(--fire);border-radius:14px;padding:12px 16px;display:none;z-index:12;max-width:460px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.dusk.on{display:block}.dusk .acts{margin:10px 0 6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}#lHero{height:250px}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
@@ -187,7 +188,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <span class="chip" id="hLife" title="How your people live">—</span>
   <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
-  <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">4×</button><button data-s="3">16×</button></div>
+  <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button></div>
   <button id="toPlanet">Planet</button>
 </header>
 <div class="game">
@@ -203,6 +204,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
       <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
     <div class="toast" id="toast"></div>
+    <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
     <div class="win" id="wPeople" style="left:10px;top:60px"><div class="wh"><b>People</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pBand"></div></div>
     <div class="win" id="wStores" style="left:60px;top:80px"><div class="wh"><b>Stores</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
     <div class="win wide" id="wTree" style="left:10px;top:60px"><div class="wh"><b>Tech tree</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTree"></div></div>

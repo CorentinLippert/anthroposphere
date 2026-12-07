@@ -21,11 +21,11 @@ function kLoads(b) { // what can go in to be fired
 function renderKiln() {
   const b = R.band, K = ui.kiln, sel = (b.kilns || []).find(k => k.id === K.sel), S = sel ? sel.spec : K.spec, ph = kPhysics(b, S);
   drawKilnScene($('kSec'), S, sel ? (sel.built ? (sel.last && R.day - sel.last.day < 1 ? sel.last.T : ph.T) : null) : ph.T, ph);
-  $('kHead').innerHTML = sel ? `<b>${esc(sel.name)}</b> · ${sel.built ? `built, reaches about <b>${Math.round(ph.T / 10) * 10} °C</b> with ${esc(ph.fuel.name.split(' (')[0].toLowerCase())}` : `being built, about ${Math.ceil(sel.left)} days of work left`}${sel.near ? '' : ' · <span style="color:var(--bad)">too far from camp to use</span>'}`
+  $('kHead').innerHTML = sel ? `<b>${esc(sel.name)}</b> · ${sel.built ? `built, reaches about <b>${Math.round(ph.T / 10) * 10} °C</b> with ${esc(ph.fuel.name.split(' (')[0].toLowerCase())}` : `being built, ${dur(sel.left)} of work left`}${sel.near ? '' : ' · <span style="color:var(--bad)">too far from camp to use</span>'}`
     : `New design · peak about <b>${Math.round(ph.T / 10) * 10} °C</b> · ${ph.reducing ? 'smoky, starved of air (reducing)' : 'plenty of air (oxidising)'}`;
   // left: what the band has built, and the fixed physics
   let h = '';
-  for (const k of b.kilns || []) h += `<button class="kcard ${K.sel === k.id ? 'sel' : ''}" data-kid="${k.id}"><canvas data-kmini="${k.id}" width="56" height="40"></canvas><span><b>${esc(k.name)}</b><small>${k.built ? `${Math.round(kPhysics(b, k.spec).T / 10) * 10} °C · fired ${k.runs} ${k.runs === 1 ? 'time' : 'times'}` : `building: ${Math.ceil(k.left)} days left`}${k.near ? '' : ' · far away'}</small></span></button>`;
+  for (const k of b.kilns || []) h += `<button class="kcard ${K.sel === k.id ? 'sel' : ''}" data-kid="${k.id}"><canvas data-kmini="${k.id}" width="56" height="40"></canvas><span><b>${esc(k.name)}</b><small>${k.built ? `${Math.round(kPhysics(b, k.spec).T / 10) * 10} °C · fired ${k.runs} ${k.runs === 1 ? 'time' : 'times'}` : `building: ${dur(k.left)} left`}${k.near ? '' : ' · far away'}</small></span></button>`;
   $('kList').innerHTML = (h || '<p class="note">Nothing built yet. An open fire only reaches about 550 °C: hot enough to cook and harden wood, too cool for clay.</p>') + `<button class="${K.sel ? '' : 'on'} kcard" id="kNew"><span><b>+ Design a new one</b><small>change the parts in the middle</small></span></button>`;
   $('kList').querySelectorAll('[data-kid]').forEach(x => x.onclick = () => { K.sel = x.dataset.kid; K.load = ''; renderKiln(); });
   $('kList').querySelectorAll('[data-kmini]').forEach(cv => { const k = b.kilns.find(z => z.id === cv.dataset.kmini); drawKilnScene(cv, k.spec, null, null, true); });
@@ -52,10 +52,10 @@ function renderKiln() {
   if (!sel) {
     const pr = kCheck(b, S), c = kCost(b, S), short = Object.entries(c.items).filter(([k, n]) => (b.items[k] || 0) < n);
     h = `<h3>Build it at camp</h3><input id="kName" placeholder="Name it (e.g. pottery pit)" value="${esc(K.name)}" maxlength="28">`;
-    h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>About ${Math.max(1, Math.ceil(c.days))} ${Math.ceil(c.days) <= 1 ? 'day' : 'days'} for the makers.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
+    h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} for the makers.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
     if (pr.length) h += `<p class="kprob">${pr.map(esc).join('<br>')}</p>`; else if (short.length) h += `<p class="kprob">Short of ${short.map(([k]) => esc(itemName(k).toLowerCase())).join(', ')}. Ask gatherers for more in the Stores window.</p>`;
     h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
-  } else if (!sel.built) h = `<h3>Being built</h3><p>The makers need about ${Math.ceil(sel.left)} more ${Math.ceil(sel.left) === 1 ? 'day' : 'days'}${b.jobs.craft ? '' : ', but nobody is assigned to make things'}.</p>`;
+  } else if (!sel.built) h = `<h3>Being built</h3><p>The makers need ${dur(sel.left)} more${b.jobs.craft ? '' : ', but nobody is assigned to make things'}.</p>`;
   else {
     const loads = kLoads(b), L0 = loads.find(x => x.k === K.load) ? K.load : ''; K.load = L0;
     const max = L0 === '' ? 0 : L0.startsWith('f:') ? b.finds[L0.slice(2)].n : b.items[L0] || 0; K.n = Math.max(1, Math.min(K.n, max || 1));
