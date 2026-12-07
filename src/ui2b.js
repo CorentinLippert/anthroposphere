@@ -10,6 +10,16 @@ function startRegion(ci) {
   }, 30);
 }
 
+// ------------------------------------------------------------- exploration fog
+// explored: tiles anyone in the band has ever seen. seen: what they can see right now (camp and where people are)
+function fog() {
+  const now = performance.now(); if (R._fog && R._fog.band === R.band && now - R._fog.t < 250) return R._fog;
+  const F = R._fog && R._fog.band === R.band ? R._fog : { explored: new Uint8Array(R.N), seen: new Uint8Array(R.N), band: R.band };
+  F.seen.fill(0); F.t = now; const S = R.S;
+  const look = (cx, cy, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const x = Math.floor(cx) + dx, y = Math.floor(cy) + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; F.seen[i] = 1; F.explored[i] = 1; } };
+  const b = R.band; if (b && !b.gone) { look(b.camp % S + .5, ((b.camp / S) | 0) + .5, 8); for (const p of b.people) if (p.v) look(p.v.x, p.v.y, p.age >= 12 ? 3 : 2); }
+  R._fog = F; return F;
+}
 // ------------------------------------------------------------- isometric view
 const map = $('map'); let mg = map.getContext('2d');
 function resizeMap() { const r = map.getBoundingClientRect(), dpr = devicePixelRatio || 1; map.width = Math.max(1, r.width * dpr); map.height = Math.max(1, r.height * dpr); mg = map.getContext('2d'); mg.setTransform(dpr, 0, 0, dpr, 0, 0); ui.dirty = true; }
@@ -107,6 +117,12 @@ function drawIso(now) {
   // pass 3: everything standing on the ground, back to front
   bucketPeople();
   for (const i of vis) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
+  // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
+  if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
+    for (const i of vis) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1);
+      if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
+      else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
+    g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (ui.hoverTile >= 0 && ui.tool !== 'inspect') outline(ui.hoverTile, '#f2a43a');
 }
@@ -138,8 +154,9 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
-  // herds
-  for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
+  const seenHere = ui.noFog || fog().seen[i];
+  // herds (only where your people can see)
+  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
@@ -281,6 +298,7 @@ function refreshBand(force) {
 }
 function refreshTile() {
   const i = ui.sel, b = R.band; if (i < 0) { $('pTile').innerHTML = '<p class="note">Click any tile on the map.</p>'; return; }
+  if (!fog().explored[i]) { $('pTile').innerHTML = `<h3>Unexplored</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp. Nobody in the band has been here yet. Move camp toward it to find out what lies there.</p>`; return; }
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
