@@ -236,7 +236,7 @@ function totals(R, planet) {
   }
   for (let a = 0; a < R.vap.length; a++) { W += R.vap[a]; C += R.co2[a]; }
   C += planet.dco2;
-  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; C += R.fishC + (R.band ? R.band.C : 0); }
+  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0); }
   const s = R.set; if (s) { C += s.wood + s.foodC + s.structC + s.charcoalC; N += s.foodN; }
   return { W, C, N };
 }
@@ -532,6 +532,26 @@ function checkGoals(R) {
 if (typeof module !== 'undefined') module.exports = { CFG, makePlanet, makeRegion, stepDay, totals, drift, suggestCell, reachForest, planetPPM, makeField, removeField, airOf, msg, toolBonus, clamp, hash2, GOALS, nbrs8, dist };
 
 // ---------------------------------------------------------------- prehistory world: wild plants, herds, fish, flint
+// Predators: which ones live in a valley depends on its climate. tmin/tmax: the region's mean temperature they live in
+const PREDS = {
+  wolf:   { name: 'Wolf pack', one: 'wolves', tmin: -15, tmax: 22, n: 5, C: .03, danger: .5, hurt: .45, open: .5, steals: true, col: '#8a8a86', hint: 'Hunt in packs, follow the herds, and come for meat left at camp at night.' },
+  bear:   { name: 'Cave bear', one: 'a cave bear', tmin: -12, tmax: 17, n: 1, C: .025, danger: .35, hurt: .8, open: .2, steals: true, col: '#4a3424', hint: 'Lives in forest and caves. Rarely hunts people, but a bear in a cave you want is deadly.' },
+  lion:   { name: 'Cave lion', one: 'a cave lion', tmin: 2, tmax: 20, n: 2, C: .022, danger: .7, hurt: .75, open: .9, col: '#c49a5a', hint: 'Stalks the open grassland and the herds on it.' },
+  sabre:  { name: 'Sabre-toothed cat', one: 'a sabre-toothed cat', tmin: 9, tmax: 40, n: 1, C: .022, danger: .8, hurt: .9, open: .6, col: '#b8843e', hint: 'An ambush hunter of forest edges. Fire and many spears keep it off.' },
+  hyena:  { name: 'Cave hyena pack', one: 'hyenas', tmin: 6, tmax: 40, n: 4, C: .025, danger: .4, hurt: .45, open: .8, steals: true, col: '#9a8a62', hint: 'Scavengers that raid camps for meat at night when no fire burns.' },
+};
+function predKindsFor(R) {
+  const t = R.climate ? R.climate.baseT : 10, ks = Object.keys(PREDS).filter(k => t >= PREDS[k].tmin && t <= PREDS[k].tmax);
+  ks.sort((a, b) => (b === 'wolf') - (a === 'wolf') || hash2(a.charCodeAt(0), a.charCodeAt(1), R.seed) - hash2(b.charCodeAt(0), b.charCodeAt(1), R.seed)); // wolves nearly everywhere, then a stable pick for this valley
+  return ks;
+}
+function spawnPred(R, kind, edge) {
+  const K = PREDS[kind], S = R.S; let i = -1;
+  for (let t = 0; t < 600; t++) { const j = edge ? (R.rnd() < .5 ? (R.rnd() < .5 ? 0 : S - 1) * S + Math.floor(R.rnd() * S) : Math.floor(R.rnd() * S) * S + (R.rnd() < .5 ? 0 : S - 1)) : Math.floor(R.rnd() * R.N);
+    if (R.type[j] !== 0) continue; if (R.band && dist(R, j, R.band.camp) < 14) continue; const open = 1 - clamp(R.bioC[j] / CFG.FOREST_K, 0, 1); if (R.rnd() > .3 + Math.abs(open - (1 - K.open)) * .7) { i = j; break; } i = j; }
+  if (i < 0) return null; const p = { kind, idx: i, C: K.C, hunger: R.rnd() * .5, seen: false };
+  R.preds.push(p); return p;
+}
 function prehistoryInit(R) {
   const S = R.S;
   for (let i = 0; i < R.N; i++) if (R.type[i] === 0) { const open = 1 - clamp(R.bioC[i] / CFG.FOREST_K, 0, 1); R.herbC[i] = .7 * open + .05; R.herbN[i] = R.herbC[i] * 40; }
@@ -543,6 +563,10 @@ function prehistoryInit(R) {
   let rv = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) rv++;
   R.fishC = rv * .0012; R.fish0 = R.fishC; R.rivers = rv;
   R.fires = []; // burning tiles
+  // predators and snakes, by climate
+  R.preds = []; R.predKinds = predKindsFor(R).slice(0, 3); R.predBack = [];
+  for (const k of R.predKinds) { spawnPred(R, k); if (k === 'wolf' && R.rnd() < .6) spawnPred(R, k); }
+  R.snakes = R.climate ? clamp((R.climate.baseT - 4) / 12, 0, 2) : .5; // 0 none, 1 adders in summer, 2 vipers most of the year
   // how picked-over the wild food on each tile is (0 fresh, 1 stripped); it grows back over a season or two
   R.picked = new Float32Array(R.N);
   // caves: in steep rock faces and in cliffs above the sea
@@ -568,6 +592,23 @@ function prehistoryStep(R, T, doy) {
     const m = h.C * .0005 * (h.C / K); h.C -= m; R.litC[h.idx] += m;
     if (R.rnd() < .35) h.idx = best;
   }
+  // predators follow the herds, keep away from fire, and grow hungry between kills
+  for (const p of R.preds) {
+    const K = PREDS[p.kind]; p.hunger = Math.min(1, p.hunger + .035);
+    let tgt = -1, td = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, p.idx); if (d < td && h.C > .02) { td = d; tgt = h.idx; } }
+    const bc = R.band && !R.band.gone ? R.band.camp : -1, fire = bc >= 0 && R.band.fire.lit;
+    if (bc >= 0 && fire && dist(R, p.idx, bc) < 4) tgt = -2; // fire: back off
+    else if (bc >= 0 && p.hunger > .7 && dist(R, p.idx, bc) < 12 && R.rnd() < .5) tgt = bc; // a hungry predator closes in on people
+    if (R.rnd() < .6) {
+      const x = p.idx % S, y = (p.idx / S) | 0; let best = p.idx, bv = -1e9;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (R.type[j] === 1) continue;
+        let v = R.rnd() * 2; if (tgt >= 0) v -= dist(R, j, tgt) * 3; else if (tgt === -2) v += dist(R, j, bc) * 3; if (v > bv) { bv = v; best = j; } }
+      p.idx = best;
+    }
+    if (p.hunger > .3) for (const h of R.herds) if (h.C > .03 && dist(R, h.idx, p.idx) <= 1 && R.rnd() < .5) { const k = Math.min(.004 * K.n / 2, h.C - .02); h.C -= k; R.litC[h.idx] += k; p.hunger = 0; break; } // the kill rots where it fell
+  }
+  // a predator killed by the band is replaced, in time, by another wandering in from outside the valley
+  if (R.predBack.length && R.day >= R.predBack[0].day) { const q = R.predBack.shift(); const p = spawnPred(R, q.kind, true); if (p) { R.log.C.in += p.C; flowAdd(R, 'Animals wandering into the valley', p.C); } }
   // fish grow in the rivers (their carbon comes from the air via river plants)
   const fg = R.fishC * (.3 / 360) * (1 - R.fishC / (R.fish0 * 1.2)) + R.fish0 * .00002;
   R.fishC += fg; R.co2[0] -= fg;

@@ -158,7 +158,7 @@ function findStep(R, b) {
     const f = keys[Math.floor(R.rnd() * keys.length)], F = FINDS[f];
     const n = 1 + Math.floor(R.rnd() * 3), c = F.C * n;
     if (c > b.foodC) continue; // organic finds are part of what was foraged
-    b.foodC -= c; // carbon stays with the band, moved from food to the find
+    takeFood(b, c); b.C += c; // carbon stays with the band, moved from food to the find
     const e = b.finds[f] || (b.finds[f] = { n: 0, tests: {}, known: false, day: R.day });
     e.n += n; e.C = (e.C || 0) + c;
     if (!e.seen) { e.seen = true; const p = someAdult(R, b); msg(R, `${p ? nameOf(R, p) : 'A forager'} brought back something nobody knows: ${F.look.toLowerCase()}.`, 'info'); }
@@ -236,9 +236,9 @@ const VERBS = {
   smear:  { name: 'Smear into a cut', two: false },
   soak:   { name: 'Soak in water and drink', two: false },
 };
-function expProps(b, k) { if (k === '_food') return { cls: 'food', name: 'Food' }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
-function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k === '_food' ? b.foodC > 1e-6 : (b.items[k] || 0) >= 1; }
-function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); if (b.foodC > 1e-6) l.push('_food'); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
+function expProps(b, k) { if (k.startsWith('food:')) return { cls: 'food', food: k.slice(5), name: FOODS[k.slice(5)].name }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
+function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : (b.items[k] || 0) >= 1; }
+function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); for (const k in b.food) if (b.food[k] > 1e-6) l.push('food:' + k); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
 const stoneLike = p => p && p.cls === 'stone';
 const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 // returns [technique found or null, what happened]
@@ -291,7 +291,7 @@ function experiment(R, b, v, a, c) {
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
   const ins = INSIGHTS.find(i => i.k === k);
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
-  b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && x !== '_food'));
+  b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
   const text = ins.s.replace('{n}', who); b.tried[0].text = text;
   msg(R, text, 'good'); return { ok: true, text, k };
 }

@@ -157,12 +157,27 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
   if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
+  if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; for (let k = 0; k < Math.min(K.n, 5); k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55); predator(g, px, py, z, p.kind, k, t); } }
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
 function animal(g, px, py, z, kind, k) { const s = z * .16; g.fillStyle = kind === 'boar' ? '#4a3a30' : '#9a6a3c'; g.beginPath(); g.ellipse(px, py - s, s * 1.2, s * .6, 0, 0, 7); g.fill(); g.fillRect(px - s, py - s, 2, s); g.fillRect(px + s * .8, py - s, 2, s); g.beginPath(); g.arc(px + s * 1.2, py - s * 1.6, s * .45, 0, 7); g.fill(); if (kind === 'deer') { g.strokeStyle = '#d8c7a0'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + s * 1.2, py - s * 2); g.lineTo(px + s * 1.5, py - s * 2.6); g.moveTo(px + s * 1.1, py - s * 2); g.lineTo(px + s * .9, py - s * 2.6); g.stroke(); } }
+// predators: low, long bodies with a tail; bears big and round; sabre cats with fangs
+function predator(g, px, py, z, kind, k, t) {
+  const K = PREDS[kind], big = kind === 'bear' ? 1.5 : kind === 'wolf' || kind === 'hyena' ? .9 : 1.15, s = z * .15 * big, step = Math.sin((t || 0) / 180 + k * 1.7) * s * .25;
+  g.fillStyle = 'rgba(190,40,30,.35)'; g.beginPath(); g.ellipse(px, py, s * 1.8, s * .6, 0, 0, 7); g.fill(); // a red ground mark: danger
+  g.fillStyle = K.col; g.strokeStyle = K.col;
+  g.beginPath(); g.ellipse(px, py - s * 1.1, s * 1.35, s * (kind === 'bear' ? .75 : .5), 0, 0, 7); g.fill();
+  g.fillRect(px - s, py - s, 2, s + step * .3); g.fillRect(px - s * .6, py - s, 2, s - step * .3); g.fillRect(px + s * .6, py - s, 2, s + step * .3); g.fillRect(px + s * .9, py - s, 2, s - step * .3);
+  g.beginPath(); g.ellipse(px + s * 1.4, py - s * 1.5, s * .48, s * .4, 0, 0, 7); g.fill(); // head
+  if (kind !== 'bear') { g.lineWidth = 1.5; g.beginPath(); g.moveTo(px - s * 1.3, py - s * 1.2); g.quadraticCurveTo(px - s * 1.9, py - s * (kind === 'wolf' ? 1.3 : .9), px - s * 2.1, py - s * .7); g.stroke(); }
+  if (kind === 'wolf') { g.beginPath(); g.moveTo(px + s * 1.2, py - s * 1.8); g.lineTo(px + s * 1.3, py - s * 2.25); g.lineTo(px + s * 1.5, py - s * 1.85); g.fill(); }
+  if (kind === 'hyena') { g.fillStyle = '#4a3e2a'; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(px - s * .6 + q * s * .5, py - s * 1.15, s * .12, 0, 7); g.fill(); } }
+  if (kind === 'sabre') { g.strokeStyle = '#f4efe0'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px + s * 1.55, py - s * 1.3); g.lineTo(px + s * 1.6, py - s * .85); g.stroke(); }
+  if (kind === 'lion') { g.fillStyle = '#8a6430'; g.beginPath(); g.arc(px + s * 1.25, py - s * 1.55, s * .3, 0, 7); g.fill(); }
+}
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
   if ((t.stones || t.pebble) && i === R.band.camp) {} // drawn with the camp
@@ -247,7 +262,13 @@ document.querySelectorAll('.win').forEach(w => {
   h.addEventListener('pointerup', () => d = null);
 });
 const JOBS = [['forage', 'Forage', 'roots, berries, nuts, greens'], ['hunt', 'Hunt', 'needs something that reaches an animal'], ['fish', 'Fish', 'needs a point or a mesh'], ['gather', 'Gather materials', 'works through the wish list'], ['craft', 'Make things', 'works through the making queue'], ['fire', 'Keep trying to make fire', 'needs a way to make fire and tinder']];
-const itemName = k => RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : k;
+const FIND_NAME = { ochre: 'Red ochre', pyrite: 'Firestone (pyrite)', fungus: 'Tinder fungus', redberry: 'Red berries (poison)', blueberry: 'Blueberries', palecap: 'Pale mushroom (poison)', browncap: 'Brown mushroom', willow: 'Willow bark', salt: 'Salt' };
+// one place that turns any key (material, made thing, find, kind of food) into words
+function itemName(k) {
+  if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
+  if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
+  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : k;
+}
 function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
@@ -271,7 +292,7 @@ function refreshBand(force) {
   if (force || !el.dataset.built) {
     el.dataset.built = 1;
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
-      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div>`;
+      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
@@ -280,9 +301,13 @@ function refreshBand(force) {
     $('bBench').onclick = () => openBench();
   }
   const keep = b.keep || { r: .5, m: [] };
-  $('bFood').innerHTML = `<p>${fmt(b.foodC * 1000, 1)} kgC of food at camp, enough for ${fmt(foodDays, 1)} days. Food keeps about <b>${fmt(1 / keep.r, 1)} days</b> before it rots${keep.m.length ? `: ${esc(keep.m.join(', '))}` : ''}.</p><p class="note">${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
+  const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n">${fmt(b.food[k] * 1000, 1)} kgC</td><td class="n">${fmt(1 / Math.min(1, keep.r * FOODS[k].rot), 1)} d</td></tr>`).join('');
+  $('bFood').innerHTML = `<p>Enough for <b>${fmt(foodDays, 1)} days</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">At camp</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [fmt(1 / ((b.keep && b.keep.r) || .5), 1) + ' d', 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
+  const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
+  if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
+  const dk = dl.join(''); if ($('bDanger').dataset.k !== dk) { $('bDanger').dataset.k = dk; $('bDanger').innerHTML = dk + '<p class="note">People out working are at risk. A fire at camp, a cave, working in numbers and good spears or throwing weapons keep predators off; with strong weapons the band may kill one and take its hide. Dressing wounds saves lives.</p>'; }
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
@@ -302,6 +327,7 @@ function refreshTile() {
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
@@ -348,10 +374,10 @@ function refreshTalk(force) {
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   h += `<button class="primary" id="cBench" style="width:100%">Talk over a new design</button>`;
   const mats = expMaterials(b), ex = ui.exp || (ui.exp = { a: 'pebble', v: 'strike', c: 'pebble' });
-  const opt = (sel) => mats.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(k === '_food' ? 'Food' : itemName(k))}</option>`).join('');
+  const opt = (sel) => mats.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(itemName(k))}</option>`).join('');
   h += `<h3 style="margin-top:16px">Try something</h3><p class="note">You guide your people. Pick what to work with and what to do with it. If it reveals something, someone in the band gets the idea. <b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more).</p>
     <div class="exp"><select id="eA" aria-label="Take">${opt(ex.a)}</select><select id="eV" aria-label="Action">${Object.entries(VERBS).map(([k, v]) => `<option value="${k}" ${k === ex.v ? 'selected' : ''}>${v.name}</option>`).join('')}</select><select id="eC" aria-label="With" ${VERBS[ex.v].two ? '' : 'disabled'}>${opt(ex.c)}</select><button class="primary" id="eTry" ${(b.tries || 0) > 0 ? '' : 'disabled'}>Try it</button></div>`;
-  h += (b.tried || []).slice(0, 4).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Discovery!</b> ' : `<b>${esc(t.who)}</b>: ${esc((t.a === '_food' ? 'food' : itemName(t.a)).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc((t.c === '_food' ? 'food' : itemName(t.c)).toLowerCase()) : ''}. `}${esc(t.text || '')}</p>`).join('');
+  h += (b.tried || []).slice(0, 4).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Discovery!</b> ' : `<b>${esc(t.who)}</b>: ${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. `}${esc(t.text || '')}</p>`).join('');
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
   const kn = Object.keys(b.know.who).slice(-3).reverse();
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
@@ -381,7 +407,7 @@ function techGraph(b) {
   const nodes = new Map(), edges = new Set();
   const add = (id, kind, label, sub) => { if (!nodes.has(id)) nodes.set(id, { id, kind, label, sub, ins: [] }); };
   for (const k in RAW) if ((b.items[k] || 0) > 0 || b.known[k]) add(k, 'mat', RAW[k].name, RAW[k].cls);
-  for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', FINDS[f].look, FINDS[f].use.split(/[:.]/)[0]);
+  for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', itemName('f:' + f), FINDS[f].use.split(/[:.]/)[0]);
   for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
   for (const k in b.designs) { const d = b.designs[k], c = Object.entries(d.props.caps || {}).sort((x, y) => y[1] - x[1])[0]; add(k, 'inv', d.name, c ? `${CAPS[c[0]].toLowerCase()} ${c[1]}${d.by ? ' · idea of ' + d.by : ''}` : 'not much use'); }

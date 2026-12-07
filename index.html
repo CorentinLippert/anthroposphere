@@ -113,7 +113,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
 .portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
 .idea{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.idea .acts{margin-top:6px}
-.find{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.find .sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.find{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.foods{width:100%;font-size:14px;border-collapse:collapse}.foods td,.foods th{padding:3px 4px;text-align:left}.foods .n{text-align:right}.foods .sw,.find .sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
 .find .tests{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.find .tests button{font-size:12.5px;padding:4px 8px}.find ul{margin:5px 0 0 16px;padding:0;font-size:13px;color:var(--mute)}
 .knowl{font-size:13.5px;margin:3px 0}.knowl b{font-weight:600}
 @media(max-width:1600px){#hRegion{display:none}}@media(max-width:1350px){#hWeather{display:none}}
@@ -445,7 +445,7 @@ function totals(R, planet) {
   }
   for (let a = 0; a < R.vap.length; a++) { W += R.vap[a]; C += R.co2[a]; }
   C += planet.dco2;
-  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; C += R.fishC + (R.band ? R.band.C : 0); }
+  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0); }
   const s = R.set; if (s) { C += s.wood + s.foodC + s.structC + s.charcoalC; N += s.foodN; }
   return { W, C, N };
 }
@@ -741,6 +741,26 @@ function checkGoals(R) {
 if (typeof module !== 'undefined') module.exports = { CFG, makePlanet, makeRegion, stepDay, totals, drift, suggestCell, reachForest, planetPPM, makeField, removeField, airOf, msg, toolBonus, clamp, hash2, GOALS, nbrs8, dist };
 
 // ---------------------------------------------------------------- prehistory world: wild plants, herds, fish, flint
+// Predators: which ones live in a valley depends on its climate. tmin/tmax: the region's mean temperature they live in
+const PREDS = {
+  wolf:   { name: 'Wolf pack', one: 'wolves', tmin: -15, tmax: 22, n: 5, C: .03, danger: .5, hurt: .45, open: .5, steals: true, col: '#8a8a86', hint: 'Hunt in packs, follow the herds, and come for meat left at camp at night.' },
+  bear:   { name: 'Cave bear', one: 'a cave bear', tmin: -12, tmax: 17, n: 1, C: .025, danger: .35, hurt: .8, open: .2, steals: true, col: '#4a3424', hint: 'Lives in forest and caves. Rarely hunts people, but a bear in a cave you want is deadly.' },
+  lion:   { name: 'Cave lion', one: 'a cave lion', tmin: 2, tmax: 20, n: 2, C: .022, danger: .7, hurt: .75, open: .9, col: '#c49a5a', hint: 'Stalks the open grassland and the herds on it.' },
+  sabre:  { name: 'Sabre-toothed cat', one: 'a sabre-toothed cat', tmin: 9, tmax: 40, n: 1, C: .022, danger: .8, hurt: .9, open: .6, col: '#b8843e', hint: 'An ambush hunter of forest edges. Fire and many spears keep it off.' },
+  hyena:  { name: 'Cave hyena pack', one: 'hyenas', tmin: 6, tmax: 40, n: 4, C: .025, danger: .4, hurt: .45, open: .8, steals: true, col: '#9a8a62', hint: 'Scavengers that raid camps for meat at night when no fire burns.' },
+};
+function predKindsFor(R) {
+  const t = R.climate ? R.climate.baseT : 10, ks = Object.keys(PREDS).filter(k => t >= PREDS[k].tmin && t <= PREDS[k].tmax);
+  ks.sort((a, b) => (b === 'wolf') - (a === 'wolf') || hash2(a.charCodeAt(0), a.charCodeAt(1), R.seed) - hash2(b.charCodeAt(0), b.charCodeAt(1), R.seed)); // wolves nearly everywhere, then a stable pick for this valley
+  return ks;
+}
+function spawnPred(R, kind, edge) {
+  const K = PREDS[kind], S = R.S; let i = -1;
+  for (let t = 0; t < 600; t++) { const j = edge ? (R.rnd() < .5 ? (R.rnd() < .5 ? 0 : S - 1) * S + Math.floor(R.rnd() * S) : Math.floor(R.rnd() * S) * S + (R.rnd() < .5 ? 0 : S - 1)) : Math.floor(R.rnd() * R.N);
+    if (R.type[j] !== 0) continue; if (R.band && dist(R, j, R.band.camp) < 14) continue; const open = 1 - clamp(R.bioC[j] / CFG.FOREST_K, 0, 1); if (R.rnd() > .3 + Math.abs(open - (1 - K.open)) * .7) { i = j; break; } i = j; }
+  if (i < 0) return null; const p = { kind, idx: i, C: K.C, hunger: R.rnd() * .5, seen: false };
+  R.preds.push(p); return p;
+}
 function prehistoryInit(R) {
   const S = R.S;
   for (let i = 0; i < R.N; i++) if (R.type[i] === 0) { const open = 1 - clamp(R.bioC[i] / CFG.FOREST_K, 0, 1); R.herbC[i] = .7 * open + .05; R.herbN[i] = R.herbC[i] * 40; }
@@ -752,6 +772,10 @@ function prehistoryInit(R) {
   let rv = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) rv++;
   R.fishC = rv * .0012; R.fish0 = R.fishC; R.rivers = rv;
   R.fires = []; // burning tiles
+  // predators and snakes, by climate
+  R.preds = []; R.predKinds = predKindsFor(R).slice(0, 3); R.predBack = [];
+  for (const k of R.predKinds) { spawnPred(R, k); if (k === 'wolf' && R.rnd() < .6) spawnPred(R, k); }
+  R.snakes = R.climate ? clamp((R.climate.baseT - 4) / 12, 0, 2) : .5; // 0 none, 1 adders in summer, 2 vipers most of the year
   // how picked-over the wild food on each tile is (0 fresh, 1 stripped); it grows back over a season or two
   R.picked = new Float32Array(R.N);
   // caves: in steep rock faces and in cliffs above the sea
@@ -777,6 +801,23 @@ function prehistoryStep(R, T, doy) {
     const m = h.C * .0005 * (h.C / K); h.C -= m; R.litC[h.idx] += m;
     if (R.rnd() < .35) h.idx = best;
   }
+  // predators follow the herds, keep away from fire, and grow hungry between kills
+  for (const p of R.preds) {
+    const K = PREDS[p.kind]; p.hunger = Math.min(1, p.hunger + .035);
+    let tgt = -1, td = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, p.idx); if (d < td && h.C > .02) { td = d; tgt = h.idx; } }
+    const bc = R.band && !R.band.gone ? R.band.camp : -1, fire = bc >= 0 && R.band.fire.lit;
+    if (bc >= 0 && fire && dist(R, p.idx, bc) < 4) tgt = -2; // fire: back off
+    else if (bc >= 0 && p.hunger > .7 && dist(R, p.idx, bc) < 12 && R.rnd() < .5) tgt = bc; // a hungry predator closes in on people
+    if (R.rnd() < .6) {
+      const x = p.idx % S, y = (p.idx / S) | 0; let best = p.idx, bv = -1e9;
+      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (R.type[j] === 1) continue;
+        let v = R.rnd() * 2; if (tgt >= 0) v -= dist(R, j, tgt) * 3; else if (tgt === -2) v += dist(R, j, bc) * 3; if (v > bv) { bv = v; best = j; } }
+      p.idx = best;
+    }
+    if (p.hunger > .3) for (const h of R.herds) if (h.C > .03 && dist(R, h.idx, p.idx) <= 1 && R.rnd() < .5) { const k = Math.min(.004 * K.n / 2, h.C - .02); h.C -= k; R.litC[h.idx] += k; p.hunger = 0; break; } // the kill rots where it fell
+  }
+  // a predator killed by the band is replaced, in time, by another wandering in from outside the valley
+  if (R.predBack.length && R.day >= R.predBack[0].day) { const q = R.predBack.shift(); const p = spawnPred(R, q.kind, true); if (p) { R.log.C.in += p.C; flowAdd(R, 'Animals wandering into the valley', p.C); } }
   // fish grow in the rivers (their carbon comes from the air via river plants)
   const fg = R.fishC * (.3 / 360) * (1 - R.fishC / (R.fish0 * 1.2)) + R.fish0 * .00002;
   R.fishC += fg; R.co2[0] -= fg;
@@ -943,6 +984,27 @@ if (typeof module !== 'undefined') module.exports = { RAW, OPS, JOINTS, CAPS, ev
 // ================= The band: nomadic hunter-gatherers =================
 // Every item carries carbon taken from a world store; eating and burning return it to the air.
 const FOOD_PER_DAY = .0003; // tC a person needs each day
+// What the band eats, kind by kind. rot: how fast it spoils compared with the band's general rate
+const FOODS = {
+  meat:     { name: 'Meat', rot: 1, col: '#a8443a', from: 'hunting' },
+  fish:     { name: 'Fish', rot: 1.3, col: '#7aa6b8', from: 'fishing' },
+  greens:   { name: 'Greens and shoots', rot: 1.4, col: '#6fa84a', from: 'foraging, spring and summer' },
+  berries:  { name: 'Berries and wild fruit', rot: 1.2, col: '#8a3a6a', from: 'foraging, summer and autumn' },
+  roots:    { name: 'Roots and tubers', rot: .45, col: '#a07a4a', from: 'foraging, all year (dig them up)' },
+  nuts:     { name: 'Nuts and acorns', rot: .2, col: '#7a5a32', from: 'foraging under trees, autumn' },
+  grain:    { name: 'Wild grain', rot: .15, col: '#d8b45a', from: 'harvesting a planted spot' },
+  seedmeal: { name: 'Seed meal', rot: .1, col: '#c8b48a', from: 'grinding stored seed' },
+};
+function addFood(b, k, c) { if (!(c > 0)) return; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
+// take food out (eaten, spoiled or turned into something else); what rots fastest goes first when eating
+function takeFood(b, c, rotFirst) {
+  c = Math.min(c, b.foodC); if (!(c > 0)) return 0; let left = c;
+  const ks = Object.keys(b.food).filter(k => b.food[k] > 0);
+  if (rotFirst) { ks.sort((x, y) => FOODS[y].rot - FOODS[x].rot); for (const k of ks) { const t = Math.min(b.food[k], left); b.food[k] -= t; left -= t; if (left <= 0) break; } }
+  else { const tot = ks.reduce((a, k) => a + b.food[k], 0); for (const k of ks) { const t = Math.min(b.food[k], c * b.food[k] / tot); b.food[k] -= t; left -= t; } }
+  for (const k of ks) if (b.food[k] < 1e-12) delete b.food[k];
+  const took = c - Math.max(0, left); b.foodC -= took; b.C -= took; return took;
+}
 const GATHER = { // what one gatherer brings back in a day, where it comes from, and what it needs
   stick:  { rate: 10, src: 'forest', need: null },
   pole:   { rate: 2, src: 'forest', need: { cut: 15 }, slow: .4 },
@@ -968,7 +1030,7 @@ function bandInit(R, planet) {
   const people = [];
   for (let k = 0; k < 14; k++) people.push({ id: k, age: k < 9 ? 18 + Math.floor(hash2(k, 1, R.seed) * 25) : 4 + Math.floor(hash2(k, 2, R.seed) * 12), health: 1, x: best % S + .5, y: ((best / S) | 0) + .5, tx: 0, ty: 0, job: 'idle' });
   R.band = {
-    camp: best, people, C: 0, foodC: .02, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, designs: {}, nextId: 1,
+    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, designs: {}, nextId: 1,
     jobs: { forage: 7, hunt: 0, fish: 0, gather: 1, craft: 1, fire: 0 }, wish: { stick: 20, pebble: 6, grass: 12 }, queue: [], orders: [],
     fire: { lit: false, fuel: 0 }, tiles: {}, fields: [], settled: false, makeFire: true,
     stats: { food: 0, hunted: 0, fished: 0, years: [] }, known: {}, yearLog: [], warm: 1, fed: 1, births: 0, deaths: 0,
@@ -1028,22 +1090,23 @@ function bandStep(R, planet) {
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
   for (const f of ['blueberry', 'browncap']) if (b.finds[f] && b.finds[f].known && FINDS[f].seasons.includes(s)) seasonF *= 1 + FINDS[f].bonus; // known good foods
-  let forage = 0;
+  let forage = 0; const fk = {};
+  const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
   for (let k = 0; k < b.jobs.forage; k++) {
     let got = 0, want = .0013 * seasonF * contain * digB;
     for (let t = 0; t < 12 && got < want; t++) {
       const x = (b.camp % R.S) + Math.round((R.rnd() - .5) * 12), y = ((b.camp / R.S) | 0) + Math.round((R.rnd() - .5) * 12);
       if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue; const i = y * R.S + x; if (R.type[i] !== 0) continue;
       const fresh = 1 - R.picked[i]; let took = 0;
-      const fromHerb = Math.min(R.herbC[i] * .004 * fresh, want - got); if (fromHerb > 0) { const fr = fromHerb / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fromHerb; got += fromHerb; }
+      const fromHerb = Math.min(R.herbC[i] * .004 * fresh, want - got); if (fromHerb > 0) { const fr = fromHerb / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fromHerb; got += fromHerb; for (const k in herbSplit) fk[k] = (fk[k] || 0) + fromHerb * herbSplit[k]; }
       took += Math.max(0, fromHerb);
-      const fromTree = Math.min(R.bioC[i] * .00004 * seasonF * fresh, want - got); if (fromTree > 0) { const fr = fromTree / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= fromTree; got += fromTree; }
+      const fromTree = Math.min(R.bioC[i] * .00004 * seasonF * fresh, want - got); if (fromTree > 0) { const fr = fromTree / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= fromTree; got += fromTree; for (const k in treeSplit) fk[k] = (fk[k] || 0) + fromTree * treeSplit[k]; }
       if (fromTree > 0) took += fromTree; R.picked[i] = Math.min(.95, R.picked[i] + took / .004);
     }
     forage += got;
   }
   if (b.jobs.forage) { wearOut('dig'); wearOut('contain'); }
-  b.foodC += forage; b.C += forage; b.stats.food += forage;
+  for (const k in fk) addFood(b, k, fk[k]); b.stats.food += forage;
   for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= .99; // the wild food grows back
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
   if (b.landLeft < .5 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
@@ -1057,7 +1120,7 @@ function bandStep(R, planet) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3);
       const by = RAW.hide.C + RAW.sinew.C * 2 + RAW.bone.C * 3, meat = (kill - by) * .85;
-      b.foodC += meat; b.C += meat; R.litC[hb.idx] += kill - by - meat; // offal stays where the animal fell
+      addFood(b, 'meat', meat); R.litC[hb.idx] += kill - by - meat; // offal stays where the animal fell
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
@@ -1066,7 +1129,7 @@ function bandStep(R, planet) {
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
   for (let k = 0; k < b.jobs.fish; k++) {
-    if (riv < 0) break; const c = Math.min(R.fishC * .004, .00004 + fishCap / 100 * .0006); R.fishC -= c; b.foodC += c; b.C += c; b.stats.fished += c;
+    if (riv < 0) break; const c = Math.min(R.fishC * .004, .00004 + fishCap / 100 * .0006); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
   }
   if (b.jobs.fish) { wearOut('net'); wearOut('pierce'); }
   // --- gathering: work through the wish list, nearest sources first
@@ -1130,16 +1193,17 @@ function bandStep(R, planet) {
   const pop = b.people.length, need = pop * FOOD_PER_DAY * (T < 5 && !b.fire.lit ? 1.25 : 1);
   const eff = b.fire.lit ? 1 : .8; // cooking makes food more digestible
   if (b.foodC < need / eff && b.know.food.seedmeal && (b.items.seeds || 0) >= 1) { // ground seed meal: food that keeps
-    const n = useItem(b, 'seeds', Math.min(b.items.seeds, (need / eff - b.foodC) / RAW.seeds.C + 1)); b.foodC += n * RAW.seeds.C; b.C += n * RAW.seeds.C; }
-  const eat = Math.min(b.foodC, need / eff); b.foodC -= eat; b.C -= eat; R.co2[a] += eat;
+    const n = useItem(b, 'seeds', Math.min(b.items.seeds, (need / eff - b.foodC) / RAW.seeds.C + 1)); addFood(b, 'seedmeal', n * RAW.seeds.C); }
+  const eat = takeFood(b, need / eff, true); R.co2[a] += eat;
   b.fed = need > 0 ? eat * eff / need : 1;
-  const keep = foodKeeping(R, b); b.keep = keep; const spoil = b.foodC * keep.r; // without ways to keep food, it is gone in a day or two
-  if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); b.foodC -= spoil; b.C -= spoil; R.litC[b.camp] += spoil;
+  const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
+  if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil;
   // --- warmth: fire and shelter
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
   b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * .6) * (1 - wear.clothed * .45);
+  dangerStep(R, b, caps, s);
   // --- health, births, deaths
   for (const p of b.people) {
     const frail = p.age < 6 || p.age > 50 ? 1.6 : 1, luck = .6 + hash2(p.id * 7 | 0, R.day, 3) * .8;
@@ -1188,7 +1252,7 @@ function harvestField(R, i) {
   if (dist(R, i, b.camp) > 8) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; msg(R, 'Grain ripened at a spot you planted, but nobody was there to harvest it. Birds and mice took it. Come back to your fields in late summer.', 'warn'); return; }
   const cutF = clamp(.4 + (b.caps.cut || 0) / 100, .4, 1);
   const seedC = Math.min(R.cropC[i] * .5, RAW.seeds.C * 6), got = (R.cropC[i] - seedC) * cutF;
-  addItem(b, 'seeds', seedC / RAW.seeds.C); b.foodC += got; b.C += got;
+  addItem(b, 'seeds', seedC / RAW.seeds.C); addFood(b, 'grain', got);
   R.litC[i] += R.cropC[i] - got - seedC; R.litN[i] += R.cropN[i];
   b.stats.harvest = (b.stats.harvest || 0) + got;
 }
@@ -1203,6 +1267,43 @@ function plantField(R, b, i) {
   return '';
 }
 function itemC(b, k) { const base = RAW[k] ? RAW[k].C : b.designs[k] ? b.designs[k].props.C : 0; return base; }
+// --- predators and snakes: people out working are at risk; fire, caves, numbers and weapons protect them
+function dangerStep(R, b, caps, s) {
+  const out = b.jobs.forage + b.jobs.hunt + b.jobs.gather + b.jobs.fish, weap = Math.max(caps.pierce || 0, caps.throw || 0, (caps.launch || 0) * .8);
+  const inCave = R.cave && R.cave[b.camp], heal = (knows(b, 'bandage') ? .25 : 0) + (knows(b, 'poultice') ? .15 : 0);
+  const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); const nm = nameOf(R, p);
+    if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; msg(R, `${nm} was killed by ${what}.`, 'bad'); }
+    else msg(R, `${nm} was badly hurt by ${what}${heal ? ', but the wound was dressed' : ''}.`, 'bad'); };
+  for (const pr of R.preds.slice()) {
+    const K = PREDS[pr.kind], d = dist(R, pr.idx, b.camp);
+    if (d <= 9 && !pr.seen) { pr.seen = true; if (!b.seenPred) b.seenPred = {}; if (!b.seenPred[pr.kind]) { b.seenPred[pr.kind] = 1; msg(R, `Tracks near camp: ${K.one}. ${K.hint}`, 'warn'); } }
+    if (d > 9) { pr.seen = false; continue; }
+    // night raid on meat at camp
+    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger) {
+      const m = b.food.meat * .8; b.food.meat -= m; b.foodC -= m; b.C -= m; R.litC[pr.idx] += m; pr.hunger = 0;
+      msg(R, `In the night ${K.one} came into camp and dragged off the meat. A fire keeps them away.`, 'warn'); continue; }
+    if (!out || pr.hunger < .4) continue;
+    const pAtt = K.danger * .014 * pr.hunger * (b.fire.lit ? .5 : 1) * (inCave ? .7 : 1) * Math.min(1, out / 4) / (1 + weap / 40) * (d < 4 ? 1.5 : 1);
+    if (R.rnd() > pAtt) continue;
+    pr.hunger = .2;
+    const fight = weap >= 25 && (b.jobs.hunt >= 2 || out >= 4) ? clamp(.15 + weap / 160 + b.jobs.hunt * .05, 0, .8) : 0;
+    if (R.rnd() < fight) { // the people kill it: hide, bone and meat come home, the rest stays on the ground
+      R.preds.splice(R.preds.indexOf(pr), 1); const by = RAW.hide.C + RAW.bone.C * 3; addItem(b, 'hide', 1); addItem(b, 'bone', 3);
+      const meat = Math.max(0, (pr.C - by) * .5); addFood(b, 'meat', meat); R.litC[pr.idx] += pr.C - by - meat;
+      R.predBack.push({ kind: pr.kind, day: R.day + 90 + Math.floor(R.rnd() * 150) }); R.predBack.sort((x, y) => x.day - y.day);
+      b.stats.predKills = (b.stats.predKills || 0) + 1;
+      msg(R, `${K.one[0].toUpperCase() + K.one.slice(1)} attacked, but the band's spears drove it down and killed it. Its hide and bone are theirs now.`, 'good'); continue; }
+    const ad = b.people.filter(p => p.age >= 14); if (!ad.length) continue;
+    hurt(ad[Math.floor(R.rnd() * ad.length)], K.hurt * (.6 + R.rnd() * .5), K.one + (s === 3 ? ' in the winter dusk' : ' while out working'));
+  }
+  // snakes: in warm weather, foragers and gatherers in grass and rock can be bitten
+  if (R.snakes > 0 && R.T > 13) for (let k = 0; k < b.jobs.forage + b.jobs.gather; k++) if (R.rnd() < .0004 * R.snakes) {
+    const ad = b.people.filter(p => p.age >= 14); if (!ad.length) break;
+    const first = !b.bitten; b.bitten = (b.bitten || 0) + 1;
+    hurt(ad[Math.floor(R.rnd() * ad.length)], R.snakes > 1.2 ? .55 : .35, R.snakes > 1.2 ? 'a viper hidden in the grass' : 'an adder basking on a rock');
+    if (first) msg(R, 'Snakes come out in the warm months. Medicine that dresses wounds (resin, bandages) makes bites less deadly.', 'info');
+  }
+}
 if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, plantField, shelterAt, capLine, addItem, useItem };
 
 // share of wild food left within a forager's walk of a tile (1 = untouched)
@@ -1367,7 +1468,7 @@ function findStep(R, b) {
     const f = keys[Math.floor(R.rnd() * keys.length)], F = FINDS[f];
     const n = 1 + Math.floor(R.rnd() * 3), c = F.C * n;
     if (c > b.foodC) continue; // organic finds are part of what was foraged
-    b.foodC -= c; // carbon stays with the band, moved from food to the find
+    takeFood(b, c); b.C += c; // carbon stays with the band, moved from food to the find
     const e = b.finds[f] || (b.finds[f] = { n: 0, tests: {}, known: false, day: R.day });
     e.n += n; e.C = (e.C || 0) + c;
     if (!e.seen) { e.seen = true; const p = someAdult(R, b); msg(R, `${p ? nameOf(R, p) : 'A forager'} brought back something nobody knows: ${F.look.toLowerCase()}.`, 'info'); }
@@ -1445,9 +1546,9 @@ const VERBS = {
   smear:  { name: 'Smear into a cut', two: false },
   soak:   { name: 'Soak in water and drink', two: false },
 };
-function expProps(b, k) { if (k === '_food') return { cls: 'food', name: 'Food' }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
-function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k === '_food' ? b.foodC > 1e-6 : (b.items[k] || 0) >= 1; }
-function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); if (b.foodC > 1e-6) l.push('_food'); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
+function expProps(b, k) { if (k.startsWith('food:')) return { cls: 'food', food: k.slice(5), name: FOODS[k.slice(5)].name }; if (k.startsWith('f:')) return { cls: 'find', find: k.slice(2), name: FINDS[k.slice(2)].look }; const p = itemProps(b, k); if (!p) return null; p.cut = (p.caps && p.caps.cut) || (p.edge ? p.edge * 60 : 0); return p; }
+function expHas(b, k) { if (k.startsWith('f:')) { const e = b.finds[k.slice(2)]; return !!e && e.n >= 1; } return k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : (b.items[k] || 0) >= 1; }
+function expMaterials(b) { const l = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (RAW[k] || b.designs[k])); for (const k in b.food) if (b.food[k] > 1e-6) l.push('food:' + k); for (const f in b.finds) if (b.finds[f].n >= 1) l.push('f:' + f); return l; }
 const stoneLike = p => p && p.cls === 'stone';
 const woodLike = p => p && (p.cls === 'wood' || p.cls === 'bone');
 // returns [technique found or null, what happened]
@@ -1500,7 +1601,7 @@ function experiment(R, b, v, a, c) {
   if (!k) { b.tried[0].text = why; return { ok: false, text: `${who} tried it. ${why}` }; }
   const ins = INSIGHTS.find(i => i.k === k);
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
-  b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && x !== '_food'));
+  b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
   const text = ins.s.replace('{n}', who); b.tried[0].text = text;
   msg(R, text, 'good'); return { ok: true, text, k };
 }
@@ -1756,12 +1857,27 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
   if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
+  if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; for (let k = 0; k < Math.min(K.n, 5); k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55); predator(g, px, py, z, p.kind, k, t); } }
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
 function animal(g, px, py, z, kind, k) { const s = z * .16; g.fillStyle = kind === 'boar' ? '#4a3a30' : '#9a6a3c'; g.beginPath(); g.ellipse(px, py - s, s * 1.2, s * .6, 0, 0, 7); g.fill(); g.fillRect(px - s, py - s, 2, s); g.fillRect(px + s * .8, py - s, 2, s); g.beginPath(); g.arc(px + s * 1.2, py - s * 1.6, s * .45, 0, 7); g.fill(); if (kind === 'deer') { g.strokeStyle = '#d8c7a0'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + s * 1.2, py - s * 2); g.lineTo(px + s * 1.5, py - s * 2.6); g.moveTo(px + s * 1.1, py - s * 2); g.lineTo(px + s * .9, py - s * 2.6); g.stroke(); } }
+// predators: low, long bodies with a tail; bears big and round; sabre cats with fangs
+function predator(g, px, py, z, kind, k, t) {
+  const K = PREDS[kind], big = kind === 'bear' ? 1.5 : kind === 'wolf' || kind === 'hyena' ? .9 : 1.15, s = z * .15 * big, step = Math.sin((t || 0) / 180 + k * 1.7) * s * .25;
+  g.fillStyle = 'rgba(190,40,30,.35)'; g.beginPath(); g.ellipse(px, py, s * 1.8, s * .6, 0, 0, 7); g.fill(); // a red ground mark: danger
+  g.fillStyle = K.col; g.strokeStyle = K.col;
+  g.beginPath(); g.ellipse(px, py - s * 1.1, s * 1.35, s * (kind === 'bear' ? .75 : .5), 0, 0, 7); g.fill();
+  g.fillRect(px - s, py - s, 2, s + step * .3); g.fillRect(px - s * .6, py - s, 2, s - step * .3); g.fillRect(px + s * .6, py - s, 2, s + step * .3); g.fillRect(px + s * .9, py - s, 2, s - step * .3);
+  g.beginPath(); g.ellipse(px + s * 1.4, py - s * 1.5, s * .48, s * .4, 0, 0, 7); g.fill(); // head
+  if (kind !== 'bear') { g.lineWidth = 1.5; g.beginPath(); g.moveTo(px - s * 1.3, py - s * 1.2); g.quadraticCurveTo(px - s * 1.9, py - s * (kind === 'wolf' ? 1.3 : .9), px - s * 2.1, py - s * .7); g.stroke(); }
+  if (kind === 'wolf') { g.beginPath(); g.moveTo(px + s * 1.2, py - s * 1.8); g.lineTo(px + s * 1.3, py - s * 2.25); g.lineTo(px + s * 1.5, py - s * 1.85); g.fill(); }
+  if (kind === 'hyena') { g.fillStyle = '#4a3e2a'; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(px - s * .6 + q * s * .5, py - s * 1.15, s * .12, 0, 7); g.fill(); } }
+  if (kind === 'sabre') { g.strokeStyle = '#f4efe0'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px + s * 1.55, py - s * 1.3); g.lineTo(px + s * 1.6, py - s * .85); g.stroke(); }
+  if (kind === 'lion') { g.fillStyle = '#8a6430'; g.beginPath(); g.arc(px + s * 1.25, py - s * 1.55, s * .3, 0, 7); g.fill(); }
+}
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
   if ((t.stones || t.pebble) && i === R.band.camp) {} // drawn with the camp
@@ -1846,7 +1962,13 @@ document.querySelectorAll('.win').forEach(w => {
   h.addEventListener('pointerup', () => d = null);
 });
 const JOBS = [['forage', 'Forage', 'roots, berries, nuts, greens'], ['hunt', 'Hunt', 'needs something that reaches an animal'], ['fish', 'Fish', 'needs a point or a mesh'], ['gather', 'Gather materials', 'works through the wish list'], ['craft', 'Make things', 'works through the making queue'], ['fire', 'Keep trying to make fire', 'needs a way to make fire and tinder']];
-const itemName = k => RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : k;
+const FIND_NAME = { ochre: 'Red ochre', pyrite: 'Firestone (pyrite)', fungus: 'Tinder fungus', redberry: 'Red berries (poison)', blueberry: 'Blueberries', palecap: 'Pale mushroom (poison)', browncap: 'Brown mushroom', willow: 'Willow bark', salt: 'Salt' };
+// one place that turns any key (material, made thing, find, kind of food) into words
+function itemName(k) {
+  if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
+  if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
+  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : k;
+}
 function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
@@ -1870,7 +1992,7 @@ function refreshBand(force) {
   if (force || !el.dataset.built) {
     el.dataset.built = 1;
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
-      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div>`;
+      <h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
     $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><button class="primary" id="bBench" style="margin-top:8px">Talk over a new design</button>
@@ -1879,9 +2001,13 @@ function refreshBand(force) {
     $('bBench').onclick = () => openBench();
   }
   const keep = b.keep || { r: .5, m: [] };
-  $('bFood').innerHTML = `<p>${fmt(b.foodC * 1000, 1)} kgC of food at camp, enough for ${fmt(foodDays, 1)} days. Food keeps about <b>${fmt(1 / keep.r, 1)} days</b> before it rots${keep.m.length ? `: ${esc(keep.m.join(', '))}` : ''}.</p><p class="note">${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
+  const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n">${fmt(b.food[k] * 1000, 1)} kgC</td><td class="n">${fmt(1 / Math.min(1, keep.r * FOODS[k].rot), 1)} d</td></tr>`).join('');
+  $('bFood').innerHTML = `<p>Enough for <b>${fmt(foodDays, 1)} days</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">At camp</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [fmt(1 / ((b.keep && b.keep.r) || .5), 1) + ' d', 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
+  const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
+  if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
+  const dk = dl.join(''); if ($('bDanger').dataset.k !== dk) { $('bDanger').dataset.k = dk; $('bDanger').innerHTML = dk + '<p class="note">People out working are at risk. A fire at camp, a cave, working in numbers and good spears or throwing weapons keep predators off; with strong weapons the band may kill one and take its hide. Dressing wounds saves lives.</p>'; }
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
@@ -1901,6 +2027,7 @@ function refreshTile() {
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
@@ -1947,10 +2074,10 @@ function refreshTalk(force) {
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   h += `<button class="primary" id="cBench" style="width:100%">Talk over a new design</button>`;
   const mats = expMaterials(b), ex = ui.exp || (ui.exp = { a: 'pebble', v: 'strike', c: 'pebble' });
-  const opt = (sel) => mats.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(k === '_food' ? 'Food' : itemName(k))}</option>`).join('');
+  const opt = (sel) => mats.map(k => `<option value="${k}" ${k === sel ? 'selected' : ''}>${esc(itemName(k))}</option>`).join('');
   h += `<h3 style="margin-top:16px">Try something</h3><p class="note">You guide your people. Pick what to work with and what to do with it. If it reveals something, someone in the band gets the idea. <b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more).</p>
     <div class="exp"><select id="eA" aria-label="Take">${opt(ex.a)}</select><select id="eV" aria-label="Action">${Object.entries(VERBS).map(([k, v]) => `<option value="${k}" ${k === ex.v ? 'selected' : ''}>${v.name}</option>`).join('')}</select><select id="eC" aria-label="With" ${VERBS[ex.v].two ? '' : 'disabled'}>${opt(ex.c)}</select><button class="primary" id="eTry" ${(b.tries || 0) > 0 ? '' : 'disabled'}>Try it</button></div>`;
-  h += (b.tried || []).slice(0, 4).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Discovery!</b> ' : `<b>${esc(t.who)}</b>: ${esc((t.a === '_food' ? 'food' : itemName(t.a)).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc((t.c === '_food' ? 'food' : itemName(t.c)).toLowerCase()) : ''}. `}${esc(t.text || '')}</p>`).join('');
+  h += (b.tried || []).slice(0, 4).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Discovery!</b> ' : `<b>${esc(t.who)}</b>: ${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. `}${esc(t.text || '')}</p>`).join('');
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
   const kn = Object.keys(b.know.who).slice(-3).reverse();
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
@@ -1980,7 +2107,7 @@ function techGraph(b) {
   const nodes = new Map(), edges = new Set();
   const add = (id, kind, label, sub) => { if (!nodes.has(id)) nodes.set(id, { id, kind, label, sub, ins: [] }); };
   for (const k in RAW) if ((b.items[k] || 0) > 0 || b.known[k]) add(k, 'mat', RAW[k].name, RAW[k].cls);
-  for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', FINDS[f].look, FINDS[f].use.split(/[:.]/)[0]);
+  for (const f in b.finds) if (b.finds[f].known) add('f:' + f, 'find', itemName('f:' + f), FINDS[f].use.split(/[:.]/)[0]);
   for (const ins of INSIGHTS) if (knows(b, ins.k)) add(ins.k, ['food', 'med', 'spirit'].includes(ins.t) ? ins.t : 'tech', techName(ins.k), b.know.who[ins.k] ? 'noticed by ' + b.know.who[ins.k] : '');
   if (b.know.fireFrom) add('fire', 'fire', 'Fire', b.know.fireFrom[0] === 'wildfire' ? 'carried from a wildfire' : 'made by your people');
   for (const k in b.designs) { const d = b.designs[k], c = Object.entries(d.props.caps || {}).sort((x, y) => y[1] - x[1])[0]; add(k, 'inv', d.name, c ? `${CAPS[c[0]].toLowerCase()} ${c[1]}${d.by ? ' · idea of ' + d.by : ''}` : 'not much use'); }
