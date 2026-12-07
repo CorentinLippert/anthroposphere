@@ -30,7 +30,7 @@ function kNeedOk(b, need) {
   if (!need) return [true, ''];
   const [t, k] = need.split(':');
   if (t === 'use') return knowsUse(b, k) ? [true, ''] : [false, `first find out that things can be ${k === 'build' ? 'piled up to build' : k}`];
-  if (t === 'cap') return knowsUse(b, k) ? [true, ''] : [false, `first find out that you can ${k} (concept lab: find a use for something)`];
+  if (t === 'cap') return knowsUse(b, k) ? [true, ''] : [false, `first find out that you can ${k} (at the council: talk a thing over for something)`];
   if (t === 'mat') return matState(b, k) >= 2 ? [true, ''] : [false, `nobody knows ${RAW[k].name.toLowerCase()} yet`];
   if (t === 'op') return knows(b, k) ? [true, ''] : [false, `first learn: ${techName0(k).toLowerCase()}`];
   if (t === 'k') return knows(b, k) ? [true, ''] : [false, `first discover: ${techName0(k).toLowerCase()}`];

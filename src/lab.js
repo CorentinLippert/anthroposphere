@@ -1,5 +1,5 @@
 
-// ------------------------------------------------------------- the concept lab: the band's combination screen
+// ------------------------------------------------------------- the council: the band's combination screen
 // Every thing the band holds is drawn as an icon. Only what has been talked over can be used.
 function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
 function blob(g, x, y, rx, ry, col, rot) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 7); g.fill(); }

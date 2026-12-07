@@ -65,7 +65,7 @@ function skillStep(R, b) {
   for (const p of b.people) for (const k in (p.skills || {})) now[k] = Math.max(now[k] || 0, p.skills[k]);
   for (const k in prev) if (prev[k] >= SKILL_MIN && !((now[k] || 0) >= SKILL_MIN)) {
     const name = k === 'fire' ? 'make fire' : techName0(k).toLowerCase();
-    msg(R, `Nobody left alive knows how to ${name}. ${k === 'fire' ? 'Keep the fire burning, or find out again how to make it.' : 'It must be found again in the concept lab.'}`, 'bad');
+    msg(R, `Nobody left alive knows how to ${name}. ${k === 'fire' ? 'Keep the fire burning, or find out again how to make it.' : 'It must be found again in the council.'}`, 'bad');
   }
   b.skillMax = now;
 }
@@ -396,7 +396,7 @@ function discussSampleOld(R, b, k) {
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
   b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const text = `They passed ${S.look} around the circle. ${S.saw}${S.hint ? ' ' + who + ' wonders: ' + S.hint.charAt(0).toLowerCase() + S.hint.slice(1) : ''}`;
-  msg(R, `The band talked over ${RAW[k].name.toLowerCase()}. It can now be used in the concept lab.`, 'info'); return { ok: true, text };
+  msg(R, `The band talked over ${RAW[k].name.toLowerCase()}. It can now be used in the council.`, 'info'); return { ok: true, text };
 }
 // After a discovery the band wants to see it work before talking about anything new.
 // Tools, shaping steps and joints must be used in something the makers have built; food, medicine and
