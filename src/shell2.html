@@ -145,6 +145,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .kair{display:grid;grid-template-columns:minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;flex-basis:100%;font-size:13.5px}.kair span{display:flex;align-items:center;gap:6px}.kair.dim span{opacity:.55}.kair output{text-align:center}
 .kcost{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:13.5px}.kcost span{display:flex;align-items:center;gap:6px}.kcost .short{color:var(--bad)}.kcost small{color:var(--mute)}
 .kprob{color:#e0a070;font-size:13.5px}#kName{width:100%;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.talk{background:#1c2620;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.tkh{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}.tkh small{display:block;color:var(--mute);font-size:12.5px}
+.tlog{max-height:320px;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:6px}.tl{flex:none;margin:0;padding:7px 10px;border-radius:10px;background:var(--panel2);font-size:14px;max-width:92%}.tl b{display:block;font-size:12px;color:var(--mute)}
+.tl.show{border-left:3px solid var(--fire)}.tl.you{align-self:flex-end;background:#2a2a1c;border:1px solid var(--fire)}.tl.yes{border-left:3px solid var(--good)}.tl.no{border-left:3px solid var(--bad)}.tl.found{background:#24361f;border:1px solid var(--good)}
+.verbs button.nope{border-color:var(--bad)}.verbs button.known{border-color:var(--good)}.tk{font-size:13px;padding:4px 10px;min-height:30px;margin-left:6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
@@ -251,6 +255,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="lgrid">
       <div class="lcol"><div id="lInv"></div></div>
       <div class="lcol">
+        <div id="lTalk" class="talk"></div>
         <div id="lPend"></div>
         <div id="lCombo">
         <h3>Try a combination</h3>

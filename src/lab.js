@@ -79,7 +79,7 @@ function renderLab() {
   $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left · next gathering in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}`;
   // after a discovery, the band first wants to see it work
   const ps = pendingState(R, b), P = b.pending;
-  $('lCombo').style.display = P ? 'none' : '';
+  $('lCombo').style.display = P || L.talk ? 'none' : ''; $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
   if (P) {
     const name = techName(P.k).toLowerCase();
     let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
@@ -112,6 +112,7 @@ function renderLab() {
       if (!it.sample) makeDraggable(el, it.k);
       el.onclick = () => {
         if (it.sample) return labDiscuss(it.k);
+        if (L.talk) { L.talk = null; }
         if (L.a === it.k) L.a = null; else if (L.c === it.k) L.c = null;
         else if (!L.a) L.a = it.k; else if (L.v && VERBS[L.v].two && !L.c) L.c = it.k; else if (!L.v || !VERBS[L.v].two) L.a = it.k; else L.c = it.k;
         renderLab(); };
@@ -126,8 +127,9 @@ function renderLab() {
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
   const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
-  $('lVerbs').innerHTML = `<p class="vh">Find a use for it</p>` + Object.entries(VERBS).filter(([, v]) => v.use).map(chip).join('') + `<p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
-  $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
+  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
+  $('lTalkA').onclick = () => labDiscuss(L.a);
+  $('lVerbs').querySelectorAll('button[data-v]').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
@@ -155,7 +157,20 @@ function renderLab() {
     if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
   $('lDesign').onclick = () => { closeLab(); openBench(); };
 }
-function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
+function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
+// the council talk: what they see in it, then your suggestions one at a time
+function renderTalk(b, L) {
+  const el = $('lTalk'); if (!L.talk || !talkOf(b, L.talk)) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = ''; const k = L.talk, D = talkOf(b, k);
+  let h = `<div class="tkh"><span class="pi" id="lTalkIc"></span><span><b>The council talks over the ${esc(itemName(k).toLowerCase())}</b><small>${b.tries || 0} ${(b.tries || 0) === 1 ? 'suggestion' : 'suggestions'} left this gathering · each one takes an evening</small></span><button id="lTalkX">Leave it for now</button></div><div class="tlog" id="lTlog">`;
+  h += D.lines.map(l => `<p class="tl ${l.kind}"><b>${l.kind === 'you' ? esc(l.who) + ' (your idea)' : esc(l.who)}</b>${esc(l.t)}</p>`).join('') + '</div>';
+  h += `<p class="vh">Suggest a use</p><div class="verbs">` + Object.entries(USES).map(([cap, u]) => { const st = D.tried[cap]; return `<button data-cap="${cap}" data-sym="${SYM_OF[u.verb]}" class="${st === 'new' || st === 'yes' ? 'known' : ''} ${st === 'no' ? 'nope' : ''}" ${(b.tries || 0) <= 0 || st === 'new' || st === 'yes' ? 'disabled' : ''} title="${st === 'no' ? 'They thought it would not work. You can raise it again.' : knowsUse(b, cap) ? 'The band already knows this use; does this thing do it too?' : ''}"><span>${esc(USE_ASK[cap].replace(/^could (we |it )?/, '').replace('?', ''))}${st === 'new' || st === 'yes' ? ' ✓' : st === 'no' ? ' ✗' : ''}</span></button>`; }).join('') + '</div>';
+  if ((b.tries || 0) <= 0) h += `<p class="note">The talk goes on at the next gathering, in ${Math.max(0, (b.nextMeet || 0) - R.day)} days. Uses nobody thought of yet can be raised then.</p>`;
+  el.innerHTML = h; $('lTalkIc').appendChild(iconCanvas(k, 52)); addSyms(el, 20);
+  const lg = $('lTlog'); lg.scrollTop = lg.scrollHeight;
+  $('lTalkX').onclick = () => { L.talk = null; renderLab(); };
+  el.querySelectorAll('[data-cap]').forEach(x => x.onclick = () => { const r = suggestUse(R, b, k, x.dataset.cap); L.last = r.k ? { ok: true, text: r.text } : null; renderLab(); refreshTalk(true); });
+}
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
 const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',

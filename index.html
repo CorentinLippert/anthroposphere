@@ -145,6 +145,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .kair{display:grid;grid-template-columns:minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;flex-basis:100%;font-size:13.5px}.kair span{display:flex;align-items:center;gap:6px}.kair.dim span{opacity:.55}.kair output{text-align:center}
 .kcost{display:flex;flex-direction:column;gap:4px;margin:10px 0;font-size:13.5px}.kcost span{display:flex;align-items:center;gap:6px}.kcost .short{color:var(--bad)}.kcost small{color:var(--mute)}
 .kprob{color:#e0a070;font-size:13.5px}#kName{width:100%;font:inherit;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px}
+.talk{background:#1c2620;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}.tkh{display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:10px;align-items:center}.tkh small{display:block;color:var(--mute);font-size:12.5px}
+.tlog{max-height:320px;overflow:auto;margin:10px 0;display:flex;flex-direction:column;gap:6px}.tl{flex:none;margin:0;padding:7px 10px;border-radius:10px;background:var(--panel2);font-size:14px;max-width:92%}.tl b{display:block;font-size:12px;color:var(--mute)}
+.tl.show{border-left:3px solid var(--fire)}.tl.you{align-self:flex-end;background:#2a2a1c;border:1px solid var(--fire)}.tl.yes{border-left:3px solid var(--good)}.tl.no{border-left:3px solid var(--bad)}.tl.found{background:#24361f;border:1px solid var(--good)}
+.verbs button.nope{border-color:var(--bad)}.verbs button.known{border-color:var(--good)}.tk{font-size:13px;padding:4px 10px;min-height:30px;margin-left:6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
@@ -251,6 +255,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="lgrid">
       <div class="lcol"><div id="lInv"></div></div>
       <div class="lcol">
+        <div id="lTalk" class="talk"></div>
         <div id="lPend"></div>
         <div id="lCombo">
         <h3>Try a combination</h3>
@@ -1835,7 +1840,8 @@ function judge(b, R, v, a, c) {
   return [null, 'Nothing.'];
 }
 // show and tell: the band passes a new sample around and imagines uses for it (costs one evening try)
-function discussSample(R, b, k) {
+function discussSample(R, b, k) { const r = examineThing(R, b, k); return r.ok ? { ok: true, text: 'The council looked at it together.' } : r; }
+function discussSampleOld(R, b, k) {
   const i = (b.samples || []).findIndex(x => x.k === k); if (i < 0 || matState(b, k) !== 1) return { ok: false, text: 'Nothing new to look at.' };
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
   b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
@@ -1903,11 +1909,71 @@ function hintNext(R, b) {
   for (const v of order) for (const a of keys) for (const c of (VERBS[v].two ? keys : [null])) {
     if (c === a && !(b.items[a] >= 2)) continue;
     const [k] = judge(b, R, v, a, c); if (!k) continue;
-    const text = VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`;
+    const text = VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`;
     return { text, v, a, c };
   }
   if ((b.samples || []).some(x => matState(b, x.k) === 1)) return { text: `${who} says: first talk over what the foragers brought back. New things bring new ideas.` };
   return null;
+}
+// ---------------------------------------------------------------- the council talks a thing over
+// Bringing something new to the council is a conversation: first they look at it from every side, then the
+// player suggests uses one at a time and the band argues each one out. Anything not found now can be raised again later.
+const USE_MISS = { pound: 'It is too soft or light to hit anything with.', throw: 'It flutters or falls short. Something heavier and compact would fly.', dig: 'It bends or breaks in the soil. Something stiff and long would dig.', cut: 'It has no edge. Maybe a stone could be broken to give one.', pierce: 'It has no point to go in.', chop: 'Too light, or no edge to bite.', contain: 'Nothing stays in it.', cover: 'It is too small or stiff to wrap around anyone.', bind: 'It snaps or will not bend round. Something long and pliant would tie.', build: 'It will not stack or stand up.' };
+const USE_ASK = { pound: 'could we hit things with it, crack nuts, pound roots?', throw: 'could we throw it at game?', dig: 'could we dig with it?', cut: 'could it cut meat or bark?', pierce: 'could we stab with it?', chop: 'could we chop branches with it?', contain: 'could we carry things in it?', cover: 'could we wrap ourselves in it?', bind: 'could we tie things with it?', build: 'could we pile it up and build with it?' };
+const USE_YES = { pound: 'It is heavy and hard. Nuts crack under it.', throw: 'It is compact and flies true.', dig: 'It is stiff enough to push into the soil.', cut: 'The edge bites.', pierce: 'The point goes in.', chop: 'It is heavy and bites when swung.', contain: 'It holds what you put in it.', cover: 'It is wide and soft enough to wrap around a body.', bind: 'It is long and pliant and holds a knot.', build: 'It stacks, and stays where it is put.' };
+function aspectsOf(b, k) { // what the band notices by looking, weighing, bending and sniffing
+  if (k.startsWith('f:')) { const F = FINDS[k.slice(2)]; return [`It is ${F.look.toLowerCase()}.`, 'Nobody has seen anything like it. Testing it might tell more (Finds window).']; }
+  if (k.startsWith('food:')) return ['It is food. The question is how to keep it or prepare it.'];
+  const p = expProps(b, k); if (!p) return []; const o = [];
+  if (RAW[k] && SAMPLE[k]) o.push(SAMPLE[k].saw);
+  o.push(p.mass < .15 ? 'It weighs almost nothing.' : p.mass < .7 ? 'It sits well in the hand, with some weight to it.' : p.mass < 4 ? 'It is heavy.' : 'It is very heavy: it takes two to lift.');
+  o.push(p.hard >= 6 ? 'It is hard: it rings when knocked on rock.' : p.hard >= 3 ? 'It is firm; a fingernail barely marks it.' : p.hard > 0 ? 'It is soft and dents when pressed.' : 'It has no hardness at all.');
+  if (p.edge >= .3 || p.cut >= 10) o.push('Along one side it has a sharp edge. Careful with fingers.'); else if ((p.knap || 0) >= .8) o.push('Where it is chipped, the break is glassy and keen.'); else if ((p.knap || 0) > .2) o.push('It might chip if struck hard.');
+  if (p.point) o.push('It ends in a point.');
+  if ((p.len || 0) >= 1.3) o.push('It is long, longer than an arm.');
+  if ((p.flex || 0) >= .5) o.push('It bends and springs back.'); else if ((p.flex || 0) >= .25) o.push('It bends a little before it would break.');
+  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
+  if ((p.cover || 0) >= .5) o.push('It is wide enough to wrap around a body.');
+  if ((p.contain || 0) >= .4) o.push('It is hollow: things could sit inside it.');
+  if ((p.tinder || 0) >= .5) o.push('It is very dry and would catch a spark.');
+  if ((p.glue || 0) > 0) o.push('It sticks to the fingers.');
+  if (p.cls === 'clay') o.push('It keeps the print of a thumb, and could be pressed into any shape.');
+  return o;
+}
+function talkLine(R, b, D, t, kind) { const p = someAdult(R, b); D.lines.push({ who: p ? nameOf(R, p) : 'Someone', t, kind: kind || 'say', day: R.day }); if (D.lines.length > 40) D.lines.splice(0, D.lines.length - 40); }
+function talkOf(b, k) { return (b.disc = b.disc || {})[k]; }
+// open a talk; looking at a new sample costs one evening try
+function examineThing(R, b, k) {
+  b.disc = b.disc || {}; let D = b.disc[k];
+  const isNew = RAW[k] && matState(b, k) === 1;
+  if (D && !isNew) return { ok: true, D };
+  if (isNew && (b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
+  D = b.disc[k] = { lines: [], tried: {}, day: R.day };
+  if (isNew) { b.tries--; const i = (b.samples || []).findIndex(x => x.k === k); const S = (b.samples || [])[i]; if (i >= 0) b.samples.splice(i, 1); b.mats[k] = 2;
+    D.lines.push({ who: S && S.who || 'Someone', t: `I found this: ${SAMPLE[k].look}.`, kind: 'show', day: R.day });
+    msg(R, `The council looked at ${RAW[k].name.toLowerCase()} together. Suggest what it could be used for.`, 'info'); }
+  else talkLine(R, b, D, `Let us look at the ${itemName0(b, k).toLowerCase()} again.`, 'show');
+  for (const a of aspectsOf(b, k)) talkLine(R, b, D, a, 'obs');
+  for (const cap in USES) if (knowsUse(b, cap) && rawUseValue(b, k, cap) >= 8 && RAW[k] && matState(b, k) < 3) { talkLine(R, b, D, `We already know ${USES[cap].name.toLowerCase()}. Could this do it too?`, 'say'); break; }
+  return { ok: true, D };
+}
+// the player suggests one use; the band argues it out
+function suggestUse(R, b, k, cap) {
+  const D = talkOf(b, k); if (!D) return { ok: false, text: 'Bring it to the council first.' };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'The evening is over. The band will talk again at the next gathering.' };
+  b.tries--; const val = rawUseValue(b, k, cap), m = itemName0(b, k).toLowerCase(), known = knowsUse(b, cap), u = USES[cap];
+  const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  D.lines.push({ who, t: USE_ASK[cap].charAt(0).toUpperCase() + USE_ASK[cap].slice(1), kind: 'you', day: R.day });
+  if (val >= 8) {
+    talkLine(R, b, D, USE_YES[cap] + (val >= 30 ? ' It is good at it.' : ' Not great, but it works.'), 'yes');
+    learnUse(R, b, k);
+    if (!known) { (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day }; const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); D.lines.push({ who, t: text, kind: 'found', day: R.day }); D.tried[cap] = 'new';
+      b.tried = b.tried || []; b.tried.unshift({ who, v: u.verb, a: k, k: 'use:' + cap, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12); msg(R, text, 'good'); return { ok: true, text, k: 'use:' + cap }; }
+    D.tried[cap] = 'yes'; const text = `The ${m} works for ${u.name.toLowerCase()} too.`; talkLine(R, b, D, `Then it is one more ${u.short}.`, 'yes'); return { ok: true, text };
+  }
+  D.tried[cap] = 'no'; talkLine(R, b, D, USE_MISS[cap], 'no');
+  if (val > 0 || (RAW[k] && RAW[k].knap)) talkLine(R, b, D, 'Not as it is. Maybe once it is worked into a different shape.', 'say');
+  return { ok: false, text: USE_MISS[cap] };
 }
 // ---------------------------------------------------------------- fire technology: pits, kilns and furnaces
 // The player designs a fire structure from parts. Physics stays fixed: how hot it gets follows from how much
@@ -3090,7 +3156,7 @@ function renderLab() {
   $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left · next gathering in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}`;
   // after a discovery, the band first wants to see it work
   const ps = pendingState(R, b), P = b.pending;
-  $('lCombo').style.display = P ? 'none' : '';
+  $('lCombo').style.display = P || L.talk ? 'none' : ''; $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
   if (P) {
     const name = techName(P.k).toLowerCase();
     let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
@@ -3123,6 +3189,7 @@ function renderLab() {
       if (!it.sample) makeDraggable(el, it.k);
       el.onclick = () => {
         if (it.sample) return labDiscuss(it.k);
+        if (L.talk) { L.talk = null; }
         if (L.a === it.k) L.a = null; else if (L.c === it.k) L.c = null;
         else if (!L.a) L.a = it.k; else if (L.v && VERBS[L.v].two && !L.c) L.c = it.k; else if (!L.v || !VERBS[L.v].two) L.a = it.k; else L.c = it.k;
         renderLab(); };
@@ -3137,8 +3204,9 @@ function renderLab() {
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
   const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
-  $('lVerbs').innerHTML = `<p class="vh">Find a use for it</p>` + Object.entries(VERBS).filter(([, v]) => v.use).map(chip).join('') + `<p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
-  $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
+  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
+  $('lTalkA').onclick = () => labDiscuss(L.a);
+  $('lVerbs').querySelectorAll('button[data-v]').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
@@ -3166,7 +3234,20 @@ function renderLab() {
     if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
   $('lDesign').onclick = () => { closeLab(); openBench(); };
 }
-function labDiscuss(k) { const b = R.band, r = discussSample(R, b, k); ui.lab.last = r; if (r.ok) { ui.lab.a = k; } renderLab(); refreshTalk(true); }
+function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
+// the council talk: what they see in it, then your suggestions one at a time
+function renderTalk(b, L) {
+  const el = $('lTalk'); if (!L.talk || !talkOf(b, L.talk)) { el.innerHTML = ''; el.style.display = 'none'; return; }
+  el.style.display = ''; const k = L.talk, D = talkOf(b, k);
+  let h = `<div class="tkh"><span class="pi" id="lTalkIc"></span><span><b>The council talks over the ${esc(itemName(k).toLowerCase())}</b><small>${b.tries || 0} ${(b.tries || 0) === 1 ? 'suggestion' : 'suggestions'} left this gathering · each one takes an evening</small></span><button id="lTalkX">Leave it for now</button></div><div class="tlog" id="lTlog">`;
+  h += D.lines.map(l => `<p class="tl ${l.kind}"><b>${l.kind === 'you' ? esc(l.who) + ' (your idea)' : esc(l.who)}</b>${esc(l.t)}</p>`).join('') + '</div>';
+  h += `<p class="vh">Suggest a use</p><div class="verbs">` + Object.entries(USES).map(([cap, u]) => { const st = D.tried[cap]; return `<button data-cap="${cap}" data-sym="${SYM_OF[u.verb]}" class="${st === 'new' || st === 'yes' ? 'known' : ''} ${st === 'no' ? 'nope' : ''}" ${(b.tries || 0) <= 0 || st === 'new' || st === 'yes' ? 'disabled' : ''} title="${st === 'no' ? 'They thought it would not work. You can raise it again.' : knowsUse(b, cap) ? 'The band already knows this use; does this thing do it too?' : ''}"><span>${esc(USE_ASK[cap].replace(/^could (we |it )?/, '').replace('?', ''))}${st === 'new' || st === 'yes' ? ' ✓' : st === 'no' ? ' ✗' : ''}</span></button>`; }).join('') + '</div>';
+  if ((b.tries || 0) <= 0) h += `<p class="note">The talk goes on at the next gathering, in ${Math.max(0, (b.nextMeet || 0) - R.day)} days. Uses nobody thought of yet can be raised then.</p>`;
+  el.innerHTML = h; $('lTalkIc').appendChild(iconCanvas(k, 52)); addSyms(el, 20);
+  const lg = $('lTlog'); lg.scrollTop = lg.scrollHeight;
+  $('lTalkX').onclick = () => { L.talk = null; renderLab(); };
+  el.querySelectorAll('[data-cap]').forEach(x => x.onclick = () => { const r = suggestUse(R, b, k, x.dataset.cap); L.last = r.k ? { ok: true, text: r.text } : null; renderLab(); refreshTalk(true); });
+}
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
 const SYM_OF = { useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',

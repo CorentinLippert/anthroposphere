@@ -390,7 +390,8 @@ function judge(b, R, v, a, c) {
   return [null, 'Nothing.'];
 }
 // show and tell: the band passes a new sample around and imagines uses for it (costs one evening try)
-function discussSample(R, b, k) {
+function discussSample(R, b, k) { const r = examineThing(R, b, k); return r.ok ? { ok: true, text: 'The council looked at it together.' } : r; }
+function discussSampleOld(R, b, k) {
   const i = (b.samples || []).findIndex(x => x.k === k); if (i < 0 || matState(b, k) !== 1) return { ok: false, text: 'Nothing new to look at.' };
   if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
   b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
@@ -458,9 +459,69 @@ function hintNext(R, b) {
   for (const v of order) for (const a of keys) for (const c of (VERBS[v].two ? keys : [null])) {
     if (c === a && !(b.items[a] >= 2)) continue;
     const [k] = judge(b, R, v, a, c); if (!k) continue;
-    const text = VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`;
+    const text = VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`;
     return { text, v, a, c };
   }
   if ((b.samples || []).some(x => matState(b, x.k) === 1)) return { text: `${who} says: first talk over what the foragers brought back. New things bring new ideas.` };
   return null;
+}
+// ---------------------------------------------------------------- the council talks a thing over
+// Bringing something new to the council is a conversation: first they look at it from every side, then the
+// player suggests uses one at a time and the band argues each one out. Anything not found now can be raised again later.
+const USE_MISS = { pound: 'It is too soft or light to hit anything with.', throw: 'It flutters or falls short. Something heavier and compact would fly.', dig: 'It bends or breaks in the soil. Something stiff and long would dig.', cut: 'It has no edge. Maybe a stone could be broken to give one.', pierce: 'It has no point to go in.', chop: 'Too light, or no edge to bite.', contain: 'Nothing stays in it.', cover: 'It is too small or stiff to wrap around anyone.', bind: 'It snaps or will not bend round. Something long and pliant would tie.', build: 'It will not stack or stand up.' };
+const USE_ASK = { pound: 'could we hit things with it, crack nuts, pound roots?', throw: 'could we throw it at game?', dig: 'could we dig with it?', cut: 'could it cut meat or bark?', pierce: 'could we stab with it?', chop: 'could we chop branches with it?', contain: 'could we carry things in it?', cover: 'could we wrap ourselves in it?', bind: 'could we tie things with it?', build: 'could we pile it up and build with it?' };
+const USE_YES = { pound: 'It is heavy and hard. Nuts crack under it.', throw: 'It is compact and flies true.', dig: 'It is stiff enough to push into the soil.', cut: 'The edge bites.', pierce: 'The point goes in.', chop: 'It is heavy and bites when swung.', contain: 'It holds what you put in it.', cover: 'It is wide and soft enough to wrap around a body.', bind: 'It is long and pliant and holds a knot.', build: 'It stacks, and stays where it is put.' };
+function aspectsOf(b, k) { // what the band notices by looking, weighing, bending and sniffing
+  if (k.startsWith('f:')) { const F = FINDS[k.slice(2)]; return [`It is ${F.look.toLowerCase()}.`, 'Nobody has seen anything like it. Testing it might tell more (Finds window).']; }
+  if (k.startsWith('food:')) return ['It is food. The question is how to keep it or prepare it.'];
+  const p = expProps(b, k); if (!p) return []; const o = [];
+  if (RAW[k] && SAMPLE[k]) o.push(SAMPLE[k].saw);
+  o.push(p.mass < .15 ? 'It weighs almost nothing.' : p.mass < .7 ? 'It sits well in the hand, with some weight to it.' : p.mass < 4 ? 'It is heavy.' : 'It is very heavy: it takes two to lift.');
+  o.push(p.hard >= 6 ? 'It is hard: it rings when knocked on rock.' : p.hard >= 3 ? 'It is firm; a fingernail barely marks it.' : p.hard > 0 ? 'It is soft and dents when pressed.' : 'It has no hardness at all.');
+  if (p.edge >= .3 || p.cut >= 10) o.push('Along one side it has a sharp edge. Careful with fingers.'); else if ((p.knap || 0) >= .8) o.push('Where it is chipped, the break is glassy and keen.'); else if ((p.knap || 0) > .2) o.push('It might chip if struck hard.');
+  if (p.point) o.push('It ends in a point.');
+  if ((p.len || 0) >= 1.3) o.push('It is long, longer than an arm.');
+  if ((p.flex || 0) >= .5) o.push('It bends and springs back.'); else if ((p.flex || 0) >= .25) o.push('It bends a little before it would break.');
+  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
+  if ((p.cover || 0) >= .5) o.push('It is wide enough to wrap around a body.');
+  if ((p.contain || 0) >= .4) o.push('It is hollow: things could sit inside it.');
+  if ((p.tinder || 0) >= .5) o.push('It is very dry and would catch a spark.');
+  if ((p.glue || 0) > 0) o.push('It sticks to the fingers.');
+  if (p.cls === 'clay') o.push('It keeps the print of a thumb, and could be pressed into any shape.');
+  return o;
+}
+function talkLine(R, b, D, t, kind) { const p = someAdult(R, b); D.lines.push({ who: p ? nameOf(R, p) : 'Someone', t, kind: kind || 'say', day: R.day }); if (D.lines.length > 40) D.lines.splice(0, D.lines.length - 40); }
+function talkOf(b, k) { return (b.disc = b.disc || {})[k]; }
+// open a talk; looking at a new sample costs one evening try
+function examineThing(R, b, k) {
+  b.disc = b.disc || {}; let D = b.disc[k];
+  const isNew = RAW[k] && matState(b, k) === 1;
+  if (D && !isNew) return { ok: true, D };
+  if (isNew && (b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
+  D = b.disc[k] = { lines: [], tried: {}, day: R.day };
+  if (isNew) { b.tries--; const i = (b.samples || []).findIndex(x => x.k === k); const S = (b.samples || [])[i]; if (i >= 0) b.samples.splice(i, 1); b.mats[k] = 2;
+    D.lines.push({ who: S && S.who || 'Someone', t: `I found this: ${SAMPLE[k].look}.`, kind: 'show', day: R.day });
+    msg(R, `The council looked at ${RAW[k].name.toLowerCase()} together. Suggest what it could be used for.`, 'info'); }
+  else talkLine(R, b, D, `Let us look at the ${itemName0(b, k).toLowerCase()} again.`, 'show');
+  for (const a of aspectsOf(b, k)) talkLine(R, b, D, a, 'obs');
+  for (const cap in USES) if (knowsUse(b, cap) && rawUseValue(b, k, cap) >= 8 && RAW[k] && matState(b, k) < 3) { talkLine(R, b, D, `We already know ${USES[cap].name.toLowerCase()}. Could this do it too?`, 'say'); break; }
+  return { ok: true, D };
+}
+// the player suggests one use; the band argues it out
+function suggestUse(R, b, k, cap) {
+  const D = talkOf(b, k); if (!D) return { ok: false, text: 'Bring it to the council first.' };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'The evening is over. The band will talk again at the next gathering.' };
+  b.tries--; const val = rawUseValue(b, k, cap), m = itemName0(b, k).toLowerCase(), known = knowsUse(b, cap), u = USES[cap];
+  const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  D.lines.push({ who, t: USE_ASK[cap].charAt(0).toUpperCase() + USE_ASK[cap].slice(1), kind: 'you', day: R.day });
+  if (val >= 8) {
+    talkLine(R, b, D, USE_YES[cap] + (val >= 30 ? ' It is good at it.' : ' Not great, but it works.'), 'yes');
+    learnUse(R, b, k);
+    if (!known) { (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day }; const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); D.lines.push({ who, t: text, kind: 'found', day: R.day }); D.tried[cap] = 'new';
+      b.tried = b.tried || []; b.tried.unshift({ who, v: u.verb, a: k, k: 'use:' + cap, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12); msg(R, text, 'good'); return { ok: true, text, k: 'use:' + cap }; }
+    D.tried[cap] = 'yes'; const text = `The ${m} works for ${u.name.toLowerCase()} too.`; talkLine(R, b, D, `Then it is one more ${u.short}.`, 'yes'); return { ok: true, text };
+  }
+  D.tried[cap] = 'no'; talkLine(R, b, D, USE_MISS[cap], 'no');
+  if (val > 0 || (RAW[k] && RAW[k].knap)) talkLine(R, b, D, 'Not as it is. Maybe once it is worked into a different shape.', 'say');
+  return { ok: false, text: USE_MISS[cap] };
 }
