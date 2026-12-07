@@ -284,13 +284,33 @@ function judge(b, R, v, a, c) {
 // show and tell: the band passes a new sample around and imagines uses for it (costs one evening try)
 function discussSample(R, b, k) {
   const i = (b.samples || []).findIndex(x => x.k === k); if (i < 0 || matState(b, k) !== 1) return { ok: false, text: 'Nothing new to look at.' };
-  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Look at it tomorrow evening.' };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
   b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const text = `They passed ${S.look} around the circle. ${S.saw}${S.hint ? ' ' + who + ' wonders: ' + S.hint.charAt(0).toLowerCase() + S.hint.slice(1) : ''}`;
   msg(R, `The band talked over ${RAW[k].name.toLowerCase()}. It can now be used in the concept lab.`, 'info'); return { ok: true, text };
 }
+// After a discovery the band wants to see it work before talking about anything new.
+// Tools, shaping steps and joints must be used in something the makers have built; food, medicine and
+// spirit ideas are put into practice over a few days.
+const usesTech = (d, k) => d.design.parts.some(p => p.ops.includes(k)) || d.design.joints.includes(k) || (k === 'cross' && d.design.cross);
+const PRACTICE_DAYS = 4;
+function pendingState(R, b) {
+  const P = b.pending; if (!P) return null;
+  if (['op', 'joint', 'cross'].includes(P.t)) {
+    const ds = Object.entries(b.designs).filter(([, d]) => usesTech(d, P.k));
+    const built = ds.find(([, d]) => d.made);
+    return { build: true, done: !!built, ds, built };
+  }
+  return { build: false, done: R.day - P.day >= PRACTICE_DAYS, left: Math.max(0, PRACTICE_DAYS - (R.day - P.day)) };
+}
+function pendingStep(R, b) {
+  const st = pendingState(R, b); if (!st || !st.done) return;
+  const P = b.pending; b.pending = null; b.nextMeet = R.day; // they gather to celebrate, and to talk about what is next
+  msg(R, st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
+}
 function experiment(R, b, v, a, c) {
-  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Try again tomorrow evening.' };
+  if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for new ideas until the band gathers again.' };
   if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
@@ -302,5 +322,6 @@ function experiment(R, b, v, a, c) {
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
   const text = ins.s.replace('{n}', who); b.tried[0].text = text; learnUse(R, b, a); if (c) learnUse(R, b, c);
+  b.pending = { k, t: ins.t, who, day: R.day }; // no new concepts until this one is put to use
   msg(R, text, 'good'); return { ok: true, text, k };
 }

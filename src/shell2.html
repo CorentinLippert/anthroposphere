@@ -118,6 +118,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .slot.full{border-style:solid;border-color:var(--fire);color:var(--ink)}.slot.off{opacity:.35}
 .verbs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.verbs button{font-size:13px;padding:5px 9px;min-height:32px;border-radius:16px}.verbs button.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
 .say{font-size:15px;color:var(--ink);min-height:22px}.big{width:100%;font-size:17px;min-height:44px}
+.pend{background:#2a2a1c;border:1px solid var(--fire);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}.pend h3{margin-top:0}.pend .st{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}.pend .ok{color:var(--good)}
 .res{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14.5px}.res.hit{background:#24361f;border:1px solid var(--good)}.resb{margin-top:8px}
 .samp{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px;margin-bottom:6px;font-size:13.5px}.samp button{grid-column:2;justify-self:start}
 .proj{display:grid;grid-template-columns:36px minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.proj small{display:block;color:var(--mute);font-size:12px}.proj output{text-align:center}
@@ -235,11 +236,14 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="lgrid">
       <div class="lcol"><div id="lInv"></div></div>
       <div class="lcol">
+        <div id="lPend"></div>
+        <div id="lCombo">
         <h3>Try a combination</h3>
         <div class="combo"><button class="slot" id="lA"></button><span class="plus">+</span><button class="slot" id="lC"></button></div>
         <div class="verbs" id="lVerbs"></div>
         <p class="say" id="lSay"></p>
         <button class="primary big" id="lTry">Try it</button>
+        </div>
         <div id="lRes"></div><div id="lHist"></div>
       </div>
       <div class="lcol">

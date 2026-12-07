@@ -118,6 +118,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .slot.full{border-style:solid;border-color:var(--fire);color:var(--ink)}.slot.off{opacity:.35}
 .verbs{display:flex;flex-wrap:wrap;gap:5px;margin:12px 0}.verbs button{font-size:13px;padding:5px 9px;min-height:32px;border-radius:16px}.verbs button.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}
 .say{font-size:15px;color:var(--ink);min-height:22px}.big{width:100%;font-size:17px;min-height:44px}
+.pend{background:#2a2a1c;border:1px solid var(--fire);border-radius:12px;padding:12px 14px;margin-bottom:12px;font-size:14.5px}.pend h3{margin-top:0}.pend .st{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}.pend .ok{color:var(--good)}
 .res{margin:12px 0;padding:10px 12px;border-radius:10px;background:var(--panel2);font-size:14.5px}.res.hit{background:#24361f;border:1px solid var(--good)}.resb{margin-top:8px}
 .samp{display:grid;grid-template-columns:46px minmax(0,1fr);gap:4px 10px;align-items:center;background:var(--panel2);border-radius:10px;padding:8px;margin-bottom:6px;font-size:13.5px}.samp button{grid-column:2;justify-self:start}
 .proj{display:grid;grid-template-columns:36px minmax(0,1fr) 34px 30px 34px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.proj small{display:block;color:var(--mute);font-size:12px}.proj output{text-align:center}
@@ -235,11 +236,14 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="lgrid">
       <div class="lcol"><div id="lInv"></div></div>
       <div class="lcol">
+        <div id="lPend"></div>
+        <div id="lCombo">
         <h3>Try a combination</h3>
         <div class="combo"><button class="slot" id="lA"></button><span class="plus">+</span><button class="slot" id="lC"></button></div>
         <div class="verbs" id="lVerbs"></div>
         <p class="say" id="lSay"></p>
         <button class="primary big" id="lTry">Try it</button>
+        </div>
         <div id="lRes"></div><div id="lHist"></div>
       </div>
       <div class="lcol">
@@ -1168,7 +1172,9 @@ function bandStep(R, planet) {
   if (knownFind(b, 'pyrite') && (b.items.flint || 0) >= 1) caps.fire = Math.max(caps.fire || 0, 55); // sparks from pyrite struck on flint
   b.caps = caps;
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
-  b.tries = Math.max(1, Math.round(councilPower(b) * 2.4)); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
+  // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
+  if (R.day >= (b.nextMeet || 0)) { b.tries = Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); }
+  pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
@@ -1679,13 +1685,33 @@ function judge(b, R, v, a, c) {
 // show and tell: the band passes a new sample around and imagines uses for it (costs one evening try)
 function discussSample(R, b, k) {
   const i = (b.samples || []).findIndex(x => x.k === k); if (i < 0 || matState(b, k) !== 1) return { ok: false, text: 'Nothing new to look at.' };
-  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Look at it tomorrow evening.' };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for it until the band gathers again.' };
   b.tries--; b.samples.splice(i, 1); b.mats[k] = 2; const S = SAMPLE[k], p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const text = `They passed ${S.look} around the circle. ${S.saw}${S.hint ? ' ' + who + ' wonders: ' + S.hint.charAt(0).toLowerCase() + S.hint.slice(1) : ''}`;
   msg(R, `The band talked over ${RAW[k].name.toLowerCase()}. It can now be used in the concept lab.`, 'info'); return { ok: true, text };
 }
+// After a discovery the band wants to see it work before talking about anything new.
+// Tools, shaping steps and joints must be used in something the makers have built; food, medicine and
+// spirit ideas are put into practice over a few days.
+const usesTech = (d, k) => d.design.parts.some(p => p.ops.includes(k)) || d.design.joints.includes(k) || (k === 'cross' && d.design.cross);
+const PRACTICE_DAYS = 4;
+function pendingState(R, b) {
+  const P = b.pending; if (!P) return null;
+  if (['op', 'joint', 'cross'].includes(P.t)) {
+    const ds = Object.entries(b.designs).filter(([, d]) => usesTech(d, P.k));
+    const built = ds.find(([, d]) => d.made);
+    return { build: true, done: !!built, ds, built };
+  }
+  return { build: false, done: R.day - P.day >= PRACTICE_DAYS, left: Math.max(0, PRACTICE_DAYS - (R.day - P.day)) };
+}
+function pendingStep(R, b) {
+  const st = pendingState(R, b); if (!st || !st.done) return;
+  const P = b.pending; b.pending = null; b.nextMeet = R.day; // they gather to celebrate, and to talk about what is next
+  msg(R, st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
+}
 function experiment(R, b, v, a, c) {
-  if ((b.tries || 0) <= 0) return { ok: false, text: 'Everyone is tired. Try again tomorrow evening.' };
+  if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
+  if ((b.tries || 0) <= 0) return { ok: false, text: 'Nobody has the energy for new ideas until the band gathers again.' };
   if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
@@ -1697,6 +1723,7 @@ function experiment(R, b, v, a, c) {
   if (ins.t === 'op') b.know.ops[k] = 1; else if (ins.t === 'joint') b.know.joints[k] = 1; else if (ins.t === 'food') b.know.food[k] = 1; else if (ins.t === 'cross') b.know.cross = true; else (b.know.misc = b.know.misc || {})[k] = 1;
   b.know.who[k] = who; b.know.from[k] = inspiredBy(b, k, b.caps || bestCaps(b)).concat([a, c].filter(x => x && !x.startsWith('food:')));
   const text = ins.s.replace('{n}', who); b.tried[0].text = text; learnUse(R, b, a); if (c) learnUse(R, b, c);
+  b.pending = { k, t: ins.t, who, day: R.day }; // no new concepts until this one is put to use
   msg(R, text, 'good'); return { ok: true, text, k };
 }
 
@@ -2217,11 +2244,11 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([(b.samples || []).length, b.tries, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
+  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b)]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
-  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0"><b style="color:var(--ink)">${b.tries || 0} tries left this evening</b> (more people and a fire give more). In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Open the concept lab</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : 'They are practising it for a few days.'}` : `<b style="color:var(--ink)">${b.tries || 0} tries left</b> until the band gathers again in ${Math.max(0, (b.nextMeet || 0) - R.day)} days (a fire brings them together more often, more people bring more tries).`} In the lab you pick what your people hold and what to do with it; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `about ${fmt(Math.max(0, t.left / Math.max(.1, pw * .8)), 1)} evenings of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
@@ -2702,7 +2729,25 @@ $('lClose').onclick = closeLab;
 function renderLab() {
   const b = R.band, L = ui.lab, inv = labInventory(b);
   drawHero($('lHero'), b);
-  $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left this evening`;
+  const meetIn = Math.max(0, (b.nextMeet || 0) - R.day);
+  $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left · next gathering in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}`;
+  // after a discovery, the band first wants to see it work
+  const ps = pendingState(R, b), P = b.pending;
+  $('lCombo').style.display = P ? 'none' : '';
+  if (P) {
+    const name = techName(P.k).toLowerCase();
+    let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
+    if (ps.build) {
+      h += `<p class="note">Design something on the workbench that uses ${esc(name)}, agree on it, and let the makers build one. New samples can still be talked over meanwhile.</p>`;
+      h += ps.ds.length ? ps.ds.map(([k, d]) => { const inQ = b.queue.some(q => q.key === k), talk = b.talks.some(t => t.key === k); return `<div class="st"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b>: ${d.made ? '<span class="ok">built</span>' : talk ? 'still being talked over' : inQ ? (b.jobs.craft ? 'the makers are working on it' : '<span style="color:var(--bad)">waiting: nobody is making things</span>') : d.agreed ? 'agreed, waiting for materials' : 'not agreed yet'}</span></div>`; }).join('') : '';
+      h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design it on the workbench</button>`;
+      if (R.day - P.day > 30) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">It has been a month. If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`;
+    } else h += `<p class="note">They are putting it into practice: about ${ps.left} more ${ps.left === 1 ? 'day' : 'days'}.</p>`;
+    $('lPend').innerHTML = h + '</div>';
+    $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
+    if ($('lGoBench')) $('lGoBench').onclick = () => { closeLab(); openBench(); };
+    if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
+  } else $('lPend').innerHTML = '';
   // inventory, by group
   const box = $('lInv'); box.innerHTML = '';
   for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
@@ -2732,13 +2777,12 @@ function renderLab() {
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
   $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`).join(''); addSyms($('lVerbs'), 22);
   $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
-  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0;
+  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
   $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; renderLab(); refreshTalk(true); };
   const last = L.last;
-  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}${last.ok ? `<div class="resb"><button id="lBuild" class="primary">Design something with it</button></div>` : ''}</div>` : '';
-  if ($('lBuild')) $('lBuild').onclick = () => { closeLab(); openBench(); };
+  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}</div>` : '';
   $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
   // samples to talk over
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);

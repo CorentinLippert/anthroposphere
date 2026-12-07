@@ -142,7 +142,9 @@ function bandStep(R, planet) {
   if (knownFind(b, 'pyrite') && (b.items.flint || 0) >= 1) caps.fire = Math.max(caps.fire || 0, 55); // sparks from pyrite struck on flint
   b.caps = caps;
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
-  b.tries = Math.max(1, Math.round(councilPower(b) * 2.4)); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
+  // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
+  if (R.day >= (b.nextMeet || 0)) { b.tries = Math.max(1, Math.round(councilPower(b) * 2.4)); b.nextMeet = R.day + (b.fire.lit ? 3 : 5); }
+  pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];

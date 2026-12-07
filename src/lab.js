@@ -71,7 +71,25 @@ $('lClose').onclick = closeLab;
 function renderLab() {
   const b = R.band, L = ui.lab, inv = labInventory(b);
   drawHero($('lHero'), b);
-  $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left this evening`;
+  const meetIn = Math.max(0, (b.nextMeet || 0) - R.day);
+  $('lTries').innerHTML = `<b>${b.tries || 0}</b> ${(b.tries || 0) === 1 ? 'try' : 'tries'} left · next gathering in ${meetIn} ${meetIn === 1 ? 'day' : 'days'}`;
+  // after a discovery, the band first wants to see it work
+  const ps = pendingState(R, b), P = b.pending;
+  $('lCombo').style.display = P ? 'none' : '';
+  if (P) {
+    const name = techName(P.k).toLowerCase();
+    let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
+    if (ps.build) {
+      h += `<p class="note">Design something on the workbench that uses ${esc(name)}, agree on it, and let the makers build one. New samples can still be talked over meanwhile.</p>`;
+      h += ps.ds.length ? ps.ds.map(([k, d]) => { const inQ = b.queue.some(q => q.key === k), talk = b.talks.some(t => t.key === k); return `<div class="st"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b>: ${d.made ? '<span class="ok">built</span>' : talk ? 'still being talked over' : inQ ? (b.jobs.craft ? 'the makers are working on it' : '<span style="color:var(--bad)">waiting: nobody is making things</span>') : d.agreed ? 'agreed, waiting for materials' : 'not agreed yet'}</span></div>`; }).join('') : '';
+      h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design it on the workbench</button>`;
+      if (R.day - P.day > 30) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">It has been a month. If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`;
+    } else h += `<p class="note">They are putting it into practice: about ${ps.left} more ${ps.left === 1 ? 'day' : 'days'}.</p>`;
+    $('lPend').innerHTML = h + '</div>';
+    $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
+    if ($('lGoBench')) $('lGoBench').onclick = () => { closeLab(); openBench(); };
+    if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
+  } else $('lPend').innerHTML = '';
   // inventory, by group
   const box = $('lInv'); box.innerHTML = '';
   for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
@@ -101,13 +119,12 @@ function renderLab() {
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
   $('lVerbs').innerHTML = Object.entries(VERBS).map(([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`).join(''); addSyms($('lVerbs'), 22);
   $('lVerbs').querySelectorAll('button').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
-  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0;
+  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
   $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
   $('lTry').disabled = !ready;
   $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; renderLab(); refreshTalk(true); };
   const last = L.last;
-  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}${last.ok ? `<div class="resb"><button id="lBuild" class="primary">Design something with it</button></div>` : ''}</div>` : '';
-  if ($('lBuild')) $('lBuild').onclick = () => { closeLab(); openBench(); };
+  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}</div>` : '';
   $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
   // samples to talk over
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
