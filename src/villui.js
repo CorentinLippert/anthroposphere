@@ -228,6 +228,7 @@ function showMoments() {
   const m = b.moments.shift(); const live = b.people.find(q => q.id === m.id), p = live || Object.assign({ v: null, mood: 0 }, m.snap);
   el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button></div></div>`;
   const cv = faceCanvas(p, 72); if (m.dead) cv.style.filter = 'grayscale(1) brightness(.8)'; el.querySelector('.vmface').appendChild(cv);
+  if (typeof sndMoment === 'function') sndMoment(m.kind);
   el.classList.add('on'); el.dataset.kind = m.kind; ui.momT = performance.now() + 9000;
   $('vmOk').onclick = () => { el.classList.remove('on'); ui.momT = 0; };
   if (live) $('vmShow').onclick = () => { el.classList.remove('on'); ui.momT = 0; selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
