@@ -77,7 +77,7 @@ function needsOf(R, b) {
   const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
   const n = { food: clamp(b.fed, 0, 1), warmth: clamp(b.warm, 0, 1), shelter: clamp((b.shelter || 0) / pop, 0, 1), safety: 1 - clamp(b.harm || 0, 0, 1), health };
   n.all = n.food * .3 + n.warmth * .2 + n.shelter * .15 + n.safety * .15 + n.health * .2;
-  n.music = typeof musicLevel === 'function' ? musicLevel(b) : 0; n.all = Math.min(1, n.all + .08 * n.music + ((b.feastUntil || 0) > (R ? R.day : 0) ? .1 : 0)); // songs at the fire lift the mood
+  n.music = typeof musicLevel === 'function' ? musicLevel(b) : 0; n.all = Math.min(1, n.all + .08 * n.music + ((b.feastUntil || 0) > (R ? R.day : 0) ? .1 : 0) + (typeof monumentPower === 'function' ? .05 * monumentPower(R, b) : 0)); // songs at the fire lift the mood
   n.m = clamp(.15 + 1.1 * (n.all - .35) / .55, .15, 1.25); // multiplier on new ideas, learning and talking things over
   return n;
 }
@@ -110,7 +110,7 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (b.needs ? b.needs.m : 1); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (1 + .25 * (b.monuments && typeof monumentPower === 'function' ? monumentPower(null, b) : 0)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible

@@ -73,6 +73,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 /* crafting sheet */
 .modal{position:fixed;inset:0;background:rgba(5,8,7,.78);display:none;z-index:30;padding:18px;overflow:auto}
 .modal.on{display:block}
+.pjgrid{display:grid;grid-template-columns:380px 1fr 320px;gap:18px;padding:14px 18px 18px}#pjGrid{width:360px;height:360px;border-radius:10px;cursor:crosshair;margin:8px 0;display:block}.pjd div{padding:3px 0}.pjd .ok{color:var(--good)}.pjd .miss{color:var(--bad)}.pjteam{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}.pjp{text-align:left;padding:5px 9px;min-height:0;height:auto;flex:none;display:block;width:100%}.pjp small{display:block;color:var(--mute)}.pjp.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.pjp.on small{color:#3a2410}
 #mile .mile{max-width:760px;margin:6vh auto;padding:18px 20px;text-align:left}#mileC{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}#mile h2{font-size:26px;margin:4px 0 8px}#mile p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
 .sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -280,6 +281,11 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     </div>
   </div>
 </div>
+<div class="modal" id="proj"><div class="sheet"><canvas id="pjHero" width="1180" height="170" style="width:100%;height:auto;display:block"></canvas>
+  <div class="shead"><h2>Shared works</h2><span class="note">Plan one great thing together. Lay it out on the ground, choose who works on it, and let the people carry it out with what they have. Each kind of part needs someone wise in the right discipline.</span><span class="acts"><button id="pjClose">Close</button></span></div>
+  <div class="pjgrid"><div><h3>The plan</h3><div class="joint" id="pjTools" style="flex-direction:row;flex-wrap:wrap"></div><canvas id="pjGrid" width="360" height="360"></canvas><label class="note">Name it <input id="pjName" placeholder="Your word for it"></label></div>
+  <div><h3>What it takes</h3><div id="pjNeeds"></div></div>
+  <div><h3>Who works on it</h3><div id="pjTeam" class="pjteam"></div><button class="primary" id="pjGo" style="margin-top:10px;width:100%">Begin the work</button></div></div></div></div>
 <div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button></div></div>
 <div class="modal" id="kiln">
   <div class="sheet">
@@ -1258,13 +1264,15 @@ function bandStep(R, planet) {
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
   if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
-    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ if (typeof wiseShare === 'function') wiseShare(R, b); if (typeof feastGather === 'function') feastGather(R, b); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
+    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ if (typeof wiseShare === 'function') wiseShare(R, b); if (typeof feastGather === 'function') feastGather(R, b); if (typeof propositionStep === 'function') propositionStep(R, b); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
-  const idle = n - sum;
+  const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
+  const idle = n - sum - projHands;
+  if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
@@ -1507,7 +1515,7 @@ if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER
 // share of wild food left within a forager's walk of a tile (1 = untouched)
 function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
-function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } // one tick is one calendar day; a play day stands for 18 of them
+function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; if (d < 720) { const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } return `about ${Math.round(d / 36) / 10} years`; } // one tick is one calendar day; a play day stands for 18 of them
 'use strict';
 // ================= What the band knows, talks about, and finds =================
 // Nobody is handed a technique. Someone notices something while working, tells the
@@ -1587,7 +1595,7 @@ function needsOf(R, b) {
   const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
   const n = { food: clamp(b.fed, 0, 1), warmth: clamp(b.warm, 0, 1), shelter: clamp((b.shelter || 0) / pop, 0, 1), safety: 1 - clamp(b.harm || 0, 0, 1), health };
   n.all = n.food * .3 + n.warmth * .2 + n.shelter * .15 + n.safety * .15 + n.health * .2;
-  n.music = typeof musicLevel === 'function' ? musicLevel(b) : 0; n.all = Math.min(1, n.all + .08 * n.music + ((b.feastUntil || 0) > (R ? R.day : 0) ? .1 : 0)); // songs at the fire lift the mood
+  n.music = typeof musicLevel === 'function' ? musicLevel(b) : 0; n.all = Math.min(1, n.all + .08 * n.music + ((b.feastUntil || 0) > (R ? R.day : 0) ? .1 : 0) + (typeof monumentPower === 'function' ? .05 * monumentPower(R, b) : 0)); // songs at the fire lift the mood
   n.m = clamp(.15 + 1.1 * (n.all - .35) / .55, .15, 1.25); // multiplier on new ideas, learning and talking things over
   return n;
 }
@@ -1620,7 +1628,7 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (b.needs ? b.needs.m : 1); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (1 + .25 * (b.monuments && typeof monumentPower === 'function' ? monumentPower(null, b) : 0)) * (b.needs ? b.needs.m : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
@@ -2247,6 +2255,7 @@ function workXp(R, b, d, n, v) {
   for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v); }
 }
 function wiseDay(R, b) {
+  for (const p of b.people) if (p.enl) for (const d in p.enl) { const L = enlLevel(p, d); p.lvl = p.lvl || {}; if (L > (p.lvl[d] || 1)) { p.lvl[d] = L; msg(R, `${nameOf(R, p)} has grown into a ${MASTERY[L]} ${DISC[d].who}: a lifetime of ${DISC[d].name.toLowerCase()} shows in everything they do.`, 'good'); } }
   const J = b.jobs;
   workXp(R, b, 'gather', J.forage + J.gather, 1); workXp(R, b, 'nature', Math.ceil(J.forage / 2), .8);
   workXp(R, b, 'hunt', J.hunt, 1); workXp(R, b, 'fish', J.fish, 1);
@@ -2266,7 +2275,7 @@ function wiseGather(R, b) {
   let done = false; // at most one person sees further at any one gathering
   for (const p of b.people) { if (done) break; if (p.age < 16 || !p.xp) continue;
     for (const d in p.xp) { if (enl(p, d) || p.xp[d] < WISE_XP) continue;
-      if (R.rnd() < .06 * m * (1 + musicLevel(b)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
+      if (R.rnd() < .06 * m * (1 + musicLevel(b)) * (1 + .5 * (typeof monumentPower === 'function' ? monumentPower(R, b) : 0)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
         const text = `At the fire, ${nm} spoke for a long time: they ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
         (b.wiseLog = b.wiseLog || []).unshift({ day: R.day, who: nm, d, text }); b.wiseLog.length = Math.min(b.wiseLog.length, 10);
         msg(R, text, 'good'); break; } }
@@ -2359,6 +2368,105 @@ function ritesOnDeath(R, b, p) {
   workXp(R, b, 'spirit', 1, 4); workXp(R, b, 'story', 1, 3);
   msg(R, `The band laid ${nm} in the earth with red ochre${knows(b, 'ornament') ? ' and bone beads' : ''}. Around the fire they told what ${nm} had done${kept.length ? `, and went over how ${nm} would ${kept.slice(0, 3).join(', ')}, so it is not forgotten` : ''}.`, 'info');
 }
+// ------------------------------------------------------------- shared works: many hands, several kinds of wisdom, sometimes several generations
+// A thinker's idea of "making a proposition" lets the band plan something together. The player lays the plan out on a
+// small grid, picks who works on it, and the people carry it out with the stones, wood and skills they have.
+const MASTERY = ['', 'wise', 'seasoned', 'master', 'great master', 'legend'];
+function enlLevel(p, d) { if (!(p.enl && p.enl[d] != null)) return 0; return Math.min(5, 1 + Math.floor(Math.max(0, ((p.xp || {})[d] || 0) - WISE_XP) / (WISE_XP * 1.5))); }
+// elements a plan can hold: what they take and which kind of wisdom must be in the team to place them right
+const PEL = {
+  stone:  { name: 'Standing stone', disc: 'build', labour: 900, crew: 4, mat: {}, boulder: 1, val: 3, note: 'A great stone dragged from the rocks and raised upright. Takes four people at once.' },
+  post:   { name: 'Timber post', disc: 'build', labour: 40, crew: 2, mat: { pole: 1 }, val: 1, note: 'A sapling pole sunk into the ground. Quick, but wood rots.' },
+  ditch:  { name: 'Ditch and bank', disc: 'build', labour: 60, crew: 1, cap: { dig: 15 }, mat: {}, val: .5, note: 'Earth dug out and heaped beside it. Needs something to dig with.' },
+  altar:  { name: 'Fire altar', disc: 'spirit', labour: 40, crew: 1, mat: { pebble: 6 }, val: 4, note: 'A ring of cobbles for a sacred fire. Only a spirit keeper knows how it must be laid.' },
+  marker: { name: 'Sky marker', disc: 'nature', labour: 900, crew: 3, mat: {}, boulder: 1, val: 4, note: 'A stone set where the sun rises on the longest day. Only a watcher of the sky can find the place.' },
+};
+const PGRID = 9;
+function projOn(b) { return !!(b.know.misc && b.know.misc.proposition); }
+function planSpec(b, plan) { // what a plan needs and what it will be, judged from its layout
+  const cells = Object.entries(plan.cells || {}).map(([i, k]) => ({ i: +i, k, x: +i % PGRID, y: Math.floor(+i / PGRID) }));
+  const mat = {}, discs = {}; let labour = 0, val = 0, boulders = 0, crew = 1, cap = {};
+  for (const c of cells) { const E = PEL[c.k]; labour += E.labour; val += E.val; boulders += E.boulder || 0; crew = Math.max(crew, E.crew); discs[E.disc] = 1;
+    for (const m in E.mat) mat[m] = (mat[m] || 0) + E.mat[m]; for (const q in (E.cap || {})) cap[q] = Math.max(cap[q] || 0, E.cap[q]); }
+  // the world decides what it is: a ring if upright things stand at an even distance around the middle
+  const C = (PGRID - 1) / 2, ups = cells.filter(c => c.k === 'stone' || c.k === 'post');
+  const rs = ups.map(c => Math.hypot(c.x - C, c.y - C)), rm = rs.length ? rs.reduce((a, r) => a + r, 0) / rs.length : 0;
+  const ring = ups.length >= 6 && rm >= 2 && rs.every(r => Math.abs(r - rm) <= .8);
+  const centre = cells.some(c => c.k === 'altar' && Math.hypot(c.x - C, c.y - C) <= 1.5);
+  const aligned = cells.some(c => c.k === 'marker' && c.x > C + 1 && Math.abs(c.y - C) <= 1.5);
+  const ditchRing = cells.filter(c => c.k === 'ditch').length >= 8;
+  let mul = 1; const what = [];
+  if (ring) { mul *= 1.5; what.push(`${ups.length} ${ups.every(c => c.k === 'stone') ? 'stones' : 'uprights'} stand in a ring`); }
+  if (centre) { mul *= 1.2; what.push('a sacred fire burns at its heart'); }
+  if (aligned) { mul *= 1.3; what.push('a stone marks where the sun rises on the longest day'); }
+  if (ditchRing) { mul *= 1.1; what.push('a ditch and bank close it off from the everyday world'); }
+  if (!cells.length) what.push('nothing yet');
+  else if (!ring && !centre && !aligned) what.push('scattered things with no shape the band can read yet');
+  return { cells, mat, discs: Object.keys(discs), labour, boulders, crew, cap, power: Math.min(1, val * mul / 45), what, ring, aligned, centre };
+}
+function teamOf(b, P) { return P.team.map(id => b.people.find(p => p.id === id)).filter(p => p && p.age >= 12); }
+function projMissing(b, P, spec) { const team = teamOf(b, P); return spec.discs.filter(d => !team.some(p => enlLevel(p, d) > 0)); }
+function rockDist(R, i) { let best = 99; const S = R.S, x0 = i % S, y0 = (i / S) | 0;
+  for (let dy = -12; dy <= 12; dy++) for (let dx = -12; dx <= 12; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const j = y * S + x; if (R.type[j] === 0 && (R.elev[j] > .5 || R.cave[j])) best = Math.min(best, Math.hypot(dx, dy)); }
+  return best; }
+function projStart(R, b, plan, name, team) {
+  if (!projOn(b)) return { ok: false, text: 'Nobody has thought of working together on one great thing yet.' };
+  const spec = planSpec(b, plan); if (!spec.cells.length) return { ok: false, text: 'Lay out at least one thing in the plan.' };
+  if ((b.projects || []).some(p => !p.done)) return { ok: false, text: 'The band is already working on something together. Finish or give that up first.' };
+  const P = { id: 'p' + (b.nextId++), name: name || 'The great work', tile: b.camp, cells: Object.assign({}, plan.cells), prog: {}, team: team.slice(), day: R.day, C: 0, rock: rockDist(R, b.camp), log: [] };
+  (b.projects = b.projects || []).push(P);
+  msg(R, `The band agreed to build "${P.name}" together. ${teamOf(b, P).length} people will work on it.`, 'good'); return { ok: true, P };
+}
+function projActive(b) { return (b.projects || []).find(p => !p.done); }
+function projWorkers(b) { const P = projActive(b); return P ? teamOf(b, P).length : 0; }
+// one day of work on the active project by those of its team who are free
+function projStep(R, b, free) {
+  const P = projActive(b); if (!P) return;
+  const team = teamOf(b, P); P.team = team.map(p => p.id);
+  const spec = planSpec(b, P), missing = projMissing(b, P, spec), caps = b.caps || bestCaps(b);
+  let hands = Math.min(team.length, free); if (hands <= 0) { P.stall = 'no free hands: everyone is busy with daily work'; return; }
+  // the next element the team can do
+  const todo = spec.cells.filter(c => (P.prog[c.i] || 0) < 1);
+  if (!todo.length) return projFinish(R, b, P, spec);
+  const can = todo.find(c => { const E = PEL[c.k]; return !missing.includes(E.disc) && hands >= E.crew && Object.entries(E.cap || {}).every(([q, v]) => (caps[q] || 0) >= v) && ((P.prog[c.i] || 0) > 0 || Object.entries(E.mat).every(([m, n]) => (b.items[m] || 0) >= n)); });
+  if (!can) { const c = todo[0], E = PEL[c.k];
+    P.stall = missing.includes(E.disc) ? `nobody in the team is a ${DISC[E.disc].who}` : hands < E.crew ? `a ${E.name.toLowerCase()} needs ${E.crew} people at once` : Object.keys(E.cap || {}).some(q => (caps[q] || 0) < E.cap[q]) ? 'nothing to dig with' : `waiting for ${Object.keys(E.mat).map(m => itemName0(b, m).toLowerCase()).join(', ')}`;
+    return; }
+  P.stall = '';
+  const E = PEL[can.k];
+  if (!(P.prog[can.i] > 0)) { for (const [m, n] of Object.entries(E.mat)) { const c = itemC(b, m) * n; useItem(b, m, n); b.C += c; P.C += c; } P.prog[can.i] = 1e-6; } // the materials go into the work and stay counted
+  const lv = team.reduce((a, p) => a + enlLevel(p, E.disc), 0), kinds = new Set(team.flatMap(p => Object.keys(p.enl || {}))).size;
+  const haul = E.boulder ? 1 + P.rock / 6 : 1;
+  const rate = hands * (1 + .25 * lv) * (1 + .08 * Math.max(0, kinds - 1)) * (b.needs ? b.needs.m : 1) / (E.labour * haul);
+  P.prog[can.i] = Math.min(1, P.prog[can.i] + rate);
+  if (P.prog[can.i] >= 1) { P.log.unshift({ day: R.day, t: `${E.name} finished.` }); P.log.length = Math.min(P.log.length, 8); }
+  // working side by side, people learn from each other: the young most of all
+  for (const p of team.slice(0, hands)) { xp(p, E.disc, .6 * (p.age < 25 ? 1.5 : 1)); xp(p, 'build', .3); }
+  if (R.day % TICKS_PER_DAY === 0) for (const p of team) if (p.age < 25) for (const d of spec.discs) { const m = team.find(q => enlLevel(q, d) > 0 && q !== p); if (m) xp(p, d, 1.2); }
+  if (spec.cells.every(c => (P.prog[c.i] || 0) >= 1)) projFinish(R, b, P, spec);
+}
+function projFinish(R, b, P, spec) {
+  P.done = R.day; P.power = spec.power; P.what = spec.what.slice(); b.monuments = (b.monuments || 0) + 1;
+  const years = Math.max(0, (R.day - P.day) / 360);
+  msg(R, `"${P.name}" is finished${years >= 1 ? ` after ${Math.round(years * 10) / 10} years` : ''}: ${spec.what.join(', ')}. People come to it at the turning of the seasons.`, 'good');
+}
+// what finished works give: a place that draws people together (strongest near camp)
+function monumentPower(R, b) { let v = 0; for (const P of b.projects || []) if (P.done) v += (P.power || 0) * (R && dist(R, P.tile, b.camp) <= 8 ? 1 : .4); return Math.min(1.5, v); }
+// the thinker's idea that makes all this possible
+function propositionStep(R, b) {
+  if (projOn(b) || typeof hasWise !== 'function') return;
+  const t = b.people.filter(p => enlLevel(p, 'thought') > 0)[0]; if (!t) return;
+  if (R.rnd() < .3 * ((b.needs || { m: 1 }).m)) { (b.know.misc = b.know.misc || {}).proposition = 1; const nm = nameOf(R, t); b.know.who.proposition = nm; b.know.from.proposition = [];
+    const text = `${nm} stood up at the council and said: "What if we did not each make our own small things, but planned one great thing together, each of us doing what they know best?" The band can now take on shared works (Around the fire, or the People window).`;
+    b.tried = b.tried || []; b.tried.unshift({ who: nm, v: 'share', a: null, c: null, k: 'proposition', day: R.day, text }); msg(R, text, 'good'); }
+}
+function projGiveUp(R, b, P) {
+  for (const c of Object.keys(P.cells)) if (!((P.prog[c] || 0) >= 1)) { delete P.cells[c]; delete P.prog[c]; }
+  if (Object.keys(P.cells).length) { const sp = planSpec(b, P); P.done = R.day; P.power = sp.power * .5; P.what = ['left unfinished'].concat(sp.what); }
+  else { b.C -= P.C; R.litC[P.tile] += P.C; b.projects = b.projects.filter(x => x !== P); } // half-built parts fall back to the land
+  msg(R, `The band gave up "${P.name}".`, 'warn');
+}
+function benchMax(b) { return projOn(b) ? 7 : 5; } // planning together lets people hold more parts of an idea in mind
 
 </script>
 <script>
@@ -2671,6 +2779,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
+  if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
 }
 function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side of the hearth; it glows for a day after a firing
   const [px, py] = tp(cx, cy, z, .78, .3), s = z * .16, S = k.spec, col = S.wall === 'clay' || S.top !== 'none' ? '#9a6a48' : '#8f8c84';
@@ -2908,7 +3017,7 @@ function refreshTalk(force) {
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
-  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button><p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
+  h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `${dur(Math.max(0, t.left / Math.max(.1, pw * .8)))} of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
@@ -2916,7 +3025,7 @@ function refreshTalk(force) {
   const wz = b.people.filter(p => p.enl && Object.keys(p.enl).length); h += `<h3>The wise</h3>` + (wz.length ? wz.map(p => `<p class="knowl"><b>${esc(nameOf(R, p))}</b> <span class="note">${Object.keys(p.enl).map(d => DISC[d].who).join(', ')}</span></p>`).join('') + '<p class="note">Their design work opens from the People window.</p>' : '<p class="note">Nobody yet. Experience in a kind of work may make someone see further one day.</p>');
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
-  $('cLab').onclick = () => openLab(); $('cTree').onclick = () => openWin('wTree', true);
+  $('cLab').onclick = () => openLab(); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { const i = b.ideas[+x.dataset.ti]; bench = JSON.parse(JSON.stringify(i.design)); bench.name = ''; bench.qty = 1; bench.idea = i; openBench(); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
@@ -3035,7 +3144,7 @@ function renderBench() {
   const mk = b.people.find(q => q.id == ui.designerId && q.enl) || opensFor(b, 'bench')[0], maker = mk ? nameOf(R, mk) : '';
   drawHero($('bHero'), b);
   const mats = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ((RAW[k] && matState(b, k) >= 2) || b.designs[k]));
-  const addPart = (k, at) => { if (bench.parts.length >= 5) return toast('Five parts at most on the bench.'); if (at == null || at >= bench.parts.length) { if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: k, ops: [] }); } else bench.parts[at] = { src: k, ops: [] }; renderBench(); };
+  const addPart = (k, at) => { if (bench.parts.length >= benchMax(b)) return toast(`${benchMax(b)} parts at most on the bench${projOn(b) ? '' : ': one person can only keep so much in mind'}.`); if (at == null || at >= bench.parts.length) { if (bench.parts.length) bench.joints.push('none'); bench.parts.push({ src: k, ops: [] }); } else bench.parts[at] = { src: k, ops: [] }; renderBench(); };
   const tile = (k, n, title) => { const el = document.createElement('button'); el.className = 'ic'; el.title = title || itemName(k); el.appendChild(iconCanvas(k, 46)); el.insertAdjacentHTML('beforeend', `<span>${esc(itemName(k))}</span><b>${n}</b>`); return el; };
   $('bMats').innerHTML = ''; $('bMats').className = 'inv';
   for (const k of mats) { const p = itemProps(b, k), el = tile(k, fmt(b.items[k]), RAW[k] ? RAW[k].note : capLine(p.caps)); makeDraggable(el, k); el.onclick = () => addPart(k); $('bMats').appendChild(el); }
@@ -3055,7 +3164,7 @@ function renderBench() {
       return `<button class="op ${onp ? 'on' : ''}" data-p="${k}" data-o="${ok}" data-sym="${ok === 'scrape' ? 'scrapeHide' : ok}" ${!can && !onp ? 'disabled' : ''} title="${esc(why)}"><span>${op.name}${op.qty ? ` (×${op.qty})` : ''}${!can ? `<small>${esc(why)}</small>` : pv ? `<small>only ${esc(pv.who)}</small>` : ''}</span></button>`; }).join('')}</div>` : '<p class="note">Used as it is.</p>';
     h += `</div>`;
   });
-  if (bench.parts.length < 5) h += `<div class="dropz" id="bDrop"><span>${bench.parts.length ? 'Drag the next part here' : 'Drag a material here to start'}</span></div>`;
+  if (bench.parts.length < benchMax(b)) h += `<div class="dropz" id="bDrop"><span>${bench.parts.length ? 'Drag the next part here' : 'Drag a material here to start'}</span></div>`;
   const left = mk ? benchTriesLeft(R, b, mk) : 0, last = (b.benchLog || [])[0], binds = bench.parts.filter(q => isBinder(itemProps(b, q.src))), sol = bench.parts.length - binds.length;
   $('bRow').innerHTML = h + (bench.parts.length ? `<p class="note" style="flex-basis:100%;margin:4px 2px 0">${binds.length && sol ? `The ${esc(itemName(binds[0].src).toLowerCase())} is wrapped round the other parts when they are lashed. ` : ''}Dashed ways are still unknown. ${mk ? `Click one and ${esc(maker)} will try it at the bench (${left} ${left === 1 ? 'try' : 'tries'} left today). A way found alone is shown to the band at the next council, and then the makers can build with it.` : 'Only an enlightened maker can work out new ways alone.'} Drop a material on a part to swap it.</p>${last && R.day - last.day < TICKS_PER_DAY * 2 ? `<p class="flaw" style="flex-basis:100%;margin:2px;color:${last.ok ? 'var(--good)' : 'var(--ink)'}">${esc(last.text)}</p>` : ''}` : '');
   $('bRow').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 52)));
@@ -3194,7 +3303,7 @@ function renderWise(b) {
   const wise = b.people.filter(p => p.enl && Object.keys(p.enl).length);
   let h = wise.length ? '' : '<p class="note">Nobody yet. People who do the same work for a long time, and talk about it at the gatherings, may one day see further than the rest: in crafting, weapons, building, hunting, gathering, fishing, wood cutting, music, stories, questions, nature, the spirits or healing.</p>';
   for (const p of wise) for (const d of Object.keys(p.enl)) { const D = DISC[d];
-    h += `<div class="wise"><span><b>${esc(nameOf(R, p))}</b>, the band's ${esc(D.who)}<small>${esc(D.fx)}</small></span>${D.opens ? `<button class="primary" data-wo="${D.opens}" data-wp="${p.id}">${D.opens === 'bench' ? 'Design tools with them' : 'Design fire pits with them'}</button>` : ''}</div>`; }
+    h += `<div class="wise"><span><b>${esc(nameOf(R, p))}</b>, the band's ${enlLevel(p, d) > 1 ? esc(MASTERY[enlLevel(p, d)]) + ' ' : ''}${esc(D.who)}<small>${esc(D.fx)}</small></span>${D.opens ? `<button class="primary" data-wo="${D.opens}" data-wp="${p.id}">${D.opens === 'bench' ? 'Design tools with them' : 'Design fire pits with them'}</button>` : ''}</div>`; }
   const close = []; for (const d in DISC) { let best = null, v = 0; for (const p of b.people) { if (enl(p, d) || p.age < 12) continue; const x = (p.xp || {})[d] || 0; if (x > v) { v = x; best = p; } } if (best && v >= WISE_XP * .25) close.push([d, best, v]); }
   close.sort((x, y) => y[2] - x[2]);
   if (close.length) h += `<p class="note" style="margin-top:8px">Growing in experience:</p>` + close.slice(0, 5).map(([d, p, v]) => `<div class="cap"><span>${esc(nameOf(R, p))} · ${esc(DISC[d].name.toLowerCase())}</span><div class="bar"><i style="width:${Math.min(100, v / WISE_XP * 100)}%;background:var(--fire)"></i></div><output>${v >= WISE_XP ? 'ready' : fmt(v / WISE_XP * 100) + '%'}</output></div>`).join('');
@@ -3771,6 +3880,10 @@ const MILES = [
     text: () => 'The hunters came home with a big kill while everyone was well fed. Instead of letting the meat rot, everyone eats their fill around the fire, and the best hunter acts out the chase. A feast lifts everyone\'s spirits for days and gives the storytellers and musicians something to sing about.' },
   { k: 'burial', test: b => (b.burials || 0) > 0, title: 'Remembering the dead',
     text: () => 'For the first time the band buries one of its own with red ochre and keeps watch at the fire. They tell what the dead person did and go over the skills they had, so that what their hands knew is not lost with them. From now on, the skills of those who die pass partly to others.' },
+  { k: 'proposition', test: b => projOn(b), title: 'Working together',
+    text: b => `${b.know.who.proposition || 'A thinker'} asked the band a new question: what if, instead of each making small things alone, they planned one great thing together, each doing what they know best? From now on you can plan shared works (Around the fire): lay out a plan, choose a team, and let builders, watchers of the sky and spirit keepers combine what they know. Some works will take longer than a lifetime.` },
+  { k: 'monument', test: b => (b.projects || []).some(p => p.done && p.power > 0 && !(p.what || [])[0]?.startsWith('left')), title: 'A great work stands', at: () => { const P = (R.band.projects || []).find(p => p.done); return P ? P.tile : null; },
+    text: b => { const P = (b.projects || []).find(p => p.done); return `"${P ? P.name : 'The great work'}" is finished: ${P ? (P.what || []).join(', ') : ''}. It took many hands and several kinds of wisdom. People will gather here at the turning of the seasons: it strengthens the council, lifts spirits and helps the wise grow, most of all while the band camps nearby.`; } },
   { k: 'pottery', test: b => knowsFlag(b, 'fireClay'), title: 'Pottery',
     text: () => 'Clay that went into the kiln soft came out hard and ringing like stone, and water no longer melts it. Fired pots hold water and food, and keep them safe from mice and damp.' },
   { k: 'copper', test: b => knowsFlag(b, 'smelt'), title: 'Metal',
@@ -3781,7 +3894,7 @@ function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'bench', 'lab', 'kiln', 'mile'].some(id => $(id) && $(id).classList.contains('on'));
+  const busy = ['planet', 'bench', 'lab', 'kiln', 'mile', 'proj'].some(id => $(id) && $(id).classList.contains('on'));
   if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
 }
 function openMile(k) {
@@ -3804,6 +3917,8 @@ function drawScene(g, W, H, t, k) {
   // hills and ground
   g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .6 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
   const gy = H * .78, fx = W / 2, fy = gy + 6;
+  if (k === 'monument') { for (let i = 0; i < 9; i++) { const a = Math.PI * (.05 + i / 8 * .9), x = W / 2 + Math.cos(a) * W * .38, h = 70 + (i % 2) * 12; g.fillStyle = '#3a3630'; g.fillRect(x - 13, gy - h - 6, 26, h); g.fillStyle = 'rgba(255,170,90,.25)'; g.fillRect(x + 4, gy - h - 6, 7, h); }
+    g.fillStyle = 'rgba(255,220,150,.9)'; g.beginPath(); g.arc(W * .5, gy - 120, 16, 0, 7); g.fill(); }
   if (k === 'cave') { // a cliff with a dark mouth, fire glow inside
     g.fillStyle = '#4a4038'; g.beginPath(); g.moveTo(W * .12, gy); g.lineTo(W * .16, H * .2); g.quadraticCurveTo(W * .5, H * .02, W * .84, H * .22); g.lineTo(W * .9, gy); g.fill();
     g.fillStyle = '#5e544a'; g.beginPath(); g.moveTo(W * .2, H * .25); g.quadraticCurveTo(W * .45, H * .08, W * .7, H * .2); g.lineTo(W * .6, H * .3); g.quadraticCurveTo(W * .4, H * .2, W * .2, H * .25); g.fill();
@@ -3828,6 +3943,8 @@ function drawScene(g, W, H, t, k) {
   for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t, f.i);
 }
 const SCENES = {
+  proposition: ['story', 'sit', 'hold', 'sit', 'sit', 'story', 'child'],
+  monument: ['dance', 'mourn', 'story', 'dance', 'drum', 'mourn', 'child'],
   cave: ['walk', 'hold', 'walk', 'sit', 'child', 'walk', 'story'],
   fire: ['dance', 'sit', 'story', 'dance', 'drum', 'clap', 'dance', 'sit', 'child'],
   tool: ['sit', 'hold', 'knap', 'sit', 'hold', 'sit', 'child'],
@@ -3899,8 +4016,92 @@ function fig(g, x, y, s, pose, t, i) {
   if (pose === 'paint') { g.fillStyle = '#b3402a'; g.beginPath(); g.arc(ax, ay, s * .05, 0, 7); g.fill(); }
   if (pose === 'drum' || pose === 'clap') { const n = (t * 1.5 + i * .4) % 1; g.fillStyle = `rgba(255,230,180,${.8 * (1 - n)})`; g.font = `${Math.round(s * .35)}px serif`; g.fillText('♫', hx - s * .2 * d, hy - s * .4 - n * s * .8); }
 }
+// ------------------------------------------------------------- the shared works screen: plan, team, progress
+let proj = null; // the plan being drawn: { cells, name, team, tool }
+function openProj() { if (!R) return; const b = R.band; ui.wasSpeedP = ui.speed; setSpeed(0);
+  const A = projActive(b); proj = A ? { cells: A.cells, name: A.name, team: A.team.slice(), tool: 'stone', active: A.id } : (proj && !proj.active ? proj : { cells: {}, name: '', team: [], tool: 'stone' });
+  $('proj').classList.add('on'); renderProj(); projAnim(); }
+function closeProj() { $('proj').classList.remove('on'); setSpeed(ui.wasSpeedP || 1); }
+function projAnim() { if (!$('proj').classList.contains('on')) return; requestAnimationFrame(projAnim); drawProjHero($('pjHero'), performance.now() / 1000); }
+function renderProj() {
+  const b = R.band, A = projActive(b), spec = planSpec(b, proj), P = A || { team: proj.team }, missing = projMissing(b, P, spec);
+  const free = Math.max(0, adults(b) - Object.values(b.jobs).reduce((a, v) => a + v, 0));
+  // palette
+  $('pjTools').innerHTML = Object.entries(PEL).map(([k, E]) => `<button class="jc ${proj.tool === k ? 'on' : ''}" data-tool="${k}" title="${esc(E.note)}" ${A ? 'disabled' : ''}><span>${esc(E.name)}<small>${esc(DISC[E.disc].who)} · ${E.crew > 1 ? E.crew + ' at once' : 'one person'}</small></span></button>`).join('') + `<button class="jc ${proj.tool === 'erase' ? 'on' : ''}" data-tool="erase" ${A ? 'disabled' : ''}><span>Clear a spot</span></button>`;
+  $('pjTools').querySelectorAll('[data-tool]').forEach(x => x.onclick = () => { proj.tool = x.dataset.tool; renderProj(); });
+  drawPlan($('pjGrid'), A);
+  // what it takes
+  const mats = Object.entries(spec.mat).map(([m, n]) => `${n} ${esc(itemName0(b, m).toLowerCase())}${(b.items[m] || 0) < n && !A ? ` <span style="color:var(--bad)">(you hold ${fmt(b.items[m] || 0)})</span>` : ''}`);
+  if (spec.boulders) mats.unshift(`${spec.boulders} great stone${spec.boulders > 1 ? 's' : ''} dragged from rocks ${fmt(A ? A.rock : rockDist(R, b.camp), 0)} tiles away`);
+  const team = teamOf(b, P), hands = Math.min(team.length, free + (A ? team.length : 0));
+  const days = spec.labour * (spec.boulders ? 1.5 : 1) / Math.max(1, team.length) / ((b.needs || { m: 1 }).m || 1);
+  let h = `<p class="note" style="color:var(--ink)">It will be: ${esc(spec.what.join(', '))}.${spec.cells.length ? ` Its pull on the band: ${Math.round(spec.power * 100)}%.` : ''}</p>`;
+  h += `<p class="note">${spec.cells.length ? `Takes about ${fmt(spec.labour)} person-days of work${mats.length ? ', and ' + mats.join(', ') : ''}.` : 'Pick a kind of thing on the left and click the ground to place it.'}${spec.cap.dig ? ' Digging needs a digging tool (15+).' : ''}</p>`;
+  h += `<div class="pjd">${spec.discs.map(d => { const ok = !missing.includes(d), who = team.find(p => enlLevel(p, d) > 0); return `<div class="${ok ? 'ok' : 'miss'}">${ok ? '✓' : '✗'} ${esc(DISC[d].who)}${who ? ': ' + esc(nameOf(R, who)) + (enlLevel(who, d) > 1 ? ` (${MASTERY[enlLevel(who, d)]})` : '') : ` <small>${b.people.some(p => enlLevel(p, d) > 0) ? 'add one to the team' : 'nobody in the band is one yet'}</small>`}</div>`; }).join('')}</div>`;
+  if (spec.crew > 1) h += `<p class="note">Some parts need ${spec.crew} people working at once.</p>`;
+  if (spec.cells.length && team.length) h += `<p class="note">With this team, ${esc(dur(days))}.${days > 360 ? ' This will outlive some of the builders: the young learn from the old as they work, so others can carry it on.' : ''}</p>`;
+  if (A) { const done = spec.cells.filter(c => (A.prog[c.i] || 0) >= 1).length, frac = spec.cells.reduce((a, c) => a + Math.min(1, A.prog[c.i] || 0) * PEL[c.k].labour, 0) / Math.max(1, spec.labour);
+    h += `<h3>Progress</h3><div class="cap"><span>${done} of ${spec.cells.length} done</span><div class="bar"><i style="width:${frac * 100}%;background:var(--good)"></i></div><output>${Math.round(frac * 100)}%</output></div>`;
+    h += A.stall ? `<p class="flaw">Stalled: ${esc(A.stall)}.</p>` : `<p class="note">${R.day - A.day < 1 ? "Work has just begun." : `${hands} at work, begun ${esc(dur(R.day - A.day))} ago.`}</p>`;
+    h += (A.log || []).slice(0, 4).map(l => `<p class="note">${esc(l.t)}</p>`).join('');
+  }
+  const doneList = (b.projects || []).filter(p => p.done);
+  if (doneList.length) h += `<h3>Finished works</h3>` + doneList.map(p => `<p class="note"><b>${esc(p.name)}</b>: ${esc((p.what || []).join(', '))}.</p>`).join('');
+  $('pjNeeds').innerHTML = h;
+  // team
+  const ad = b.people.filter(p => p.age >= 12).sort((x, y) => Object.keys(y.enl || {}).length - Object.keys(x.enl || {}).length || y.age - x.age);
+  $('pjTeam').innerHTML = `<p class="note">${free} adult${free === 1 ? ' is' : 's are'} free of daily jobs. Team members leave their daily work to others${team.length > free && !A ? '; lower some jobs in the People window' : ''}.</p>` + ad.map(p => { const on = proj.team.includes(p.id), ds = Object.keys(p.enl || {});
+    return `<button class="pjp ${on ? 'on' : ''}" data-pid="${p.id}"><b>${esc(nameOf(R, p))}</b> <small>${p.age} years${ds.length ? ' · ' + ds.map(d => `${MASTERY[enlLevel(p, d)]} ${DISC[d].who}`).join(', ') : ''}</small></button>`; }).join('');
+  $('pjTeam').querySelectorAll('[data-pid]').forEach(x => x.onclick = () => { const id = +x.dataset.pid; proj.team = proj.team.includes(id) ? proj.team.filter(q => q !== id) : [...proj.team, id]; if (A) A.team = proj.team.slice(); renderProj(); });
+  $('pjName').value = proj.name; $('pjName').disabled = !!A; $('pjName').oninput = e => proj.name = e.target.value;
+  $('pjGo').textContent = A ? 'Give it up' : 'Begin the work'; $('pjGo').className = A ? '' : 'primary';
+  $('pjGo').onclick = () => { if (A) { projGiveUp(R, b, A); proj = { cells: {}, name: '', team: [], tool: 'stone' }; toast('The band gave up the work. What already stands, stays.'); renderProj(); return; }
+    const r = projStart(R, b, proj, (proj.name || '').trim() || 'The great work', proj.team); toast(r.text || `Work on "${r.P.name}" begins.`); if (r.ok) proj.active = r.P.id; renderProj(); };
+}
+function drawPlan(cv, A) {
+  const g = cv.getContext('2d'), W = cv.width, H = cv.height, n = PGRID, c = W / n;
+  g.fillStyle = '#5b6b3a'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2) g.fillRect(i * c, j * c, c, c);
+  g.strokeStyle = 'rgba(255,240,200,.18)'; g.setLineDash([4, 5]); g.beginPath(); g.arc(W / 2, H / 2, c * 3, 0, 7); g.stroke(); g.setLineDash([]);
+  g.fillStyle = 'rgba(255,220,140,.8)'; g.font = '12px Rubik, sans-serif'; g.fillText('sunrise ➜', W - 74, H / 2 - c * .7);
+  for (const [i, k] of Object.entries(proj.cells)) { const x = (+i % n) * c + c / 2, y = Math.floor(+i / n) * c + c / 2, pr = A ? Math.min(1, A.prog[i] || 0) : 1; g.globalAlpha = A ? .35 + .65 * pr : 1; drawPelTop(g, k, x, y, c); g.globalAlpha = 1;
+    if (A && pr < 1 && pr > 0) { g.strokeStyle = '#f0a040'; g.lineWidth = 3; g.beginPath(); g.arc(x, y, c * .42, -Math.PI / 2, -Math.PI / 2 + pr * 6.283); g.stroke(); } }
+  cv.onclick = e => { if (A) return; const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * n), y = Math.floor((e.clientY - r.top) / r.height * n), i = y * n + x;
+    if (proj.tool === 'erase' || proj.cells[i] === proj.tool) delete proj.cells[i]; else proj.cells[i] = proj.tool; renderProj(); };
+}
+function drawPelTop(g, k, x, y, c) {
+  if (k === 'stone' || k === 'marker') { g.fillStyle = k === 'marker' ? '#b8b0a0' : '#8f8a80'; g.beginPath(); g.ellipse(x, y, c * .26, c * .18, .3, 0, 7); g.fill(); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(x + 3, y + 4, c * .24, c * .1, .3, 0, 7); g.fill(); if (k === 'marker') { g.fillStyle = '#f0c060'; g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); } }
+  else if (k === 'post') { g.fillStyle = '#7a5434'; g.beginPath(); g.arc(x, y, c * .13, 0, 7); g.fill(); }
+  else if (k === 'ditch') { g.fillStyle = '#3e3424'; g.fillRect(x - c / 2, y - c * .2, c, c * .4); g.fillStyle = '#7a6a48'; g.fillRect(x - c / 2, y + c * .2, c, c * .12); }
+  else if (k === 'altar') { for (let a = 0; a < 6.28; a += .8) { g.fillStyle = '#9d988c'; g.beginPath(); g.arc(x + Math.cos(a) * c * .25, y + Math.sin(a) * c * .25, c * .08, 0, 7); g.fill(); } g.fillStyle = '#e0702a'; g.beginPath(); g.arc(x, y, c * .1, 0, 7); g.fill(); }
+}
+// a side view of the plan at dawn, the way the band will see it
+function drawProjHero(cv, t) {
+  if (!cv || !proj) return; const g = cv.getContext('2d'), W = cv.width, H = cv.height, A = projActive(R.band);
+  const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#2a3a5e'); sky.addColorStop(.6, '#d98a5a'); sky.addColorStop(1, '#f0c080'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(255,230,160,.9)'; g.beginPath(); g.arc(W * .88, H * .72, 22, 0, 7); g.fill();
+  g.fillStyle = '#3e4a2a'; g.beginPath(); g.moveTo(0, H * .7); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .68 - Math.sin(x / 80) * 8); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  const items = Object.entries(proj.cells).map(([i, k]) => ({ k, x: +i % PGRID, y: Math.floor(+i / PGRID), pr: A ? Math.min(1, A.prog[i] || 0) : 1 })).sort((a, c) => a.y - c.y);
+  for (const it of items) { const sx = W * .15 + (it.x + .5) / PGRID * W * .7, base = H * .72 + (it.y / PGRID) * H * .25, sc = .7 + it.y / PGRID * .5; g.globalAlpha = A ? .25 + .75 * it.pr : 1;
+    if (it.k === 'stone' || it.k === 'marker') { const h = (it.k === 'marker' ? 46 : 38) * sc, w = 16 * sc; g.fillStyle = '#5e5a52'; g.beginPath(); g.moveTo(sx - w / 2, base); g.lineTo(sx - w * .4, base - h); g.quadraticCurveTo(sx, base - h - 5 * sc, sx + w * .4, base - h); g.lineTo(sx + w / 2, base); g.fill(); g.fillStyle = 'rgba(255,200,140,.35)'; g.fillRect(sx + w * .15, base - h, w * .25, h); }
+    else if (it.k === 'post') { g.fillStyle = '#4a3220'; g.fillRect(sx - 3 * sc, base - 34 * sc, 6 * sc, 34 * sc); }
+    else if (it.k === 'ditch') { g.fillStyle = '#5a4a30'; g.beginPath(); g.ellipse(sx, base, 18 * sc, 4 * sc, 0, Math.PI, 0); g.fill(); }
+    else if (it.k === 'altar') { g.fillStyle = '#7a756a'; g.beginPath(); g.ellipse(sx, base, 12 * sc, 4 * sc, 0, 0, 7); g.fill(); for (let i = 0; i < 4; i++) { g.fillStyle = `rgba(255,${140 + i * 20},40,${.7 - i * .15})`; g.beginPath(); g.ellipse(sx, base - 6 * sc - i * 4 * sc + Math.sin(t * 8 + i) * 2, 5 * sc - i, 7 * sc, 0, 0, 7); g.fill(); } }
+    g.globalAlpha = 1; }
+  if (!items.length) { g.fillStyle = 'rgba(30,20,10,.7)'; g.font = '15px Rubik, sans-serif'; g.fillText('An empty field at dawn. What will your people raise here?', 24, 34); }
+}
+// on the map: the finished or growing work beside camp
+function drawProjMap(g, P, cx, cy, z) {
+  for (const [i, k] of Object.entries(P.cells)) { const pr = P.done ? 1 : Math.min(1, P.prog[i] || 0); if (pr <= 0) continue;
+    const gx = (+i % PGRID + .5) / PGRID, gy = (Math.floor(+i / PGRID) + .5) / PGRID, [px, py] = tp(cx, cy, z, gx, gy), s = z * .05;
+    g.globalAlpha = .4 + .6 * pr;
+    if (k === 'stone' || k === 'marker') { g.fillStyle = '#7d786c'; g.fillRect(px - s * .7, py - s * 3.2 * pr, s * 1.4, s * 3.2 * pr); g.fillStyle = '#a19b8e'; g.fillRect(px - s * .7, py - s * 3.2 * pr, s * .5, s * 3.2 * pr); }
+    else if (k === 'post') { g.fillStyle = '#5a3c24'; g.fillRect(px - s * .3, py - s * 2.6 * pr, s * .6, s * 2.6 * pr); }
+    else if (k === 'ditch') { g.fillStyle = '#4a3c28'; g.beginPath(); g.ellipse(px, py, s * 1.5, s * .7, 0, 0, 7); g.fill(); }
+    else if (k === 'altar') { g.fillStyle = '#e0702a'; g.beginPath(); g.arc(px, py - s, s * .8, 0, 7); g.fill(); }
+    g.globalAlpha = 1; }
+}
 
-$('mileOk').onclick = closeMile;
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj;
 
 }
 

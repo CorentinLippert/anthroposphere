@@ -16,6 +16,10 @@ const MILES = [
     text: () => 'The hunters came home with a big kill while everyone was well fed. Instead of letting the meat rot, everyone eats their fill around the fire, and the best hunter acts out the chase. A feast lifts everyone\'s spirits for days and gives the storytellers and musicians something to sing about.' },
   { k: 'burial', test: b => (b.burials || 0) > 0, title: 'Remembering the dead',
     text: () => 'For the first time the band buries one of its own with red ochre and keeps watch at the fire. They tell what the dead person did and go over the skills they had, so that what their hands knew is not lost with them. From now on, the skills of those who die pass partly to others.' },
+  { k: 'proposition', test: b => projOn(b), title: 'Working together',
+    text: b => `${b.know.who.proposition || 'A thinker'} asked the band a new question: what if, instead of each making small things alone, they planned one great thing together, each doing what they know best? From now on you can plan shared works (Around the fire): lay out a plan, choose a team, and let builders, watchers of the sky and spirit keepers combine what they know. Some works will take longer than a lifetime.` },
+  { k: 'monument', test: b => (b.projects || []).some(p => p.done && p.power > 0 && !(p.what || [])[0]?.startsWith('left')), title: 'A great work stands', at: () => { const P = (R.band.projects || []).find(p => p.done); return P ? P.tile : null; },
+    text: b => { const P = (b.projects || []).find(p => p.done); return `"${P ? P.name : 'The great work'}" is finished: ${P ? (P.what || []).join(', ') : ''}. It took many hands and several kinds of wisdom. People will gather here at the turning of the seasons: it strengthens the council, lifts spirits and helps the wise grow, most of all while the band camps nearby.`; } },
   { k: 'pottery', test: b => knowsFlag(b, 'fireClay'), title: 'Pottery',
     text: () => 'Clay that went into the kiln soft came out hard and ringing like stone, and water no longer melts it. Fired pots hold water and food, and keep them safe from mice and damp.' },
   { k: 'copper', test: b => knowsFlag(b, 'smelt'), title: 'Metal',
@@ -26,7 +30,7 @@ function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'bench', 'lab', 'kiln', 'mile'].some(id => $(id) && $(id).classList.contains('on'));
+  const busy = ['planet', 'bench', 'lab', 'kiln', 'mile', 'proj'].some(id => $(id) && $(id).classList.contains('on'));
   if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
 }
 function openMile(k) {
@@ -49,6 +53,8 @@ function drawScene(g, W, H, t, k) {
   // hills and ground
   g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .6 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
   const gy = H * .78, fx = W / 2, fy = gy + 6;
+  if (k === 'monument') { for (let i = 0; i < 9; i++) { const a = Math.PI * (.05 + i / 8 * .9), x = W / 2 + Math.cos(a) * W * .38, h = 70 + (i % 2) * 12; g.fillStyle = '#3a3630'; g.fillRect(x - 13, gy - h - 6, 26, h); g.fillStyle = 'rgba(255,170,90,.25)'; g.fillRect(x + 4, gy - h - 6, 7, h); }
+    g.fillStyle = 'rgba(255,220,150,.9)'; g.beginPath(); g.arc(W * .5, gy - 120, 16, 0, 7); g.fill(); }
   if (k === 'cave') { // a cliff with a dark mouth, fire glow inside
     g.fillStyle = '#4a4038'; g.beginPath(); g.moveTo(W * .12, gy); g.lineTo(W * .16, H * .2); g.quadraticCurveTo(W * .5, H * .02, W * .84, H * .22); g.lineTo(W * .9, gy); g.fill();
     g.fillStyle = '#5e544a'; g.beginPath(); g.moveTo(W * .2, H * .25); g.quadraticCurveTo(W * .45, H * .08, W * .7, H * .2); g.lineTo(W * .6, H * .3); g.quadraticCurveTo(W * .4, H * .2, W * .2, H * .25); g.fill();
@@ -73,6 +79,8 @@ function drawScene(g, W, H, t, k) {
   for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t, f.i);
 }
 const SCENES = {
+  proposition: ['story', 'sit', 'hold', 'sit', 'sit', 'story', 'child'],
+  monument: ['dance', 'mourn', 'story', 'dance', 'drum', 'mourn', 'child'],
   cave: ['walk', 'hold', 'walk', 'sit', 'child', 'walk', 'story'],
   fire: ['dance', 'sit', 'story', 'dance', 'drum', 'clap', 'dance', 'sit', 'child'],
   tool: ['sit', 'hold', 'knap', 'sit', 'hold', 'sit', 'child'],

@@ -149,13 +149,15 @@ function bandStep(R, planet) {
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
   if (R.day >= (b.nextMeet || 0)) { // hungry, cold, frightened people come up with little; at worst nothing at all
-    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ if (typeof wiseShare === 'function') wiseShare(R, b); if (typeof feastGather === 'function') feastGather(R, b); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
+    b.tries = b.triesMax = councilCap(b); b.nextMeet = nextDusk(R, R.day) + (b.fire.lit ? 0 : TICKS_PER_DAY); b.metDay = R.day; /* every evening around a fire; every other evening without one */ if (typeof wiseShare === 'function') wiseShare(R, b); if (typeof feastGather === 'function') feastGather(R, b); if (typeof propositionStep === 'function') propositionStep(R, b); teachStep(R, b); if (typeof wiseGather === 'function') { wiseGather(R, b); } }
   pendingStep(R, b); talkStep(R, b); findStep(R, b); // discoveries now come only from the player's experiments
   const n = adults(b);
   // keep job counts within the number of adults
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
-  const idle = n - sum;
+  const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
+  const idle = n - sum - projHands;
+  if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
@@ -398,4 +400,4 @@ if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER
 // share of wild food left within a forager's walk of a tile (1 = untouched)
 function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
-function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } // one tick is one calendar day; a play day stands for 18 of them
+function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; if (d < 720) { const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } return `about ${Math.round(d / 36) / 10} years`; } // one tick is one calendar day; a play day stands for 18 of them

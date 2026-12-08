@@ -30,6 +30,7 @@ function workXp(R, b, d, n, v) {
   for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v); }
 }
 function wiseDay(R, b) {
+  for (const p of b.people) if (p.enl) for (const d in p.enl) { const L = enlLevel(p, d); p.lvl = p.lvl || {}; if (L > (p.lvl[d] || 1)) { p.lvl[d] = L; msg(R, `${nameOf(R, p)} has grown into a ${MASTERY[L]} ${DISC[d].who}: a lifetime of ${DISC[d].name.toLowerCase()} shows in everything they do.`, 'good'); } }
   const J = b.jobs;
   workXp(R, b, 'gather', J.forage + J.gather, 1); workXp(R, b, 'nature', Math.ceil(J.forage / 2), .8);
   workXp(R, b, 'hunt', J.hunt, 1); workXp(R, b, 'fish', J.fish, 1);
@@ -49,7 +50,7 @@ function wiseGather(R, b) {
   let done = false; // at most one person sees further at any one gathering
   for (const p of b.people) { if (done) break; if (p.age < 16 || !p.xp) continue;
     for (const d in p.xp) { if (enl(p, d) || p.xp[d] < WISE_XP) continue;
-      if (R.rnd() < .06 * m * (1 + musicLevel(b)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
+      if (R.rnd() < .06 * m * (1 + musicLevel(b)) * (1 + .5 * (typeof monumentPower === 'function' ? monumentPower(R, b) : 0)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
         const text = `At the fire, ${nm} spoke for a long time: they ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
         (b.wiseLog = b.wiseLog || []).unshift({ day: R.day, who: nm, d, text }); b.wiseLog.length = Math.min(b.wiseLog.length, 10);
         msg(R, text, 'good'); break; } }
