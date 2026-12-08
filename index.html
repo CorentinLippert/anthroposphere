@@ -1086,11 +1086,13 @@ function evaluate(band, design) {
   delete props.key; delete props.raw; delete props.note; delete props.name; delete props.ops;
   let C = 0; for (const k in uses) C += (itemC(band, k)) * uses[k];
   props.C = C; props.caps = caps; props.dur = durT; props.weak = weak.length ? weak[0][1] : '';
-  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J, dur: durT, weak: props.weak, life: lifeOf(durT) };
+  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J, dur: durT, weak: props.weak, life: usesOf(props) };
 }
 function itemName0b(band, k) { return RAW[k] ? RAW[k].name : band.designs[k] ? band.designs[k].name : k; }
 // days of steady use before it breaks: 1 tick of wear per day it is used
 function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
+// how many uses (one person working with it for a day) a thing survives
+function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };
@@ -1263,7 +1265,10 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   const idle = n - sum;
-  const wearOut = (cap) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; d.wear = (d.wear || 0) + 1 / lifeOf(d.props.dur != null ? d.props.dur : d.props.tough || .5); if (d.wear >= 1) { d.wear = 0; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) msg(R, `Your last ${d.name} broke.`, 'warn'); } };
+  // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
+  const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
+    d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
+    d.wear = (d.wear || 0) + u / usesOf(d.props); while (d.wear >= 1 && (b.items[k] || 0) > 0) { d.wear -= 1; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) { d.wear = 0; msg(R, `Your last ${d.name} broke after ${Math.round(d.used)} uses.`, 'warn'); } } };
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
@@ -1283,7 +1288,7 @@ function bandStep(R, planet) {
     }
     forage += got;
   }
-  if (b.jobs.forage) { wearOut('dig'); wearOut('contain'); }
+  if (b.jobs.forage) { wearOut('dig', b.jobs.forage); wearOut('contain', b.jobs.forage); }
   for (const k in fk) addFood(b, k, fk[k]); b.stats.food += forage;
   for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= .99; // the wild food grows back
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
@@ -1302,14 +1307,14 @@ function bandStep(R, planet) {
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
-  if (b.jobs.hunt) { wearOut('throw'); wearOut('pierce'); wearOut('launch'); }
+  if (b.jobs.hunt) { wearOut('throw', b.jobs.hunt); wearOut('pierce', b.jobs.hunt); wearOut('launch', b.jobs.hunt); }
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
   for (let k = 0; k < b.jobs.fish; k++) {
     if (riv < 0) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
   }
-  if (b.jobs.fish) { wearOut('net'); wearOut('pierce'); }
+  if (b.jobs.fish) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   // --- gathering: work through the wish list, nearest sources first
   let gl = b.jobs.gather + idle * .3;
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
@@ -1382,7 +1387,7 @@ function bandStep(R, planet) {
   const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
   if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil;
   // --- warmth: fire and shelter
-  const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
+  const shelter = shelterAt(R, b, b.camp); b.shelter = shelter; shelterWear(R, b, b.camp, Math.min(b.people.length, shelter - (R.cave && R.cave[b.camp] ? 40 : 0)));
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
   b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * .6) * (1 - wear.clothed * .45);
@@ -1411,6 +1416,14 @@ function bandStep(R, planet) {
 }
 function pointedLight(b) { for (const k in b.designs) { const p = b.designs[k].props; if ((b.items[k] || 0) > 0 && p.point && p.mass < 1 && p.len >= .5) return true; } return false; }
 function capLine(c) { const e = Object.entries(c || {}).sort((a, b) => b[1] - a[1]).slice(0, 3); return e.length ? 'Good for ' + e.map(([k, v]) => `${CAPS[k].toLowerCase()} (${v})`).join(', ') + '.' : 'It does not seem good for anything yet.'; }
+// covers wear with every night people sleep under them; the weakest cover goes first
+const COVER_T = { hide: .8, bark: .5, reed: .3, mat: .6 };
+function shelterWear(R, b, i, sleepers) { const t = b.tiles[i]; if (!t || sleepers <= 0) return;
+  const kinds = Object.keys(COVER_T).filter(k => (t[k] || 0) >= 1); if (!kinds.length) return;
+  const n = kinds.reduce((a, k) => a + t[k], 0), weak = kinds.sort((x, y) => COVER_T[x] - COVER_T[y])[0];
+  t.used = (t.used || 0) + sleepers; t.wear = (t.wear || 0) + sleepers / (n * 4 * usesOf({ dur: COVER_T[weak] })); // one cover shelters about four sleepers
+  if (t.wear >= 1) { t.wear -= 1; const c = weak === 'mat' ? (t.C || 0) / Math.max(1, n) : RAW[weak].C; t[weak]--; t.C = Math.max(0, (t.C || 0) - c); b.C -= c; R.litC[i] += c;
+    msg(R, `${weak === 'mat' ? 'A woven mat' : RAW[weak].name} on the shelter wore through after many nights. ${shelterAt(R, b, i) < b.people.length ? 'Put more covers on it.' : ''}`, 'warn'); } }
 function shelterAt(R, b, i) {
   const cave = R.cave && R.cave[i] ? 40 : 0; const t = b.tiles[i]; if (!t) return cave;
   const frame = (t.pole || 0) + (t.log || 0) * .5, cover = (t.hide || 0) * 2 + (t.bark || 0) * .5 + (t.reed || 0) * .4 + (t.mat || 0) * 2;
@@ -2130,6 +2143,9 @@ function kPhysics(b, S) {
 function kUses(S) { const u = []; if (S.tunnels || S.blowers || S.bellows) u.push('draft'); if (S.blowers) u.push('blowpipe'); if (S.tubes) u.push('tube'); if (S.bellows) u.push('bellows'); return u; }
 function kilnPutToUse(b, k) { return !!((b.kilnUsed || {})[k] || (b.kilns || []).some(x => x.built && kUses(x.spec).includes(k))); }
 function kNear(R, b, k) { const S = R.S, x = k.tile % S, y = (k.tile / S) | 0, cx = b.camp % S, cy = (b.camp / S) | 0; return Math.abs(x - cx) + Math.abs(y - cy) <= 3; }
+// firings a fire pit or kiln stands before it cracks: clay walls bake harder with use, stone spalls in the heat
+function kLife(S) { return S.wall === 'clay' ? 50 : S.wall === 'stone' ? 30 : S.base === 'open' ? 1e9 : 80; }
+function kilnWorn(R, b, k) { if ((k.wear || 0) < 1) return ''; b.kilns = b.kilns.filter(x => x !== k); b.C -= k.C || 0; R.litC[k.tile] += k.C || 0; return ` After ${k.runs} firings the walls cracked apart: "${k.name}" must be built again.`; }
 function kilnBest(b) { let best = 0; for (const k of b.kilns || []) if (k.built && k.near && !k.spec.seal) best = Math.max(best, kPhysics(b, k.spec).T); return best; }
 // build: materials are taken now, the makers then spend days on it
 function kilnStart(R, b, S, name) {
@@ -2173,7 +2189,7 @@ function kilnRun(R, b, k, load, n) {
   if (!b.fire.lit && !b.known.fireMade) return { ok: false, text: 'Nobody can light it: the band has no fire.' };
   if (load && !(load.startsWith('f:') ? (b.finds[load.slice(2)] || {}).n >= n : (b.items[load] || 0) >= n)) return { ok: false, text: 'You do not have that much of it.' };
   const a = airOf(R, b.camp); burnFuel(R, b, fk, need);
-  k.runs++; const T = ph.T * (.95 + R.rnd() * .08), p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  k.runs++; const T = ph.T * (.95 + R.rnd() * .08); k.wear = (k.wear || 0) + (T > 1200 ? 2 : 1) / kLife(k.spec); const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const t = Math.round(T / 10) * 10, atm = ph.reducing ? 'smoky, starved of air (reducing)' : 'bright, with plenty of air (oxidising)';
   let text = `${who} fired "${k.name}". It peaked near ${t} °C, ${atm}. `, hit = null;
   const credit = key => { if (knowsFlag(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
@@ -2195,6 +2211,7 @@ function kilnRun(R, b, k, load, n) {
     else text += `The ${d.name} came out dry but still raw clay.`;
   } else text += 'It came out scorched, nothing else.';
   if (hit) { const ins = INSIGHTS.find(i => i.k === hit); text += ' ' + ins.s.replace('{n}', who); msg(R, ins.s.replace('{n}', who), 'good'); }
+  text += kilnWorn(R, b, k);
   k.last = { day: R.day, T, text }; (b.kilnLog = b.kilnLog || []).unshift({ day: R.day, k: k.name, T, text }); b.kilnLog.length = Math.min(b.kilnLog.length, 8);
   return { ok: true, text, hit, T };
 }
@@ -2821,7 +2838,7 @@ function refreshBand(force) {
   $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
-  $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${d.props.dur != null ? ` · lasts ${esc(dur(lifeOf(d.props.dur)))} of use${d.props.weak ? ' (weakest: ' + esc(d.props.weak) + ')' : ''}${d.wear ? `, this one ${Math.round(d.wear * 100)}% worn` : ''}` : ''}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
+  $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${` · each survives about ${usesOf(d.props)} uses${d.props.weak ? ' (the ' + esc(d.props.weak) + ' gives way first)' : ''}${b.items[k] > 0 ? `; ${Math.round(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)))} uses left in what you hold${d.rate > .05 ? `, at today's work about ${esc(dur(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)) / d.rate))}` : ''}` : ''}`}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
   $('bMade').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d)); if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design), repeat: 0 }); refreshBand(true); });
   $('bQueue').innerHTML = b.queue.length ? b.queue.map((q, k) => `<div class="mach"><span>${esc(b.designs[q.key].name)}${q.repeat > 1 ? ' × ' + q.repeat : ''}<br><small class="note">${q.blocked ? 'waiting for materials or a missing skill' : q.started ? fmt(q.left, 1) + ' person-days left' : 'waiting'}${b.jobs.craft ? '' : ' · nobody is assigned to make things'}</small></span><button data-q="${k}">Drop</button></div>`).join('') : '<p class="note">Empty.</p>';
   $('bQueue').querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const q = b.queue.splice(+x.dataset.q, 1)[0]; if (q && q.started) { R.litC[b.camp] += q.Cheld; b.C -= q.Cheld; } refreshBand(true); });
@@ -2835,6 +2852,7 @@ function refreshTile() {
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
+  { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
@@ -3055,7 +3073,7 @@ function renderBench() {
   $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => knowsUse(b, k) ? `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>` : `<div class="cap" style="opacity:.45" title="Nobody has thought of this use yet: find it in the council"><span>${CAPS[k]}?</span><div class="bar"><i style="width:${v}%;background:var(--mute)"></i></div><output>${v}</output></div>`).join('') + (cs.some(([k]) => !knowsUse(b, k)) ? '<p class="note">Greyed uses are possible, but nobody has thought of them yet. Find them in the council first; until then they do nothing.</p>' : '') : '<p class="note">Nothing yet.</p>';
   $('bFlaws').innerHTML = ev.flaws.concat(ev.notes || []).map(f => `<p class="flaw">${esc(f)}</p>`).join('');
   const lack = Object.entries(ev.uses).filter(([k, v]) => (b.items[k] || 0) < v);
-  $('bUses').innerHTML = bench.parts.length ? `Uses ${Object.entries(ev.uses).map(([k, v]) => `${fmt(v)} ${esc(itemName(k))}`).join(', ')}. About ${fmt(ev.days, 1)} person-days of work.${lack.length ? ` <span style="color:var(--bad)">Not enough ${lack.map(([k]) => esc(itemName(k))).join(', ')} right now: it will wait in the queue.</span>` : ''} ${ev.life ? `<br>It would last ${esc(dur(ev.life))} of daily use${ev.weak ? `; the first thing to give way is the ${esc(ev.weak)}` : ''}.` : ''}` : '';
+  $('bUses').innerHTML = bench.parts.length ? `Uses ${Object.entries(ev.uses).map(([k, v]) => `${fmt(v)} ${esc(itemName(k))}`).join(', ')}. About ${fmt(ev.days, 1)} person-days of work.${lack.length ? ` <span style="color:var(--bad)">Not enough ${lack.map(([k]) => esc(itemName(k))).join(', ')} right now: it will wait in the queue.</span>` : ''} ${ev.life ? `<br>It survives about ${ev.life} uses (one person working with it for a day is one use)${ev.weak ? `; the first thing to give way is the ${esc(ev.weak)}` : ''}. The more people use it, the sooner it breaks.` : ''}` : '';
   $('bName').value = bench.name; $('bName').oninput = e => bench.name = e.target.value;
   $('bMake').disabled = !bench.parts.length;
   const ag = bench.key && b.designs[bench.key] && b.designs[bench.key].agreed && JSON.stringify(b.designs[bench.key].design) === JSON.stringify({ parts: bench.parts, joints: bench.joints, cross: bench.cross });
@@ -3643,7 +3661,7 @@ function renderKiln() {
     : `New design · peak about <b>${Math.round(ph.T / 10) * 10} °C</b> · ${ph.reducing ? 'smoky, starved of air (reducing)' : 'plenty of air (oxidising)'}`;
   // left: what the band has built, and the fixed physics
   let h = '';
-  for (const k of b.kilns || []) h += `<button class="kcard ${K.sel === k.id ? 'sel' : ''}" data-kid="${k.id}"><canvas data-kmini="${k.id}" width="56" height="40"></canvas><span><b>${esc(k.name)}</b><small>${k.built ? `${Math.round(kPhysics(b, k.spec).T / 10) * 10} °C · fired ${k.runs} ${k.runs === 1 ? 'time' : 'times'}` : `building: ${dur(k.left)} left`}${k.near ? '' : ' · far away'}</small></span></button>`;
+  for (const k of b.kilns || []) h += `<button class="kcard ${K.sel === k.id ? 'sel' : ''}" data-kid="${k.id}"><canvas data-kmini="${k.id}" width="56" height="40"></canvas><span><b>${esc(k.name)}</b><small>${k.built ? `${Math.round(kPhysics(b, k.spec).T / 10) * 10} °C · fired ${k.runs} ${k.runs === 1 ? 'time' : 'times'}${kLife(k.spec) < 1e8 ? `, about ${Math.max(0, Math.round((1 - (k.wear || 0)) * kLife(k.spec)))} firings left` : ''}` : `building: ${dur(k.left)} left`}${k.near ? '' : ' · far away'}</small></span></button>`;
   $('kList').innerHTML = (h || '<p class="note">Nothing built yet. An open fire only reaches about 550 °C: hot enough to cook and harden wood, too cool for clay.</p>') + `<button class="${K.sel ? '' : 'on'} kcard" id="kNew"><span><b>+ Design a new one</b><small>change the parts in the middle</small></span></button>`;
   $('kList').querySelectorAll('[data-kid]').forEach(x => x.onclick = () => { K.sel = x.dataset.kid; K.load = ''; renderKiln(); });
   $('kList').querySelectorAll('[data-kmini]').forEach(cv => { const k = b.kilns.find(z => z.id === cv.dataset.kmini); drawKilnScene(cv, k.spec, null, null, true); });

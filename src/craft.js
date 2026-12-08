@@ -161,11 +161,13 @@ function evaluate(band, design) {
   delete props.key; delete props.raw; delete props.note; delete props.name; delete props.ops;
   let C = 0; for (const k in uses) C += (itemC(band, k)) * uses[k];
   props.C = C; props.caps = caps; props.dur = durT; props.weak = weak.length ? weak[0][1] : '';
-  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J, dur: durT, weak: props.weak, life: lifeOf(durT) };
+  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J, dur: durT, weak: props.weak, life: usesOf(props) };
 }
 function itemName0b(band, k) { return RAW[k] ? RAW[k].name : band.designs[k] ? band.designs[k].name : k; }
 // days of steady use before it breaks: 1 tick of wear per day it is used
 function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
+// how many uses (one person working with it for a day) a thing survives
+function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };

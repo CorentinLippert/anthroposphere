@@ -156,7 +156,10 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   const idle = n - sum;
-  const wearOut = (cap) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; d.wear = (d.wear || 0) + 1 / lifeOf(d.props.dur != null ? d.props.dur : d.props.tough || .5); if (d.wear >= 1) { d.wear = 0; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) msg(R, `Your last ${d.name} broke.`, 'warn'); } };
+  // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
+  const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
+    d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
+    d.wear = (d.wear || 0) + u / usesOf(d.props); while (d.wear >= 1 && (b.items[k] || 0) > 0) { d.wear -= 1; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) { d.wear = 0; msg(R, `Your last ${d.name} broke after ${Math.round(d.used)} uses.`, 'warn'); } } };
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
@@ -176,7 +179,7 @@ function bandStep(R, planet) {
     }
     forage += got;
   }
-  if (b.jobs.forage) { wearOut('dig'); wearOut('contain'); }
+  if (b.jobs.forage) { wearOut('dig', b.jobs.forage); wearOut('contain', b.jobs.forage); }
   for (const k in fk) addFood(b, k, fk[k]); b.stats.food += forage;
   for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= .99; // the wild food grows back
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
@@ -195,14 +198,14 @@ function bandStep(R, planet) {
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
-  if (b.jobs.hunt) { wearOut('throw'); wearOut('pierce'); wearOut('launch'); }
+  if (b.jobs.hunt) { wearOut('throw', b.jobs.hunt); wearOut('pierce', b.jobs.hunt); wearOut('launch', b.jobs.hunt); }
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
   for (let k = 0; k < b.jobs.fish; k++) {
     if (riv < 0) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
   }
-  if (b.jobs.fish) { wearOut('net'); wearOut('pierce'); }
+  if (b.jobs.fish) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   // --- gathering: work through the wish list, nearest sources first
   let gl = b.jobs.gather + idle * .3;
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
@@ -275,7 +278,7 @@ function bandStep(R, planet) {
   const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
   if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil;
   // --- warmth: fire and shelter
-  const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
+  const shelter = shelterAt(R, b, b.camp); b.shelter = shelter; shelterWear(R, b, b.camp, Math.min(b.people.length, shelter - (R.cave && R.cave[b.camp] ? 40 : 0)));
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
   b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * .6) * (1 - wear.clothed * .45);
@@ -304,6 +307,14 @@ function bandStep(R, planet) {
 }
 function pointedLight(b) { for (const k in b.designs) { const p = b.designs[k].props; if ((b.items[k] || 0) > 0 && p.point && p.mass < 1 && p.len >= .5) return true; } return false; }
 function capLine(c) { const e = Object.entries(c || {}).sort((a, b) => b[1] - a[1]).slice(0, 3); return e.length ? 'Good for ' + e.map(([k, v]) => `${CAPS[k].toLowerCase()} (${v})`).join(', ') + '.' : 'It does not seem good for anything yet.'; }
+// covers wear with every night people sleep under them; the weakest cover goes first
+const COVER_T = { hide: .8, bark: .5, reed: .3, mat: .6 };
+function shelterWear(R, b, i, sleepers) { const t = b.tiles[i]; if (!t || sleepers <= 0) return;
+  const kinds = Object.keys(COVER_T).filter(k => (t[k] || 0) >= 1); if (!kinds.length) return;
+  const n = kinds.reduce((a, k) => a + t[k], 0), weak = kinds.sort((x, y) => COVER_T[x] - COVER_T[y])[0];
+  t.used = (t.used || 0) + sleepers; t.wear = (t.wear || 0) + sleepers / (n * 4 * usesOf({ dur: COVER_T[weak] })); // one cover shelters about four sleepers
+  if (t.wear >= 1) { t.wear -= 1; const c = weak === 'mat' ? (t.C || 0) / Math.max(1, n) : RAW[weak].C; t[weak]--; t.C = Math.max(0, (t.C || 0) - c); b.C -= c; R.litC[i] += c;
+    msg(R, `${weak === 'mat' ? 'A woven mat' : RAW[weak].name} on the shelter wore through after many nights. ${shelterAt(R, b, i) < b.people.length ? 'Put more covers on it.' : ''}`, 'warn'); } }
 function shelterAt(R, b, i) {
   const cave = R.cave && R.cave[i] ? 40 : 0; const t = b.tiles[i]; if (!t) return cave;
   const frame = (t.pole || 0) + (t.log || 0) * .5, cover = (t.hide || 0) * 2 + (t.bark || 0) * .5 + (t.reed || 0) * .4 + (t.mat || 0) * 2;

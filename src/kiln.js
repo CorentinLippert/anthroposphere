@@ -71,6 +71,9 @@ function kPhysics(b, S) {
 function kUses(S) { const u = []; if (S.tunnels || S.blowers || S.bellows) u.push('draft'); if (S.blowers) u.push('blowpipe'); if (S.tubes) u.push('tube'); if (S.bellows) u.push('bellows'); return u; }
 function kilnPutToUse(b, k) { return !!((b.kilnUsed || {})[k] || (b.kilns || []).some(x => x.built && kUses(x.spec).includes(k))); }
 function kNear(R, b, k) { const S = R.S, x = k.tile % S, y = (k.tile / S) | 0, cx = b.camp % S, cy = (b.camp / S) | 0; return Math.abs(x - cx) + Math.abs(y - cy) <= 3; }
+// firings a fire pit or kiln stands before it cracks: clay walls bake harder with use, stone spalls in the heat
+function kLife(S) { return S.wall === 'clay' ? 50 : S.wall === 'stone' ? 30 : S.base === 'open' ? 1e9 : 80; }
+function kilnWorn(R, b, k) { if ((k.wear || 0) < 1) return ''; b.kilns = b.kilns.filter(x => x !== k); b.C -= k.C || 0; R.litC[k.tile] += k.C || 0; return ` After ${k.runs} firings the walls cracked apart: "${k.name}" must be built again.`; }
 function kilnBest(b) { let best = 0; for (const k of b.kilns || []) if (k.built && k.near && !k.spec.seal) best = Math.max(best, kPhysics(b, k.spec).T); return best; }
 // build: materials are taken now, the makers then spend days on it
 function kilnStart(R, b, S, name) {
@@ -114,7 +117,7 @@ function kilnRun(R, b, k, load, n) {
   if (!b.fire.lit && !b.known.fireMade) return { ok: false, text: 'Nobody can light it: the band has no fire.' };
   if (load && !(load.startsWith('f:') ? (b.finds[load.slice(2)] || {}).n >= n : (b.items[load] || 0) >= n)) return { ok: false, text: 'You do not have that much of it.' };
   const a = airOf(R, b.camp); burnFuel(R, b, fk, need);
-  k.runs++; const T = ph.T * (.95 + R.rnd() * .08), p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  k.runs++; const T = ph.T * (.95 + R.rnd() * .08); k.wear = (k.wear || 0) + (T > 1200 ? 2 : 1) / kLife(k.spec); const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const t = Math.round(T / 10) * 10, atm = ph.reducing ? 'smoky, starved of air (reducing)' : 'bright, with plenty of air (oxidising)';
   let text = `${who} fired "${k.name}". It peaked near ${t} °C, ${atm}. `, hit = null;
   const credit = key => { if (knowsFlag(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
@@ -136,6 +139,7 @@ function kilnRun(R, b, k, load, n) {
     else text += `The ${d.name} came out dry but still raw clay.`;
   } else text += 'It came out scorched, nothing else.';
   if (hit) { const ins = INSIGHTS.find(i => i.k === hit); text += ' ' + ins.s.replace('{n}', who); msg(R, ins.s.replace('{n}', who), 'good'); }
+  text += kilnWorn(R, b, k);
   k.last = { day: R.day, T, text }; (b.kilnLog = b.kilnLog || []).unshift({ day: R.day, k: k.name, T, text }); b.kilnLog.length = Math.min(b.kilnLog.length, 8);
   return { ok: true, text, hit, T };
 }
