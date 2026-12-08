@@ -26,8 +26,10 @@ function opensFor(b, screen) { return b.people.filter(p => p.enl && Object.keys(
 function workXp(R, b, d, n, v) {
   v *= 1 + .4 * musicLevel(b); // a band that sings together learns from its work faster
   const ad = b.people.filter(p => p.age >= 12); if (!ad.length || n <= 0) return;
-  ad.sort((x, y) => ((y.xp || {})[d] || 0) - ((x.xp || {})[d] || 0));
-  for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v); }
+  // the people actually doing the job learn from it first (villagers.js); then whoever has done it most
+  const doing = p => typeof ROLE_TRAINS !== 'undefined' && (ROLE_TRAINS[p.role] || []).includes(d) ? 1e6 : 0;
+  ad.sort((x, y) => doing(y) + ((y.xp || {})[d] || 0) - doing(x) - ((x.xp || {})[d] || 0));
+  for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v * (typeof xpMult === 'function' ? xpMult(p, d) : 1)); }
 }
 function wiseDay(R, b) {
   for (const p of b.people) if (p.enl) for (const d in p.enl) { const L = enlLevel(p, d); p.lvl = p.lvl || {}; if (L > (p.lvl[d] || 1)) { p.lvl[d] = L; msg(R, `${nameOf(R, p)} has grown into a ${MASTERY[L]} ${DISC[d].who}: a lifetime of ${DISC[d].name.toLowerCase()} shows in everything they do.`, 'good'); } }

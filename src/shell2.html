@@ -177,6 +177,22 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .tkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:0 0 8px}.tkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:1000px){.bgrid{grid-template-columns:1fr}}
+.vwin{width:380px}.vtop{display:flex;gap:12px;align-items:center}.vtop canvas{display:block;border-radius:50%}
+.vname{font-family:'Pixelify Sans',Rubik,sans-serif;font-size:24px;color:#f3d9a4;line-height:1.1}.vwho{font-size:13px;color:var(--mute)}
+.vtraits{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.vtraits span{font-size:12px;background:#45341f;color:#f0dcb4;padding:2px 8px;border-radius:10px;cursor:help}
+.vmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 4px}.vmodes button{min-height:34px;padding:4px;font-size:14px}
+.vrow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vrow select{flex:1;min-width:0}
+.vnow{background:var(--panel2);border-radius:8px;padding:8px 10px;margin:8px 0}.vnow small{font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:600}
+.vneeds{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}.vneeds div{display:flex;flex-direction:column;gap:2px}
+.vbar{display:block;height:6px;background:#0e1512;border-radius:3px;overflow:hidden;flex:1 1 auto;min-width:40px}.vneeds .vbar{flex:none;width:100%}.vbar i{display:block;height:100%;border-radius:3px}
+.vapt{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 10px;font-size:13px}.vapt b{color:var(--fire);letter-spacing:1px;font-weight:400}.vapt i{color:#5a4a36;font-style:normal}
+.vsk{display:grid;grid-template-columns:120px 1fr 90px;gap:8px;align-items:center;font-size:13px;margin:3px 0}.vsk b{font-weight:500;color:#f3d9a4;text-align:right;font-size:12px}
+.vlife{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}.vlife li{margin:2px 0}
+.vords{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.vords button{min-height:34px;padding:4px 6px;font-size:13px}
+.vpick{background:#3a2c16;border:1px solid var(--fire);border-radius:8px;padding:6px 10px;font-size:14px}
+.vgath{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:14px}.vgath button{text-align:left;min-height:32px;padding:4px 10px}
+.vstrip{position:absolute;left:10px;top:58px;display:none;gap:4px;max-width:calc(100% - 460px);overflow-x:auto;background:rgba(14,21,18,.9);border:1px solid var(--line);border-radius:10px;padding:5px}.vstrip.on{display:flex}
+.vchip{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0;padding:3px 4px;width:58px;flex:none;font-size:11px}.vchip.on{border-color:#f3d9a4;background:#3a2d1e}.vchip span{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vchip small{font-size:10px}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -202,7 +218,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
       <button data-t="move">Move camp</button>
       <button data-t="dig">Dig</button>
       <button data-t="plant">Plant seed</button>
+      <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
+    <div class="vstrip" id="vStrip" aria-label="The band: click a face"></div>
     <div class="ovl"><label for="overlay">Overlay</label>
       <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
@@ -214,6 +232,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="win" id="wFinds" style="left:110px;top:100px"><div class="wh"><b>Finds</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFinds"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
     <div class="win" id="wLedger" style="left:210px;top:90px"><div class="wh"><b>Ledger</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win vwin" id="wVill" style="left:10px;top:56px"><div class="wh"><b>Villager</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pVill"></div></div>
     <div class="win" id="wNotes" style="left:260px;top:110px"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
   </section>
   <aside>

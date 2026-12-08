@@ -9,14 +9,7 @@ function hAt(x, y) { // terrain height in pixels at any point, from the four cor
 }
 const firePos = () => { const b = R.band; return [b.camp % R.S + .55, ((b.camp / R.S) | 0) + .45]; };
 function seatOf(p, k, n) { const [fx, fy] = firePos(), a = k / Math.max(1, n) * Math.PI * 2 + .4; return [fx + Math.cos(a) * .32, fy + Math.sin(a) * .32]; }
-function assignRoles(b) {
-  const sig = JSON.stringify(b.jobs) + b.people.length + ':' + b.camp;
-  if (b._roleSig === sig) return; b._roleSig = sig;
-  const ad = b.people.filter(p => p.age >= 12).sort((a, c) => a.id - c.id); let k = 0;
-  for (const j of ['hunt', 'fish', 'forage', 'gather', 'craft', 'fire']) for (let n = 0; n < b.jobs[j] && k < ad.length; n++) ad[k++].role = j;
-  for (; k < ad.length; k++) ad[k].role = 'idle';
-  for (const p of b.people) if (p.age < 12) p.role = 'child';
-}
+// who does which job is decided in villagers.js (assignRoles), by aptitude, pins and orders
 function workSpot(b, p) {
   const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, rnd = Math.random;
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
@@ -39,6 +32,8 @@ function stepPeople(dt) {
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     v.t -= moving ? dt : 0;
     const goTo = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt); return; }
+    if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
       if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 1 + Math.random() * 3; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
@@ -64,7 +59,7 @@ function personLook(b, p, k) {
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const list = b._buckets.get(i); if (!list) return;
   list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) drawPerson(g, p, t);
+  for (const p of list) { if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();
@@ -83,6 +78,7 @@ function drawPerson(g, p, t) {
   if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
   else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
   else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
+  if (p.role === 'order' && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // skeleton
   let hipY = py - s * 1.05, lean = 0, fA = 0, fB = 0, sit = false, armF = .15, armB = -.15;
@@ -109,7 +105,7 @@ function drawPerson(g, p, t) {
   if (L.wear === 'cloak') { g.fillStyle = '#b88c5c'; g.beginPath(); g.moveTo(shX - s * .45 * d, shY - s * .05); g.lineTo(shX + s * .35 * d, shY - s * .05); g.lineTo(px + s * .3 * d, hipY + s * (sit ? .2 : .6)); g.lineTo(px - s * .6 * d, hipY + s * (sit ? .25 : .7)); g.closePath(); g.fill(); }
   // bundle on the back when bringing things home
   // what they bring home: in their arms at first; a tied bundle once there is cord; a basket or bag once something holds things
-  const way = v.carry && v.st === 'back' ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
+  const way = v.carry && (v.st === 'back' || v.st === 'oret') ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
   if (way === 'basket' || way === 'bag') { g.fillStyle = way === 'basket' ? '#b89a5a' : '#8a6040'; g.beginPath(); g.moveTo(shX - s * .2 * d, shY - s * .05); g.lineTo(shX - s * .85 * d, shY - s * .05); g.lineTo(shX - s * .75 * d, shY + s * .8); g.lineTo(shX - s * .3 * d, shY + s * .8); g.closePath(); g.fill();
     if (way === 'basket') { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .8; for (let q = 1; q < 4; q++) { g.beginPath(); g.moveTo(shX - s * .22 * d, shY + q * s * .2); g.lineTo(shX - s * .82 * d, shY + q * s * .2); g.stroke(); } }
     g.fillStyle = ccol; g.beginPath(); g.ellipse(shX - s * .52 * d, shY - s * .05, s * .3, s * .14, 0, 0, 7); g.fill(); }
@@ -151,3 +147,52 @@ function drawPerson(g, p, t) {
   if (pose === 'bend' && v.st === 'work' && p.role === 'forage' && (caps.contain || 0) >= 20) { g.fillStyle = '#b8a26a'; g.fillRect(px - s * .9 * d - s * .3, py - s * .55, s * .6, s * .5); }
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+
+// ---- walking out a direct order (villagers.js gives it and settles what it brings)
+function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
+  const o = p.ord, S = R.S; if (!moving) return;
+  if (v.wait > 0) { v.wait -= dt; v.opose = 'stand'; return; } // stubborn: a moment's grumbling first
+  const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
+  const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
+  const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.mat ? 'gather' : null; p.fetch = o.mat; if (goTo(seat[0], seat[1], sp * .9)) { const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); if (typeof toast === 'function') toast(t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };
+  if (o.kind === 'go' || o.kind === 'gather') {
+    if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : 3 + 6 / (1 + aptScore(p, 'gather')); } return; }
+    if (o.st === 'work') { o.t -= dt; const forest = o.mat && GATHER[o.mat] && (GATHER[o.mat].src === 'forest' || GATHER[o.mat].src === 'conifer');
+      v.opose = o.kind === 'go' ? 'stand' : forest && o.mat !== 'stick' ? 'chop' : 'bend'; v.st = 'work';
+      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) toast(t); } else o.st = 'home'; } return; }
+    if (o.st === 'stay') { v.opose = 'stand'; if (R.day - o.day > TICKS_PER_DAY * 2) o.st = 'home'; return; } // they wait there until you call them back or give a new order
+    if (o.st === 'home') { v.st = 'oret'; home(); }
+    return;
+  }
+  if (o.kind === 'scout') {
+    if (!o.path) o.path = scoutPath(b, p);
+    if (o.st === 'start') o.st = 0;
+    if (typeof o.st === 'number' && o.st < o.path.length) { v.opose = 'walk'; v.st = 'ord'; const [tx, ty] = o.path[o.st]; if (goTo(tx, ty, sp)) o.st++; return; }
+    v.st = 'oret'; home(); return;
+  }
+  if (o.kind === 'learn') {
+    const m = b.people.find(q => q.id === o.master); if (!m || !m.v) return;
+    const tx = m.v.x + .28 * (m.v.dir || 1), ty = m.v.y + .18;
+    if (goTo(tx, ty, sp * 1.1)) { v.st = 'work'; v.dir = -(m.v.dir || 1); const ms = m.v.st; v.opose = ms === 'go' || ms === 'back' || ms === 'ord' || ms === 'oret' ? 'walk' : ms === 'work' ? ({ forage: 'bend', hunt: 'stand', fish: 'spear', gather: 'chop', craft: 'knap', fire: 'drill' }[m.role] || 'sit') : 'sit'; }
+    else { v.opose = 'walk'; v.st = 'ord'; }
+    return;
+  }
+  if (o.kind === 'rest') { if (goTo(seat[0], seat[1], sp * .7)) { v.opose = 'sit'; v.st = 'rest'; } else v.opose = 'walk'; }
+}
+// a "go there" order: they look around where they stand
+function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) return ''; o.looked = true;
+  const before = (b.samples || []).length; const nm = nameOf(R, p); xp(p, 'nature', .5 * xpMult(p, 'nature'));
+  const curious = (p.traits || []).includes('curious') ? 2 : 1;
+  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx, GATHER[m].src, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx, GATHER[m].src, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
+  return (b.samples || []).length > before ? `${nm} picked up something new.` : `${nm} is there, looking around. Give another order, or call ${pronoun(p, 'them')} back.`; }
+// a loop out into land nobody has seen, then home
+function scoutPath(b, p) {
+  const S = R.S, F = fog(), cx = b.camp % S, cy = (b.camp / S) | 0; let best = null, bs = -1;
+  for (let t = 0; t < 40; t++) { const a = hash2(p.id + t, R.day, 5) * Math.PI * 2, r = 7 + hash2(t, p.id, R.day) * 7, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
+    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || R.type[y * S + x] === 1) continue; let un = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i = (y + dy) * S + x + dx; if (i >= 0 && i < R.N && !F.explored[i]) un++; } if (un > bs) { bs = un; best = [x, y, a]; } }
+  if (!best) return [[cx + .5, cy + .5]];
+  const [x, y, a] = best, side = [Math.round(cx + Math.cos(a + .5) * 6), Math.round(cy + Math.sin(a + .5) * 6)];
+  return [[(cx + x) / 2 + .5, (cy + y) / 2 + .5], [x + .5, y + .5], [clamp(side[0], 0, S - 1) + .5, clamp(side[1], 0, S - 1) + .5]].filter(([px, py]) => R.type[(py | 0) * S + (px | 0)] !== 1);
+}
+function drawSelRing(g, p) { const v = p.v, z = cam.z, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, s = z * .17;
+  g.strokeStyle = '#f3d9a4'; g.lineWidth = Math.max(1.5, z / 40); g.beginPath(); g.ellipse(px, py, s * 1.25, s * .5, 0, 0, 7); g.stroke(); }

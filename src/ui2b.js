@@ -94,6 +94,7 @@ function drawStatic(g, r, t) {
       if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
+        if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
       if (R.type[i] === 1 && z > 10 && hash2(x, y, 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
     }
@@ -138,7 +139,7 @@ function stepCache(now, budget) {
 const cacheKey = () => [ui.overlay, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
   if (!R) return;
-  vertexHeights();
+  vertexHeights(); if (typeof villFollow === 'function') villFollow();
   const r = map.getBoundingClientRect(), W = r.width, H = r.height, g = mg, z = cam.z, S = R.S, t = now / 1000;
   let C = ui.cache;
   const settled = now - (ui.zoomT || 0) > 160, key = cacheKey();
@@ -151,10 +152,10 @@ function drawIso(now) {
   g.drawImage(C.cv, C.cx * k - cam.x, C.cy * k - cam.y, C.W * CACHE_M * k, C.H * CACHE_M * k);
   // what is on screen now
   const vis = [];
-  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
+  for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   bucketPeople();
-  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
   if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
@@ -163,7 +164,18 @@ function drawIso(now) {
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
+  if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (ui.hoverTile >= 0 && ui.tool !== 'inspect') outline(ui.hoverTile, '#f2a43a');
+}
+// extra ground detail when the view is close enough to see single blades and stones
+function closeGround(g, i, x, y, cx, cy, z) {
+  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round(10 + herb * 40);
+  g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
+  for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92), [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
+    g.strokeStyle = dry ? (k % 3 ? '#b39a58' : '#9c8648') : (k % 3 ? 'rgba(70,110,40,.85)' : 'rgba(120,160,70,.85)'); g.beginPath(); g.moveTo(px, py); g.lineTo(px - hh * .35, py - hh); g.moveTo(px, py); g.lineTo(px + hh * .3, py - hh * .9); g.stroke(); }
+  for (let k = 0; k < (stony ? 9 : 3); k++) { const [px, py] = tp(cx, cy, z, hash2(x, y * 3 + k, 94), hash2(y, x * 3 + k, 95)), r = z * (.015 + hash2(k, x, 96) * .025);
+    g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(px, py + r * .3, r * 1.2, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#a9a394'; g.beginPath(); g.ellipse(px - r * .2, py, r, r * .6, 0, 0, 7); g.fill(); }
+  if (!dry && herb > .4) for (let k = 0; k < 4; k++) { if (hash2(x, y, 97 + k) > .5) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 98), hash2(y, k, 99)); g.fillStyle = ['#e8d36a', '#f1efe6', '#b98fd0', '#e89a5a'][k]; g.beginPath(); g.arc(px, py - z * .03, Math.max(1.2, z * .012), 0, 7); g.fill(); }
 }
 function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - z * .5); g.lineTo(cx + z, cy); g.lineTo(cx, cy + z * .5); g.lineTo(cx - z, cy); g.closePath(); g.stroke(); }
 // local tile coords (u,v in 0..1) → screen
@@ -171,9 +183,9 @@ function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * 
 // Trees are drawn once per zoom level into small sprites, then stamped: this keeps panning and zooming smooth
 const TREES = { z: 0, dpr: 0, m: new Map() };
 function treeSprite(zIgnored, conifer, size, hfac, hueB, autumn) {
-  const z = 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
+  const z = zIgnored >= 60 ? 160 : 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
   if (TREES.dpr !== dpr) { TREES.dpr = dpr; TREES.m.clear(); }
-  const key = (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
+  const key = z + '|' + (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
   cv = document.createElement('canvas'); cv.width = Math.ceil(z * 1.2 * dpr); cv.height = Math.ceil(z * 2 * dpr); const g = cv.getContext('2d'); g.scale(cv.width / (z * 1.2), cv.height / (z * 2));
   const px = z * .6, py = z * 1.8, hgt = z * 1.1 * size * hfac;
       g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
@@ -200,7 +212,8 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
     for (const [u, v, k] of pts) {
       const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
       const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
-      g.drawImage(sp, px - z * .6, py - z * 1.8, z * 1.2, z * 2);
+      const tf = z >= 60 ? 1.7 : 1; // in the close-up, trees stand well above the people
+      g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
     }
   }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
@@ -292,8 +305,8 @@ map.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
 });
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved)) return; const t = tileAt(e); if (t >= 0) clickTile(t); });
-map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 80), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
   if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }

@@ -177,6 +177,22 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .tkey{display:flex;gap:12px;flex-wrap:wrap;font-size:12.5px;color:var(--mute);margin:0 0 8px}.tkey i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 @media(max-width:1000px){.bgrid{grid-template-columns:1fr}}
+.vwin{width:380px}.vtop{display:flex;gap:12px;align-items:center}.vtop canvas{display:block;border-radius:50%}
+.vname{font-family:'Pixelify Sans',Rubik,sans-serif;font-size:24px;color:#f3d9a4;line-height:1.1}.vwho{font-size:13px;color:var(--mute)}
+.vtraits{display:flex;gap:5px;flex-wrap:wrap;margin-top:4px}.vtraits span{font-size:12px;background:#45341f;color:#f0dcb4;padding:2px 8px;border-radius:10px;cursor:help}
+.vmodes{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:12px 0 4px}.vmodes button{min-height:34px;padding:4px;font-size:14px}
+.vrow{display:flex;gap:8px;align-items:center;margin:6px 0;font-size:14px}.vrow select{flex:1;min-width:0}
+.vnow{background:var(--panel2);border-radius:8px;padding:8px 10px;margin:8px 0}.vnow small{font-size:11px;letter-spacing:.08em;color:var(--mute);font-weight:600}
+.vneeds{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:13px}.vneeds div{display:flex;flex-direction:column;gap:2px}
+.vbar{display:block;height:6px;background:#0e1512;border-radius:3px;overflow:hidden;flex:1 1 auto;min-width:40px}.vneeds .vbar{flex:none;width:100%}.vbar i{display:block;height:100%;border-radius:3px}
+.vapt{display:grid;grid-template-columns:1fr auto 1fr auto;gap:2px 10px;font-size:13px}.vapt b{color:var(--fire);letter-spacing:1px;font-weight:400}.vapt i{color:#5a4a36;font-style:normal}
+.vsk{display:grid;grid-template-columns:120px 1fr 90px;gap:8px;align-items:center;font-size:13px;margin:3px 0}.vsk b{font-weight:500;color:#f3d9a4;text-align:right;font-size:12px}
+.vlife{margin:0;padding-left:18px;font-size:13px;color:var(--mute)}.vlife li{margin:2px 0}
+.vords{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}.vords button{min-height:34px;padding:4px 6px;font-size:13px}
+.vpick{background:#3a2c16;border:1px solid var(--fire);border-radius:8px;padding:6px 10px;font-size:14px}
+.vgath{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:14px}.vgath button{text-align:left;min-height:32px;padding:4px 10px}
+.vstrip{position:absolute;left:10px;top:58px;display:none;gap:4px;max-width:calc(100% - 460px);overflow-x:auto;background:rgba(14,21,18,.9);border:1px solid var(--line);border-radius:10px;padding:5px}.vstrip.on{display:flex}
+.vchip{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0;padding:3px 4px;width:58px;flex:none;font-size:11px}.vchip.on{border-color:#f3d9a4;background:#3a2d1e}.vchip span{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vchip small{font-size:10px}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -202,7 +218,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
       <button data-t="move">Move camp</button>
       <button data-t="dig">Dig</button>
       <button data-t="plant">Plant seed</button>
+      <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
+    <div class="vstrip" id="vStrip" aria-label="The band: click a face"></div>
     <div class="ovl"><label for="overlay">Overlay</label>
       <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
@@ -214,6 +232,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="win" id="wFinds" style="left:110px;top:100px"><div class="wh"><b>Finds</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFinds"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
     <div class="win" id="wLedger" style="left:210px;top:90px"><div class="wh"><b>Ledger</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win vwin" id="wVill" style="left:10px;top:56px"><div class="wh"><b>Villager</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pVill"></div></div>
     <div class="win" id="wNotes" style="left:260px;top:110px"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
   </section>
   <aside>
@@ -1340,6 +1359,7 @@ function bandStep(R, planet) {
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
   sampleStep(R, b);
+  if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
@@ -2251,8 +2271,10 @@ function opensFor(b, screen) { return b.people.filter(p => p.enl && Object.keys(
 function workXp(R, b, d, n, v) {
   v *= 1 + .4 * musicLevel(b); // a band that sings together learns from its work faster
   const ad = b.people.filter(p => p.age >= 12); if (!ad.length || n <= 0) return;
-  ad.sort((x, y) => ((y.xp || {})[d] || 0) - ((x.xp || {})[d] || 0));
-  for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v); }
+  // the people actually doing the job learn from it first (villagers.js); then whoever has done it most
+  const doing = p => typeof ROLE_TRAINS !== 'undefined' && (ROLE_TRAINS[p.role] || []).includes(d) ? 1e6 : 0;
+  ad.sort((x, y) => doing(y) + ((y.xp || {})[d] || 0) - doing(x) - ((x.xp || {})[d] || 0));
+  for (let k = 0; k < Math.min(n, ad.length); k++) { const p = R.rnd() < .75 ? ad[k] : ad[Math.floor(R.rnd() * ad.length)]; xp(p, d, v * (typeof xpMult === 'function' ? xpMult(p, d) : 1)); }
 }
 function wiseDay(R, b) {
   for (const p of b.people) if (p.enl) for (const d in p.enl) { const L = enlLevel(p, d); p.lvl = p.lvl || {}; if (L > (p.lvl[d] || 1)) { p.lvl[d] = L; msg(R, `${nameOf(R, p)} has grown into a ${MASTERY[L]} ${DISC[d].who}: a lifetime of ${DISC[d].name.toLowerCase()} shows in everything they do.`, 'good'); } }
@@ -2467,6 +2489,196 @@ function projGiveUp(R, b, P) {
   msg(R, `The band gave up "${P.name}".`, 'warn');
 }
 function benchMax(b) { return projOn(b) ? 7 : 5; } // planning together lets people hold more parts of an idea in mind
+// ---------------------------------------------------------------- villagers: every person is someone
+// Each person has a sex, a family, two personality traits and six aptitudes they are born with.
+// Aptitudes and traits change how fast they learn each discipline. The player can leave a person on
+// autopilot (the band gives them the job they suit best), pin them to one job, or give a direct order.
+const APT = ['str', 'hands', 'endu', 'eyes', 'mem', 'voice'];
+const APT_NAME = { str: 'Strength', hands: 'Nimble hands', endu: 'Endurance', eyes: 'Keen eyes', mem: 'Memory', voice: 'Voice' };
+const TRAITS = {
+  curious:     { name: 'Curious', fx: 'Learns from nature faster, and notices unknown things when sent out' },
+  patient:     { name: 'Patient', fx: 'Learns slow crafts and healing faster' },
+  bold:        { name: 'Bold', fx: 'Learns hunting faster' },
+  cautious:    { name: 'Cautious', fx: 'Learns gathering faster; walks slower when sent far' },
+  sociable:    { name: 'Sociable', fx: 'Learns music and storytelling faster' },
+  solitary:    { name: 'Solitary', fx: 'Learns fishing and nature watching faster' },
+  storyteller: { name: 'Storyteller', fx: 'Learns storytelling much faster' },
+  stubborn:    { name: 'Stubborn', fx: 'Hesitates before following an order' },
+  playful:     { name: 'Playful', fx: 'Learns music faster' },
+  thoughtful:  { name: 'Thoughtful', fx: 'Learns philosophy and spirituality faster' },
+};
+const TRAIT_XP = { curious: { nature: 1.3, thought: 1.1 }, patient: { craft: 1.2, heal: 1.25, weapons: 1.1 }, bold: { hunt: 1.25 }, cautious: { gather: 1.15 }, sociable: { music: 1.2, story: 1.2 }, solitary: { fish: 1.2, nature: 1.1 }, storyteller: { story: 1.5 }, playful: { music: 1.3 }, thoughtful: { thought: 1.3, spirit: 1.2 } };
+// which aptitudes help each discipline
+const DISC_APT = { craft: ['hands', 'mem'], weapons: ['hands', 'str'], build: ['str', 'hands'], hunt: ['str', 'eyes'], gather: ['eyes', 'endu'], fish: ['eyes', 'hands'], wood: ['str', 'endu'], music: ['voice'], story: ['voice', 'mem'], thought: ['mem'], nature: ['eyes', 'mem'], spirit: ['voice', 'mem'], heal: ['hands', 'mem'] };
+// which discipline each daily job trains (used to choose who does what on autopilot)
+const JOB_DISC = { forage: 'gather', hunt: 'hunt', fish: 'fish', gather: 'wood', craft: 'craft', fire: 'build' };
+const ROLE_TRAINS = { forage: ['gather', 'nature'], gather: ['gather', 'wood'], hunt: ['hunt'], fish: ['fish'], craft: ['craft', 'weapons', 'build'], fire: ['build'] };
+const JOB_NAME = { forage: 'Forager', hunt: 'Hunter', fish: 'Fisher', gather: 'Gatherer', craft: 'Maker', fire: 'Fire keeper' };
+const JOB_ORDER = ['hunt', 'fish', 'forage', 'gather', 'craft', 'fire'];
+
+function initVillager(R, b, p) {
+  if (p.apt) return p;
+  const h = k => hash2(p.id, 300 + k, R.seed);
+  p.sex = p.sex || (h(0) < .5 ? 'f' : 'm');
+  p.apt = {}; for (let k = 0; k < APT.length; k++) p.apt[APT[k]] = 1 + Math.min(4, Math.floor((h(1 + k) + h(10 + k)) * 2.5));
+  if (p.age < 12) p.apt.str = Math.max(1, p.apt.str - 1);
+  const ks = Object.keys(TRAITS), a = Math.floor(h(20) * ks.length); let c = Math.floor(h(21) * (ks.length - 1)); if (c >= a) c++;
+  p.traits = [ks[a], ks[c]];
+  p.mode = p.mode || 'auto';
+  p.life = p.life || [];
+  nameOf(R, p);
+  return p;
+}
+function aptScore(p, d) { const A = DISC_APT[d] || []; if (!A.length || !p.apt) return 3; return A.reduce((s, k) => s + p.apt[k], 0) / A.length; }
+// how fast this person learns discipline d: aptitudes and traits
+function xpMult(p, d) {
+  if (!p.apt) return 1; let m = .4 + .2 * aptScore(p, d); // 1 star .6, 3 stars 1.0, 5 stars 1.4
+  for (const t of p.traits || []) m *= (TRAIT_XP[t] || {})[d] || 1;
+  return m;
+}
+function lifeLog(R, p, text) { (p.life = p.life || []).unshift({ day: R.day, text }); if (p.life.length > 12) p.life.length = 12; }
+function pronoun(p, k) { const f = p.sex === 'f'; return { they: f ? 'she' : 'he', them: f ? 'her' : 'him', their: f ? 'her' : 'his' }[k]; }
+
+// the band at the start: pairs of adults become couples, children get parents
+function initFamilies(R, b) {
+  if (b._fam) return; b._fam = true;
+  for (const p of b.people) initVillager(R, b, p);
+  const ad = b.people.filter(p => p.age >= 18), kids = b.people.filter(p => p.age < 18);
+  const f = ad.filter(p => p.sex === 'f'), m = ad.filter(p => p.sex === 'm');
+  for (let k = 0; k < Math.min(f.length, m.length) - 1; k++) { f[k].partner = m[k].id; m[k].partner = f[k].id; }
+  kids.forEach((c, k) => { const mo = f.length ? f[k % f.length] : ad[k % Math.max(1, ad.length)]; if (!mo) return; c.mother = mo.id; if (mo.partner != null) c.father = mo.partner; });
+}
+function personById(b, id) { return id == null ? null : b.people.find(q => q.id === id) || null; }
+function familyLine(R, b, p) {
+  const out = [], mo = personById(b, p.mother), fa = personById(b, p.father), pa = personById(b, p.partner);
+  const kids = b.people.filter(q => q.mother === p.id || q.father === p.id);
+  if (p.age < 16 && (mo || fa)) out.push((p.sex === 'f' ? 'Daughter of ' : 'Son of ') + [mo, fa].filter(Boolean).map(q => nameOf(R, q)).join(' and '));
+  if (pa) out.push('Partner of ' + nameOf(R, pa));
+  if (kids.length) out.push((p.sex === 'f' ? 'Mother of ' : 'Father of ') + kids.slice(0, 3).map(q => nameOf(R, q)).join(', ') + (kids.length > 3 ? '…' : ''));
+  if (!out.length && p.age >= 50) out.push('An elder of the band');
+  return out.join(' · ');
+}
+
+// Who does what. Pinned people keep their job; ordered people are away from the daily jobs;
+// everyone else on autopilot is given the open job they suit best (aptitude and experience).
+function assignRoles(b) {
+  const ad = b.people.filter(p => p.age >= 12);
+  const sig = JSON.stringify(b.jobs) + ad.map(p => p.id + (p.mode || 'a')[0] + (p.pin || '')).join(',') + b.people.length;
+  if (b._roleSig === sig) return; b._roleSig = sig;
+  const left = {}; for (const j of JOB_ORDER) left[j] = b.jobs[j] || 0;
+  const free = [];
+  for (const p of ad) {
+    if (p.mode === 'order' && p.ord) { p.role = 'order'; continue; }
+    if (p.mode === 'pin' && p.pin && left[p.pin] > 0) { p.role = p.pin; left[p.pin]--; continue; }
+    if (p.mode === 'pin' && p.pin) { p.role = p.pin; continue; } // pinned beyond the count still does the job
+    free.push(p);
+  }
+  for (const j of JOB_ORDER) while (left[j] > 0 && free.length) {
+    let bi = 0, bs = -1e9;
+    free.forEach((p, k) => { const d = JOB_DISC[j], s = aptScore(p, d) + ((p.xp || {})[d] || 0) / 60 + (p.role === j ? .8 : 0) + (p.health < .5 ? -3 : 0); if (s > bs) { bs = s; bi = k; } });
+    free[bi].role = j; free.splice(bi, 1); left[j]--;
+  }
+  for (const p of free) p.role = 'idle';
+  for (const p of b.people) if (p.age < 12) p.role = 'child';
+}
+function pinPerson(R, b, p, job) { // the player keeps this person on one job
+  initVillager(R, b, p); endOrder(R, b, p, true);
+  if (!job) { p.mode = 'auto'; p.pin = null; b._roleSig = null; return; }
+  if (p.role !== job) { // move one place in the job counts so the band's totals still add up
+    const n = adults(b); let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
+    if (sum >= n) { const from = p.role in b.jobs && b.jobs[p.role] > 0 ? p.role : JOB_ORDER.filter(j => j !== job && b.jobs[j] > 0).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; if (from) b.jobs[from]--; }
+    b.jobs[job] = (b.jobs[job] || 0) + 1;
+  }
+  p.mode = 'pin'; p.pin = job; b._roleSig = null;
+}
+// a job count went down: people pinned beyond it go back to autopilot
+function syncPins(b) {
+  for (const j of JOB_ORDER) { const pins = b.people.filter(p => p.mode === 'pin' && p.pin === j); while (pins.length > (b.jobs[j] || 0)) { const p = pins.pop(); p.mode = 'auto'; p.pin = null; } }
+  b._roleSig = null;
+}
+
+// ---- direct orders. The walking happens in the view (people.js); the effects are here.
+// kinds: go (walk to a tile and look around), gather (bring back an armful from a tile), scout (walk out
+// into the unknown and come back), learn (work beside a master), rest (stay by the fire and heal)
+const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire' };
+function giveOrder(R, b, p, o) {
+  initVillager(R, b, p);
+  if (p.age < 12 && o.kind !== 'rest') return 'Children stay near the camp.';
+  if (p.mode === 'order' && p.ord) endOrder(R, b, p, true);
+  const from = p.mode === 'pin' ? null : (p.role in b.jobs ? p.role : null);
+  if (from && b.jobs[from] > 0) b.jobs[from]--; // they leave their daily job while they do it
+  p.ord = Object.assign({ day: R.day, from, prevMode: p.mode, prevPin: p.pin, st: 'start' }, o);
+  p.mode = 'order'; b._roleSig = null;
+  if (p.v) { p.v.st = 'ord'; p.v.carry = null; p.v.wait = (p.traits || []).includes('stubborn') ? 1.5 : 0; }
+  return '';
+}
+function endOrder(R, b, p, quiet) {
+  const o = p.ord; if (!o) return; p.ord = null;
+  p.mode = o.prevMode && o.prevMode !== 'order' ? o.prevMode : 'auto'; p.pin = o.prevPin;
+  if (o.from) { const n = adults(b); let sum = 0; for (const k in b.jobs) sum += b.jobs[k]; if (sum < n) b.jobs[o.from]++; }
+  b._roleSig = null; if (p.v) { p.v.st = 'back'; p.v.carry = null; }
+}
+// what can be taken from a tile by hand
+function gatherOptions(R, b, i) {
+  const tags = tileTags(R, i), caps = b.caps || {}, out = [];
+  for (const k in GATHER) { const g = GATHER[k]; if (!tags.includes(g.src)) continue;
+    const ms = matState(b, k);
+    let why = ms === 3 ? '' : ms ? 'nobody has found a use for it yet' : '';
+    if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) why = `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
+    out.push({ k, known: ms >= 1, sample: !ms, why }); }
+  return out;
+}
+function carryMult(b) { const c = b.caps || {}; return (c.contain || 0) >= 30 ? 2.5 : (hasCord(b) && knowsFlag(b, 'lash') ? 1.6 : 1); }
+// the person is back at camp with what they carried
+function deliverOrder(R, b, p) {
+  const o = p.ord; if (!o) return '';
+  const nm = nameOf(R, p); let text = '';
+  if (o.kind === 'gather' && o.mat) {
+    const ms = matState(b, o.mat);
+    if (!ms) { if (takeFromWorld(R, o.mat, o.idx, 1) >= 1) { addItem(b, o.mat, 1); noticeSample(R, b, o.mat, nm); text = `${nm} brought back a sample of something new.`; lifeLog(R, p, `Brought the band its first ${SAMPLE[o.mat] ? SAMPLE[o.mat].look : o.mat}.`); } }
+    else { const g = GATHER[o.mat]; let got = g.rate * 2.5 * carryMult(b) * (.7 + .1 * aptScore(p, 'gather'));
+      if (g.need) for (const c in g.need) if (((b.caps || {})[c] || 0) < g.need[c]) got *= g.slow || 0;
+      got = takeFromWorld(R, o.mat, o.idx, Math.round(got * 10) / 10); if (got > 0) { addItem(b, o.mat, got); text = `${nm} brought back ${Math.round(got * 10) / 10} ${typeof itemName === 'function' ? itemName(o.mat).toLowerCase() : o.mat}.`; xp(p, 'gather', .5 * xpMult(p, 'gather')); }
+      else text = `${nm} found nothing left to take there.`; }
+  }
+  if (o.kind === 'scout') { xp(p, 'nature', (o.kind === 'scout' ? 1.5 : .5) * xpMult(p, 'nature'));
+    const curious = (p.traits || []).includes('curious') ? 2 : 1;
+    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
+      if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while out ${o.kind === 'scout' ? 'scouting' : 'walking'}.`); } } }
+    if (o.kind === 'scout') { text = text || `${nm} is back from scouting.`; lifeLog(R, p, 'Went scouting into unknown land.'); }
+  }
+  endOrder(R, b, p, true);
+  return text;
+}
+// orders that last over time (learning, resting) and the life story, once per tick
+function villagerStep(R, b) {
+  if (!b || b.gone) return;
+  initFamilies(R, b);
+  for (const p of b.people) {
+    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, R.seed) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); } lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
+    const o = p.ord;
+    if (o && o.kind === 'learn') { const m = personById(b, o.master); if (!m) { endOrder(R, b, p, true); continue; }
+      const d = o.disc; xp(p, d, .12 * xpMult(p, d) * (enl(m, d) ? 2 : 1));
+      for (const k in m.skills || {}) if ((m.skills[k] || 0) > ((p.skills || {})[k] || 0)) { p.skills = p.skills || {}; p.skills[k] = Math.min(m.skills[k], (p.skills[k] || 0) + .006 * (.6 + .1 * aptScore(p, 'craft'))); }
+      if (R.day - o.day >= TICKS_PER_DAY * 3) { lifeLog(R, p, `Spent three days learning ${DISC[d].name.toLowerCase()} beside ${nameOf(R, m)}.`); lifeLog(R, m, `Taught ${nameOf(R, p)} ${DISC[d].name.toLowerCase()}.`); endOrder(R, b, p, true); } }
+    if (o && o.kind === 'rest') { if (p.health < 1) p.health = Math.min(1, p.health + .004); if (p.health >= .95 || R.day - o.day >= TICKS_PER_DAY * 4) endOrder(R, b, p, true); }
+    // the life story: noticed from what changed since yesterday
+    const L = p._lw || (p._lw = { h: p.health, sk: Object.assign({}, p.skills || {}), enl: Object.assign({}, p.enl || {}), lvl: Object.assign({}, p.lvl || {}), age: Math.floor(p.age) });
+    if (p.health < L.h - .15) lifeLog(R, p, p.health < .5 ? 'Was badly hurt or fell very ill.' : 'Was hurt or fell ill.');
+    for (const k in p.skills || {}) if ((p.skills[k] || 0) >= .15 && !((L.sk[k] || 0) >= .15)) lifeLog(R, p, (p.skills[k] >= .99 && !L.sk[k] ? 'Discovered how to ' : 'Learned how to ') + (k === 'fire' ? 'make fire' : (typeof techName0 === 'function' ? techName0(k) : k).toLowerCase()) + '.');
+    for (const d in p.enl || {}) if (!L.enl[d]) lifeLog(R, p, `Became the band's ${DISC[d].who}.`);
+    for (const d in p.lvl || {}) if ((p.lvl[d] || 1) > (L.lvl[d] || 1)) lifeLog(R, p, `Grew into a ${MASTERY[p.lvl[d]]} ${DISC[d].who}.`);
+    if (p.age >= 12 && L.age < 12) lifeLog(R, p, 'Old enough to work beside the adults.');
+    if (p.age >= 16 && L.age < 16 && p.partner == null) { const c = b.people.find(q => q !== p && q.age >= 16 && q.partner == null && q.sex && q.sex !== p.sex && Math.abs(q.age - p.age) < 12); if (c && R.rnd() < .5) { p.partner = c.id; c.partner = p.id; lifeLog(R, p, `Became the partner of ${nameOf(R, c)}.`); lifeLog(R, c, `Became the partner of ${nameOf(R, p)}.`); } }
+    p._lw = { h: p.health, sk: Object.assign({}, p.skills || {}), enl: Object.assign({}, p.enl || {}), lvl: Object.assign({}, p.lvl || {}), age: Math.floor(p.age) };
+  }
+  // the dead are remembered by their family
+  const ids = new Set(b.people.map(q => q.id));
+  for (const id of b._alive || []) if (!ids.has(id)) { const dead = (b._names || {})[id] || 'a loved one', kin = (b._kin || {})[id] || [];
+    for (const q of b.people) if (q.partner === id || q.mother === id || q.father === id || kin.includes(q.id)) { lifeLog(R, q, `Mourned ${dead}.`); if (q.partner === id) q.partner = null; } }
+  b._alive = [...ids]; b._names = {}; b._kin = {}; for (const q of b.people) { b._names[q.id] = q.name; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); }
+  assignRoles(b);
+}
 
 </script>
 <script>
@@ -2656,6 +2868,7 @@ function drawStatic(g, r, t) {
       if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
+        if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
       if (R.type[i] === 1 && z > 10 && hash2(x, y, 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
     }
@@ -2700,7 +2913,7 @@ function stepCache(now, budget) {
 const cacheKey = () => [ui.overlay, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
   if (!R) return;
-  vertexHeights();
+  vertexHeights(); if (typeof villFollow === 'function') villFollow();
   const r = map.getBoundingClientRect(), W = r.width, H = r.height, g = mg, z = cam.z, S = R.S, t = now / 1000;
   let C = ui.cache;
   const settled = now - (ui.zoomT || 0) > 160, key = cacheKey();
@@ -2713,10 +2926,10 @@ function drawIso(now) {
   g.drawImage(C.cv, C.cx * k - cam.x, C.cy * k - cam.y, C.W * CACHE_M * k, C.H * CACHE_M * k);
   // what is on screen now
   const vis = [];
-  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
+  for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   bucketPeople();
-  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); }
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
   if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
@@ -2725,7 +2938,18 @@ function drawIso(now) {
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
+  if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (ui.hoverTile >= 0 && ui.tool !== 'inspect') outline(ui.hoverTile, '#f2a43a');
+}
+// extra ground detail when the view is close enough to see single blades and stones
+function closeGround(g, i, x, y, cx, cy, z) {
+  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round(10 + herb * 40);
+  g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
+  for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92), [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
+    g.strokeStyle = dry ? (k % 3 ? '#b39a58' : '#9c8648') : (k % 3 ? 'rgba(70,110,40,.85)' : 'rgba(120,160,70,.85)'); g.beginPath(); g.moveTo(px, py); g.lineTo(px - hh * .35, py - hh); g.moveTo(px, py); g.lineTo(px + hh * .3, py - hh * .9); g.stroke(); }
+  for (let k = 0; k < (stony ? 9 : 3); k++) { const [px, py] = tp(cx, cy, z, hash2(x, y * 3 + k, 94), hash2(y, x * 3 + k, 95)), r = z * (.015 + hash2(k, x, 96) * .025);
+    g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(px, py + r * .3, r * 1.2, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#a9a394'; g.beginPath(); g.ellipse(px - r * .2, py, r, r * .6, 0, 0, 7); g.fill(); }
+  if (!dry && herb > .4) for (let k = 0; k < 4; k++) { if (hash2(x, y, 97 + k) > .5) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 98), hash2(y, k, 99)); g.fillStyle = ['#e8d36a', '#f1efe6', '#b98fd0', '#e89a5a'][k]; g.beginPath(); g.arc(px, py - z * .03, Math.max(1.2, z * .012), 0, 7); g.fill(); }
 }
 function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - z * .5); g.lineTo(cx + z, cy); g.lineTo(cx, cy + z * .5); g.lineTo(cx - z, cy); g.closePath(); g.stroke(); }
 // local tile coords (u,v in 0..1) → screen
@@ -2733,9 +2957,9 @@ function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * 
 // Trees are drawn once per zoom level into small sprites, then stamped: this keeps panning and zooming smooth
 const TREES = { z: 0, dpr: 0, m: new Map() };
 function treeSprite(zIgnored, conifer, size, hfac, hueB, autumn) {
-  const z = 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
+  const z = zIgnored >= 60 ? 160 : 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
   if (TREES.dpr !== dpr) { TREES.dpr = dpr; TREES.m.clear(); }
-  const key = (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
+  const key = z + '|' + (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
   cv = document.createElement('canvas'); cv.width = Math.ceil(z * 1.2 * dpr); cv.height = Math.ceil(z * 2 * dpr); const g = cv.getContext('2d'); g.scale(cv.width / (z * 1.2), cv.height / (z * 2));
   const px = z * .6, py = z * 1.8, hgt = z * 1.1 * size * hfac;
       g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
@@ -2762,7 +2986,8 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
     for (const [u, v, k] of pts) {
       const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
       const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
-      g.drawImage(sp, px - z * .6, py - z * 1.8, z * 1.2, z * 2);
+      const tf = z >= 60 ? 1.7 : 1; // in the close-up, trees stand well above the people
+      g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
     }
   }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
@@ -2854,8 +3079,8 @@ map.addEventListener('pointermove', e => {
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
 });
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved)) return; const t = tileAt(e); if (t >= 0) clickTile(t); });
-map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 80), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
   if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }
@@ -3367,14 +3592,7 @@ function hAt(x, y) { // terrain height in pixels at any point, from the four cor
 }
 const firePos = () => { const b = R.band; return [b.camp % R.S + .55, ((b.camp / R.S) | 0) + .45]; };
 function seatOf(p, k, n) { const [fx, fy] = firePos(), a = k / Math.max(1, n) * Math.PI * 2 + .4; return [fx + Math.cos(a) * .32, fy + Math.sin(a) * .32]; }
-function assignRoles(b) {
-  const sig = JSON.stringify(b.jobs) + b.people.length + ':' + b.camp;
-  if (b._roleSig === sig) return; b._roleSig = sig;
-  const ad = b.people.filter(p => p.age >= 12).sort((a, c) => a.id - c.id); let k = 0;
-  for (const j of ['hunt', 'fish', 'forage', 'gather', 'craft', 'fire']) for (let n = 0; n < b.jobs[j] && k < ad.length; n++) ad[k++].role = j;
-  for (; k < ad.length; k++) ad[k].role = 'idle';
-  for (const p of b.people) if (p.age < 12) p.role = 'child';
-}
+// who does which job is decided in villagers.js (assignRoles), by aptitude, pins and orders
 function workSpot(b, p) {
   const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, rnd = Math.random;
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
@@ -3397,6 +3615,8 @@ function stepPeople(dt) {
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     v.t -= moving ? dt : 0;
     const goTo = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt); return; }
+    if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
       if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 1 + Math.random() * 3; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
@@ -3422,7 +3642,7 @@ function personLook(b, p, k) {
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const list = b._buckets.get(i); if (!list) return;
   list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) drawPerson(g, p, t);
+  for (const p of list) { if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();
@@ -3441,6 +3661,7 @@ function drawPerson(g, p, t) {
   if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
   else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
   else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
+  if (p.role === 'order' && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // skeleton
   let hipY = py - s * 1.05, lean = 0, fA = 0, fB = 0, sit = false, armF = .15, armB = -.15;
@@ -3467,7 +3688,7 @@ function drawPerson(g, p, t) {
   if (L.wear === 'cloak') { g.fillStyle = '#b88c5c'; g.beginPath(); g.moveTo(shX - s * .45 * d, shY - s * .05); g.lineTo(shX + s * .35 * d, shY - s * .05); g.lineTo(px + s * .3 * d, hipY + s * (sit ? .2 : .6)); g.lineTo(px - s * .6 * d, hipY + s * (sit ? .25 : .7)); g.closePath(); g.fill(); }
   // bundle on the back when bringing things home
   // what they bring home: in their arms at first; a tied bundle once there is cord; a basket or bag once something holds things
-  const way = v.carry && v.st === 'back' ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
+  const way = v.carry && (v.st === 'back' || v.st === 'oret') ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
   if (way === 'basket' || way === 'bag') { g.fillStyle = way === 'basket' ? '#b89a5a' : '#8a6040'; g.beginPath(); g.moveTo(shX - s * .2 * d, shY - s * .05); g.lineTo(shX - s * .85 * d, shY - s * .05); g.lineTo(shX - s * .75 * d, shY + s * .8); g.lineTo(shX - s * .3 * d, shY + s * .8); g.closePath(); g.fill();
     if (way === 'basket') { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .8; for (let q = 1; q < 4; q++) { g.beginPath(); g.moveTo(shX - s * .22 * d, shY + q * s * .2); g.lineTo(shX - s * .82 * d, shY + q * s * .2); g.stroke(); } }
     g.fillStyle = ccol; g.beginPath(); g.ellipse(shX - s * .52 * d, shY - s * .05, s * .3, s * .14, 0, 0, 7); g.fill(); }
@@ -3509,6 +3730,55 @@ function drawPerson(g, p, t) {
   if (pose === 'bend' && v.st === 'work' && p.role === 'forage' && (caps.contain || 0) >= 20) { g.fillStyle = '#b8a26a'; g.fillRect(px - s * .9 * d - s * .3, py - s * .55, s * .6, s * .5); }
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+
+// ---- walking out a direct order (villagers.js gives it and settles what it brings)
+function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
+  const o = p.ord, S = R.S; if (!moving) return;
+  if (v.wait > 0) { v.wait -= dt; v.opose = 'stand'; return; } // stubborn: a moment's grumbling first
+  const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
+  const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
+  const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.mat ? 'gather' : null; p.fetch = o.mat; if (goTo(seat[0], seat[1], sp * .9)) { const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); if (typeof toast === 'function') toast(t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };
+  if (o.kind === 'go' || o.kind === 'gather') {
+    if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : 3 + 6 / (1 + aptScore(p, 'gather')); } return; }
+    if (o.st === 'work') { o.t -= dt; const forest = o.mat && GATHER[o.mat] && (GATHER[o.mat].src === 'forest' || GATHER[o.mat].src === 'conifer');
+      v.opose = o.kind === 'go' ? 'stand' : forest && o.mat !== 'stick' ? 'chop' : 'bend'; v.st = 'work';
+      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) toast(t); } else o.st = 'home'; } return; }
+    if (o.st === 'stay') { v.opose = 'stand'; if (R.day - o.day > TICKS_PER_DAY * 2) o.st = 'home'; return; } // they wait there until you call them back or give a new order
+    if (o.st === 'home') { v.st = 'oret'; home(); }
+    return;
+  }
+  if (o.kind === 'scout') {
+    if (!o.path) o.path = scoutPath(b, p);
+    if (o.st === 'start') o.st = 0;
+    if (typeof o.st === 'number' && o.st < o.path.length) { v.opose = 'walk'; v.st = 'ord'; const [tx, ty] = o.path[o.st]; if (goTo(tx, ty, sp)) o.st++; return; }
+    v.st = 'oret'; home(); return;
+  }
+  if (o.kind === 'learn') {
+    const m = b.people.find(q => q.id === o.master); if (!m || !m.v) return;
+    const tx = m.v.x + .28 * (m.v.dir || 1), ty = m.v.y + .18;
+    if (goTo(tx, ty, sp * 1.1)) { v.st = 'work'; v.dir = -(m.v.dir || 1); const ms = m.v.st; v.opose = ms === 'go' || ms === 'back' || ms === 'ord' || ms === 'oret' ? 'walk' : ms === 'work' ? ({ forage: 'bend', hunt: 'stand', fish: 'spear', gather: 'chop', craft: 'knap', fire: 'drill' }[m.role] || 'sit') : 'sit'; }
+    else { v.opose = 'walk'; v.st = 'ord'; }
+    return;
+  }
+  if (o.kind === 'rest') { if (goTo(seat[0], seat[1], sp * .7)) { v.opose = 'sit'; v.st = 'rest'; } else v.opose = 'walk'; }
+}
+// a "go there" order: they look around where they stand
+function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) return ''; o.looked = true;
+  const before = (b.samples || []).length; const nm = nameOf(R, p); xp(p, 'nature', .5 * xpMult(p, 'nature'));
+  const curious = (p.traits || []).includes('curious') ? 2 : 1;
+  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx, GATHER[m].src, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx, GATHER[m].src, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
+  return (b.samples || []).length > before ? `${nm} picked up something new.` : `${nm} is there, looking around. Give another order, or call ${pronoun(p, 'them')} back.`; }
+// a loop out into land nobody has seen, then home
+function scoutPath(b, p) {
+  const S = R.S, F = fog(), cx = b.camp % S, cy = (b.camp / S) | 0; let best = null, bs = -1;
+  for (let t = 0; t < 40; t++) { const a = hash2(p.id + t, R.day, 5) * Math.PI * 2, r = 7 + hash2(t, p.id, R.day) * 7, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
+    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || R.type[y * S + x] === 1) continue; let un = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i = (y + dy) * S + x + dx; if (i >= 0 && i < R.N && !F.explored[i]) un++; } if (un > bs) { bs = un; best = [x, y, a]; } }
+  if (!best) return [[cx + .5, cy + .5]];
+  const [x, y, a] = best, side = [Math.round(cx + Math.cos(a + .5) * 6), Math.round(cy + Math.sin(a + .5) * 6)];
+  return [[(cx + x) / 2 + .5, (cy + y) / 2 + .5], [x + .5, y + .5], [clamp(side[0], 0, S - 1) + .5, clamp(side[1], 0, S - 1) + .5]].filter(([px, py]) => R.type[(py | 0) * S + (px | 0)] !== 1);
+}
+function drawSelRing(g, p) { const v = p.v, z = cam.z, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, s = z * .17;
+  g.strokeStyle = '#f3d9a4'; g.lineWidth = Math.max(1.5, z / 40); g.beginPath(); g.ellipse(px, py, s * 1.25, s * .5, 0, 0, 7); g.stroke(); }
 
 // ------------------------------------------------------------- the council: the band's combination screen
 // Every thing the band holds is drawn as an icon. Only what has been talked over can be used.
@@ -4107,6 +4377,191 @@ function drawProjMap(g, P, cx, cy, z) {
     else if (k === 'altar') { g.fillStyle = '#e0702a'; g.beginPath(); g.arc(px, py - s, s * .8, 0, 7); g.fill(); }
     g.globalAlpha = 1; }
 }
+// ------------------------------------------------------------- the camp close-up and the villager card
+// Scroll in close (or press "Close-up") to see the camp at the scale of its people. Click anyone to open
+// their card: face, family, character, aptitudes, skills and life story. Leave them on autopilot, keep them
+// on one job, or give an order: right-click the ground sends the selected person there.
+const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
+ui.vsel = null; ui.vPick = null; ui.watch = false;
+function villB() { return R && R.band && !R.band.gone ? R.band : null; }
+function selPerson() { const b = villB(); return b && ui.vsel != null ? b.people.find(p => p.id === ui.vsel) || null : null; }
+function screenOf(p) { const v = p.v, z = cam.z; return [(v.x - v.y) * z - cam.x, (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, z * (p.age < 12 ? .12 : .17)]; }
+function personAtScreen(mx, my) {
+  const b = villB(); if (!b) return null; let best = null, bd = -1e9;
+  for (const p of b.people) { if (!p.v) continue; const [px, py, s0] = screenOf(p), s = Math.max(s0, 5);
+    if (Math.abs(mx - px) < s * 1.1 && my > py - s * 3.5 && my < py + s * .6) { const d = p.v.x + p.v.y; if (d > bd) { bd = d; best = p; } } }
+  return best;
+}
+function mapXY(e) { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function selectVillager(p) {
+  const b = villB(); if (!b) return; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); renderStrip(); return; }
+  initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
+  const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
+  w.classList.add('on'); w.style.zIndex = ++winZ; renderVill(true); renderStrip(); ui.dirty = true;
+}
+// called by the map's click handler first; true means the click was used here
+function villClick(e, t) {
+  const b = villB(); if (!b) return false; const p = selPerson();
+  if (ui.vPick && p) { if (t < 0) return true; const k = ui.vPick; ui.vPick = null;
+    if (k === 'go') orderTo(p, { kind: 'go', idx: t });
+    if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
+    setLegend(); return true; }
+  const [mx, my] = mapXY(e), q = personAtScreen(mx, my);
+  if (q) { selectVillager(q); return true; }
+  return false;
+}
+map.addEventListener('contextmenu', e => { const p = selPerson(); if (!p || !R) return; e.preventDefault(); const t = tileAt(e); if (t < 0) return;
+  const opts = gatherOptions(R, b0(), t).filter(o => o.known && !o.why && matState(b0(), o.k) === 3);
+  if (opts.length && (e.shiftKey || R.type[t] === 0 && (R.flint[t] || R.litC[t] > .2 && opts.some(o => o.k === 'stick')))) { const o = opts.find(x => x.k === 'flint') || opts.find(x => x.k === 'stick') || opts[0]; orderTo(p, { kind: 'gather', idx: t, mat: o.k }); }
+  else orderTo(p, { kind: 'go', idx: t }); });
+const b0 = () => R.band;
+map.addEventListener('pointermove', () => { if (drag && drag.moved && ui.watch) { ui.watch = false; ui._vSig = null; } });
+function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrder(R, b, p, o); if (why) return toast(why);
+  const nm = nameOf(R, p), stub = (p.traits || []).includes('stubborn') ? ` ${nm} grumbles a little first.` : '';
+  toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
+  if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
+  ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') o.st = 'home'; else if (o.kind === 'scout' && o.path) o.st = o.path.length; else endOrder(R, b, p); ui._vSig = null; renderVill(true); }
+// the camera follows the watched person
+function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
+  const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
+  if (Math.abs(dx) + Math.abs(dy) > 1) { cam.x += dx * .12; cam.y += dy * .12; } }
+function closeUp(on) { const b = villB(); if (!b) return; const r = map.getBoundingClientRect(), p = selPerson();
+  const nz = on ? 120 : 40, f = nz / cam.z; cam.x = (cam.x + r.width / 2) * f - r.width / 2; cam.y = (cam.y + r.height / 2) * f - r.height / 2; cam.z = nz;
+  if (p && p.v) { const [px, py] = screenOf(p); cam.x += px - r.width / 2; cam.y += py - r.height / 2; } else centerOn(b.camp);
+  ui.zoomT = performance.now(); ui.dirty = true; renderStrip(); }
+// drawn over the map: the selected person's name, where their order takes them
+function drawVillOverlay(g) {
+  const p = selPerson(); const b = villB(); if (!p || !p.v || !b) return;
+  const [px, py, s] = screenOf(p), o = p.ord, z = cam.z;
+  if (o && (o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') { const [tx, ty] = iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
+    g.setLineDash([6, 6]); g.strokeStyle = 'rgba(243,217,164,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + tx) / 2, Math.min(py, ty) - z * .6, tx, ty); g.stroke(); g.setLineDash([]); outline(o.idx, '#f3d9a4'); }
+  if (o && o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); if (m && m.v) { const [mx, my] = screenOf(m); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,217,164,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py - s * 2); g.lineTo(mx, my - s * 2); g.stroke(); g.setLineDash([]); } }
+  const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
+  g.fillStyle = 'rgba(14,21,18,.88)'; g.strokeStyle = '#f3d9a4'; g.lineWidth = 1; g.beginPath(); g.roundRect(px - w / 2, ly - 10, w, 20, 5); g.fill(); g.stroke(); g.fillStyle = '#f3d9a4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, px, ly); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+// ---- the face, drawn from what we know of them
+function drawFace(cv, p) {
+  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, R.seed);
+  const old = p.age >= 50, grey = p.age >= 55 ? '#bdb5a8' : p.age >= 45 ? shadeRGB(hexRGB(L.hair), 1.6) : L.hair, child = p.age < 12, man = p.sex === 'm';
+  g.setTransform(n / 100, 0, 0, n / 100, 0, 0); g.clearRect(0, 0, 100, 100);
+  g.fillStyle = '#3a2d21'; g.beginPath(); g.arc(50, 50, 50, 0, 7); g.fill(); g.fillStyle = '#57452f'; g.beginPath(); g.arc(50, 50, 46, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(50, 50, 46, 0, 7); g.clip();
+  const cloth = { cloak: '#b88c5c', mat: '#b8a26a', raw: '#6e4a30', grass: '#a8904e', loin: L.skin }[L.wear] || L.skin;
+  g.fillStyle = cloth; g.beginPath(); g.moveTo(12, 100); g.bezierCurveTo(16, 76, 32, 70, 50, 70); g.bezierCurveTo(68, 70, 84, 76, 88, 100); g.fill();
+  if (L.wear === 'loin' || L.wear === 'grass') { g.fillStyle = shadeRGB(hexRGB(L.skin), .9); g.beginPath(); g.moveTo(16, 100); g.bezierCurveTo(20, 80, 34, 72, 50, 72); g.bezierCurveTo(66, 72, 80, 80, 84, 100); g.fill(); }
+  if (L.bone) { g.fillStyle = '#efe6cf'; for (let q = -3; q <= 3; q++) { g.beginPath(); g.arc(50 + q * 5, 80 + Math.abs(q) * -1.2, 1.8, 0, 7); g.fill(); } }
+  const sc = child ? .82 : 1, cy = child ? 50 : 44; g.translate(50, cy); g.scale(sc, sc); g.translate(-50, -44);
+  g.fillStyle = L.skin; g.fillRect(42, 58, 16, 16);
+  if (L.long && !L.tied) { g.fillStyle = grey; g.beginPath(); g.moveTo(30, 42); g.bezierCurveTo(26, 22, 40, 15, 50, 15); g.bezierCurveTo(62, 15, 76, 22, 70, 44); g.lineTo(73, 68); g.lineTo(27, 68); g.closePath(); g.fill(); }
+  g.fillStyle = L.skin; g.beginPath(); g.ellipse(50, 44, 18 + h(1) * 3, 22 + h(2) * 2, 0, 0, 7); g.fill();
+  g.fillStyle = grey; g.beginPath(); g.moveTo(31, 42); g.bezierCurveTo(28, 21, 40, 16, 50, 16); g.bezierCurveTo(62, 16, 72, 21, 69, 42); g.bezierCurveTo(66, 31, 60, 27, 50, 27); g.bezierCurveTo(40, 27, 34, 31, 31, 42); g.fill();
+  if (L.tied) { g.beginPath(); g.arc(50, 13, 7, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(44, 17); g.lineTo(56, 17); g.stroke(); }
+  g.strokeStyle = '#2a1c12'; g.lineWidth = 2.2; g.lineCap = 'round'; const by = 39 + h(3) * 2; g.beginPath(); g.moveTo(38, by + 1); g.lineTo(45, by); g.moveTo(55, by); g.lineTo(62, by + 1); g.stroke();
+  g.fillStyle = '#1e140c'; g.beginPath(); g.arc(42, 45, 2.1, 0, 7); g.arc(58, 45, 2.1, 0, 7); g.fill();
+  g.strokeStyle = '#5c3b26'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(50, 46); g.lineTo(47.5 - h(4) * 2, 55); g.lineTo(52, 55); g.stroke();
+  g.strokeStyle = '#5c3324'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(44, 60); g.quadraticCurveTo(50, 62 + (p.health < .5 ? -3 : 2), 56, 60); g.stroke();
+  if (old) { g.strokeStyle = 'rgba(70,45,30,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(36, 50); g.quadraticCurveTo(38, 53, 37, 56); g.moveTo(64, 50); g.quadraticCurveTo(62, 53, 63, 56); g.moveTo(41, 33); g.lineTo(59, 33); g.stroke(); }
+  if (man && p.age >= 17 && h(5) < .75) { g.fillStyle = grey; g.beginPath(); g.moveTo(33, 50); g.bezierCurveTo(34, 64 + h(6) * 8, 42, 72, 50, 72 + h(6) * 4); g.bezierCurveTo(58, 72, 66, 64 + h(6) * 8, 67, 50); g.bezierCurveTo(62, 58, 58, 61, 50, 61); g.bezierCurveTo(42, 61, 38, 58, 33, 50); g.fill(); g.strokeStyle = '#5c3324'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(45, 61); g.lineTo(55, 61); g.stroke(); }
+  if (L.ochre) { g.strokeStyle = '#b5462a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(35, 50); g.lineTo(43, 52); g.moveTo(35, 54); g.lineTo(42, 56); g.moveTo(65, 50); g.lineTo(57, 52); g.moveTo(65, 54); g.lineTo(58, 56); g.stroke(); }
+  if (p.health < .5) { g.fillStyle = 'rgba(120,140,110,.25)'; g.beginPath(); g.ellipse(50, 44, 19, 23, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+function faceCanvas(p, n) { const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(n * d); cv.style.width = cv.style.height = n + 'px'; drawFace(cv, p); return cv; }
+// ---- what they are doing, in words
+function doingText(b, p) {
+  const v = p.v || {}, o = p.ord, nm = s => s;
+  if (o) { if (v.wait > 0) return 'Grumbling about the order'; const T = itemName && o.mat ? itemName(o.mat).toLowerCase() : '';
+    if (o.kind === 'go') return o.st === 'stay' ? 'Waiting where you sent ' + pronoun(p, 'them') + ', looking around' : o.st === 'home' ? 'Walking back to camp' : 'Walking where you sent ' + pronoun(p, 'them');
+    if (o.kind === 'gather') return o.st === 'work' ? `Gathering ${T}` : o.st === 'home' ? `Bringing ${T} back to camp` : `Walking out to fetch ${T}`;
+    if (o.kind === 'scout') return typeof o.st === 'number' && o.path && o.st < o.path.length ? 'Scouting unknown land' : 'Coming back from scouting';
+    if (o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); return `Learning ${DISC[o.disc].name.toLowerCase()} beside ${m ? nameOf(R, m) : 'a master'}`; }
+    if (o.kind === 'rest') return 'Resting by the fire to heal'; }
+  if (p.role === 'child') return 'Playing near the camp';
+  const st = v.st, job = { forage: ['foraging for food', 'Walking out to forage', 'Bringing food home'], hunt: ['hunting', 'Following the herd', 'Bringing back the kill'], fish: ['fishing in the shallows', 'Walking to the water', 'Bringing fish home'], gather: [p.fetch ? 'gathering ' + itemName(p.fetch).toLowerCase() : 'gathering', 'Walking out to gather', 'Carrying things back to camp'], craft: ['making things by the fire', 'Going to the work place', 'Back at camp'], fire: [b.fire.lit ? 'tending the fire' : 'trying to make fire', 'Going to the hearth', 'Back at the hearth'] }[p.role];
+  if (!job) return st === 'stroll' ? 'Strolling about the camp' : 'Resting at camp, with no job';
+  if (st === 'go') return job[1]; if (st === 'back') return job[2]; if (st === 'work') return job[0][0].toUpperCase() + job[0].slice(1);
+  return 'Resting at camp between trips';
+}
+function carryText(b, p) { const v = p.v || {}; if (!v.carry) return p.role === 'child' ? 'pebbles and sticks' : 'nothing';
+  const way = carryWay(b), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
+  return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : `${what}, in a ${way}`; }
+// ---- the card
+const MODE_HELP = { auto: 'The band chooses: {n} takes the open job {they} suits best.', pin: 'Kept on one job, day after day. Hunger, cold and danger still send {them} home.', order: 'Following your order. When it is done, {they} goes back to {their} job.' };
+function bar(v, col) { return `<span class="vbar"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%;background:${col}"></i></span>`; }
+function needCol(v) { return v > .7 ? 'var(--good)' : v > .4 ? 'var(--fire)' : 'var(--bad)'; }
+function renderVill(force) {
+  const w = $('wVill'); if (!w.classList.contains('on')) return; const b = villB(), p = selPerson();
+  if (!b || !p) { selectVillager(null); return; }
+  initVillager(R, b, p); const nm = nameOf(R, p), pr = k => pronoun(p, k);
+  const disc = Object.keys(DISC).map(d => ({ d, x: (p.xp || {})[d] || 0 })).filter(e => e.x > .5).sort((a, c) => c.x - a.x).slice(0, 5);
+  const tech = Object.entries(p.skills || {}).filter(([, v]) => v >= .15).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase());
+  const masters = b.people.filter(q => q !== p && q.age >= 12 && q.xp).map(q => { const best = Object.keys(q.xp).sort((x, y) => q.xp[y] - q.xp[x])[0]; return best && q.xp[best] > 3 ? { q, d: best } : null; }).filter(Boolean).sort((a, c) => (c.q.xp[c.d]) - (a.q.xp[a.d]));
+  const sig = [p.id, p.mode, p.pin, p.ord && p.ord.kind + p.ord.st, (p.life || []).length, (p.life || [])[0] && p.life[0].day, disc.map(e => e.d + Math.round(e.x)).join(), tech.join(), ui.vPick, ui.vGather, ui.watch, Math.round(p.age), b.people.length, masters.length].join('|');
+  if (!force && sig === ui._vSig) { updVill(b, p); return; } ui._vSig = sig;
+  const jobs = JOB_ORDER.map(j => `<option value="${j}" ${p.pin === j ? 'selected' : ''}>${JOB_NAME[j]}</option>`).join('');
+  const kid = p.age < 12, m = p.mode || 'auto';
+  let gatherBox = '';
+  if (ui.vGather != null) { const opts = gatherOptions(R, b, ui.vGather);
+    gatherBox = `<div class="vgath"><b>What should ${nm} bring back from there?</b>${opts.length ? opts.map(o => `<button data-gm="${o.k}" ${o.why ? 'disabled' : ''} title="${o.why || ''}">${o.sample ? 'Bring a sample of ' + (SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown') : itemName(o.k)}${o.why ? ` <small>(${o.why})</small>` : ''}</button>`).join('') : '<p class="note">Nothing there can be carried home by hand.</p>'}<button data-gm="">Cancel</button></div>`; }
+  $('pVill').innerHTML = `
+  <div class="vtop"><span id="vFace"></span><div><div class="vname">${nm}</div><div class="vwho">${Math.floor(p.age)} years · ${p.sex === 'f' ? 'woman' : 'man'}${kid ? ' (child)' : ''} · ${p.role === 'order' ? 'on an order' : p.role === 'child' ? 'too young to work' : p.role === 'idle' ? 'no job' : JOB_NAME[p.role] || ''}</div><div class="vwho">${familyLine(R, b, p) || ''}</div>
+  <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
+  ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Autopilot</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
+  ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>` : ''}
+  <p class="note">${MODE_HELP[m].replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace('{them}', pr('them')).replace('{their}', pr('their'))}</p>`}
+  <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
+  <div class="vneeds" id="vNeeds"></div>
+  <h3>Born with</h3><div class="vapt">${APT.map(a => `<span>${APT_NAME[a]}</span><b>${'●'.repeat(p.apt[a])}<i>${'○'.repeat(5 - p.apt[a])}</i></b>`).join('')}</div>
+  <h3>Learned</h3>${disc.length ? disc.map(e => { const L = enl(p, e.d) ? MASTERY[enlLevel(p, e.d)] : e.x >= WISE_XP * .5 ? 'skilled' : 'learning'; return `<div class="vsk"><span>${DISC[e.d].name}</span>${bar(e.x / WISE_XP, enl(p, e.d) ? 'var(--fire)' : '#c99a4e')}<b>${L}</b></div>`; }).join('') : '<p class="note">Nothing yet: experience comes from work.</p>'}
+  ${tech.length ? `<p class="note">Knows how to ${tech.slice(0, 8).join(', ')}.</p>` : ''}
+  ${(p.life || []).length ? `<h3>Remembers</h3><ul class="vlife">${p.life.slice(0, 5).map(l => `<li>${l.text}</li>`).join('')}</ul>` : ''}
+  <h3>Orders</h3>
+  ${ui.vPick ? `<p class="vpick">Click a spot on the map${ui.vPick === 'gather' ? ' to gather from' : ''}. <button data-vo="cancelpick">Cancel</button></p>` : ''}
+  ${gatherBox}
+  <div class="vords">
+   ${kid ? '' : `<button data-vo="go" title="Or right-click the ground">Go there</button><button data-vo="gather">Gather there</button><button data-vo="scout">Scout the land</button>`}
+   <button data-vo="rest" ${p.health >= .95 ? 'disabled title="Not hurt or ill"' : ''}>Rest and heal</button>
+   ${p.ord ? `<button data-vo="back">Call back</button>` : ''}
+   <button data-vo="watch" class="${ui.watch ? 'on' : ''}">${ui.watch ? 'Stop watching' : 'Watch'}</button>
+  </div>
+  ${masters.length ? `<label class="vrow">Learn from <select id="vMaster">${masters.slice(0, 12).map(e => `<option value="${e.q.id}:${e.d}">${nameOf(R, e.q)}: ${DISC[e.d].name.toLowerCase()}${enl(e.q, e.d) ? ' (' + MASTERY[enlLevel(e.q, e.d)] + ')' : ''}</option>`).join('')}</select><button data-vo="learn">Go</button></label>` : ''}
+  <p class="note">Right-click the ground to send ${nm} there. Shift + right-click gathers.</p>`;
+  $('vFace').appendChild(faceCanvas(p, 84));
+  updVill(b, p);
+  $('pVill').querySelectorAll('[data-vm]').forEach(x => x.onclick = () => { if (x.dataset.vm === 'auto') pinPerson(R, b, p, null); else if (x.dataset.vm === 'pin') pinPerson(R, b, p, p.role in b.jobs ? p.role : (p.pin || 'forage')); ui._vSig = null; renderVill(true); refreshPanels(true); });
+  if ($('vJob')) $('vJob').onchange = e => { pinPerson(R, b, p, e.target.value); ui._vSig = null; renderVill(true); refreshPanels(true); };
+  $('pVill').querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { const k = x.dataset.gm, t = ui.vGather; ui.vGather = null; if (k) orderTo(p, { kind: 'gather', idx: t, mat: k }); else { ui._vSig = null; renderVill(true); } });
+  $('pVill').querySelectorAll('[data-vo]').forEach(x => x.onclick = () => { const k = x.dataset.vo;
+    if (k === 'go' || k === 'gather') { ui.vPick = k; ui.vGather = null; $('legend').textContent = `Click where ${nm} should ${k === 'go' ? 'go' : 'gather'}.`; renderVill(true); }
+    if (k === 'cancelpick') { ui.vPick = null; setLegend(); renderVill(true); }
+    if (k === 'scout') orderTo(p, { kind: 'scout', idx: -1 });
+    if (k === 'rest') orderTo(p, { kind: 'rest', idx: -1 });
+    if (k === 'back') callBack(p);
+    if (k === 'watch') { ui.watch = !ui.watch; if (ui.watch && cam.z < CLOSE_Z) closeUp(true); renderVill(true); }
+    if (k === 'learn') { const [id, d] = $('vMaster').value.split(':'); orderTo(p, { kind: 'learn', idx: -1, master: +id, disc: d }); } });
+}
+function updVill(b, p) {
+  const el = $('vDo'); if (!el) return; el.textContent = doingText(b, p); $('vCarry').textContent = 'In ' + pronoun(p, 'their') + ' hands: ' + carryText(b, p);
+  const mood = clamp(((b.needs || {}).m || 1) / 1.25, 0, 1);
+  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('');
+}
+// ---- the strip of faces at the bottom of the close-up
+function renderStrip() {
+  const el = $('vStrip'), b = villB(); if (!el) return; const show = b && (cam.z >= CLOSE_Z || ui.vsel != null); el.classList.toggle('on', !!show); if (!show) return;
+  const sig = b.people.map(p => p.id + (p.mode || '') + (p.health < .5 ? 's' : '') + (p.v && p.v.carry ? 'c' : '') + Math.floor(p.age / 10)).join(',') + '|' + ui.vsel;
+  if (sig === ui._stripSig) return; ui._stripSig = sig;
+  el.innerHTML = ''; const mcol = { auto: 'var(--good)', pin: 'var(--fire)', order: '#e07a52' }, mname = { auto: 'auto', pin: 'assigned', order: 'ordered' };
+  const ppl = b.people.slice().sort((a, c) => (c.age >= 12) - (a.age >= 12) || a.id - c.id);
+  for (const p of ppl) { initVillager(R, b, p); const bt = document.createElement('button'); bt.className = 'vchip' + (p.id === ui.vsel ? ' on' : ''); bt.setAttribute('aria-label', 'Select ' + nameOf(R, p));
+    bt.appendChild(faceCanvas(p, 34)); const s = document.createElement('span'); s.textContent = nameOf(R, p); bt.appendChild(s);
+    const m = document.createElement('small'); m.textContent = p.age < 12 ? 'child' : mname[p.mode || 'auto']; m.style.color = p.age < 12 ? 'var(--mute)' : mcol[p.mode || 'auto']; bt.appendChild(m);
+    bt.onclick = () => { selectVillager(p); if (p.v && cam.z >= CLOSE_Z) { const r = map.getBoundingClientRect(), [px, py] = screenOf(p); cam.x += px - r.width / 2; cam.y += py - r.height / 2; ui.dirty = true; } };
+    el.appendChild(bt); }
+}
+$('wVill').querySelector('.wx').addEventListener('click', () => selectVillager(null));
+$('closeBtn').onclick = () => closeUp(cam.z < CLOSE_Z);
+setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').textContent = cam.z >= CLOSE_Z ? 'Region view' : 'Close-up'; $('closeBtn').classList.toggle('on', cam.z >= CLOSE_Z); }, 400);
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj;
 

@@ -1,0 +1,185 @@
+// ------------------------------------------------------------- the camp close-up and the villager card
+// Scroll in close (or press "Close-up") to see the camp at the scale of its people. Click anyone to open
+// their card: face, family, character, aptitudes, skills and life story. Leave them on autopilot, keep them
+// on one job, or give an order: right-click the ground sends the selected person there.
+const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
+ui.vsel = null; ui.vPick = null; ui.watch = false;
+function villB() { return R && R.band && !R.band.gone ? R.band : null; }
+function selPerson() { const b = villB(); return b && ui.vsel != null ? b.people.find(p => p.id === ui.vsel) || null : null; }
+function screenOf(p) { const v = p.v, z = cam.z; return [(v.x - v.y) * z - cam.x, (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, z * (p.age < 12 ? .12 : .17)]; }
+function personAtScreen(mx, my) {
+  const b = villB(); if (!b) return null; let best = null, bd = -1e9;
+  for (const p of b.people) { if (!p.v) continue; const [px, py, s0] = screenOf(p), s = Math.max(s0, 5);
+    if (Math.abs(mx - px) < s * 1.1 && my > py - s * 3.5 && my < py + s * .6) { const d = p.v.x + p.v.y; if (d > bd) { bd = d; best = p; } } }
+  return best;
+}
+function mapXY(e) { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+function selectVillager(p) {
+  const b = villB(); if (!b) return; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); renderStrip(); return; }
+  initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
+  const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
+  w.classList.add('on'); w.style.zIndex = ++winZ; renderVill(true); renderStrip(); ui.dirty = true;
+}
+// called by the map's click handler first; true means the click was used here
+function villClick(e, t) {
+  const b = villB(); if (!b) return false; const p = selPerson();
+  if (ui.vPick && p) { if (t < 0) return true; const k = ui.vPick; ui.vPick = null;
+    if (k === 'go') orderTo(p, { kind: 'go', idx: t });
+    if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
+    setLegend(); return true; }
+  const [mx, my] = mapXY(e), q = personAtScreen(mx, my);
+  if (q) { selectVillager(q); return true; }
+  return false;
+}
+map.addEventListener('contextmenu', e => { const p = selPerson(); if (!p || !R) return; e.preventDefault(); const t = tileAt(e); if (t < 0) return;
+  const opts = gatherOptions(R, b0(), t).filter(o => o.known && !o.why && matState(b0(), o.k) === 3);
+  if (opts.length && (e.shiftKey || R.type[t] === 0 && (R.flint[t] || R.litC[t] > .2 && opts.some(o => o.k === 'stick')))) { const o = opts.find(x => x.k === 'flint') || opts.find(x => x.k === 'stick') || opts[0]; orderTo(p, { kind: 'gather', idx: t, mat: o.k }); }
+  else orderTo(p, { kind: 'go', idx: t }); });
+const b0 = () => R.band;
+map.addEventListener('pointermove', () => { if (drag && drag.moved && ui.watch) { ui.watch = false; ui._vSig = null; } });
+function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrder(R, b, p, o); if (why) return toast(why);
+  const nm = nameOf(R, p), stub = (p.traits || []).includes('stubborn') ? ` ${nm} grumbles a little first.` : '';
+  toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
+  if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
+  ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') o.st = 'home'; else if (o.kind === 'scout' && o.path) o.st = o.path.length; else endOrder(R, b, p); ui._vSig = null; renderVill(true); }
+// the camera follows the watched person
+function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
+  const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
+  if (Math.abs(dx) + Math.abs(dy) > 1) { cam.x += dx * .12; cam.y += dy * .12; } }
+function closeUp(on) { const b = villB(); if (!b) return; const r = map.getBoundingClientRect(), p = selPerson();
+  const nz = on ? 120 : 40, f = nz / cam.z; cam.x = (cam.x + r.width / 2) * f - r.width / 2; cam.y = (cam.y + r.height / 2) * f - r.height / 2; cam.z = nz;
+  if (p && p.v) { const [px, py] = screenOf(p); cam.x += px - r.width / 2; cam.y += py - r.height / 2; } else centerOn(b.camp);
+  ui.zoomT = performance.now(); ui.dirty = true; renderStrip(); }
+// drawn over the map: the selected person's name, where their order takes them
+function drawVillOverlay(g) {
+  const p = selPerson(); const b = villB(); if (!p || !p.v || !b) return;
+  const [px, py, s] = screenOf(p), o = p.ord, z = cam.z;
+  if (o && (o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') { const [tx, ty] = iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
+    g.setLineDash([6, 6]); g.strokeStyle = 'rgba(243,217,164,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + tx) / 2, Math.min(py, ty) - z * .6, tx, ty); g.stroke(); g.setLineDash([]); outline(o.idx, '#f3d9a4'); }
+  if (o && o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); if (m && m.v) { const [mx, my] = screenOf(m); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,217,164,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py - s * 2); g.lineTo(mx, my - s * 2); g.stroke(); g.setLineDash([]); } }
+  const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
+  g.fillStyle = 'rgba(14,21,18,.88)'; g.strokeStyle = '#f3d9a4'; g.lineWidth = 1; g.beginPath(); g.roundRect(px - w / 2, ly - 10, w, 20, 5); g.fill(); g.stroke(); g.fillStyle = '#f3d9a4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, px, ly); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+// ---- the face, drawn from what we know of them
+function drawFace(cv, p) {
+  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, R.seed);
+  const old = p.age >= 50, grey = p.age >= 55 ? '#bdb5a8' : p.age >= 45 ? shadeRGB(hexRGB(L.hair), 1.6) : L.hair, child = p.age < 12, man = p.sex === 'm';
+  g.setTransform(n / 100, 0, 0, n / 100, 0, 0); g.clearRect(0, 0, 100, 100);
+  g.fillStyle = '#3a2d21'; g.beginPath(); g.arc(50, 50, 50, 0, 7); g.fill(); g.fillStyle = '#57452f'; g.beginPath(); g.arc(50, 50, 46, 0, 7); g.fill();
+  g.save(); g.beginPath(); g.arc(50, 50, 46, 0, 7); g.clip();
+  const cloth = { cloak: '#b88c5c', mat: '#b8a26a', raw: '#6e4a30', grass: '#a8904e', loin: L.skin }[L.wear] || L.skin;
+  g.fillStyle = cloth; g.beginPath(); g.moveTo(12, 100); g.bezierCurveTo(16, 76, 32, 70, 50, 70); g.bezierCurveTo(68, 70, 84, 76, 88, 100); g.fill();
+  if (L.wear === 'loin' || L.wear === 'grass') { g.fillStyle = shadeRGB(hexRGB(L.skin), .9); g.beginPath(); g.moveTo(16, 100); g.bezierCurveTo(20, 80, 34, 72, 50, 72); g.bezierCurveTo(66, 72, 80, 80, 84, 100); g.fill(); }
+  if (L.bone) { g.fillStyle = '#efe6cf'; for (let q = -3; q <= 3; q++) { g.beginPath(); g.arc(50 + q * 5, 80 + Math.abs(q) * -1.2, 1.8, 0, 7); g.fill(); } }
+  const sc = child ? .82 : 1, cy = child ? 50 : 44; g.translate(50, cy); g.scale(sc, sc); g.translate(-50, -44);
+  g.fillStyle = L.skin; g.fillRect(42, 58, 16, 16);
+  if (L.long && !L.tied) { g.fillStyle = grey; g.beginPath(); g.moveTo(30, 42); g.bezierCurveTo(26, 22, 40, 15, 50, 15); g.bezierCurveTo(62, 15, 76, 22, 70, 44); g.lineTo(73, 68); g.lineTo(27, 68); g.closePath(); g.fill(); }
+  g.fillStyle = L.skin; g.beginPath(); g.ellipse(50, 44, 18 + h(1) * 3, 22 + h(2) * 2, 0, 0, 7); g.fill();
+  g.fillStyle = grey; g.beginPath(); g.moveTo(31, 42); g.bezierCurveTo(28, 21, 40, 16, 50, 16); g.bezierCurveTo(62, 16, 72, 21, 69, 42); g.bezierCurveTo(66, 31, 60, 27, 50, 27); g.bezierCurveTo(40, 27, 34, 31, 31, 42); g.fill();
+  if (L.tied) { g.beginPath(); g.arc(50, 13, 7, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(44, 17); g.lineTo(56, 17); g.stroke(); }
+  g.strokeStyle = '#2a1c12'; g.lineWidth = 2.2; g.lineCap = 'round'; const by = 39 + h(3) * 2; g.beginPath(); g.moveTo(38, by + 1); g.lineTo(45, by); g.moveTo(55, by); g.lineTo(62, by + 1); g.stroke();
+  g.fillStyle = '#1e140c'; g.beginPath(); g.arc(42, 45, 2.1, 0, 7); g.arc(58, 45, 2.1, 0, 7); g.fill();
+  g.strokeStyle = '#5c3b26'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(50, 46); g.lineTo(47.5 - h(4) * 2, 55); g.lineTo(52, 55); g.stroke();
+  g.strokeStyle = '#5c3324'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(44, 60); g.quadraticCurveTo(50, 62 + (p.health < .5 ? -3 : 2), 56, 60); g.stroke();
+  if (old) { g.strokeStyle = 'rgba(70,45,30,.6)'; g.lineWidth = 1; g.beginPath(); g.moveTo(36, 50); g.quadraticCurveTo(38, 53, 37, 56); g.moveTo(64, 50); g.quadraticCurveTo(62, 53, 63, 56); g.moveTo(41, 33); g.lineTo(59, 33); g.stroke(); }
+  if (man && p.age >= 17 && h(5) < .75) { g.fillStyle = grey; g.beginPath(); g.moveTo(33, 50); g.bezierCurveTo(34, 64 + h(6) * 8, 42, 72, 50, 72 + h(6) * 4); g.bezierCurveTo(58, 72, 66, 64 + h(6) * 8, 67, 50); g.bezierCurveTo(62, 58, 58, 61, 50, 61); g.bezierCurveTo(42, 61, 38, 58, 33, 50); g.fill(); g.strokeStyle = '#5c3324'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(45, 61); g.lineTo(55, 61); g.stroke(); }
+  if (L.ochre) { g.strokeStyle = '#b5462a'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(35, 50); g.lineTo(43, 52); g.moveTo(35, 54); g.lineTo(42, 56); g.moveTo(65, 50); g.lineTo(57, 52); g.moveTo(65, 54); g.lineTo(58, 56); g.stroke(); }
+  if (p.health < .5) { g.fillStyle = 'rgba(120,140,110,.25)'; g.beginPath(); g.ellipse(50, 44, 19, 23, 0, 0, 7); g.fill(); }
+  g.restore();
+}
+function faceCanvas(p, n) { const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = Math.round(n * d); cv.style.width = cv.style.height = n + 'px'; drawFace(cv, p); return cv; }
+// ---- what they are doing, in words
+function doingText(b, p) {
+  const v = p.v || {}, o = p.ord, nm = s => s;
+  if (o) { if (v.wait > 0) return 'Grumbling about the order'; const T = itemName && o.mat ? itemName(o.mat).toLowerCase() : '';
+    if (o.kind === 'go') return o.st === 'stay' ? 'Waiting where you sent ' + pronoun(p, 'them') + ', looking around' : o.st === 'home' ? 'Walking back to camp' : 'Walking where you sent ' + pronoun(p, 'them');
+    if (o.kind === 'gather') return o.st === 'work' ? `Gathering ${T}` : o.st === 'home' ? `Bringing ${T} back to camp` : `Walking out to fetch ${T}`;
+    if (o.kind === 'scout') return typeof o.st === 'number' && o.path && o.st < o.path.length ? 'Scouting unknown land' : 'Coming back from scouting';
+    if (o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); return `Learning ${DISC[o.disc].name.toLowerCase()} beside ${m ? nameOf(R, m) : 'a master'}`; }
+    if (o.kind === 'rest') return 'Resting by the fire to heal'; }
+  if (p.role === 'child') return 'Playing near the camp';
+  const st = v.st, job = { forage: ['foraging for food', 'Walking out to forage', 'Bringing food home'], hunt: ['hunting', 'Following the herd', 'Bringing back the kill'], fish: ['fishing in the shallows', 'Walking to the water', 'Bringing fish home'], gather: [p.fetch ? 'gathering ' + itemName(p.fetch).toLowerCase() : 'gathering', 'Walking out to gather', 'Carrying things back to camp'], craft: ['making things by the fire', 'Going to the work place', 'Back at camp'], fire: [b.fire.lit ? 'tending the fire' : 'trying to make fire', 'Going to the hearth', 'Back at the hearth'] }[p.role];
+  if (!job) return st === 'stroll' ? 'Strolling about the camp' : 'Resting at camp, with no job';
+  if (st === 'go') return job[1]; if (st === 'back') return job[2]; if (st === 'work') return job[0][0].toUpperCase() + job[0].slice(1);
+  return 'Resting at camp between trips';
+}
+function carryText(b, p) { const v = p.v || {}; if (!v.carry) return p.role === 'child' ? 'pebbles and sticks' : 'nothing';
+  const way = carryWay(b), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
+  return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : `${what}, in a ${way}`; }
+// ---- the card
+const MODE_HELP = { auto: 'The band chooses: {n} takes the open job {they} suits best.', pin: 'Kept on one job, day after day. Hunger, cold and danger still send {them} home.', order: 'Following your order. When it is done, {they} goes back to {their} job.' };
+function bar(v, col) { return `<span class="vbar"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%;background:${col}"></i></span>`; }
+function needCol(v) { return v > .7 ? 'var(--good)' : v > .4 ? 'var(--fire)' : 'var(--bad)'; }
+function renderVill(force) {
+  const w = $('wVill'); if (!w.classList.contains('on')) return; const b = villB(), p = selPerson();
+  if (!b || !p) { selectVillager(null); return; }
+  initVillager(R, b, p); const nm = nameOf(R, p), pr = k => pronoun(p, k);
+  const disc = Object.keys(DISC).map(d => ({ d, x: (p.xp || {})[d] || 0 })).filter(e => e.x > .5).sort((a, c) => c.x - a.x).slice(0, 5);
+  const tech = Object.entries(p.skills || {}).filter(([, v]) => v >= .15).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase());
+  const masters = b.people.filter(q => q !== p && q.age >= 12 && q.xp).map(q => { const best = Object.keys(q.xp).sort((x, y) => q.xp[y] - q.xp[x])[0]; return best && q.xp[best] > 3 ? { q, d: best } : null; }).filter(Boolean).sort((a, c) => (c.q.xp[c.d]) - (a.q.xp[a.d]));
+  const sig = [p.id, p.mode, p.pin, p.ord && p.ord.kind + p.ord.st, (p.life || []).length, (p.life || [])[0] && p.life[0].day, disc.map(e => e.d + Math.round(e.x)).join(), tech.join(), ui.vPick, ui.vGather, ui.watch, Math.round(p.age), b.people.length, masters.length].join('|');
+  if (!force && sig === ui._vSig) { updVill(b, p); return; } ui._vSig = sig;
+  const jobs = JOB_ORDER.map(j => `<option value="${j}" ${p.pin === j ? 'selected' : ''}>${JOB_NAME[j]}</option>`).join('');
+  const kid = p.age < 12, m = p.mode || 'auto';
+  let gatherBox = '';
+  if (ui.vGather != null) { const opts = gatherOptions(R, b, ui.vGather);
+    gatherBox = `<div class="vgath"><b>What should ${nm} bring back from there?</b>${opts.length ? opts.map(o => `<button data-gm="${o.k}" ${o.why ? 'disabled' : ''} title="${o.why || ''}">${o.sample ? 'Bring a sample of ' + (SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown') : itemName(o.k)}${o.why ? ` <small>(${o.why})</small>` : ''}</button>`).join('') : '<p class="note">Nothing there can be carried home by hand.</p>'}<button data-gm="">Cancel</button></div>`; }
+  $('pVill').innerHTML = `
+  <div class="vtop"><span id="vFace"></span><div><div class="vname">${nm}</div><div class="vwho">${Math.floor(p.age)} years · ${p.sex === 'f' ? 'woman' : 'man'}${kid ? ' (child)' : ''} · ${p.role === 'order' ? 'on an order' : p.role === 'child' ? 'too young to work' : p.role === 'idle' ? 'no job' : JOB_NAME[p.role] || ''}</div><div class="vwho">${familyLine(R, b, p) || ''}</div>
+  <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
+  ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Autopilot</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
+  ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>` : ''}
+  <p class="note">${MODE_HELP[m].replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace('{them}', pr('them')).replace('{their}', pr('their'))}</p>`}
+  <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
+  <div class="vneeds" id="vNeeds"></div>
+  <h3>Born with</h3><div class="vapt">${APT.map(a => `<span>${APT_NAME[a]}</span><b>${'●'.repeat(p.apt[a])}<i>${'○'.repeat(5 - p.apt[a])}</i></b>`).join('')}</div>
+  <h3>Learned</h3>${disc.length ? disc.map(e => { const L = enl(p, e.d) ? MASTERY[enlLevel(p, e.d)] : e.x >= WISE_XP * .5 ? 'skilled' : 'learning'; return `<div class="vsk"><span>${DISC[e.d].name}</span>${bar(e.x / WISE_XP, enl(p, e.d) ? 'var(--fire)' : '#c99a4e')}<b>${L}</b></div>`; }).join('') : '<p class="note">Nothing yet: experience comes from work.</p>'}
+  ${tech.length ? `<p class="note">Knows how to ${tech.slice(0, 8).join(', ')}.</p>` : ''}
+  ${(p.life || []).length ? `<h3>Remembers</h3><ul class="vlife">${p.life.slice(0, 5).map(l => `<li>${l.text}</li>`).join('')}</ul>` : ''}
+  <h3>Orders</h3>
+  ${ui.vPick ? `<p class="vpick">Click a spot on the map${ui.vPick === 'gather' ? ' to gather from' : ''}. <button data-vo="cancelpick">Cancel</button></p>` : ''}
+  ${gatherBox}
+  <div class="vords">
+   ${kid ? '' : `<button data-vo="go" title="Or right-click the ground">Go there</button><button data-vo="gather">Gather there</button><button data-vo="scout">Scout the land</button>`}
+   <button data-vo="rest" ${p.health >= .95 ? 'disabled title="Not hurt or ill"' : ''}>Rest and heal</button>
+   ${p.ord ? `<button data-vo="back">Call back</button>` : ''}
+   <button data-vo="watch" class="${ui.watch ? 'on' : ''}">${ui.watch ? 'Stop watching' : 'Watch'}</button>
+  </div>
+  ${masters.length ? `<label class="vrow">Learn from <select id="vMaster">${masters.slice(0, 12).map(e => `<option value="${e.q.id}:${e.d}">${nameOf(R, e.q)}: ${DISC[e.d].name.toLowerCase()}${enl(e.q, e.d) ? ' (' + MASTERY[enlLevel(e.q, e.d)] + ')' : ''}</option>`).join('')}</select><button data-vo="learn">Go</button></label>` : ''}
+  <p class="note">Right-click the ground to send ${nm} there. Shift + right-click gathers.</p>`;
+  $('vFace').appendChild(faceCanvas(p, 84));
+  updVill(b, p);
+  $('pVill').querySelectorAll('[data-vm]').forEach(x => x.onclick = () => { if (x.dataset.vm === 'auto') pinPerson(R, b, p, null); else if (x.dataset.vm === 'pin') pinPerson(R, b, p, p.role in b.jobs ? p.role : (p.pin || 'forage')); ui._vSig = null; renderVill(true); refreshPanels(true); });
+  if ($('vJob')) $('vJob').onchange = e => { pinPerson(R, b, p, e.target.value); ui._vSig = null; renderVill(true); refreshPanels(true); };
+  $('pVill').querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { const k = x.dataset.gm, t = ui.vGather; ui.vGather = null; if (k) orderTo(p, { kind: 'gather', idx: t, mat: k }); else { ui._vSig = null; renderVill(true); } });
+  $('pVill').querySelectorAll('[data-vo]').forEach(x => x.onclick = () => { const k = x.dataset.vo;
+    if (k === 'go' || k === 'gather') { ui.vPick = k; ui.vGather = null; $('legend').textContent = `Click where ${nm} should ${k === 'go' ? 'go' : 'gather'}.`; renderVill(true); }
+    if (k === 'cancelpick') { ui.vPick = null; setLegend(); renderVill(true); }
+    if (k === 'scout') orderTo(p, { kind: 'scout', idx: -1 });
+    if (k === 'rest') orderTo(p, { kind: 'rest', idx: -1 });
+    if (k === 'back') callBack(p);
+    if (k === 'watch') { ui.watch = !ui.watch; if (ui.watch && cam.z < CLOSE_Z) closeUp(true); renderVill(true); }
+    if (k === 'learn') { const [id, d] = $('vMaster').value.split(':'); orderTo(p, { kind: 'learn', idx: -1, master: +id, disc: d }); } });
+}
+function updVill(b, p) {
+  const el = $('vDo'); if (!el) return; el.textContent = doingText(b, p); $('vCarry').textContent = 'In ' + pronoun(p, 'their') + ' hands: ' + carryText(b, p);
+  const mood = clamp(((b.needs || {}).m || 1) / 1.25, 0, 1);
+  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('');
+}
+// ---- the strip of faces at the bottom of the close-up
+function renderStrip() {
+  const el = $('vStrip'), b = villB(); if (!el) return; const show = b && (cam.z >= CLOSE_Z || ui.vsel != null); el.classList.toggle('on', !!show); if (!show) return;
+  const sig = b.people.map(p => p.id + (p.mode || '') + (p.health < .5 ? 's' : '') + (p.v && p.v.carry ? 'c' : '') + Math.floor(p.age / 10)).join(',') + '|' + ui.vsel;
+  if (sig === ui._stripSig) return; ui._stripSig = sig;
+  el.innerHTML = ''; const mcol = { auto: 'var(--good)', pin: 'var(--fire)', order: '#e07a52' }, mname = { auto: 'auto', pin: 'assigned', order: 'ordered' };
+  const ppl = b.people.slice().sort((a, c) => (c.age >= 12) - (a.age >= 12) || a.id - c.id);
+  for (const p of ppl) { initVillager(R, b, p); const bt = document.createElement('button'); bt.className = 'vchip' + (p.id === ui.vsel ? ' on' : ''); bt.setAttribute('aria-label', 'Select ' + nameOf(R, p));
+    bt.appendChild(faceCanvas(p, 34)); const s = document.createElement('span'); s.textContent = nameOf(R, p); bt.appendChild(s);
+    const m = document.createElement('small'); m.textContent = p.age < 12 ? 'child' : mname[p.mode || 'auto']; m.style.color = p.age < 12 ? 'var(--mute)' : mcol[p.mode || 'auto']; bt.appendChild(m);
+    bt.onclick = () => { selectVillager(p); if (p.v && cam.z >= CLOSE_Z) { const r = map.getBoundingClientRect(), [px, py] = screenOf(p); cam.x += px - r.width / 2; cam.y += py - r.height / 2; ui.dirty = true; } };
+    el.appendChild(bt); }
+}
+$('wVill').querySelector('.wx').addEventListener('click', () => selectVillager(null));
+$('closeBtn').onclick = () => closeUp(cam.z < CLOSE_Z);
+setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').textContent = cam.z >= CLOSE_Z ? 'Region view' : 'Close-up'; $('closeBtn').classList.toggle('on', cam.z >= CLOSE_Z); }, 400);
