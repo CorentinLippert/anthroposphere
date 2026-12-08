@@ -2,6 +2,8 @@
 const MILES = [
   { k: 'fire', test: b => !!(b.known.fireMade || b.known.fireFound), title: 'Fire!',
     text: b => `${b.known.fireMade ? 'Your people made fire with their own hands.' : 'Your people carried fire home from the wildfire.'} That night nobody sleeps. They dance around the flames, the old ones tell stories, and someone beats out a rhythm. Fire keeps the cold and the beasts away, cooks food so it goes further, and keeps the band talking late into the night: the council grows stronger and meets every evening. Now it must never go out.` },
+  { k: 'cave', test: () => !!caveSeen(), title: 'A cave!', at: () => caveSeen(),
+    text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
   { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
     text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for at the workbench, and tell the band how many to keep.`; } },
   { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
@@ -19,6 +21,7 @@ const MILES = [
   { k: 'copper', test: b => knowsFlag(b, 'smelt'), title: 'Metal',
     text: () => 'Green stone went into the sealed furnace, and red metal came out. Copper can be hammered into blades and bent without breaking. Only the hottest fires, fed with charcoal and air, can do this.' },
 ];
+function caveSeen() { const F = R._fog; if (!F || !R.cave) return null; for (let i = 0; i < R.N; i++) if (R.cave[i] && F.explored[i]) return i; return null; }
 function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
@@ -28,7 +31,7 @@ function mileWatch() {
 }
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
-  ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0);
+  ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0); if (m.at) { const i = m.at(); if (i != null) centerOn(i); }
   $('mileT').textContent = m.title; $('mileP').textContent = m.text(R.band);
   $('mile').classList.add('on'); mileAnim();
 }
@@ -46,6 +49,12 @@ function drawScene(g, W, H, t, k) {
   // hills and ground
   g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .6 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
   const gy = H * .78, fx = W / 2, fy = gy + 6;
+  if (k === 'cave') { // a cliff with a dark mouth, fire glow inside
+    g.fillStyle = '#4a4038'; g.beginPath(); g.moveTo(W * .12, gy); g.lineTo(W * .16, H * .2); g.quadraticCurveTo(W * .5, H * .02, W * .84, H * .22); g.lineTo(W * .9, gy); g.fill();
+    g.fillStyle = '#5e544a'; g.beginPath(); g.moveTo(W * .2, H * .25); g.quadraticCurveTo(W * .45, H * .08, W * .7, H * .2); g.lineTo(W * .6, H * .3); g.quadraticCurveTo(W * .4, H * .2, W * .2, H * .25); g.fill();
+    g.fillStyle = '#0c0806'; g.beginPath(); g.moveTo(W * .36, gy); g.quadraticCurveTo(W * .36, H * .3, W * .5, H * .28); g.quadraticCurveTo(W * .64, H * .3, W * .64, gy); g.fill();
+    const cg = g.createRadialGradient(W * .5, gy - 20, 4, W * .5, gy - 20, 90); cg.addColorStop(0, `rgba(255,150,60,${.35 + Math.sin(t * 7) * .05})`); cg.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = cg; g.fillRect(W * .36, H * .28, W * .28, gy - H * .28);
+  }
   if (k === 'paint') { // a rock face behind, with pictures
     g.fillStyle = '#4a3a30'; g.beginPath(); g.moveTo(0, H * .12); g.quadraticCurveTo(W * .3, H * .02, W * .55, H * .18); g.lineTo(W * .62, gy); g.lineTo(0, gy); g.fill();
     const n = Math.min(6, Math.floor(t / .8) + 1);
@@ -60,10 +69,11 @@ function drawScene(g, W, H, t, k) {
   const cast = SCENES[k] || SCENES.fire, ring = cast.map((pose, i) => { const a = Math.PI * 2 * i / cast.length + .3; const c = Math.cos(a), front = Math.sin(a) > 0; return { pose, i, x: fx + c * 210 + (front && Math.abs(c) < .45 ? (c < 0 ? -1 : 1) * 110 : 0), y: fy + Math.sin(a) * 40, back: !front }; });
   if (k === 'burial') { g.fillStyle = '#5a3a28'; g.beginPath(); g.ellipse(fx + 120, gy + 8, 46, 12, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(179,64,42,.9)'; for (let i = 0; i < 9; i++) g.fillRect(fx + 84 + i * 8, gy + 2 - Math.sin(i / 8 * Math.PI) * 9, 4, 3); }
   for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t, f.i);
-  if (k === 'pottery' || k === 'copper') kilnGlow(g, fx, fy, t, k); else fireAt(g, fx, fy, t, k === 'feast');
+  if (k === 'pottery' || k === 'copper') kilnGlow(g, fx, fy, t, k); else if (k === 'cave') fireAt(g, fx, gy - 4, t * .8, false); else fireAt(g, fx, fy, t, k === 'feast');
   for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t, f.i);
 }
 const SCENES = {
+  cave: ['walk', 'hold', 'walk', 'sit', 'child', 'walk', 'story'],
   fire: ['dance', 'sit', 'story', 'dance', 'drum', 'clap', 'dance', 'sit', 'child'],
   tool: ['sit', 'hold', 'knap', 'sit', 'hold', 'sit', 'child'],
   wise: ['sit', 'sit', 'story', 'sit', 'sit', 'sit', 'child'],
@@ -106,6 +116,7 @@ function fig(g, x, y, s, pose, t, i) {
   if (pose === 'blow') { aF = 1.5; aB = 1.3; head = .3; }
   if (pose === 'story') { aF = 2.2 + Math.sin(t * 1.6 + i) * .7; aB = .9 + Math.sin(t * 1.1) * .4; }
   if (pose === 'hunt') { const c = (t * .8 + i * .3) % 2; aF = c < 1.4 ? 2.6 : 1.2; aB = .6; lF = .4; lB = -.35; }
+  if (pose === 'walk') { lF = sw * .45; lB = -sw * .45; aF = -sw * .5; aB = sw * .5; bob = Math.abs(sw) * s * .04; }
   if (pose === 'flute') { aF = 1.55; aB = 1.45; }
   if (pose === 'hold') { aF = 2.9; aB = .3; }
   if (pose === 'paint') { aF = 1.7 + Math.sin(ph * .5) * .2; aB = .3; }
