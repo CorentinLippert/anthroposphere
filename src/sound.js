@@ -41,6 +41,17 @@ const SFX = {
     vib.frequency.value = 5; vg.gain.value = 9; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency); f.type = 'lowpass'; f.frequency.value = 1100;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .16, t + .5); g.gain.setValueAtTime(v * .16, t + 2.2); g.gain.linearRampToValueAtTime(0, t + 3.1);
     o.connect(f); o2.connect(f); f.connect(g); g.connect(pan(x)); for (const q of [o, o2, vib]) { q.start(t); q.stop(t + 3.2); } },
+  drip(x, v) { const c = SND.ctx; let t = c.currentTime; const n = 2 + Math.floor(Math.random() * 6);
+    for (let k = 0; k < n; k++) { const o = c.createOscillator(), g = c.createGain(), f0 = 500 + Math.random() * 1300, d = .015 + Math.random() * .035; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * (1.6 + Math.random()), t + d); env(g, t, .003, v * (.03 + Math.random() * .05), d); o.connect(g); g.connect(pan(x + (Math.random() - .5) * .4)); o.start(t); o.stop(t + d + .03); t += .02 + Math.random() * .09; } },
+  warble(x, v) { const c = SND.ctx; let t = c.currentTime + .02; const n = 8 + Math.floor(Math.random() * 12), a = 2600 + Math.random() * 1500, bb = a * (1.15 + Math.random() * .3), sp = .045 + Math.random() * .04;
+    for (let k = 0; k < n; k++) { const o = c.createOscillator(), g = c.createGain(), f0 = (k % 2 ? a : bb) * (1 + (Math.random() - .5) * .08); o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * (1 + (Math.random() - .3) * .3), t + sp); env(g, t, .005, v * .09 * (1 - k / n * .4), sp); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + sp + .03); t += sp * (1 + Math.random() * .4); } },
+  call(x, v) { const c = SND.ctx; let t = c.currentTime + .02; const f = 650 + Math.random() * 150, reps = 1 + Math.floor(Math.random() * 3);
+    for (let r2 = 0; r2 < reps; r2++) for (const m of [1, .8]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.value = f * m; env(g, t, .03, v * .09, .28); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + .35); t += .36; } },
+  peck(x, v) { const c = SND.ctx; let t = c.currentTime; const n = 10 + Math.floor(Math.random() * 8), f = 900 + Math.random() * 500;
+    for (let k = 0; k < n; k++) { const s2 = c.createBufferSource(); s2.buffer = SND.white; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 8; const g = c.createGain(); env(g, t, .001, v * .5 * (1 - k / n * .6), .025); s2.connect(fl); fl.connect(g); g.connect(pan(x)); s2.start(t, Math.random(), .05); t += 1 / 16; } },
+  owl(x, v) { const c = SND.ctx; let t = c.currentTime + .02; for (const [f, d] of [[390, .35], [360, .2], [370, .55]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .94, t + d); env(g, t, .04, v * .12, d); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + d + .1); t += d + .15; } },
+  rustle(x, v) { const c = SND.ctx, t = c.currentTime, s2 = c.createBufferSource(); s2.buffer = SND.white; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 3000 + Math.random() * 3000; fl.Q.value = .8; const g = c.createGain(), d = .6 + Math.random() * 1.2;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .05, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d); s2.connect(fl); fl.connect(g); g.connect(pan(x)); s2.start(t, Math.random() * 2, d + .1); },
   drum(x, v, k = 0) { const c = SND.ctx, t = c.currentTime + k, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + .3); env(g, t, .003, v, .45); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + .5);
     const s = c.createBufferSource(); s.buffer = SND.white; const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 900; const sg = c.createGain(); env(sg, t, .001, v * .25, .05); s.connect(f); f.connect(sg); sg.connect(pan(x)); s.start(t, Math.random(), .1); },
   tune(notes, wave, v, len) { const c = SND.ctx; let t = c.currentTime + .05; for (const n of notes) { const o = c.createOscillator(), g = c.createGain(); o.type = wave; o.frequency.value = 220 * Math.pow(2, n / 12); env(g, t, .03, v, len); o.connect(g); g.connect(SND.out); o.start(t); o.stop(t + len + .1); t += len * .6; } },
@@ -52,6 +63,7 @@ function sndTick() {
   if (!SND.ctx || !SND.on || !R || $('planet').classList.contains('on')) { if (SND.ctx) for (const k in SND.beds) sndSet(k, 0, .3); return; }
   const c = SND.ctx; if (c.state !== 'running') return; const now = c.currentTime, b = R.band, S = R.S, z = cam.z;
   const r = map.getBoundingClientRect(), W = r.width, H = r.height;
+  const due0 = (k, gap) => { if ((SND.next[k] || 0) > now) return false; SND.next[k] = now + gap * (.5 + Math.random()); return true; };
   // the tile at the centre of the view
   const cx = cam.x + W / 2, cy = cam.y + H / 2, u = cy / z + cx / (2 * z), v = cy / z - cx / (2 * z), ci = clamp(Math.floor(v), 0, S - 1) * S + clamp(Math.floor(u), 0, S - 1);
   const close = clamp((z - 20) / 80, 0, 1), rad = clamp(Math.round(W / (2.4 * z)), 2, 14);
@@ -59,10 +71,15 @@ function sndTick() {
   let river = 0, forest = 0, n = 0; const x0 = ci % S, y0 = (ci / S) | 0;
   for (let dy = -rad; dy <= rad; dy += 1) for (let dx = -rad; dx <= rad; dx += 1) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, w = 1 / (1 + Math.hypot(dx, dy) * 2 / rad); n += w; if (R.type[i] === 2) river += w * Math.min(3, .5 + Math.log1p(R.sw[i]) * .4); if (R.bioC[i] > 20) forest += w; }
   river /= Math.max(1, n); forest /= Math.max(1, n);
-  sndSet('wind', (.05 + (1 - close) * .18 + (winter ? .1 : 0)) * (1 + .5 * Math.sin(now * .13) * Math.sin(now * .071)));
-  SND.beds.wind.fl.frequency.setTargetAtTime(380 + 260 * (.5 + .5 * Math.sin(now * .09)), now, 1);
-  sndSet('river', clamp(river * 1.6, 0, .32) * (.5 + .5 * close));
-  sndSet('rain', R.rainToday > 2 ? clamp(R.rainToday / 25, .05, .35) : 0, 1.5);
+  // wind comes in gusts: almost still, then a breath that rises and falls
+  const G = SND.gust || (SND.gust = { t0: now + 3, len: 4, pk: .1 }); if (now > G.t0 + G.len + 2) { G.t0 = now + 3 + Math.random() * 12; G.len = 2.5 + Math.random() * 5; G.pk = (.05 + Math.random() * .12) * (1.3 - close * .6) * (winter ? 1.6 : 1); }
+  const gp = now < G.t0 ? 0 : now > G.t0 + G.len ? 0 : Math.sin(Math.PI * (now - G.t0) / G.len) ** 2;
+  sndSet('wind', .012 + G.pk * gp, .5); SND.beds.wind.fl.frequency.setTargetAtTime(260 + 500 * gp, now, .6);
+  // the river: a low, quiet wash that wobbles, with burbles and drips on top (see below)
+  SND.beds.river.fl.frequency.setTargetAtTime(500 + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
+  sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close), .25);
+  sndSet('rain', R.rainToday > 2 ? clamp(R.rainToday / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
+  if (R.rainToday > 2 && due0('patter', .12 / clamp(R.rainToday / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
   sndSet('fire', b && b.fire.lit ? campNear * .5 : 0);
@@ -71,7 +88,14 @@ function sndTick() {
   if (!run) return;
   const due = (k, gap) => { if ((SND.next[k] || 0) > now) return false; SND.next[k] = now + gap * (.5 + Math.random()); return true; };
   if (b && b.fire.lit && campNear > .05 && due('crack', .25)) sfx('crack', campX, campNear);
-  if (!night && !winter && forest > .05 && due('bird', 2.2 / (forest + .2))) sfx('bird', Math.random() * 2 - 1, .4 + forest * .8);
+  if (river > .02 && due('drip', .9 / (river * 3 + .2))) sfx('drip', Math.random() * 1.4 - .7, clamp(river * 3, .3, 1) * (.5 + .5 * close));
+  // the forest: songs, calls, a woodpecker, leaves in the wind; an owl at night
+  const fv = .4 + forest * .9;
+  if (!night && !winter && forest > .04) { if (due('bird', 1.2 / (forest + .15))) sfx('bird', Math.random() * 2 - 1, fv); if (due('warble', 3 / (forest + .1))) sfx('warble', Math.random() * 2 - 1, fv);
+    if (due('call', 7 / (forest + .1))) sfx('call', Math.random() * 2 - 1, fv * .8); if (forest > .15 && due('peck', 25)) sfx('peck', Math.random() * 2 - 1, fv * .7); }
+  if (!night && winter && forest > .1 && due('bird', 6)) sfx('bird', Math.random() * 2 - 1, fv * .6);
+  if (forest > .05 && gp > .3 && due('rustle', 1.2)) sfx('rustle', Math.random() * 2 - 1, fv * gp);
+  if (night && forest > .08 && due('owl', 22)) sfx('owl', Math.random() * 2 - 1, fv);
   if (night && R.T > 10 && due('cricket', .6)) sfx('cricket', Math.random() * 2 - 1, .6);
   // work you can see: knapping and chopping, in the close-up
   if (b && z >= 40) for (const p of b.people) { if (!p.v || p.v.st !== 'work') continue; const [px, py] = screenOf(p); if (px < 0 || px > W || py < 0 || py > H) continue; const x = (px - W / 2) / (W / 2), vol = .35 + .5 * close;
