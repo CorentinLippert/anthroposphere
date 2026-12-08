@@ -43,8 +43,10 @@ function aptScore(p, d) { const A = DISC_APT[d] || []; if (!A.length || !p.apt) 
 function xpMult(p, d) {
   if (!p.apt) return 1; let m = .4 + .2 * aptScore(p, d); // 1 star .6, 3 stars 1.0, 5 stars 1.4
   for (const t of p.traits || []) m *= (TRAIT_XP[t] || {})[d] || 1;
-  return m;
+  return m * (.75 + .4 * (p.mood == null ? .7 : p.mood)); // a happy person learns faster
 }
+function moment(R, b, p, kind, title, text) { (b.moments = b.moments || []).push({ day: R.day, kind, title, text, id: p.id, snap: { id: p.id, sex: p.sex, age: p.age, name: p.name, health: p.health, apt: p.apt, traits: p.traits } }); if (b.moments.length > 6) b.moments.shift(); }
+function moodFx(R, p, v, ticks, why) { (p.moodFx = p.moodFx || []).push({ v, until: R.day + ticks, why }); }
 function lifeLog(R, p, text) { (p.life = p.life || []).unshift({ day: R.day, text }); if (p.life.length > 12) p.life.length = 12; }
 function pronoun(p, k) { const f = p.sex === 'f'; return { they: f ? 'she' : 'he', them: f ? 'her' : 'him', their: f ? 'her' : 'his' }[k]; }
 
@@ -155,7 +157,7 @@ function deliverOrder(R, b, p) {
     const curious = (p.traits || []).includes('curious') ? 2 : 1;
     if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
       if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while out ${o.kind === 'scout' ? 'scouting' : 'walking'}.`); } } }
-    if (o.kind === 'scout') { text = text || `${nm} is back from scouting.`; lifeLog(R, p, 'Went scouting into unknown land.'); }
+    if (o.kind === 'scout') { p._scouted = R.day; text = text || `${nm} is back from scouting.`; lifeLog(R, p, 'Went scouting into unknown land.'); }
   }
   endOrder(R, b, p, true);
   return text;
@@ -165,7 +167,7 @@ function villagerStep(R, b) {
   if (!b || b.gone) return;
   initFamilies(R, b);
   for (const p of b.people) {
-    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, R.seed) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); } lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
+    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, R.seed) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); moodFx(R, mo, .25, TICKS_PER_DAY * 4, 'a newborn'); if (mo.partner != null) { const fa = personById(b, mo.partner); if (fa) moodFx(R, fa, .2, TICKS_PER_DAY * 4, 'a newborn'); } } moment(R, b, p, 'birth', 'A child is born', mo ? `${nameOf(R, mo)} gave birth to ${nameOf(R, p)}, a ${p.sex === 'f' ? 'daughter' : 'son'}.` : `${nameOf(R, p)} was born in the band.`); lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
     const o = p.ord;
     if (o && o.kind === 'learn') { const m = personById(b, o.master); if (!m) { endOrder(R, b, p, true); continue; }
       const d = o.disc; xp(p, d, .12 * xpMult(p, d) * (enl(m, d) ? 2 : 1));
@@ -174,19 +176,22 @@ function villagerStep(R, b) {
     if (o && o.kind === 'rest') { if (p.health < 1) p.health = Math.min(1, p.health + .004); if (p.health >= .95 || R.day - o.day >= TICKS_PER_DAY * 4) endOrder(R, b, p, true); }
     // the life story: noticed from what changed since yesterday
     const L = p._lw || (p._lw = { h: p.health, sk: Object.assign({}, p.skills || {}), enl: Object.assign({}, p.enl || {}), lvl: Object.assign({}, p.lvl || {}), age: Math.floor(p.age) });
-    if (p.health < L.h - .15) lifeLog(R, p, p.health < .5 ? 'Was badly hurt or fell very ill.' : 'Was hurt or fell ill.');
+    if (p.health < L.h - .15) { lifeLog(R, p, p.health < .5 ? 'Was badly hurt or fell very ill.' : 'Was hurt or fell ill.'); if (p.health < .5) moment(R, b, p, 'wound', `${nameOf(R, p)} is badly hurt`, `${nameOf(R, p)} can barely walk. Send ${pronoun(p, 'them')} to rest by the fire, and keep the band fed and warm.`); }
     for (const k in p.skills || {}) if ((p.skills[k] || 0) >= .15 && !((L.sk[k] || 0) >= .15)) lifeLog(R, p, (p.skills[k] >= .99 && !L.sk[k] ? 'Discovered how to ' : 'Learned how to ') + (k === 'fire' ? 'make fire' : (typeof techName0 === 'function' ? techName0(k) : k).toLowerCase()) + '.');
-    for (const d in p.enl || {}) if (!L.enl[d]) lifeLog(R, p, `Became the band's ${DISC[d].who}.`);
+    for (const d in p.enl || {}) if (!L.enl[d]) { lifeLog(R, p, `Became the band's ${DISC[d].who}.`); moodFx(R, p, .25, TICKS_PER_DAY * 5, 'respected'); moment(R, b, p, 'wise', `${nameOf(R, p)} sees further`, `The band now listens to ${nameOf(R, p)} as its ${DISC[d].who}.`); }
     for (const d in p.lvl || {}) if ((p.lvl[d] || 1) > (L.lvl[d] || 1)) lifeLog(R, p, `Grew into a ${MASTERY[p.lvl[d]]} ${DISC[d].who}.`);
     if (p.age >= 12 && L.age < 12) lifeLog(R, p, 'Old enough to work beside the adults.');
-    if (p.age >= 16 && L.age < 16 && p.partner == null) { const c = b.people.find(q => q !== p && q.age >= 16 && q.partner == null && q.sex && q.sex !== p.sex && Math.abs(q.age - p.age) < 12); if (c && R.rnd() < .5) { p.partner = c.id; c.partner = p.id; lifeLog(R, p, `Became the partner of ${nameOf(R, c)}.`); lifeLog(R, c, `Became the partner of ${nameOf(R, p)}.`); } }
+    if (p.age >= 16 && L.age < 16 && p.partner == null) { const c = b.people.find(q => q !== p && q.age >= 16 && q.partner == null && q.sex && q.sex !== p.sex && Math.abs(q.age - p.age) < 12); if (c && hash2(p.id, R.day, 812) < .5) { p.partner = c.id; c.partner = p.id; lifeLog(R, p, `Became the partner of ${nameOf(R, c)}.`); lifeLog(R, c, `Became the partner of ${nameOf(R, p)}.`); } }
     p._lw = { h: p.health, sk: Object.assign({}, p.skills || {}), enl: Object.assign({}, p.enl || {}), lvl: Object.assign({}, p.lvl || {}), age: Math.floor(p.age) };
   }
   // the dead are remembered by their family
   const ids = new Set(b.people.map(q => q.id));
   for (const id of b._alive || []) if (!ids.has(id)) { const dead = (b._names || {})[id] || 'a loved one', kin = (b._kin || {})[id] || [];
-    for (const q of b.people) if (q.partner === id || q.mother === id || q.father === id || kin.includes(q.id)) { lifeLog(R, q, `Mourned ${dead}.`); if (q.partner === id) q.partner = null; } }
-  b._alive = [...ids]; b._names = {}; b._kin = {}; for (const q of b.people) { b._names[q.id] = q.name; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); }
+    let mourners = 0; for (const q of b.people) if (q.partner === id || q.mother === id || q.father === id || kin.includes(q.id)) { mourners++; lifeLog(R, q, `Mourned ${dead}.`); moodFx(R, q, -.35, TICKS_PER_DAY * 4, 'grief:' + dead); if (q.partner === id) q.partner = null; }
+    for (const q of b.people) if (!(q.moodFx || []).some(f => f.why === 'grief:' + dead)) moodFx(R, q, -.08, TICKS_PER_DAY * 2, 'loss');
+    const sn = (b._snap || {})[id]; if (sn) (b.moments = b.moments || []).push({ day: R.day, kind: 'death', title: `${dead} has died`, text: `${dead} is gone${sn.age ? `, at ${Math.floor(sn.age)} years` : ''}. ${mourners ? `${mourners === 1 ? 'One person' : mourners + ' people'} of ${sn.sex === 'f' ? 'her' : 'his'} family mourn.` : 'The band mourns.'}`, id, snap: Object.assign({}, sn, { health: 0 }), dead: true }); }
+  if (R.day % 6 === 0 || !b._snap || b.people.some(q => !(q.id in b._snap))) { b._alive = [...ids]; b._names = {}; b._kin = {}; b._snap = {}; for (const q of b.people) { b._names[q.id] = q.name; b._snap[q.id] = { id: q.id, sex: q.sex, age: q.age, name: q.name, apt: q.apt, traits: q.traits }; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); } } else b._alive = [...ids];
+  moodStep(R, b); wishStep(R, b);
   crossingStep(R, b);
   assignRoles(b);
 }
@@ -251,4 +256,44 @@ function crossingStep(R, b) {
     if (o.done >= 3) { R.cross = R.cross || new Uint8Array(R.N); R.cross[o.idx] = 1; R.crossN = (R.crossN || 0) + 1; o.finished = true;
       const who = b.people.filter(p => p.role === 'gather').slice(0, 2); for (const p of who) lifeLog(R, p, 'Helped lay a crossing over the river.');
       msg(R, `A crossing over the river is finished${o.used && o.used.log ? ': two logs laid side by side' : ': poles lashed into a narrow bridge'}. The land on the far side can now be reached.`, 'good'); } }
+}
+
+// ---------------------------------------------------------------- mood and wishes
+// Everyone's mood follows how well the band lives, plus what happened to them: grief, a newborn, a wish granted or ignored.
+function moodStep(R, b) {
+  const base = clamp(((b.needs || {}).m || 1) / 1.25, 0, 1);
+  for (const p of b.people) {
+    let fx = 0; if (p.moodFx) { p.moodFx = p.moodFx.filter(f => f.until > R.day); for (const f of p.moodFx) fx += f.v; }
+    const own = base - (p.health < .6 ? (.6 - p.health) * .8 : 0) + fx, m = p.mood == null ? .7 : p.mood;
+    p.mood = clamp(m + (clamp(own, 0, 1) - m) * .08, 0, 1);
+  }
+}
+const WISH_TEXT = {
+  job: (R, b, p, w) => ({ hunt: 'wants to join the hunters', fish: 'would like to fish', forage: 'would rather forage', gather: 'wants to gather wood and stone', craft: 'wants to make things by the fire', fire: 'wants to keep the fire' })[w.job],
+  learn: (R, b, p, w) => { const m = personById(b, w.master); return `wants to learn ${DISC[w.disc].name.toLowerCase()} from ${m ? nameOf(R, m) : 'a master'}`; },
+  scout: () => 'wants to see what lies beyond the camp',
+  rest: () => 'needs rest to heal',
+};
+function wishText(R, b, p) { const w = p.wish; return w && WISH_TEXT[w.kind] ? WISH_TEXT[w.kind](R, b, p, w) : ''; }
+function wishMet(R, b, p) { const w = p.wish, o = p.ord;
+  if (w.kind === 'job') return p.role === w.job;
+  if (w.kind === 'learn') return !!(o && o.kind === 'learn' && o.master === w.master);
+  if (w.kind === 'scout') return (p._scouted || -1) >= w.day || !!(o && o.kind === 'scout');
+  if (w.kind === 'rest') return !!(o && o.kind === 'rest') || p.health > .9;
+  return false; }
+function wishStep(R, b) {
+  for (const p of b.people) { if (p.age < 14) continue;
+    if (p.wish) { if (p.wish.kind === 'learn' && !personById(b, p.wish.master)) { p.wish = null; continue; }
+      if (wishMet(R, b, p)) { if (p.wish.kind !== 'rest' || p.health <= .9) { moodFx(R, p, .2, TICKS_PER_DAY * 3, 'wish'); lifeLog(R, p, 'Got what ' + pronoun(p, 'they') + ' wished for: ' + wishText(R, b, p).replace(/^wants to |^would like to |^would rather |^needs /, '') + '.'); p.thanks = R.day; } p.wish = null; continue; }
+      if (R.day - p.wish.day > TICKS_PER_DAY * 3) { moodFx(R, p, -.1, TICKS_PER_DAY * 2, 'unheard'); p.wish = null; p.wishRest = R.day; } continue; }
+    const rr = k => hash2(p.id * 7 + k, R.day, 811); // its own dice, so the world's random stream stays as it was
+    if (R.day - (p.wishRest || -99) < TICKS_PER_DAY * 2 || rr(0) > 1 / (TICKS_PER_DAY * 5)) continue;
+    const c = [], tr = p.traits || [];
+    if (p.health < .7) c.push([{ kind: 'rest' }, 3]);
+    if (p.age >= 16 && p.mode !== 'order') { let bj = null, bs = 0; for (const j of JOB_ORDER) { const sc = aptScore(p, JOB_DISC[j]) + (j === 'hunt' && tr.includes('bold') ? 1 : 0) + (j === 'fish' && tr.includes('solitary') ? .7 : 0) + (j === 'craft' && tr.includes('patient') ? .7 : 0); if (sc > bs) { bs = sc; bj = j; } }
+      if (bj && bj !== p.role && bs >= 3.5) c.push([{ kind: 'job', job: bj }, 2]); }
+    const masters = b.people.filter(q => q !== p && q.enl); if (masters.length && p.age < 40) { const m = masters[Math.floor(rr(1) * masters.length)], ds = Object.keys(m.enl), d = ds[Math.floor(rr(2) * ds.length)]; if (aptScore(p, d) >= 3) c.push([{ kind: 'learn', master: m.id, disc: d }, 2]); }
+    if (tr.includes('curious') || tr.includes('solitary') || tr.includes('bold')) c.push([{ kind: 'scout' }, 1]);
+    if (!c.length) continue; let tot = c.reduce((a, x) => a + x[1], 0), r = rr(3) * tot; for (const [w, k] of c) { r -= k; if (r <= 0) { p.wish = Object.assign({ day: R.day }, w); break; } }
+  }
 }

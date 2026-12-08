@@ -118,7 +118,7 @@ function renderVill(force) {
   const disc = Object.keys(DISC).map(d => ({ d, x: (p.xp || {})[d] || 0 })).filter(e => e.x > .5).sort((a, c) => c.x - a.x).slice(0, 5);
   const tech = Object.entries(p.skills || {}).filter(([, v]) => v >= .15).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase());
   const masters = b.people.filter(q => q !== p && q.age >= 12 && q.xp).map(q => { const best = Object.keys(q.xp).sort((x, y) => q.xp[y] - q.xp[x])[0]; return best && q.xp[best] > 3 ? { q, d: best } : null; }).filter(Boolean).sort((a, c) => (c.q.xp[c.d]) - (a.q.xp[a.d]));
-  const sig = [p.id, p.mode, p.pin, p.ord && p.ord.kind + p.ord.st, (p.life || []).length, (p.life || [])[0] && p.life[0].day, disc.map(e => e.d + Math.round(e.x)).join(), tech.join(), ui.vPick, ui.vGather, ui.watch, Math.round(p.age), b.people.length, masters.length].join('|');
+  const sig = [p.id, p.mode, p.pin, p.ord && p.ord.kind + p.ord.st, (p.life || []).length, (p.life || [])[0] && p.life[0].day, disc.map(e => e.d + Math.round(e.x)).join(), tech.join(), ui.vPick, ui.vGather, ui.watch, p.wish && p.wish.day, Math.round(p.age), b.people.length, masters.length].join('|');
   if (!force && sig === ui._vSig) { updVill(b, p); return; } ui._vSig = sig;
   const jobs = JOB_ORDER.map(j => `<option value="${j}" ${p.pin === j ? 'selected' : ''}>${JOB_NAME[j]}</option>`).join('');
   const kid = p.age < 12, m = p.mode || 'auto';
@@ -132,6 +132,7 @@ function renderVill(force) {
   ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>` : ''}
   <p class="note">${MODE_HELP[m].replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace('{them}', pr('them')).replace('{their}', pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
+  ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>
   <h3>Born with</h3><div class="vapt">${APT.map(a => `<span>${APT_NAME[a]}</span><b>${'●'.repeat(p.apt[a])}<i>${'○'.repeat(5 - p.apt[a])}</i></b>`).join('')}</div>
   <h3>Learned</h3>${disc.length ? disc.map(e => { const L = enl(p, e.d) ? MASTERY[enlLevel(p, e.d)] : e.x >= WISE_XP * .5 ? 'skilled' : 'learning'; return `<div class="vsk"><span>${DISC[e.d].name}</span>${bar(e.x / WISE_XP, enl(p, e.d) ? 'var(--fire)' : '#c99a4e')}<b>${L}</b></div>`; }).join('') : '<p class="note">Nothing yet: experience comes from work.</p>'}
@@ -160,12 +161,13 @@ function renderVill(force) {
     if (k === 'rest') orderTo(p, { kind: 'rest', idx: -1 });
     if (k === 'back') callBack(p);
     if (k === 'watch') { ui.watch = !ui.watch; if (ui.watch && cam.z < CLOSE_Z) closeUp(true); renderVill(true); }
+    if (k === 'grant' && p.wish) { const w = p.wish; if (w.kind === 'job') { pinPerson(R, b, p, w.job); toast(`${nm} is happy to be a ${JOB_NAME[w.job].toLowerCase()} now.`); ui._vSig = null; renderVill(true); refreshPanels(true); } else if (w.kind === 'learn') orderTo(p, { kind: 'learn', idx: -1, master: w.master, disc: w.disc }); else orderTo(p, { kind: w.kind, idx: -1 }); }
     if (k === 'learn') { const [id, d] = $('vMaster').value.split(':'); orderTo(p, { kind: 'learn', idx: -1, master: +id, disc: d }); } });
 }
 function updVill(b, p) {
   const el = $('vDo'); if (!el) return; el.textContent = doingText(b, p); $('vCarry').textContent = 'In ' + pronoun(p, 'their') + ' hands: ' + carryText(b, p);
-  const mood = clamp(((b.needs || {}).m || 1) / 1.25, 0, 1);
-  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('');
+  const mood = p.mood == null ? clamp(((b.needs || {}).m || 1) / 1.25, 0, 1) : p.mood;
+  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('') + (moodLine(p) ? `<p class="note vmood">${moodLine(p)}</p>` : '');
 }
 // ---- the strip of faces at the bottom of the close-up
 function renderStrip() {
@@ -183,3 +185,52 @@ function renderStrip() {
 $('wVill').querySelector('.wx').addEventListener('click', () => selectVillager(null));
 $('closeBtn').onclick = () => closeUp(cam.z < CLOSE_Z);
 setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').textContent = cam.z >= CLOSE_Z ? 'Region view' : 'Close-up'; $('closeBtn').classList.toggle('on', cam.z >= CLOSE_Z); }, 400);
+
+function moodLine(p) { const fx = (p.moodFx || []).slice().sort((a, c) => Math.abs(c.v) - Math.abs(a.v))[0]; if (!fx) return '';
+  if (fx.why.startsWith('grief:')) return `Grieving for ${fx.why.slice(6)}.`;
+  return { 'a newborn': 'Overjoyed by the newborn.', respected: 'Proud: the band listens to ' + pronoun(p, 'them') + ' now.', wish: 'Happy: ' + pronoun(p, 'they') + ' got what ' + pronoun(p, 'they') + ' wished for.', unheard: 'A little hurt that nobody listened to ' + pronoun(p, 'them') + '.', loss: 'Saddened by a death in the band.' }[fx.why] || ''; }
+// ---- thoughts over their heads
+const THINK = {
+  forage: ['These berries are ripe.', 'Roots here, good ones.', 'My hands are full.', 'Sweet smell… honey?'], hunt: ['Quiet… they smell us.', 'Downwind. Slowly.', 'Fresh tracks!', 'Meat tonight, if we are lucky.'],
+  fish: ['The fish are rising.', 'Cold water, cold feet.', 'There! Under the stone.'], gather: ['Good dry wood here.', 'This one is heavy.', 'Careful with the sharp ones.'],
+  craft: ['Strike it at an angle…', 'Almost. Again.', 'A good edge.'], fire: ['Keep the flame alive.', 'More dry grass.', 'Not too much wood.'],
+  child: ['Catch me!', 'Look what I found!', 'I want to help!', 'Is it story time?'], idle: ['Nothing to do…', 'Maybe I could help.', 'Nice and warm here.'],
+};
+const THINK_TR = { curious: ['What is that, over there?', 'I have never seen that before.'], storyteller: ['Have I told you about the great winter?'], thoughtful: ['Why does the river never stop?', 'Where do the stars go by day?'], sociable: ['Come and sit with us!', 'Did you hear what happened?'], playful: ['Race you to the tree!'], bold: ['I am not afraid of wolves.'], cautious: ['Better back before dark.'], solitary: ['Peace and quiet at last.'], patient: ['Slowly does it.'], stubborn: ['I know my own way.'] };
+function thoughtFor(b, p) {
+  const nm = q => nameOf(R, q), o = p.ord, r = Math.random(), tr = p.traits || [];
+  if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
+  const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
+  if (p.wish && r < .45) return { job: 'I want to ' + wishText(R, b, p).replace(/^wants to |^would like to |^would rather /, '') + '.', learn: 'If only ' + (personById(b, p.wish.master) ? nm(personById(b, p.wish.master)) : 'the master') + ' would teach me…', scout: 'What lies beyond those hills?', rest: 'I need to lie down…' }[p.wish.kind];
+  if (p.health < .5 && r < .6) return 'It hurts…';
+  if (b.fed < .8 && r < .4) return 'My belly is empty.';
+  if (b.warm < .7 && r < .4) return 'So cold…';
+  if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.' }[o.kind];
+  if (tr.length && r < .3) { const a = THINK_TR[tr[Math.floor(Math.random() * tr.length)]]; if (a) return a[Math.floor(Math.random() * a.length)]; }
+  if (b.fire.lit && p.v && p.v.st === 'rest' && r < .5) return ['The fire is warm.', 'Good to sit together.', 'Tell us a story!'][Math.floor(Math.random() * 3)];
+  const a = THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
+}
+function drawThoughts(g) {
+  const b = villB(); if (!b || cam.z < 34) return; const now = performance.now(), r = map.getBoundingClientRect(); let shown = 0;
+  for (const p of b.people) { if (p.thought && now < p.thought.until) shown++; }
+  for (const p of b.people) { if (!p.v) continue; const [px, py, s] = screenOf(p); if (px < 0 || px > r.width || py < 0 || py > r.height + 40) continue;
+    if ((!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 4800, next: now + 9000 + Math.random() * 22000 }; shown++; }
+    if (!p.thought || now > p.thought.until || !p.thought.t) continue;
+    const fade = clamp((p.thought.until - now) / 600, 0, 1); g.globalAlpha = fade;
+    g.font = `${clamp(cam.z / 8, 11, 14)}px Rubik, sans-serif`; const w = g.measureText(p.thought.t).width + 14, h = clamp(cam.z / 8, 11, 14) + 10, bx = px - w / 2, by = py - s * 3.5 - h - (p.id === ui.vsel ? 26 : 8);
+    g.fillStyle = 'rgba(250,244,228,.95)'; g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 1; g.beginPath(); g.roundRect(bx, by, w, h, 8); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(px - 5, by + h - .5); g.lineTo(px, by + h + 7); g.lineTo(px + 5, by + h - .5); g.closePath(); g.fill();
+    g.fillStyle = '#2a1e12'; g.textBaseline = 'middle'; g.fillText(p.thought.t, bx + 7, by + h / 2 + 1); g.textBaseline = 'alphabetic'; g.globalAlpha = 1; }
+}
+// ---- big moments, with a face
+function showMoments() {
+  const b = villB(); if (!b || !b.moments || !b.moments.length) return; const el = $('vMoment'); if (el.classList.contains('on') && performance.now() < (ui.momT || 0)) return;
+  const m = b.moments.shift(); const live = b.people.find(q => q.id === m.id), p = live || Object.assign({ v: null, mood: 0 }, m.snap);
+  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button></div></div>`;
+  const cv = faceCanvas(p, 72); if (m.dead) cv.style.filter = 'grayscale(1) brightness(.8)'; el.querySelector('.vmface').appendChild(cv);
+  el.classList.add('on'); el.dataset.kind = m.kind; ui.momT = performance.now() + 9000;
+  $('vmOk').onclick = () => { el.classList.remove('on'); ui.momT = 0; };
+  if (live) $('vmShow').onclick = () => { el.classList.remove('on'); ui.momT = 0; selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
+  clearTimeout(ui.momTO); ui.momTO = setTimeout(() => el.classList.remove('on'), 9000);
+}
+setInterval(() => { if (R) showMoments(); }, 700);

@@ -193,6 +193,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .vgath{display:flex;flex-direction:column;gap:4px;margin:6px 0;font-size:14px}.vgath button{text-align:left;min-height:32px;padding:4px 10px}
 .vstrip{position:absolute;left:10px;top:58px;display:none;gap:4px;max-width:calc(100% - 460px);overflow-x:auto;background:rgba(14,21,18,.9);border:1px solid var(--line);border-radius:10px;padding:5px}.vstrip.on{display:flex}
 .vchip{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:0;padding:3px 4px;width:58px;flex:none;font-size:11px}.vchip.on{border-color:#f3d9a4;background:#3a2d1e}.vchip span{max-width:52px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vchip small{font-size:10px}
+.vwish{display:flex;gap:8px;align-items:center;background:#3a2c16;border:1px solid #a07a44;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:14px}.vwish span{flex:1}.vwish button{min-height:32px;padding:4px 10px}
+.vmood{grid-column:1/-1;margin:2px 0 0}
+.vmoment{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:none;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--fire);border-radius:12px;padding:10px 14px;max-width:min(520px,90%);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:7}.vmoment.on{display:flex}.vmoment canvas{border-radius:50%;display:block}.vmoment p{margin:2px 0 6px;font-size:14px}.vmoment b{color:#f3d9a4;font-size:16px}.vmoment .acts{display:flex;gap:6px}.vmoment button{min-height:32px;padding:4px 12px}.vmoment[data-kind=death]{border-color:#8a8070}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -221,6 +224,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
       <button data-t="cross" title="Build a crossing over a river">Crossing</button>
       <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
+    <div class="vmoment" id="vMoment" role="status"></div>
     <div class="vstrip" id="vStrip" aria-label="The band: click a face"></div>
     <div class="ovl"><label for="overlay">Overlay</label>
       <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
