@@ -1073,13 +1073,24 @@ function evaluate(band, design) {
   let days = 0; const uses = {};
   design.parts.forEach(p => { const q = Math.max(1, ...p.ops.map(o => OPS[o].qty || 1)); uses[p.src] = (uses[p.src] || 0) + q; p.ops.forEach(o => { days += OPS[o].days; if (OPS[o].need && OPS[o].need.item === 'cord') { const c = bestCord(band); if (c) uses[c] = (uses[c] || 0) + 1; } }); days += .05; });
   joints.forEach((j, i) => { if (binderAt[i] || binderAt[i + 1]) return; if ((j === 'lash' || j === 'wedgeLash') && cordK) uses[cordK] = (uses[cordK] || 0) + 1; if (j === 'glue') uses.resin = (uses.resin || 0) + 1; days += j === 'none' ? 0 : .2; });
+  // how long it lasts: the weakest material decides (a grass string snaps long before a sinew one)
+  const weak = []; P.forEach(p => weak.push([p.tough || .5, (p.name || (RAW[p.key] && RAW[p.key].name) || 'part').toLowerCase()]));
+  const cordT = k => k ? (RAW[k] ? RAW[k].tough : band.designs[k] ? band.designs[k].props.tough || .5 : .5) : 0, cordNm = k => k ? itemName0b(band, k).toLowerCase() : 'cord';
+  const tieK = binders.length ? design.parts.find((q, i) => binderAt[i]).src : cordK;
+  if (P.length > 1 && joints.some(j => j === 'lash' || j === 'wedgeLash') || binders.length && P.length > 1) weak.push([cordT(tieK) || .3, cordNm(tieK)]);
+  if (design.parts.some(q => q.ops.includes('string'))) { const sk = binders.length ? tieK : bestCord(band); weak.push([cordT(sk) || .3, (sk ? cordNm(sk) : 'cord') + ' string']); }
+  if (P.length > 1 && !rubPair) weak.push([.3 + .7 * J, 'joint']);
+  weak.sort((x, y) => x[0] - y[0]); const durT = weak.length ? weak[0][0] : .5;
   // properties when this object is itself used as a part later
   const props = P.length === 1 && !binders.length ? Object.assign({}, head) : { cls: 'tool', len: totalLen, mass: totalMass, hard: head.hard, tough: Math.min(...parts.map(p => p.tough || .5)) * (.5 + J * .5), edge: head.edge, point: head.point };
   delete props.key; delete props.raw; delete props.note; delete props.name; delete props.ops;
   let C = 0; for (const k in uses) C += (itemC(band, k)) * uses[k];
-  props.C = C; props.caps = caps;
-  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J };
+  props.C = C; props.caps = caps; props.dur = durT; props.weak = weak.length ? weak[0][1] : '';
+  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J, dur: durT, weak: props.weak, life: lifeOf(durT) };
 }
+function itemName0b(band, k) { return RAW[k] ? RAW[k].name : band.designs[k] ? band.designs[k].name : k; }
+// days of steady use before it breaks: 1 tick of wear per day it is used
+function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };
@@ -1252,7 +1263,7 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   const idle = n - sum;
-  const wearOut = (cap) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; d.wear = (d.wear || 0) + 1 / (60 * (d.props.tough || .5) + 20); if (d.wear >= 1) { d.wear = 0; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) msg(R, `Your last ${d.name} broke.`, 'warn'); } };
+  const wearOut = (cap) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; d.wear = (d.wear || 0) + 1 / lifeOf(d.props.dur != null ? d.props.dur : d.props.tough || .5); if (d.wear >= 1) { d.wear = 0; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) msg(R, `Your last ${d.name} broke.`, 'warn'); } };
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
@@ -1483,7 +1494,7 @@ if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER
 // share of wild food left within a forager's walk of a tile (1 = untouched)
 function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
-function dur(t) { if (!(t > 0)) return 'no time'; const h = t * 24 / TICKS_PER_DAY; if (h < 20) { const r = Math.max(1, Math.round(h)); return `about ${r} ${r === 1 ? 'hour' : 'hours'}`; } const d = Math.round(t / TICKS_PER_DAY * 2) / 2; return `about ${d} ${d === 1 ? 'day' : 'days'}`; }
+function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } // one tick is one calendar day; a play day stands for 18 of them
 'use strict';
 // ================= What the band knows, talks about, and finds =================
 // Nobody is handed a technique. Someone notices something while working, tells the
@@ -2319,7 +2330,7 @@ function feastGather(R, b) {
   b.lastFeast = R.day; b.feastUntil = R.day + TICKS_PER_DAY * 2; b.feasts = (b.feasts || 0) + 1;
   workXp(R, b, 'story', 2, 4); if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 4); workXp(R, b, 'spirit', 1, 3); workXp(R, b, 'hunt', 2, 3);
   const h = b.people.filter(p => p.age >= 16).sort((x, y) => ((y.xp || {}).hunt || 0) - ((x.xp || {}).hunt || 0))[0];
-  msg(R, `A feast at the fire after a big kill: everyone ate their fill.${h ? ` ${nameOf(R, h)} acted out the hunt while the others laughed and cheered.` : ''} Spirits are high for days.`, 'good');
+  msg(R, `A feast at the fire after a big kill: everyone ate their fill.${h ? ` ${nameOf(R, h)} acted out the hunt while the others laughed and cheered.` : ''} Spirits stay high for weeks.`, 'good');
 }
 function ritesOnDeath(R, b, p) {
   if (!(knows(b, 'paint') || knows(b, 'ornament')) || !b.people.length) return;
@@ -2764,7 +2775,7 @@ function itemName(k) {
 function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
-  $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, day ${Math.floor((doy % 90) / TICKS_PER_DAY) + 1} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
+  $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
   if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${Math.floor((b.daysHere || 0) / TICKS_PER_DAY)} days at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
   $('hWeather').textContent = `${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`;
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
@@ -2810,7 +2821,7 @@ function refreshBand(force) {
   $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
-  $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
+  $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${d.props.dur != null ? ` · lasts ${esc(dur(lifeOf(d.props.dur)))} of use${d.props.weak ? ' (weakest: ' + esc(d.props.weak) + ')' : ''}${d.wear ? `, this one ${Math.round(d.wear * 100)}% worn` : ''}` : ''}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
   $('bMade').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d)); if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design), repeat: 0 }); refreshBand(true); });
   $('bQueue').innerHTML = b.queue.length ? b.queue.map((q, k) => `<div class="mach"><span>${esc(b.designs[q.key].name)}${q.repeat > 1 ? ' × ' + q.repeat : ''}<br><small class="note">${q.blocked ? 'waiting for materials or a missing skill' : q.started ? fmt(q.left, 1) + ' person-days left' : 'waiting'}${b.jobs.craft ? '' : ' · nobody is assigned to make things'}</small></span><button data-q="${k}">Drop</button></div>`).join('') : '<p class="note">Empty.</p>';
   $('bQueue').querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const q = b.queue.splice(+x.dataset.q, 1)[0]; if (q && q.started) { R.litC[b.camp] += q.Cheld; b.C -= q.Cheld; } refreshBand(true); });
@@ -3044,7 +3055,7 @@ function renderBench() {
   $('bCaps2').innerHTML = cs.length ? cs.map(([k, v]) => knowsUse(b, k) ? `<div class="cap"><span>${CAPS[k]}</span><div class="bar"><i style="width:${v}%;background:${v > 50 ? 'var(--good)' : 'var(--fire)'}"></i></div><output>${v}</output></div>` : `<div class="cap" style="opacity:.45" title="Nobody has thought of this use yet: find it in the council"><span>${CAPS[k]}?</span><div class="bar"><i style="width:${v}%;background:var(--mute)"></i></div><output>${v}</output></div>`).join('') + (cs.some(([k]) => !knowsUse(b, k)) ? '<p class="note">Greyed uses are possible, but nobody has thought of them yet. Find them in the council first; until then they do nothing.</p>' : '') : '<p class="note">Nothing yet.</p>';
   $('bFlaws').innerHTML = ev.flaws.concat(ev.notes || []).map(f => `<p class="flaw">${esc(f)}</p>`).join('');
   const lack = Object.entries(ev.uses).filter(([k, v]) => (b.items[k] || 0) < v);
-  $('bUses').innerHTML = bench.parts.length ? `Uses ${Object.entries(ev.uses).map(([k, v]) => `${fmt(v)} ${esc(itemName(k))}`).join(', ')}. About ${fmt(ev.days, 1)} person-days of work.${lack.length ? ` <span style="color:var(--bad)">Not enough ${lack.map(([k]) => esc(itemName(k))).join(', ')} right now: it will wait in the queue.</span>` : ''}` : '';
+  $('bUses').innerHTML = bench.parts.length ? `Uses ${Object.entries(ev.uses).map(([k, v]) => `${fmt(v)} ${esc(itemName(k))}`).join(', ')}. About ${fmt(ev.days, 1)} person-days of work.${lack.length ? ` <span style="color:var(--bad)">Not enough ${lack.map(([k]) => esc(itemName(k))).join(', ')} right now: it will wait in the queue.</span>` : ''} ${ev.life ? `<br>It would last ${esc(dur(ev.life))} of daily use${ev.weak ? `; the first thing to give way is the ${esc(ev.weak)}` : ''}.` : ''}` : '';
   $('bName').value = bench.name; $('bName').oninput = e => bench.name = e.target.value;
   $('bMake').disabled = !bench.parts.length;
   const ag = bench.key && b.designs[bench.key] && b.designs[bench.key].agreed && JSON.stringify(b.designs[bench.key].design) === JSON.stringify({ parts: bench.parts, joints: bench.joints, cross: bench.cross });

@@ -156,7 +156,7 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   const idle = n - sum;
-  const wearOut = (cap) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; d.wear = (d.wear || 0) + 1 / (60 * (d.props.tough || .5) + 20); if (d.wear >= 1) { d.wear = 0; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) msg(R, `Your last ${d.name} broke.`, 'warn'); } };
+  const wearOut = (cap) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; d.wear = (d.wear || 0) + 1 / lifeOf(d.props.dur != null ? d.props.dur : d.props.tough || .5); if (d.wear >= 1) { d.wear = 0; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) msg(R, `Your last ${d.name} broke.`, 'warn'); } };
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
@@ -387,4 +387,4 @@ if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER
 // share of wild food left within a forager's walk of a tile (1 = untouched)
 function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
-function dur(t) { if (!(t > 0)) return 'no time'; const h = t * 24 / TICKS_PER_DAY; if (h < 20) { const r = Math.max(1, Math.round(h)); return `about ${r} ${r === 1 ? 'hour' : 'hours'}`; } const d = Math.round(t / TICKS_PER_DAY * 2) / 2; return `about ${d} ${d === 1 ? 'day' : 'days'}`; }
+function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } // one tick is one calendar day; a play day stands for 18 of them

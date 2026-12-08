@@ -148,13 +148,24 @@ function evaluate(band, design) {
   let days = 0; const uses = {};
   design.parts.forEach(p => { const q = Math.max(1, ...p.ops.map(o => OPS[o].qty || 1)); uses[p.src] = (uses[p.src] || 0) + q; p.ops.forEach(o => { days += OPS[o].days; if (OPS[o].need && OPS[o].need.item === 'cord') { const c = bestCord(band); if (c) uses[c] = (uses[c] || 0) + 1; } }); days += .05; });
   joints.forEach((j, i) => { if (binderAt[i] || binderAt[i + 1]) return; if ((j === 'lash' || j === 'wedgeLash') && cordK) uses[cordK] = (uses[cordK] || 0) + 1; if (j === 'glue') uses.resin = (uses.resin || 0) + 1; days += j === 'none' ? 0 : .2; });
+  // how long it lasts: the weakest material decides (a grass string snaps long before a sinew one)
+  const weak = []; P.forEach(p => weak.push([p.tough || .5, (p.name || (RAW[p.key] && RAW[p.key].name) || 'part').toLowerCase()]));
+  const cordT = k => k ? (RAW[k] ? RAW[k].tough : band.designs[k] ? band.designs[k].props.tough || .5 : .5) : 0, cordNm = k => k ? itemName0b(band, k).toLowerCase() : 'cord';
+  const tieK = binders.length ? design.parts.find((q, i) => binderAt[i]).src : cordK;
+  if (P.length > 1 && joints.some(j => j === 'lash' || j === 'wedgeLash') || binders.length && P.length > 1) weak.push([cordT(tieK) || .3, cordNm(tieK)]);
+  if (design.parts.some(q => q.ops.includes('string'))) { const sk = binders.length ? tieK : bestCord(band); weak.push([cordT(sk) || .3, (sk ? cordNm(sk) : 'cord') + ' string']); }
+  if (P.length > 1 && !rubPair) weak.push([.3 + .7 * J, 'joint']);
+  weak.sort((x, y) => x[0] - y[0]); const durT = weak.length ? weak[0][0] : .5;
   // properties when this object is itself used as a part later
   const props = P.length === 1 && !binders.length ? Object.assign({}, head) : { cls: 'tool', len: totalLen, mass: totalMass, hard: head.hard, tough: Math.min(...parts.map(p => p.tough || .5)) * (.5 + J * .5), edge: head.edge, point: head.point };
   delete props.key; delete props.raw; delete props.note; delete props.name; delete props.ops;
   let C = 0; for (const k in uses) C += (itemC(band, k)) * uses[k];
-  props.C = C; props.caps = caps;
-  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J };
+  props.C = C; props.caps = caps; props.dur = durT; props.weak = weak.length ? weak[0][1] : '';
+  return { caps, flaws, notes, parts, props, days: Math.round(days * 10) / 10, uses, J, dur: durT, weak: props.weak, life: lifeOf(durT) };
 }
+function itemName0b(band, k) { return RAW[k] ? RAW[k].name : band.designs[k] ? band.designs[k].name : k; }
+// days of steady use before it breaks: 1 tick of wear per day it is used
+function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };

@@ -130,7 +130,7 @@ function feastGather(R, b) {
   b.lastFeast = R.day; b.feastUntil = R.day + TICKS_PER_DAY * 2; b.feasts = (b.feasts || 0) + 1;
   workXp(R, b, 'story', 2, 4); if (knows(b, 'rhythm')) workXp(R, b, 'music', 2, 4); workXp(R, b, 'spirit', 1, 3); workXp(R, b, 'hunt', 2, 3);
   const h = b.people.filter(p => p.age >= 16).sort((x, y) => ((y.xp || {}).hunt || 0) - ((x.xp || {}).hunt || 0))[0];
-  msg(R, `A feast at the fire after a big kill: everyone ate their fill.${h ? ` ${nameOf(R, h)} acted out the hunt while the others laughed and cheered.` : ''} Spirits are high for days.`, 'good');
+  msg(R, `A feast at the fire after a big kill: everyone ate their fill.${h ? ` ${nameOf(R, h)} acted out the hunt while the others laughed and cheered.` : ''} Spirits stay high for weeks.`, 'good');
 }
 function ritesOnDeath(R, b, p) {
   if (!(knows(b, 'paint') || knows(b, 'ornament')) || !b.people.length) return;
