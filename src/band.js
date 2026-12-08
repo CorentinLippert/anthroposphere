@@ -102,7 +102,7 @@ function nearestSrc(R, from, src, maxD = 14) {
   const S = R.S, x0 = from % S, y0 = (from / S) | 0; let best = -1, bd = 1e9;
   for (let dy = -maxD; dy <= maxD; dy++) for (let dx = -maxD; dx <= maxD; dx++) {
     const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue;
-    const i = y * S + x; if (tileTags(R, i).includes(src)) { bd = d; best = i; }
+    const i = y * S + x; if (tileTags(R, i).includes(src) && (typeof reachable !== 'function' || reachable(R, i, maxD * 1.6))) { bd = d; best = i; } // nothing across an uncrossed river
   }
   return [best, bd];
 }
@@ -189,7 +189,7 @@ function bandStep(R, planet) {
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
   for (let k = 0; k < b.jobs.hunt; k++) {
-    let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } }
+    let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > 30) continue;
     const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1);
     if (R.rnd() < p) {
@@ -331,6 +331,7 @@ function placeOnTile(R, b, i, k, n) {
 }
 function moveCamp(R, b, i) {
   if (R.type[i] !== 0) return 'Pick dry land.';
+  if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (Crossing tool).';
   const carryFire = b.fire.lit && ((b.caps.contain || 0) >= 50 || knownFind(b, 'fungus'));
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }

@@ -13,12 +13,12 @@ function seatOf(p, k, n) { const [fx, fy] = firePos(), a = k / Math.max(1, n) * 
 function workSpot(b, p) {
   const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, rnd = Math.random;
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
-  if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
+  if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30 && (typeof reachable !== 'function' || reachable(R, hb.idx, 40))) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
   if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
   if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const s = near(GATHER[k].src, 14); if (s) { p.fetch = k; return s; } } }
   for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
     const x = cx + Math.round((rnd() - .5) * 10), y = cy + Math.round((rnd() - .5) * 10); if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue;
-    const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5)) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
+    const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5) && (typeof reachable !== 'function' || reachable(R, i, 12))) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
   }
   return [cx + .5, cy + .5];
 }
@@ -31,7 +31,15 @@ function stepPeople(dt) {
     if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     v.t -= moving ? dt : 0;
-    const goTo = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
+    const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
+      const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y); if (ti === cur || typeof routeTiles !== 'function') return goRaw(tx, ty, sp);
+      if (v._rt !== ti) { v._rt = ti; v._path = routeTiles(R, cur, ti); v._pk = 0; }
+      const P = v._path; if (!P || !P.length) return goRaw(tx, ty, sp);
+      const k = P.indexOf(cur); if (k >= v._pk) v._pk = k + 1;
+      if (v._pk >= P.length) return goRaw(tx, ty, sp);
+      const n = P[v._pk]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt); return; }
     if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
@@ -189,7 +197,7 @@ function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) 
 function scoutPath(b, p) {
   const S = R.S, F = fog(), cx = b.camp % S, cy = (b.camp / S) | 0; let best = null, bs = -1;
   for (let t = 0; t < 40; t++) { const a = hash2(p.id + t, R.day, 5) * Math.PI * 2, r = 7 + hash2(t, p.id, R.day) * 7, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
-    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || R.type[y * S + x] === 1) continue; let un = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i = (y + dy) * S + x + dx; if (i >= 0 && i < R.N && !F.explored[i]) un++; } if (un > bs) { bs = un; best = [x, y, a]; } }
+    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || R.type[y * S + x] === 1 || !reachable(R, y * S + x, 30)) continue; let un = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i = (y + dy) * S + x + dx; if (i >= 0 && i < R.N && !F.explored[i]) un++; } if (un > bs) { bs = un; best = [x, y, a]; } }
   if (!best) return [[cx + .5, cy + .5]];
   const [x, y, a] = best, side = [Math.round(cx + Math.cos(a + .5) * 6), Math.round(cy + Math.sin(a + .5) * 6)];
   return [[(cx + x) / 2 + .5, (cy + y) / 2 + .5], [x + .5, y + .5], [clamp(side[0], 0, S - 1) + .5, clamp(side[1], 0, S - 1) + .5]].filter(([px, py]) => R.type[(py | 0) * S + (px | 0)] !== 1);

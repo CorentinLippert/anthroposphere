@@ -218,6 +218,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
       <button data-t="move">Move camp</button>
       <button data-t="dig">Dig</button>
       <button data-t="plant">Plant seed</button>
+      <button data-t="cross" title="Build a crossing over a river">Crossing</button>
       <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
     <div class="vstrip" id="vStrip" aria-label="The band: click a face"></div>
@@ -1236,7 +1237,7 @@ function nearestSrc(R, from, src, maxD = 14) {
   const S = R.S, x0 = from % S, y0 = (from / S) | 0; let best = -1, bd = 1e9;
   for (let dy = -maxD; dy <= maxD; dy++) for (let dx = -maxD; dx <= maxD; dx++) {
     const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue;
-    const i = y * S + x; if (tileTags(R, i).includes(src)) { bd = d; best = i; }
+    const i = y * S + x; if (tileTags(R, i).includes(src) && (typeof reachable !== 'function' || reachable(R, i, maxD * 1.6))) { bd = d; best = i; } // nothing across an uncrossed river
   }
   return [best, bd];
 }
@@ -1323,7 +1324,7 @@ function bandStep(R, planet) {
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
   for (let k = 0; k < b.jobs.hunt; k++) {
-    let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } }
+    let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > 30) continue;
     const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1);
     if (R.rnd() < p) {
@@ -1465,6 +1466,7 @@ function placeOnTile(R, b, i, k, n) {
 }
 function moveCamp(R, b, i) {
   if (R.type[i] !== 0) return 'Pick dry land.';
+  if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (Crossing tool).';
   const carryFire = b.fire.lit && ((b.caps.contain || 0) >= 50 || knownFind(b, 'fungus'));
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
@@ -2604,6 +2606,7 @@ const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the l
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.age < 12 && o.kind !== 'rest') return 'Children stay near the camp.';
+  if (o.idx >= 0 && typeof reachable === 'function' && !reachable(R, o.idx)) return `${nameOf(R, p)} cannot get there: a river is in the way. Find a shallow ford, or build a crossing.`;
   if (p.mode === 'order' && p.ord) endOrder(R, b, p, true);
   const from = p.mode === 'pin' ? null : (p.role in b.jobs ? p.role : null);
   if (from && b.jobs[from] > 0) b.jobs[from]--; // they leave their daily job while they do it
@@ -2677,7 +2680,70 @@ function villagerStep(R, b) {
   for (const id of b._alive || []) if (!ids.has(id)) { const dead = (b._names || {})[id] || 'a loved one', kin = (b._kin || {})[id] || [];
     for (const q of b.people) if (q.partner === id || q.mother === id || q.father === id || kin.includes(q.id)) { lifeLog(R, q, `Mourned ${dead}.`); if (q.partner === id) q.partner = null; } }
   b._alive = [...ids]; b._names = {}; b._kin = {}; for (const q of b.people) { b._names[q.id] = q.name; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); }
+  crossingStep(R, b);
   assignRoles(b);
+}
+
+// ---------------------------------------------------------------- rivers are obstacles
+// Small streams can be waded (fords); a real river needs a crossing the band builds: logs laid across, or
+// poles lashed together. What lies on the far side cannot be reached until then: no gathering, hunting or
+// moving camp over there. People walk around water, to the nearest ford or crossing.
+function riverUp(R) {
+  if (R._up) return R._up; const up = new Uint16Array(R.N), S = R.S;
+  const order = []; for (let i = 0; i < R.N; i++) if (R.type[i] !== 1) order.push(i);
+  order.sort((a, c) => R.elev[c] - R.elev[a]); // from high ground down
+  for (const i of order) { up[i] += 1; const d = R.down[i]; if (d >= 0) up[d] = Math.min(65000, up[d] + up[i]); }
+  R._up = up; return up;
+}
+function fordLimit(R) { if (R._fordLim != null) return R._fordLim; const up = riverUp(R), v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) v.push(up[i]); v.sort((a, c) => a - c); R._fordLim = v.length ? v[Math.floor(v.length * .3)] : 0; return R._fordLim; }
+function isFord(R, i) { return R.type[i] === 2 && riverUp(R)[i] <= fordLimit(R); } // the smallest third of the streams
+function passable(R, i) { return R.type[i] === 0 || R.type[i] === 2 && (isFord(R, i) || !!(R.cross && R.cross[i])); }
+// how many steps it takes to walk from camp to every tile (65535: no way there at all)
+function reachMap(R) {
+  const b = R.band; if (!b) return null; const key = b.camp + ':' + (R.crossN || 0);
+  if (R._reach && R._reachKey === key) return R._reach;
+  const S = R.S, m = new Uint16Array(R.N).fill(65535), q = [b.camp]; m[b.camp] = 0; let h = 0;
+  while (h < q.length) { const i = q[h++], x = i % S, y = (i / S) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (m[j] !== 65535 || !passable(R, j)) continue; m[j] = m[i] + 1; q.push(j); } }
+  R._reach = m; R._reachKey = key; return m;
+}
+function walkDist(R, i) { const m = reachMap(R); if (!m) return 0; let d = m[i]; if (R.type[i] === 2) for (const o of [1, -1, R.S, -R.S]) if (i + o >= 0 && i + o < R.N) d = Math.min(d, m[i + o] + 1); return d; } // water itself (fish, reeds) is reached from its bank
+// lim: how far people will walk for daily work (in steps); without it, anywhere they can get to at all
+function reachable(R, i, lim) { return walkDist(R, i) <= (lim == null ? 65000 : lim); }
+// a walking route over passable tiles (breadth first, 8 neighbours without cutting corners), as tile centres
+function routeTiles(R, from, to) {
+  if (from === to) return [to]; const S = R.S, prev = new Int32Array(R.N).fill(-1), q = [from]; prev[from] = from; let h = 0;
+  const ok = j => passable(R, j) || j === to;
+  while (h < q.length) { const i = q[h++]; if (i === to) break; const x = i % S, y = (i / S) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (prev[j] >= 0 || !ok(j)) continue;
+      if (dx && dy && (!ok(y * S + nx) || !ok(ny * S + x))) continue; prev[j] = i; q.push(j); } }
+  if (prev[to] < 0) return null; const path = []; for (let i = to; i !== from; i = prev[i]) path.push(i); path.reverse(); return path;
+}
+// the band plans a crossing; gatherers build it from logs, or from poles lashed with cord
+function crossingNeeds(R, b) {
+  if ((b.items.log || 0) >= 2) return { log: 2 };
+  if ((b.items.pole || 0) >= 6 && hasCord(b) && knowsFlag(b, 'lash')) return { pole: 6 };
+  return null;
+}
+function planCrossing(R, b, i) {
+  if (R.type[i] !== 2) return 'Pick a stretch of river.';
+  if (isFord(R, i)) return 'This stream is shallow: people can already wade across here.';
+  if (R.cross && R.cross[i]) return 'There is already a crossing here.';
+  if (riverUp(R)[i] > 160) return 'The river is too wide here for logs or poles. Look upstream, where it is narrower.';
+  if (!reachable(R, i)) return 'Your people cannot reach this bank yet.';
+  if (b.orders.some(o => o.kind === 'cross' && o.idx === i)) return 'A crossing is already planned here.';
+  const need = crossingNeeds(R, b);
+  if (!need) return 'A crossing needs 2 logs, or 6 poles and cord to lash them (and knowing how to lash). Logs need something that chops (30+).';
+  for (const k in need) b.items[k] -= need[k];
+  b.orders.push({ kind: 'cross', idx: i, done: 0, used: need });
+  return '';
+}
+function crossingStep(R, b) {
+  for (const o of b.orders) { if (o.kind !== 'cross' || o.finished) continue;
+    o.done += (1 + (b.jobs.gather || 0)) * .05;
+    if (o.done >= 3) { R.cross = R.cross || new Uint8Array(R.N); R.cross[o.idx] = 1; R.crossN = (R.crossN || 0) + 1; o.finished = true;
+      const who = b.people.filter(p => p.role === 'gather').slice(0, 2); for (const p of who) lifeLog(R, p, 'Helped lay a crossing over the river.');
+      msg(R, `A crossing over the river is finished${o.used && o.used.log ? ': two logs laid side by side' : ': poles lashed into a narrow bridge'}. The land on the far side can now be reached.`, 'good'); } }
 }
 
 </script>
@@ -2890,6 +2956,14 @@ function drawStatic(g, r, t) {
     g.stroke();
     if (pass && z > 14 && hash2(x, y, 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
   }
+  // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
+  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = C(i);
+    if (R.cross && R.cross[i]) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], ang = Math.atan2(dy2 - cy, dx2 - cx) + Math.PI / 2, L = z * .55;
+      for (const o of [-1, 1]) { const ox = Math.cos(ang - Math.PI / 2) * z * .06 * o, oy = Math.sin(ang - Math.PI / 2) * z * .06 * o; g.strokeStyle = '#3d2a18'; g.lineWidth = z * .1; g.beginPath(); g.moveTo(cx - Math.cos(ang) * L + ox, cy - Math.sin(ang) * L * .5 + oy); g.lineTo(cx + Math.cos(ang) * L + ox, cy + Math.sin(ang) * L * .5 + oy); g.stroke(); g.strokeStyle = '#8a6440'; g.lineWidth = z * .07; g.stroke(); } }
+    else if (isFord(R, i)) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], fl = Math.atan2(dy2 - cy, dx2 - cx), px0 = Math.cos(fl + Math.PI / 2), py0 = Math.sin(fl + Math.PI / 2) * .5;
+      g.fillStyle = 'rgba(214,200,150,.55)'; g.beginPath(); g.ellipse(cx, cy, z * .32, z * .16, 0, 0, 7); g.fill(); // shallow, sandy water
+      for (let k = -2; k <= 2; k++) { const sx = cx + px0 * z * .13 * k + (hash2(x, k, 31) - .5) * z * .05, sy = cy + py0 * z * .13 * k * 2 + (hash2(y, k, 32) - .5) * z * .03;
+        g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(sx, sy + z * .015, z * .065, z * .04, 0, 0, 7); g.fill(); g.fillStyle = '#c4bdaa'; g.beginPath(); g.ellipse(sx - z * .01, sy, z * .05, z * .03, 0, 0, 7); g.fill(); } } }
   return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
 }
 // The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
@@ -2910,7 +2984,7 @@ function stepCache(now, budget) {
   withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
   if (J.pos >= J.list.length) { if (ui.cache) ui.spare = ui.cache.cv; ui.cache = J; ui.job = null; }
 }
-const cacheKey = () => [ui.overlay, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
+const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
   if (!R) return;
   vertexHeights(); if (typeof villFollow === 'function') villFollow();
@@ -2986,7 +3060,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
     for (const [u, v, k] of pts) {
       const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
       const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
-      const tf = z >= 60 ? 1.7 : 1; // in the close-up, trees stand well above the people
+      const tf = 1;
       g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
     }
   }
@@ -3085,6 +3159,7 @@ function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
   if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
+  else if (ui.tool === 'cross') { const m = planCrossing(R, b, i); toast(m || 'Your gatherers will build a crossing here.'); if (!m) setTool('inspect'); }
   else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }
   else { ui.sel = i; openWin('wTile', true); }
   ui.dirty = true; refreshPanels(true);
@@ -3093,7 +3168,7 @@ function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Click any tile to see what it holds and what your people could take from it. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', plant: 'Click open land near camp to plant seed.' };
+  const tl = { inspect: 'Click any tile to see what it holds and what your people could take from it. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
@@ -3596,12 +3671,12 @@ function seatOf(p, k, n) { const [fx, fy] = firePos(), a = k / Math.max(1, n) * 
 function workSpot(b, p) {
   const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, rnd = Math.random;
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
-  if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
+  if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30 && (typeof reachable !== 'function' || reachable(R, hb.idx, 40))) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
   if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
   if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const s = near(GATHER[k].src, 14); if (s) { p.fetch = k; return s; } } }
   for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
     const x = cx + Math.round((rnd() - .5) * 10), y = cy + Math.round((rnd() - .5) * 10); if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue;
-    const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5)) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
+    const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5) && (typeof reachable !== 'function' || reachable(R, i, 12))) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
   }
   return [cx + .5, cy + .5];
 }
@@ -3614,7 +3689,15 @@ function stepPeople(dt) {
     if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     v.t -= moving ? dt : 0;
-    const goTo = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
+    const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
+      const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y); if (ti === cur || typeof routeTiles !== 'function') return goRaw(tx, ty, sp);
+      if (v._rt !== ti) { v._rt = ti; v._path = routeTiles(R, cur, ti); v._pk = 0; }
+      const P = v._path; if (!P || !P.length) return goRaw(tx, ty, sp);
+      const k = P.indexOf(cur); if (k >= v._pk) v._pk = k + 1;
+      if (v._pk >= P.length) return goRaw(tx, ty, sp);
+      const n = P[v._pk]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt); return; }
     if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
@@ -3772,7 +3855,7 @@ function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) 
 function scoutPath(b, p) {
   const S = R.S, F = fog(), cx = b.camp % S, cy = (b.camp / S) | 0; let best = null, bs = -1;
   for (let t = 0; t < 40; t++) { const a = hash2(p.id + t, R.day, 5) * Math.PI * 2, r = 7 + hash2(t, p.id, R.day) * 7, x = Math.round(cx + Math.cos(a) * r), y = Math.round(cy + Math.sin(a) * r);
-    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || R.type[y * S + x] === 1) continue; let un = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i = (y + dy) * S + x + dx; if (i >= 0 && i < R.N && !F.explored[i]) un++; } if (un > bs) { bs = un; best = [x, y, a]; } }
+    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1 || R.type[y * S + x] === 1 || !reachable(R, y * S + x, 30)) continue; let un = 0; for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const i = (y + dy) * S + x + dx; if (i >= 0 && i < R.N && !F.explored[i]) un++; } if (un > bs) { bs = un; best = [x, y, a]; } }
   if (!best) return [[cx + .5, cy + .5]];
   const [x, y, a] = best, side = [Math.round(cx + Math.cos(a + .5) * 6), Math.round(cy + Math.sin(a + .5) * 6)];
   return [[(cx + x) / 2 + .5, (cy + y) / 2 + .5], [x + .5, y + .5], [clamp(side[0], 0, S - 1) + .5, clamp(side[1], 0, S - 1) + .5]].filter(([px, py]) => R.type[(py | 0) * S + (px | 0)] !== 1);

@@ -113,6 +113,7 @@ const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the l
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.age < 12 && o.kind !== 'rest') return 'Children stay near the camp.';
+  if (o.idx >= 0 && typeof reachable === 'function' && !reachable(R, o.idx)) return `${nameOf(R, p)} cannot get there: a river is in the way. Find a shallow ford, or build a crossing.`;
   if (p.mode === 'order' && p.ord) endOrder(R, b, p, true);
   const from = p.mode === 'pin' ? null : (p.role in b.jobs ? p.role : null);
   if (from && b.jobs[from] > 0) b.jobs[from]--; // they leave their daily job while they do it
@@ -186,5 +187,68 @@ function villagerStep(R, b) {
   for (const id of b._alive || []) if (!ids.has(id)) { const dead = (b._names || {})[id] || 'a loved one', kin = (b._kin || {})[id] || [];
     for (const q of b.people) if (q.partner === id || q.mother === id || q.father === id || kin.includes(q.id)) { lifeLog(R, q, `Mourned ${dead}.`); if (q.partner === id) q.partner = null; } }
   b._alive = [...ids]; b._names = {}; b._kin = {}; for (const q of b.people) { b._names[q.id] = q.name; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); }
+  crossingStep(R, b);
   assignRoles(b);
+}
+
+// ---------------------------------------------------------------- rivers are obstacles
+// Small streams can be waded (fords); a real river needs a crossing the band builds: logs laid across, or
+// poles lashed together. What lies on the far side cannot be reached until then: no gathering, hunting or
+// moving camp over there. People walk around water, to the nearest ford or crossing.
+function riverUp(R) {
+  if (R._up) return R._up; const up = new Uint16Array(R.N), S = R.S;
+  const order = []; for (let i = 0; i < R.N; i++) if (R.type[i] !== 1) order.push(i);
+  order.sort((a, c) => R.elev[c] - R.elev[a]); // from high ground down
+  for (const i of order) { up[i] += 1; const d = R.down[i]; if (d >= 0) up[d] = Math.min(65000, up[d] + up[i]); }
+  R._up = up; return up;
+}
+function fordLimit(R) { if (R._fordLim != null) return R._fordLim; const up = riverUp(R), v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) v.push(up[i]); v.sort((a, c) => a - c); R._fordLim = v.length ? v[Math.floor(v.length * .3)] : 0; return R._fordLim; }
+function isFord(R, i) { return R.type[i] === 2 && riverUp(R)[i] <= fordLimit(R); } // the smallest third of the streams
+function passable(R, i) { return R.type[i] === 0 || R.type[i] === 2 && (isFord(R, i) || !!(R.cross && R.cross[i])); }
+// how many steps it takes to walk from camp to every tile (65535: no way there at all)
+function reachMap(R) {
+  const b = R.band; if (!b) return null; const key = b.camp + ':' + (R.crossN || 0);
+  if (R._reach && R._reachKey === key) return R._reach;
+  const S = R.S, m = new Uint16Array(R.N).fill(65535), q = [b.camp]; m[b.camp] = 0; let h = 0;
+  while (h < q.length) { const i = q[h++], x = i % S, y = (i / S) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (m[j] !== 65535 || !passable(R, j)) continue; m[j] = m[i] + 1; q.push(j); } }
+  R._reach = m; R._reachKey = key; return m;
+}
+function walkDist(R, i) { const m = reachMap(R); if (!m) return 0; let d = m[i]; if (R.type[i] === 2) for (const o of [1, -1, R.S, -R.S]) if (i + o >= 0 && i + o < R.N) d = Math.min(d, m[i + o] + 1); return d; } // water itself (fish, reeds) is reached from its bank
+// lim: how far people will walk for daily work (in steps); without it, anywhere they can get to at all
+function reachable(R, i, lim) { return walkDist(R, i) <= (lim == null ? 65000 : lim); }
+// a walking route over passable tiles (breadth first, 8 neighbours without cutting corners), as tile centres
+function routeTiles(R, from, to) {
+  if (from === to) return [to]; const S = R.S, prev = new Int32Array(R.N).fill(-1), q = [from]; prev[from] = from; let h = 0;
+  const ok = j => passable(R, j) || j === to;
+  while (h < q.length) { const i = q[h++]; if (i === to) break; const x = i % S, y = (i / S) | 0;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (prev[j] >= 0 || !ok(j)) continue;
+      if (dx && dy && (!ok(y * S + nx) || !ok(ny * S + x))) continue; prev[j] = i; q.push(j); } }
+  if (prev[to] < 0) return null; const path = []; for (let i = to; i !== from; i = prev[i]) path.push(i); path.reverse(); return path;
+}
+// the band plans a crossing; gatherers build it from logs, or from poles lashed with cord
+function crossingNeeds(R, b) {
+  if ((b.items.log || 0) >= 2) return { log: 2 };
+  if ((b.items.pole || 0) >= 6 && hasCord(b) && knowsFlag(b, 'lash')) return { pole: 6 };
+  return null;
+}
+function planCrossing(R, b, i) {
+  if (R.type[i] !== 2) return 'Pick a stretch of river.';
+  if (isFord(R, i)) return 'This stream is shallow: people can already wade across here.';
+  if (R.cross && R.cross[i]) return 'There is already a crossing here.';
+  if (riverUp(R)[i] > 160) return 'The river is too wide here for logs or poles. Look upstream, where it is narrower.';
+  if (!reachable(R, i)) return 'Your people cannot reach this bank yet.';
+  if (b.orders.some(o => o.kind === 'cross' && o.idx === i)) return 'A crossing is already planned here.';
+  const need = crossingNeeds(R, b);
+  if (!need) return 'A crossing needs 2 logs, or 6 poles and cord to lash them (and knowing how to lash). Logs need something that chops (30+).';
+  for (const k in need) b.items[k] -= need[k];
+  b.orders.push({ kind: 'cross', idx: i, done: 0, used: need });
+  return '';
+}
+function crossingStep(R, b) {
+  for (const o of b.orders) { if (o.kind !== 'cross' || o.finished) continue;
+    o.done += (1 + (b.jobs.gather || 0)) * .05;
+    if (o.done >= 3) { R.cross = R.cross || new Uint8Array(R.N); R.cross[o.idx] = 1; R.crossN = (R.crossN || 0) + 1; o.finished = true;
+      const who = b.people.filter(p => p.role === 'gather').slice(0, 2); for (const p of who) lifeLog(R, p, 'Helped lay a crossing over the river.');
+      msg(R, `A crossing over the river is finished${o.used && o.used.log ? ': two logs laid side by side' : ': poles lashed into a narrow bridge'}. The land on the far side can now be reached.`, 'good'); } }
 }

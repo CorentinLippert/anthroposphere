@@ -116,6 +116,14 @@ function drawStatic(g, r, t) {
     g.stroke();
     if (pass && z > 14 && hash2(x, y, 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
   }
+  // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
+  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = C(i);
+    if (R.cross && R.cross[i]) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], ang = Math.atan2(dy2 - cy, dx2 - cx) + Math.PI / 2, L = z * .55;
+      for (const o of [-1, 1]) { const ox = Math.cos(ang - Math.PI / 2) * z * .06 * o, oy = Math.sin(ang - Math.PI / 2) * z * .06 * o; g.strokeStyle = '#3d2a18'; g.lineWidth = z * .1; g.beginPath(); g.moveTo(cx - Math.cos(ang) * L + ox, cy - Math.sin(ang) * L * .5 + oy); g.lineTo(cx + Math.cos(ang) * L + ox, cy + Math.sin(ang) * L * .5 + oy); g.stroke(); g.strokeStyle = '#8a6440'; g.lineWidth = z * .07; g.stroke(); } }
+    else if (isFord(R, i)) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], fl = Math.atan2(dy2 - cy, dx2 - cx), px0 = Math.cos(fl + Math.PI / 2), py0 = Math.sin(fl + Math.PI / 2) * .5;
+      g.fillStyle = 'rgba(214,200,150,.55)'; g.beginPath(); g.ellipse(cx, cy, z * .32, z * .16, 0, 0, 7); g.fill(); // shallow, sandy water
+      for (let k = -2; k <= 2; k++) { const sx = cx + px0 * z * .13 * k + (hash2(x, k, 31) - .5) * z * .05, sy = cy + py0 * z * .13 * k * 2 + (hash2(y, k, 32) - .5) * z * .03;
+        g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(sx, sy + z * .015, z * .065, z * .04, 0, 0, 7); g.fill(); g.fillStyle = '#c4bdaa'; g.beginPath(); g.ellipse(sx - z * .01, sy, z * .05, z * .03, 0, 0, 7); g.fill(); } } }
   return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
 }
 // The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
@@ -136,7 +144,7 @@ function stepCache(now, budget) {
   withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
   if (J.pos >= J.list.length) { if (ui.cache) ui.spare = ui.cache.cv; ui.cache = J; ui.job = null; }
 }
-const cacheKey = () => [ui.overlay, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
+const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
   if (!R) return;
   vertexHeights(); if (typeof villFollow === 'function') villFollow();
@@ -212,7 +220,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
     for (const [u, v, k] of pts) {
       const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
       const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
-      const tf = z >= 60 ? 1.7 : 1; // in the close-up, trees stand well above the people
+      const tf = 1;
       g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
     }
   }
@@ -311,6 +319,7 @@ function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
   if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
+  else if (ui.tool === 'cross') { const m = planCrossing(R, b, i); toast(m || 'Your gatherers will build a crossing here.'); if (!m) setTool('inspect'); }
   else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }
   else { ui.sel = i; openWin('wTile', true); }
   ui.dirty = true; refreshPanels(true);
@@ -319,7 +328,7 @@ function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Click any tile to see what it holds and what your people could take from it. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', plant: 'Click open land near camp to plant seed.' };
+  const tl = { inspect: 'Click any tile to see what it holds and what your people could take from it. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
