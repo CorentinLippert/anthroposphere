@@ -372,7 +372,7 @@ function refreshPanels(force) {
   if (on('pTile')) refreshTile();
   if (on('pTalk')) refreshTalk(force);
   if (on('pLedger')) refreshLedger();
-  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3><div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}</div>`).join('')}</div>`;
+  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}</div>`).join('')}</div>`;
 }
 function refreshBand(force) {
   const b = R.band, el = $('pBand');
@@ -478,12 +478,14 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
+  const sig = JSON.stringify([(b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
+  const oq = (b.questions || []).filter(q => !q.answered);
+  if (oq.length) h += `<div class="council"><div class="clab"><span>On people's minds</span><b>${oq.length === 1 ? 'one question' : oq.length + ' questions'}</b></div>${oq.map(q => `<p class="try"><b>${esc(q.who)}</b> keeps asking: "${esc(needQuestion(q.need))}"</p>`).join('')}<p class="note">An open question makes the band think harder at each gathering. The elders' hints lean toward answers to it.</p></div>`;
   h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
@@ -547,14 +549,14 @@ function refreshTree(force) {
   const cols = []; for (const n of nodes.values()) (cols[n.d] = cols[n.d] || []).push(n);
   const W = 176, H = 42, GX = 58, GY = 12, order = { mat: 0, find: 1, tech: 2, food: 2, med: 2, spirit: 2, fire: 3, inv: 4 };
   cols.forEach((c, ci) => { c.sort((x, y) => ci === 0 ? order[x.kind] - order[y.kind] || x.label.localeCompare(y.label) : (x.py - y.py) || order[x.kind] - order[y.kind]); c.forEach((n, k) => { n.x = 14 + ci * (W + GX); n.y = 34 + k * (H + GY); }); if (cols[ci + 1]) cols[ci + 1].forEach(m => m.py = m.ins.length ? m.ins.reduce((a, id) => a + nodes.get(id).y, 0) / m.ins.length : 1e9); });
-  const unk = unknownCount(b), nc = cols.length, w = 28 + (nc + (unk ? 1 : 0)) * (W + GX), h = 50 + Math.max(...cols.map(c => c ? c.length : 0), 3) * (H + GY);
+  const unk = 1, nc = cols.length, w = 28 + (nc + (unk ? 1 : 0)) * (W + GX), h = 50 + Math.max(...cols.map(c => c ? c.length : 0), 3) * (H + GY);
   let svg = `<svg width="${w}" height="${h}" role="img" aria-label="Tech tree">`;
   const heads = ['Raw materials and finds', 'First steps', 'Built on those', 'More complex', 'Advanced'];
   cols.forEach((c, ci) => { svg += `<text class="colh" x="${14 + ci * (W + GX)}" y="20">${heads[Math.min(ci, heads.length - 1)]}${ci >= heads.length - 1 ? ' ' + (ci - heads.length + 2) : ''}</text>`; });
   for (const e of edges) { const [a, c] = e.split('>'), A = nodes.get(a), C = nodes.get(c); const x1 = A.x + W, y1 = A.y + H / 2, x2 = C.x, y2 = C.y + H / 2, mx = (x1 + x2) / 2; svg += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${TREE_COL[A.kind]}" stroke-opacity=".55" stroke-width="1.6"/>`; }
   const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
   for (const n of nodes.values()) svg += `<g><title>${esc(n.label)}${n.sub ? ' — ' + esc(n.sub) : ''}</title><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="7" fill="#22312a" stroke="${TREE_COL[n.kind]}" stroke-opacity=".7"/><rect x="${n.x}" y="${n.y}" width="5" height="${H}" rx="2" fill="${TREE_COL[n.kind]}"/><text x="${n.x + 12}" y="${n.y + 17}">${esc(cut(n.label, 22))}</text><text class="sub" x="${n.x + 12}" y="${n.y + 33}">${esc(cut(n.sub || '', 28))}</text></g>`;
-  if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">${unk} ideas nobody has had</text>`; }
+  if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">More waits to be found</text>`; }
   svg += '</svg>';
   el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['use', 'Use invented'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
 }
@@ -822,5 +824,10 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+}
+function epochHtml(b) {
+  if (!b || typeof epochOf !== 'function') return '';
+  const e = b.epoch || epochOf(R, b), nm = { food: 'Food surplus', materials: 'Materials', movement: 'Movement', knowledge: 'Knowledge', organisation: 'Organisation' };
+  return `<p><b>${esc(e.line)}</b></p><div class="council">${Object.keys(nm).map(k => `<div class="cap"><span>${nm[k]}</span><div class="bar"><i style="width:${fmt(e.P[k] / (e.P[k] + 12) * 100)}%;background:var(--fire)"></i></div></div>`).join('')}<p class="note">No single invention starts a new age. Your people are described by how they live and by what they are strong in.</p></div>`;
 }
 }

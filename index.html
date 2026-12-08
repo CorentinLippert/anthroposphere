@@ -322,6 +322,2568 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   </div>
 </div>
 <script>
+const TECHS = {
+ "_about": "Anthroposphere tech catalogue. One entry per technology. wonder = felt needs that make people wonder toward it; pillar = which of the five pillars it builds; game = how the running game knows it is found (ins:<insight> use:<use> find:<find> fire:<found|any> misc:<flag>). Read by the browser build and later by Godot.",
+ "needs": {
+  "hunger": "How can we eat better?",
+  "cold": "How can we stay warm?",
+  "spoil": "How can we keep food from rotting?",
+  "dark": "How can we keep a fire?",
+  "sick": "How can we heal the sick?",
+  "danger": "How can we stay safe from beasts?",
+  "hunt": "How can we bring down game?",
+  "carry": "How can we carry more?",
+  "grief": "How can we hold together in hard times?",
+  "wet": "How can we stay dry?",
+  "snow": "How can we move on snow?",
+  "river": "How can we cross or travel the river?",
+  "thirst": "How can we find and keep water?",
+  "neighbours": "How do we live beside other peoples?"
+ },
+ "pillars": [
+  "food",
+  "materials",
+  "movement",
+  "knowledge",
+  "organisation"
+ ],
+ "techs": [
+  {
+   "id": "use_a_found_object",
+   "name": "Use a found object",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Any stone or stick, a use idea at the council",
+   "unlocks": "First tools",
+   "basis": "Chimpanzees crack nuts with stones",
+   "status": "in",
+   "wonder": [
+    "hunger",
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "use:pound"
+  },
+  {
+   "id": "hard_hammer_knapping",
+   "name": "Hard-hammer knapping",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Two hard stones",
+   "unlocks": "Sharp edge",
+   "basis": "Oldowan tools, 2.6 million years ago",
+   "status": "in",
+   "wonder": [
+    "hunt",
+    "hunger"
+   ],
+   "pillar": "materials",
+   "game": "ins:knapHeavy"
+  },
+  {
+   "id": "thin_flaking_of_flint",
+   "name": "Thin flaking of flint",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Knapping, flint or obsidian",
+   "unlocks": "Keen flakes, blades",
+   "basis": "Conchoidal fracture of glassy stone",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:knapThin"
+  },
+  {
+   "id": "hand_axe",
+   "name": "Hand axe",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Thin flaking",
+   "unlocks": "All-purpose chopper and butcher tool",
+   "basis": "Acheulean, 1.7 million years ago",
+   "status": "partly",
+   "wonder": [
+    "hunt",
+    "hunger"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "soft_hammer_and_pressure_flaking",
+   "name": "Soft-hammer and pressure flaking",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Antler or bone, flint",
+   "unlocks": "Thin blades, fine arrowheads, less waste",
+   "basis": "Upper Palaeolithic blade cores",
+   "status": "new",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "whittled_point",
+   "name": "Whittled point",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "A cutting edge, a stick",
+   "unlocks": "Thrusting and throwing points",
+   "basis": "Schoningen spears, 300,000 years ago",
+   "status": "in",
+   "wonder": [
+    "hunt",
+    "danger"
+   ],
+   "pillar": "materials",
+   "game": "ins:point"
+  },
+  {
+   "id": "fire_hardened_spear",
+   "name": "Fire-hardened spear",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Whittled point, fire",
+   "unlocks": "Harder points",
+   "basis": "Schoningen spears",
+   "status": "in",
+   "wonder": [
+    "hunt",
+    "danger"
+   ],
+   "pillar": "materials",
+   "game": "ins:harden"
+  },
+  {
+   "id": "splitting_wood",
+   "name": "Splitting wood",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "A cutting edge",
+   "unlocks": "A slot to seat a stone",
+   "basis": "Hafting technique",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:split"
+  },
+  {
+   "id": "lashing",
+   "name": "Lashing",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Cord",
+   "unlocks": "Tied composite tools",
+   "basis": "Hafted tools, 300,000 years ago",
+   "status": "in",
+   "wonder": [
+    "hunt",
+    "carry"
+   ],
+   "pillar": "materials",
+   "game": "ins:lash"
+  },
+  {
+   "id": "wedging",
+   "name": "Wedging",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Splitting",
+   "unlocks": "Stone held in a split haft",
+   "basis": "Hafting technique",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:wedge"
+  },
+  {
+   "id": "wedged_and_lashed_haft",
+   "name": "Wedged and lashed haft",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Wedging, lashing",
+   "unlocks": "Strong composite tools",
+   "basis": "Hafted axes",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:wedgeLash"
+  },
+  {
+   "id": "crosswise_haft",
+   "name": "Crosswise haft",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Lashing",
+   "unlocks": "Axes and hammers that swing",
+   "basis": "Hafted axes",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:cross"
+  },
+  {
+   "id": "resin_glue",
+   "name": "Resin glue",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Pine resin, fire",
+   "unlocks": "Glued hafts",
+   "basis": "Birch tar, 200,000 years ago",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:glue"
+  },
+  {
+   "id": "cord_from_fibre_sinew_or_bark",
+   "name": "Cord from fibre, sinew or bark",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "Grass, bark, sinew",
+   "unlocks": "Binding, nets, bowstrings, straps",
+   "basis": "Neanderthal cord, 50,000 years ago",
+   "status": "in",
+   "wonder": [
+    "carry",
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:twist"
+  },
+  {
+   "id": "grinding_and_polishing",
+   "name": "Grinding and polishing",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "A rough stone, patience",
+   "unlocks": "Smooth, keen bone and stone",
+   "basis": "Ground stone tools",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:grind"
+  },
+  {
+   "id": "boring_holes",
+   "name": "Boring holes",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "A sharp point",
+   "unlocks": "Beads, flutes, needles",
+   "basis": "Hohle Fels flute",
+   "status": "in",
+   "wonder": [
+    "grief",
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:bore"
+  },
+  {
+   "id": "bone_awl_and_eyed_needle",
+   "name": "Bone awl and eyed needle",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Grinding, boring",
+   "unlocks": "Sewn clothing, bags, skin boats",
+   "basis": "Eyed needles, 40,000 years ago",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "fish_hook_and_gorge",
+   "name": "Fish hook and gorge",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Bone, grinding",
+   "unlocks": "Line fishing",
+   "basis": "Shell hooks, 23,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "barbed_harpoon",
+   "name": "Barbed harpoon",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Bone, grinding, cord",
+   "unlocks": "Big fish, seals",
+   "basis": "Katanda harpoons, 90,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger",
+    "hunt"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "spear_thrower",
+   "name": "Spear thrower",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Hooked stick, light dart",
+   "unlocks": "About twice the throwing range",
+   "basis": "Upper Palaeolithic",
+   "status": "new",
+   "wonder": [
+    "hunt",
+    "danger"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "bow_and_arrow",
+   "name": "Bow and arrow",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Strung bent pole, straight shafts, small points",
+   "unlocks": "Launching, forest hunting, war",
+   "basis": "South Africa, about 60,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "hunt",
+    "danger"
+   ],
+   "pillar": "materials",
+   "game": "ins:string"
+  },
+  {
+   "id": "sling",
+   "name": "Sling",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Cord, a hide pouch",
+   "unlocks": "Cheap ranged weapon, guards fields",
+   "basis": "Neolithic",
+   "status": "new",
+   "wonder": [
+    "hunt",
+    "danger"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "throwing_stick_and_boomerang",
+   "name": "Throwing stick and boomerang",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Bent wood",
+   "unlocks": "Birds and small game",
+   "basis": "Oblazowa, about 30,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "ground_stone_axe",
+   "name": "Ground stone axe",
+   "branch": "tools",
+   "stage": 3,
+   "needs": "Grinding with sand and water",
+   "unlocks": "Fast tree felling, land clearing",
+   "basis": "Neolithic axes",
+   "status": "partly",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "adze_and_chisel",
+   "name": "Adze and chisel",
+   "branch": "tools",
+   "stage": 3,
+   "needs": "Ground stone, hafting",
+   "unlocks": "Planks, dugouts, joinery",
+   "basis": "Linear Pottery houses",
+   "status": "new",
+   "wonder": [
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "flint_sickle",
+   "name": "Flint sickle",
+   "branch": "tools",
+   "stage": 3,
+   "needs": "Blades, glue, curved haft",
+   "unlocks": "Faster harvest",
+   "basis": "Natufian sickles, 12,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "digging_stick",
+   "name": "Digging stick",
+   "branch": "tools",
+   "stage": 1,
+   "needs": "A pole",
+   "unlocks": "Roots, planting",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food",
+   "game": "use:dig"
+  },
+  {
+   "id": "hoe_and_ard",
+   "name": "Hoe and ard",
+   "branch": "tools",
+   "stage": 3,
+   "needs": "Hafted stone, then a draught animal",
+   "unlocks": "Fields; the ard needs oxen",
+   "basis": "Ard marks, about 6,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "quern_and_pestle",
+   "name": "Quern and pestle",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Flat stone, rubbing stone",
+   "unlocks": "Flour, pigment powder",
+   "basis": "Wild grain grinding, 30,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "hunger",
+    "spoil"
+   ],
+   "pillar": "food",
+   "game": "ins:seedmeal"
+  },
+  {
+   "id": "bow_drill",
+   "name": "Bow drill",
+   "branch": "tools",
+   "stage": 2,
+   "needs": "Bow, spindle, bearing stone",
+   "unlocks": "Drilling, faster fire",
+   "basis": "Mehrgarh drilling, 9,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "dark",
+    "sick"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "copper_awl_knife_and_axe",
+   "name": "Copper awl, knife and axe",
+   "branch": "tools",
+   "stage": 3,
+   "needs": "Smelting, hammering",
+   "unlocks": "First metal tools",
+   "basis": "Otzi's copper axe",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:smelt"
+  },
+  {
+   "id": "carry_fire_from_a_wildfire",
+   "name": "Carry fire from a wildfire",
+   "branch": "fire",
+   "stage": 1,
+   "needs": "A wildfire nearby, a way to keep embers",
+   "unlocks": "Light, heat, cooking",
+   "basis": "Fire use, 1 million years ago",
+   "status": "in",
+   "wonder": [
+    "dark",
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "fire:found"
+  },
+  {
+   "id": "fire_by_friction",
+   "name": "Fire by friction",
+   "branch": "fire",
+   "stage": 1,
+   "needs": "Two dry sticks, tinder",
+   "unlocks": "Fire anywhere",
+   "basis": "Hand drill and fire plough",
+   "status": "in",
+   "wonder": [
+    "dark",
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:rub"
+  },
+  {
+   "id": "fire_by_percussion",
+   "name": "Fire by percussion",
+   "branch": "fire",
+   "stage": 2,
+   "needs": "Pyrite, flint, fungus tinder",
+   "unlocks": "Fast portable fire",
+   "basis": "Otzi's fire kit",
+   "status": "partly",
+   "wonder": [
+    "dark",
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "find:pyrite"
+  },
+  {
+   "id": "ember_carrier",
+   "name": "Ember carrier",
+   "branch": "fire",
+   "stage": 1,
+   "needs": "Container, slow tinder",
+   "unlocks": "Keep fire while moving",
+   "basis": "Fire horns, Neolithic",
+   "status": "partly",
+   "wonder": [
+    "dark",
+    "carry"
+   ],
+   "pillar": "movement",
+   "game": "find:fungus"
+  },
+  {
+   "id": "stone_ringed_hearth",
+   "name": "Stone-ringed hearth",
+   "branch": "fire",
+   "stage": 1,
+   "needs": "Stones, fire",
+   "unlocks": "Steadier fire, stronger council",
+   "basis": "Qesem cave hearths",
+   "status": "in",
+   "wonder": [
+    "dark",
+    "wet"
+   ],
+   "pillar": "materials",
+   "game": "use:build"
+  },
+  {
+   "id": "earth_oven_and_hot_stones",
+   "name": "Earth oven and hot stones",
+   "branch": "fire",
+   "stage": 2,
+   "needs": "Digging, stones, fire",
+   "unlocks": "Baking, boiling",
+   "basis": "Earth ovens, 30,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "heat_treated_flint",
+   "name": "Heat-treated flint",
+   "branch": "fire",
+   "stage": 2,
+   "needs": "Fire, sand bed",
+   "unlocks": "Flint flakes more easily",
+   "basis": "Pinnacle Point, 160,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "roasted_ochre",
+   "name": "Roasted ochre",
+   "branch": "fire",
+   "stage": 2,
+   "needs": "Ochre, fire",
+   "unlocks": "Brighter pigments",
+   "basis": "Goethite to haematite near 250 C",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "pottery",
+   "name": "Pottery",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Clay, a kiln at 600 C",
+   "unlocks": "Pots, storage, cooking, beer",
+   "basis": "Xianrendong, 20,000 years ago",
+   "status": "in",
+   "wonder": [
+    "spoil",
+    "hunger"
+   ],
+   "pillar": "materials",
+   "game": "ins:fireClay"
+  },
+  {
+   "id": "shaping_clay",
+   "name": "Shaping clay",
+   "branch": "fire",
+   "stage": 2,
+   "needs": "Clay",
+   "unlocks": "Clay vessels and figures",
+   "basis": "Dolni Vestonice figurines",
+   "status": "in",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "materials",
+   "game": "ins:shapePot"
+  },
+  {
+   "id": "lime_plaster",
+   "name": "Lime plaster",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Limestone, fire at 850 C",
+   "unlocks": "Floors, walls",
+   "basis": "Catalhoyuk",
+   "status": "new",
+   "wonder": [
+    "sick",
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "charcoal",
+   "name": "Charcoal",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Wood buried while burning",
+   "unlocks": "Hot clean fuel",
+   "basis": "Charcoal mounds",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:charcoal"
+  },
+  {
+   "id": "draft",
+   "name": "Draft",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Blowing on embers",
+   "unlocks": "Hotter fires",
+   "basis": "Basic combustion",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:draft"
+  },
+  {
+   "id": "blowpipe",
+   "name": "Blowpipe",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Hollow reed",
+   "unlocks": "A fierce focused flame",
+   "basis": "Egyptian blowpipe scenes",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:blowpipe"
+  },
+  {
+   "id": "clay_pipe_tuyere",
+   "name": "Clay pipe (tuyere)",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Clay round a stick",
+   "unlocks": "Air into the hottest fire",
+   "basis": "Furnace tuyeres",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:tube"
+  },
+  {
+   "id": "bellows",
+   "name": "Bellows",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Scraped hide bag, pipe",
+   "unlocks": "Furnace heat",
+   "basis": "Egyptian pot bellows",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:bellows"
+  },
+  {
+   "id": "native_copper_hammering",
+   "name": "Native copper hammering",
+   "branch": "fire",
+   "stage": 2,
+   "needs": "Copper nuggets, hammer stone",
+   "unlocks": "Beads and awls",
+   "basis": "Old Copper culture",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "copper_smelting",
+   "name": "Copper smelting",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Malachite, charcoal, 1,085 C reducing fire",
+   "unlocks": "Metal",
+   "basis": "Belovode, 7,000 years ago",
+   "status": "in",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials",
+   "game": "ins:smelt"
+  },
+  {
+   "id": "casting_and_annealing",
+   "name": "Casting and annealing",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Copper, a mould",
+   "unlocks": "Repeatable axes and blades",
+   "basis": "Varna",
+   "status": "new",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "salt_making",
+   "name": "Salt making",
+   "branch": "fire",
+   "stage": 3,
+   "needs": "Brine, pots, fire or sun",
+   "unlocks": "Food that keeps; trade",
+   "basis": "Provadia, 6,500 years ago",
+   "status": "partly",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "food",
+   "game": "find:salt"
+  },
+  {
+   "id": "foraging",
+   "name": "Foraging",
+   "branch": "food",
+   "stage": 1,
+   "needs": "Nothing",
+   "unlocks": "Day-by-day food",
+   "basis": "Earliest diet",
+   "status": "in",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "taste_tests_of_finds",
+   "name": "Taste tests of finds",
+   "branch": "food",
+   "stage": 1,
+   "needs": "A curious person",
+   "unlocks": "Safe foods, known poisons",
+   "basis": "Food lore",
+   "status": "in",
+   "wonder": [
+    "hunger",
+    "sick"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "ambush_hunting",
+   "name": "Ambush hunting",
+   "branch": "food",
+   "stage": 1,
+   "needs": "Spear, hunters",
+   "unlocks": "Meat, hides, sinew, bone",
+   "basis": "Persistence hunting",
+   "status": "in",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food",
+   "game": "use:throw"
+  },
+  {
+   "id": "drive_hunting",
+   "name": "Drive hunting",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Many hunters, land knowledge",
+   "unlocks": "Big kills",
+   "basis": "Head-Smashed-In",
+   "status": "new",
+   "wonder": [
+    "hunger",
+    "hunt"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "traps_and_snares",
+   "name": "Traps and snares",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Cord, a bent sapling",
+   "unlocks": "Food with nobody present",
+   "basis": "Ethnography",
+   "status": "new",
+   "wonder": [
+    "hunger",
+    "hunt"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "spear_fishing",
+   "name": "Spear fishing",
+   "branch": "food",
+   "stage": 1,
+   "needs": "A point",
+   "unlocks": "Fish",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food",
+   "game": "use:pierce"
+  },
+  {
+   "id": "weirs_and_fish_traps",
+   "name": "Weirs and fish traps",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Basket or stakes in a river",
+   "unlocks": "Steady fish at one place",
+   "basis": "Mesolithic weirs",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "nets",
+   "name": "Nets",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Cord, weaving",
+   "unlocks": "More fish and small game",
+   "basis": "Pavlov, 27,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "hunger",
+    "hunt"
+   ],
+   "pillar": "food",
+   "game": "ins:weave"
+  },
+  {
+   "id": "shellfish_gathering",
+   "name": "Shellfish gathering",
+   "branch": "food",
+   "stage": 1,
+   "needs": "A coast",
+   "unlocks": "Reliable protein",
+   "basis": "Pinnacle Point, 164,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "cooking",
+   "name": "Cooking",
+   "branch": "food",
+   "stage": 1,
+   "needs": "Fire",
+   "unlocks": "More food from the same catch",
+   "basis": "Cooking doubles starch energy",
+   "status": "partly",
+   "wonder": [
+    "hunger",
+    "sick"
+   ],
+   "pillar": "food",
+   "game": "fire:any"
+  },
+  {
+   "id": "smoking_food",
+   "name": "Smoking food",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Fire, racks",
+   "unlocks": "Food keeps for weeks",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "food",
+   "game": "ins:smoke"
+  },
+  {
+   "id": "sun_drying_food",
+   "name": "Sun-drying food",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Sun, racks",
+   "unlocks": "Food keeps for weeks",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "food",
+   "game": "ins:dry"
+  },
+  {
+   "id": "salting",
+   "name": "Salting",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Salt",
+   "unlocks": "Food keeps for months",
+   "basis": "Neolithic salt trade",
+   "status": "partly",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "food",
+   "game": "find:salt"
+  },
+  {
+   "id": "seed_meal",
+   "name": "Seed meal",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Quern, wild seed",
+   "unlocks": "Winter food",
+   "basis": "Ohalo II, 23,000 years ago",
+   "status": "in",
+   "wonder": [
+    "hunger",
+    "spoil"
+   ],
+   "pillar": "food",
+   "game": "ins:seedmeal"
+  },
+  {
+   "id": "storage_pits_and_caches",
+   "name": "Storage pits and caches",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Digging",
+   "unlocks": "A season's food stored",
+   "basis": "Pit caches",
+   "status": "partly",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "seasonal_planting",
+   "name": "Seasonal planting",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Seed, digging stick",
+   "unlocks": "Food waiting on return",
+   "basis": "Tending wild stands",
+   "status": "partly",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "controlled_burns",
+   "name": "Controlled burns",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Fire, land knowledge",
+   "unlocks": "Fresh grass draws game",
+   "basis": "Aboriginal fire-stick farming",
+   "status": "new",
+   "wonder": [
+    "hunt"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "domesticated_crops",
+   "name": "Domesticated crops",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Generations of choosing seed",
+   "unlocks": "Big surplus",
+   "basis": "Fertile Crescent, 11,500 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "irrigation_ditches",
+   "name": "Irrigation ditches",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Digging, a river, a project",
+   "unlocks": "Farms in dry land",
+   "basis": "Choga Mami, 8,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "fallow_manure_and_legumes",
+   "name": "Fallow, manure and legumes",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Fields, animals",
+   "unlocks": "Soil nitrogen kept up",
+   "basis": "Neolithic manuring",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "dog",
+   "name": "Dog",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Wolves near camp, scraps",
+   "unlocks": "Better hunts, a guard, dog travois",
+   "basis": "15,000 to 30,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunt",
+    "danger",
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "herding",
+   "name": "Herding",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Pens, fodder",
+   "unlocks": "Meat on the hoof, milk, wool",
+   "basis": "Zagros goats, 10,000 years ago",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "milk_and_cheese",
+   "name": "Milk and cheese",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Herds, pots",
+   "unlocks": "Food that keeps",
+   "basis": "Milk in pots, 9,000 years ago",
+   "status": "new",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "fermentation",
+   "name": "Fermentation",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Grain or honey, pots or pits",
+   "unlocks": "Beer, sourdough, feasts",
+   "basis": "Raqefet cave, 13,000 years ago",
+   "status": "new",
+   "wonder": [
+    "spoil",
+    "grief"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "granary",
+   "name": "Granary",
+   "branch": "food",
+   "stage": 3,
+   "needs": "Clay walls, raised floor",
+   "unlocks": "A year's surplus",
+   "basis": "Dhra, 11,000 years ago",
+   "status": "new",
+   "wonder": [
+    "spoil",
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "honey_hunting",
+   "name": "Honey hunting",
+   "branch": "food",
+   "stage": 2,
+   "needs": "Smoke, climbing",
+   "unlocks": "Sweet food, wax",
+   "basis": "Arana cave",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "rock_shelter_and_cave",
+   "name": "Rock shelter and cave",
+   "branch": "shelter",
+   "stage": 1,
+   "needs": "Finding one",
+   "unlocks": "Free shelter, a place to return to",
+   "basis": "Cave sites",
+   "status": "in",
+   "wonder": [
+    "cold",
+    "wet"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "windbreak_and_brush_shelter",
+   "name": "Windbreak and brush shelter",
+   "branch": "shelter",
+   "stage": 1,
+   "needs": "Branches, a building use",
+   "unlocks": "One night's cover",
+   "basis": "Terra Amata, 400,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "cold",
+    "wet"
+   ],
+   "pillar": "materials",
+   "game": "use:build"
+  },
+  {
+   "id": "pole_and_hide_tent",
+   "name": "Pole-and-hide tent",
+   "branch": "shelter",
+   "stage": 2,
+   "needs": "Poles, hides, cord",
+   "unlocks": "Portable home",
+   "basis": "Tipi and chum",
+   "status": "partly",
+   "wonder": [
+    "cold",
+    "wet"
+   ],
+   "pillar": "movement",
+   "game": "use:cover"
+  },
+  {
+   "id": "mammoth_bone_hut",
+   "name": "Mammoth-bone hut",
+   "branch": "shelter",
+   "stage": 2,
+   "needs": "Big bones, hides",
+   "unlocks": "Shelter without trees",
+   "basis": "Mezhyrich, 15,000 years ago",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "pit_house",
+   "name": "Pit house",
+   "branch": "shelter",
+   "stage": 2,
+   "needs": "Digging, poles, turf",
+   "unlocks": "Warm winters",
+   "basis": "Natufian houses",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "wattle_and_daub",
+   "name": "Wattle and daub",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Woven branches, clay",
+   "unlocks": "Lasting walls",
+   "basis": "Linear Pottery longhouses",
+   "status": "new",
+   "wonder": [
+    "cold",
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "mud_brick",
+   "name": "Mud brick",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Clay, straw, sun",
+   "unlocks": "Villages",
+   "basis": "Jericho, 10,000 years ago",
+   "status": "new",
+   "wonder": [
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "dry_stone_walls",
+   "name": "Dry-stone walls",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Stones",
+   "unlocks": "Houses, pens",
+   "basis": "Skara Brae",
+   "status": "new",
+   "wonder": [
+    "wet",
+    "danger"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "timber_longhouse",
+   "name": "Timber longhouse",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Ground axes, posts",
+   "unlocks": "Households of 20 to 30",
+   "basis": "Linear Pottery",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "thatch_roof",
+   "name": "Thatch roof",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Reeds or straw, cord",
+   "unlocks": "Dry roofs",
+   "basis": "Universal",
+   "status": "new",
+   "wonder": [
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "stilt_house",
+   "name": "Stilt house",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Timber, piles",
+   "unlocks": "Safe homes by water",
+   "basis": "Alpine pile dwellings",
+   "status": "new",
+   "wonder": [
+    "danger"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "palisade_and_ditch",
+   "name": "Palisade and ditch",
+   "branch": "shelter",
+   "stage": 3,
+   "needs": "Timber, digging, project",
+   "unlocks": "Territory defence",
+   "basis": "Neolithic enclosures",
+   "status": "new",
+   "wonder": [
+    "danger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "carrying_by_hand",
+   "name": "Carrying by hand",
+   "branch": "transport",
+   "stage": 1,
+   "needs": "Nothing",
+   "unlocks": "About 5 to 10 kg each",
+   "basis": "Starting point",
+   "status": "partly",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "hide_or_leaf_bundle",
+   "name": "Hide or leaf bundle",
+   "branch": "transport",
+   "stage": 1,
+   "needs": "Hide or leaves, cord",
+   "unlocks": "About 10 to 15 kg",
+   "basis": "Ethnographic bundles",
+   "status": "partly",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement",
+   "game": "use:contain"
+  },
+  {
+   "id": "carrying_net",
+   "name": "Carrying net",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Knotted cord",
+   "unlocks": "Hands free",
+   "basis": "String bags of Papua",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "tumpline",
+   "name": "Tumpline",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Cord or hide strap",
+   "unlocks": "About 25 to 30 kg",
+   "basis": "Andes, Himalaya",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "bag_and_basket",
+   "name": "Bag and basket",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Scraping, sewing or weaving",
+   "unlocks": "Containers",
+   "basis": "Basketry, 27,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "carry",
+    "spoil"
+   ],
+   "pillar": "movement",
+   "game": "ins:weave"
+  },
+  {
+   "id": "pack_frame",
+   "name": "Pack frame",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Bent wood, lashing, straps",
+   "unlocks": "About 30 kg over long walks",
+   "basis": "Otzi's pack frame",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "shoulder_pole",
+   "name": "Shoulder pole",
+   "branch": "transport",
+   "stage": 3,
+   "needs": "Pole, two containers",
+   "unlocks": "Water and grain in bulk",
+   "basis": "Asia",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "travois",
+   "name": "Travois",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Two poles, cord",
+   "unlocks": "About twice a person's load",
+   "basis": "Plains travois",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "snowshoes_and_skis",
+   "name": "Snowshoes and skis",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Bent wood, lashing",
+   "unlocks": "Winter travel",
+   "basis": "Kalvtrask ski",
+   "status": "new",
+   "wonder": [
+    "snow",
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "sledge_and_rollers",
+   "name": "Sledge and rollers",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Runners, logs, many people",
+   "unlocks": "Moving huge stones",
+   "basis": "Megalith building",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "floats_and_rafts",
+   "name": "Floats and rafts",
+   "branch": "transport",
+   "stage": 1,
+   "needs": "Logs, lashing",
+   "unlocks": "Rivers become roads",
+   "basis": "Crossings to Flores",
+   "status": "new",
+   "wonder": [
+    "river",
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "dugout_canoe",
+   "name": "Dugout canoe",
+   "branch": "transport",
+   "stage": 3,
+   "needs": "Hollowing a log, adze",
+   "unlocks": "River travel and fishing",
+   "basis": "Pesse canoe, 10,000 years ago",
+   "status": "partly",
+   "wonder": [
+    "river",
+    "hunger"
+   ],
+   "pillar": "movement",
+   "game": "ins:hollow"
+  },
+  {
+   "id": "skin_boat",
+   "name": "Skin boat",
+   "branch": "transport",
+   "stage": 2,
+   "needs": "Bent frame, sewn hides",
+   "unlocks": "Light coastal boats",
+   "basis": "Umiak, coracle",
+   "status": "new",
+   "wonder": [
+    "river"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "bog_trackway",
+   "name": "Bog trackway",
+   "branch": "transport",
+   "stage": 3,
+   "needs": "Timber, a project",
+   "unlocks": "Dry crossing",
+   "basis": "Sweet Track, 3807 BC",
+   "status": "new",
+   "wonder": [
+    "river",
+    "wet"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "pack_animals",
+   "name": "Pack animals",
+   "branch": "transport",
+   "stage": 3,
+   "needs": "Herding, a halter",
+   "unlocks": "50 to 100 kg each",
+   "basis": "Donkey, 7,000 years ago",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "sail",
+   "name": "Sail",
+   "branch": "transport",
+   "stage": 4,
+   "needs": "Cloth or matting, mast, boat",
+   "unlocks": "Upriver with the wind",
+   "basis": "Nile boats, 5,500 years ago",
+   "status": "new",
+   "wonder": [
+    "river"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "wheel_and_cart",
+   "name": "Wheel and cart",
+   "branch": "transport",
+   "stage": 4,
+   "needs": "Axle, solid wheel, oxen",
+   "unlocks": "Heavy loads over land",
+   "basis": "Ljubljana wheel, 5,150 years ago",
+   "status": "new",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "draped_hide",
+   "name": "Draped hide",
+   "branch": "clothing",
+   "stage": 1,
+   "needs": "Hide, a cover use",
+   "unlocks": "Less cold",
+   "basis": "Earliest clothing",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "use:cover"
+  },
+  {
+   "id": "scraped_hide",
+   "name": "Scraped hide",
+   "branch": "clothing",
+   "stage": 1,
+   "needs": "Cutting edge",
+   "unlocks": "Soft lasting hide",
+   "basis": "Scrapers",
+   "status": "in",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials",
+   "game": "ins:scrape"
+  },
+  {
+   "id": "tanning",
+   "name": "Tanning",
+   "branch": "clothing",
+   "stage": 2,
+   "needs": "Fire, brains or fat",
+   "unlocks": "Waterproof leather",
+   "basis": "Ethnography",
+   "status": "new",
+   "wonder": [
+    "cold",
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "sewn_clothes",
+   "name": "Sewn clothes",
+   "branch": "clothing",
+   "stage": 2,
+   "needs": "Needle, sinew thread",
+   "unlocks": "Survive steppe winters",
+   "basis": "Sungir, 34,000 years ago",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "footwear",
+   "name": "Footwear",
+   "branch": "clothing",
+   "stage": 2,
+   "needs": "Leather, cord",
+   "unlocks": "Walk further, winter travel",
+   "basis": "Fort Rock sandals",
+   "status": "new",
+   "wonder": [
+    "cold",
+    "snow"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "grass_cape_and_bark_cloth",
+   "name": "Grass cape and bark cloth",
+   "branch": "clothing",
+   "stage": 2,
+   "needs": "Bark, weaving",
+   "unlocks": "Rain cover",
+   "basis": "Otzi's cape",
+   "status": "new",
+   "wonder": [
+    "wet"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "ornaments_and_beads",
+   "name": "Ornaments and beads",
+   "branch": "clothing",
+   "stage": 2,
+   "needs": "Bone, shell, cord",
+   "unlocks": "Belonging, status, trade",
+   "basis": "Blombos beads, 75,000 years ago",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation",
+   "game": "ins:ornament"
+  },
+  {
+   "id": "spinning",
+   "name": "Spinning",
+   "branch": "clothing",
+   "stage": 3,
+   "needs": "Flax or wool, a whorl",
+   "unlocks": "Yarn",
+   "basis": "Spindle whorls",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "loom_weaving",
+   "name": "Loom weaving",
+   "branch": "clothing",
+   "stage": 3,
+   "needs": "Yarn, a loom",
+   "unlocks": "Linen and wool cloth",
+   "basis": "Catalhoyuk linen",
+   "status": "new",
+   "wonder": [
+    "cold"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "dyes",
+   "name": "Dyes",
+   "branch": "clothing",
+   "stage": 3,
+   "needs": "Plants, mordants",
+   "unlocks": "Coloured cloth",
+   "basis": "Dzudzuana flax, 30,000 years ago",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "care_of_the_sick",
+   "name": "Care of the sick",
+   "branch": "medicine",
+   "stage": 1,
+   "needs": "A band that feeds the weak",
+   "unlocks": "Recovery",
+   "basis": "Shanidar 1",
+   "status": "partly",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "wound_dressing",
+   "name": "Wound dressing",
+   "branch": "medicine",
+   "stage": 1,
+   "needs": "Bark or moss",
+   "unlocks": "Less bleeding",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "sick",
+    "danger"
+   ],
+   "pillar": "knowledge",
+   "game": "ins:bandage"
+  },
+  {
+   "id": "resin_poultice",
+   "name": "Resin poultice",
+   "branch": "medicine",
+   "stage": 1,
+   "needs": "Pine resin",
+   "unlocks": "Clean wounds",
+   "basis": "Resin acids",
+   "status": "in",
+   "wonder": [
+    "sick",
+    "danger"
+   ],
+   "pillar": "knowledge",
+   "game": "ins:poultice"
+  },
+  {
+   "id": "willow_bark_tea",
+   "name": "Willow bark tea",
+   "branch": "medicine",
+   "stage": 2,
+   "needs": "Willow, boiling",
+   "unlocks": "Pain and fever relief",
+   "basis": "Salicin",
+   "status": "in",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "knowledge",
+   "game": "ins:tea"
+  },
+  {
+   "id": "medicinal_plants",
+   "name": "Medicinal plants",
+   "branch": "medicine",
+   "stage": 2,
+   "needs": "Tasting, observation",
+   "unlocks": "Stomach, worms, infections",
+   "basis": "Otzi's birch polypore",
+   "status": "new",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "splints",
+   "name": "Splints",
+   "branch": "medicine",
+   "stage": 2,
+   "needs": "Sticks, cord",
+   "unlocks": "Hunters return to work",
+   "basis": "Healed fractures",
+   "status": "new",
+   "wonder": [
+    "sick",
+    "danger"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "midwifery",
+   "name": "Midwifery",
+   "branch": "medicine",
+   "stage": 2,
+   "needs": "Experienced women",
+   "unlocks": "Fewer deaths at birth",
+   "basis": "Universal",
+   "status": "new",
+   "wonder": [
+    "sick",
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "dentistry",
+   "name": "Dentistry",
+   "branch": "medicine",
+   "stage": 3,
+   "needs": "Bow drill",
+   "unlocks": "Tooth pain relief",
+   "basis": "Mehrgarh",
+   "status": "new",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "trepanation",
+   "name": "Trepanation",
+   "branch": "medicine",
+   "stage": 3,
+   "needs": "Fine flint, healing skill",
+   "unlocks": "Survives head injury",
+   "basis": "Healed skulls",
+   "status": "new",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "clean_water_and_waste_pits",
+   "name": "Clean water and waste pits",
+   "branch": "medicine",
+   "stage": 3,
+   "needs": "Village, wells",
+   "unlocks": "Fewer gut diseases",
+   "basis": "Crowding diseases",
+   "status": "new",
+   "wonder": [
+    "sick",
+    "thirst"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "quarantine",
+   "name": "Quarantine",
+   "branch": "medicine",
+   "stage": 3,
+   "needs": "Observation",
+   "unlocks": "Slows epidemics",
+   "basis": "Customary isolation",
+   "status": "new",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "rhythm_and_song",
+   "name": "Rhythm and song",
+   "branch": "culture",
+   "stage": 1,
+   "needs": "Sticks, an evening at the fire",
+   "unlocks": "Stronger council",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge",
+   "game": "ins:rhythm"
+  },
+  {
+   "id": "storytelling",
+   "name": "Storytelling",
+   "branch": "culture",
+   "stage": 1,
+   "needs": "Gatherings",
+   "unlocks": "Faster teaching",
+   "basis": "Aboriginal sea-level stories",
+   "status": "partly",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "flutes_and_drums",
+   "name": "Flutes and drums",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Boring, hollowing",
+   "unlocks": "Music, feasts",
+   "basis": "Hohle Fels flute",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge",
+   "game": "ins:hollow"
+  },
+  {
+   "id": "hand_stencils_and_painting",
+   "name": "Hand stencils and painting",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Ochre, a cave",
+   "unlocks": "Shared memory",
+   "basis": "Chauvet, 36,000 years ago",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge",
+   "game": "ins:paint"
+  },
+  {
+   "id": "figurines_and_carving",
+   "name": "Figurines and carving",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Ivory, stone, clay",
+   "unlocks": "Spirit and trade goods",
+   "basis": "Venus of Hohle Fels",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "burial",
+   "name": "Burial",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Digging, loss",
+   "unlocks": "Ancestors, ties to a place",
+   "basis": "Qafzeh, 100,000 years ago",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "feasts",
+   "name": "Feasts",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Surplus food",
+   "unlocks": "Alliances, cooperation",
+   "basis": "Hilazon Tachtit",
+   "status": "in",
+   "wonder": [
+    "grief",
+    "hunger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "star_watching_and_calendar",
+   "name": "Star watching and calendar",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Night watching, marks",
+   "unlocks": "Knowing when to plant and move",
+   "basis": "Lunar tally bones",
+   "status": "new",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "tally_marks",
+   "name": "Tally marks",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Bone, notches",
+   "unlocks": "Counting days and stores",
+   "basis": "Ishango bone",
+   "status": "new",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "tokens_and_symbols",
+   "name": "Tokens and symbols",
+   "branch": "culture",
+   "stage": 3,
+   "needs": "Clay, things to count",
+   "unlocks": "The road to writing",
+   "basis": "Mesopotamian tokens",
+   "status": "new",
+   "wonder": [
+    "spoil"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "spirit_keepers",
+   "name": "Spirit keepers",
+   "branch": "culture",
+   "stage": 2,
+   "needs": "Spirituality",
+   "unlocks": "Calm in hard times",
+   "basis": "Ethnography",
+   "status": "in",
+   "wonder": [
+    "grief",
+    "danger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "shrines",
+   "name": "Shrines",
+   "branch": "culture",
+   "stage": 3,
+   "needs": "Building, ritual",
+   "unlocks": "A meeting place for bands",
+   "basis": "Gobekli Tepe",
+   "status": "partly",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "food_sharing",
+   "name": "Food sharing",
+   "branch": "social",
+   "stage": 1,
+   "needs": "A band",
+   "unlocks": "Nobody starves alone",
+   "basis": "Forager life",
+   "status": "partly",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "division_of_labour",
+   "name": "Division of labour",
+   "branch": "social",
+   "stage": 1,
+   "needs": "Jobs",
+   "unlocks": "Hunters, gatherers, makers",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "teaching_at_the_fire",
+   "name": "Teaching at the fire",
+   "branch": "social",
+   "stage": 1,
+   "needs": "Gatherings",
+   "unlocks": "Skills pass on",
+   "basis": "Apprenticeship",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "making_a_proposition",
+   "name": "Making a proposition",
+   "branch": "social",
+   "stage": 2,
+   "needs": "Philosophy",
+   "unlocks": "Shared works",
+   "basis": "Collective labour",
+   "status": "in",
+   "wonder": [
+    "hunt",
+    "danger"
+   ],
+   "pillar": "organisation",
+   "game": "misc:proposition"
+  },
+  {
+   "id": "marriage_exchange",
+   "name": "Marriage exchange",
+   "branch": "social",
+   "stage": 2,
+   "needs": "Other bands",
+   "unlocks": "Alliances, new blood",
+   "basis": "Exogamy",
+   "status": "new",
+   "wonder": [
+    "neighbours"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "gift_exchange_and_trade",
+   "name": "Gift exchange and trade",
+   "branch": "social",
+   "stage": 2,
+   "needs": "Neighbours, valued goods",
+   "unlocks": "Materials from afar",
+   "basis": "Obsidian traded 300 km",
+   "status": "new",
+   "wonder": [
+    "neighbours"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "elders_and_council",
+   "name": "Elders and council",
+   "branch": "social",
+   "stage": 1,
+   "needs": "Old people, fire",
+   "unlocks": "Wisdom kept",
+   "basis": "Universal",
+   "status": "in",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "territory",
+   "name": "Territory",
+   "branch": "social",
+   "stage": 3,
+   "needs": "Settled land",
+   "unlocks": "Defence",
+   "basis": "Neolithic enclosures",
+   "status": "new",
+   "wonder": [
+    "neighbours",
+    "danger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "property_and_inheritance",
+   "name": "Property and inheritance",
+   "branch": "social",
+   "stage": 3,
+   "needs": "Houses, fields, herds",
+   "unlocks": "Wealth gaps",
+   "basis": "Varna graves",
+   "status": "new",
+   "wonder": [
+    "neighbours"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "chiefdom",
+   "name": "Chiefdom",
+   "branch": "social",
+   "stage": 3,
+   "needs": "Hundreds of people, surplus",
+   "unlocks": "Large works, war, trade",
+   "basis": "Chiefdoms",
+   "status": "new",
+   "wonder": [
+    "neighbours"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "warfare",
+   "name": "Warfare",
+   "branch": "social",
+   "stage": 2,
+   "needs": "Weapons, competition",
+   "unlocks": "Raids, defence",
+   "basis": "Jebel Sahaba, 13,000 years ago",
+   "status": "new",
+   "wonder": [
+    "neighbours",
+    "danger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "peace_making",
+   "name": "Peace-making",
+   "branch": "social",
+   "stage": 3,
+   "needs": "Feasts, gifts",
+   "unlocks": "Neighbours side by side",
+   "basis": "Ethnography",
+   "status": "new",
+   "wonder": [
+    "neighbours"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "painted_cave_sanctuary",
+   "name": "Painted cave sanctuary",
+   "branch": "monuments",
+   "stage": 2,
+   "needs": "Painting, a cave",
+   "unlocks": "A sacred place",
+   "basis": "Lascaux",
+   "status": "partly",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "burial_mound",
+   "name": "Burial mound",
+   "branch": "monuments",
+   "stage": 2,
+   "needs": "Digging, burial, a project",
+   "unlocks": "Ancestors anchor the land",
+   "basis": "Long barrows",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "standing_stone",
+   "name": "Standing stone",
+   "branch": "monuments",
+   "stage": 3,
+   "needs": "Sledge, levers, many people",
+   "unlocks": "Marks land and sky",
+   "basis": "Carnac",
+   "status": "partly",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "dolmen_and_passage_tomb",
+   "name": "Dolmen and passage tomb",
+   "branch": "monuments",
+   "stage": 3,
+   "needs": "Lifting slabs",
+   "unlocks": "Solstice alignment",
+   "basis": "Newgrange",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "stone_circle",
+   "name": "Stone circle",
+   "branch": "monuments",
+   "stage": 3,
+   "needs": "Calendar, building",
+   "unlocks": "A planting calendar",
+   "basis": "Stonehenge",
+   "status": "partly",
+   "wonder": [
+    "hunger"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "pillar_temple",
+   "name": "Pillar temple",
+   "branch": "monuments",
+   "stage": 2,
+   "needs": "Carving, feasting",
+   "unlocks": "Unites bands",
+   "basis": "Gobekli Tepe, 11,600 years ago",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "causewayed_enclosure",
+   "name": "Causewayed enclosure",
+   "branch": "monuments",
+   "stage": 3,
+   "needs": "Ditches, gatherings",
+   "unlocks": "Regional meeting place",
+   "basis": "Windmill Hill",
+   "status": "new",
+   "wonder": [
+    "neighbours"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "village_wall_and_tower",
+   "name": "Village wall and tower",
+   "branch": "monuments",
+   "stage": 3,
+   "needs": "Stone, organisation",
+   "unlocks": "Defence, prestige",
+   "basis": "Jericho tower",
+   "status": "new",
+   "wonder": [
+    "danger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "canal_network",
+   "name": "Canal network",
+   "branch": "monuments",
+   "stage": 3,
+   "needs": "Digging, cooperation",
+   "unlocks": "Farms in dry land",
+   "basis": "Mesopotamia",
+   "status": "new",
+   "wonder": [
+    "thirst",
+    "hunger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "drinking_from_springs_and_rivers",
+   "name": "Drinking from springs and rivers",
+   "branch": "water",
+   "stage": 1,
+   "needs": "Nothing",
+   "unlocks": "Camps stay near water",
+   "basis": "Universal",
+   "status": "partly",
+   "wonder": [
+    "thirst"
+   ],
+   "pillar": "food"
+  },
+  {
+   "id": "water_skin_and_gourd",
+   "name": "Water skin and gourd",
+   "branch": "water",
+   "stage": 1,
+   "needs": "Gourd or stomach, cord",
+   "unlocks": "Crossing dry land",
+   "basis": "Water skins",
+   "status": "new",
+   "wonder": [
+    "thirst",
+    "carry"
+   ],
+   "pillar": "movement"
+  },
+  {
+   "id": "digging_for_water",
+   "name": "Digging for water",
+   "branch": "water",
+   "stage": 1,
+   "needs": "Digging",
+   "unlocks": "Dry-season survival",
+   "basis": "San practice",
+   "status": "new",
+   "wonder": [
+    "thirst"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "water_jars",
+   "name": "Water jars",
+   "branch": "water",
+   "stage": 3,
+   "needs": "Pottery",
+   "unlocks": "Water stored at home",
+   "basis": "Neolithic jars",
+   "status": "new",
+   "wonder": [
+    "thirst"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "wells",
+   "name": "Wells",
+   "branch": "water",
+   "stage": 3,
+   "needs": "Deep digging, lining",
+   "unlocks": "Villages away from rivers",
+   "basis": "Kuckhoven well, 7,000 years ago",
+   "status": "new",
+   "wonder": [
+    "thirst"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "cisterns",
+   "name": "Cisterns",
+   "branch": "water",
+   "stage": 3,
+   "needs": "Plaster or clay lining",
+   "unlocks": "Water through droughts",
+   "basis": "Jawa, 5,000 years ago",
+   "status": "new",
+   "wonder": [
+    "thirst"
+   ],
+   "pillar": "materials"
+  },
+  {
+   "id": "dams_and_drainage",
+   "name": "Dams and drainage",
+   "branch": "water",
+   "stage": 3,
+   "needs": "Digging, a project",
+   "unlocks": "Wet and dry land farmed",
+   "basis": "Neolithic drainage",
+   "status": "new",
+   "wonder": [
+    "wet",
+    "thirst"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "toys",
+   "name": "Toys",
+   "branch": "play",
+   "stage": 1,
+   "needs": "Any material, children",
+   "unlocks": "Happier children learn faster",
+   "basis": "Neolithic clay toys",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "games_of_chance",
+   "name": "Games of chance",
+   "branch": "play",
+   "stage": 2,
+   "needs": "Bones, marks",
+   "unlocks": "Evenings together, counting",
+   "basis": "Astragali",
+   "status": "new",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "contests",
+   "name": "Contests",
+   "branch": "play",
+   "stage": 1,
+   "needs": "A gathering",
+   "unlocks": "Training, disputes settled",
+   "basis": "Universal",
+   "status": "new",
+   "wonder": [
+    "grief",
+    "danger"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "washing",
+   "name": "Washing",
+   "branch": "body",
+   "stage": 1,
+   "needs": "Water",
+   "unlocks": "Fewer skin diseases",
+   "basis": "Universal",
+   "status": "new",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "knowledge"
+  },
+  {
+   "id": "combs_and_tattoos",
+   "name": "Combs and tattoos",
+   "branch": "body",
+   "stage": 2,
+   "needs": "Bone, soot, needle",
+   "unlocks": "Identity",
+   "basis": "Otzi's 61 tattoos",
+   "status": "partly",
+   "wonder": [
+    "grief"
+   ],
+   "pillar": "organisation"
+  },
+  {
+   "id": "cleansers",
+   "name": "Cleansers",
+   "branch": "body",
+   "stage": 3,
+   "needs": "Ash, fat, soapwort",
+   "unlocks": "Cleaner wounds and clothes",
+   "basis": "Plant saponins",
+   "status": "new",
+   "wonder": [
+    "sick"
+   ],
+   "pillar": "knowledge"
+  }
+ ]
+};
 'use strict';
 // ================= Anthroposphere prototype: simulation core =================
 // Pure data, no DOM. One engine: stores on tiles + flows between them.
@@ -1418,7 +3980,7 @@ function bandStep(R, planet) {
   const eat = takeFood(b, need / eff, true); R.co2[a] += eat;
   b.fed = need > 0 ? eat * eff / need : 1;
   const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
-  if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil;
+  if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil; b.spoiled = spoil;
   // --- warmth: fire and shelter
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter; shelterWear(R, b, b.camp, Math.min(b.people.length, shelter - (R.cave && R.cave[b.camp] ? 40 : 0)));
   const cold = clamp((10 - T) / 18, 0, 1);
@@ -1435,12 +3997,14 @@ function bandStep(R, planet) {
   const dead = b.people.filter(p => p.health <= 0 || (p.age > 55 && R.rnd() < .0003));
   for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); }
   for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
+  if (dead.length) b.griefUntil = R.day + 120;
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
   if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
   skillStep(R, b);
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
+  if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
   // --- warnings
   if (b.fed < .85 && !b.warnFood) { b.warnFood = true; msg(R, 'People are hungry. The land around camp may be picked clean: forage, hunt, or move camp.', 'warn'); }
   if (b.fed > .97) b.warnFood = false;
@@ -2006,12 +4570,16 @@ function hintNext(R, b) {
   for (const f in FOODS) if ((b.food[f] || 0) > 1e-6) keys.push('food:' + f);
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder', nm = k => itemName0(b, k).toLowerCase();
   const order = Object.keys(VERBS).sort((x, y) => (VERBS[y].use ? 1 : 0) - (VERBS[x].use ? 1 : 0));
+  const wt = typeof wonderTargets === 'function' ? wonderTargets(b) : {}; let first = null;
   for (const v of order) for (const a of keys) for (const c of (VERBS[v].two ? keys : [null])) {
     if (c === a && !(b.items[a] >= 2)) continue;
     const [k] = judge(b, R, v, a, c); if (!k) continue;
-    const text = VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`;
-    return { text, v, a, c };
+    const q = wt[k]; if (!q && first) continue; // an idea that answers what people keep asking comes first
+    const lead = q ? `Thinking about ${q.who === who ? 'their own' : q.who + "'s"} question ("${needQuestion(q.need)}"), ` : '';
+    const text = lead + (VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`);
+    const r = { text: lead ? text.charAt(0).toUpperCase() + text.slice(1) : text, v, a, c, q }; if (q) return r; first = r;
   }
+  if (first) return first;
   if ((b.samples || []).some(x => matState(b, x.k) === 1)) return { text: `${who} says: first talk over what the foragers brought back. New things bring new ideas.` };
   return null;
 }
@@ -2096,7 +4664,7 @@ function firstDesign(R, b, k, a, c, who) {
 }
 // How many things one council can talk over: few when people are hungry, cold or afraid, more when their needs are met
 function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0; const n = adults(b);
-  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0)); }
+  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0) + (typeof wonderTries === 'function' ? wonderTries(b) : 0)); }
 function councilEnd(R, b, D) {
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder';
   const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again ${meetWhen(R, b)}.`;
@@ -2794,6 +5362,112 @@ function wishStep(R, b) {
     if (!c.length) continue; let tot = c.reduce((a, x) => a + x[1], 0), r = rr(3) * tot; for (const [w, k] of c) { r -= k; if (r <= 0) { p.wish = Object.assign({ day: R.day }, w); break; } }
   }
 }
+// ---------------------------------------------------------------- need drives invention
+// People who keep suffering the same hardship (cold, hunger, rotting food, a dark camp...) start to wonder how to
+// solve it. When the wondering grows strong, the one who suffers most brings the question to the council. While a
+// question is open the band thinks harder (an extra try at the gathering) and the elders' hints lean toward
+// answers to it. Nothing is locked: a need only sets invention moving. TECHS (data/techs.json) says which
+// techniques answer which needs and which of the five pillars each one builds.
+const WONDER_AT = 90, WONDER_MAX_OPEN = 3, WONDER_COOLDOWN = 360;
+const NEED_DISC = { hunger: 'gather', cold: 'build', spoil: 'gather', dark: 'craft', sick: 'heal', danger: 'hunt', hunt: 'hunt', carry: 'gather', grief: 'spirit', wet: 'build', snow: 'nature', river: 'fish', thirst: 'nature', neighbours: 'thought' };
+function techList() { return typeof TECHS !== 'undefined' ? TECHS.techs : []; }
+function needQuestion(n) { return (typeof TECHS !== 'undefined' && TECHS.needs[n]) || n; }
+// how the running game knows a catalogue entry has been found
+function techKnown(b, g) {
+  if (!g) return false; const [t, k] = g.split(':');
+  if (t === 'ins') return knows(b, k);
+  if (t === 'use') return knowsUse(b, k);
+  if (t === 'find') return !!knownFind(b, k);
+  if (t === 'fire') return k === 'found' ? !!b.known.fireFound : !!(b.fire.lit || b.known.fireMade || b.known.fireFound);
+  if (t === 'misc') return !!(b.know.misc && b.know.misc[k]);
+  return false;
+}
+// the council's answer key for a catalogue entry, as judge() names it
+function techJudgeKey(g) { if (!g) return null; const [t, k] = g.split(':'); return t === 'ins' ? k : t === 'use' ? 'use:' + k : null; }
+// how hard each hardship bites right now, 0 to 1
+function feltNeeds(R, b) {
+  const pop = Math.max(1, b.people.length), s = seasonOf(R), n = {};
+  n.hunger = clamp((.95 - b.fed) / .4, 0, 1);
+  n.cold = clamp((.9 - b.warm) / .4, 0, 1);
+  n.spoil = clamp((b.spoiled || 0) / (pop * FOOD_PER_DAY) * 1.5, 0, 1);
+  n.dark = b.fire.lit ? 0 : s === 3 ? .9 : .5;
+  const health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
+  n.sick = clamp((.9 - health) / .4, 0, 1);
+  n.danger = clamp((b.harm || 0) * 2, 0, 1);
+  n.hunt = b.jobs.hunt > 0 ? clamp((R.day - ((b.lastKill && b.lastKill.day) || b.huntSince || (b.huntSince = R.day))) / 360, 0, 1) : 0;
+  if (!(b.jobs.hunt > 0)) b.huntSince = 0;
+  n.carry = b.jobs.forage + b.jobs.gather > 0 ? clamp((40 - ((b.caps && b.caps.contain) || 0)) / 40, 0, 1) * .6 : 0;
+  n.grief = clamp(((b.griefUntil || 0) - R.day) / 120, 0, 1) * .8 + clamp((.55 - ((b.needs && b.needs.all) || 1)) / .3, 0, 1) * .4;
+  n.wet = R.rainToday > 12 && (b.shelter || 0) < pop && !(R.cave && R.cave[b.camp]) ? .7 : 0;
+  n.snow = R.T < -2 && s === 3 ? .6 : 0;
+  return n;
+}
+// the person who feels it most, leaning to those whose work it touches
+function suffererOf(R, b, need) {
+  const ad = b.people.filter(p => p.age >= 12); if (!ad.length) return null; const d = NEED_DISC[need];
+  let best = null, bv = -1;
+  for (const p of ad) { const v = ((p.xp && p.xp[d]) || 0) / 60 + (need === 'sick' || need === 'hunger' || need === 'cold' ? 1 - clamp(p.health, 0, 1) : 0) + R.rnd() * .6; if (v > bv) { bv = v; best = p; } }
+  return best;
+}
+function wonderStep(R, b) {
+  b.wonder = b.wonder || {}; b.questions = b.questions || []; b.techSeen = b.techSeen || {};
+  const felt = feltNeeds(R, b); b.felt = felt;
+  for (const k in felt) {
+    const v = felt[k]; b.wonder[k] = v > .05 ? (b.wonder[k] || 0) + v : (b.wonder[k] || 0) * .995;
+    const open = b.questions.filter(q => !q.answered);
+    if (b.wonder[k] < WONDER_AT || open.length >= WONDER_MAX_OPEN || open.some(q => q.need === k)) continue;
+    if (b.questions.some(q => q.need === k && q.answered && R.day - q.answered < WONDER_COOLDOWN)) continue;
+    const p = suffererOf(R, b, k); if (!p) continue;
+    b.wonder[k] = 0; const who = nameOf(R, p);
+    b.questions.push({ need: k, who, pid: p.id, day: R.day });
+    msg(R, `${who} keeps asking the others: "${needQuestion(k)}" The council will think about it.`, 'info');
+  }
+  // a question that nobody feels any more is let go after a while
+  for (const q of b.questions) if (!q.answered && !q.dropped) q.calm = (felt[q.need] || 0) < .05 ? (q.calm || 0) + 1 : 0;
+  for (const q of b.questions) if (!q.answered && !q.dropped && q.calm > 180) { q.dropped = R.day; msg(R, `Nobody asks "${needQuestion(q.need)}" any more. The hardship has eased.`, 'info'); }
+  b.questions = b.questions.filter(q => !q.dropped && !(q.answered && R.day - q.answered > WONDER_COOLDOWN));
+  // newly found techniques answer the questions they belong to
+  for (const t of techList()) {
+    if (!t.game || b.techSeen[t.id] || !techKnown(b, t.game)) continue; b.techSeen[t.id] = R.day;
+    for (const q of b.questions) if (!q.answered && t.wonder.includes(q.need)) {
+      q.answered = R.day; q.by = t.name; const p = b.people.find(x => x.id === q.pid); if (p && typeof xp === 'function') xp(p, 'thought', 6);
+      msg(R, `${t.name} answers what ${q.who} kept asking: "${needQuestion(q.need)}"`, 'good');
+    }
+  }
+  if (R.day % TICKS_PER_DAY === 0) epochStep(R, b);
+}
+// an open question makes the band think harder at the gathering
+function wonderTries(b) { return Math.min(2, (b.questions || []).filter(q => !q.answered).length); }
+// judge() keys that would answer an open question, and whose question it is
+function wonderTargets(b) {
+  const out = {};
+  for (const q of (b.questions || [])) if (!q.answered) for (const t of techList()) { const k = techJudgeKey(t.game); if (k && t.wonder.includes(q.need) && !out[k]) out[k] = q; }
+  return out;
+}
+// ---------------------------------------------------------------- the five pillars and the epoch line
+// No single invention starts a new age. The band is described by how it lives and by what it is strong in.
+const PILLAR_WORD = { food: 'keepers of food', materials: 'makers', movement: 'wanderers', knowledge: 'watchers and storytellers', organisation: 'people who work together' };
+const STAGE_NAME = ['a wandering band', 'a seasonal camp', 'a first village'];
+function epochOf(R, b) {
+  const P = { food: 0, materials: 0, movement: 0, knowledge: 0, organisation: 0 };
+  for (const t of techList()) if (t.game && techKnown(b, t.game)) P[t.pillar] += t.stage;
+  P.organisation += Math.min(4, (b.feasts || 0) + (b.burials ? 1 : 0)) + ((b.projects || []).some(p => p.done) ? 3 : 0);
+  P.movement += Math.min(3, (b.moves || 0) / 3);
+  const keeps = !!(b.know.food.smoke || b.know.food.dry || b.know.food.seedmeal || knownFind(b, 'salt'));
+  const signs = [keeps, !!b.known.fireMade, (b.shelter || 0) >= b.people.length / 2, !!(knows(b, 'paint') || knows(b, 'rhythm') || knows(b, 'ornament') || b.burials), (b.clothed || 0) > .5].filter(Boolean).length;
+  const stage = b.settled ? 2 : signs >= 3 ? 1 : 0;
+  const age = knowsFlag(b, 'smelt') ? 'the copper age' : (knowsFlag(b, 'fireClay') || b.fields.length) ? 'the new stone age' : 'the old stone age';
+  const top = Object.entries(P).sort((x, y) => y[1] - x[1])[0];
+  const line = `Your people: ${STAGE_NAME[stage]} of ${age}${top[1] >= 3 ? ', mostly ' + PILLAR_WORD[top[0]] : ''}.`;
+  return { stage, age, P, line };
+}
+function epochStep(R, b) {
+  const e = epochOf(R, b), old = b.epoch;
+  if (old && e.stage > old.stage) msg(R, `A new way of life: your people now live as ${STAGE_NAME[e.stage]}.`, 'good');
+  if (old && e.age !== old.age) msg(R, `Looking back, the old ones say a new age has begun: ${e.age}.`, 'good');
+  b.epoch = e;
+}
+if (typeof module !== 'undefined') module.exports = { feltNeeds, wonderStep, wonderTries, wonderTargets, epochOf, techKnown };
 
 </script>
 <script>
@@ -3261,7 +5935,7 @@ function refreshPanels(force) {
   if (on('pTile')) refreshTile();
   if (on('pTalk')) refreshTalk(force);
   if (on('pLedger')) refreshLedger();
-  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3><div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}</div>`).join('')}</div>`;
+  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}</div>`).join('')}</div>`;
 }
 function refreshBand(force) {
   const b = R.band, el = $('pBand');
@@ -3367,12 +6041,14 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([(b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
+  const sig = JSON.stringify([(b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
+  const oq = (b.questions || []).filter(q => !q.answered);
+  if (oq.length) h += `<div class="council"><div class="clab"><span>On people's minds</span><b>${oq.length === 1 ? 'one question' : oq.length + ' questions'}</b></div>${oq.map(q => `<p class="try"><b>${esc(q.who)}</b> keeps asking: "${esc(needQuestion(q.need))}"</p>`).join('')}<p class="note">An open question makes the band think harder at each gathering. The elders' hints lean toward answers to it.</p></div>`;
   h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
@@ -3436,14 +6112,14 @@ function refreshTree(force) {
   const cols = []; for (const n of nodes.values()) (cols[n.d] = cols[n.d] || []).push(n);
   const W = 176, H = 42, GX = 58, GY = 12, order = { mat: 0, find: 1, tech: 2, food: 2, med: 2, spirit: 2, fire: 3, inv: 4 };
   cols.forEach((c, ci) => { c.sort((x, y) => ci === 0 ? order[x.kind] - order[y.kind] || x.label.localeCompare(y.label) : (x.py - y.py) || order[x.kind] - order[y.kind]); c.forEach((n, k) => { n.x = 14 + ci * (W + GX); n.y = 34 + k * (H + GY); }); if (cols[ci + 1]) cols[ci + 1].forEach(m => m.py = m.ins.length ? m.ins.reduce((a, id) => a + nodes.get(id).y, 0) / m.ins.length : 1e9); });
-  const unk = unknownCount(b), nc = cols.length, w = 28 + (nc + (unk ? 1 : 0)) * (W + GX), h = 50 + Math.max(...cols.map(c => c ? c.length : 0), 3) * (H + GY);
+  const unk = 1, nc = cols.length, w = 28 + (nc + (unk ? 1 : 0)) * (W + GX), h = 50 + Math.max(...cols.map(c => c ? c.length : 0), 3) * (H + GY);
   let svg = `<svg width="${w}" height="${h}" role="img" aria-label="Tech tree">`;
   const heads = ['Raw materials and finds', 'First steps', 'Built on those', 'More complex', 'Advanced'];
   cols.forEach((c, ci) => { svg += `<text class="colh" x="${14 + ci * (W + GX)}" y="20">${heads[Math.min(ci, heads.length - 1)]}${ci >= heads.length - 1 ? ' ' + (ci - heads.length + 2) : ''}</text>`; });
   for (const e of edges) { const [a, c] = e.split('>'), A = nodes.get(a), C = nodes.get(c); const x1 = A.x + W, y1 = A.y + H / 2, x2 = C.x, y2 = C.y + H / 2, mx = (x1 + x2) / 2; svg += `<path d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${TREE_COL[A.kind]}" stroke-opacity=".55" stroke-width="1.6"/>`; }
   const cut = (t, n) => t.length > n ? t.slice(0, n - 1) + '…' : t;
   for (const n of nodes.values()) svg += `<g><title>${esc(n.label)}${n.sub ? ' — ' + esc(n.sub) : ''}</title><rect x="${n.x}" y="${n.y}" width="${W}" height="${H}" rx="7" fill="#22312a" stroke="${TREE_COL[n.kind]}" stroke-opacity=".7"/><rect x="${n.x}" y="${n.y}" width="5" height="${H}" rx="2" fill="${TREE_COL[n.kind]}"/><text x="${n.x + 12}" y="${n.y + 17}">${esc(cut(n.label, 22))}</text><text class="sub" x="${n.x + 12}" y="${n.y + 33}">${esc(cut(n.sub || '', 28))}</text></g>`;
-  if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">${unk} ideas nobody has had</text>`; }
+  if (unk) { const x = 14 + nc * (W + GX); svg += `<text class="colh" x="${x}" y="20">Still unknown</text><rect x="${x}" y="34" width="${W}" height="${H}" rx="7" fill="none" stroke="#577463" stroke-dasharray="4 4"/><text x="${x + 12}" y="${34 + 26}" fill="#a8b3a2">More waits to be found</text>`; }
   svg += '</svg>';
   el.innerHTML = `<div class="tkey">${[['mat', 'Material'], ['use', 'Use invented'], ['find', 'Understood find'], ['tech', 'Tool-making'], ['food', 'Food'], ['med', 'Medicine'], ['spirit', 'Spirit and belonging'], ['fire', 'Fire'], ['inv', 'Invention']].map(([k, t]) => `<span><i style="background:${TREE_COL[k]}"></i>${t}</span>`).join('')}</div><p class="note" style="margin-top:0">Built automatically from what your people did. Simple things sit on the left; each line shows what something grew from.</p><div class="tree">${svg}</div>`;
 }
@@ -3711,6 +6387,11 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+}
+function epochHtml(b) {
+  if (!b || typeof epochOf !== 'function') return '';
+  const e = b.epoch || epochOf(R, b), nm = { food: 'Food surplus', materials: 'Materials', movement: 'Movement', knowledge: 'Knowledge', organisation: 'Organisation' };
+  return `<p><b>${esc(e.line)}</b></p><div class="council">${Object.keys(nm).map(k => `<div class="cap"><span>${nm[k]}</span><div class="bar"><i style="width:${fmt(e.P[k] / (e.P[k] + 12) * 100)}%;background:var(--fire)"></i></div></div>`).join('')}<p class="note">No single invention starts a new age. Your people are described by how they live and by what they are strong in.</p></div>`;
 }
 // ------------------------------------------------------------- the little people on the map
 // Purely visual: each person walks out to the job the band gave them, works there with a

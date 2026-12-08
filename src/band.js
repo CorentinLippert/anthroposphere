@@ -279,7 +279,7 @@ function bandStep(R, planet) {
   const eat = takeFood(b, need / eff, true); R.co2[a] += eat;
   b.fed = need > 0 ? eat * eff / need : 1;
   const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
-  if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil;
+  if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil; b.spoiled = spoil;
   // --- warmth: fire and shelter
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter; shelterWear(R, b, b.camp, Math.min(b.people.length, shelter - (R.cave && R.cave[b.camp] ? 40 : 0)));
   const cold = clamp((10 - T) / 18, 0, 1);
@@ -296,12 +296,14 @@ function bandStep(R, planet) {
   const dead = b.people.filter(p => p.health <= 0 || (p.age > 55 && R.rnd() < .0003));
   for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); }
   for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
+  if (dead.length) b.griefUntil = R.day + 120;
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
   if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
   skillStep(R, b);
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
+  if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
   // --- warnings
   if (b.fed < .85 && !b.warnFood) { b.warnFood = true; msg(R, 'People are hungry. The land around camp may be picked clean: forage, hunt, or move camp.', 'warn'); }
   if (b.fed > .97) b.warnFood = false;

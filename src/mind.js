@@ -462,12 +462,16 @@ function hintNext(R, b) {
   for (const f in FOODS) if ((b.food[f] || 0) > 1e-6) keys.push('food:' + f);
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder', nm = k => itemName0(b, k).toLowerCase();
   const order = Object.keys(VERBS).sort((x, y) => (VERBS[y].use ? 1 : 0) - (VERBS[x].use ? 1 : 0));
+  const wt = typeof wonderTargets === 'function' ? wonderTargets(b) : {}; let first = null;
   for (const v of order) for (const a of keys) for (const c of (VERBS[v].two ? keys : [null])) {
     if (c === a && !(b.items[a] >= 2)) continue;
     const [k] = judge(b, R, v, a, c); if (!k) continue;
-    const text = VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`;
-    return { text, v, a, c };
+    const q = wt[k]; if (!q && first) continue; // an idea that answers what people keep asking comes first
+    const lead = q ? `Thinking about ${q.who === who ? 'their own' : q.who + "'s"} question ("${needQuestion(q.need)}"), ` : '';
+    const text = lead + (VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`);
+    const r = { text: lead ? text.charAt(0).toUpperCase() + text.slice(1) : text, v, a, c, q }; if (q) return r; first = r;
   }
+  if (first) return first;
   if ((b.samples || []).some(x => matState(b, x.k) === 1)) return { text: `${who} says: first talk over what the foragers brought back. New things bring new ideas.` };
   return null;
 }
@@ -552,7 +556,7 @@ function firstDesign(R, b, k, a, c, who) {
 }
 // How many things one council can talk over: few when people are hungry, cold or afraid, more when their needs are met
 function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0; const n = adults(b);
-  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0)); }
+  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0) + (typeof wonderTries === 'function' ? wonderTries(b) : 0)); }
 function councilEnd(R, b, D) {
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder';
   const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again ${meetWhen(R, b)}.`;
