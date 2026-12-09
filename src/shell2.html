@@ -196,6 +196,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .vwish{display:flex;gap:8px;align-items:center;background:#3a2c16;border:1px solid #a07a44;border-radius:8px;padding:6px 10px;margin:0 0 8px;font-size:14px}.vwish span{flex:1}.vwish button{min-height:32px;padding:4px 10px}
 .vmood{grid-column:1/-1;margin:2px 0 0}
 .vmoment{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:none;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--fire);border-radius:12px;padding:10px 14px;max-width:min(520px,90%);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:7}.vmoment.on{display:flex}.vmoment canvas{border-radius:50%;display:block}.vmoment p{margin:2px 0 6px;font-size:14px}.vmoment b{color:#f3d9a4;font-size:16px}.vmoment .acts{display:flex;gap:6px}.vmoment button{min-height:32px;padding:4px 12px}.vmoment[data-kind=death]{border-color:#8a8070}
+.ctx{position:absolute;display:none;flex-direction:column;min-width:220px;max-width:340px;background:rgba(20,29,24,.97);border:1px solid var(--line);border-radius:8px;padding:4px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.5)}.ctx.on{display:flex}
+.ctx button{background:transparent;border:0;border-radius:5px;text-align:left;min-height:30px;padding:4px 10px;font-size:14px}.ctx button:hover:not([disabled]){background:#3a5644}.ctx button[disabled]{opacity:.5;cursor:default}.ctx small{font-size:12px;color:var(--mute)}
+.ctxh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fire);padding:6px 10px 2px}
+.folk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px}.folk button{min-height:30px;padding:2px 10px;text-align:left}.folk small{color:var(--mute)}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -218,15 +222,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <section class="mapwrap">
     <canvas id="map"></canvas>
     <div class="tools" id="tools">
-      <button data-t="inspect" class="on">Inspect</button>
-      <button data-t="move">Move camp</button>
-      <button data-t="dig">Dig</button>
-      <button data-t="plant">Plant seed</button>
-      <button data-t="cross" title="Build a crossing over a river">Crossing</button>
       <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
+    <div class="ctx" id="ctx" role="menu"></div>
     <div class="vmoment" id="vMoment" role="status"></div>
-    <div class="vstrip" id="vStrip" aria-label="The band: click a face"></div>
     <div class="ovl"><label for="overlay">Overlay</label>
       <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>

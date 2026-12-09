@@ -115,7 +115,7 @@ const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the l
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.age < 12 && o.kind !== 'rest') return 'Children stay near the camp.';
-  if (o.idx >= 0 && typeof reachable === 'function' && !reachable(R, o.idx)) return `${nameOf(R, p)} cannot get there: a river is in the way. Find a shallow ford, or build a crossing.`;
+  if (o.idx >= 0 && typeof reachable === 'function' && !reachable(R, o.idx)) return `${nameOf(R, p)} cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).`;
   if (p.mode === 'order' && p.ord) endOrder(R, b, p, true);
   const from = p.mode === 'pin' ? null : (p.role in b.jobs ? p.role : null);
   if (from && b.jobs[from] > 0) b.jobs[from]--; // they leave their daily job while they do it
