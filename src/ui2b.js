@@ -3,10 +3,10 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: ui.path || 'visionary' }); selCell = ci;
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 46; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; openWin('wPeople', true);
-    toast('Your band has no tools and no fire. Press "Gather the council" on the right: your people talk over what they hold and try things to discover how to make them.');
+    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'Eight people, no fire, almost nothing in their arms. Watch them for a while, then gather the council when you are ready. The visionary\'s dreams will point the way to the better place.');
   }, 30);
 }
 
@@ -238,6 +238,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
+  if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
 }
@@ -427,6 +428,7 @@ function refreshTile() {
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0) h += `<p><b>${esc(o.name)}</b> camp here: ${o.pop} people${o.fire ? ', with a fire' : ''}. ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
@@ -829,5 +831,11 @@ function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';
   const e = b.epoch || epochOf(R, b), nm = { food: 'Food surplus', materials: 'Materials', movement: 'Movement', knowledge: 'Knowledge', organisation: 'Organisation' };
   return `<p><b>${esc(e.line)}</b></p><div class="council">${Object.keys(nm).map(k => `<div class="cap"><span>${nm[k]}</span><div class="bar"><i style="width:${fmt(e.P[k] / (e.P[k] + 12) * 100)}%;background:var(--fire)"></i></div></div>`).join('')}<p class="note">No single invention starts a new age. Your people are described by how they live and by what they are strong in.</p></div>`;
+// the group the player did not choose: a few shelters, a fire if they keep one, and their name
+function drawOtherCamp(g, o, cx, cy, z, t) {
+  const n = clamp(Math.ceil(o.pop / 5), 1, 5);
+  for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + k * .15, .3 + (k % 2) * .25); g.fillStyle = '#8a6a44'; g.beginPath(); g.moveTo(px - z * .14, py); g.lineTo(px, py - z * .26); g.lineTo(px + z * .14, py); g.closePath(); g.fill(); g.strokeStyle = '#5a4630'; g.lineWidth = 1; g.stroke(); }
+  if (o.fire) { const [fx, fy] = tp(cx, cy, z, .6, .6); flame(g, fx, fy, z * .4, t); }
+  if (z >= 16) { const l = `${o.name} · ${o.pop}`; g.font = `600 ${Math.max(11, Math.min(15, z * .3))}px Inter, system-ui, sans-serif`; const w = g.measureText(l).width; g.fillStyle = 'rgba(10,14,12,.7)'; g.fillRect(cx - w / 2 - 6, cy - z * .95, w + 12, 20); g.fillStyle = '#f3ecd9'; g.textAlign = 'center'; g.fillText(l, cx, cy - z * .95 + 14); g.textAlign = 'start'; }
 }
 }

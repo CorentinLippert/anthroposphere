@@ -202,6 +202,15 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .folk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px}.folk button{min-height:30px;padding:2px 10px;text-align:left}.folk small{color:var(--mute)}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
+#inStage{position:absolute;inset:0}.inScene{position:absolute;inset:0;will-change:transform,opacity}.inScene svg{width:100%;height:100%;display:block}
+#inSub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(900px,86vw);text-align:center;font-size:clamp(17px,2.2vw,26px);line-height:1.45;color:#f3ecd9;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .8s}#inSub.on{opacity:1}
+#inBarW{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}#inBar{height:100%;width:0;background:var(--fire);transition:width .6s}
+#inSkip{position:absolute;right:20px;top:18px;min-height:44px;background:rgba(10,14,12,.6)}
+#inChoice{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(transparent,rgba(5,7,11,.85) 40%)}#inChoice[hidden]{display:none}
+#inChoice .inBox{max-width:1000px;width:100%;display:flex;flex-direction:column;gap:18px}#inChoice h2{margin:0;font-size:clamp(22px,3vw,34px);text-align:center;color:#f3ecd9}
+#inChoice .inQ{margin:0;text-align:center;color:#d6d0bf;font-size:17px}.inCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.inCard{background:rgba(34,49,42,.94);border:1px solid #577463;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;color:#e8e2d0}.inCard h3{margin:0;color:var(--fire);font-size:22px}.inCard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}.inCard p{margin:0;font-size:15px;line-height:1.4}.inCard button{margin-top:auto;min-height:48px;font-size:16px}
 </style>
 </head>
 <body>
@@ -247,6 +256,18 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 </div>
 </div>
 
+<div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">
+  <div id="inStage"></div><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
+  <button id="inSkip">Skip intro</button>
+  <div id="inChoice" hidden><div class="inBox">
+    <h2>A few stand up. The rest look away.</h2><p class="inQ">Who do you follow?</p>
+    <div class="inCards">
+      <div class="inCard"><h3>Stay with the clan</h3><ul><li>About 24 people, with elders who remember and children to raise</li><li>A lit fire and some food set aside</li><li>The elders hold on to old ways, so the council is slower to agree on new ideas</li></ul><p><b>The hard part:</b> a drought is coming. Year by year the rain fails in the old valley, and sooner or later the whole clan must move.</p><button class="primary" id="inClan">Stay with the clan</button></div>
+      <div class="inCard"><h3>Follow the visionary</h3><ul><li>8 people, mostly young, and the visionary himself</li><li>Only what fits in their arms, and no fire</li><li>His dreams hint at where the better place lies</li></ul><p><b>The hard part:</b> everything starts from scratch, and one bad winter hurts a lot. The clan you leave behind stays in its valley.</p><button class="primary" id="inVis">Follow the visionary</button></div>
+    </div>
+    <p class="inQ" style="font-size:14px">Both groups already know what every ape knows: hitting things with a stone and digging with a stick.</p>
+  </div></div>
+</div>
 <div class="planet on" id="planet">
   <div class="pgrid">
     <div>

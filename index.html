@@ -202,6 +202,15 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .folk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px}.folk button{min-height:30px;padding:2px 10px;text-align:left}.folk small{color:var(--mute)}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
+#inStage{position:absolute;inset:0}.inScene{position:absolute;inset:0;will-change:transform,opacity}.inScene svg{width:100%;height:100%;display:block}
+#inSub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(900px,86vw);text-align:center;font-size:clamp(17px,2.2vw,26px);line-height:1.45;color:#f3ecd9;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .8s}#inSub.on{opacity:1}
+#inBarW{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}#inBar{height:100%;width:0;background:var(--fire);transition:width .6s}
+#inSkip{position:absolute;right:20px;top:18px;min-height:44px;background:rgba(10,14,12,.6)}
+#inChoice{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(transparent,rgba(5,7,11,.85) 40%)}#inChoice[hidden]{display:none}
+#inChoice .inBox{max-width:1000px;width:100%;display:flex;flex-direction:column;gap:18px}#inChoice h2{margin:0;font-size:clamp(22px,3vw,34px);text-align:center;color:#f3ecd9}
+#inChoice .inQ{margin:0;text-align:center;color:#d6d0bf;font-size:17px}.inCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.inCard{background:rgba(34,49,42,.94);border:1px solid #577463;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;color:#e8e2d0}.inCard h3{margin:0;color:var(--fire);font-size:22px}.inCard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}.inCard p{margin:0;font-size:15px;line-height:1.4}.inCard button{margin-top:auto;min-height:48px;font-size:16px}
 </style>
 </head>
 <body>
@@ -247,6 +256,18 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 </div>
 </div>
 
+<div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">
+  <div id="inStage"></div><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
+  <button id="inSkip">Skip intro</button>
+  <div id="inChoice" hidden><div class="inBox">
+    <h2>A few stand up. The rest look away.</h2><p class="inQ">Who do you follow?</p>
+    <div class="inCards">
+      <div class="inCard"><h3>Stay with the clan</h3><ul><li>About 24 people, with elders who remember and children to raise</li><li>A lit fire and some food set aside</li><li>The elders hold on to old ways, so the council is slower to agree on new ideas</li></ul><p><b>The hard part:</b> a drought is coming. Year by year the rain fails in the old valley, and sooner or later the whole clan must move.</p><button class="primary" id="inClan">Stay with the clan</button></div>
+      <div class="inCard"><h3>Follow the visionary</h3><ul><li>8 people, mostly young, and the visionary himself</li><li>Only what fits in their arms, and no fire</li><li>His dreams hint at where the better place lies</li></ul><p><b>The hard part:</b> everything starts from scratch, and one bad winter hurts a lot. The clan you leave behind stays in its valley.</p><button class="primary" id="inVis">Follow the visionary</button></div>
+    </div>
+    <p class="inQ" style="font-size:14px">Both groups already know what every ape knows: hitting things with a stone and digging with a stick.</p>
+  </div></div>
+</div>
 <div class="planet on" id="planet">
   <div class="pgrid">
     <div>
@@ -3029,6 +3050,7 @@ function makeRegion(planet, ci, opts = {}) {
   let nsea = 0; for (let i = 0; i < N; i++) if (R.type[i] === 1) nsea++;
   R.sea = R.sea0 = nsea * 5000; // a 5 m deep coastal shelf per sea tile, in mm
   R.nsea = nsea;
+  R.path = opts.path;
   if (opts.prehistory) { R.prehistory = true; R.set = null; prehistoryInit(R); }
   else { placeSettlement(R); makeNeighbours(R, planet); }
   R.total0 = totals(R, planet);
@@ -3148,7 +3170,7 @@ function stepDay(R, planet, spinup) {
   // 2. rain falls from each air cell, more over high ground
   R.fRain.fill(0); let rainSum = 0;
   for (let a = 0; a < AS * AS; a++) {
-    const r = .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1)) * (cl.drought ? .75 : 1);
+    const r = .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1)) * (cl.drought ? .75 : 1) * (R.drought && typeof droughtRain === 'function' ? droughtRain(R, a) : 1);
     const tot = R.vap[a] * r; R.vap[a] -= tot; const per = tot / (A * A);
     const ax = a % AS, ay = (a / AS) | 0;
     for (let ty = 0; ty < A; ty++) for (let tx = 0; tx < A; tx++) {
@@ -3783,6 +3805,7 @@ function bandInit(R, planet) {
   const take = b.C + b.foodC; R.litC[best] -= take; if (R.litC[best] < 0) { R.somC[best] += R.litC[best]; R.litC[best] = 0; }
   R.onHarvest = i => harvestField(R, i);
   msg(R, 'A band of 14 people walks into the valley with a few sticks, stones and a bundle of grass. No fire, no tools.', 'info');
+  if (typeof pathInit === 'function') pathInit(R); // which group the player follows, and the one left behind
 }
 const adults = b => b.people.filter(p => p.age >= 12).length;
 function addItem(b, k, n) { b.items[k] = (b.items[k] || 0) + n; b.C += itemC(b, k) * n; }
@@ -3926,6 +3949,7 @@ function bandStep(R, planet) {
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
   sampleStep(R, b);
+  if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
@@ -4664,7 +4688,7 @@ function firstDesign(R, b, k, a, c, who) {
 }
 // How many things one council can talk over: few when people are hungry, cold or afraid, more when their needs are met
 function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0; const n = adults(b);
-  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0) + (typeof wonderTries === 'function' ? wonderTries(b) : 0)); }
+  return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0) + (typeof wonderTries === 'function' ? wonderTries(b) : 0) - (typeof elderDrag === 'function' ? elderDrag(b) : 0)); }
 function councilEnd(R, b, D) {
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder';
   const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again ${meetWhen(R, b)}.`;
@@ -5468,6 +5492,112 @@ function epochStep(R, b) {
   b.epoch = e;
 }
 if (typeof module !== 'undefined') module.exports = { feltNeeds, wonderStep, wonderTries, wonderTargets, epochOf, techKnown };
+// ---------------------------------------------------------------- the two openings
+// The opening scene ends with a choice. "clan": the player stays with the old clan in its valley, where a drought
+// slowly sets in. "visionary": the player follows the visionary and a few young people who leave the valley with
+// almost nothing. The group the player did not choose lives on as a camp of its own on the map.
+// Both start knowing what every ape knows: hitting things with a stone, digging with a stick.
+const DROUGHT_YEARS = 3, DROUGHT_MAX = .6, DROUGHT_RAD = 13;
+function siteScore(R, i) { // the same taste bandInit has for a camp: water close by, food on open ground, not too high
+  let river = 0; for (const j of nbrs8(R, i)) if (R.type[j] === 2) river = 1;
+  return river * 10 + R.herbC[i] * 4 + (R.bioC[i] > 20 ? -3 : 0) - R.elev[i] * 10;
+}
+function bestSite(R, ok) {
+  const S = R.S; let best = -1, bs = -1e9;
+  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0; if (x < 6 || y < 6 || x > S - 7 || y > S - 7 || !ok(i)) continue;
+    const sc = siteScore(R, i) + hash2(i, 7, R.seed) * 2; if (sc > bs) { bs = sc; best = i; } }
+  return best;
+}
+const DIRS = ['east', 'south-east', 'south', 'south-west', 'west', 'north-west', 'north', 'north-east'];
+function dirName(R, from, to) { // the map is drawn isometric: screen right is +x -y, screen down is +x +y
+  const dx = (to % R.S) - (from % R.S), dy = ((to / R.S) | 0) - ((from / R.S) | 0), sx = dx - dy, sy = (dx + dy) * .5;
+  return DIRS[((Math.round(Math.atan2(sy, sx) / (Math.PI / 4)) % 8) + 8) % 8];
+}
+function ancestorUse(b, cap, from) { (b.uses = b.uses || {})[cap] = { who: 'the ancestors', from, day: 0 }; }
+function moveStock(R, b, tile, add) { // a band's opening stock of carbon comes from the land around its camp
+  let c = 0; for (const k in add) { b.items[k] = (b.items[k] || 0) + add[k]; c += RAW[k].C * add[k]; } b.C += c;
+  R.litC[tile] -= c; if (R.litC[tile] < 0) { R.somC[tile] += R.litC[tile]; R.litC[tile] = 0; }
+}
+function pathInit(R) {
+  const b = R.band, path = R.path || 'visionary', valley = b.camp, S = R.S;
+  b.path = path; R.drought = { c: valley, rad: DROUGHT_RAD, k: 0 };
+  ancestorUse(b, 'pound', 'pebble'); ancestorUse(b, 'dig', 'stick');
+  b.nextMeet = nextDusk(R, TICKS_PER_DAY * 2); // a few quiet days to watch the people before the first council
+  const far = bestSite(R, i => dist(R, i, valley) >= 26); // where the other group ends up, well away from the drought
+  if (path === 'clan') {
+    for (let k = 14; k < 24; k++) { const elder = k < 17; b.people.push({ id: k, age: elder ? 46 + Math.floor(hash2(k, 3, R.seed) * 9) : k < 21 ? 17 + Math.floor(hash2(k, 1, R.seed) * 20) : 2 + Math.floor(hash2(k, 2, R.seed) * 10), health: 1, x: valley % S + .5, y: ((valley / S) | 0) + .5, tx: 0, ty: 0, job: 'idle' }); }
+    for (const p of b.people) nameOf(R, p);
+    ancestorUse(b, 'throw', 'pebble');
+    b.fire.lit = true; b.known.fireFound = 1; b.know.sawFire = true; b.miles = { fire: 0 }; // the clan has always kept a fire: no 'Fire!' moment for them
+    moveStock(R, b, valley, { stick: 8, pebble: 4, grass: 6, hide: 2 });
+    const fc = .03; b.foodC += fc; b.food.nuts = (b.food.nuts || 0) + fc; b.C += fc; R.litC[valley] -= fc; if (R.litC[valley] < 0) { R.somC[valley] += R.litC[valley]; R.litC[valley] = 0; }
+    b.jobs = { forage: 12, hunt: 0, fish: 0, gather: 2, craft: 1, fire: 1 };
+    R.others = [{ kind: 'visionary', name: "The visionary's people", camp: far, pop: 8, fire: false, fed: 1, hungry: 0, born: 0 }];
+    R.msgs = [];
+    msg(R, 'You stayed with the old clan, in the valley everyone knows. At dawn the visionary walked away with a few of the young ones. The elders say the springs run lower than they remember.', 'info');
+  } else {
+    // a small, young group sets out from the edge of the old valley
+    const start = bestSite(R, i => { const d = dist(R, i, valley); return d >= 14 && d <= 22; });
+    const kids = b.people.filter(p => p.age < 16).slice(0, 2), keep = b.people.filter(p => p.age >= 16).sort((x, y) => x.age - y.age).slice(0, 8 - kids.length).concat(kids);
+    const left = b.people.length - keep.length; b.people = keep;
+    const seer = keep[0]; seer.visionary = true; seer.age = 27; seer.sex = 'm';
+    if (start >= 0) { b.camp = start; for (const p of b.people) { p.x = start % S + .5; p.y = ((start / S) | 0) + .5; } }
+    // most of the opening stock stays with the clan: give the carbon of what they leave back to the land at the valley
+    for (const k in b.items) { const n = Math.max(0, b.items[k] - ({ stick: 3, pebble: 1, grass: 2 }[k] || 0)); b.items[k] -= n; b.C -= RAW[k].C * n; R.litC[valley] += RAW[k].C * n; }
+    const fk = b.foodC * .6; for (const k in b.food) { const f = b.food[k] * .6; b.food[k] -= f; } b.foodC -= fk; b.C -= fk; R.litC[valley] += fk;
+    b.jobs = { forage: 5, hunt: 0, fish: 0, gather: 1, craft: 0, fire: 0 };
+    b.dreamAt = TICKS_PER_DAY * 6; b.goal = far;
+    R.others = [{ kind: 'clan', name: 'The old clan', camp: valley, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
+    R.msgs = [];
+    msg(R, `You followed ${nameOf(R, seer)}, the one who saw the future in the fire. ${b.people.length} people left the old valley at dawn, carrying only what fits in their arms. Somewhere lies the better place from the vision.`, 'info');
+  }
+}
+// rain falls less over the drying valley; the vapour that does not fall there drifts on and rains elsewhere
+function droughtRain(R, a) {
+  const D = R.drought; if (!D || D.k <= 0) return 1;
+  if (!D.f || D.fk !== D.k) { const A = CFG.AIR, AS = R.AS; D.f = new Float32Array(AS * AS); D.fk = D.k;
+    for (let q = 0; q < AS * AS; q++) { const cx = (q % AS) * A + A / 2, cy = ((q / AS) | 0) * A + A / 2, d = Math.hypot(cx - D.c % R.S, cy - ((D.c / R.S) | 0)); D.f[q] = 1 - D.k * clamp(1.15 - d / D.rad, 0, 1); } }
+  return D.f[a];
+}
+// the group the player did not choose eats from the land around its camp, grows or dwindles, and moves when starving
+function othersStep(R) {
+  if (!R.others) return;
+  for (const o of R.others) {
+    if (o.pop <= 0) continue;
+    const need = o.pop * FOOD_PER_DAY, S = R.S, cx = o.camp % S, cy = (o.camp / S) | 0; let got = 0;
+    for (let t = 0; t < 10 && got < need; t++) {
+      const x = cx + Math.round((hash2(R.day, t, 41) - .5) * 10), y = cy + Math.round((hash2(t, R.day, 43) - .5) * 10); if (x < 0 || y < 0 || x >= S || y >= S) continue;
+      const i = y * S + x; if (R.type[i] !== 0) continue;
+      const h = Math.min(R.herbC[i] * .004, need - got); if (h > 0) { const fr = h / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= h; got += h; }
+      const w = Math.min(R.bioC[i] * .00004, need - got); if (w > 0) { const fr = w / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= w; got += w; }
+    }
+    R.co2[airOf(R, o.camp)] += got; // eaten and breathed out
+    o.fed = o.fed * .97 + (need > 0 ? got / need : 1) * .03;
+    if (o.fed < .6) o.hungry++; else o.hungry = Math.max(0, o.hungry - 1);
+    if (o.hungry > 120 && hash2(R.day, o.pop, 47) < .02) { o.pop--; if (o.pop <= 0) msg(R, `Nobody is left of ${o.name.toLowerCase()}.`, 'bad'); }
+    if (o.fed > .95 && hash2(R.day, o.pop, 49) < o.pop / 4 / 360 * .4) o.pop++;
+    if (o.hungry > 200 && o.pop > 2 && !o.moved) { // starving: they leave for better land, away from the drought
+      const to = bestSite(R, i => dist(R, i, o.camp) >= 12 && (!R.drought || dist(R, i, R.drought.c) > R.drought.rad) && (!R.band || dist(R, i, R.band.camp) > 8));
+      if (to >= 0) { o.camp = to; o.moved = R.day; o.hungry = 0; msg(R, o.kind === 'clan' ? 'Travellers say the old clan has left the dry valley in search of water.' : "Travellers say the visionary's people have moved on.", 'info'); }
+    }
+  }
+}
+function pathStep(R, b) {
+  if (R.drought) { const k = Math.min(DROUGHT_MAX, R.day / (360 * DROUGHT_YEARS) * DROUGHT_MAX); if (k - R.drought.k > .01 || k === DROUGHT_MAX) R.drought.k = k;
+    if (b.path === 'clan' && !b.warnDrought && R.drought.k > .25 && dist(R, b.camp, R.drought.c) < R.drought.rad) { b.warnDrought = true; msg(R, 'The rains are failing over the old valley. Springs dry up, the grass is thin and the herds are leaving. The elders say the clan may have to move.', 'warn'); } }
+  othersStep(R);
+  // the visionary dreams of the better place while the band has not found good land
+  const seer = b.people.find(p => p.visionary);
+  if (seer && b.goal >= 0 && R.day >= (b.dreamAt || 0)) {
+    b.dreamAt = R.day + TICKS_PER_DAY * 20;
+    const d = dist(R, b.camp, b.goal);
+    if (d > 6) msg(R, `${nameOf(R, seer)} dreamed of the place again: ${d > 20 ? 'far to the' : 'not far to the'} ${dirName(R, b.camp, b.goal)}, ${['where a river bends through open grass', 'where herds drink at dawn', 'below the hills, out of the wind'][Math.floor(hash2(R.day, 3, R.seed) * 3)]}.`, 'info');
+    else if (!b.foundPlace) { b.foundPlace = true; msg(R, `${nameOf(R, seer)} stops and looks around for a long time. "This is it," he says. "This is the place I saw."`, 'good'); }
+  }
+}
+// the elders of the clan hold on to the old ways: one topic fewer at each council while any of them lives
+function elderDrag(b) { return b.path === 'clan' && b.people.some(p => p.age >= 45) ? 1 : 0; }
+if (typeof module !== 'undefined') module.exports = { pathInit, pathStep, droughtRain, othersStep };
 
 </script>
 <script>
@@ -5566,10 +5696,10 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: ui.path || 'visionary' }); selCell = ci;
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 46; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; openWin('wPeople', true);
-    toast('Your band has no tools and no fire. Press "Gather the council" on the right: your people talk over what they hold and try things to discover how to make them.');
+    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'Eight people, no fire, almost nothing in their arms. Watch them for a while, then gather the council when you are ready. The visionary\'s dreams will point the way to the better place.');
   }, 30);
 }
 
@@ -5801,6 +5931,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
+  if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
 }
@@ -5990,6 +6121,7 @@ function refreshTile() {
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0) h += `<p><b>${esc(o.name)}</b> camp here: ${o.pop} people${o.fire ? ', with a fire' : ''}. ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
@@ -6392,6 +6524,12 @@ function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';
   const e = b.epoch || epochOf(R, b), nm = { food: 'Food surplus', materials: 'Materials', movement: 'Movement', knowledge: 'Knowledge', organisation: 'Organisation' };
   return `<p><b>${esc(e.line)}</b></p><div class="council">${Object.keys(nm).map(k => `<div class="cap"><span>${nm[k]}</span><div class="bar"><i style="width:${fmt(e.P[k] / (e.P[k] + 12) * 100)}%;background:var(--fire)"></i></div></div>`).join('')}<p class="note">No single invention starts a new age. Your people are described by how they live and by what they are strong in.</p></div>`;
+// the group the player did not choose: a few shelters, a fire if they keep one, and their name
+function drawOtherCamp(g, o, cx, cy, z, t) {
+  const n = clamp(Math.ceil(o.pop / 5), 1, 5);
+  for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + k * .15, .3 + (k % 2) * .25); g.fillStyle = '#8a6a44'; g.beginPath(); g.moveTo(px - z * .14, py); g.lineTo(px, py - z * .26); g.lineTo(px + z * .14, py); g.closePath(); g.fill(); g.strokeStyle = '#5a4630'; g.lineWidth = 1; g.stroke(); }
+  if (o.fire) { const [fx, fy] = tp(cx, cy, z, .6, .6); flame(g, fx, fy, z * .4, t); }
+  if (z >= 16) { const l = `${o.name} · ${o.pop}`; g.font = `600 ${Math.max(11, Math.min(15, z * .3))}px Inter, system-ui, sans-serif`; const w = g.measureText(l).width; g.fillStyle = 'rgba(10,14,12,.7)'; g.fillRect(cx - w / 2 - 6, cy - z * .95, w + 12, 20); g.fillStyle = '#f3ecd9'; g.textAlign = 'center'; g.fillText(l, cx, cy - z * .95 + 14); g.textAlign = 'start'; }
 }
 // ------------------------------------------------------------- the little people on the map
 // Purely visual: each person walks out to the job the band gave them, works there with a
@@ -7563,6 +7701,52 @@ $('sndBtn').onclick = () => { SND.on = !SND.on; localStorage.setItem('anthro.sou
 $('sndVol').oninput = e => { SND.vol = +e.target.value; localStorage.setItem('anthro.vol', SND.vol); if (SND.master) SND.master.gain.setTargetAtTime(SND.vol * .8, SND.ctx.currentTime, .05); };
 sndUI();
 window.__snd = { SND, SFX, sndMoment }; // for tests
+// ------------------------------------------------------------- the opening: the visionary's trip, then the choice at dawn
+const INTRO = [{"svg": "<rect width=\"360\" height=\"200\" fill=\"#0e1512\"/><circle cx=\"300\" cy=\"40\" r=\"2\" fill=\"#e8e2d0\"/><circle cx=\"60\" cy=\"30\" r=\"1.5\" fill=\"#e8e2d0\"/><circle cx=\"200\" cy=\"22\" r=\"1.5\" fill=\"#e8e2d0\"/><path d=\"M0 170 Q180 150 360 170 V200 H0Z\" fill=\"#1d2a22\"/><path d=\"M165 165 Q170 120 180 95 Q192 125 196 165Z\" fill=\"#f0a63a\"/><path d=\"M174 165 Q178 135 182 118 Q188 140 188 165Z\" fill=\"#ffd27a\"/><circle cx=\"120\" cy=\"140\" r=\"12\" fill=\"#3a2a20\"/><path d=\"M104 178 Q120 150 136 178Z\" fill=\"#3a2a20\"/><circle cx=\"250\" cy=\"146\" r=\"10\" fill=\"#2c211a\"/><path d=\"M236 178 Q250 156 264 178Z\" fill=\"#2c211a\"/>", "t": "Night by the fire", "s": "Night. The old clan sleeps. Only he stays awake by the fire, chewing the mushrooms nobody else will touch.", "c": [1, 1.08, 50, 60]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#120f1a\"/><path d=\"M40 100 Q180 10 320 100 Q180 190 40 100Z\" fill=\"#e8dccb\"/><circle cx=\"180\" cy=\"100\" r=\"58\" fill=\"#3b2a1e\"/><circle cx=\"180\" cy=\"100\" r=\"46\" fill=\"#05070f\"/><g fill=\"none\" stroke-width=\"3\"><path d=\"M180 100 q14 -6 18 8 q-2 20 -26 18 q-26 -6 -20 -34 q10 -26 42 -20\" stroke=\"#c9b8ff\" opacity=\".9\"/><path d=\"M180 100 q-14 6 -18 -8 q2 -20 26 -18 q26 6 20 34 q-10 26 -42 20\" stroke=\"#7fd0ff\" opacity=\".8\"/></g><circle cx=\"180\" cy=\"100\" r=\"5\" fill=\"#fff4d6\"/><g fill=\"#e8e2d0\"><circle cx=\"150\" cy=\"80\" r=\"1.2\"/><circle cx=\"210\" cy=\"120\" r=\"1.2\"/><circle cx=\"160\" cy=\"128\" r=\"1\"/><circle cx=\"204\" cy=\"76\" r=\"1\"/></g><path d=\"M40 100 Q180 10 320 100\" stroke=\"#2a1d14\" stroke-width=\"5\" fill=\"none\"/>", "t": "Into his eye", "s": "The flames bend. His eyes open wide, and inside them the stars begin to turn.", "c": [1, 5, 50, 50]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#a9cbe0\"/><path d=\"M0 90 L70 40 L130 90 L200 30 L280 80 L360 50 V200 H0Z\" fill=\"#6f8f9a\"/><path d=\"M0 120 Q90 95 180 120 T360 115 V200 H0Z\" fill=\"#6f9a4a\"/><path d=\"M150 200 Q190 150 170 120 Q160 105 200 100\" stroke=\"#5aa6d8\" stroke-width=\"8\" fill=\"none\"/><g fill=\"#355e30\"><circle cx=\"40\" cy=\"130\" r=\"14\"/><circle cx=\"62\" cy=\"126\" r=\"12\"/><circle cx=\"300\" cy=\"128\" r=\"14\"/><circle cx=\"322\" cy=\"134\" r=\"12\"/></g><g fill=\"#2a241e\"><circle cx=\"250\" cy=\"146\" r=\"4\"/><circle cx=\"262\" cy=\"148\" r=\"4\"/><circle cx=\"274\" cy=\"146\" r=\"4\"/><circle cx=\"286\" cy=\"150\" r=\"3\"/></g><g fill=\"#8a6a44\"><ellipse cx=\"110\" cy=\"160\" rx=\"7\" ry=\"4\"/><ellipse cx=\"126\" cy=\"158\" rx=\"7\" ry=\"4\"/></g>", "t": "The valley", "s": "He sees his people crossing a ridge into a green valley, where rivers run and herds graze.", "c": [3.2, 1, 50, 50]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#1d3b5c\"/><g stroke=\"#cfe3f5\" stroke-opacity=\".15\"><path d=\"M0 40H360M0 80H360M0 120H360M0 160H360M60 0V200M120 0V200M180 0V200M240 0V200M300 0V200\"/></g><g fill=\"none\" stroke=\"#cfe3f5\" stroke-width=\"2\"><rect x=\"30\" y=\"40\" width=\"90\" height=\"12\"/><path d=\"M40 120 L70 100 L100 112 L92 140 L56 144Z\"/><path d=\"M30 170 q20 -14 40 0 t40 0\"/><path d=\"M140 100 H190 M182 94 L190 100 L182 106\"/><rect x=\"220\" y=\"94\" width=\"120\" height=\"12\"/><path d=\"M220 80 L250 70 L262 100 L240 124 L214 116Z\"/><path d=\"M236 92 l10 18 M246 90 l10 18\"/></g><g fill=\"#cfe3f5\" font-size=\"11\" font-family=\"Inter,sans-serif\"><text x=\"30\" y=\"34\">stick</text><text x=\"30\" y=\"160\">cord</text><text x=\"104\" y=\"134\">stone</text><text x=\"276\" y=\"88\">axe</text></g>", "t": "The first blueprint", "s": "He sees hands joining a stick, a stone and a cord into something new.", "c": [1, 1.1, 50, 50]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#8fb3c7\"/><path d=\"M0 120 H360 V200 H0Z\" fill=\"#7c9a4a\"/><g stroke=\"#c9b45a\" stroke-width=\"4\"><path d=\"M0 150 H360 M0 168 H360 M0 186 H360\"/></g><path d=\"M70 120 Q100 70 130 120Z\" fill=\"#a3814f\"/><rect x=\"74\" y=\"110\" width=\"52\" height=\"22\" fill=\"#6e5236\"/><path d=\"M200 120 Q230 76 260 120Z\" fill=\"#a3814f\"/><rect x=\"204\" y=\"110\" width=\"52\" height=\"22\" fill=\"#6e5236\"/><path d=\"M100 80 q8 -14 0 -26\" stroke=\"#e8e2d0\" stroke-width=\"3\" fill=\"none\"/>", "t": "Huts and fields", "s": "Huts rise. Grain grows where forest stood.", "c": [1.08, 1, 40, 60]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#e9a35b\"/><circle cx=\"180\" cy=\"128\" r=\"30\" fill=\"#ffe3a3\"/><path d=\"M0 140 H360 V200 H0Z\" fill=\"#4e5b3a\"/><g fill=\"#3a3a38\"><rect x=\"60\" y=\"90\" width=\"22\" height=\"60\"/><rect x=\"110\" y=\"84\" width=\"22\" height=\"66\"/><rect x=\"228\" y=\"84\" width=\"22\" height=\"66\"/><rect x=\"278\" y=\"90\" width=\"22\" height=\"60\"/><rect x=\"104\" y=\"76\" width=\"34\" height=\"10\"/><rect x=\"222\" y=\"76\" width=\"34\" height=\"10\"/></g>", "t": "Stones and sky", "s": "Stones are raised to count the days of the sun.", "c": [1, 1.12, 50, 65]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#1d3b5c\"/><g stroke=\"#cfe3f5\" stroke-opacity=\".15\"><path d=\"M0 40H360M0 80H360M0 120H360M0 160H360M60 0V200M120 0V200M180 0V200M240 0V200M300 0V200\"/></g><g fill=\"none\" stroke=\"#cfe3f5\" stroke-width=\"2\"><path d=\"M130 170 V90 Q180 40 230 90 V170Z\"/><path d=\"M170 50 V20 H190 V50\"/><path d=\"M40 150 H130\"/><path d=\"M20 130 L60 140 L60 160 L20 170Z\"/></g><path d=\"M150 168 Q180 110 210 168Z\" fill=\"#f0a63a\"/><g fill=\"#cfe3f5\" font-size=\"11\" font-family=\"Inter,sans-serif\"><text x=\"18\" y=\"124\">bellows</text><text x=\"64\" y=\"144\">clay pipe</text><text x=\"240\" y=\"110\">clay wall</text><text x=\"196\" y=\"30\">chimney</text><text x=\"240\" y=\"160\">1,100 °C</text></g>", "t": "The kiln designer", "s": "Fire is caged in clay and fed with air until stone melts.", "c": [1, 1.1, 50, 70]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#f2cf8c\"/><path d=\"M0 160 H360 V200 H0Z\" fill=\"#d9a85c\"/><path d=\"M110 160 L200 50 L290 160Z\" fill=\"#c48a44\"/><path d=\"M200 50 L290 160 L240 160Z\" fill=\"#a46d34\"/><rect x=\"40\" y=\"150\" width=\"40\" height=\"12\" fill=\"#8a6a44\"/><g fill=\"#5a3e26\"><circle cx=\"20\" cy=\"150\" r=\"4\"/><circle cx=\"32\" cy=\"150\" r=\"4\"/></g>", "t": "Monuments of empire", "s": "Thousands haul stone for kings.", "c": [1.1, 1, 55, 40]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#c7b89a\"/><path d=\"M0 60 L90 20 L170 70 V200 H0Z\" fill=\"#7a6a54\"/><path d=\"M60 120 h40 v40 h-40Z\" fill=\"#2a2420\"/><g fill=\"#3f9a6a\"><circle cx=\"120\" cy=\"170\" r=\"6\"/><circle cx=\"132\" cy=\"174\" r=\"5\"/></g><path d=\"M200 170 V110 Q230 90 260 110 V170Z\" fill=\"#8a5a3a\"/><path d=\"M220 168 Q230 140 240 168Z\" fill=\"#f0a63a\"/><g fill=\"#8d8a84\" opacity=\".8\"><circle cx=\"232\" cy=\"80\" r=\"10\"/><circle cx=\"244\" cy=\"62\" r=\"12\"/></g><circle cx=\"300\" cy=\"170\" r=\"10\" fill=\"#c87533\"/><path d=\"M276 186 q14 -16 30 0Z\" fill=\"#4a4540\"/><g stroke=\"#2a241e\" stroke-width=\"2\" fill=\"none\"><path d=\"M140 168 H196 M188 162 L196 168 L188 174\"/><path d=\"M262 160 H286 M280 154 L286 160 L280 166\"/></g><g fill=\"#2a241e\" font-size=\"11\" font-family=\"Inter,sans-serif\"><text x=\"104\" y=\"194\">ore</text><text x=\"292\" y=\"150\">copper</text><text x=\"300\" y=\"198\">slag</text><text x=\"258\" y=\"56\">smoke</text></g>", "t": "Mining and matter", "s": "The mountain is opened. Green stone becomes red metal, and nothing is lost: everything is transformed.", "c": [1, 1.1, 40, 70]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#9fc0cf\"/><path d=\"M0 160 Q180 150 360 160 V200 H0Z\" fill=\"#3f7fa8\"/><rect x=\"150\" y=\"70\" width=\"110\" height=\"90\" fill=\"#9a8f7c\"/><path d=\"M140 70 L205 30 L270 70Z\" fill=\"#7a4a34\"/><g fill=\"none\" stroke=\"#5a4630\" stroke-width=\"4\"><circle cx=\"120\" cy=\"140\" r=\"34\"/><path d=\"M120 106 V174 M86 140 H154 M96 116 L144 164 M144 116 L96 164\"/></g>", "t": "The mill", "s": "Water turns the wheels of a town.", "c": [1, 1.1, 35, 70]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#1d3b5c\"/><g stroke=\"#cfe3f5\" stroke-opacity=\".15\"><path d=\"M0 40H360M0 80H360M0 120H360M0 160H360M60 0V200M120 0V200M180 0V200M240 0V200M300 0V200\"/></g><g fill=\"none\" stroke=\"#cfe3f5\" stroke-width=\"2\"><rect x=\"30\" y=\"90\" width=\"120\" height=\"60\" rx=\"26\"/><rect x=\"170\" y=\"100\" width=\"60\" height=\"30\"/><path d=\"M150 115 H170 M230 115 H270\"/><circle cx=\"300\" cy=\"115\" r=\"40\"/><circle cx=\"300\" cy=\"115\" r=\"6\"/><path d=\"M270 115 L300 80\"/><path d=\"M60 90 V50\"/></g><path d=\"M40 150 Q90 126 140 150Z\" fill=\"#f0a63a\"/><g fill=\"#cfe3f5\" font-size=\"11\" font-family=\"Inter,sans-serif\"><text x=\"40\" y=\"84\">boiler</text><text x=\"176\" y=\"94\">piston</text><text x=\"270\" y=\"170\">flywheel</text><text x=\"40\" y=\"176\">coal fire</text></g>", "t": "The engine blueprint", "s": "Fire learns to push, and the machines begin to breathe.", "c": [1, 1.1, 80, 55]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#8d8a84\"/><path d=\"M0 150 H360 V200 H0Z\" fill=\"#4a4743\"/><rect x=\"40\" y=\"100\" width=\"180\" height=\"50\" fill=\"#6b4a3a\"/><rect x=\"70\" y=\"40\" width=\"16\" height=\"60\" fill=\"#5a3e32\"/><rect x=\"140\" y=\"30\" width=\"16\" height=\"70\" fill=\"#5a3e32\"/><g fill=\"#5b5955\" opacity=\".8\"><circle cx=\"80\" cy=\"30\" r=\"16\"/><circle cx=\"100\" cy=\"18\" r=\"20\"/><circle cx=\"152\" cy=\"16\" r=\"18\"/><circle cx=\"178\" cy=\"10\" r=\"22\"/></g><rect x=\"250\" y=\"120\" width=\"80\" height=\"26\" rx=\"4\" fill=\"#2e2c2a\"/><circle cx=\"266\" cy=\"150\" r=\"9\" fill=\"#1d1c1b\"/><circle cx=\"314\" cy=\"150\" r=\"9\" fill=\"#1d1c1b\"/>", "t": "Smoke and steam", "s": "Smoke darkens the sky.", "c": [1, 1.12, 40, 20]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#0d1330\"/><g fill=\"#1e2752\"><rect x=\"20\" y=\"80\" width=\"40\" height=\"120\"/><rect x=\"70\" y=\"50\" width=\"34\" height=\"150\"/><rect x=\"114\" y=\"100\" width=\"50\" height=\"100\"/><rect x=\"176\" y=\"30\" width=\"38\" height=\"170\"/><rect x=\"224\" y=\"70\" width=\"44\" height=\"130\"/><rect x=\"280\" y=\"110\" width=\"60\" height=\"90\"/></g><g fill=\"#ffd27a\"><rect x=\"28\" y=\"96\" width=\"6\" height=\"6\"/><rect x=\"80\" y=\"70\" width=\"6\" height=\"6\"/><rect x=\"186\" y=\"50\" width=\"6\" height=\"6\"/><rect x=\"198\" y=\"80\" width=\"6\" height=\"6\"/><rect x=\"236\" y=\"90\" width=\"6\" height=\"6\"/><rect x=\"124\" y=\"120\" width=\"6\" height=\"6\"/><rect x=\"292\" y=\"130\" width=\"6\" height=\"6\"/></g><path d=\"M0 194 H360\" stroke=\"#f0a63a\" stroke-width=\"4\"/>", "t": "Cities of light", "s": "Cities glow through the night.", "c": [1.1, 1, 50, 60]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#05070f\"/><circle cx=\"180\" cy=\"104\" r=\"74\" fill=\"#2f6f9e\"/><path d=\"M130 70 q30 -10 50 10 q20 30 -10 40 q-30 4 -40 -50Z M200 130 q30 -10 40 10 q-10 24 -40 10Z\" fill=\"#5c8a4a\"/><g fill=\"none\" stroke-width=\"2.5\"><path d=\"M120 120 Q180 40 250 100\" stroke=\"#7fd0ff\"/><path d=\"M130 150 Q190 110 240 140\" stroke=\"#f0a63a\"/><path d=\"M150 60 Q210 90 230 60\" stroke=\"#9be07a\"/></g><rect x=\"270\" y=\"30\" width=\"16\" height=\"6\" fill=\"#c9ccd6\"/><rect x=\"262\" y=\"29\" width=\"8\" height=\"8\" fill=\"#5a78b8\"/><rect x=\"286\" y=\"29\" width=\"8\" height=\"8\" fill=\"#5a78b8\"/>", "t": "The whole planet", "s": "Then he sees the whole world, its water, its air and its life woven together.", "c": [1, 1.15, 50, 52]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#05070f\"/><circle cx=\"110\" cy=\"100\" r=\"62\" fill=\"#2f7fae\"/><path d=\"M80 70 q24 -10 40 8 q14 28 -10 34 q-24 4 -30 -42Z\" fill=\"#4f9a4a\"/><circle cx=\"250\" cy=\"100\" r=\"62\" fill=\"#8a8274\"/><path d=\"M220 70 q24 -10 40 8 q14 28 -10 34 q-24 4 -30 -42Z\" fill=\"#6a5f50\"/><path d=\"M180 30 V170\" stroke=\"#e8e2d0\" stroke-dasharray=\"4 6\" stroke-opacity=\".5\"/>", "t": "Two futures", "s": "And two futures: one green, one grey. He cannot tell which will come.", "c": [1, 1.1, 50, 50]}, {"svg": "<rect width=\"360\" height=\"200\" fill=\"#d98f5c\"/><circle cx=\"280\" cy=\"150\" r=\"26\" fill=\"#ffd9a0\"/><path d=\"M0 150 H360 V200 H0Z\" fill=\"#3d4a33\"/><g fill=\"#2a241e\"><circle cx=\"90\" cy=\"98\" r=\"11\"/><path d=\"M76 160 L82 110 H98 L104 160Z\"/><circle cx=\"150\" cy=\"124\" r=\"9\"/><path d=\"M138 160 Q150 134 162 160Z\"/><circle cx=\"190\" cy=\"124\" r=\"9\"/><path d=\"M178 160 Q190 134 202 160Z\"/></g><path d=\"M96 112 L128 92\" stroke=\"#2a241e\" stroke-width=\"5\"/>", "t": "Dawn", "s": "Dawn. He wakes by the cold ashes. “There is a better place,” he says. “Come with me.”", "c": [1, 1.06, 30, 70]}];
+// The intro plays once at load: each scene drifts or zooms (into his eye, back out over the valley), with a line
+// of narration. Any time, "Skip" jumps to the choice at dawn. The choice sets which band the player follows.
+const INTRO_SCENE_MS = 5200, INTRO_FADE_MS = 900;
+const introUi = { k: -1, timer: 0, done: false };
+function introShow(k) {
+  const el = $('intro'); if (!el) return;
+  if (k >= INTRO.length) return introChoice();
+  introUi.k = k; const S = INTRO[k], [s0, s1, ox, oy] = S.c;
+  const st = $('inStage'), old = st.querySelector('.inScene');
+  const d = document.createElement('div'); d.className = 'inScene';
+  d.innerHTML = `<svg viewBox="0 0 360 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${S.svg}</svg>`;
+  d.style.transformOrigin = `${ox}% ${oy}%`; d.style.transform = `scale(${s0})`; d.style.opacity = 0;
+  st.appendChild(d);
+  requestAnimationFrame(() => requestAnimationFrame(() => {
+    d.style.transition = `opacity ${INTRO_FADE_MS}ms ease, transform ${INTRO_SCENE_MS + INTRO_FADE_MS}ms ${s1 > s0 * 2 ? 'cubic-bezier(.6,0,.9,.6)' : 'ease-out'}`;
+    d.style.opacity = 1; d.style.transform = `scale(${s1})`;
+  }));
+  if (old) { old.style.opacity = 0; setTimeout(() => old.remove(), INTRO_FADE_MS + 50); }
+  const sub = $('inSub'); sub.classList.remove('on'); setTimeout(() => { sub.textContent = S.s; sub.classList.add('on'); }, k ? 400 : 900);
+  $('inBar').style.width = `${(k + 1) / INTRO.length * 100}%`;
+  clearTimeout(introUi.timer); introUi.timer = setTimeout(() => introShow(k + 1), INTRO_SCENE_MS);
+}
+function introChoice() {
+  clearTimeout(introUi.timer); introUi.k = INTRO.length;
+  const st = $('inStage'); st.querySelectorAll('.inScene').forEach((n, i, a) => { if (i < a.length - 1) n.remove(); });
+  if (!st.querySelector('.inScene')) { introShow(INTRO.length - 1); clearTimeout(introUi.timer); }
+  $('inSub').classList.remove('on'); $('inSkip').hidden = true; $('inBar').style.width = '100%';
+  $('inChoice').hidden = false; $('inChoice').querySelector('button').focus();
+}
+function introPick(path) {
+  ui.path = path; introUi.done = true; clearTimeout(introUi.timer);
+  const el = $('intro'); el.classList.add('out'); setTimeout(() => { el.hidden = true; }, 700);
+  const lead = document.querySelector('#planet .lead'), h = document.querySelector('#planet h2');
+  if (path === 'clan') { h.textContent = 'Where is the old clan\'s valley?'; lead.textContent = 'You stay with the clan, in the valley everyone knows. The springs are already lower than the elders remember. Pick the valley where the story starts. The visionary and those who follow him will walk off to find their own place.'; }
+  else { h.textContent = 'Where did the old clan live?'; lead.textContent = 'You follow the visionary. Pick the region where the old clan lived. Your small group sets out from the edge of their valley, carrying only what fits in their arms, to find the place from the vision.'; }
+}
+function introInit() {
+  const el = $('intro'); if (!el) return;
+  $('inSkip').onclick = introChoice;
+  $('inClan').onclick = () => introPick('clan'); $('inVis').onclick = () => introPick('visionary');
+  el.addEventListener('keydown', e => { if ((e.key === 'Escape' || e.key === ' ') && introUi.k < INTRO.length) { e.preventDefault(); introChoice(); } });
+  el.hidden = false; $('inSkip').focus(); introShow(0);
+}
+introInit();
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj;
 

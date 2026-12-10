@@ -143,6 +143,7 @@ function makeRegion(planet, ci, opts = {}) {
   let nsea = 0; for (let i = 0; i < N; i++) if (R.type[i] === 1) nsea++;
   R.sea = R.sea0 = nsea * 5000; // a 5 m deep coastal shelf per sea tile, in mm
   R.nsea = nsea;
+  R.path = opts.path;
   if (opts.prehistory) { R.prehistory = true; R.set = null; prehistoryInit(R); }
   else { placeSettlement(R); makeNeighbours(R, planet); }
   R.total0 = totals(R, planet);
@@ -262,7 +263,7 @@ function stepDay(R, planet, spinup) {
   // 2. rain falls from each air cell, more over high ground
   R.fRain.fill(0); let rainSum = 0;
   for (let a = 0; a < AS * AS; a++) {
-    const r = .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1)) * (cl.drought ? .75 : 1);
+    const r = .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1)) * (cl.drought ? .75 : 1) * (R.drought && typeof droughtRain === 'function' ? droughtRain(R, a) : 1);
     const tot = R.vap[a] * r; R.vap[a] -= tot; const per = tot / (A * A);
     const ax = a % AS, ay = (a / AS) | 0;
     for (let ty = 0; ty < A; ty++) for (let tx = 0; tx < A; tx++) {

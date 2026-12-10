@@ -82,6 +82,7 @@ function bandInit(R, planet) {
   const take = b.C + b.foodC; R.litC[best] -= take; if (R.litC[best] < 0) { R.somC[best] += R.litC[best]; R.litC[best] = 0; }
   R.onHarvest = i => harvestField(R, i);
   msg(R, 'A band of 14 people walks into the valley with a few sticks, stones and a bundle of grass. No fire, no tools.', 'info');
+  if (typeof pathInit === 'function') pathInit(R); // which group the player follows, and the one left behind
 }
 const adults = b => b.people.filter(p => p.age >= 12).length;
 function addItem(b, k, n) { b.items[k] = (b.items[k] || 0) + n; b.C += itemC(b, k) * n; }
@@ -225,6 +226,7 @@ function bandStep(R, planet) {
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
   sampleStep(R, b);
+  if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
