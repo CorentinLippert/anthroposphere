@@ -203,7 +203,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
-#inStage{position:absolute;inset:0}.inScene{position:absolute;inset:0;will-change:transform,opacity}.inScene svg{width:100%;height:100%;display:block}
+#inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#inStart{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:radial-gradient(ellipse at 50% 70%,rgba(40,18,6,.35),rgba(5,7,11,.9) 70%);text-align:center;padding:24px}#inStart[hidden]{display:none}
+#inStart h1{margin:0;font-size:clamp(34px,6vw,72px);letter-spacing:.12em;font-weight:300;color:#f3ecd9;text-shadow:0 0 30px rgba(255,150,60,.35)}#inStart p{margin:0;color:#cfc6b0;max-width:560px;font-size:17px;line-height:1.5}#inStart .row{display:flex;gap:14px;flex-wrap:wrap;justify-content:center}#inStart button{min-height:48px;padding:0 26px;font-size:17px}
 #inSub{position:absolute;left:50%;bottom:9%;transform:translateX(-50%);max-width:min(900px,86vw);text-align:center;font-size:clamp(17px,2.2vw,26px);line-height:1.45;color:#f3ecd9;text-shadow:0 2px 12px #000,0 0 3px #000;opacity:0;transition:opacity .8s}#inSub.on{opacity:1}
 #inBarW{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.08)}#inBar{height:100%;width:0;background:var(--fire);transition:width .6s}
 #inSkip{position:absolute;right:20px;top:18px;min-height:44px;background:rgba(10,14,12,.6)}
@@ -257,8 +259,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 </div>
 
 <div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">
-  <div id="inStage"></div><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
-  <button id="inSkip">Skip intro</button>
+  <canvas id="inCanvas" aria-hidden="true"></canvas><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
+  <button id="inSkip" hidden>Skip intro</button>
+  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><div class="row"><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button></div></div>
   <div id="inChoice" hidden><div class="inBox">
     <h2>A few stand up. The rest look away.</h2><p class="inQ">Who do you follow?</p>
     <div class="inCards">
