@@ -148,6 +148,7 @@ function startMaking(R, b, d) { // take the pieces now; the maker works on it fo
   msg(R, `${nameOf(R, who)} starts making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`); return '';
 }
 function makeStep(R, b) {
+  if (typeof fireQuestStep === 'function') fireQuestStep(R, b);
   if (!b.making) return;
   for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; continue; } m.left--; }
   for (const m of b.making.filter(m => m.left <= 0)) {
@@ -182,11 +183,9 @@ function tryKit(R, b, kit, who) {
 }
 function pronounOf(p) { return typeof pronoun === 'function' ? pronoun(p, 'their') : 'their'; }
 // ---- the council talks over how fire could be made: an agreed idea becomes something to build on the bench
-function proposableConcepts(b) {
-  const out = [], has = k => (b.mkIdeas || []).includes(k);
-  if (!has('handDrill')) out.push('handDrill');
-  if (!has('plough')) out.push('plough');
-  if (!has('strike') && knownFind(b, 'pyrite')) out.push('strike');
+function proposableConcepts(b) { // only what someone has actually seen happen can be talked over
+  const out = [], has = k => (b.mkIdeas || []).includes(k), found = b.mkFound || [];
+  for (const k of ['strike', 'handDrill', 'plough']) if (found.includes(k) && !has(k)) out.push(k);
   if (!has('bowDrill') && has('handDrill') && typeof hasCord === 'function' && hasCord(b)) out.push('bowDrill');
   return out;
 }
@@ -204,3 +203,73 @@ function agreeConcept(R, b, k) {
   msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';
 }
+// ================= the fire quest: the rain drowned the fire they carried; three ways back to it =================
+// 1. ask the old clan far away (a gift, days of walking, and the embers can still die in the rain on the way home)
+// 2. find a lightning fire after a storm and carry it home (the wildfire and 'Carry fire home' already exist)
+// 3. stumble on it at work: sparks while knapping with a firestone, a smoking drill, a stick rubbed hard along a log.
+//    An accident becomes an idea the council can talk over; then the making bench is for perfecting it.
+function oldClan(R) { return (R.others || []).find(o => o.kind === 'clan' && o.pop > 0) || null; }
+function errandDays(R, b, o) { return 2 * Math.ceil(dist(R, b.camp, o.camp) / 12) + 1; }
+function giftFor(R, o) { return FOOD_PER_DAY * (o.fed > .8 ? 8 : o.fed > .6 ? 14 : 24); } // food (tC: person-days)  they ask for: more when the drought bites
+function errandBlock(R, b) {
+  const o = oldClan(R); if (!o) return 'The old clan is gone.';
+  if (!o.fire) return 'The old clan has no fire either.';
+  if (b.errand) return 'Your people are already on their way.';
+  if (b.fire.lit) return 'Your fire is burning.';
+  if (b.people.filter(p => p.age >= 14).length < 4) return 'Too few adults to send two away.';
+  if (b.foodC < giftFor(R, o)) return 'You have no food to bring as a gift.';
+  return '';
+}
+function qPick(R, b, salt, adult = true) { const a = b.people.filter(p => !adult || p.age >= 14); return a.length ? a[Math.floor(hash2(R.day, salt, regionSeed(R)) * a.length)] : null; }
+function sendErrand(R, b) {
+  const why = errandBlock(R, b); if (why) return why;
+  const o = oldClan(R), gift = giftFor(R, o), who = qPick(R, b, 11);
+  let left = gift; for (const k of ['nuts', 'roots', 'meat', 'berries', 'greens', 'fish', 'grain', 'seedmeal']) { const t = Math.min(left, b.food[k] || 0); b.food[k] = (b.food[k] || 0) - t; left -= t; }
+  b.foodC -= gift - left; b.C -= gift - left; o.gift = (o.gift || 0) + gift - left; // the gift is theirs now: they eat it
+  b.errand = { who: who.id, back: R.day + errandDays(R, b, o), asked: (b.errandsDone || 0) };
+  msg(R, `${nameOf(R, who)} and another set out for the old clan, ${errandDays(R, b, o)} days there and back, with food as a gift.`);
+  lifeLog(R, who, 'Walked back to the old clan to ask for fire.'); return '';
+}
+function errandStep(R, b) {
+  const e = b.errand; if (!e) return;
+  const who = b.people.find(p => p.id === e.who), o = oldClan(R);
+  if (R.day < e.back) { if (R.day === e.back - 1 && R.rainToday > 9 && e.embers && hash2(R.day, 5, regionSeed(R)) < .5) { e.embers = false; e.drowned = true; } if (!e.answered && R.day >= e.back - Math.ceil(errandDays(R, b, o || { camp: b.camp }) / 2)) { e.answered = true; e.embers = !!(o && o.fire && o.fed > .45); } return; }
+  b.errand = null; b.errandsDone = (b.errandsDone || 0) + 1; const nm = who ? nameOf(R, who) : 'Your messengers';
+  if (e.drowned) return msg(R, `${nm} came back soaked. The old clan gave them embers in a horn, but a cloudburst on the way home killed them. All that walking for wet ash.`, 'bad');
+  if (!e.embers) return msg(R, `${nm} came back empty-handed. The old clan is hungry from the drought and would not share even a coal. "Ask your visionary," they laughed.`, 'bad');
+  b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireBegged = 1;
+  msg(R, `${nm} came back with embers glowing in a horn packed with fungus. The elders of the old clan laughed: "The vision did not tell you how to keep a fire?" But you have fire again. Keep it alive this time.`, 'good');
+}
+// accidents at work: each one shows a way to make fire, once
+const ACCIDENTS = {
+  strike: { odds: (R, b) => (b.finds.pyrite && b.finds.pyrite.n > 0 ? 1 : 0) * ((b.items.flint || 0) > 0 ? 1.4 : .7) * (b.jobs.craft + .3 * b.jobs.gather + (b.making || []).length) * .006,
+    text: (who, b) => `${who} was knapping with the heavy yellow stone as a hammer. Bright sparks jumped from it${knownFind(b, 'fungus') ? ' onto the dry fungus lying beside the stones. It smoked for a moment' : ', tiny and hot, and died on the ground'}.`,
+    q: 'Could the sparks of the yellow stone feed a fire?' },
+  handDrill: { odds: (R, b) => (b.jobs.craft + (b.making || []).length + .2 * b.jobs.gather) * (b.uses && (b.uses.pierce || b.uses.dig) ? 1 : .5) * .008,
+    text: who => `${who} was boring a hole into a dry branch, twirling a stick between both palms. The tip turned black, and a thin thread of smoke rose from the hole.`,
+    q: 'If we twirl a stick long enough on dry wood, could it burn?' },
+  plough: { odds: (R, b) => (b.jobs.craft + .4 * b.jobs.gather + .1 * b.jobs.forage) * .0015,
+    text: who => `${who} was rubbing a stick hard along a log to scrape it clean. The groove went brown and hot, and smelled of burning.`,
+    q: 'Could rubbing wood hard enough make it burn?' },
+};
+function accidentStep(R, b) {
+  b.mkFound = b.mkFound || []; const keen = b.fire.lit ? 1 : 2; // with the fire gone, people notice every wisp of smoke
+  for (const k in ACCIDENTS) { if (b.mkFound.includes(k)) continue; const A = ACCIDENTS[k];
+    if (hash2(R.day, k.length * 13 + 7, regionSeed(R)) >= A.odds(R, b) * keen) continue;
+    const p = qPick(R, b, k.length + 3); if (!p) continue; const nm = nameOf(R, p);
+    b.mkFound.push(k); lifeLog(R, p, 'Saw something strange at work: ' + A.q.toLowerCase());
+    let t = A.text(nm, b);
+    if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && R.rainToday < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
+      b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'strike'; (b.mkIdeas = b.mkIdeas || []).push('strike'); giveSkill(p, 'fire', .3);
+      t += ` ${nm} blew on it without thinking. It glowed, then a flame! Everyone shouts. Can it be done again?`;
+    } else t += ` "${A.q}"`;
+    msg(R, t, 'good'); (b.fireLog = b.fireLog || []).unshift({ day: R.day, text: t, ok: !!b.known.fireMadeBy && k === 'strike' }); if (typeof moment === 'function') moment(R, b, p, 'wise', b.known.fireMadeBy && k === 'strike' ? 'Fire from a stone!' : 'Something strange at work', t);
+    return;
+  }
+}
+function lightningStep(R, b) { // smoke on the horizon while the band has no fire
+  if (R.lastStrike == null || R.lastStrike === b.seenStrike) return; b.seenStrike = R.lastStrike;
+  if (b.fire.lit) return; const d = Math.round(dist(R, b.camp, R.lastStrike));
+  msg(R, `Smoke on the horizon, ${d} tiles to the ${dirName(R, b.camp, R.lastStrike)}: lightning set the woods alight. Right-click the burning place to carry fire home before the rain puts it out.`, 'warn');
+}
+function fireQuestStep(R, b) { errandStep(R, b); accidentStep(R, b); lightningStep(R, b); }

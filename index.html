@@ -226,7 +226,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <span class="chip" id="hDate">Year 1</span>
   <span class="chip" id="hWeather">—</span>
   <span class="chip" id="hLife" title="How your people live">—</span>
-  <nav class="menu" id="menu" aria-label="Windows"><button id="mBench" class="mBench">🔥 Making bench</button><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
+  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
   <button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button></div>
@@ -5574,20 +5574,21 @@ function pathInit(R) {
     R.msgs = [];
     msg(R, 'You stayed with the old clan, in the valley everyone knows. At dawn the visionary walked away with a few of the young ones. The elders say the springs run lower than they remember.', 'info');
   } else {
-    // a small, young group sets out from the edge of the old valley
-    const start = bestSite(R, i => { const d = dist(R, i, valley); return d >= 14 && d <= 22; });
+    // the visionary's band has already walked for days and found its valley: the land the player picked. The old clan
+    // stays far behind in the valley everyone knew, where the drought now sets in. The first night's rain drowned the
+    // fire they carried all the way: getting fire back is the first goal.
     const kids = b.people.filter(p => p.age < 16).slice(0, 2), keep = b.people.filter(p => p.age >= 16).sort((x, y) => x.age - y.age).slice(0, 8 - kids.length).concat(kids);
     const left = b.people.length - keep.length; b.people = keep;
     const seer = keep[0]; seer.visionary = true; seer.age = 27; seer.sex = 'm';
-    if (start >= 0) { b.camp = start; for (const p of b.people) { p.x = start % S + .5; p.y = ((start / S) | 0) + .5; } }
-    // most of the opening stock stays with the clan: give the carbon of what they leave back to the land at the valley
+    const old = far >= 0 ? far : bestSite(R, i => dist(R, i, valley) >= 18); R.drought.c = old >= 0 ? old : valley;
     for (const k in b.items) { const n = Math.max(0, b.items[k] - ({ stick: 3, pebble: 1, grass: 2 }[k] || 0)); b.items[k] -= n; b.C -= RAW[k].C * n; R.litC[valley] += RAW[k].C * n; }
     const fk = b.foodC * .6; for (const k in b.food) { const f = b.food[k] * .6; b.food[k] -= f; } b.foodC -= fk; b.C -= fk; R.litC[valley] += fk;
+    if (typeof FINDS !== 'undefined' && FINDS.fungus) { const e = b.finds.fungus || (b.finds.fungus = { n: 0, tests: {}, known: false, day: 0 }); e.n += 1; e.known = true; e.C = (e.C || 0) + FINDS.fungus.C; b.C += FINDS.fungus.C; R.litC[valley] -= FINDS.fungus.C; } // the soaked fungus from the fire horn
     b.jobs = { forage: 5, hunt: 0, fish: 0, gather: 1, craft: 0, fire: 0 };
-    b.dreamAt = TICKS_PER_DAY * 6; b.goal = far;
-    R.others = [{ kind: 'clan', name: 'The old clan', camp: valley, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
+    b.fire.lit = false; b.know.sawFire = true; b.known.fireLost = 1; b.goal = -1; b.foundPlace = true;
+    R.others = [{ kind: 'clan', name: 'The old clan', camp: old, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
     R.msgs = [];
-    msg(R, `You followed ${nameOf(R, seer)}, the one who saw the future in the fire. ${b.people.length} people left the old valley at dawn, carrying only what fits in their arms. Somewhere lies the better place from the vision.`, 'info');
+    msg(R, `${b.people.length} people followed ${nameOf(R, seer)} to the valley of his vision. On the first night the rain drowned the fire they had carried all the way. Nobody here knows how to make fire: it was always kept, never made. Get it back: ask the old clan far away, find fire after a storm, or keep your eyes open while you work.`, 'warn');
   }
 }
 // rain falls less over the drying valley; the vapour that does not fall there drifts on and rains elsewhere
@@ -5864,6 +5865,7 @@ function startMaking(R, b, d) { // take the pieces now; the maker works on it fo
   msg(R, `${nameOf(R, who)} starts making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`); return '';
 }
 function makeStep(R, b) {
+  if (typeof fireQuestStep === 'function') fireQuestStep(R, b);
   if (!b.making) return;
   for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; continue; } m.left--; }
   for (const m of b.making.filter(m => m.left <= 0)) {
@@ -5898,11 +5900,9 @@ function tryKit(R, b, kit, who) {
 }
 function pronounOf(p) { return typeof pronoun === 'function' ? pronoun(p, 'their') : 'their'; }
 // ---- the council talks over how fire could be made: an agreed idea becomes something to build on the bench
-function proposableConcepts(b) {
-  const out = [], has = k => (b.mkIdeas || []).includes(k);
-  if (!has('handDrill')) out.push('handDrill');
-  if (!has('plough')) out.push('plough');
-  if (!has('strike') && knownFind(b, 'pyrite')) out.push('strike');
+function proposableConcepts(b) { // only what someone has actually seen happen can be talked over
+  const out = [], has = k => (b.mkIdeas || []).includes(k), found = b.mkFound || [];
+  for (const k of ['strike', 'handDrill', 'plough']) if (found.includes(k) && !has(k)) out.push(k);
   if (!has('bowDrill') && has('handDrill') && typeof hasCord === 'function' && hasCord(b)) out.push('bowDrill');
   return out;
 }
@@ -5920,6 +5920,76 @@ function agreeConcept(R, b, k) {
   msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';
 }
+// ================= the fire quest: the rain drowned the fire they carried; three ways back to it =================
+// 1. ask the old clan far away (a gift, days of walking, and the embers can still die in the rain on the way home)
+// 2. find a lightning fire after a storm and carry it home (the wildfire and 'Carry fire home' already exist)
+// 3. stumble on it at work: sparks while knapping with a firestone, a smoking drill, a stick rubbed hard along a log.
+//    An accident becomes an idea the council can talk over; then the making bench is for perfecting it.
+function oldClan(R) { return (R.others || []).find(o => o.kind === 'clan' && o.pop > 0) || null; }
+function errandDays(R, b, o) { return 2 * Math.ceil(dist(R, b.camp, o.camp) / 12) + 1; }
+function giftFor(R, o) { return FOOD_PER_DAY * (o.fed > .8 ? 8 : o.fed > .6 ? 14 : 24); } // food (tC: person-days)  they ask for: more when the drought bites
+function errandBlock(R, b) {
+  const o = oldClan(R); if (!o) return 'The old clan is gone.';
+  if (!o.fire) return 'The old clan has no fire either.';
+  if (b.errand) return 'Your people are already on their way.';
+  if (b.fire.lit) return 'Your fire is burning.';
+  if (b.people.filter(p => p.age >= 14).length < 4) return 'Too few adults to send two away.';
+  if (b.foodC < giftFor(R, o)) return 'You have no food to bring as a gift.';
+  return '';
+}
+function qPick(R, b, salt, adult = true) { const a = b.people.filter(p => !adult || p.age >= 14); return a.length ? a[Math.floor(hash2(R.day, salt, regionSeed(R)) * a.length)] : null; }
+function sendErrand(R, b) {
+  const why = errandBlock(R, b); if (why) return why;
+  const o = oldClan(R), gift = giftFor(R, o), who = qPick(R, b, 11);
+  let left = gift; for (const k of ['nuts', 'roots', 'meat', 'berries', 'greens', 'fish', 'grain', 'seedmeal']) { const t = Math.min(left, b.food[k] || 0); b.food[k] = (b.food[k] || 0) - t; left -= t; }
+  b.foodC -= gift - left; b.C -= gift - left; o.gift = (o.gift || 0) + gift - left; // the gift is theirs now: they eat it
+  b.errand = { who: who.id, back: R.day + errandDays(R, b, o), asked: (b.errandsDone || 0) };
+  msg(R, `${nameOf(R, who)} and another set out for the old clan, ${errandDays(R, b, o)} days there and back, with food as a gift.`);
+  lifeLog(R, who, 'Walked back to the old clan to ask for fire.'); return '';
+}
+function errandStep(R, b) {
+  const e = b.errand; if (!e) return;
+  const who = b.people.find(p => p.id === e.who), o = oldClan(R);
+  if (R.day < e.back) { if (R.day === e.back - 1 && R.rainToday > 9 && e.embers && hash2(R.day, 5, regionSeed(R)) < .5) { e.embers = false; e.drowned = true; } if (!e.answered && R.day >= e.back - Math.ceil(errandDays(R, b, o || { camp: b.camp }) / 2)) { e.answered = true; e.embers = !!(o && o.fire && o.fed > .45); } return; }
+  b.errand = null; b.errandsDone = (b.errandsDone || 0) + 1; const nm = who ? nameOf(R, who) : 'Your messengers';
+  if (e.drowned) return msg(R, `${nm} came back soaked. The old clan gave them embers in a horn, but a cloudburst on the way home killed them. All that walking for wet ash.`, 'bad');
+  if (!e.embers) return msg(R, `${nm} came back empty-handed. The old clan is hungry from the drought and would not share even a coal. "Ask your visionary," they laughed.`, 'bad');
+  b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireBegged = 1;
+  msg(R, `${nm} came back with embers glowing in a horn packed with fungus. The elders of the old clan laughed: "The vision did not tell you how to keep a fire?" But you have fire again. Keep it alive this time.`, 'good');
+}
+// accidents at work: each one shows a way to make fire, once
+const ACCIDENTS = {
+  strike: { odds: (R, b) => (b.finds.pyrite && b.finds.pyrite.n > 0 ? 1 : 0) * ((b.items.flint || 0) > 0 ? 1.4 : .7) * (b.jobs.craft + .3 * b.jobs.gather + (b.making || []).length) * .006,
+    text: (who, b) => `${who} was knapping with the heavy yellow stone as a hammer. Bright sparks jumped from it${knownFind(b, 'fungus') ? ' onto the dry fungus lying beside the stones. It smoked for a moment' : ', tiny and hot, and died on the ground'}.`,
+    q: 'Could the sparks of the yellow stone feed a fire?' },
+  handDrill: { odds: (R, b) => (b.jobs.craft + (b.making || []).length + .2 * b.jobs.gather) * (b.uses && (b.uses.pierce || b.uses.dig) ? 1 : .5) * .008,
+    text: who => `${who} was boring a hole into a dry branch, twirling a stick between both palms. The tip turned black, and a thin thread of smoke rose from the hole.`,
+    q: 'If we twirl a stick long enough on dry wood, could it burn?' },
+  plough: { odds: (R, b) => (b.jobs.craft + .4 * b.jobs.gather + .1 * b.jobs.forage) * .0015,
+    text: who => `${who} was rubbing a stick hard along a log to scrape it clean. The groove went brown and hot, and smelled of burning.`,
+    q: 'Could rubbing wood hard enough make it burn?' },
+};
+function accidentStep(R, b) {
+  b.mkFound = b.mkFound || []; const keen = b.fire.lit ? 1 : 2; // with the fire gone, people notice every wisp of smoke
+  for (const k in ACCIDENTS) { if (b.mkFound.includes(k)) continue; const A = ACCIDENTS[k];
+    if (hash2(R.day, k.length * 13 + 7, regionSeed(R)) >= A.odds(R, b) * keen) continue;
+    const p = qPick(R, b, k.length + 3); if (!p) continue; const nm = nameOf(R, p);
+    b.mkFound.push(k); lifeLog(R, p, 'Saw something strange at work: ' + A.q.toLowerCase());
+    let t = A.text(nm, b);
+    if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && R.rainToday < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
+      b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'strike'; (b.mkIdeas = b.mkIdeas || []).push('strike'); giveSkill(p, 'fire', .3);
+      t += ` ${nm} blew on it without thinking. It glowed, then a flame! Everyone shouts. Can it be done again?`;
+    } else t += ` "${A.q}"`;
+    msg(R, t, 'good'); (b.fireLog = b.fireLog || []).unshift({ day: R.day, text: t, ok: !!b.known.fireMadeBy && k === 'strike' }); if (typeof moment === 'function') moment(R, b, p, 'wise', b.known.fireMadeBy && k === 'strike' ? 'Fire from a stone!' : 'Something strange at work', t);
+    return;
+  }
+}
+function lightningStep(R, b) { // smoke on the horizon while the band has no fire
+  if (R.lastStrike == null || R.lastStrike === b.seenStrike) return; b.seenStrike = R.lastStrike;
+  if (b.fire.lit) return; const d = Math.round(dist(R, b.camp, R.lastStrike));
+  msg(R, `Smoke on the horizon, ${d} tiles to the ${dirName(R, b.camp, R.lastStrike)}: lightning set the woods alight. Right-click the burning place to carry fire home before the rain puts it out.`, 'warn');
+}
+function fireQuestStep(R, b) { errandStep(R, b); accidentStep(R, b); lightningStep(R, b); }
 
 </script>
 <script>
@@ -6018,10 +6088,10 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true, path: ui.path || 'visionary' }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 46; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; openWin('wPeople', true);
-    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'Eight people, no fire, almost nothing in their arms. Watch them for a while, then gather the council when you are ready. The visionary\'s dreams will point the way to the better place.');
+    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. The box "Get fire back" in Around the fire shows the ways open to you.');
   }, 30);
 }
 
@@ -6499,8 +6569,7 @@ function refreshTalk(force) {
   const sig = JSON.stringify([(b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
-  if (typeof proposableConcepts === 'function') { const pc = proposableConcepts(b), ideas = mkIdeas(b);
-    if (pc.length || ideas.length) h += `<div class="council${b.known.fireMadeBy ? '' : ' cFire'}"><div class="clab"><span>${b.known.fireMade ? 'Making fire' : 'How could we make fire?'}</span><b>${b.known.fireMade ? 'done' : ideas.length ? ideas.length + (ideas.length === 1 ? ' idea' : ' ideas') : 'no idea yet'}</b></div>${pc.map(k => `<p class="try">${esc(CONCEPTS[k].name)}. <a href="#" data-cc="${k}">Talk it over</a> <small>(${(b.mkIdeas || []).length ? '1 topic' : 'the band talks about it at once'})</small></p>`).join('')}${ideas.length ? `<button id="cMake" class="primary" style="width:100%;margin-top:6px">Open the making bench</button>` : `<p class="note">Pick an idea: the band agrees to try it, and you build it from real pieces on the making bench.</p>`}</div>`; }
+  if (typeof proposableConcepts === 'function') h += fireBoxHtml(b);
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
@@ -6515,6 +6584,7 @@ function refreshTalk(force) {
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
   if ($('cMake')) $('cMake').onclick = () => openMake();
+  if ($('cErrand')) $('cErrand').onclick = () => { const why = sendErrand(R, b); toast(why || 'They set out at first light.'); refreshPanels(true); };
   el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
   $('cLab').onclick = () => openLab(); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
@@ -7429,8 +7499,8 @@ function arrow(g, x0, y0, x1, y1, col, u) { strokeL(g, [[x0, y0], [x1, y1]], col
 const MILES = [
   { k: 'firemade', test: b => !!b.known.fireMadeBy, title: 'Fire at will',
     text: b => `For the first time, your people made fire when they wanted it, with a ${CONCEPTS[b.known.fireMadeBy] ? CONCEPTS[b.known.fireMadeBy].short.toLowerCase() : 'kit'} they prepared themselves. No more waiting for lightning, no more grief when the rain drowns the flames. This is the beginning of civilisation. Fire now opens new questions: roasting and smoking food, hardening wooden points, baking clay, gluing with tar, keeping beasts and cold away. When the fire goes out, the fire-maker lights it again at dusk.` },
-  { k: 'fire', test: b => !!(b.known.fireFound || (b.known.fireMade && !b.known.fireMadeBy)), title: 'Fire!',
-    text: b => `${b.known.fireMade ? 'Your people made fire with their own hands.' : 'Your people carried fire home from the wildfire.'} That night nobody sleeps. They dance around the flames, the old ones tell stories, and someone beats out a rhythm. Fire keeps the cold and the beasts away, cooks food so it goes further, and keeps the band talking late into the night: the council grows stronger and meets every evening. Now it must never go out.` },
+  { k: 'fire', test: b => !!(b.known.fireFound || b.known.fireBegged || (b.known.fireMade && !b.known.fireMadeBy)), title: 'Fire!',
+    text: b => `${b.known.fireMade ? 'Your people made fire with their own hands.' : b.known.fireBegged ? 'Your messengers carried embers home from the old clan.' : 'Your people carried fire home from the wildfire.'} That night nobody sleeps. They dance around the flames, the old ones tell stories, and someone beats out a rhythm. Fire keeps the cold and the beasts away, cooks food so it goes further, and keeps the band talking late into the night: the council grows stronger and meets every evening. Now it must never go out.` },
   { k: 'cave', test: () => !!caveSeen(), title: 'A cave!', at: () => caveSeen(),
     text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
   { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
@@ -8268,6 +8338,32 @@ const IN_SCENES = [
      const up = ease(clamp((p - .25) / .3, 0, 1)); person(g, W * .58, fy, H * .13, up > .5 ? 'stand' : 'sit', t, '#16100c', 'rgba(255,200,150,.7)');
      if (p > .55) g.save(), g.translate(W * .58, fy), g.strokeStyle = '#16100c', g.lineWidth = H * .012, g.lineCap = 'round', g.beginPath(), g.moveTo(0, -H * .1), g.lineTo(-H * .08 * ease(clamp((p - .55) * 4, 0, 1)), -H * .14), g.stroke(), g.restore();
      const st = k => clamp((p - .6 - k * .06) / .15, 0, 1); person(g, W * .36, fy + 6, H * .11, st(0) > .5 ? 'stand' : 'lie', t, '#14100c'); person(g, W * .43, fy + 8, H * .1, st(1) > .5 ? 'stand' : 'lie', t, '#14100c'); person(g, W * .7, fy + 10, H * .1, 'lie', t, '#14100c'); person(g, W * .28, fy + 14, H * .09, 'lie', t, '#14100c'); } },
+ { d: 7, s: 'Some believe him. Eight of them leave with him, carrying the clan’s fire in a horn packed with smouldering fungus.', m: 2,
+   f(g, W, H, p, t) { grad(g, W, H, [[0, '#2a3550'], [.55, '#d98a5a'], [1, '#3a2a22']]); sun(g, W * .2, H * .62, H * .04, .9);
+     ridge(g, W, H, H * .58, H * .14, 71, '#4a4660'); haze(g, W, H, H * .62, H * .06, 'rgba(240,190,150,A)'); ridge(g, W, H, H * .7, H * .08, 73, '#2a2420');
+     const dx = -p * W * .25; for (let k = 0; k < 8; k++) { const x = W * (.55 + k * .055) + dx, y = ridgeY(W, x, H * .7, H * .08, 73) + 1; person(g, x, y, H * (k === 2 || k === 6 ? .05 : .075), 'walk', t * 5 + k * .8, '#140e0a'); }
+     const hx = W * .55 + dx + H * .02, hy = ridgeY(W, W * .55 + dx, H * .7, H * .08, 73) - H * .055; g.save(); g.globalCompositeOperation = 'lighter'; glow(g, hx, hy, H * .03, 'rgba(255,150,60,A)', .7 + .2 * Math.sin(t * 9)); g.restore(); smoke(g, hx, hy, t, H * .004, '220,200,180', 8, .25);
+     birds(g, W, H, t, 5, H * .3, 'rgba(30,20,20,.6)'); } },
+ { d: 7, s: 'Days later they come over a ridge, and there it is: the valley of the vision. That evening they light a fire and sleep, full and happy.', m: 3,
+   f(g, W, H, p, t) { const z = 1 + ease(p) * .12; g.save(); g.translate(W * .5, H * .75); g.scale(z, z); g.translate(-W * .5, -H * .75);
+     grad(g, W, H, [[0, '#1c2440'], [.5, '#c9805a'], [.75, '#e9b27a'], [1, '#2a2a20']]); stars(g, W, H, 60, 12, t, .35);
+     ridge(g, W, H, H * .5, H * .16, 81, '#4f5a6a'); haze(g, W, H, H * .55, H * .05, 'rgba(250,210,170,A)'); forest(g, W, H, H * .62, H * .05, 83, '#2c3a2a', H * .04); ridge(g, W, H, H * .7, H * .04, 85, '#3a4a2c');
+     g.strokeStyle = 'rgba(240,200,150,.7)'; g.lineWidth = H * .018; g.lineCap = 'round'; g.beginPath(); g.moveTo(W * .05, H * .78); g.bezierCurveTo(W * .3, H * .7, W * .5, H * .76, W * .95, H * .68); g.stroke();
+     ridge(g, W, H, H * .86, H * .02, 87, '#20261a'); const fx = W * .5, fy = H * .88; fire(g, fx, fy, H * .04, t);
+     g.save(); g.translate(W * .44, 0); sitter(g, 0, fy + 2, H * .13, t, '#120c08', 'rgba(255,165,80,A)'); g.restore(); g.save(); g.translate(W * .57, 0); g.scale(-1, 1); sitter(g, 0, fy + 2, H * .12, t + 1, '#120c08', 'rgba(255,165,80,A)'); g.restore();
+     person(g, W * .36, fy + H * .03, H * .09, 'lie', t, '#0e0a08'); person(g, W * .63, fy + H * .04, H * .09, 'lie', t, '#0e0a08');
+     g.restore(); } },
+ { d: 8, s: 'In the night the sky opens. Phssss. Eight people stare at the wet ashes, and then, slowly, at him.', m: 0,
+   f(g, W, H, p, t) { grad(g, W, H, [[0, '#1a2230'], [.55, '#3a4658'], [.8, '#4a5668'], [1, '#141614']]);
+     ridge(g, W, H, H * .66, H * .1, 81, '#2a3240'); ridge(g, W, H, H * .86, H * .02, 87, '#0c0f0c');
+     const fx = W * .5, fy = H * .86, life = clamp(1 - (p - .25) / .25, 0, 1);
+     if (life > 0) fire(g, fx, fy, H * .045 * life, t, life > .3); else { g.fillStyle = '#1a1410'; g.fillRect(fx - H * .04, fy - H * .006, H * .08, H * .012); }
+     if (p > .45 && p < .8) smoke(g, fx, fy - H * .01, (p - .45) * 20, H * .012, '200,200,210', 10, .5 * (1 - (p - .45) / .35));
+     if (p > .47 && p < .62) { g.fillStyle = `rgba(230,236,245,${1 - (p - .47) / .15})`; g.font = `600 ${H * .07}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('phssss…', fx, fy - H * .2); g.textAlign = 'left'; }
+     const look = clamp((p - .7) / .2, 0, 1); for (let k = 0; k < 7; k++) { const x = W * (.2 + k * .1 + (k > 2 ? .1 : 0)), y = fy + H * .03; person(g, x, y, H * .12, 'stand', t + k, '#0b0d10'); if (look > 0) { g.fillStyle = `rgba(200,210,230,${look * .6})`; g.beginPath(); g.arc(x + (x < W * .5 ? 1 : -1) * H * .006, y - H * .11, H * .004, 0, 7); g.fill(); } }
+     person(g, W * .555, fy + H * .03, H * .13, 'stand', t, '#0b0d10');
+     g.strokeStyle = 'rgba(170,190,220,.35)'; g.lineWidth = 1.2; const r = irnd(5); for (let k = 0; k < 260; k++) { const x = (r() * W * 1.2 + t * 60) % (W * 1.2) - W * .1, y = (r() * H + t * H * 1.6 * (1 + r())) % H; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 18); g.stroke(); }
+     g.fillStyle = 'rgba(10,14,22,.12)'; g.fillRect(0, 0, W, H); } },
 ];
 // ---- the score: a pad that follows the epochs, a slow heartbeat at the start, a shimmer in space
 const IN_CHORDS = [[0, 7, 12, 15], [0, 7, 14, 19], [3, 10, 15, 19], [5, 12, 17, 21], [0, 7, 12, 16], [-2, 5, 10, 14], [2, 9, 14, 17], [-4, 3, 8, 12], [0, 7, 14, 19, 26], [1, 8, 13, 16], [0, 7, 12, 16, 19]];
@@ -8308,10 +8404,8 @@ function inGo(k, now) {
   const sub = $('inSub'); sub.classList.remove('on'); setTimeout(() => { if (IN.k === k) { sub.textContent = IN_SCENES[k].s; sub.classList.add('on'); } }, k ? 500 : 1400);
   $('inBar').style.width = `${(k + 1) / IN_SCENES.length * 100}%`;
 }
-function introChoice() {
-  IN.hold = true; if (IN.k !== IN_SCENES.length - 1) { IN.prevK = -1; IN.k = IN_SCENES.length - 1; IN.t0 = performance.now() - IN_SCENES[IN.k].d * 1000; inChord(IN_SCENES[IN.k].m); }
-  $('inSub').classList.remove('on'); $('inSkip').hidden = true; $('inBar').style.width = '100%';
-  $('inChoice').hidden = false; $('inChoice').querySelector('button').focus();
+function introChoice() { // the end of the intro (or Skip): the game starts with the visionary's band in its new valley
+  if (IN.done) return; IN.hold = true; $('inSub').classList.remove('on'); $('inSkip').hidden = true; introPick('visionary');
 }
 function introPick(path) {
   ui.path = path; IN.done = true; inAudioStop();
@@ -8345,7 +8439,7 @@ function mkDesign(b) { const c = ui.mk.concept; if (!c) return null; let d = (b.
 const pct = x => Math.round(x * 100) + '%';
 function renderMake() {
   const b = R.band, ideas = mkIdeas(b), el = $('mkBody'); lotsSync(R, b); // pieces brought in today show at once
-  if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">No idea has been agreed yet. At the council, talk over how fire could be made: the band will agree on an idea, and then it can be built here from real pieces.</p>`; return; }
+  if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">Nothing to work on yet. When someone stumbles on a way to make fire and the band talks it over, you can build it here from real pieces.</p>`; return; }
   const d = mkDesign(b), C = CONCEPTS[d.concept], who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0;
   const P = designProfile(R, b, d, sk); const Pdamp = (() => { const keep = R.rainToday; R.rainToday = 9; const x = designProfile(R, b, d, sk); R.rainToday = keep; return x; })();
   let h = `<div class="lcol"><h3>Ideas the band agreed on</h3><div class="verbs">${ideas.map(k => `<button class="chip${k === d.concept ? ' on' : ''}" data-mc="${k}">${esc(CONCEPTS[k].short)}</button>`).join('')}</div>
@@ -8372,8 +8466,23 @@ function renderMake() {
   el.querySelectorAll('[data-mt]').forEach(x => x.onclick = () => { const k = b.kits.find(y => y.id === x.dataset.mt); if (!k) return; k.lastTry = R.day; const r = tryKit(R, b, k); toast(r.text); renderMake(); });
   $('mkMake').onclick = () => { const why = startMaking(R, b, d); if (why) { $('mkMsg').textContent = why; return; } d.locked = true; renderMake(); };
 }
+// the box at the top of "Around the fire": the ways back to fire, and the ideas people have seen happen
+function fireBoxHtml(b) {
+  const pc = proposableConcepts(b), ideas = mkIdeas(b), o = oldClan(R), out = !b.fire.lit, made = !!b.known.fireMadeBy;
+  if (made && !pc.length) return ideas.length ? `<div class="council"><div class="clab"><span>Making fire</span><b>you can</b></div><button id="cMake" style="width:100%;margin-top:6px">Open the making bench</button></div>` : '';
+  let h = `<div class="council cFire"><div class="clab"><span>${out ? 'Get fire back' : 'Fire is burning'}</span><b>${out ? 'no fire' : made ? 'you can make it' : 'keep it alive'}</b></div>`;
+  if (out) {
+    if (o) { const why = errandBlock(R, b); h += `<p class="try"><b>Ask the old clan.</b> ${o.fire ? `${errandDays(R, b, o)} days there and back, with food as a gift. ${o.fed < .6 ? 'The drought makes them stingy.' : ''}` : 'They have no fire either.'} ${b.errand ? `<i>On the way: back ${dur(Math.max(0, b.errand.back - R.day))} from now.</i>` : why ? `<small>(${esc(why)})</small>` : `<a href="#" id="cErrand">Send two people</a>`}</p>`; }
+    const lit = R.fires && R.fires.length ? R.fires.map(f => f.idx).sort((x, y) => dist(R, b.camp, x) - dist(R, b.camp, y))[0] : -1;
+    h += `<p class="try"><b>Fire from the sky.</b> ${lit >= 0 ? `Something is burning ${Math.round(dist(R, b.camp, lit))} tiles to the ${dirName(R, b.camp, lit)}. Right-click it to carry fire home.` : 'Lightning sometimes sets the woods alight on hot summer days. Watch for smoke.'}</p>`;
+  } else if (!made) h += `<p class="note">Keep it fed, and keep it out of the rain: if it dies, you are back to wet ashes. Nobody knows yet how to make fire.</p>`;
+  if (!made) h += `<p class="try"><b>Keep your eyes open at work.</b> ${(b.mkFound || []).length ? '' : 'People who knap stone, bore holes and shape wood may see something strange. Put someone to making things.'}</p>`;
+  h += pc.map(k => `<p class="try">${esc(ACCIDENTS[k] ? ACCIDENTS[k].q : CONCEPTS[k].name)} <a href="#" data-cc="${k}">Talk it over</a> <small>(${(b.mkIdeas || []).length ? '1 topic' : 'at once'})</small></p>`).join('');
+  if (ideas.length) h += `<button id="cMake" class="primary" style="width:100%;margin-top:6px">Open the making bench</button>`;
+  return h + '</div>';
+}
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('mkClose').onclick = closeMake; $('mBench').onclick = () => openMake();
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('mkClose').onclick = closeMake;
 
 }
 

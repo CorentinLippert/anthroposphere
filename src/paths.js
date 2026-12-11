@@ -42,20 +42,21 @@ function pathInit(R) {
     R.msgs = [];
     msg(R, 'You stayed with the old clan, in the valley everyone knows. At dawn the visionary walked away with a few of the young ones. The elders say the springs run lower than they remember.', 'info');
   } else {
-    // a small, young group sets out from the edge of the old valley
-    const start = bestSite(R, i => { const d = dist(R, i, valley); return d >= 14 && d <= 22; });
+    // the visionary's band has already walked for days and found its valley: the land the player picked. The old clan
+    // stays far behind in the valley everyone knew, where the drought now sets in. The first night's rain drowned the
+    // fire they carried all the way: getting fire back is the first goal.
     const kids = b.people.filter(p => p.age < 16).slice(0, 2), keep = b.people.filter(p => p.age >= 16).sort((x, y) => x.age - y.age).slice(0, 8 - kids.length).concat(kids);
     const left = b.people.length - keep.length; b.people = keep;
     const seer = keep[0]; seer.visionary = true; seer.age = 27; seer.sex = 'm';
-    if (start >= 0) { b.camp = start; for (const p of b.people) { p.x = start % S + .5; p.y = ((start / S) | 0) + .5; } }
-    // most of the opening stock stays with the clan: give the carbon of what they leave back to the land at the valley
+    const old = far >= 0 ? far : bestSite(R, i => dist(R, i, valley) >= 18); R.drought.c = old >= 0 ? old : valley;
     for (const k in b.items) { const n = Math.max(0, b.items[k] - ({ stick: 3, pebble: 1, grass: 2 }[k] || 0)); b.items[k] -= n; b.C -= RAW[k].C * n; R.litC[valley] += RAW[k].C * n; }
     const fk = b.foodC * .6; for (const k in b.food) { const f = b.food[k] * .6; b.food[k] -= f; } b.foodC -= fk; b.C -= fk; R.litC[valley] += fk;
+    if (typeof FINDS !== 'undefined' && FINDS.fungus) { const e = b.finds.fungus || (b.finds.fungus = { n: 0, tests: {}, known: false, day: 0 }); e.n += 1; e.known = true; e.C = (e.C || 0) + FINDS.fungus.C; b.C += FINDS.fungus.C; R.litC[valley] -= FINDS.fungus.C; } // the soaked fungus from the fire horn
     b.jobs = { forage: 5, hunt: 0, fish: 0, gather: 1, craft: 0, fire: 0 };
-    b.dreamAt = TICKS_PER_DAY * 6; b.goal = far;
-    R.others = [{ kind: 'clan', name: 'The old clan', camp: valley, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
+    b.fire.lit = false; b.know.sawFire = true; b.known.fireLost = 1; b.goal = -1; b.foundPlace = true;
+    R.others = [{ kind: 'clan', name: 'The old clan', camp: old, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
     R.msgs = [];
-    msg(R, `You followed ${nameOf(R, seer)}, the one who saw the future in the fire. ${b.people.length} people left the old valley at dawn, carrying only what fits in their arms. Somewhere lies the better place from the vision.`, 'info');
+    msg(R, `${b.people.length} people followed ${nameOf(R, seer)} to the valley of his vision. On the first night the rain drowned the fire they had carried all the way. Nobody here knows how to make fire: it was always kept, never made. Get it back: ask the old clan far away, find fire after a storm, or keep your eyes open while you work.`, 'warn');
   }
 }
 // rain falls less over the drying valley; the vapour that does not fall there drifts on and rains elsewhere

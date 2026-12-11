@@ -235,6 +235,32 @@ const IN_SCENES = [
      const up = ease(clamp((p - .25) / .3, 0, 1)); person(g, W * .58, fy, H * .13, up > .5 ? 'stand' : 'sit', t, '#16100c', 'rgba(255,200,150,.7)');
      if (p > .55) g.save(), g.translate(W * .58, fy), g.strokeStyle = '#16100c', g.lineWidth = H * .012, g.lineCap = 'round', g.beginPath(), g.moveTo(0, -H * .1), g.lineTo(-H * .08 * ease(clamp((p - .55) * 4, 0, 1)), -H * .14), g.stroke(), g.restore();
      const st = k => clamp((p - .6 - k * .06) / .15, 0, 1); person(g, W * .36, fy + 6, H * .11, st(0) > .5 ? 'stand' : 'lie', t, '#14100c'); person(g, W * .43, fy + 8, H * .1, st(1) > .5 ? 'stand' : 'lie', t, '#14100c'); person(g, W * .7, fy + 10, H * .1, 'lie', t, '#14100c'); person(g, W * .28, fy + 14, H * .09, 'lie', t, '#14100c'); } },
+ { d: 7, s: 'Some believe him. Eight of them leave with him, carrying the clan’s fire in a horn packed with smouldering fungus.', m: 2,
+   f(g, W, H, p, t) { grad(g, W, H, [[0, '#2a3550'], [.55, '#d98a5a'], [1, '#3a2a22']]); sun(g, W * .2, H * .62, H * .04, .9);
+     ridge(g, W, H, H * .58, H * .14, 71, '#4a4660'); haze(g, W, H, H * .62, H * .06, 'rgba(240,190,150,A)'); ridge(g, W, H, H * .7, H * .08, 73, '#2a2420');
+     const dx = -p * W * .25; for (let k = 0; k < 8; k++) { const x = W * (.55 + k * .055) + dx, y = ridgeY(W, x, H * .7, H * .08, 73) + 1; person(g, x, y, H * (k === 2 || k === 6 ? .05 : .075), 'walk', t * 5 + k * .8, '#140e0a'); }
+     const hx = W * .55 + dx + H * .02, hy = ridgeY(W, W * .55 + dx, H * .7, H * .08, 73) - H * .055; g.save(); g.globalCompositeOperation = 'lighter'; glow(g, hx, hy, H * .03, 'rgba(255,150,60,A)', .7 + .2 * Math.sin(t * 9)); g.restore(); smoke(g, hx, hy, t, H * .004, '220,200,180', 8, .25);
+     birds(g, W, H, t, 5, H * .3, 'rgba(30,20,20,.6)'); } },
+ { d: 7, s: 'Days later they come over a ridge, and there it is: the valley of the vision. That evening they light a fire and sleep, full and happy.', m: 3,
+   f(g, W, H, p, t) { const z = 1 + ease(p) * .12; g.save(); g.translate(W * .5, H * .75); g.scale(z, z); g.translate(-W * .5, -H * .75);
+     grad(g, W, H, [[0, '#1c2440'], [.5, '#c9805a'], [.75, '#e9b27a'], [1, '#2a2a20']]); stars(g, W, H, 60, 12, t, .35);
+     ridge(g, W, H, H * .5, H * .16, 81, '#4f5a6a'); haze(g, W, H, H * .55, H * .05, 'rgba(250,210,170,A)'); forest(g, W, H, H * .62, H * .05, 83, '#2c3a2a', H * .04); ridge(g, W, H, H * .7, H * .04, 85, '#3a4a2c');
+     g.strokeStyle = 'rgba(240,200,150,.7)'; g.lineWidth = H * .018; g.lineCap = 'round'; g.beginPath(); g.moveTo(W * .05, H * .78); g.bezierCurveTo(W * .3, H * .7, W * .5, H * .76, W * .95, H * .68); g.stroke();
+     ridge(g, W, H, H * .86, H * .02, 87, '#20261a'); const fx = W * .5, fy = H * .88; fire(g, fx, fy, H * .04, t);
+     g.save(); g.translate(W * .44, 0); sitter(g, 0, fy + 2, H * .13, t, '#120c08', 'rgba(255,165,80,A)'); g.restore(); g.save(); g.translate(W * .57, 0); g.scale(-1, 1); sitter(g, 0, fy + 2, H * .12, t + 1, '#120c08', 'rgba(255,165,80,A)'); g.restore();
+     person(g, W * .36, fy + H * .03, H * .09, 'lie', t, '#0e0a08'); person(g, W * .63, fy + H * .04, H * .09, 'lie', t, '#0e0a08');
+     g.restore(); } },
+ { d: 8, s: 'In the night the sky opens. Phssss. Eight people stare at the wet ashes, and then, slowly, at him.', m: 0,
+   f(g, W, H, p, t) { grad(g, W, H, [[0, '#1a2230'], [.55, '#3a4658'], [.8, '#4a5668'], [1, '#141614']]);
+     ridge(g, W, H, H * .66, H * .1, 81, '#2a3240'); ridge(g, W, H, H * .86, H * .02, 87, '#0c0f0c');
+     const fx = W * .5, fy = H * .86, life = clamp(1 - (p - .25) / .25, 0, 1);
+     if (life > 0) fire(g, fx, fy, H * .045 * life, t, life > .3); else { g.fillStyle = '#1a1410'; g.fillRect(fx - H * .04, fy - H * .006, H * .08, H * .012); }
+     if (p > .45 && p < .8) smoke(g, fx, fy - H * .01, (p - .45) * 20, H * .012, '200,200,210', 10, .5 * (1 - (p - .45) / .35));
+     if (p > .47 && p < .62) { g.fillStyle = `rgba(230,236,245,${1 - (p - .47) / .15})`; g.font = `600 ${H * .07}px Inter, system-ui, sans-serif`; g.textAlign = 'center'; g.fillText('phssss…', fx, fy - H * .2); g.textAlign = 'left'; }
+     const look = clamp((p - .7) / .2, 0, 1); for (let k = 0; k < 7; k++) { const x = W * (.2 + k * .1 + (k > 2 ? .1 : 0)), y = fy + H * .03; person(g, x, y, H * .12, 'stand', t + k, '#0b0d10'); if (look > 0) { g.fillStyle = `rgba(200,210,230,${look * .6})`; g.beginPath(); g.arc(x + (x < W * .5 ? 1 : -1) * H * .006, y - H * .11, H * .004, 0, 7); g.fill(); } }
+     person(g, W * .555, fy + H * .03, H * .13, 'stand', t, '#0b0d10');
+     g.strokeStyle = 'rgba(170,190,220,.35)'; g.lineWidth = 1.2; const r = irnd(5); for (let k = 0; k < 260; k++) { const x = (r() * W * 1.2 + t * 60) % (W * 1.2) - W * .1, y = (r() * H + t * H * 1.6 * (1 + r())) % H; g.beginPath(); g.moveTo(x, y); g.lineTo(x - 4, y + 18); g.stroke(); }
+     g.fillStyle = 'rgba(10,14,22,.12)'; g.fillRect(0, 0, W, H); } },
 ];
 // ---- the score: a pad that follows the epochs, a slow heartbeat at the start, a shimmer in space
 const IN_CHORDS = [[0, 7, 12, 15], [0, 7, 14, 19], [3, 10, 15, 19], [5, 12, 17, 21], [0, 7, 12, 16], [-2, 5, 10, 14], [2, 9, 14, 17], [-4, 3, 8, 12], [0, 7, 14, 19, 26], [1, 8, 13, 16], [0, 7, 12, 16, 19]];
@@ -275,10 +301,8 @@ function inGo(k, now) {
   const sub = $('inSub'); sub.classList.remove('on'); setTimeout(() => { if (IN.k === k) { sub.textContent = IN_SCENES[k].s; sub.classList.add('on'); } }, k ? 500 : 1400);
   $('inBar').style.width = `${(k + 1) / IN_SCENES.length * 100}%`;
 }
-function introChoice() {
-  IN.hold = true; if (IN.k !== IN_SCENES.length - 1) { IN.prevK = -1; IN.k = IN_SCENES.length - 1; IN.t0 = performance.now() - IN_SCENES[IN.k].d * 1000; inChord(IN_SCENES[IN.k].m); }
-  $('inSub').classList.remove('on'); $('inSkip').hidden = true; $('inBar').style.width = '100%';
-  $('inChoice').hidden = false; $('inChoice').querySelector('button').focus();
+function introChoice() { // the end of the intro (or Skip): the game starts with the visionary's band in its new valley
+  if (IN.done) return; IN.hold = true; $('inSub').classList.remove('on'); $('inSkip').hidden = true; introPick('visionary');
 }
 function introPick(path) {
   ui.path = path; IN.done = true; inAudioStop();
