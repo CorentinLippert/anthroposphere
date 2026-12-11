@@ -96,7 +96,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .trend{height:120px;position:relative;background:#0d1a1f;border:1px solid #2b4650;border-radius:10px}.trend svg{position:absolute;inset:0;width:100%;height:100%}
 
 .job,.wish{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line);font-size:14px}
-.job small,.wish small{display:block;color:var(--mute);font-size:12.5px}.wish small.blk{color:#e0a070}.wish .cnt{color:var(--fire);font-variant-numeric:tabular-nums}
+.job small,.wish small{display:block;color:var(--mute);font-size:12.5px}.wish small.blk{color:#e0a070}.wish small.lots{color:#cdbf9a}.wish .cnt{color:var(--fire);font-variant-numeric:tabular-nums}
 .job button,.wish button{min-height:34px;padding:2px 0}.job output,.wish output{text-align:center;font-variant-numeric:tabular-nums}
 .cap{display:grid;grid-template-columns:150px minmax(0,1fr) 34px;gap:8px;align-items:center;font-size:14px;margin:4px 0}.cap output{text-align:right}
 .takes{padding-left:18px;margin:4px 0;font-size:14px}.takes small{color:var(--mute)}
@@ -2908,6 +2908,30 @@ const TECHS = {
   }
  ]
 };
+const MATERIALS = {
+  "_about": "Shared material data for Anthroposphere (browser and Godot). Numbers are 0..1 unless noted. hard is on the 0..10 scale used by craft.js. 'where' says where a tree grows: tmin/tmax = the region's mean yearly temperature in °C, wet = 1 if it prefers riverbanks and damp ground, hill = 1 if it prefers high ground, open = 1 if it grows at forest edges.",
+  "woods": {
+    "ash":    { "name": "Ash",    "hard": 4.2, "tough": 0.95, "flex": 0.75, "density": 0.68, "straight": 0.85, "spindle": 0.6, "board": 0.25, "bastCord": 0.3, "tinderBark": 0.2, "resin": 0.0, "where": { "tmin": 4, "tmax": 16, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Tough and springy. The best wood for handles and poles, carved down from a bigger piece." },
+    "hazel":  { "name": "Hazel",  "hard": 3.4, "tough": 0.75, "flex": 0.8, "density": 0.56, "straight": 0.95, "spindle": 0.75, "board": 0.35, "bastCord": 0.35, "tinderBark": 0.2, "resin": 0.0, "where": { "tmin": 3, "tmax": 16, "wet": 0, "hill": 0, "open": 1 }, "note": "Grows many long straight shoots from one stool. Good spindles, sticks and wattle." },
+    "lime":   { "name": "Lime (linden)", "hard": 2.4, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.45, "board": 0.9, "bastCord": 0.95, "tinderBark": 0.5, "resin": 0.0, "where": { "tmin": 5, "tmax": 15, "wet": 0, "hill": 0, "open": 0 }, "note": "Soft, even wood: the best hearth board for a fire drill. Its inner bark makes the strongest plant cord." },
+    "willow": { "name": "Willow", "hard": 2.2, "tough": 0.6, "flex": 0.95, "density": 0.42, "straight": 0.7, "spindle": 0.4, "board": 0.85, "bastCord": 0.6, "tinderBark": 0.6, "resin": 0.0, "where": { "tmin": -4, "tmax": 22, "wet": 1, "hill": 0, "open": 0 }, "note": "Grows by water. Light, soft and bendy: weaves into baskets, and its dry wood makes a good hearth board." },
+    "birch":  { "name": "Birch",  "hard": 3.6, "tough": 0.6, "flex": 0.55, "density": 0.62, "straight": 0.75, "spindle": 0.5, "board": 0.45, "bastCord": 0.3, "tinderBark": 0.95, "resin": 0.3, "where": { "tmin": -8, "tmax": 12, "wet": 0, "hill": 0, "open": 1 }, "note": "Its papery bark burns even when damp, and heated without air it gives tar." },
+    "pine":   { "name": "Pine",   "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.9, "spindle": 0.35, "board": 0.5, "bastCord": 0.2, "tinderBark": 0.4, "resin": 1.0, "where": { "tmin": -10, "tmax": 16, "wet": 0, "hill": 1, "open": 0 }, "note": "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood." },
+    "oak":    { "name": "Oak",    "hard": 5.2, "tough": 0.85, "flex": 0.35, "density": 0.75, "straight": 0.55, "spindle": 0.3, "board": 0.1, "bastCord": 0.2, "tinderBark": 0.15, "resin": 0.0, "where": { "tmin": 6, "tmax": 20, "wet": 0, "hill": 0, "open": 0 }, "note": "Hard, heavy, lasting. Too hard for a fire board; slow fuel that burns all night." },
+    "elder":  { "name": "Elder",  "hard": 2.0, "tough": 0.4, "flex": 0.6, "density": 0.48, "straight": 0.8, "spindle": 0.85, "board": 0.5, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 4, "tmax": 20, "wet": 0.5, "hill": 0, "open": 1 }, "note": "Straight shoots with soft pith: light spindles that spin fast. The pith pushes out to make tubes." }
+  },
+  "pieces": {
+    "_about": "What a gathered piece is like before anyone works it. dry = how dry it is when picked up; q = typical quality range: straightness for sticks and poles, soundness for logs, cleanness of the stone for flint.",
+    "stick":  { "dry": 0.85, "q": [0.2, 0.7], "quality": "straight", "wooden": true },
+    "pole":   { "dry": 0.15, "q": [0.4, 0.95], "quality": "straight", "wooden": true },
+    "log":    { "dry": 0.4, "q": [0.3, 0.95], "quality": "sound", "wooden": true },
+    "bark":   { "dry": 0.2, "q": [0.3, 0.9], "quality": "fibre", "wooden": true },
+    "flint":  { "dry": 1, "q": [0.15, 0.95], "quality": "flawless", "wooden": false },
+    "pebble": { "dry": 1, "q": [0.3, 0.9], "quality": "heft", "wooden": false }
+  },
+  "drying": { "_about": "Dryness moves toward a target each calendar day: open = in the open on a dry day, roof = under a roof or in a cave, wetOpen = rained on. rate = share of the gap closed per day.", "open": 0.8, "roof": 0.97, "wetOpen": 0.25, "wetRoof": 0.9, "rateDry": 0.04, "rateWet": 0.12 }
+}
+;
 'use strict';
 // ================= Anthroposphere prototype: simulation core =================
 // Pure data, no DOM. One engine: stores on tiles + flows between them.
@@ -3948,10 +3972,11 @@ function bandStep(R, planet) {
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
     got = takeFromWorld(R, k, src, got);
-    if (got > 0) { addItem(b, k, got); if (!b.known[k]) { b.known[k] = 1; } }
+    if (got > 0) { addItem(b, k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); if (!b.known[k]) { b.known[k] = 1; } }
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
   sampleStep(R, b);
+  if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
   if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
@@ -5601,6 +5626,84 @@ function pathStep(R, b) {
 // the elders of the clan hold on to the old ways: one topic fewer at each council while any of them lives
 function elderDrag(b) { return b.path === 'clan' && b.people.some(p => p.age >= 45) ? 1 : 0; }
 if (typeof module !== 'undefined') module.exports = { pathInit, pathStep, droughtRain, othersStep };
+// ------------------------------------------------------------- real pieces: tree species, quality and dryness
+// Raw wood and stone are no longer just counts. Each gathered piece comes from a real tree or outcrop: a straight
+// hazel shoot, a crooked willow stick, a cracked flint. The band keeps them as lots (species, how many, average
+// quality, average dryness), which stay in step with the plain counts in b.items that the rest of the game uses.
+// Pieces dry in the sun and under shelter and soak up rain in the open: damp wood is poor for a fire drill.
+// Randomness here uses hash2, never R.rnd, so the world's own dice roll exactly as before.
+const WOODS = MATERIALS.woods, PIECES = MATERIALS.pieces, DRYING = MATERIALS.drying;
+const WOOD_KEYS = Object.keys(WOODS), pLerp = (a, c, x) => a + (c - a) * x;
+function regionSeed(R) { return R.seedW || (R.seedW = ((R.elev[R.N >> 1] * 1e7) ^ (R.elev[R.N >> 2] * 1e7)) >>> 0 || 7); }
+// how much of each tree grows on a tile: the region's climate picks who can live there, the ground favours some,
+// and slow noise makes groves rather than an even mix
+function woodMix(R, i) {
+  if (!R.woodMixC) R.woodMixC = {};
+  if (R.woodMixC[i]) return R.woodMixC[i];
+  const T = R.climate ? R.climate.baseT : 10, x = i % R.S, y = (i / R.S) | 0, s = regionSeed(R);
+  const wet = tileTags(R, i).includes('wet') || R.type[i] === 2 ? 1 : 0, hill = clamp((R.elev[i] - .5) * 4, 0, 1), edge = clamp(1 - R.bioC[i] / (CFG.FOREST_K * .7), 0, 1);
+  const out = []; let tot = 0;
+  WOOD_KEYS.forEach((k, n) => { const w = WOODS[k].where;
+    let f = clamp((T - w.tmin + 3) / 6, 0, 1) * clamp((w.tmax + 3 - T) / 6, 0, 1); // can it live in this climate at all
+    f *= (w.wet ? .35 + .65 * wet * w.wet + (1 - w.wet) * .65 : 1) * (w.hill ? .3 + .7 * hill : 1 - hill * .5) * (w.open ? .6 + .6 * edge : 1);
+    f *= .25 + 1.5 * fbm(x / 7, y / 7, s + n * 131, 2); // groves
+    if (f > .03) { out.push([k, f]); tot += f; } });
+  if (!out.length) out.push(['willow', 1]), tot = 1;
+  for (const o of out) o[1] /= tot; out.sort((a, b) => b[1] - a[1]);
+  return (R.woodMixC[i] = out);
+}
+function woodsHere(R, i) { return woodMix(R, i).filter(([, f]) => f > .12).map(([k]) => WOODS[k].name.split(' ')[0].toLowerCase()); }
+// dice from the day, the tile and a counter, so the world's own random stream is left alone
+function pDice(R, b, i) { b.pDice = (b.pDice || 0) + 1; return hash2(i + R.day * 7, b.pDice, regionSeed(R)); }
+function lotAdd(R, b, k, src, n) {
+  const P = PIECES[k]; if (!P || !(n > 0)) return;
+  if (!b.lots) b.lots = {};
+  const L = b.lots[k] || (b.lots[k] = {});
+  // split what was brought back into at most two kinds, as one person picks up what is around
+  const mix = P.wooden ? woodMix(R, src) : [['-', 1]], parts = n >= 2 && mix.length > 1 ? 2 : 1;
+  for (let part = 0; part < parts; part++) {
+    let r = pDice(R, b, src), sp = mix[0][0]; for (const [kk, f] of mix) { r -= f; if (r <= 0) { sp = kk; break; } }
+    const m = n / parts, W = WOODS[sp];
+    let q = P.q[0] + (P.q[1] - P.q[0]) * pDice(R, b, src);
+    if (W && P.quality === 'straight') q = clamp(q * (.55 + .6 * W.straight), 0, 1);
+    if (W && P.quality === 'fibre') q = clamp(q * (.5 + .7 * W.bastCord), 0, 1);
+    const dry = P.dry * (R.rainToday > 2 ? .7 : 1), o = L[sp] || (L[sp] = { n: 0, q, dry });
+    const t = o.n + m; o.q = (o.q * o.n + q * m) / t; o.dry = (o.dry * o.n + dry * m) / t; o.n = t;
+  }
+}
+// keep the lots in step with b.items: things used up anywhere in the game leave the lots evenly;
+// things added without a source (the start, a sample, a trade) come from the woods around camp
+function lotsSync(R, b) {
+  if (!b.lots) b.lots = {};
+  for (const k in PIECES) {
+    const have = b.items[k] || 0, L = b.lots[k] || (b.lots[k] = {}); let tot = 0; for (const sp in L) tot += L[sp].n;
+    if (tot > have + 1e-6) { const f = tot > 0 ? have / tot : 0; for (const sp in L) { L[sp].n *= f; if (L[sp].n < .01) delete L[sp]; } }
+    else if (have > tot + 1e-6) lotAdd(R, b, k, b.camp, have - tot);
+  }
+}
+function lotsDry(R, b) { // wood soaks up a downpour fast in the open and dries slowly; under a roof it keeps getting drier
+  const w = clamp((R.rainToday - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; // w: how soaking today's rain is
+  const target = roof ? pLerp(DRYING.roof, DRYING.wetRoof, w) : pLerp(DRYING.open, DRYING.wetOpen, w), rate = (roof ? DRYING.rateDry : pLerp(DRYING.rateDry, DRYING.rateWet, w)) * (R.T < 0 ? .4 : 1);
+  for (const k in b.lots) if (PIECES[k].wooden) for (const sp in b.lots[k]) { const o = b.lots[k][sp]; o.dry += (target - o.dry) * rate; }
+}
+function piecesStep(R, b) { lotsSync(R, b); lotsDry(R, b); }
+// words, not numbers: what a person would say about a heap of sticks
+function qWord(k, q) { const how = (PIECES[k] || {}).quality;
+  if (how === 'straight') return q > .75 ? 'straight' : q > .5 ? 'fairly straight' : 'crooked';
+  if (how === 'sound') return q > .75 ? 'sound' : q > .5 ? 'a few cracks' : 'cracked';
+  if (how === 'fibre') return q > .7 ? 'long strong fibres' : q > .45 ? 'fair fibres' : 'brittle';
+  if (how === 'heft') return q > .7 ? 'good weight in the hand' : q > .45 ? 'fair' : 'awkward shapes';
+  if (how === 'flawless') return q > .75 ? 'flawless' : q > .45 ? 'a few flaws' : 'full of cracks';
+  return ''; }
+function dryWord(d) { return d > .8 ? 'dry' : d > .5 ? 'half dry' : d > .25 ? 'damp' : 'green'; }
+function lotList(b, k) { const L = b.lots && b.lots[k]; if (!L) return [];
+  return Object.entries(L).filter(([, o]) => o.n >= .5).sort((a, c) => c[1].n - a[1].n).map(([sp, o]) => ({ sp, name: WOODS[sp] ? WOODS[sp].name : '', n: o.n, q: o.q, dry: o.dry })); }
+function lotsText(b, k) {
+  return lotList(b, k).map(o => { const w = [qWord(k, o.q), PIECES[k].wooden ? dryWord(o.dry) : ''].filter(Boolean).join(', ');
+    return `${Math.round(o.n)}${o.name ? ' ' + o.name.split(' ')[0].toLowerCase() : ''}${w ? ' (' + w + ')' : ''}`; }).join(' · ');
+}
+// the best lot of a kind for a job, scored by a function of (species, quality, dryness); used by the bench later
+function bestLot(b, k, score) { let best = null, bs = -1; for (const o of lotList(b, k)) { const s = score(WOODS[o.sp], o.q, o.dry); if (s > bs) { bs = s; best = o; } } return best; }
 
 </script>
 <script>
@@ -6108,7 +6211,7 @@ function refreshBand(force) {
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
-  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
+  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small>${typeof lotsText === 'function' && lotsText(b, k) ? `<small class="lots">${lotsText(b, k)}</small>` : ''}</span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
   $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${` · each survives about ${usesOf(d.props)} uses${d.props.weak ? ' (the ' + esc(d.props.weak) + ' gives way first)' : ''}${b.items[k] > 0 ? `; ${Math.round(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)))} uses left in what you hold${d.rate > .05 ? `, at today's work about ${esc(dur(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)) / d.rate))}` : ''}` : ''}`}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
@@ -6131,6 +6234,7 @@ function refreshTile() {
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src));
+    if (R.bioC[i] > 8 && typeof woodsHere === 'function') h += `<p class="note"><b>Trees:</b> ${woodsHere(R, i).join(', ')}</p>`;
     h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
     h += `<h3>Stores on this tile</h3><table>${row('Trees and shrubs (carbon)', fmt(R.bioC[i], 1), 'tC')}${row('Grasses and herbs', fmt(R.herbC[i], 2), 'tC')}${row('Dead wood and litter', fmt(R.litC[i], 2), 'tC')}${row('Soil organic carbon', fmt(R.somC[i], 1), 'tC')}${row('Plant-available nitrogen', fmt(R.minN[i], 1), 'kg')}${row('Soil water', fmt(R.soilW[i]), 'mm')}${row('Groundwater', fmt(R.gw[i]), 'mm')}${row('Rain today', fmt(R.fRain[i], 1), 'mm')}</table>`;
     const t = b.tiles[i]; if (t) h += `<h3>Put here by your people</h3><p>${Object.entries(t).filter(([k]) => k !== 'C' && t[k] > 0).map(([k, v]) => `${fmt(v)} ${esc(k === 'mat' ? 'woven or hide covers' : itemName(k))}`).join(', ') || 'nothing'}</p>${i === b.camp ? `<p class="note">Shelter here: ${b.shelter || 0} places. Three or more poles make a frame; hides, mats or bark cover it. Six or more stones around a fire keep it from wind and rain.</p>` : ''}`;

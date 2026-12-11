@@ -1,0 +1,23 @@
+{
+  "_about": "Shared material data for Anthroposphere (browser and Godot). Numbers are 0..1 unless noted. hard is on the 0..10 scale used by craft.js. 'where' says where a tree grows: tmin/tmax = the region's mean yearly temperature in °C, wet = 1 if it prefers riverbanks and damp ground, hill = 1 if it prefers high ground, open = 1 if it grows at forest edges.",
+  "woods": {
+    "ash":    { "name": "Ash",    "hard": 4.2, "tough": 0.95, "flex": 0.75, "density": 0.68, "straight": 0.85, "spindle": 0.6, "board": 0.25, "bastCord": 0.3, "tinderBark": 0.2, "resin": 0.0, "where": { "tmin": 4, "tmax": 16, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Tough and springy. The best wood for handles and poles, carved down from a bigger piece." },
+    "hazel":  { "name": "Hazel",  "hard": 3.4, "tough": 0.75, "flex": 0.8, "density": 0.56, "straight": 0.95, "spindle": 0.75, "board": 0.35, "bastCord": 0.35, "tinderBark": 0.2, "resin": 0.0, "where": { "tmin": 3, "tmax": 16, "wet": 0, "hill": 0, "open": 1 }, "note": "Grows many long straight shoots from one stool. Good spindles, sticks and wattle." },
+    "lime":   { "name": "Lime (linden)", "hard": 2.4, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.45, "board": 0.9, "bastCord": 0.95, "tinderBark": 0.5, "resin": 0.0, "where": { "tmin": 5, "tmax": 15, "wet": 0, "hill": 0, "open": 0 }, "note": "Soft, even wood: the best hearth board for a fire drill. Its inner bark makes the strongest plant cord." },
+    "willow": { "name": "Willow", "hard": 2.2, "tough": 0.6, "flex": 0.95, "density": 0.42, "straight": 0.7, "spindle": 0.4, "board": 0.85, "bastCord": 0.6, "tinderBark": 0.6, "resin": 0.0, "where": { "tmin": -4, "tmax": 22, "wet": 1, "hill": 0, "open": 0 }, "note": "Grows by water. Light, soft and bendy: weaves into baskets, and its dry wood makes a good hearth board." },
+    "birch":  { "name": "Birch",  "hard": 3.6, "tough": 0.6, "flex": 0.55, "density": 0.62, "straight": 0.75, "spindle": 0.5, "board": 0.45, "bastCord": 0.3, "tinderBark": 0.95, "resin": 0.3, "where": { "tmin": -8, "tmax": 12, "wet": 0, "hill": 0, "open": 1 }, "note": "Its papery bark burns even when damp, and heated without air it gives tar." },
+    "pine":   { "name": "Pine",   "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.9, "spindle": 0.35, "board": 0.5, "bastCord": 0.2, "tinderBark": 0.4, "resin": 1.0, "where": { "tmin": -10, "tmax": 16, "wet": 0, "hill": 1, "open": 0 }, "note": "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood." },
+    "oak":    { "name": "Oak",    "hard": 5.2, "tough": 0.85, "flex": 0.35, "density": 0.75, "straight": 0.55, "spindle": 0.3, "board": 0.1, "bastCord": 0.2, "tinderBark": 0.15, "resin": 0.0, "where": { "tmin": 6, "tmax": 20, "wet": 0, "hill": 0, "open": 0 }, "note": "Hard, heavy, lasting. Too hard for a fire board; slow fuel that burns all night." },
+    "elder":  { "name": "Elder",  "hard": 2.0, "tough": 0.4, "flex": 0.6, "density": 0.48, "straight": 0.8, "spindle": 0.85, "board": 0.5, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 4, "tmax": 20, "wet": 0.5, "hill": 0, "open": 1 }, "note": "Straight shoots with soft pith: light spindles that spin fast. The pith pushes out to make tubes." }
+  },
+  "pieces": {
+    "_about": "What a gathered piece is like before anyone works it. dry = how dry it is when picked up; q = typical quality range: straightness for sticks and poles, soundness for logs, cleanness of the stone for flint.",
+    "stick":  { "dry": 0.85, "q": [0.2, 0.7], "quality": "straight", "wooden": true },
+    "pole":   { "dry": 0.15, "q": [0.4, 0.95], "quality": "straight", "wooden": true },
+    "log":    { "dry": 0.4, "q": [0.3, 0.95], "quality": "sound", "wooden": true },
+    "bark":   { "dry": 0.2, "q": [0.3, 0.9], "quality": "fibre", "wooden": true },
+    "flint":  { "dry": 1, "q": [0.15, 0.95], "quality": "flawless", "wooden": false },
+    "pebble": { "dry": 1, "q": [0.3, 0.9], "quality": "heft", "wooden": false }
+  },
+  "drying": { "_about": "Dryness moves toward a target each calendar day: open = in the open on a dry day, roof = under a roof or in a cave, wetOpen = rained on. rate = share of the gap closed per day.", "open": 0.8, "roof": 0.97, "wetOpen": 0.25, "wetRoof": 0.9, "rateDry": 0.04, "rateWet": 0.12 }
+}

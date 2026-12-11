@@ -222,10 +222,11 @@ function bandStep(R, planet) {
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
     got = takeFromWorld(R, k, src, got);
-    if (got > 0) { addItem(b, k, got); if (!b.known[k]) { b.known[k] = 1; } }
+    if (got > 0) { addItem(b, k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); if (!b.known[k]) { b.known[k] = 1; } }
     if (g.need) for (const c2 in g.need) wearOut(c2);
   }
   sampleStep(R, b);
+  if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
   if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
