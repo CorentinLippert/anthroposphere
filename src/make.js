@@ -197,8 +197,9 @@ const CONCEPT_TALK = {
   bowDrill: who => `${who} winds a cord around a stick and pulls. The stick spins by itself, fast. "A bent pole with a cord would spin it for us, and our hands would not tire."`,
 };
 function agreeConcept(R, b, k) {
-  if ((b.tries || 0) < 1) return 'No topics left tonight.';
-  b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
+  const first = !(b.mkIdeas || []).length; // the first fire idea is talked over at once: nothing matters more
+  if (!first && (b.tries || 0) < 1) return 'No topics left tonight. The council meets again ' + meetWhen(R, b) + '.';
+  if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
   const t = CONCEPT_TALK[k](who);
   msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';

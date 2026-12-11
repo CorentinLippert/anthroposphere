@@ -8,7 +8,7 @@ function mkDesign(b) { const c = ui.mk.concept; if (!c) return null; let d = (b.
   if (!d) { const last = (b.mkDesigns || []).filter(x => x.concept === c).pop(); d = newDesign(b, c); if (last) { for (const r in d.parts) d.parts[r] = JSON.parse(JSON.stringify(last.parts[r])); return d; } for (const r in d.parts) { const ch = choicesFor(b, CONCEPTS[c].roles[r]); if (ch.length) { d.parts[r].k = ch[0].k; d.parts[r].sp = ch[0].sp; } } } return d; }
 const pct = x => Math.round(x * 100) + '%';
 function renderMake() {
-  const b = R.band, ideas = mkIdeas(b), el = $('mkBody');
+  const b = R.band, ideas = mkIdeas(b), el = $('mkBody'); lotsSync(R, b); // pieces brought in today show at once
   if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">No idea has been agreed yet. At the council, talk over how fire could be made: the band will agree on an idea, and then it can be built here from real pieces.</p>`; return; }
   const d = mkDesign(b), C = CONCEPTS[d.concept], who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0;
   const P = designProfile(R, b, d, sk); const Pdamp = (() => { const keep = R.rainToday; R.rainToday = 9; const x = designProfile(R, b, d, sk); R.rainToday = keep; return x; })();

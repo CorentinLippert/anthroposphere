@@ -138,6 +138,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
+.mBench{border-color:var(--fire)!important;color:var(--fire)}.cFire{border:1px solid var(--fire)!important;box-shadow:0 0 0 1px rgba(240,150,60,.25)}
 .mkRole{border-bottom:1px dotted var(--line);padding:8px 0 10px}.mkRole h3{margin:0 0 6px}#mk .chip{margin:3px 4px 3px 0;cursor:pointer}#mk .chip.on{border-color:var(--fire);background:#3a2c14;color:#fbeed2}#mk .chip small{color:var(--mute)}#mk .chip:disabled{opacity:.45;cursor:not-allowed}
 .mkProf{display:grid;gap:4px}.mkProf div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:4px 0}.mkProf b{color:var(--fire)}.mkWhy{margin:8px 0 0 18px;color:#e0b070;font-size:14px}.mkKit{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.mkKit small{grid-column:1;color:var(--mute)}.mkKit button{grid-row:1/3;grid-column:2}
 .kgrid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(380px,1.5fr) minmax(260px,.9fr);gap:18px;padding:16px}
@@ -225,7 +226,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <span class="chip" id="hDate">Year 1</span>
   <span class="chip" id="hWeather">—</span>
   <span class="chip" id="hLife" title="How your people live">—</span>
-  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
+  <nav class="menu" id="menu" aria-label="Windows"><button id="mBench" class="mBench">🔥 Making bench</button><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
   <button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button></div>
@@ -5912,8 +5913,9 @@ const CONCEPT_TALK = {
   bowDrill: who => `${who} winds a cord around a stick and pulls. The stick spins by itself, fast. "A bent pole with a cord would spin it for us, and our hands would not tire."`,
 };
 function agreeConcept(R, b, k) {
-  if ((b.tries || 0) < 1) return 'No topics left tonight.';
-  b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
+  const first = !(b.mkIdeas || []).length; // the first fire idea is talked over at once: nothing matters more
+  if (!first && (b.tries || 0) < 1) return 'No topics left tonight. The council meets again ' + meetWhen(R, b) + '.';
+  if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
   const t = CONCEPT_TALK[k](who);
   msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';
@@ -6497,13 +6499,13 @@ function refreshTalk(force) {
   const sig = JSON.stringify([(b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
+  if (typeof proposableConcepts === 'function') { const pc = proposableConcepts(b), ideas = mkIdeas(b);
+    if (pc.length || ideas.length) h += `<div class="council${b.known.fireMadeBy ? '' : ' cFire'}"><div class="clab"><span>${b.known.fireMade ? 'Making fire' : 'How could we make fire?'}</span><b>${b.known.fireMade ? 'done' : ideas.length ? ideas.length + (ideas.length === 1 ? ' idea' : ' ideas') : 'no idea yet'}</b></div>${pc.map(k => `<p class="try">${esc(CONCEPTS[k].name)}. <a href="#" data-cc="${k}">Talk it over</a> <small>(${(b.mkIdeas || []).length ? '1 topic' : 'the band talks about it at once'})</small></p>`).join('')}${ideas.length ? `<button id="cMake" class="primary" style="width:100%;margin-top:6px">Open the making bench</button>` : `<p class="note">Pick an idea: the band agrees to try it, and you build it from real pieces on the making bench.</p>`}</div>`; }
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
   const oq = (b.questions || []).filter(q => !q.answered);
   if (oq.length) h += `<div class="council"><div class="clab"><span>On people's minds</span><b>${oq.length === 1 ? 'one question' : oq.length + ' questions'}</b></div>${oq.map(q => `<p class="try"><b>${esc(q.who)}</b> keeps asking: "${esc(needQuestion(q.need))}"</p>`).join('')}<p class="note">An open question makes the band think harder at each gathering. The elders' hints lean toward answers to it.</p></div>`;
-  if (typeof proposableConcepts === 'function') { const pc = proposableConcepts(b), ideas = mkIdeas(b);
-    if (pc.length || ideas.length) h += `<div class="council"><div class="clab"><span>${b.known.fireMade ? 'Making fire' : 'How could we make fire?'}</span><b>${b.known.fireMade ? 'done' : ideas.length ? ideas.length + (ideas.length === 1 ? ' idea' : ' ideas') : 'no idea yet'}</b></div>${pc.map(k => `<p class="try">${esc(CONCEPTS[k].name)}. <a href="#" data-cc="${k}">Talk it over</a> <small>(1 topic)</small></p>`).join('')}${ideas.length ? `<button id="cMake" style="width:100%;margin-top:6px">Open the making bench</button>` : ''}</div>`; }
   h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
@@ -8342,7 +8344,7 @@ function mkDesign(b) { const c = ui.mk.concept; if (!c) return null; let d = (b.
   if (!d) { const last = (b.mkDesigns || []).filter(x => x.concept === c).pop(); d = newDesign(b, c); if (last) { for (const r in d.parts) d.parts[r] = JSON.parse(JSON.stringify(last.parts[r])); return d; } for (const r in d.parts) { const ch = choicesFor(b, CONCEPTS[c].roles[r]); if (ch.length) { d.parts[r].k = ch[0].k; d.parts[r].sp = ch[0].sp; } } } return d; }
 const pct = x => Math.round(x * 100) + '%';
 function renderMake() {
-  const b = R.band, ideas = mkIdeas(b), el = $('mkBody');
+  const b = R.band, ideas = mkIdeas(b), el = $('mkBody'); lotsSync(R, b); // pieces brought in today show at once
   if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">No idea has been agreed yet. At the council, talk over how fire could be made: the band will agree on an idea, and then it can be built here from real pieces.</p>`; return; }
   const d = mkDesign(b), C = CONCEPTS[d.concept], who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0;
   const P = designProfile(R, b, d, sk); const Pdamp = (() => { const keep = R.rainToday; R.rainToday = 9; const x = designProfile(R, b, d, sk); R.rainToday = keep; return x; })();
@@ -8371,7 +8373,7 @@ function renderMake() {
   $('mkMake').onclick = () => { const why = startMaking(R, b, d); if (why) { $('mkMsg').textContent = why; return; } d.locked = true; renderMake(); };
 }
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('mkClose').onclick = closeMake;
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('mkClose').onclick = closeMake; $('mBench').onclick = () => openMake();
 
 }
 
