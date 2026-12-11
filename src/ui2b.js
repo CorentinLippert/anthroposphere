@@ -831,6 +831,7 @@ function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';
   const e = b.epoch || epochOf(R, b), nm = { food: 'Food surplus', materials: 'Materials', movement: 'Movement', knowledge: 'Knowledge', organisation: 'Organisation' };
   return `<p><b>${esc(e.line)}</b></p><div class="council">${Object.keys(nm).map(k => `<div class="cap"><span>${nm[k]}</span><div class="bar"><i style="width:${fmt(e.P[k] / (e.P[k] + 12) * 100)}%;background:var(--fire)"></i></div></div>`).join('')}<p class="note">No single invention starts a new age. Your people are described by how they live and by what they are strong in.</p></div>`;
+}
 // the group the player did not choose: a few shelters, a fire if they keep one, and their name
 function drawOtherCamp(g, o, cx, cy, z, t) {
   const n = clamp(Math.ceil(o.pop / 5), 1, 5);
