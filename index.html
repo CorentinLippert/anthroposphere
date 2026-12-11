@@ -138,6 +138,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
+.mkRole{border-bottom:1px dotted var(--line);padding:8px 0 10px}.mkRole h3{margin:0 0 6px}#mk .chip{margin:3px 4px 3px 0;cursor:pointer}#mk .chip.on{border-color:var(--fire);background:#3a2c14;color:#fbeed2}#mk .chip small{color:var(--mute)}#mk .chip:disabled{opacity:.45;cursor:not-allowed}
+.mkProf{display:grid;gap:4px}.mkProf div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:4px 0}.mkProf b{color:var(--fire)}.mkWhy{margin:8px 0 0 18px;color:#e0b070;font-size:14px}.mkKit{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.mkKit small{grid-column:1;color:var(--mute)}.mkKit button{grid-row:1/3;grid-column:2}
 .kgrid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(380px,1.5fr) minmax(260px,.9fr);gap:18px;padding:16px}
 @media(max-width:1100px){.kgrid{grid-template-columns:1fr}}
 .ksec{width:100%;height:300px;display:block;border-radius:12px;background:#17221d}
@@ -335,6 +337,12 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <div><h3>What it takes</h3><div id="pjNeeds"></div></div>
   <div><h3>Who works on it</h3><div id="pjTeam" class="pjteam"></div><button class="primary" id="pjGo" style="margin-top:10px;width:100%">Begin the work</button></div></div></div></div>
 <div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button></div></div>
+<div class="modal" id="mk">
+  <div class="sheet">
+    <div class="shead"><h2>The making bench</h2><span class="note">Pick real pieces for each part of the idea and how to prepare them. What the band owns decides what can be done; the maker's hands decide how well.</span><span class="spacer"></span><button id="mkClose" class="primary">Done</button></div>
+    <div class="kgrid" id="mkBody"></div>
+  </div>
+</div>
 <div class="modal" id="kiln">
   <div class="sheet">
     <div class="shead"><h2>Fire pits and kilns <span id="kWho" class="who"></span></h2><span class="note">Design where the fire sits, what holds its heat and how air is pushed through it. Then fire it with something inside. The physics is fixed: clay needs 600 °C, copper runs at 1085 °C.</span><span class="spacer"></span><button id="kClose" class="primary">Done</button></div>
@@ -3894,7 +3902,7 @@ function gatherBlock(R, b, k, caps) {
 function bandStep(R, planet) {
   const b = R.band; if (!b || b.gone) return;
   const caps = bestCaps(b), s = seasonOf(R), a = airOf(R, b.camp), T = R.T;
-  if (knownFind(b, 'pyrite') && (b.items.flint || 0) >= 1) caps.fire = Math.max(caps.fire || 0, 55); // sparks from pyrite struck on flint
+  // pyrite no longer lights fire by itself: the band agrees the idea at the council and builds a striking kit on the making bench (make.js)
   b.caps = caps;
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
@@ -3977,6 +3985,7 @@ function bandStep(R, planet) {
   }
   sampleStep(R, b);
   if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
+  if (typeof makeStep === 'function') makeStep(R, b); // kits being made from real pieces, and kits drying or getting damp
   if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
@@ -4348,7 +4357,7 @@ function talkStep(R, b) {
 // Each find has a look (all you see at first) and hidden truths that tests reveal.
 const FINDS = {
   ochre:   { look: 'Crumbly red earth', src: 'stony', C: 0, col: '#a8432a', tests: { taste: 'Gritty and earthy. Nothing else happens.', rub: 'It stains skin a deep red that does not wash off easily.', fire: 'It darkens to a richer red.', strike: 'It just crumbles to powder.', soak: 'It turns the water red, then settles.' }, key: 'rub', use: 'Red paint for skin and hides.' },
-  pyrite:  { look: 'Heavy brassy stone', src: 'stony', C: 0, col: '#b9a04a', tests: { taste: 'Metallic and nasty. Nothing happens.', rub: 'It leaves a dark smear.', fire: 'It stinks like rotten eggs.', strike: 'Struck against hard stone it throws bright hot sparks!', soak: 'Nothing happens.' }, key: 'strike', use: 'Struck on flint it throws sparks into tinder: a way to make fire.' },
+  pyrite:  { look: 'Heavy brassy stone', src: 'stony', C: 0, col: '#b9a04a', tests: { taste: 'Metallic and nasty. Nothing happens.', rub: 'It leaves a dark smear.', fire: 'It stinks like rotten eggs.', strike: 'Struck with flint it throws bright hot sparks! Against a soft river stone, only a few weak ones.', soak: 'Nothing happens.' }, key: 'strike', use: 'Struck on flint it throws sparks into tinder: a way to make fire.' },
   fungus:  { look: 'Hoof-shaped tree fungus', src: 'forest', C: .00005, col: '#7a6248', tests: { taste: 'Like chewing old wood.', rub: 'Its inside is soft and felty.', fire: 'An ember on it smoulders for hours and does not go out.', strike: 'Nothing happens.', soak: 'It soaks up water like a sponge.' }, key: 'fire', use: 'The best tinder, and it carries a glowing ember for a day when camp moves.' },
   redberry: { look: 'Shiny red berries', src: 'forest', C: .00002, food: true, col: '#c4202a', poison: .35, tests: { taste: 'Bitter. The taster vomits all night.', rub: 'Nothing happens.', fire: 'They burst and hiss.', strike: 'They squash.', soak: 'They float.' }, key: 'taste', use: 'Poisonous: foragers now leave them alone.' },
   blueberry: { look: 'Dusky blue berries', src: 'open', C: .00002, food: true, col: '#3a4a8a', tests: { taste: 'Sweet. The taster asks for more and stays well.', rub: 'They stain blue.', fire: 'They burst and hiss.', strike: 'They squash.', soak: 'They float.' }, key: 'taste', use: 'Good food: foragers gather them in summer and autumn.', bonus: .12, seasons: [1, 2] },
@@ -5704,6 +5713,211 @@ function lotsText(b, k) {
 }
 // the best lot of a kind for a job, scored by a function of (species, quality, dryness); used by the bench later
 function bestLot(b, k, score) { let best = null, bs = -1; for (const o of lotList(b, k)) { const s = score(WOODS[o.sp], o.q, o.dry); if (s > bs) { bs = s; best = o; } } return best; }
+// ------------------------------------------------------------- making things from real pieces (fire kits first)
+// A concept names roles (spindle, board, tinder...), never materials. A design fills each role with a kind of piece
+// (a hazel stick, a lime branch, a strip of willow bark) and a list of preparation steps. Steps need abilities the
+// band really has, take a maker's days and leave waste on the ground. The maker's skill sets how well it turns out.
+// A made kit is one object with its own quality and wear. Trying it is a real attempt that can fail.
+// Randomness uses hash2 through mDice, so the world's own dice stay untouched.
+const MK = {
+  dryF: d => Math.pow(clamp((d - .3) / .6, 0, 1), 1.3), // wetter than about a third: no ember at all
+};
+// what a band can do with its hands and what it holds: a sharp flake can be struck from any flint on the spot
+function makeAbility(b, k) {
+  const c = (b.caps && b.caps[k]) || 0, flint = (b.items.flint || 0) > 0, stone = flint || (b.items.pebble || 0) > 0;
+  if (k === 'cut') return Math.max(c, flint ? 14 : 0);
+  if (k === 'pierce') return Math.max(c, flint ? 10 : 0);
+  if (k === 'pound') return Math.max(c, stone ? 15 : 0);
+  return c;
+}
+const PREP = { // preparation steps: on = piece kinds, need = abilities, days = a maker's days, fx = what it changes
+  strip:  { name: 'Strip the bark', on: ['stick', 'pole'], days: .05, fx: pc => { pc.stripped = 1; } },
+  smooth: { name: 'Scrape it smooth and round', on: ['stick', 'pole'], need: { cut: 8 }, after: 'strip', days: .2, skill: 'carve', fx: (pc, s) => { pc.smooth = 1; pc.q = clamp(pc.q + .08 + .1 * s, 0, 1); } },
+  carve:  { name: 'Carve it out of a bigger piece', on: ['pole', 'log'], need: { cut: 14 }, days: .8, skill: 'carve', waste: .6, fx: (pc, s) => { pc.carved = 1; pc.stripped = 1; pc.smooth = 1; pc.q = clamp(.62 + .36 * s + pc.q * .1, 0, 1); } },
+  split:  { name: 'Split it flat', on: ['pole', 'log'], need: { pound: 10 }, days: .3, skill: 'carve', waste: .3, fx: (pc, s) => { pc.flat = 1; pc.q = clamp(pc.q * (.7 + .4 * s), 0, 1); } },
+  notch:  { name: 'Cut a notch beside the hollow', on: ['stick', 'pole', 'log'], need: { cut: 12 }, days: .1, skill: 'carve', fx: (pc, s) => { pc.notch = .5 + .5 * s; } },
+  pit:    { name: 'Bore a small starting hollow', on: ['stick', 'pole', 'log'], need: { pierce: 8 }, days: .05, fx: pc => { pc.pit = 1; } },
+  groove: { name: 'Rub a groove along it', on: ['stick', 'pole', 'log'], days: .2, fx: pc => { pc.groove = 1; } },
+  dryFire:{ name: 'Dry it beside the fire', on: ['stick', 'pole', 'log', 'bark', 'grass'], needFire: 1, days: .5, fx: pc => { pc.dry = Math.max(pc.dry, .95); } },
+  shred:  { name: 'Shred into a fluffy nest', on: ['bark', 'grass'], days: .1, fx: (pc, s) => { pc.nest = .6 + .4 * s; } },
+  bowStr: { name: 'Bend it and string it with cord', on: ['pole', 'stick'], needCord: 1, days: .3, fx: (pc, s, b) => { pc.bow = 1; pc.cord = typeof bestCord === 'function' && bestCord(b) ? (cordOf(b, bestCord(b)) || .4) : .4; } },
+  hollow: { name: 'Peck a cup into it', on: ['pebble'], need: { pound: 12 }, days: .3, fx: pc => { pc.cup = 1; } },
+  fungus: { name: 'Cut out the soft heart, dry and pound it', on: ['f:fungus'], days: .4, skill: 'fire', fx: (pc, s, b) => { pc.amadou = makeAbility(b, 'cut') >= 8 && makeAbility(b, 'pound') >= 8 ? .75 + .25 * s : .5; pc.dry = Math.max(pc.dry, .9); } },
+};
+function prepBlock(b, key) { const P = PREP[key]; // why a step cannot be done right now, or ''
+  for (const c in (P.need || {})) if (makeAbility(b, c) < P.need[c]) return { cut: 'needs a sharp edge (a flint flake would do)', pierce: 'needs a sharp point', pound: 'needs a stone to hit with' }[c] || 'needs a better tool';
+  if (P.needFire && !b.fire.lit) return 'needs a burning fire';
+  if (P.needCord && !(typeof hasCord === 'function' && hasCord(b))) return 'needs a cord';
+  return '';
+}
+const CONCEPTS = { // fire first. roles: from = piece kinds that fit, steps = steps that make sense for it
+  handDrill: { name: 'Spin a stick on wood until it smokes', short: 'Hand drill', goal: 'fire',
+    roles: { spindle: { name: 'Spindle', from: ['stick', 'pole'], steps: ['strip', 'smooth', 'carve', 'dryFire'] },
+             board: { name: 'Hearth board', from: ['stick', 'pole', 'log'], steps: ['split', 'pit', 'notch', 'dryFire'] },
+             tinder: { name: 'Tinder', from: ['grass', 'bark', 'f:fungus'], steps: ['shred', 'fungus', 'dryFire'] } } },
+  bowDrill: { name: 'Spin it with a bow and a cord', short: 'Bow drill', goal: 'fire',
+    roles: { spindle: { name: 'Spindle', from: ['stick', 'pole'], steps: ['strip', 'smooth', 'carve', 'dryFire'] },
+             board: { name: 'Hearth board', from: ['stick', 'pole', 'log'], steps: ['split', 'pit', 'notch', 'dryFire'] },
+             bow: { name: 'Bow', from: ['pole', 'stick'], steps: ['strip', 'bowStr'] },
+             block: { name: 'Bearing block', from: ['pebble', 'stick', 'log'], steps: ['hollow', 'pit'] },
+             tinder: { name: 'Tinder', from: ['grass', 'bark', 'f:fungus'], steps: ['shred', 'fungus', 'dryFire'] } } },
+  plough: { name: 'Push a stick hard along a groove', short: 'Fire plough', goal: 'fire',
+    roles: { stick: { name: 'Plough stick', from: ['stick', 'pole'], steps: ['strip', 'smooth', 'dryFire'] },
+             board: { name: 'Grooved board', from: ['stick', 'pole', 'log'], steps: ['split', 'groove', 'dryFire'] },
+             tinder: { name: 'Tinder', from: ['grass', 'bark', 'f:fungus'], steps: ['shred', 'fungus', 'dryFire'] } } },
+  strike: { name: 'Strike the firestone until it spits sparks', short: 'Firestone and flint', goal: 'fire',
+    roles: { striker: { name: 'Striker', from: ['flint', 'pebble'], steps: [] },
+             stone: { name: 'Firestone', from: ['f:pyrite'], steps: [] },
+             tinder: { name: 'Tinder', from: ['f:fungus', 'bark', 'grass'], steps: ['fungus', 'shred', 'dryFire'] } } },
+};
+// ---- what is on hand for a role: lots of raw pieces, or finds
+function pieceName(k) { return k.startsWith('f:') ? (typeof FIND_NAME !== 'undefined' && FIND_NAME[k.slice(2)]) || k.slice(2) : RAW[k] ? RAW[k].name : k; }
+function choicesFor(b, role) { // [{k, sp, label, n, q, dry}]
+  const out = [];
+  for (const k of role.from) {
+    if (k.startsWith('f:')) { const f = k.slice(2); if (knownFind(b, f)) out.push({ k, sp: '-', label: pieceName(k), n: b.finds[f].n, q: .7, dry: .8 }); continue; }
+    if (typeof matState === 'function' && matState(b, k) < 2) continue; // never looked at: not on the bench
+    for (const o of lotList(b, k)) out.push({ k, sp: o.sp, label: (o.name ? o.name.split(' ')[0] + ' ' : '') + RAW[k].name.toLowerCase(), n: o.n, q: o.q, dry: o.dry });
+  }
+  return out;
+}
+// ---- the piece as it will come out, given the steps and a maker's skill
+function preparePiece(b, ch, steps, skillFn) {
+  const pc = { k: ch.k, sp: ch.sp, q: ch.q, dry: ch.dry, steps: [] };
+  for (const s of steps) { const P = PREP[s]; if (!P || !P.on.includes(ch.k)) continue; if (P.after && !pc.steps.includes(P.after) && !pc.stripped) continue; if (prepBlock(b, s)) continue;
+    P.fx(pc, skillFn(P.skill || 'carve'), b); pc.steps.push(s); }
+  return pc;
+}
+function stepDays(design) { let d = 0; for (const r in design.parts) for (const s of design.parts[r].steps) d += PREP[s] ? PREP[s].days : 0; return d + .2; }
+// ---- judging a kit: real reasons in plain words
+function woodOf(pc) { return WOODS[pc.sp] || null; }
+function tinderScore(pc) {
+  if (!pc) return 0;
+  if (pc.k === 'f:fungus') return pc.amadou || .45; // raw fungus catches poorly until its soft heart is cut out and dried
+  if (pc.k === 'grass') return (pc.nest || .4) * 1.05;
+  if (pc.k === 'bark') { const W = woodOf(pc); return (pc.nest || .35) * (W ? .7 + .5 * W.tinderBark : .9); }
+  return .2;
+}
+function judgeKit(b, c, parts, skill, wet) { // returns profile: ember chance per try, catch chance, minutes, fires it lasts, reasons
+  const C = CONCEPTS[c], why = [], dryF = pc => MK.dryF(Math.max(0, pc.dry - (wet ? .2 : 0)));
+  let ember = 0, minutes = 0, lasts = 0;
+  const t = parts.tinder, ts = tinderScore(t) * (t ? dryF(t) * .7 + .3 : 0);
+  if (c === 'strike') {
+    const st = parts.striker, ps = parts.stone; if (!st || !ps) return { ember: 0, catch: 0, ok: 0, minutes: 0, lasts: 0, why: ['It needs a striker and a firestone.'] };
+    const hard = st.k === 'flint' ? .7 + .3 * st.q : .35 * st.q; ember = clamp(.9 * hard * (.5 + .5 * skill), 0, .95); // a spark every few blows
+    const catchS = t ? (t.k === 'f:fungus' ? ts : ts * .35) : 0; // sparks are tiny: only prepared fungus really catches them
+    if (st.k !== 'flint') why.push('A river cobble is too soft: the sparks are weak. Flint bites the firestone better.');
+    if (t && t.k !== 'f:fungus') why.push('Sparks die on grass and bark. They need something that smoulders, like the soft heart of tinder fungus.');
+    if (t && t.k === 'f:fungus' && !t.amadou) why.push('The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.');
+    minutes = 1 + 6 * (1 - ember); lasts = Math.round(40 + 60 * hard); // the firestone wears slowly
+    return { ember, catch: catchS, ok: ember * catchS, minutes, lasts, why };
+  }
+  const drill = parts.spindle || parts.stick, board = parts.board;
+  if (!drill || !board) return { ember: 0, catch: 0, ok: 0, minutes: 0, lasts: 0, why: ['It needs a stick to rub and a board to rub on.'] };
+  const Wd = woodOf(drill), Wb = woodOf(board);
+  let sp = (Wd ? Wd.spindle : .4) * (.45 + .55 * drill.q) * dryF(drill) * (drill.stripped ? 1 : .8) * (drill.smooth ? 1 : .85);
+  let bd = (Wb ? Wb.board : .4) * dryF(board) * (board.flat || board.k === 'stick' ? 1 : .55) * (.6 + .4 * board.q);
+  let power;
+  if (c === 'plough') { power = .5; bd *= board.groove ? 1 : .35; sp = (Wd ? Wd.hard / 5 : .6) * (.5 + .5 * drill.q) * dryF(drill); if (!board.groove) why.push('Without a groove the stick skids off the board.'); }
+  else {
+    bd *= (board.notch ? .4 + .6 * board.notch : .18) * (board.pit ? 1 : .7);
+    power = c === 'bowDrill' ? .55 + .5 * (parts.bow && parts.bow.bow ? Math.min(1, (woodOf(parts.bow) ? woodOf(parts.bow).flex : .5) * .6 + (parts.bow.cord || .4) * .6) : 0) * (parts.block ? (parts.block.cup || parts.block.pit ? 1 : .6) : .4) : .55;
+    if (!board.notch) why.push('With no notch beside the hollow, the hot dust spreads out and never gathers into an ember.');
+    if (c === 'bowDrill' && !(parts.bow && parts.bow.bow)) why.push('The bow is not strung yet.');
+    if (c === 'bowDrill' && parts.block && !(parts.block.cup || parts.block.pit)) why.push('The spindle slips out of a bearing block with no cup in it.');
+  }
+  if (Wd && Wd.spindle < .45 && c !== 'plough') why.push(`${Wd.name} makes a poor spindle. Straight hazel, elder or ash spin better.`);
+  if (Wb && Wb.board < .4) why.push(`${Wb.name} is too hard for a hearth board. Soft lime, willow or poplar wear into hot dust.`);
+  if (drill.dry < .6 || board.dry < .6) why.push('The wood is still damp. Dry it first, ideally beside a fire or under a roof.');
+  if (drill.q < .45 && c !== 'plough') why.push('A crooked spindle wobbles in the hollow and loses its heat.');
+  const heat = power * Math.sqrt(Math.max(0, sp * bd));
+  ember = clamp(4 * heat * (.3 + .7 * skill) - .04, 0, .95);
+  minutes = Math.round(3 + 40 * (1 - Math.min(1, heat * 1.6)));
+  const hardD = Wd ? Wd.hard : 3, boardLen = board.k === 'stick' ? 8 : board.k === 'pole' ? 14 : 24;
+  lasts = Math.max(2, Math.round(Math.min(c === 'plough' ? 10 + hardD * 2 : 4 + hardD * 4 * (.5 + drill.q), boardLen)));
+  if (!t) why.push('There is no tinder to blow the ember into flame.');
+  else if (ts < .35) why.push('The tinder is poor: shred it into a fluffy nest and keep it dry.');
+  return { ember, catch: ts, ok: ember * ts, minutes, lasts, why, heat };
+}
+// ---- designs (the plan) and kits (made objects)
+function newDesign(b, concept) { b.mkDesigns = b.mkDesigns || []; const v = b.mkDesigns.filter(d => d.concept === concept).length + 1;
+  const d = { id: 'md' + (b.mkSeq = (b.mkSeq || 0) + 1), concept, ver: v, parts: {} }; for (const r in CONCEPTS[concept].roles) d.parts[r] = { k: null, sp: null, steps: [] }; b.mkDesigns.push(d); return d; }
+function designChoice(b, d, r) { const p = d.parts[r]; if (!p.k) return null; return choicesFor(b, CONCEPTS[d.concept].roles[r]).find(c => c.k === p.k && c.sp === p.sp) || null; }
+function designProfile(R, b, d, skill) { // what the kit would be like if a maker of this skill made it today
+  const parts = {}; for (const r in d.parts) { const ch = designChoice(b, d, r); if (ch) parts[r] = preparePiece(b, ch, d.parts[r].steps, () => skill); }
+  return judgeKit(b, d.concept, parts, skill, R.rainToday > 4);
+}
+function fireMaker(b) { // the adult most practised at making fire, or else at carving
+  let best = null, v = -1; for (const p of b.people) if (p.age >= 14 && !p.ord) { const s = skillOf(p, 'fire') * 2 + skillOf(p, 'carve') + (p.apt && p.apt.craft || 0) * .1; if (s > v) { v = s; best = p; } } return best;
+}
+function mDice(R, b) { b.mkDice = (b.mkDice || 0) + 1; return hash2(R.day, b.mkDice, 4242 + regionSeed(R) % 100000); }
+function startMaking(R, b, d) { // take the pieces now; the maker works on it for some days
+  const who = fireMaker(b); if (!who) return 'Nobody old enough to make it.';
+  for (const r in d.parts) { const ch = designChoice(b, d, r); if (!ch || ch.n < .5 || (!ch.k.startsWith("f:") && (b.items[ch.k] || 0) < .5)) return `Not enough ${d.parts[r].k ? pieceName(d.parts[r].k).toLowerCase() : 'pieces'} for the ${CONCEPTS[d.concept].roles[r].name.toLowerCase()}.`; }
+  const sk = k => skillOf(who, k), parts = {};
+  for (const r in d.parts) { const ch = designChoice(b, d, r); parts[r] = preparePiece(b, ch, d.parts[r].steps, k => clamp(sk(k) + (mDice(R, b) - .5) * .2, 0, 1));
+    if (ch.k.startsWith('f:')) useFind(R, b, ch.k.slice(2), 1); else { const L = b.lots[ch.k][ch.sp]; useItem(b, ch.k, 1); if (L) L.n = Math.max(0, L.n - 1);
+      const waste = d.parts[r].steps.reduce((a, s) => a + (PREP[s] && PREP[s].waste || 0), 0); if (waste) R.litC[b.camp] += RAW[ch.k].C * Math.min(.9, waste); /* shavings and chips go back to the ground */ } }
+  b.making = b.making || []; b.making.push({ did: d.id, who: who.id, left: Math.ceil(stepDays(d) * 3), parts });
+  lifeLog(R, who, `Started making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`);
+  msg(R, `${nameOf(R, who)} starts making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`); return '';
+}
+function makeStep(R, b) {
+  if (!b.making) return;
+  for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; continue; } m.left--; }
+  for (const m of b.making.filter(m => m.left <= 0)) {
+    if (m.lost) continue; const d = b.mkDesigns.find(x => x.id === m.did), who = b.people.find(p => p.id === m.who);
+    b.kits = b.kits || []; b.kits.push({ id: 'k' + (b.mkSeq = (b.mkSeq || 0) + 1), did: m.did, concept: d.concept, ver: d.ver, parts: m.parts, used: 0, tries: 0, made: R.day, maker: m.who });
+    msg(R, `${nameOf(R, who)} finished ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`, 'good');
+  }
+  b.making = b.making.filter(m => m.left > 0);
+  // fire on demand: when the fire is out, the fire-maker lights it again at dusk with the best kit the band has
+  if (!b.fire.lit && b.makeFire !== false && b.known.fireMadeBy && (b.kits || []).length && R.day % TICKS_PER_DAY === DUSK_TICK) {
+    const who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0, kit = b.kits.slice().sort((x, y) => judgeKit(b, y.concept, y.parts, sk, R.rainToday > 4).ok - judgeKit(b, x.concept, x.parts, sk, R.rainToday > 4).ok)[0];
+    if (kit && kit.lastTry !== R.day) { kit.lastTry = R.day; tryKit(R, b, kit, who); } }
+  for (const k of b.kits || []) for (const r in k.parts) { const pc = k.parts[r]; if (pc.k !== 'f:pyrite' && pc.k !== 'flint' && pc.k !== 'pebble') lotDryOne(R, b, pc); }
+}
+function lotDryOne(R, b, pc) { const w = clamp((R.rainToday - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; const target = roof ? .97 - .07 * w : .8 - .55 * w; pc.dry += (target - pc.dry) * (roof ? .04 : .04 + .08 * w); }
+// one real attempt with a kit: the result names what happened
+function tryKit(R, b, kit, who) {
+  who = who || fireMaker(b); if (!who) return { ok: false, text: 'Nobody is there to try it.' };
+  const s = skillOf(who, 'fire'), P = judgeKit(b, kit.concept, kit.parts, s, R.rainToday > 4), nm = nameOf(R, who);
+  kit.tries++; kit.used++;
+  const e = mDice(R, b) < P.ember, c = e && mDice(R, b) < P.catch;
+  giveSkill(who, 'fire', Math.min(1, s + (c ? .08 : e ? .05 : .025)));
+  let text;
+  if (c) text = `${nm} worked the ${CONCEPTS[kit.concept].short.toLowerCase()} for ${P.minutes} minutes. Smoke, a glowing ember, then a flame in the tinder: fire, made by their own hands!`;
+  else if (e) text = `${nm} got an ember after ${P.minutes} minutes, but it died in the tinder.${P.why.find(w => /tinder|fungus|Sparks/.test(w)) ? ' ' + P.why.find(w => /tinder|fungus|Sparks/.test(w)) : ''}`;
+  else text = `${nm} worked until ${pronounOf(who)} hands were sore. ${kit.concept === 'strike' ? 'Sparks, but nothing caught.' : 'Smoke, but no ember.'}${P.why.length ? ' ' + P.why[0] : ''}`;
+  if (kit.used >= P.lasts) { text += ` The ${CONCEPTS[kit.concept].short.toLowerCase()} is worn out now.`; b.kits = b.kits.filter(k => k !== kit); }
+  if (c) { b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); if (!b.known.fireMade) { b.known.fireMade = 1; b.known.fireMadeBy = kit.concept; } kit.fires = (kit.fires || 0) + 1; }
+  lifeLog(R, who, c ? 'Made fire.' : 'Tried to make fire and failed.');
+  (b.fireLog = b.fireLog || []).unshift({ day: R.day, text, ok: c, kit: kit.id }); if (b.fireLog.length > 20) b.fireLog.length = 20;
+  msg(R, text, c ? 'good' : 'info'); return { ok: c, text };
+}
+function pronounOf(p) { return typeof pronoun === 'function' ? pronoun(p, 'their') : 'their'; }
+// ---- the council talks over how fire could be made: an agreed idea becomes something to build on the bench
+function proposableConcepts(b) {
+  const out = [], has = k => (b.mkIdeas || []).includes(k);
+  if (!has('handDrill')) out.push('handDrill');
+  if (!has('plough')) out.push('plough');
+  if (!has('strike') && knownFind(b, 'pyrite')) out.push('strike');
+  if (!has('bowDrill') && has('handDrill') && typeof hasCord === 'function' && hasCord(b)) out.push('bowDrill');
+  return out;
+}
+const CONCEPT_TALK = {
+  handDrill: who => `${who} rubs a stick between their palms against a dead branch. "Feel how hot it gets. If we spin it long enough on soft wood, maybe it smokes like the sky fire."`,
+  plough: who => `${who} pushes a stick hard along a log, back and forth. "Fast and hard, and the wood gets hot. Hot enough to burn?"`,
+  strike: who => `${who} knocks the firestone against a flint in the dark. Tiny sparks jump. "These are little fires. If they fell on something that loves to burn..."`,
+  bowDrill: who => `${who} winds a cord around a stick and pulls. The stick spins by itself, fast. "A bent pole with a cord would spin it for us, and our hands would not tire."`,
+};
+function agreeConcept(R, b, k) {
+  if ((b.tries || 0) < 1) return 'No topics left tonight.';
+  b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
+  const t = CONCEPT_TALK[k](who);
+  msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
+  return '';
+}
 
 </script>
 <script>
@@ -6288,6 +6502,8 @@ function refreshTalk(force) {
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
   const oq = (b.questions || []).filter(q => !q.answered);
   if (oq.length) h += `<div class="council"><div class="clab"><span>On people's minds</span><b>${oq.length === 1 ? 'one question' : oq.length + ' questions'}</b></div>${oq.map(q => `<p class="try"><b>${esc(q.who)}</b> keeps asking: "${esc(needQuestion(q.need))}"</p>`).join('')}<p class="note">An open question makes the band think harder at each gathering. The elders' hints lean toward answers to it.</p></div>`;
+  if (typeof proposableConcepts === 'function') { const pc = proposableConcepts(b), ideas = mkIdeas(b);
+    if (pc.length || ideas.length) h += `<div class="council"><div class="clab"><span>${b.known.fireMade ? 'Making fire' : 'How could we make fire?'}</span><b>${b.known.fireMade ? 'done' : ideas.length ? ideas.length + (ideas.length === 1 ? ' idea' : ' ideas') : 'no idea yet'}</b></div>${pc.map(k => `<p class="try">${esc(CONCEPTS[k].name)}. <a href="#" data-cc="${k}">Talk it over</a> <small>(1 topic)</small></p>`).join('')}${ideas.length ? `<button id="cMake" style="width:100%;margin-top:6px">Open the making bench</button>` : ''}</div>`; }
   h += `<button class="primary" id="cLab" style="width:100%;min-height:48px;font-size:16.5px">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${b.pending ? `<b style="color:var(--fire)">First put ${esc(b.pending.who)}'s idea (${esc(techName(b.pending.k).toLowerCase())}) to use.</b> ${['op', 'joint', 'cross'].includes(b.pending.t) ? 'Build something with it on the workbench before new ideas.' : b.pending.t === 'kiln' ? 'Build a fire pit or kiln that uses it before new ideas.' : 'They are practising it for a few days.'}` : `${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. The better their basic needs are met, the more they can talk over at once (a fire and more adults help too).`} At the council you pick what your people hold and what to do with it, or talk a thing over; when it reveals something, someone in the band gets the idea.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
@@ -6296,6 +6512,8 @@ function refreshTalk(force) {
   const wz = b.people.filter(p => p.enl && Object.keys(p.enl).length); h += `<h3>The wise</h3>` + (wz.length ? wz.map(p => `<p class="knowl"><b>${esc(nameOf(R, p))}</b> <span class="note">${Object.keys(p.enl).map(d => DISC[d].who).join(', ')}</span></p>`).join('') + '<p class="note">Their design work opens from the People window.</p>' : '<p class="note">Nobody yet. Experience in a kind of work may make someone see further one day.</p>');
   h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
+  if ($('cMake')) $('cMake').onclick = () => openMake();
+  el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
   $('cLab').onclick = () => openLab(); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-ti]').forEach(x => x.onclick = () => { const i = b.ideas[+x.dataset.ti]; bench = JSON.parse(JSON.stringify(i.design)); bench.name = ''; bench.qty = 1; bench.idea = i; openBench(); });
@@ -7207,7 +7425,9 @@ function arrow(g, x0, y0, x1, y1, col, u) { strokeL(g, [[x0, y0], [x1, y1]], col
 (function kAnim() { if ($('kiln').classList.contains('on') && R && ui.kiln) { const b = R.band, K = ui.kiln, sel = (b.kilns || []).find(k => k.id === K.sel), S = sel ? sel.spec : K.spec, ph = kPhysics(b, S); drawKilnScene($('kSec'), S, sel && !sel.built ? null : sel && sel.last && performance.now() - kFlash < 4000 ? sel.last.T : ph.T, ph); } requestAnimationFrame(kAnim); })();
 // ------------------------------------------------------------- big moments: a small illustrated scene that explains a major discovery
 const MILES = [
-  { k: 'fire', test: b => !!(b.known.fireMade || b.known.fireFound), title: 'Fire!',
+  { k: 'firemade', test: b => !!b.known.fireMadeBy, title: 'Fire at will',
+    text: b => `For the first time, your people made fire when they wanted it, with a ${CONCEPTS[b.known.fireMadeBy] ? CONCEPTS[b.known.fireMadeBy].short.toLowerCase() : 'kit'} they prepared themselves. No more waiting for lightning, no more grief when the rain drowns the flames. This is the beginning of civilisation. Fire now opens new questions: roasting and smoking food, hardening wooden points, baking clay, gluing with tar, keeping beasts and cold away. When the fire goes out, the fire-maker lights it again at dusk.` },
+  { k: 'fire', test: b => !!(b.known.fireFound || (b.known.fireMade && !b.known.fireMadeBy)), title: 'Fire!',
     text: b => `${b.known.fireMade ? 'Your people made fire with their own hands.' : 'Your people carried fire home from the wildfire.'} That night nobody sleeps. They dance around the flames, the old ones tell stories, and someone beats out a rhythm. Fire keeps the cold and the beasts away, cooks food so it goes further, and keeps the band talking late into the night: the council grows stronger and meets every evening. Now it must never go out.` },
   { k: 'cave', test: () => !!caveSeen(), title: 'A cave!', at: () => caveSeen(),
     text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
@@ -8112,8 +8332,46 @@ function introInit() {
 }
 introInit();
 })();
+// ------------------------------------------------------------- the making bench (UI): fill a concept's roles with real pieces
+function mkIdeas(b) { return (b.mkIdeas || []).filter(k => CONCEPTS[k]); }
+function openMake(concept) { if (!R) return; const b = R.band; if (!$('mk').classList.contains('on')) { ui.wasSpeedM = ui.speed; setSpeed(0); }
+  ui.mk = ui.mk || {}; const ideas = mkIdeas(b); if (concept) ui.mk.concept = concept; if (!ideas.includes(ui.mk.concept)) ui.mk.concept = ideas[0];
+  $('mk').classList.add('on'); renderMake(); }
+function closeMake() { $('mk').classList.remove('on'); setSpeed(ui.wasSpeedM || 1); refreshPanels(true); }
+function mkDesign(b) { const c = ui.mk.concept; if (!c) return null; let d = (b.mkDesigns || []).filter(x => x.concept === c && !x.locked).pop();
+  if (!d) { const last = (b.mkDesigns || []).filter(x => x.concept === c).pop(); d = newDesign(b, c); if (last) { for (const r in d.parts) d.parts[r] = JSON.parse(JSON.stringify(last.parts[r])); return d; } for (const r in d.parts) { const ch = choicesFor(b, CONCEPTS[c].roles[r]); if (ch.length) { d.parts[r].k = ch[0].k; d.parts[r].sp = ch[0].sp; } } } return d; }
+const pct = x => Math.round(x * 100) + '%';
+function renderMake() {
+  const b = R.band, ideas = mkIdeas(b), el = $('mkBody');
+  if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">No idea has been agreed yet. At the council, talk over how fire could be made: the band will agree on an idea, and then it can be built here from real pieces.</p>`; return; }
+  const d = mkDesign(b), C = CONCEPTS[d.concept], who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0;
+  const P = designProfile(R, b, d, sk); const Pdamp = (() => { const keep = R.rainToday; R.rainToday = 9; const x = designProfile(R, b, d, sk); R.rainToday = keep; return x; })();
+  let h = `<div class="lcol"><h3>Ideas the band agreed on</h3><div class="verbs">${ideas.map(k => `<button class="chip${k === d.concept ? ' on' : ''}" data-mc="${k}">${esc(CONCEPTS[k].short)}</button>`).join('')}</div>
+    <p class="note">${esc(C.name)}. Version ${d.ver}.</p>
+    <h3 style="margin-top:14px">Kits your people have made</h3>${(b.kits || []).length ? b.kits.map(k => { const kp = judgeKit(b, k.concept, k.parts, sk, R.rainToday > 4); return `<div class="mkKit"><b>${esc(CONCEPTS[k.concept].short)} v${k.ver}</b> <small>${k.used} of ${kp.lasts} uses · about ${pct(kp.ok)} a try today${k.fires ? ` · ${k.fires} fires made` : ''}</small><button data-mt="${k.id}" ${k.lastTry === R.day || b.fire.lit ? 'disabled' : ''}>${b.fire.lit ? 'Fire is lit' : k.lastTry === R.day ? 'Tried today' : 'Try it now'}</button></div>`; }).join('') : '<p class="note">None yet.</p>'}
+    ${(b.making || []).map(m => `<p class="note">Being made: ${esc(CONCEPTS[(b.mkDesigns.find(x => x.id === m.did) || {}).concept || 'handDrill'].short)}, ${dur(m.left)} left.</p>`).join('')}
+    <h3 style="margin-top:14px">What happened</h3>${(b.fireLog || []).slice(0, 6).map(f => `<p class="note" style="${f.ok ? 'color:var(--good)' : ''}">${esc(f.text)}</p>`).join('') || '<p class="note">No tries yet.</p>'}</div>`;
+  h += `<div class="lcol">`;
+  for (const r in C.roles) { const role = C.roles[r], part = d.parts[r], ch = choicesFor(b, role);
+    h += `<div class="mkRole"><h3>${esc(role.name)}</h3>${ch.length ? `<div class="verbs">${ch.map(c => `<button class="chip${c.k === part.k && c.sp === part.sp ? ' on' : ''}" data-mr="${r}" data-mk="${c.k}" data-ms="${c.sp}" title="${esc(c.k.startsWith('f:') ? '' : [qWord(c.k, c.q), PIECES[c.k] && PIECES[c.k].wooden ? dryWord(c.dry) : ''].filter(Boolean).join(', '))}">${esc(c.label)} <small>${Math.floor(c.n)}${c.k.startsWith('f:') ? '' : ' · ' + [qWord(c.k, c.q), PIECES[c.k] && PIECES[c.k].wooden ? dryWord(c.dry) : ''].filter(Boolean).join(', ')}</small></button>`).join('')}</div>` : `<p class="note">Nothing on hand fits: ${esc(role.from.map(pieceName).join(', ').toLowerCase())}. Ask the gatherers for it.</p>`}`;
+    const W = part.sp && WOODS[part.sp]; if (W) h += `<p class="note">${esc(W.note)}</p>`;
+    const steps = role.steps.filter(s => PREP[s] && (!part.k || PREP[s].on.includes(part.k)));
+    if (steps.length) h += `<div class="verbs">${steps.map(s => { const why = prepBlock(b, s), on = part.steps.includes(s); return `<button class="chip${on ? ' on' : ''}" data-mp="${r}" data-mx="${s}" ${why && !on ? 'disabled' : ''} title="${esc(why)}">${on ? '✓ ' : ''}${esc(PREP[s].name)}${why ? ` <small>(${esc(why)})</small>` : ''}</button>`; }).join('')}</div>`;
+    h += `</div>`; }
+  h += `</div><div class="lcol"><h3>How it would work</h3>
+    <div class="mkProf"><div><span>A try succeeds, dry day</span><b>${pct(P.ok)}</b></div><div><span>A try succeeds, damp day</span><b>${pct(Pdamp.ok)}</b></div><div><span>Ember comes</span><b>${pct(P.ember)}</b></div><div><span>Tinder catches the ember</span><b>${pct(P.catch)}</b></div><div><span>Work for an ember</span><b>${P.minutes ? P.minutes + ' min' : '–'}</b></div><div><span>Lasts</span><b>${P.lasts ? P.lasts + ' tries' : '–'}</b></div><div><span>Making it takes</span><b>${dur(Math.ceil(stepDays(d) * 3))}</b></div></div>
+    <p class="note">Judged for ${who ? esc(nameOf(R, who)) + ', the best hand at fire (skill ' + pct(sk) + ')' : 'nobody'}. Practice makes every try better.</p>
+    ${P.why.length ? `<ul class="mkWhy">${P.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p class="note" style="color:var(--good)">Nothing obvious is wrong with it.</p>'}
+    <button class="primary" id="mkMake" style="width:100%;min-height:46px;margin-top:10px">Make it (version ${d.ver})</button><p class="note" id="mkMsg"></p></div>`;
+  el.innerHTML = h;
+  el.querySelectorAll('[data-mc]').forEach(x => x.onclick = () => { ui.mk.concept = x.dataset.mc; renderMake(); });
+  el.querySelectorAll('[data-mr]').forEach(x => x.onclick = () => { const p = d.parts[x.dataset.mr]; p.k = x.dataset.mk; p.sp = x.dataset.ms; p.steps = p.steps.filter(s => PREP[s].on.includes(p.k)); renderMake(); });
+  el.querySelectorAll('[data-mp]').forEach(x => x.onclick = () => { const p = d.parts[x.dataset.mp], s = x.dataset.mx; p.steps = p.steps.includes(s) ? p.steps.filter(y => y !== s) : p.steps.concat(s); renderMake(); });
+  el.querySelectorAll('[data-mt]').forEach(x => x.onclick = () => { const k = b.kits.find(y => y.id === x.dataset.mt); if (!k) return; k.lastTry = R.day; const r = tryKit(R, b, k); toast(r.text); renderMake(); });
+  $('mkMake').onclick = () => { const why = startMaking(R, b, d); if (why) { $('mkMsg').textContent = why; return; } d.locked = true; renderMake(); };
+}
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj;
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('mkClose').onclick = closeMake;
 
 }
 

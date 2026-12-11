@@ -138,6 +138,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
+.mkRole{border-bottom:1px dotted var(--line);padding:8px 0 10px}.mkRole h3{margin:0 0 6px}#mk .chip{margin:3px 4px 3px 0;cursor:pointer}#mk .chip.on{border-color:var(--fire);background:#3a2c14;color:#fbeed2}#mk .chip small{color:var(--mute)}#mk .chip:disabled{opacity:.45;cursor:not-allowed}
+.mkProf{display:grid;gap:4px}.mkProf div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:4px 0}.mkProf b{color:var(--fire)}.mkWhy{margin:8px 0 0 18px;color:#e0b070;font-size:14px}.mkKit{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.mkKit small{grid-column:1;color:var(--mute)}.mkKit button{grid-row:1/3;grid-column:2}
 .kgrid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(380px,1.5fr) minmax(260px,.9fr);gap:18px;padding:16px}
 @media(max-width:1100px){.kgrid{grid-template-columns:1fr}}
 .ksec{width:100%;height:300px;display:block;border-radius:12px;background:#17221d}
@@ -335,6 +337,12 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <div><h3>What it takes</h3><div id="pjNeeds"></div></div>
   <div><h3>Who works on it</h3><div id="pjTeam" class="pjteam"></div><button class="primary" id="pjGo" style="margin-top:10px;width:100%">Begin the work</button></div></div></div></div>
 <div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button></div></div>
+<div class="modal" id="mk">
+  <div class="sheet">
+    <div class="shead"><h2>The making bench</h2><span class="note">Pick real pieces for each part of the idea and how to prepare them. What the band owns decides what can be done; the maker's hands decide how well.</span><span class="spacer"></span><button id="mkClose" class="primary">Done</button></div>
+    <div class="kgrid" id="mkBody"></div>
+  </div>
+</div>
 <div class="modal" id="kiln">
   <div class="sheet">
     <div class="shead"><h2>Fire pits and kilns <span id="kWho" class="who"></span></h2><span class="note">Design where the fire sits, what holds its heat and how air is pushed through it. Then fire it with something inside. The physics is fixed: clay needs 600 °C, copper runs at 1085 °C.</span><span class="spacer"></span><button id="kClose" class="primary">Done</button></div>

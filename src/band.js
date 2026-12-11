@@ -144,7 +144,7 @@ function gatherBlock(R, b, k, caps) {
 function bandStep(R, planet) {
   const b = R.band; if (!b || b.gone) return;
   const caps = bestCaps(b), s = seasonOf(R), a = airOf(R, b.camp), T = R.T;
-  if (knownFind(b, 'pyrite') && (b.items.flint || 0) >= 1) caps.fire = Math.max(caps.fire || 0, 55); // sparks from pyrite struck on flint
+  // pyrite no longer lights fire by itself: the band agrees the idea at the council and builds a striking kit on the making bench (make.js)
   b.caps = caps;
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
@@ -227,6 +227,7 @@ function bandStep(R, planet) {
   }
   sampleStep(R, b);
   if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
+  if (typeof makeStep === 'function') makeStep(R, b); // kits being made from real pieces, and kits drying or getting damp
   if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
