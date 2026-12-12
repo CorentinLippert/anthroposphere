@@ -564,7 +564,7 @@ function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0
   return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0) + (typeof wonderTries === 'function' ? wonderTries(b) : 0) - (typeof elderDrag === 'function' ? elderDrag(b) : 0)); }
 function councilEnd(R, b, D) {
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder';
-  const t = `The fire burns low. "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again ${meetWhen(R, b)}.`;
+  const t = `${b.fire.lit ? 'The fire burns low.' : 'It is late and dark, and people huddle closer for warmth.'} "We have talked well tonight," says ${who}. "Let us sleep on it." The council meets again ${meetWhen(R, b)}.`;
   if (D) D.lines.push({ who, t: `We have talked well tonight. Let us sleep on it.`, kind: 'end', day: R.day });
   b.councilEnded = R.day; msg(R, t, 'info'); return t;
 }
