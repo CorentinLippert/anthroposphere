@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Anthroposphere: the bench (test)</title>
+<style>
+:root{--bg:#141a16;--panel:#1d2620ee;--line:#34433a;--ink:#efe6d0;--mute:#a9a48f;--fire:#f2a43a;--good:#8fd07a;--bad:#e0806a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif;overflow:hidden}
+#cv{position:fixed;inset:0;display:block}
+.panel{position:fixed;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;backdrop-filter:blur(4px)}
+h1{font-size:18px;margin:0 0 4px;color:var(--fire)}h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);margin:12px 0 6px}
+#left{left:12px;top:12px;width:280px;max-height:calc(100% - 24px);overflow:auto}
+#card{right:12px;top:12px;width:300px;max-height:calc(100% - 300px);overflow:auto}
+#act{right:12px;bottom:12px;width:360px;display:none}
+#log{left:304px;bottom:12px;right:384px;max-height:150px;overflow:auto;font-size:14px}
+#tip{position:fixed;pointer-events:none;background:#000c;padding:4px 8px;border-radius:6px;font-size:13px;display:none;max-width:260px}
+button{font:inherit;color:var(--ink);background:#2a352e;border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;margin:2px 3px 2px 0}
+button:hover{border-color:var(--fire)}button.on{background:#3a2c14;border-color:var(--fire);color:#fbeed2}button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--fire);color:#1b1408;font-weight:600;border:0;width:100%;padding:9px;margin-top:8px}
+.note{color:var(--mute);font-size:13px}.row{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:3px 0}.row b{color:var(--fire)}
+.bar{flex:1;margin:0 8px;height:7px;align-self:center;background:#2a2a24;border-radius:4px;overflow:hidden}.bar i{display:block;height:100%;background:var(--fire)}
+.obj{display:flex;justify-content:space-between;align-items:center;padding:4px 6px;border-radius:6px;cursor:pointer}.obj:hover,.obj.sel{background:#2a352e}
+input[type=range]{width:100%}
+#log p{margin:2px 0}#log p.good{color:var(--good)}#log p.bad{color:var(--bad)}
+</style>
+<script type="importmap">{"imports":{"three":"./three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="cv"></canvas>
+<div id="left" class="panel">
+  <h1>The bench</h1>
+  <div class="note">A test of the hands-on bench, outside the game. Drag from one thing to another to draw an arrow, then choose what happens. Drag the empty space to look around, scroll to zoom, right-drag a thing to turn it.</div>
+  <h3>Where you work</h3><div id="place"></div><div class="note" id="placeNote"></div>
+  <h3>Whose hands</h3><div id="who"></div>
+  <h3>Bring to the bench</h3><div id="bring"></div>
+  <h3>On the bench</h3><div id="objs"></div>
+  <button id="reset" style="margin-top:8px">Clear the bench</button>
+</div>
+<div id="card" class="panel"></div>
+<div id="act" class="panel"></div>
+<div id="log" class="panel"></div>
+<div id="tip"></div>
+<script type="module">
+import * as THREE from 'three';
+import { ConvexHull } from './ConvexHull.js';
+const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), V = (x, y, z) => new THREE.Vector3(x, y, z);
+let seed = 12345; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+// ------------------------------------------------------------------ materials: the world decides, never a name
+const MAT = {
+  cobble: { name: 'river cobble', hard: 6, tough: .75, knap: .35, dens: 2600, skin: '#9a9488', inside: '#c2bcae', note: 'Rounded by the river. Hard and heavy, it breaks unevenly.' },
+  flint:  { name: 'flint', hard: 7, tough: .4, knap: .95, dens: 2600, skin: '#e4ddcb', inside: '#2d3037', note: 'Under its chalky crust, dark glassy stone that breaks in smooth shells.' },
+  root:   { name: 'root', hard: 1, tough: .5, dens: 1000, skin: '#a07a4a', inside: '#e8d8b0', note: 'Thick and fibrous. Full of juice.' },
+  stick:  { name: 'dry stick', hard: 3, tough: .6, dens: 600, skin: '#7b5a3a', inside: '#d8b884', note: 'A dead branch, dry enough to snap.' },
+};
+const PEOPLE = [{ name: 'Ula', skill: .15, says: 'has never knapped' }, { name: 'Rina', skill: .55, says: 'has broken a few stones' }, { name: 'Hora', skill: .92, says: 'has done it all her life' }];
+const ui = { place: 'ground', who: 1, sel: null, arrow: null, act: 'hit', force: .5 };
+// ------------------------------------------------------------------ three.js scene
+const cv = $('cv'), ren = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); ren.setPixelRatio(Math.min(2, devicePixelRatio)); ren.shadowMap.enabled = true;
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#1a211c'); scene.fog = new THREE.Fog('#1a211c', 1.4, 3.2);
+const cam = new THREE.PerspectiveCamera(38, 1, .01, 10);
+const orbit = { th: .6, ph: 1.08, r: .8, tgt: V(0, .03, 0) };
+function placeCam() { cam.position.set(orbit.tgt.x + orbit.r * Math.sin(orbit.ph) * Math.sin(orbit.th), orbit.tgt.y + orbit.r * Math.cos(orbit.ph), orbit.tgt.z + orbit.r * Math.sin(orbit.ph) * Math.cos(orbit.th)); cam.lookAt(orbit.tgt); }
+scene.add(new THREE.HemisphereLight('#fff4dc', '#2a2018', .9));
+const sun = new THREE.DirectionalLight('#ffe8c0', 2.2); sun.position.set(.6, 1.2, .5); sun.castShadow = true; sun.shadow.bias = -.0004; sun.shadow.normalBias = .0015; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -.6, right: .6, top: .6, bottom: -.6, near: .1, far: 3 }); scene.add(sun);
+const fireLight = new THREE.PointLight('#ff9a40', .6, 2); fireLight.position.set(-.5, .25, .4); scene.add(fireLight);
+// the bench itself: bare ground, or a big flat stone
+let benchMesh = null, groundMesh = null;
+function noiseTex(c1, c2, n) { const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'); g.fillStyle = c1; g.fillRect(0, 0, 256, 256); for (let i = 0; i < n; i++) { g.fillStyle = Math.random() < .5 ? c2 : c1; g.globalAlpha = Math.random() * .35; g.beginPath(); g.arc(Math.random() * 256, Math.random() * 256, Math.random() * 6 + 1, 0, 7); g.fill(); } const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t; }
+function buildBench() {
+  if (benchMesh) scene.remove(benchMesh); if (groundMesh) scene.remove(groundMesh);
+  const gt = noiseTex('#43392a', '#55483a', 3000); gt.repeat.set(6, 6);
+  groundMesh = new THREE.Mesh(new THREE.CircleGeometry(3, 48), new THREE.MeshStandardMaterial({ map: gt, roughness: 1 })); groundMesh.rotation.x = -Math.PI / 2; groundMesh.receiveShadow = true; scene.add(groundMesh);
+  if (ui.place === 'stone') { const pts = []; for (let i = 0; i < 40; i++) { const a = i / 40 * 6.283, r = .36 + rnd() * .04; pts.push(V(Math.cos(a) * r * 1.15, 0, Math.sin(a) * r * .85), V(Math.cos(a) * r * 1.05, .05 + rnd() * .006, Math.sin(a) * r * .78)); }
+    const h = new ConvexHull().setFromPoints(pts), geo = hullGeo(h, () => '#7c776c', []); const st = noiseTex('#7c776c', '#5e5a52', 2500);
+    benchMesh = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ map: st, color: '#8f897d', roughness: .95, flatShading: true })); benchMesh.receiveShadow = true; benchMesh.castShadow = true; scene.add(benchMesh); }
+  else benchMesh = null;
+  for (const o of objs) settle(o);
+}
+const topY = () => ui.place === 'stone' ? .055 : 0;
+// ------------------------------------------------------------------ objects
+let objs = [], nid = 1;
+function hullGeo(h, colorOf, cuts) { const pos = [], col = [], c = new THREE.Color();
+  for (const f of h.faces) { const loop = []; let e = f.edge; do { loop.push(e.head().point); e = e.next; } while (e !== f.edge);
+    c.set(colorOf(f, cuts)); for (let i = 1; i < loop.length - 1; i++) for (const p of [loop[0], loop[i], loop[i + 1]]) { pos.push(p.x, p.y, p.z); col.push(c.r, c.g, c.b); } }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.computeVertexNormals(); return g; }
+function hullOf(pts) { return new ConvexHull().setFromPoints(pts); }
+function hullPts(h) { const s = new Map(); for (const f of h.faces) { let e = f.edge; do { const p = e.head().point; s.set(p.x.toFixed(6) + ',' + p.y.toFixed(6) + ',' + p.z.toFixed(6), p.clone()); e = e.next; } while (e !== f.edge); } return [...s.values()]; }
+function hullEdges(h) { const out = []; for (const f of h.faces) { let e = f.edge; do { out.push([e.tail().point, e.head().point]); e = e.next; } while (e !== f.edge); } return out; }
+function volume(h) { let v = 0; const c = V(0, 0, 0), P = hullPts(h); P.forEach(p => c.add(p)); c.divideScalar(Math.max(1, P.length)); for (const f of h.faces) { const loop = []; let e = f.edge; do { loop.push(e.head().point); e = e.next; } while (e !== f.edge); for (let i = 1; i < loop.length - 1; i++) v += Math.abs(loop[0].clone().sub(c).dot(loop[i].clone().sub(c).cross(loop[i + 1].clone().sub(c)))) / 6; } return v; }
+function stoneColor(o) { const M = MAT[o.mat]; return (f, cuts) => { for (const k of cuts) if (Math.abs(f.normal.dot(k.n) - 1) < 1e-3 && Math.abs(f.normal.dot(k.p) - f.constant) < 2e-4) return k.ground ? '#d8d2c2' : M.inside; return M.skin; }; }
+function makeStone(mat, pts, cuts, extra) {
+  // centre the points on their own middle
+  const h0 = hullOf(pts), c = V(0, 0, 0); const P = hullPts(h0); P.forEach(p => c.add(p)); c.divideScalar(P.length);
+  const lp = P.map(p => p.clone().sub(c)), lc = (cuts || []).map(k => ({ n: k.n.clone(), p: k.p.clone().sub(c), ground: k.ground }));
+  const h = hullOf(lp), o = Object.assign({ id: nid++, kind: 'stone', mat, pts: lp, cuts: lc, hull: h, edge: 0, scars: 0, made: [] }, extra || {});
+  o.vol = volume(h); o.mass = o.vol * MAT[mat].dens; o.mesh = new THREE.Mesh(hullGeo(h, stoneColor(o), lc), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: mat === 'flint' ? .55 : .9, flatShading: true, side: THREE.DoubleSide }));
+  o.mesh.castShadow = o.mesh.receiveShadow = true; o.mesh.userData.o = o; o.offset = c; scene.add(o.mesh); objs.push(o); return o;
+}
+function ellipsoidPts(a, b, c, n, rough) { const pts = []; for (let i = 0; i < n; i++) { const u = rnd() * 2 - 1, t = rnd() * 6.283, s = Math.sqrt(1 - u * u), k = 1 + (rnd() - .5) * rough; pts.push(V(a * s * Math.cos(t) * k, b * u * k, c * s * Math.sin(t) * k)); } return pts; }
+function bring(kind) {
+  let o;
+  if (kind === 'cobble') o = makeStone('cobble', ellipsoidPts(.065 + rnd() * .02, .032 + rnd() * .01, .045 + rnd() * .012, 260, .04), [], { name: 'Oval cobble' });
+  else if (kind === 'smallcobble') o = makeStone('cobble', ellipsoidPts(.038, .028, .032, 180, .05), [], { name: 'Small round cobble' });
+  else if (kind === 'flint') { const pts = ellipsoidPts(.065, .032, .048, 220, .3); o = makeStone('flint', pts, [], { name: 'Flint nodule' }); }
+  else if (kind === 'root') o = makeRoot();
+  else if (kind === 'stick') o = makeStick(.34, .012);
+  const slot = objs.length - 1; o.mesh.position.set(-.18 + (slot % 4) * .13, 0, -.08 + Math.floor(slot / 4) * .14); o.mesh.rotation.y = rnd() * 6.28; settle(o);
+  say(`Brought ${aName(o)}. ${MAT[o.mat].note}`); refresh(); return o;
+}
+function makeRoot() { const pts = []; for (let i = 0; i < 6; i++) pts.push(V(-.12 + i * .05, Math.sin(i) * .01, Math.cos(i * 1.7) * .02));
+  const curve = new THREE.CatmullRomCurve3(pts), geo = new THREE.TubeGeometry(curve, 40, .014, 8, false); const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const t = i / pos.count; pos.setXYZ(i, pos.getX(i), pos.getY(i) * (1.3 - t * .6), pos.getZ(i) * (1.3 - t * .6)); } geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: MAT.root.skin, roughness: .9 })); m.castShadow = m.receiveShadow = true;
+  const o = { id: nid++, kind: 'root', mat: 'root', name: 'Root', mesh: m, mass: .12, smash: 0, juice: 1 }; m.userData.o = o; scene.add(m); objs.push(o); return o; }
+function makeStick(len, r, extra) { const geo = new THREE.CylinderGeometry(r * .85, r, len, 9, 6); geo.rotateZ(Math.PI / 2); const pos = geo.attributes.position; for (let i = 0; i < pos.count; i++) { const x = pos.getX(i); pos.setY(i, pos.getY(i) + Math.sin(x * 18) * .003); } geo.computeVertexNormals();
+  const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: MAT.stick.skin, roughness: .85 })); m.castShadow = m.receiveShadow = true;
+  const o = Object.assign({ id: nid++, kind: 'stick', mat: 'stick', name: 'Dry stick', mesh: m, len, r, mass: Math.PI * r * r * len * MAT.stick.dens, point: 0 }, extra || {}); m.userData.o = o; scene.add(m); objs.push(o); return o; }
+function settle(o) { o.mesh.updateMatrixWorld(); const bb = new THREE.Box3().setFromObject(o.mesh); o.mesh.position.y += topY() - bb.min.y + .0005; o.mesh.updateMatrixWorld(); }
+function removeObj(o) { scene.remove(o.mesh); objs = objs.filter(x => x !== o); if (ui.sel === o) ui.sel = null; }
+const aName = o => /^[aeiou]/i.test(o.name) ? 'an ' + o.name.toLowerCase() : 'a ' + o.name.toLowerCase();
+// ------------------------------------------------------------------ reading a place on an object: middle, edge, end...
+function thickness(o, pW, nW) { // how much stone lies behind this point, straight through
+  const rc = new THREE.Raycaster(pW.clone().addScaledVector(nW, -1e-4), nW.clone().negate()); const hits = rc.intersectObject(o.mesh).filter(h => h.distance > 1e-4); return hits.length ? hits[hits.length - 1].distance : 0; }
+function sizeOf(o) { const bb = new THREE.Box3().setFromObject(o.mesh), s = V(0, 0, 0); bb.getSize(s); return s; }
+function zoneAt(o, hit) {
+  const pW = hit.point, nW = hit.face.normal.clone().transformDirection(o.mesh.matrixWorld);
+  if (o.kind === 'stone') { const th = thickness(o, pW, nW), s = sizeOf(o), big = Math.max(s.x, s.y, s.z), mid = [s.x, s.y, s.z].sort((a, b) => a - b)[1];
+    const lp = o.mesh.worldToLocal(pW.clone()), ex = [0, 0, 0]; for (const q of o.pts) { ex[0] = Math.max(ex[0], Math.abs(q.x)); ex[1] = Math.max(ex[1], Math.abs(q.y)); ex[2] = Math.max(ex[2], Math.abs(q.z)); } const thin = ex.indexOf(Math.min(...ex)), L = [lp.x, lp.y, lp.z], rho = Math.sqrt([0, 1, 2].filter(i => i !== thin).reduce((a, i) => a + (L[i] / (ex[i] * .85)) ** 2, 0)); /* how far out towards the rim, across the flat of the stone */ const eDist = clamp((rho - .5) / .32, 0, 1), eThick = clamp(1 - th / (big * .5), 0, 1), e = Math.max(eDist, eThick); /* near the rim, or thin there */ const isCut = o.cuts.some(k => Math.abs(hit.face.normal.dot(k.n) - 1) < 1e-2);
+    return { o, pW, nW, th, e, big, kind: e > .5 ? 'edge' : e > .25 ? 'shoulder' : 'middle', label: e > .5 ? 'the edge: a blow here knocks off a flake' : e > .25 ? 'between edge and middle: a flake, or a crack' : 'the thick middle: only a hard blow splits it', onScar: isCut }; }
+  if (o.kind === 'stick') { const lp = o.mesh.worldToLocal(pW.clone()), t = lp.x / (o.len / 2); return { o, pW, nW, t, kind: Math.abs(t) > .7 ? 'end' : 'middle', label: Math.abs(t) > .7 ? 'one end of the stick' : 'the middle of the stick' }; }
+  return { o, pW, nW, kind: 'body', label: o.smash ? 'the crushed root' : 'the root' };
+}
+const ZCOL = { edge: '#8fd07a', shoulder: '#f2d06a', middle: '#f2a43a', end: '#8fd07a', body: '#e0c090' };
+// ------------------------------------------------------------------ input: look around, turn things, draw arrows
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2();
+const marker = new THREE.Mesh(new THREE.RingGeometry(.005, .008, 24), new THREE.MeshBasicMaterial({ color: '#fff', side: THREE.DoubleSide, depthTest: false, transparent: true })); marker.renderOrder = 9; marker.visible = false; scene.add(marker);
+let arrowObj = null; const arrowMat = new THREE.MeshBasicMaterial({ color: '#f2a43a', depthTest: false, transparent: true, opacity: .9 });
+function drawArrow(a, b, lift) { if (arrowObj) scene.remove(arrowObj); if (!a || !b) { arrowObj = null; return; }
+  const mid = a.clone().lerp(b, .5); mid.y += lift || Math.max(.04, a.distanceTo(b) * .35); const curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+  const g = new THREE.Group(); const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 30, .0022, 6), arrowMat); tube.renderOrder = 10; g.add(tube);
+  const tip = new THREE.Mesh(new THREE.ConeGeometry(.007, .02, 10), arrowMat); tip.renderOrder = 10; const d = curve.getTangent(1); tip.position.copy(b).addScaledVector(d, -.009); tip.quaternion.setFromUnitVectors(V(0, 1, 0), d); g.add(tip);
+  const dot = new THREE.Mesh(new THREE.SphereGeometry(.0045, 10, 8), arrowMat); dot.position.copy(a); dot.renderOrder = 10; g.add(dot);
+  arrowObj = g; scene.add(g); }
+function pick(ev) { const r = cv.getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mouse, cam); const h = ray.intersectObjects(objs.map(o => o.mesh))[0]; return h ? { hit: h, o: h.object.userData.o } : null; }
+let drag = null;
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('pointerdown', ev => { const p = pick(ev); cv.setPointerCapture(ev.pointerId);
+  if (p && ev.button === 2) drag = { mode: 'turn', o: p.o, x: ev.clientX, y: ev.clientY };
+  else if (p && ev.button === 0) drag = { mode: 'arrow', from: zoneAt(p.o, p.hit), x: ev.clientX, y: ev.clientY, moved: 0 };
+  else drag = { mode: 'orbit', x: ev.clientX, y: ev.clientY }; });
+cv.addEventListener('pointermove', ev => { const p = pick(ev);
+  if (drag && drag.mode === 'orbit') { orbit.th -= (ev.clientX - drag.x) * .006; orbit.ph = clamp(orbit.ph - (ev.clientY - drag.y) * .005, .15, 1.45); drag.x = ev.clientX; drag.y = ev.clientY; placeCam(); return; }
+  if (drag && drag.mode === 'turn') { const o = drag.o; const q = new THREE.Quaternion().setFromAxisAngle(V(0, 1, 0), (ev.clientX - drag.x) * .012); const q2 = new THREE.Quaternion().setFromAxisAngle(V(Math.cos(orbit.th), 0, -Math.sin(orbit.th)), (ev.clientY - drag.y) * .012); o.mesh.quaternion.premultiply(q).premultiply(q2); drag.x = ev.clientX; drag.y = ev.clientY; settle(o); return; }
+  if (p) { const z = zoneAt(p.o, p.hit); marker.visible = true; marker.position.copy(z.pW).addScaledVector(z.nW, .001); marker.quaternion.setFromUnitVectors(V(0, 0, 1), z.nW); marker.material.color.set(ZCOL[z.kind] || '#fff');
+    tip(ev, `<b>${esc(p.o.name)}</b>: ${esc(z.label)}`); } else { marker.visible = false; tip(); }
+  if (drag && drag.mode === 'arrow') { drag.moved = Math.max(drag.moved, Math.hypot(ev.clientX - drag.x, ev.clientY - drag.y)); const to = p && p.o !== drag.from.o ? zoneAt(p.o, p.hit) : null; let end = to ? to.pW : null;
+    if (!end) { const r = cv.getBoundingClientRect(); mouse.set((ev.clientX - r.left) / r.width * 2 - 1, -(ev.clientY - r.top) / r.height * 2 + 1); ray.setFromCamera(mouse, cam); const pl = new THREE.Plane(V(0, 1, 0), -(topY() + .03)); end = new THREE.Vector3(); ray.ray.intersectPlane(pl, end); }
+    if (drag.moved > 6 && end) drawArrow(drag.from.pW, end); } });
+cv.addEventListener('pointerup', ev => { const d = drag; drag = null; if (!d) return;
+  if (d.mode === 'arrow') { const p = pick(ev);
+    if (d.moved <= 6) { drawArrow(); ui.sel = d.from.o; ui.arrow = null; refresh(); return; }
+    if (p && p.o !== d.from.o) { ui.arrow = { from: d.from, to: zoneAt(p.o, p.hit) }; ui.sel = p.o; drawArrow(ui.arrow.from.pW, ui.arrow.to.pW); }
+    else if (!p) { ui.arrow = { from: d.from, to: { o: null, kind: 'bench', label: ui.place === 'stone' ? 'the flat stone' : 'the bare ground', pW: d.from.pW.clone().setY(topY()) } }; drawArrow(d.from.pW, ui.arrow.to.pW); }
+    else { drawArrow(); ui.arrow = null; }
+    refresh(); } });
+cv.addEventListener('wheel', ev => { orbit.r = clamp(orbit.r * (1 + Math.sign(ev.deltaY) * .08), .25, 2.2); placeCam(); ev.preventDefault(); }, { passive: false });
+function tip(ev, h) { const t = $('tip'); if (!ev) { t.style.display = 'none'; return; } t.innerHTML = h; t.style.display = 'block'; t.style.left = ev.clientX + 14 + 'px'; t.style.top = ev.clientY + 12 + 'px'; }
+// ------------------------------------------------------------------ actions
+const ACTS = {
+  hit:    { name: 'Hit', note: 'Swing the first thing onto the second.' },
+  throw:  { name: 'Throw against', note: 'Throw the first thing hard at the second. Strong, but you cannot aim.' },
+  press:  { name: 'Press and grind', note: 'Lean your weight on it and grind. Only on a flat stone.', stone: 1 },
+  scrape: { name: 'Scrape along', note: 'Draw an edge along the second thing, again and again.' },
+};
+function actOk(k, a) { const f = a.from.o, t = a.to.o; if (ACTS[k].stone && ui.place !== 'stone') return 'needs a flat stone to work on';
+  if (k === 'scrape' && !(f.kind === 'stone' && f.edge > .15)) return 'the first thing has no edge to scrape with';
+  if (!t && k !== 'throw' && k !== 'press') return 'draw the arrow onto something'; if (!t && k === 'throw') return ''; return ''; }
+function forceWord(f) { return f < .25 ? 'gentle' : f < .55 ? 'medium' : f < .8 ? 'hard' : 'as hard as they can'; }
+// what really happens: the person's hand is not perfect
+function aimed(a) { const P = PEOPLE[ui.who], t = a.to; if (!t.o) return t;
+  const spread = (1 - P.skill) * (ui.place === 'stone' ? .45 : .8) * (ui.act === 'throw' ? 2 : 1), s = sizeOf(t.o), big = Math.max(s.x, s.y, s.z) * .35 * spread;
+  if (big < 1e-4) return t; for (let k = 0; k < 8; k++) { const off = V(rnd() - .5, rnd() - .5, rnd() - .5).multiplyScalar(2 * big), from = t.pW.clone().add(off).addScaledVector(t.nW, .05);
+    const rc = new THREE.Raycaster(from, t.nW.clone().negate()); const h = rc.intersectObject(t.o.mesh)[0]; if (h) return zoneAt(t.o, h); }
+  return t; }
+function doIt() {
+  const a = ui.arrow; if (!a) return; const why = actOk(ui.act, a); if (why) return say('Cannot: ' + why + '.', 'bad');
+  const P = PEOPLE[ui.who], f = clamp(ui.force + (rnd() - .5) * (1 - P.skill) * .35, .03, 1), real = aimed(a);
+  const missed = real !== a.to && real.kind !== a.to.kind;
+  animate(a.from.o, real, () => { const r = resolve(a.from, real, f); if (missed) say(`${P.name} aimed at ${a.to.label} but hit ${real.label}.`); say(r.text, r.cls); ui.arrow = null; drawArrow(); refresh(); });
+}
+function animate(o, to, done) { if (ui.act === 'press' || ui.act === 'scrape' || !to.o) { done(); return; }
+  const start = o.mesh.position.clone(), q0 = o.mesh.quaternion.clone(), lift = start.clone(); lift.y += .08; const hitAt = to.pW.clone().addScaledVector(to.nW, .02); let t0 = performance.now();
+  (function step(now) { const t = (now - t0) / 420; if (t < .5) o.mesh.position.lerpVectors(start, lift, t * 2); else if (t < .8) o.mesh.position.lerpVectors(lift, hitAt, (t - .5) / .3); else if (t < 1) o.mesh.position.lerpVectors(hitAt, start, (t - .8) / .2);
+    if (t >= .8 && !o._clack) { o._clack = 1; clack(ui.force); } if (t < 1) requestAnimationFrame(step); else { o._clack = 0; o.mesh.position.copy(start); o.mesh.quaternion.copy(q0); done(); } })(t0); }
+let actx = null; function clack(f) { try { actx = actx || new AudioContext(); const n = actx.createBufferSource(), b = actx.createBuffer(1, 2400, 48000), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260); n.buffer = b; const g = actx.createGain(); g.gain.value = .2 + .6 * f; const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; n.connect(bp).connect(g).connect(actx.destination); n.start(); } catch (e) {} }
+// ------------------------------------------------------------------ breaking stone: plane cuts of the real shape
+function cutStone(o, nW, pW) { // split o by a world plane; returns [outside piece points, inside piece points] in world space, plus the plane
+  const inv = new THREE.Matrix4().copy(o.mesh.matrixWorld).invert(), nL = nW.clone().transformDirection(inv), pL = pW.clone().applyMatrix4(inv), d0 = nL.dot(pL);
+  const A = [], B = []; for (const p of hullPts(o.hull)) { const s = nL.dot(p) - d0; (s > 0 ? A : B).push(p.clone()); }
+  for (const [p, q] of hullEdges(o.hull)) { const sp = nL.dot(p) - d0, sq = nL.dot(q) - d0; if (sp * sq < 0) { const x = p.clone().lerp(q, sp / (sp - sq)); A.push(x.clone()); B.push(x); } }
+  const W = arr => arr.map(p => p.applyMatrix4(o.mesh.matrixWorld));
+  const toW = k => ({ n: k.n.clone().transformDirection(o.mesh.matrixWorld), p: k.p.clone().applyMatrix4(o.mesh.matrixWorld), ground: k.ground });
+  const old = o.cuts.map(toW);
+  return { A: W(A), B: W(B), cutsA: old.concat([{ n: nW.clone().negate(), p: pW.clone() }]), cutsB: old.concat([{ n: nW.clone(), p: pW.clone() }]) };
+}
+function pieceFrom(o, pts, cuts, extra) { if (pts.length < 4) return null; const h = hullOf(pts); if (volume(h) < 2e-8) return null;
+  const n = makeStone(o.mat, pts, cuts, extra); n.mesh.position.copy(n.offset); n.pts = n.pts; // points were given in world space: the mesh sits where the stone was
+  layFlat(n); return n; }
+function layFlat(o) { // a broken piece falls and comes to rest on its flattest side
+  let best = null, bh = 9; for (const q of [[0, 0, 0], [Math.PI / 2, 0, 0], [0, 0, Math.PI / 2], [Math.PI, 0, 0]]) { o.mesh.rotation.set(q[0], o.mesh.rotation.y, q[2]); o.mesh.updateMatrixWorld(); const h = sizeOf(o).y; if (h < bh - 1e-4) { bh = h; best = q; } }
+  o.mesh.rotation.set(best[0], o.mesh.rotation.y, best[2]); settle(o); }
+function nudge(o, dir, d) { o.mesh.position.addScaledVector(dir.clone().setY(0).normalize(), d); settle(o); }
+function edgeQuality(mat, thin) { return clamp(MAT[mat].knap * (.45 + .55 * thin), 0, 1); }
+function resolve(from, at, f) {
+  const A = from.o, T = at.o, act = ui.act, P = PEOPLE[ui.who];
+  if (act === 'press') return pressGrind(A, T, f);
+  if (act === 'scrape') return scrape(A, T, at, f);
+  if (!T) { // thrown at the ground or the flat stone
+    if (A.kind === 'stone') { const hard = ui.place === 'stone' ? 1 : .35; return hitStone(fakeZone(A), { mass: 50, hard: ui.place === 'stone' ? 6.5 : 6 }, .5 * Math.min(A.mass, 1.5) * Math.pow(f * 12, 2) * hard, true); }
+    return { text: `${A.name} lands with a thump. Nothing more.` }; }
+  const speed = act === 'throw' ? 1.6 : 1, Ehammer = .5 * Math.min(A.mass, 1.5) * Math.pow(f * 9 * speed, 2); // joules, roughly
+  if (T.kind === 'root') { if (A.kind !== 'stone') return { text: 'The root just bends.' }; return smashRoot(T, Ehammer); }
+  if (T.kind === 'stick') { if (at.kind === 'middle' && Ehammer > 3 + 4 * T.r * 100) return snapStick(T, at); if (at.kind === 'end' && A.kind === 'stone') { T.fray = (T.fray || 0) + 1; return { text: 'The end of the stick splinters into a ragged brush. A sharp edge would cut it cleaner.' }; } return { text: 'The stick bounces. Hit harder, or on the middle, to snap it.' }; }
+  if (T.kind === 'stone') { const hammer = A.kind === 'stone' ? { mass: A.mass, hard: MAT[A.mat].hard } : { mass: A.mass, hard: MAT[A.mat].hard };
+    const r = hitStone(at, hammer, Ehammer, false, from);
+    // the hammer can break too, if it is brittle
+    if (A.kind === 'stone' && MAT[A.mat].tough < .5 && Ehammer > 6 && rnd() < .35) { const z = fakeZone(A); const r2 = hitStone(z, { mass: T.mass, hard: MAT[T.mat].hard }, Ehammer * .4, true); r.text += ` The ${A.name.toLowerCase()} in ${P.name}'s hand chipped too: ${r2.text.charAt(0).toLowerCase() + r2.text.slice(1)}`; }
+    return r; }
+  return { text: 'Nothing happens.' };
+}
+function fakeZone(o) { const s = sizeOf(o), bb = new THREE.Box3().setFromObject(o.mesh), c = V(0, 0, 0); bb.getCenter(c); const dir = V(rnd() - .5, -.2, rnd() - .5).normalize(), from = c.clone().addScaledVector(dir, -.3); const h = new THREE.Raycaster(from, dir).intersectObject(o.mesh)[0]; return h ? zoneAt(o, h) : { o, pW: c, nW: dir.negate(), e: .5, kind: 'shoulder', th: s.y, big: s.x }; }
+function hitStone(at, hammer, E, thrown, from) {
+  const T = at.o, M = MAT[T.mat], hf = clamp(hammer.hard / M.hard, .2, 1.15), Eeff = E * hf;
+  const inDir = from ? at.pW.clone().sub(from.pW).normalize() : at.nW.clone().negate(), cosA = clamp(inDir.dot(at.nW.clone().negate()), 0, 1); // 1 = straight on, 0 = glancing
+  const thick = Math.max(.002, at.th), splitNeed = 3 + 40 * T.mass * M.tough, flakeNeed = (.6 + 12 * (1 - at.e) ** 2) * M.tough * 2 * (.6 + .4 * cosA);
+  if (hammer.hard < M.hard - 2.5) return { text: `The ${T.name.toLowerCase()} is far harder. Nothing gives.` };
+  // a glancing or straight blow near a thin edge takes off a flake
+  if (at.e > .3 && Eeff > flakeNeed && !(at.e < .55 && Eeff > splitNeed)) {
+    const depth = Math.min(thick * .45, clamp(.004 + .004 * Math.sqrt(Eeff / flakeNeed), .004, .016)) * (.55 + .45 * cosA); // glancing blows take thinner flakes
+    const nCut = at.nW.clone().lerp(inDir.clone().negate(), .25).normalize(), pCut = at.pW.clone().addScaledVector(at.nW, -depth);
+    const c = cutStone(T, nCut, pCut); const volA = c.A.length >= 4 ? volume(hullOf(c.A)) : 0;
+    if (volA < 1e-8) return { text: 'Only a little dust comes off.' };
+    if (volA > .45 * T.vol) return splitAt(T, at, inDir, Eeff, splitNeed);
+    const thin = clamp(1 - depth / .012, 0, 1), crumble = M.knap < .5 && rnd() < .55;
+    removeObj(T); const core = pieceFrom(T, c.B, c.cutsB, { name: T.mat === 'flint' ? 'Flint core' : 'Chipped cobble', edge: Math.max(T.edge || 0, edgeQuality(T.mat, .3) * .7), scars: (T.scars || 0) + 1 });
+    let fl = null; if (!crumble) { fl = pieceFrom(T, c.A, c.cutsA, { name: T.mat === 'flint' ? (thin > .5 ? 'Thin flint flake' : 'Flint flake') : 'Cobble flake', edge: edgeQuality(T.mat, thin) }); if (fl) { const h = at.nW.clone().setY(0); if (h.length() < .3) h.copy(cam.position).sub(at.pW).setY(0); const sz = core ? sizeOf(core) : V(.05, .05, .05); fl.mesh.position.copy((core || fl).mesh.position).addScaledVector(h.normalize(), Math.max(sz.x, sz.z) / 2 + .04); settle(fl); } }
+    if (core && core.scars >= 4 && core.mat === 'flint' && core.mass > .15) core.name = 'Flint core, worked all round';
+    if (core && core.scars >= 3 && core.mat === 'cobble') core.name = 'Cobble with a rough edge';
+    ui.sel = fl || core;
+    if (crumble) return { text: `A piece breaks off the edge but crumbles into grit: river cobble does not break cleanly. The cobble keeps a rough, ragged edge.`, cls: '' };
+    return { text: T.mat === 'flint' ? `Crack! A ${thin > .5 ? 'thin, glassy' : 'thick'} flake springs off the edge. Its rim is ${fl.edge > .75 ? 'razor sharp' : fl.edge > .5 ? 'sharp' : 'sharp in places'}.${cosA < .5 ? ' A glancing blow takes thinner flakes.' : ' A more glancing blow would take a thinner one.'}` : `A thick, dull flake breaks off the cobble. It has an edge, of sorts.`, cls: 'good' };
+  }
+  if (Eeff > splitNeed) return splitAt(T, at, inDir, Eeff, splitNeed);
+  if (Eeff > splitNeed * .4) return { text: `A dull crack, and a white bruise where it hit. ${at.e < .3 ? 'The middle is thick: it would take a much harder blow to split it, or hit nearer the edge.' : 'A little harder and something would come off.'}` };
+  return { text: thrown ? 'It bounces off.' : `Tock. ${at.e > .55 ? 'Too gentle: the edge holds.' : 'The stone does not even notice.'}` };
+}
+function splitAt(T, at, inDir, E, need) {
+  let n = inDir.clone().cross(at.nW); if (n.length() < .2) n = inDir.clone().cross(V(0, 1, 0)); if (n.length() < .2) n = V(1, 0, 0); n.normalize();
+  const c = cutStone(T, n, at.pW.clone().addScaledVector(inDir, .005)); removeObj(T);
+  const names = T.mat === 'flint' ? ['Half a flint nodule', 'Half a flint nodule'] : ['Half a cobble', 'Half a cobble'];
+  const a = pieceFrom(T, c.A, c.cutsA, { name: names[0], edge: edgeQuality(T.mat, .2) * .6 }), b = pieceFrom(T, c.B, c.cutsB, { name: names[1], edge: edgeQuality(T.mat, .2) * .6 });
+  if (a) nudge(a, n, .035); if (b) nudge(b, n.clone().negate(), .035);
+  let extra = '';
+  if (T.mat === 'flint' && E > need * 2.5) { for (const p of [a, b]) if (p && p.mass > .03) { const z = fakeZone(p); const nn = V(rnd() - .5, rnd() - .5, rnd() - .5).normalize(); const cc = cutStone(p, nn, z.pW.clone().lerp(p.mesh.position, .6)); removeObj(p); const x = pieceFrom(p, cc.A, cc.cutsA, { name: 'Flint chunk', edge: edgeQuality('flint', .3) * .8 }), y = pieceFrom(p, cc.B, cc.cutsB, { name: 'Flint chunk', edge: edgeQuality('flint', .3) * .8 }); if (x) nudge(x, nn, .02); if (y) nudge(y, nn.clone().negate(), .02); } extra = ' Far too hard: it shattered into chunks with sharp but awkward edges.'; }
+  ui.sel = a || b;
+  return { text: `${T.mat === 'flint' ? 'Crack!' : 'Clack!'} The ${T.name.toLowerCase()} splits in two through the middle. ${T.mat === 'flint' ? 'Inside it is dark and glassy, and the break has sharp rims.' : 'The broken faces are rough and grainy.'}${extra}`, cls: 'good' };
+}
+// ------------------------------------------------------------------ roots and sticks
+function smashRoot(T, E) { if (E < 1.5) return { text: 'The root dents a little.' };
+  T.smash = Math.min(3, T.smash + (E > 12 ? 2 : 1)); const s = [1, .7, .45, .3][T.smash]; T.mesh.scale.set(1 + (1 - s) * .3, s, 1 + (1 - s) * .5); T.mesh.material.color.set(T.smash >= 2 ? MAT.root.inside : '#b08a58'); settle(T);
+  T.name = ['Root', 'Bruised root', 'Smashed root', 'Root pulp'][T.smash];
+  return { text: T.smash >= 2 ? `The root bursts into wet fibres. Juice runs out onto ${ui.place === 'stone' ? 'the stone' : 'the ground'}${ui.place === 'stone' ? '' : ' and soaks away'}. ${ui.place === 'stone' ? 'On the flat stone you could press the rest out.' : 'On a flat stone you could catch it better.'} The fibres could be pulled apart.` : 'The root splits and bruises. A few drops of juice.', cls: 'good' }; }
+function pressGrind(A, T, f) {
+  if (T && T.kind === 'root') { if (T.smash < 1) return { text: 'The whole root just rolls away under the stone. Crush it first.' }; if (T.juice <= 0) return { text: 'Nothing more comes out. Only dry fibres are left.' };
+    T.juice = 0; puddle(T.mesh.position); return { text: 'Leaning on the stone, they grind the pulp against the flat rock. Juice gathers in a shallow dip of the stone: bitter and sticky. Something hollow would carry it away.', cls: 'good' }; }
+  if (A.kind === 'stone' && (!T || T.kind === 'stone')) { const S = T || A; if (S.kind !== 'stone') return { text: 'Nothing comes of it.' };
+    // grinding on the rough flat stone flattens and smooths the face that touches it
+    const z = fakeZone(S); const nW = V(0, -1, 0), low = new THREE.Box3().setFromObject(S.mesh).min.y, pW = V(S.mesh.position.x, low + .004 + .004 * f, S.mesh.position.z);
+    const c = cutStone(S, nW, pW); if (c.B.length < 4) return { text: 'It slides about.' }; removeObj(S); const g = pieceFrom(S, c.B, c.cutsB.map((k, i, arr) => i === arr.length - 1 ? Object.assign(k, { ground: true }) : k), { name: S.name.replace(/^(Ground )?/, 'Ground '), edge: Math.min(1, (S.edge || 0) * 1.1), scars: S.scars, groundF: (S.groundF || 0) + 1 }); settle(g); ui.sel = g;
+    return { text: `They grind it round and round on the flat stone with sand and water. Slowly one face goes flat and smooth.${g.edge > .3 ? ' The edge comes out tougher and keener.' : ''}`, cls: 'good' }; }
+  return { text: 'Nothing comes of it.' }; }
+let puddles = []; function puddle(p) { const m = new THREE.Mesh(new THREE.CircleGeometry(.03, 24), new THREE.MeshStandardMaterial({ color: '#d8c070', roughness: .15, transparent: true, opacity: .75 })); m.rotation.x = -Math.PI / 2; m.position.set(p.x + .03, topY() + .0008, p.z); scene.add(m); puddles.push(m); }
+function snapStick(T, at) { const lp = T.mesh.worldToLocal(at.pW.clone()).x, l1 = T.len / 2 + lp, l2 = T.len / 2 - lp; removeObj(T);
+  const mk = (len, off) => { const s = makeStick(Math.max(.03, len), T.r, { name: 'Broken stick' }); s.mesh.quaternion.copy(T.mesh.quaternion); s.mesh.position.copy(T.mesh.position).add(V(off, 0, 0).applyQuaternion(T.mesh.quaternion)); s.mesh.material.color.set(MAT.stick.skin); settle(s); return s; };
+  const a = mk(l1, -T.len / 2 + l1 / 2 - .01), b = mk(l2, T.len / 2 - l2 / 2 + .01); ui.sel = a; return { text: 'Snap! The stick breaks in two, with sharp splintered ends.', cls: 'good' }; }
+function scrape(A, T, at, f) { if (!T) return { text: 'There is nothing to scrape.' };
+  if (T.kind === 'stick') { if (at.kind !== 'end') return { text: 'Shavings curl off the middle of the stick. Scraping one end would shape a point.' }; T.point = clamp(T.point + A.edge * (.25 + .25 * PEOPLE[ui.who].skill), 0, 1);
+    const tipGeo = T.mesh.geometry, pos = tipGeo.attributes.position, sign = Math.sign(at.t); for (let i = 0; i < pos.count; i++) { const x = pos.getX(i) * sign; if (x > T.len / 2 - .05) { const k = 1 - T.point * (x - (T.len / 2 - .05)) / .05; pos.setY(i, pos.getY(i) * Math.max(.08, k)); pos.setZ(i, pos.getZ(i) * Math.max(.08, k)); } } pos.needsUpdate = true; tipGeo.computeVertexNormals();
+    T.name = T.point > .7 ? 'Pointed stick' : 'Half-pointed stick'; return { text: T.point > .7 ? 'Curl by curl, the end comes to a sharp point.' : `Shavings curl off. The end is getting thinner${A.edge < .5 ? ', slowly: a sharper edge would cut faster' : ''}.`, cls: 'good' }; }
+  if (T.kind === 'root') return { text: 'The skin of the root peels off in strips. The white flesh underneath is juicy.' };
+  if (T.kind === 'stone') return { text: 'The edge squeals on the stone and gets blunt.' }; return { text: 'Nothing happens.' }; }
+// ------------------------------------------------------------------ what a thing is good for, from its shape and stuff
+function goodFor(o) { const s = sizeOf(o), big = Math.max(s.x, s.y, s.z), out = {};
+  if (o.kind === 'stone') { const hand = clamp(1 - Math.abs(o.mass - .45) / .6, 0, 1), round = o.cuts.length ? .4 : 1;
+    out.cut = Math.round(100 * o.edge * clamp(big / .05, .3, 1)); out.scrape = Math.round(85 * o.edge); out.pound = Math.round(100 * hand * round * MAT[o.mat].tough);
+    out.chop = Math.round(100 * o.edge * clamp(o.mass / .5, 0, 1) * .8); out.throw = Math.round(60 * clamp(1 - Math.abs(o.mass - .3) / .5, 0, 1)); }
+  if (o.kind === 'stick') { out.dig = Math.round(30 + 50 * o.point); out.pierce = Math.round(60 * o.point * clamp(o.len / .3, 0, 1)); out.throw = Math.round(20 * clamp(o.len / .3, 0, 1)); }
+  if (o.kind === 'root') { out.eat = o.smash >= 2 ? 40 : 20; out.bind = o.smash >= 2 ? 25 : 0; }
+  return out; }
+const GW = { cut: 'Cutting', scrape: 'Scraping', pound: 'Pounding', chop: 'Chopping', throw: 'Throwing', dig: 'Digging', pierce: 'Stabbing', eat: 'Eating', bind: 'Tying (fibres)' };
+// ------------------------------------------------------------------ panels
+function say(t, cls) { $('log').insertAdjacentHTML('afterbegin', `<p class="${cls || ''}">${esc(t)}</p>`); }
+function refresh() {
+  $('place').innerHTML = [['ground', 'On the ground'], ['stone', 'A big flat stone']].map(([k, n]) => `<button data-pl="${k}" class="${ui.place === k ? 'on' : ''}">${n}</button>`).join('');
+  $('placeNote').textContent = ui.place === 'stone' ? 'Found near rocks or in a cave. Steadier aim, and you can press and grind on it.' : 'Anywhere. Rough work only: hit, throw against, scrape.';
+  $('who').innerHTML = PEOPLE.map((p, i) => `<button data-w="${i}" class="${ui.who === i ? 'on' : ''}" title="${esc(p.says)}">${esc(p.name)}</button>`).join('') + `<div class="note">${esc(PEOPLE[ui.who].name)} ${esc(PEOPLE[ui.who].says)}. Skill decides how well the blow lands where you aim.</div>`;
+  $('bring').innerHTML = [['cobble', 'Oval cobble'], ['smallcobble', 'Small cobble'], ['flint', 'Flint nodule'], ['root', 'Root'], ['stick', 'Dry stick']].map(([k, n]) => `<button data-b="${k}">${n}</button>`).join('');
+  $('objs').innerHTML = objs.map(o => `<div class="obj ${ui.sel === o ? 'sel' : ''}" data-o="${o.id}"><span>${esc(o.name)}</span><small class="note">${o.mass >= .1 ? (o.mass).toFixed(2) + ' kg' : Math.round(o.mass * 1000) + ' g'}</small></div>`).join('') || '<p class="note">Nothing yet.</p>';
+  const o = ui.sel; if (o && objs.includes(o)) { const s = sizeOf(o), g = goodFor(o);
+    $('card').style.display = ''; $('card').innerHTML = `<h1>${esc(o.name)}</h1><div class="note">${esc(MAT[o.mat].note)}</div>
+      <div class="row"><span>Weight</span><b>${o.mass >= .1 ? o.mass.toFixed(2) + ' kg' : Math.round(o.mass * 1000) + ' g'}</b></div><div class="row"><span>Size</span><b>${Math.round(s.x * 100)} × ${Math.round(s.z * 100)} × ${Math.round(s.y * 100)} cm</b></div>
+      ${o.kind === 'stone' ? `<div class="row"><span>Edge</span><b>${o.edge > .75 ? 'razor sharp' : o.edge > .5 ? 'sharp' : o.edge > .2 ? 'rough' : 'none, rounded'}</b></div>` : ''}
+      <h3>Good for</h3>${Object.entries(g).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<div class="row"><span>${GW[k]}</span><span class="bar"><i style="width:${v}%"></i></span><b>${v}</b></div>`).join('') || '<p class="note">Nothing much, as it is.</p>'}
+      <div style="margin-top:8px"><button id="tL">Turn ⟲</button><button id="tR">⟳</button><button id="tF">Flip</button><button id="tX">Put away</button></div>`;
+    $('tL').onclick = () => turn(o, 'y', .6); $('tR').onclick = () => turn(o, 'y', -.6); $('tF').onclick = () => turn(o, 'x', Math.PI); $('tX').onclick = () => { removeObj(o); refresh(); };
+  } else $('card').style.display = 'none';
+  const a = ui.arrow; $('act').style.display = a ? 'block' : 'none';
+  if (a) { const why = actOk(ui.act, a);
+    $('act').innerHTML = `<h3 style="margin-top:0">From ${esc(a.from.o.name.toLowerCase())}, ${esc(a.from.label)}</h3><h3>To ${a.to.o ? esc(a.to.o.name.toLowerCase()) + ', ' : ''}${esc(a.to.label)}</h3>
+      <div>${Object.entries(ACTS).map(([k, A]) => { const w = actOk(k, a); return `<button data-a="${k}" class="${ui.act === k ? 'on' : ''}" ${w ? 'disabled' : ''} title="${esc(w || A.note)}">${A.name}</button>`; }).join('')}</div>
+      <div class="note">${esc(ACTS[ui.act].note)}</div>
+      ${ui.act === 'scrape' ? '' : `<h3>Force: <span id="fw">${forceWord(ui.force)}</span></h3><input type="range" id="force" min="0" max="100" value="${Math.round(ui.force * 100)}">`}
+      <button class="primary" id="doIt" ${why ? 'disabled' : ''}>${why ? esc(why) : `${esc(PEOPLE[ui.who].name)} does it`}</button><button id="cancel" style="width:100%;margin-top:4px">Cancel</button>`;
+    $('act').querySelectorAll('[data-a]').forEach(x => x.onclick = () => { ui.act = x.dataset.a; refresh(); });
+    if ($('force')) $('force').oninput = e => { ui.force = e.target.value / 100; $('fw').textContent = forceWord(ui.force); };
+    $('doIt').onclick = doIt; $('cancel').onclick = () => { ui.arrow = null; drawArrow(); refresh(); }; }
+  document.querySelectorAll('[data-pl]').forEach(x => x.onclick = () => { ui.place = x.dataset.pl; buildBench(); refresh(); });
+  document.querySelectorAll('[data-w]').forEach(x => x.onclick = () => { ui.who = +x.dataset.w; refresh(); });
+  document.querySelectorAll('[data-b]').forEach(x => x.onclick = () => { ui.sel = bring(x.dataset.b); refresh(); });
+  document.querySelectorAll('[data-o]').forEach(x => x.onclick = () => { ui.sel = objs.find(o => o.id == x.dataset.o); refresh(); });
+}
+function turn(o, ax, a) { const q = new THREE.Quaternion().setFromAxisAngle(ax === 'y' ? V(0, 1, 0) : V(1, 0, 0), a); o.mesh.quaternion.premultiply(q); settle(o); }
+$('reset').onclick = () => { for (const o of objs.slice()) removeObj(o); for (const p of puddles) scene.remove(p); puddles = []; ui.arrow = null; drawArrow(); refresh(); };
+function resize() { ren.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+addEventListener('resize', resize); resize(); placeCam(); buildBench();
+bring('cobble'); bring('smallcobble'); bring('flint'); bring('root'); ui.sel = objs[0];
+say('Try it: drag from the small cobble to the edge of the flint nodule, pick Hit, and let Rina do it. Then try the middle of the big cobble, hard.');
+refresh();
+(function loop(t) { fireLight.intensity = .5 + .15 * Math.sin(t / 130) + .08 * Math.sin(t / 47); ren.render(scene, cam); requestAnimationFrame(loop); })(0);
+window.__bench = { arrow: (ai, bi, act, force) => { const top = o => { const bb = new THREE.Box3().setFromObject(o.mesh), c = V(0, 0, 0); bb.getCenter(c); const h = new THREE.Raycaster(c.clone().setY(1), V(0, -1, 0)).intersectObject(o.mesh)[0]; return zoneAt(o, h); };
+  const A = objs[ai], B = bi == null ? null : objs[bi]; ui.arrow = { from: top(A), to: B ? top(B) : { o: null, kind: 'bench', label: 'the flat stone', pW: A.mesh.position.clone().setY(topY()) } }; ui.act = act || 'hit'; ui.force = force == null ? .5 : force; refresh(); }, THREE, cutStone, volume, hullOf, scr: (o, dx, dy) => { const bb = new THREE.Box3().setFromObject(o.mesh), c = V(0, 0, 0), s = V(0, 0, 0); bb.getCenter(c); bb.getSize(s); c.x += (dx || 0) * s.x / 2; c.z += (dy || 0) * s.z / 2; c.y = bb.max.y - .002; c.project(cam); return [(c.x + 1) / 2 * innerWidth, (1 - c.y) / 2 * innerHeight]; }, objs: () => objs, ui, resolve, bring, refresh, zoneAt, doIt };
+</script>
+</body>
+</html>
