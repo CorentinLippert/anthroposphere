@@ -427,6 +427,10 @@ function pendingStep(R, b) {
   msg(R, st.kiln ? `The fire builders put ${P.who}'s idea to work. The band is ready to talk about something new.` : st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
 function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
+// tools and the ways of making them are now seen at work and worked out on the making bench, not combined here
+const BENCH_TECH = new Set(['knapHeavy', 'knapThin', 'point', 'split', 'rub', 'harden', 'lash', 'wedge', 'wedgeLash', 'cross', 'string', 'weave', 'scrape', 'grind', 'twist', 'shapePot']);
+const benchTech = k => BENCH_TECH.has(k);
+const BENCH_SAYS = 'They nod, but it is work for the hands, not for talk: ways of making things show themselves at work and are worked out on the making bench.';
 function experiment(R, b, v, a, c) { const t0 = b.tries || 0, r = experiment0(R, b, v, a, c); if (t0 > 0 && (b.tries || 0) <= 0) { const e = councilEnd(R, b, null); if (r && r.text) r.text += ' ' + e; } return r; }
 function experiment0(R, b, v, a, c) {
   if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
@@ -434,7 +438,8 @@ function experiment0(R, b, v, a, c) {
   if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
-  const [k, why] = judge(b, R, v, a, c);
+  let [k, why] = judge(b, R, v, a, c);
+  if (k && benchTech(k)) { why = BENCH_SAYS; k = null; }
   if (k && p) { giveSkill(p, k, 1); (b.skillMax = b.skillMax || {})[k] = Math.max(b.skillMax[k] || 0, 1); }
   const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
@@ -465,7 +470,7 @@ function hintNext(R, b) {
   const wt = typeof wonderTargets === 'function' ? wonderTargets(b) : {}; let first = null;
   for (const v of order) for (const a of keys) for (const c of (VERBS[v].two ? keys : [null])) {
     if (c === a && !(b.items[a] >= 2)) continue;
-    const [k] = judge(b, R, v, a, c); if (!k) continue;
+    const [k] = judge(b, R, v, a, c); if (!k || benchTech(k)) continue;
     const q = wt[k]; if (!q && first) continue; // an idea that answers what people keep asking comes first
     const lead = q ? `Thinking about ${q.who === who ? 'their own' : q.who + "'s"} question ("${needQuestion(q.need)}"), ` : '';
     const text = lead + (VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`);

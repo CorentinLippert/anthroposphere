@@ -33,6 +33,7 @@ function prepBlock(b, key) { const P = PREP[key]; // why a step cannot be done r
   for (const c in (P.need || {})) if (makeAbility(b, c) < P.need[c]) return { cut: 'needs a sharp edge (a flint flake would do)', pierce: 'needs a sharp point', pound: 'needs a stone to hit with' }[c] || 'needs a better tool';
   if (P.needFire && !b.fire.lit) return 'needs a burning fire';
   if (P.needCord && !(typeof hasCord === 'function' && hasCord(b))) return 'needs a cord';
+  if (P.needKiln) { const T = typeof kilnBest === 'function' ? kilnBest(b) : 0; if (T < P.needKiln) return `needs a kiln near camp that reaches ${P.needKiln} °C`; if (!knows(b, 'fireClay')) return 'nobody has seen clay turn to stone in a kiln yet (test a pot in one)'; }
   return '';
 }
 const CONCEPTS = { // fire first. roles: from = piece kinds that fit, steps = steps that make sense for it
@@ -56,12 +57,16 @@ const CONCEPTS = { // fire first. roles: from = piece kinds that fit, steps = st
              tinder: { name: 'Tinder', from: ['f:fungus', 'bark', 'grass'], steps: ['fungus', 'shred', 'dryFire'] } } },
 };
 // ---- what is on hand for a role: lots of raw pieces, or finds
-function pieceName(k) { return k.startsWith('f:') ? (typeof FIND_NAME !== 'undefined' && FIND_NAME[k.slice(2)]) || k.slice(2) : RAW[k] ? RAW[k].name : k; }
+const kindOf = k => (k && k.startsWith('mk') ? '@cord' : k); // a made cord can go into a role that asks for '@cord'
+const prepOn = (P, k) => P.on.includes(kindOf(k));
+function pieceName(k) { if (k === '@cord') return 'Cord you made'; if (k.startsWith('mk')) return 'Cord'; return k.startsWith('f:') ? (typeof FIND_NAME !== 'undefined' && FIND_NAME[k.slice(2)]) || k.slice(2) : RAW[k] ? RAW[k].name : k; }
 function choicesFor(b, role) { // [{k, sp, label, n, q, dry}]
   const out = [];
   for (const k of role.from) {
     if (k.startsWith('f:')) { const f = k.slice(2); if (knownFind(b, f)) out.push({ k, sp: '-', label: pieceName(k), n: b.finds[f].n, q: .7, dry: .8 }); continue; }
+    if (k === '@cord') { for (const dk in b.designs) { const dd = b.designs[dk]; if (dd.props.isCord && (b.items[dk] || 0) >= 1) out.push({ k: dk, sp: '-', label: dd.name, n: b.items[dk], q: clamp(dd.props.dur || .6, 0, 1), dry: .9 }); } continue; }
     if (typeof matState === 'function' && matState(b, k) < 2) continue; // never looked at: not on the bench
+    if (!PIECES[k]) { if ((b.items[k] || 0) >= 1) out.push({ k, sp: '-', label: RAW[k].name, n: b.items[k], q: .6, dry: .85 }); continue; } // no kinds of it (grass, hide, clay...)
     for (const o of lotList(b, k)) out.push({ k, sp: o.sp, label: (o.name ? o.name.split(' ')[0] + ' ' : '') + RAW[k].name.toLowerCase(), n: o.n, q: o.q, dry: o.dry });
   }
   return out;
@@ -69,10 +74,11 @@ function choicesFor(b, role) { // [{k, sp, label, n, q, dry}]
 // ---- the piece as it will come out, given the steps and a maker's skill
 function preparePiece(b, ch, steps, skillFn) {
   const pc = { k: ch.k, sp: ch.sp, q: ch.q, dry: ch.dry, steps: [] };
-  for (const s of steps) { const P = PREP[s]; if (!P || !P.on.includes(ch.k)) continue; if (P.after && !pc.steps.includes(P.after) && !pc.stripped) continue; if (prepBlock(b, s)) continue;
-    P.fx(pc, skillFn(P.skill || 'carve'), b); pc.steps.push(s); }
+  for (const s of steps) { const P = PREP[s]; if (!P || !prepOn(P, ch.k)) continue; if (P.after && !pc.steps.includes(P.after) && !(P.after === 'strip' && pc.stripped)) continue; if (prepBlock(b, s)) continue;
+    P.fx(pc, skillFn(P.op || P.skill || 'carve'), b); pc.steps.push(s); }
   return pc;
 }
+function roleNeed(d, r) { return Math.max(1, ...d.parts[r].steps.map(s => (PREP[s] && PREP[s].n) || 1)); } // twisting a cord takes three strands, weaving takes six
 function stepDays(design) { let d = 0; for (const r in design.parts) for (const s of design.parts[r].steps) d += PREP[s] ? PREP[s].days : 0; return d + .2; }
 // ---- judging a kit: real reasons in plain words
 function woodOf(pc) { return WOODS[pc.sp] || null; }
@@ -136,23 +142,29 @@ function fireMaker(b) { // the adult most practised at making fire, or else at c
   let best = null, v = -1; for (const p of b.people) if (p.age >= 14 && !p.ord) { const s = skillOf(p, 'fire') * 2 + skillOf(p, 'carve') + (p.apt && p.apt.craft || 0) * .1; if (s > v) { v = s; best = p; } } return best;
 }
 function mDice(R, b) { b.mkDice = (b.mkDice || 0) + 1; return hash2(R.day, b.mkDice, 4242 + regionSeed(R) % 100000); }
+function makerFor(b, c) { return CONCEPTS[c].goal === 'tool' && typeof toolMaker === 'function' ? toolMaker(b, c) : fireMaker(b); }
 function startMaking(R, b, d) { // take the pieces now; the maker works on it for some days
-  const who = fireMaker(b); if (!who) return 'Nobody old enough to make it.';
-  for (const r in d.parts) { const ch = designChoice(b, d, r); if (!ch || ch.n < .5 || (!ch.k.startsWith("f:") && (b.items[ch.k] || 0) < .5)) return `Not enough ${d.parts[r].k ? pieceName(d.parts[r].k).toLowerCase() : 'pieces'} for the ${CONCEPTS[d.concept].roles[r].name.toLowerCase()}.`; }
-  const sk = k => skillOf(who, k), parts = {};
-  for (const r in d.parts) { const ch = designChoice(b, d, r); parts[r] = preparePiece(b, ch, d.parts[r].steps, k => clamp(sk(k) + (mDice(R, b) - .5) * .2, 0, 1));
-    if (ch.k.startsWith('f:')) useFind(R, b, ch.k.slice(2), 1); else { const L = b.lots[ch.k][ch.sp]; useItem(b, ch.k, 1); if (L) L.n = Math.max(0, L.n - 1);
-      const waste = d.parts[r].steps.reduce((a, s) => a + (PREP[s] && PREP[s].waste || 0), 0); if (waste) R.litC[b.camp] += RAW[ch.k].C * Math.min(.9, waste); /* shavings and chips go back to the ground */ } }
-  b.making = b.making || []; b.making.push({ did: d.id, who: who.id, left: Math.ceil(stepDays(d) * 3), parts });
-  lifeLog(R, who, `Started making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`);
-  msg(R, `${nameOf(R, who)} starts making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`); return '';
+  const C = CONCEPTS[d.concept], who = makerFor(b, d.concept); if (!who) return 'Nobody old enough to make it.';
+  for (const r in d.parts) { const role = C.roles[r]; if (!d.parts[r].k) { if (role.opt) continue; return `Pick something for the ${role.name.toLowerCase()}.`; }
+    const ch = designChoice(b, d, r), need = roleNeed(d, r); if (!ch || ch.n < need - .5 || (!ch.k.startsWith("f:") && (b.items[ch.k] || 0) < need - .5)) return `Not enough ${pieceName(d.parts[r].k).toLowerCase()} for the ${role.name.toLowerCase()}${need > 1 ? ` (it takes ${need})` : ''}.`; }
+  const sk = k => skillOf(who, k), parts = {}; let held = 0;
+  for (const r in d.parts) { if (!d.parts[r].k) continue; const ch = designChoice(b, d, r), need = roleNeed(d, r); parts[r] = preparePiece(b, ch, d.parts[r].steps, k => clamp(sk(k) + (mDice(R, b) - .5) * .2, 0, 1));
+    if (ch.k.startsWith('f:')) useFind(R, b, ch.k.slice(2), 1); else { const L = b.lots && b.lots[ch.k] && b.lots[ch.k][ch.sp], c0 = itemC(b, ch.k), got = useItem(b, ch.k, need); if (L) L.n = Math.max(0, L.n - got);
+      const waste = Math.min(.9, d.parts[r].steps.reduce((a, s) => a + (PREP[s] && PREP[s].waste || 0), 0)); if (waste) R.litC[b.camp] += c0 * got * waste; /* shavings and chips go back to the ground */
+      held += c0 * got * (1 - waste); } }
+  if (C.goal === 'tool') b.C += held; // what goes into a tool stays with the band while it is being made
+  b.making = b.making || []; b.making.push({ did: d.id, who: who.id, left: Math.max(1, Math.ceil(stepDays(d) * (C.goal === 'tool' ? 2 : 3))), parts, held });
+  lifeLog(R, who, `Started making ${C.short.toLowerCase()} version ${d.ver}.`);
+  msg(R, `${nameOf(R, who)} starts making ${C.short.toLowerCase()} version ${d.ver}.`); return '';
 }
 function makeStep(R, b) {
   if (typeof fireQuestStep === 'function') fireQuestStep(R, b);
+  if (typeof toolStep === 'function') toolStep(R, b); // tools seen at work, and broken tools replaced
   if (!b.making) return;
-  for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; continue; } m.left--; }
+  for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; if (m.held) { b.C -= m.held; R.litC[b.camp] += m.held; } continue; } m.left--; }
   for (const m of b.making.filter(m => m.left <= 0)) {
     if (m.lost) continue; const d = b.mkDesigns.find(x => x.id === m.did), who = b.people.find(p => p.id === m.who);
+    if (CONCEPTS[d.concept].goal === 'tool') { finishTool(R, b, m, d, who); continue; }
     b.kits = b.kits || []; b.kits.push({ id: 'k' + (b.mkSeq = (b.mkSeq || 0) + 1), did: m.did, concept: d.concept, ver: d.ver, parts: m.parts, used: 0, tries: 0, made: R.day, maker: m.who });
     msg(R, `${nameOf(R, who)} finished ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`, 'good');
   }
@@ -184,9 +196,10 @@ function tryKit(R, b, kit, who) {
 function pronounOf(p) { return typeof pronoun === 'function' ? pronoun(p, 'their') : 'their'; }
 // ---- the council talks over how fire could be made: an agreed idea becomes something to build on the bench
 function proposableConcepts(b) { // only what someone has actually seen happen can be talked over
-  const out = [], has = k => (b.mkIdeas || []).includes(k), found = b.mkFound || [];
+  const out = [], has = k => (b.mkIdeas || []).includes(k), found = [...new Set(b.mkFound || [])];
   for (const k of ['strike', 'handDrill', 'plough']) if (found.includes(k) && !has(k)) out.push(k);
   if (!has('bowDrill') && has('handDrill') && typeof hasCord === 'function' && hasCord(b)) out.push('bowDrill');
+  for (const k of found) if (CONCEPTS[k] && CONCEPTS[k].goal === 'tool' && !has(k)) out.push(k);
   return out;
 }
 const CONCEPT_TALK = {
@@ -198,9 +211,10 @@ const CONCEPT_TALK = {
 function agreeConcept(R, b, k) {
   const first = !(b.mkIdeas || []).length; // the first fire idea is talked over at once: nothing matters more
   if (!first && (b.tries || 0) < 1) return 'No topics left tonight. The council meets again ' + meetWhen(R, b) + '.';
-  if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
-  const t = CONCEPT_TALK[k](who);
-  msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
+  if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = (b.mkSeer && b.mkSeer[k] && b.people.find(q => q.id === b.mkSeer[k])) || makerFor(b, k), who = p ? nameOf(R, p) : 'Someone';
+  const t = CONCEPT_TALK[k] ? CONCEPT_TALK[k](who) : toolTalk(k, who);
+  if (CONCEPTS[k].goal === 'tool') toolAgreed(R, b, k, p, who);
+  msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.${CONCEPTS[k].goal === 'tool' ? ' Work it out on the making bench.' : ''}`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';
 }
 // ================= the fire quest: the rain drowned the fire they carried; three ways back to it =================

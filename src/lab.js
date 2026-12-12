@@ -96,7 +96,7 @@ function renderLab() {
     } else h += `<p class="note">They are putting it into practice: ${dur(ps.left)} more.</p>`;
     $('lPend').innerHTML = h + '</div>';
     $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
-    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openBench(); };
+    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openMake(); };
     if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
   } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again ${meetWhen(R, b)}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';
@@ -129,7 +129,7 @@ function renderLab() {
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
   const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
-  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
+  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([k, v]) => !v.use && !LAB_GONE.has(k)).map(chip).join(''); addSyms($('lVerbs'), 22);
   $('lTalkA').onclick = () => labDiscuss(L.a);
   $('lVerbs').querySelectorAll('button[data-v]').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
@@ -160,6 +160,7 @@ function renderLab() {
     if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
   
 }
+const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
 function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
 // the council talk: what they see in it, then your suggestions one at a time
 function renderTalk(b, L) {

@@ -485,6 +485,7 @@ function refreshTalk(force) {
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   if (typeof proposableConcepts === 'function') h += fireBoxHtml(b);
+  if (typeof toolBoxHtml === 'function') h += toolBoxHtml(b);
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
@@ -611,7 +612,8 @@ function drawPortrait(cv, b, season) {
 
 // ------------------------------------------------------------- the workbench (free-form design)
 let bench = null;
-function openBench() { if (!R) return; $('bWho').textContent = ui.designer ? 'with ' + ui.designer : ''; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
+function openBench() { if (typeof openMake === 'function') return openMake(); if (!R) return; // the old free-form workbench is replaced by the making bench
+   $('bWho').textContent = ui.designer ? 'with ' + ui.designer : ''; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
 function closeBench() { $('bench').classList.remove('on'); setSpeed(ui.wasSpeed || 1); refreshPanels(true); }
 $('bClose').onclick = closeBench; $('bClear').onclick = () => { bench = { parts: [], joints: [], cross: false, name: '', qty: 1 }; renderBench(); };
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };

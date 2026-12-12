@@ -140,7 +140,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .mBench{border-color:var(--fire)!important;color:var(--fire)}.cFire{border:1px solid var(--fire)!important;box-shadow:0 0 0 1px rgba(240,150,60,.25)}
 .mkRole{border-bottom:1px dotted var(--line);padding:8px 0 10px}.mkRole h3{margin:0 0 6px}#mk .chip{margin:3px 4px 3px 0;cursor:pointer}#mk .chip.on{border-color:var(--fire);background:#3a2c14;color:#fbeed2}#mk .chip small{color:var(--mute)}#mk .chip:disabled{opacity:.45;cursor:not-allowed}
-.mkProf{display:grid;gap:4px}.mkProf div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:4px 0}.mkProf b{color:var(--fire)}.mkWhy{margin:8px 0 0 18px;color:#e0b070;font-size:14px}.mkKit{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.mkKit small{grid-column:1;color:var(--mute)}.mkKit button{grid-row:1/3;grid-column:2}
+.mkProf{display:grid;gap:4px}.mkProf div{display:flex;justify-content:space-between;border-bottom:1px dotted var(--line);padding:4px 0}.mkProf b{color:var(--fire)}.mkWhy{margin:8px 0 0 18px;color:#e0b070;font-size:14px}.mkKit{display:grid;grid-template-columns:1fr auto;gap:4px;align-items:center;padding:6px 0;border-bottom:1px dotted var(--line)}.mkKit small{grid-column:1;color:var(--mute)}.mkTool{padding:6px 0;border-bottom:1px dotted var(--line)}.mkTool small{display:block;color:var(--mute)}.mkTool button{min-height:0;padding:0 7px;margin:0 3px}.mkBar{flex:1;margin:0 10px;height:7px;align-self:center;background:#2a2a24;border-radius:4px;overflow:hidden}.mkBar i{display:block;height:100%;background:var(--fire)}.mkKit button{grid-row:1/3;grid-column:2}
 .kgrid{display:grid;grid-template-columns:minmax(230px,.8fr) minmax(380px,1.5fr) minmax(260px,.9fr);gap:18px;padding:16px}
 @media(max-width:1100px){.kgrid{grid-template-columns:1fr}}
 .ksec{width:100%;height:300px;display:block;border-radius:12px;background:#17221d}
@@ -3633,6 +3633,9 @@ function itemProps(band, key) {
 function shapePart(band, part) {
   const base = itemProps(band, part.src); if (!base) return null;
   const p = Object.assign({}, base); p.ops = part.ops.slice();
+  // a real piece: its tree species and how good it is (from the making bench)
+  if (part.sp && typeof WOODS !== 'undefined' && WOODS[part.sp] && p.cls === 'wood') { const W = WOODS[part.sp]; p.hard = W.hard; p.tough = W.tough; p.flex = W.flex; p.spName = W.name; }
+  if (part.q != null) { p.tough = Math.min(1, (p.tough || .5) * (.7 + .45 * part.q)); if (p.knap) p.knap = Math.min(1, p.knap * (.75 + .35 * part.q)); if (p.cord) p.cord = Math.min(1, p.cord * (.75 + .35 * part.q)); }
   for (const o of part.ops) { const op = OPS[o]; if (op && opApplies(op, p)) op.f(p); }
   return p;
 }
@@ -3991,7 +3994,7 @@ function bandStep(R, planet) {
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);
   // --- keep the stock the player asked for: queue another when one breaks or runs short
-  for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
+  for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
   let cl = b.jobs.craft + idle * .3;
   // kilns and fire pits under construction take the makers' time first
@@ -4597,6 +4600,10 @@ function pendingStep(R, b) {
   msg(R, st.kiln ? `The fire builders put ${P.who}'s idea to work. The band is ready to talk about something new.` : st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
 function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
+// tools and the ways of making them are now seen at work and worked out on the making bench, not combined here
+const BENCH_TECH = new Set(['knapHeavy', 'knapThin', 'point', 'split', 'rub', 'harden', 'lash', 'wedge', 'wedgeLash', 'cross', 'string', 'weave', 'scrape', 'grind', 'twist', 'shapePot']);
+const benchTech = k => BENCH_TECH.has(k);
+const BENCH_SAYS = 'They nod, but it is work for the hands, not for talk: ways of making things show themselves at work and are worked out on the making bench.';
 function experiment(R, b, v, a, c) { const t0 = b.tries || 0, r = experiment0(R, b, v, a, c); if (t0 > 0 && (b.tries || 0) <= 0) { const e = councilEnd(R, b, null); if (r && r.text) r.text += ' ' + e; } return r; }
 function experiment0(R, b, v, a, c) {
   if (b.pending) return { ok: false, text: `First they want to put ${b.pending.who}'s idea into practice.` };
@@ -4604,7 +4611,8 @@ function experiment0(R, b, v, a, c) {
   if ((RAW[a] && matState(b, a) < 2) || (c && RAW[c] && matState(b, c) < 2)) return { ok: false, text: 'Talk it over together first.' };
   if (!expHas(b, a) || (VERBS[v].two && !(c && expHas(b, c)))) return { ok: false, text: 'You do not have that.' };
   b.tries--; const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
-  const [k, why] = judge(b, R, v, a, c);
+  let [k, why] = judge(b, R, v, a, c);
+  if (k && benchTech(k)) { why = BENCH_SAYS; k = null; }
   if (k && p) { giveSkill(p, k, 1); (b.skillMax = b.skillMax || {})[k] = Math.max(b.skillMax[k] || 0, 1); }
   const what = `${VERBS[v].name.toLowerCase()}${c ? ' ' : ''}`;
   b.tried = b.tried || []; b.tried.unshift({ who, v, a, c, k, day: R.day }); b.tried.length = Math.min(b.tried.length, 12);
@@ -4635,7 +4643,7 @@ function hintNext(R, b) {
   const wt = typeof wonderTargets === 'function' ? wonderTargets(b) : {}; let first = null;
   for (const v of order) for (const a of keys) for (const c of (VERBS[v].two ? keys : [null])) {
     if (c === a && !(b.items[a] >= 2)) continue;
-    const [k] = judge(b, R, v, a, c); if (!k) continue;
+    const [k] = judge(b, R, v, a, c); if (!k || benchTech(k)) continue;
     const q = wt[k]; if (!q && first) continue; // an idea that answers what people keep asking comes first
     const lead = q ? `Thinking about ${q.who === who ? 'their own' : q.who + "'s"} question ("${needQuestion(q.need)}"), ` : '';
     const text = lead + (VERBS[v].use ? `${who} keeps weighing the ${nm(a)} in one hand, wondering what it could be good for. Talk it over at the council.` : c ? `${who} keeps putting the ${nm(a)} and the ${nm(c)} side by side, thinking about what one could do to the other.` : `${who} keeps turning the ${nm(a)} over, thinking about what could be done to it.`);
@@ -4883,8 +4891,8 @@ function kilnRun(R, b, k, load, n) {
 // Nobody starts wise. People gain experience in what they do; after enough of it, at a gathering, one may see further
 // than the rest in that discipline. They then speak at the council, and the player reaches the matching design work through them.
 const DISC = {
-  craft:   { name: 'Crafting', who: 'maker', idea: 'sees new tools in the things they make', opens: 'bench', fx: 'Opens the workbench: design your own tools and objects.' },
-  weapons: { name: 'Weapon crafting', who: 'weapon maker', idea: 'dreams of weapons that reach further and strike harder', opens: 'bench', fx: 'Opens the workbench, and weapons they make hold up longer.' },
+  craft:   { name: 'Crafting', who: 'maker', idea: 'sees new tools in the things they make', fx: 'Notices new uses at work more often, and the things they make turn out better.' },
+  weapons: { name: 'Weapon crafting', who: 'weapon maker', idea: 'dreams of weapons that reach further and strike harder', fx: 'Spears and bows they make turn out better.' },
   build:   { name: 'Building', who: 'builder', idea: 'sees how stones, clay and earth could hold heat and shelter', opens: 'kiln', fx: 'Opens the fire pit and kiln designer.' },
   hunt:    { name: 'Hunting', who: 'hunter', idea: 'reads tracks like others read faces', fx: 'Hunters bring back a fifth more.' },
   gather:  { name: 'Gathering', who: 'gatherer', idea: 'knows where everything grows and lies', fx: 'Gatherers and foragers bring back a tenth more.' },
@@ -5750,6 +5758,7 @@ function prepBlock(b, key) { const P = PREP[key]; // why a step cannot be done r
   for (const c in (P.need || {})) if (makeAbility(b, c) < P.need[c]) return { cut: 'needs a sharp edge (a flint flake would do)', pierce: 'needs a sharp point', pound: 'needs a stone to hit with' }[c] || 'needs a better tool';
   if (P.needFire && !b.fire.lit) return 'needs a burning fire';
   if (P.needCord && !(typeof hasCord === 'function' && hasCord(b))) return 'needs a cord';
+  if (P.needKiln) { const T = typeof kilnBest === 'function' ? kilnBest(b) : 0; if (T < P.needKiln) return `needs a kiln near camp that reaches ${P.needKiln} °C`; if (!knows(b, 'fireClay')) return 'nobody has seen clay turn to stone in a kiln yet (test a pot in one)'; }
   return '';
 }
 const CONCEPTS = { // fire first. roles: from = piece kinds that fit, steps = steps that make sense for it
@@ -5773,12 +5782,16 @@ const CONCEPTS = { // fire first. roles: from = piece kinds that fit, steps = st
              tinder: { name: 'Tinder', from: ['f:fungus', 'bark', 'grass'], steps: ['fungus', 'shred', 'dryFire'] } } },
 };
 // ---- what is on hand for a role: lots of raw pieces, or finds
-function pieceName(k) { return k.startsWith('f:') ? (typeof FIND_NAME !== 'undefined' && FIND_NAME[k.slice(2)]) || k.slice(2) : RAW[k] ? RAW[k].name : k; }
+const kindOf = k => (k && k.startsWith('mk') ? '@cord' : k); // a made cord can go into a role that asks for '@cord'
+const prepOn = (P, k) => P.on.includes(kindOf(k));
+function pieceName(k) { if (k === '@cord') return 'Cord you made'; if (k.startsWith('mk')) return 'Cord'; return k.startsWith('f:') ? (typeof FIND_NAME !== 'undefined' && FIND_NAME[k.slice(2)]) || k.slice(2) : RAW[k] ? RAW[k].name : k; }
 function choicesFor(b, role) { // [{k, sp, label, n, q, dry}]
   const out = [];
   for (const k of role.from) {
     if (k.startsWith('f:')) { const f = k.slice(2); if (knownFind(b, f)) out.push({ k, sp: '-', label: pieceName(k), n: b.finds[f].n, q: .7, dry: .8 }); continue; }
+    if (k === '@cord') { for (const dk in b.designs) { const dd = b.designs[dk]; if (dd.props.isCord && (b.items[dk] || 0) >= 1) out.push({ k: dk, sp: '-', label: dd.name, n: b.items[dk], q: clamp(dd.props.dur || .6, 0, 1), dry: .9 }); } continue; }
     if (typeof matState === 'function' && matState(b, k) < 2) continue; // never looked at: not on the bench
+    if (!PIECES[k]) { if ((b.items[k] || 0) >= 1) out.push({ k, sp: '-', label: RAW[k].name, n: b.items[k], q: .6, dry: .85 }); continue; } // no kinds of it (grass, hide, clay...)
     for (const o of lotList(b, k)) out.push({ k, sp: o.sp, label: (o.name ? o.name.split(' ')[0] + ' ' : '') + RAW[k].name.toLowerCase(), n: o.n, q: o.q, dry: o.dry });
   }
   return out;
@@ -5786,10 +5799,11 @@ function choicesFor(b, role) { // [{k, sp, label, n, q, dry}]
 // ---- the piece as it will come out, given the steps and a maker's skill
 function preparePiece(b, ch, steps, skillFn) {
   const pc = { k: ch.k, sp: ch.sp, q: ch.q, dry: ch.dry, steps: [] };
-  for (const s of steps) { const P = PREP[s]; if (!P || !P.on.includes(ch.k)) continue; if (P.after && !pc.steps.includes(P.after) && !pc.stripped) continue; if (prepBlock(b, s)) continue;
-    P.fx(pc, skillFn(P.skill || 'carve'), b); pc.steps.push(s); }
+  for (const s of steps) { const P = PREP[s]; if (!P || !prepOn(P, ch.k)) continue; if (P.after && !pc.steps.includes(P.after) && !(P.after === 'strip' && pc.stripped)) continue; if (prepBlock(b, s)) continue;
+    P.fx(pc, skillFn(P.op || P.skill || 'carve'), b); pc.steps.push(s); }
   return pc;
 }
+function roleNeed(d, r) { return Math.max(1, ...d.parts[r].steps.map(s => (PREP[s] && PREP[s].n) || 1)); } // twisting a cord takes three strands, weaving takes six
 function stepDays(design) { let d = 0; for (const r in design.parts) for (const s of design.parts[r].steps) d += PREP[s] ? PREP[s].days : 0; return d + .2; }
 // ---- judging a kit: real reasons in plain words
 function woodOf(pc) { return WOODS[pc.sp] || null; }
@@ -5853,23 +5867,29 @@ function fireMaker(b) { // the adult most practised at making fire, or else at c
   let best = null, v = -1; for (const p of b.people) if (p.age >= 14 && !p.ord) { const s = skillOf(p, 'fire') * 2 + skillOf(p, 'carve') + (p.apt && p.apt.craft || 0) * .1; if (s > v) { v = s; best = p; } } return best;
 }
 function mDice(R, b) { b.mkDice = (b.mkDice || 0) + 1; return hash2(R.day, b.mkDice, 4242 + regionSeed(R) % 100000); }
+function makerFor(b, c) { return CONCEPTS[c].goal === 'tool' && typeof toolMaker === 'function' ? toolMaker(b, c) : fireMaker(b); }
 function startMaking(R, b, d) { // take the pieces now; the maker works on it for some days
-  const who = fireMaker(b); if (!who) return 'Nobody old enough to make it.';
-  for (const r in d.parts) { const ch = designChoice(b, d, r); if (!ch || ch.n < .5 || (!ch.k.startsWith("f:") && (b.items[ch.k] || 0) < .5)) return `Not enough ${d.parts[r].k ? pieceName(d.parts[r].k).toLowerCase() : 'pieces'} for the ${CONCEPTS[d.concept].roles[r].name.toLowerCase()}.`; }
-  const sk = k => skillOf(who, k), parts = {};
-  for (const r in d.parts) { const ch = designChoice(b, d, r); parts[r] = preparePiece(b, ch, d.parts[r].steps, k => clamp(sk(k) + (mDice(R, b) - .5) * .2, 0, 1));
-    if (ch.k.startsWith('f:')) useFind(R, b, ch.k.slice(2), 1); else { const L = b.lots[ch.k][ch.sp]; useItem(b, ch.k, 1); if (L) L.n = Math.max(0, L.n - 1);
-      const waste = d.parts[r].steps.reduce((a, s) => a + (PREP[s] && PREP[s].waste || 0), 0); if (waste) R.litC[b.camp] += RAW[ch.k].C * Math.min(.9, waste); /* shavings and chips go back to the ground */ } }
-  b.making = b.making || []; b.making.push({ did: d.id, who: who.id, left: Math.ceil(stepDays(d) * 3), parts });
-  lifeLog(R, who, `Started making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`);
-  msg(R, `${nameOf(R, who)} starts making ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`); return '';
+  const C = CONCEPTS[d.concept], who = makerFor(b, d.concept); if (!who) return 'Nobody old enough to make it.';
+  for (const r in d.parts) { const role = C.roles[r]; if (!d.parts[r].k) { if (role.opt) continue; return `Pick something for the ${role.name.toLowerCase()}.`; }
+    const ch = designChoice(b, d, r), need = roleNeed(d, r); if (!ch || ch.n < need - .5 || (!ch.k.startsWith("f:") && (b.items[ch.k] || 0) < need - .5)) return `Not enough ${pieceName(d.parts[r].k).toLowerCase()} for the ${role.name.toLowerCase()}${need > 1 ? ` (it takes ${need})` : ''}.`; }
+  const sk = k => skillOf(who, k), parts = {}; let held = 0;
+  for (const r in d.parts) { if (!d.parts[r].k) continue; const ch = designChoice(b, d, r), need = roleNeed(d, r); parts[r] = preparePiece(b, ch, d.parts[r].steps, k => clamp(sk(k) + (mDice(R, b) - .5) * .2, 0, 1));
+    if (ch.k.startsWith('f:')) useFind(R, b, ch.k.slice(2), 1); else { const L = b.lots && b.lots[ch.k] && b.lots[ch.k][ch.sp], c0 = itemC(b, ch.k), got = useItem(b, ch.k, need); if (L) L.n = Math.max(0, L.n - got);
+      const waste = Math.min(.9, d.parts[r].steps.reduce((a, s) => a + (PREP[s] && PREP[s].waste || 0), 0)); if (waste) R.litC[b.camp] += c0 * got * waste; /* shavings and chips go back to the ground */
+      held += c0 * got * (1 - waste); } }
+  if (C.goal === 'tool') b.C += held; // what goes into a tool stays with the band while it is being made
+  b.making = b.making || []; b.making.push({ did: d.id, who: who.id, left: Math.max(1, Math.ceil(stepDays(d) * (C.goal === 'tool' ? 2 : 3))), parts, held });
+  lifeLog(R, who, `Started making ${C.short.toLowerCase()} version ${d.ver}.`);
+  msg(R, `${nameOf(R, who)} starts making ${C.short.toLowerCase()} version ${d.ver}.`); return '';
 }
 function makeStep(R, b) {
   if (typeof fireQuestStep === 'function') fireQuestStep(R, b);
+  if (typeof toolStep === 'function') toolStep(R, b); // tools seen at work, and broken tools replaced
   if (!b.making) return;
-  for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; continue; } m.left--; }
+  for (const m of b.making) { if (!b.people.some(p => p.id === m.who)) { m.left = 0; m.lost = 1; if (m.held) { b.C -= m.held; R.litC[b.camp] += m.held; } continue; } m.left--; }
   for (const m of b.making.filter(m => m.left <= 0)) {
     if (m.lost) continue; const d = b.mkDesigns.find(x => x.id === m.did), who = b.people.find(p => p.id === m.who);
+    if (CONCEPTS[d.concept].goal === 'tool') { finishTool(R, b, m, d, who); continue; }
     b.kits = b.kits || []; b.kits.push({ id: 'k' + (b.mkSeq = (b.mkSeq || 0) + 1), did: m.did, concept: d.concept, ver: d.ver, parts: m.parts, used: 0, tries: 0, made: R.day, maker: m.who });
     msg(R, `${nameOf(R, who)} finished ${CONCEPTS[d.concept].short.toLowerCase()} version ${d.ver}.`, 'good');
   }
@@ -5901,9 +5921,10 @@ function tryKit(R, b, kit, who) {
 function pronounOf(p) { return typeof pronoun === 'function' ? pronoun(p, 'their') : 'their'; }
 // ---- the council talks over how fire could be made: an agreed idea becomes something to build on the bench
 function proposableConcepts(b) { // only what someone has actually seen happen can be talked over
-  const out = [], has = k => (b.mkIdeas || []).includes(k), found = b.mkFound || [];
+  const out = [], has = k => (b.mkIdeas || []).includes(k), found = [...new Set(b.mkFound || [])];
   for (const k of ['strike', 'handDrill', 'plough']) if (found.includes(k) && !has(k)) out.push(k);
   if (!has('bowDrill') && has('handDrill') && typeof hasCord === 'function' && hasCord(b)) out.push('bowDrill');
+  for (const k of found) if (CONCEPTS[k] && CONCEPTS[k].goal === 'tool' && !has(k)) out.push(k);
   return out;
 }
 const CONCEPT_TALK = {
@@ -5915,9 +5936,10 @@ const CONCEPT_TALK = {
 function agreeConcept(R, b, k) {
   const first = !(b.mkIdeas || []).length; // the first fire idea is talked over at once: nothing matters more
   if (!first && (b.tries || 0) < 1) return 'No topics left tonight. The council meets again ' + meetWhen(R, b) + '.';
-  if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = fireMaker(b), who = p ? nameOf(R, p) : 'Someone';
-  const t = CONCEPT_TALK[k](who);
-  msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
+  if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = (b.mkSeer && b.mkSeer[k] && b.people.find(q => q.id === b.mkSeer[k])) || makerFor(b, k), who = p ? nameOf(R, p) : 'Someone';
+  const t = CONCEPT_TALK[k] ? CONCEPT_TALK[k](who) : toolTalk(k, who);
+  if (CONCEPTS[k].goal === 'tool') toolAgreed(R, b, k, p, who);
+  msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.${CONCEPTS[k].goal === 'tool' ? ' Work it out on the making bench.' : ''}`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';
 }
 // ================= the fire quest: the rain drowned the fire they carried; three ways back to it =================
@@ -5990,6 +6012,166 @@ function lightningStep(R, b) { // smoke on the horizon while the band has no fir
   msg(R, `Smoke on the horizon, ${d} tiles to the ${dirName(R, b.camp, R.lastStrike)}: lightning set the woods alight. Right-click the burning place to carry fire home before the rain puts it out.`, 'warn');
 }
 function fireQuestStep(R, b) { errandStep(R, b); accidentStep(R, b); lightningStep(R, b); }
+// ------------------------------------------------------------- tools on the making bench
+// Every tool works like the fire kits: someone sees a use happen at work, the council talks the idea over,
+// and the bench fills its roles with real pieces and preparation steps. What the tool can do is judged by the
+// same physics as before (craft.js evaluate), now fed with the species and quality of each piece.
+// A made tool is an object of its version (b.designs['mk' + design id]); it wears out with use and is replaced.
+Object.assign(PREP, {
+  flake:   { name: 'Strike off thin sharp flakes', on: ['flint', 'pebble'], need: { pound: 10 }, op: 'knapThin', days: .2, fx: (pc, s) => { pc.q = clamp(pc.q * (.65 + .45 * s) + .05, 0, 1); } },
+  edge:    { name: 'Knock a heavy edge all round', on: ['flint', 'pebble'], need: { pound: 10 }, op: 'knapHeavy', days: .4, fx: (pc, s) => { pc.q = clamp(pc.q * (.7 + .4 * s) + .05, 0, 1); } },
+  grind:   { name: 'Grind it keen on a rough stone', on: ['flint', 'pebble', 'bone'], need: { pound: 10 }, op: 'grind', days: 2, fx: (pc, s) => { pc.q = clamp(pc.q + .04 + .08 * s, 0, 1); } },
+  point:   { name: 'Whittle a point', on: ['stick', 'pole', 'bone'], need: { cut: 10 }, op: 'point', days: .3, fx: (pc, s) => { pc.q = clamp(pc.q * (.85 + .25 * s), 0, 1); } },
+  harden:  { name: 'Harden the point in the fire', on: ['stick', 'pole'], needFire: 1, after: 'point', op: 'harden', days: .3, fx: pc => { pc.dry = Math.max(pc.dry, .95); } },
+  slot:    { name: 'Split the end to take a head', on: ['stick', 'pole'], need: { cut: 10 }, op: 'split', days: .2, fx: () => {} },
+  twist:   { name: 'Roll and twist into cord (3 strands)', on: ['grass', 'bark', 'sinew', 'reed'], op: 'twist', n: 3, days: .4, fx: (pc, s) => { pc.q = clamp(pc.q * (.7 + .4 * s) + .05, 0, 1); } },
+  weave:   { name: 'Weave it over and under (6 pieces)', on: ['reed', 'grass', 'bark', '@cord'], op: 'weave', n: 6, days: 1, fx: (pc, s) => { pc.q = clamp(pc.q * (.7 + .4 * s) + .05, 0, 1); } },
+  scrapeH: { name: 'Scrape off the fat and dry it', on: ['hide'], need: { cut: 10 }, op: 'scrape', days: 1, fx: (pc, s) => { pc.q = clamp(pc.q * (.75 + .35 * s) + .05, 0, 1); } },
+  pinch:   { name: 'Pinch and coil it into a pot (2 lumps)', on: ['clay'], op: 'shapePot', n: 2, days: .5, fx: () => {} },
+  kilnFire:{ name: 'Fire it in the kiln', on: ['clay'], after: 'pinch', op: 'fireClay', needKiln: 600, days: .5, fx: () => {} },
+});
+PREP.bowStr.op = 'string';
+// tool ideas: roles, never materials. tie = a binding wrapped round the joint. uses = what seeing it work teaches.
+const TOOL_CONCEPTS = {
+  flake: { short: 'Sharp flake', name: 'Break a stone on purpose to get a sharp edge', goal: 'tool', uses: ['cut', 'scrape'],
+    roles: { stone: { name: 'Stone', from: ['flint', 'pebble'], steps: ['flake', 'edge'] } } },
+  digstick: { short: 'Digging stick', name: 'Give a stout stick a hard point', goal: 'tool', uses: ['dig', 'pierce'],
+    roles: { stick: { name: 'Stick', from: ['stick', 'pole'], steps: ['strip', 'smooth', 'carve', 'point', 'harden'] } } },
+  cord: { short: 'Cord', name: 'Twist fibres into a cord', goal: 'tool', uses: ['bind'], joints: ['lash'],
+    roles: { fibre: { name: 'Fibre', from: ['bark', 'sinew', 'grass', 'reed'], steps: ['twist'] } } },
+  handaxe: { short: 'Hand axe', name: 'Knock a heavy edge onto a fist-sized stone', goal: 'tool', uses: ['chop', 'cut', 'pound'],
+    roles: { stone: { name: 'Stone', from: ['flint', 'pebble'], steps: ['edge', 'grind'] } } },
+  hide: { short: 'Scraped hide', name: 'Clean a hide so it stays soft', goal: 'tool', uses: ['cover', 'contain'],
+    roles: { hide: { name: 'Hide', from: ['hide'], steps: ['scrapeH'] } } },
+  basket: { short: 'Basket', name: 'Weave stems into something to carry in', goal: 'tool', uses: ['contain', 'cover'],
+    roles: { stems: { name: 'Stems', from: ['reed', 'grass', 'bark'], steps: ['weave'] } } },
+  spear: { short: 'Spear', name: 'A long straight shaft with a sharp tip', goal: 'tool', uses: ['pierce', 'throw'], joint: 'wedgeLash',
+    roles: { shaft: { name: 'Shaft', from: ['pole'], steps: ['strip', 'smooth', 'carve', 'point', 'harden', 'slot'] },
+             tie: { name: 'Binding for a stone tip', from: ['@cord', 'sinew', 'bark'], opt: 1, tie: 1, steps: [] },
+             tip: { name: 'Stone or bone tip', from: ['flint', 'bone'], opt: 1, steps: ['flake', 'point', 'grind'] } } },
+  axe: { short: 'Hafted axe', name: 'Fix a heavy stone across a handle', goal: 'tool', uses: ['chop', 'pound', 'dig'], joint: 'wedgeLash', cross: true,
+    roles: { handle: { name: 'Handle', from: ['stick', 'pole'], steps: ['strip', 'smooth', 'carve', 'slot'] },
+             tie: { name: 'Binding', from: ['@cord', 'sinew', 'bark'], tie: 1, steps: [] },
+             head: { name: 'Head', from: ['flint', 'pebble'], steps: ['edge', 'grind'] } } },
+  bow: { short: 'Bow', name: 'Bend a springy stave and string it', goal: 'tool', uses: ['launch'],
+    roles: { stave: { name: 'Stave', from: ['pole'], steps: ['strip', 'smooth', 'carve', 'bowStr'] } } },
+  net: { short: 'Net', name: 'Knot cords into a mesh', goal: 'tool', uses: ['net'],
+    roles: { mesh: { name: 'Cord', from: ['@cord'], steps: ['weave'] } } },
+  pot: { short: 'Clay pot', name: 'Shape clay into a pot', goal: 'tool', uses: ['contain'],
+    roles: { clay: { name: 'Clay', from: ['clay'], steps: ['pinch', 'kilnFire'] } } },
+};
+Object.assign(CONCEPTS, TOOL_CONCEPTS);
+// ---- turning prepared pieces into a design the physics can judge
+function toolDesign(c, parts) {
+  const C = CONCEPTS[c], roles = Object.keys(C.roles).filter(r => parts[r]);
+  let use = roles; const solid = roles.filter(r => !C.roles[r].tie); if (solid.length < 2) use = solid; // a binding with nothing to bind stays in the heap
+  const ps = use.map(r => { const pc = parts[r]; return { src: pc.k, ops: pc.steps.map(s => PREP[s].op).filter(Boolean), sp: pc.sp && pc.sp !== '-' ? pc.sp : undefined, q: pc.q }; });
+  const tied = use.length > solid.length;
+  const slot = ps.some(p => p.ops.includes('split'));
+  const joints = ps.slice(1).map(() => tied ? (C.joint || 'lash') : slot ? 'wedge' : 'none');
+  return { parts: ps, joints, cross: !!C.cross && solid.length > 1 };
+}
+function toolPieces(b, d, skill) { const parts = {}; for (const r in d.parts) { const ch = designChoice(b, d, r); if (ch) parts[r] = preparePiece(b, ch, d.parts[r].steps, () => skill); } return parts; }
+const CAP_WORD = { cut: 'cuts', chop: 'chops', dig: 'digs', pierce: 'stabs', throw: 'flies when thrown', launch: 'launches darts', pound: 'pounds', scrape: 'scrapes', contain: 'holds and carries', bind: 'ties', net: 'catches in its mesh', cover: 'covers and warms', hammer: 'knaps other stones', music: 'makes music', fire: 'makes fire' };
+function toolProfile(R, b, d, skill) { // what the tool would be like if a maker of this skill made it today
+  const C = CONCEPTS[d.concept], parts = toolPieces(b, d, skill), why = [];
+  for (const r in C.roles) if (!C.roles[r].opt && !parts[r]) why.push(`It needs something for the ${C.roles[r].name.toLowerCase()}.`);
+  if (!Object.keys(parts).length) return { caps: {}, why, life: 0, flaws: [], notes: [] };
+  const ev = evaluate(b, toolDesign(d.concept, parts));
+  for (const r in parts) { const pc = parts[r], W = pc.sp && WOODS[pc.sp], role = C.roles[r];
+    if (W && /handle|shaft|stave/i.test(role.name) && W.tough < .7) why.push(`${W.name} is brittle for a ${role.name.toLowerCase()}. Ash, hazel or oak are tougher.`);
+    if (W && /stave/i.test(role.name) && W.flex < .6) why.push(`${W.name} does not spring back well. Ash, hazel or yew-like springy wood make a better bow.`);
+    if (/shaft|stave/i.test(role.name) && pc.q < .5) why.push(`The ${role.name.toLowerCase()} is crooked. Carve it out of a bigger piece or pick a straighter pole.`);
+    if (pc.k === 'pebble' && pc.steps.some(s => s === 'flake' || s === 'edge')) why.push('A river cobble breaks into dull, crumbly edges. Flint gives far sharper ones.');
+    if (pc.k === 'grass' && pc.steps.includes('twist')) why.push('Grass makes a weak cord. Inner bark or sinew twist into much stronger ones.');
+    const sh = PREP; for (const s of d.parts[r].steps) if (!pc.steps.includes(s) && sh[s]) { const w = prepBlock(b, s); why.push(`${sh[s].name}: ${w || 'it has to come after another step'}.`); } }
+  if (C.roles.tie && parts.tip && !parts.tie && C.joint) why.push('Without a binding the tip only sits wedged in the split and soon falls out.');
+  return { caps: ev.caps, life: ev.life, flaws: ev.flaws, notes: ev.notes, why, weak: ev.weak, ev };
+}
+// the best hands for a tool: practised in its techniques, or else good with their hands
+function toolOps(c) { const C = CONCEPTS[c], ops = new Set(); for (const r in C.roles) for (const s of C.roles[r].steps) if (PREP[s] && PREP[s].op) ops.add(PREP[s].op); return [...ops]; }
+function toolSkill(p, c) { const ops = toolOps(c), enl = p.enl && (p.enl.craft || ((c === 'spear' || c === 'bow') && p.enl.weapons)) ? .15 : 0; // a wise maker's hands are better
+  return clamp((ops.length ? ops.reduce((a, o) => a + skillOf(p, o), 0) / ops.length : skillOf(p, 'carve')) + enl, 0, 1); }
+function toolMaker(b, c) { let best = null, v = -1; for (const p of b.people) if (p.age >= 12 && !p.ord) { const s = toolSkill(p, c) * 2 + skillOf(p, 'carve') * .5 + (p.apt && p.apt.craft || 0) * .1; if (s > v) { v = s; best = p; } } return best; }
+// the idea person works out the techniques the idea needs, and everyone now sees the uses in it
+function toolAgreed(R, b, k, p, who) {
+  const C = CONCEPTS[k]; b.know.who = b.know.who || {};
+  const teach = (kind, key) => { if (kind === 'op') b.know.ops[key] = 1; else if (kind === 'joint') b.know.joints[key] = 1; else b.know.cross = true; if (!b.know.who[key]) b.know.who[key] = who;
+    if (p) giveSkill(p, key, Math.max(.6, skillOf(p, key))); (b.skillMax = b.skillMax || {})[key] = Math.max(b.skillMax[key] || 0, p ? skillOf(p, key) : .6); };
+  for (const o of toolOps(k)) teach('op', o);
+  for (const j of (C.joints || []).concat(C.joint ? [C.joint, 'lash', 'wedge'] : [])) teach('joint', j);
+  if (C.cross) teach('cross', 'cross');
+  for (const cap of C.uses) if (!USE_VIA[cap] && !(b.uses && b.uses[cap])) (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day };
+  if (p && typeof xp === 'function') xp(p, 'craft', 6);
+}
+function toolTalk(k, who) { const S = TOOL_SEEN[k]; return S ? `${who} tells what happened: ${S.q.charAt(0).toLowerCase() + S.q.slice(1)}` : `${who} has an idea.`; }
+// a made tool: one more of its version in the band's things
+function toolKey(d) { return 'mk' + d.id; }
+function finishTool(R, b, m, d, who) {
+  const C = CONCEPTS[d.concept], des = toolDesign(d.concept, m.parts), ev = evaluate(b, des), key = toolKey(d), nm = `${C.short} v${d.ver}`;
+  const old = b.designs[key];
+  b.designs[key] = Object.assign(old || { keep: 1 }, { name: nm, design: des, props: Object.assign(ev.props, { C: old ? old.props.C : m.held }), agreed: true, made: true, bench: true, concept: d.concept, ver: d.ver, by: who ? nameOf(R, who) : '' });
+  const diff = b.designs[key].props.C - (m.held || 0); b.C += diff; R.litC[b.camp] -= diff; // the object's carbon is what went into it
+  b.items[key] = (b.items[key] || 0) + 1;
+  for (const r in m.parts) { const k = m.parts[r].k; if (RAW[k]) learnUse(R, b, k); }
+  for (const x of b.mkDesigns) if (x.concept === d.concept && x.ver < d.ver && b.designs[toolKey(x)]) b.designs[toolKey(x)].keep = 0; // the newer version replaces the older ones
+  if (who) { for (const o of toolOps(d.concept)) giveSkill(who, o, Math.min(1, skillOf(who, o) + .04)); if (typeof xp === 'function') xp(who, 'craft', 3); lifeLog(R, who, `Made ${nm}.`); }
+  const best = Object.entries(ev.caps).sort((x, y) => y[1] - x[1]).slice(0, 2).map(([c, v]) => `${CAP_WORD[c] || c} ${v}`).join(', ');
+  msg(R, `${who ? nameOf(R, who) : 'Someone'} finished ${nm}${best ? ': ' + best : ''}. It should last about ${ev.life} days of use.`, 'good');
+  if (!d.made) { d.made = 1; if (typeof moment === 'function' && who && d.ver === 1) moment(R, b, who, 'wise', `The first ${C.short.toLowerCase()}`, `${nameOf(R, who)} holds up the first ${C.short.toLowerCase()} the band ever made. ${best ? 'It ' + best.replace(/ \d+/g, '') + '.' : ''}`); }
+}
+// ---- uses seen at work: each one, once, becomes an idea the council can talk over
+const hasIt = (b, k) => (b.items[k] || 0) >= 1 && (typeof matState !== 'function' || matState(b, k) >= 2 || !RAW[k]);
+const agreedIdea = (b, k) => (b.mkIdeas || []).includes(k);
+const atWork = b => b.jobs.craft + .4 * b.jobs.gather + .2 * b.jobs.forage + .3 * (b.jobs.hunt || 0) + (b.making || []).length;
+const TOOL_SEEN = {
+  flake: { c: b => (b.items.flint || 0) >= 1 || (b.items.pebble || 0) >= 1, odds: b => .012 * atWork(b),
+    text: who => `${who} was cracking nuts on a cobble. The stone split, and its broken edge sliced a thumb open. Everyone looks at that edge.`, q: 'Could we break stones on purpose to get edges like that?' },
+  digstick: { c: b => makeAbility(b, 'cut') >= 10 && ((b.items.stick || 0) >= 1 || (b.items.pole || 0) >= 1), odds: b => .008 * (atWork(b) + .3 * b.jobs.forage),
+    text: who => `${who} shaved the end of a digging stick with a sharp stone. It went into the hard ground far more easily.`, q: 'Should every digging stick get a point?' },
+  cord: { c: b => hasIt(b, 'grass') || hasIt(b, 'bark') || hasIt(b, 'sinew'), odds: b => .008 * atWork(b),
+    text: who => `${who} sat rolling grass on their thigh while the others talked. The strands wound into a string that would not snap.`, q: 'Could we twist fibres into cords to tie things?' },
+  handaxe: { c: b => agreedIdea(b, 'flake'), odds: b => .006 * atWork(b),
+    text: who => `${who} kept knocking flakes off a big stone until what was left had an edge all round. It split a branch with one blow.`, q: 'Could a big stone with an edge all round chop wood?' },
+  hide: { c: b => hasIt(b, 'hide') && makeAbility(b, 'cut') >= 10, odds: b => .01 * atWork(b),
+    text: who => `${who} scraped the fat off a fresh hide to keep the flies away. Dried, it stayed soft and warm instead of rotting.`, q: 'Should we clean every hide like that?' },
+  basket: { c: b => hasIt(b, 'reed') || hasIt(b, 'grass') || hasIt(b, 'bark'), odds: b => .004 * (atWork(b) + .5 * b.jobs.forage),
+    text: who => `${who} folded a sheet of bark to carry berries home. Half of them fell out on the way, but twice as many came back.`, q: 'Could we weave stems into something that holds?' },
+  spear: { c: b => agreedIdea(b, 'digstick') && hasIt(b, 'pole'), odds: b => .005 * (atWork(b) + (b.jobs.hunt || 0) + (b.jobs.fish || 0)),
+    text: who => `${who} jabbed at a fish with a pointed digging stick, and it stayed on the point.`, q: 'A long pole with a hard point: could it reach the game?' },
+  axe: { c: b => agreedIdea(b, 'handaxe') && agreedIdea(b, 'cord'), odds: b => .005 * atWork(b),
+    text: who => `${who} tied a heavy stone to a stick to knock down a high branch. It swung with far more force than an arm.`, q: 'Could a stone fixed across a handle chop harder?' },
+  bow: { c: b => agreedIdea(b, 'cord') && (agreedIdea(b, 'spear') || agreedIdea(b, 'bowDrill')) && hasIt(b, 'pole'), odds: b => .003 * (atWork(b) + (b.jobs.hunt || 0)),
+    text: who => `${who} bent a green pole and tied its ends with cord to carry it. Let go, it sprang back and flung a stick across the camp.`, q: 'Could a bent pole throw darts for us?' },
+  net: { c: b => agreedIdea(b, 'cord') && !!hasCord(b), odds: b => .003 * (atWork(b) + (b.jobs.fish || 0)),
+    text: who => `${who} left a tangle of cords in the stream overnight. In the morning a fish was caught in it.`, q: 'Could knotted cords catch fish?' },
+  pot: { c: b => hasIt(b, 'clay') && b.fire.lit, odds: b => .006 * atWork(b),
+    text: who => `${who} pressed wet clay round the hearth to wall it in. Next day the clay was hard and rang like stone.`, q: 'Could we shape clay into pots?' },
+};
+function toolSeenStep(R, b) {
+  b.mkFound = b.mkFound || []; const wt = typeof wonderTargets === 'function' ? wonderTargets(b) : {};
+  for (const k in TOOL_SEEN) { if (b.mkFound.includes(k)) continue; const S = TOOL_SEEN[k]; if (!S.c(b)) continue;
+    const asked = (toolOps(k).some(o => wt[o]) ? 3 : 1) * (b.people.some(p => p.enl && p.enl.craft) ? 1.5 : 1); // when people keep asking for something, they notice what answers it
+    if (hash2(R.day, k.length * 31 + k.charCodeAt(0), regionSeed(R) + 77) >= S.odds(b) * asked) continue;
+    const p = qPick(R, b, k.charCodeAt(1) + 5); if (!p) continue; const nm = nameOf(R, p);
+    b.mkFound.push(k); (b.mkSeer = b.mkSeer || {})[k] = p.id; lifeLog(R, p, 'Saw something at work: ' + S.q.toLowerCase());
+    const t = `${S.text(nm)} "${S.q}"`; msg(R, t, 'good');
+    if (typeof moment === 'function') moment(R, b, p, 'wise', 'Something seen at work', t + ' Talk it over at the council.');
+    return; // one thing at a time
+  }
+}
+// broken or missing tools: the makers replace them, one at a time per person making things
+function toolReplaceStep(R, b) {
+  const busy = (b.making || []).length; if (busy >= Math.max(0, b.jobs.craft)) return;
+  for (const d of (b.mkDesigns || [])) { const C = CONCEPTS[d.concept]; if (C.goal !== 'tool') continue; const des = b.designs[toolKey(d)]; if (!des || !(des.keep > 0)) continue;
+    const have = (b.items[toolKey(d)] || 0) + (b.making || []).filter(m => m.did === d.id).length; if (have >= des.keep) continue;
+    if (R.day % 3) return; // they look at what is missing every few days
+    for (const r in d.parts) { const p = d.parts[r]; if (p.k && !designChoice(b, d, r)) { const alt = choicesFor(b, C.roles[r]).filter(c => c.k === p.k).sort((x, y) => y.n - x.n)[0]; if (alt) p.sp = alt.sp; } } // the same plan with whatever is on hand
+    if (!startMaking(R, b, d)) return; }
+}
+function toolStep(R, b) { toolSeenStep(R, b); toolReplaceStep(R, b); }
+// the council box: tool ideas people saw at work
+function toolIdeas(b) { return proposableConcepts(b).filter(k => CONCEPTS[k].goal === 'tool'); }
 
 </script>
 <script>
@@ -6570,6 +6752,7 @@ function refreshTalk(force) {
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   if (typeof proposableConcepts === 'function') h += fireBoxHtml(b);
+  if (typeof toolBoxHtml === 'function') h += toolBoxHtml(b);
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
@@ -6696,7 +6879,8 @@ function drawPortrait(cv, b, season) {
 
 // ------------------------------------------------------------- the workbench (free-form design)
 let bench = null;
-function openBench() { if (!R) return; $('bWho').textContent = ui.designer ? 'with ' + ui.designer : ''; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
+function openBench() { if (typeof openMake === 'function') return openMake(); if (!R) return; // the old free-form workbench is replaced by the making bench
+   $('bWho').textContent = ui.designer ? 'with ' + ui.designer : ''; ui.wasSpeed = ui.speed; setSpeed(0); bench = bench || { parts: [], joints: [], cross: false, name: '', qty: 1 }; $('bench').classList.add('on'); renderBench(); }
 function closeBench() { $('bench').classList.remove('on'); setSpeed(ui.wasSpeed || 1); refreshPanels(true); }
 $('bClose').onclick = closeBench; $('bClear').onclick = () => { bench = { parts: [], joints: [], cross: false, name: '', qty: 1 }; renderBench(); };
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' };
@@ -7233,7 +7417,7 @@ function renderLab() {
     } else h += `<p class="note">They are putting it into practice: ${dur(ps.left)} more.</p>`;
     $('lPend').innerHTML = h + '</div>';
     $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
-    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openBench(); };
+    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openMake(); };
     if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
   } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again ${meetWhen(R, b)}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';
@@ -7266,7 +7450,7 @@ function renderLab() {
   $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
   if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
   const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
-  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([, v]) => !v.use).map(chip).join(''); addSyms($('lVerbs'), 22);
+  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([k, v]) => !v.use && !LAB_GONE.has(k)).map(chip).join(''); addSyms($('lVerbs'), 22);
   $('lTalkA').onclick = () => labDiscuss(L.a);
   $('lVerbs').querySelectorAll('button[data-v]').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
   const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
@@ -7297,6 +7481,7 @@ function renderLab() {
     if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
   
 }
+const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
 function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
 // the council talk: what they see in it, then your suggestions one at a time
 function renderTalk(b, L) {
@@ -7504,7 +7689,7 @@ const MILES = [
   { k: 'cave', test: () => !!caveSeen(), title: 'A cave!', at: () => caveSeen(),
     text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
   { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
-    text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for at the workbench, and tell the band how many to keep.`; } },
+    text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for on the making bench, and tell the band how many to keep.`; } },
   { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
     text: b => { const w = (b.wiseLog || [])[(b.wiseLog || []).length - 1]; return `${w ? w.text.split('. ').slice(0, 2).join('. ') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the People window: through them you open the workbench and the fire designer.`; } },
   { k: 'music', test: b => typeof musicLevel === 'function' && musicLevel(b) > 0, title: 'Music',
@@ -8435,40 +8620,47 @@ function openMake(concept) { if (!R) return; const b = R.band; if (!$('mk').clas
   $('mk').classList.add('on'); renderMake(); }
 function closeMake() { $('mk').classList.remove('on'); setSpeed(ui.wasSpeedM || 1); refreshPanels(true); }
 function mkDesign(b) { const c = ui.mk.concept; if (!c) return null; let d = (b.mkDesigns || []).filter(x => x.concept === c && !x.locked).pop();
-  if (!d) { const last = (b.mkDesigns || []).filter(x => x.concept === c).pop(); d = newDesign(b, c); if (last) { for (const r in d.parts) d.parts[r] = JSON.parse(JSON.stringify(last.parts[r])); return d; } for (const r in d.parts) { const ch = choicesFor(b, CONCEPTS[c].roles[r]); if (ch.length) { d.parts[r].k = ch[0].k; d.parts[r].sp = ch[0].sp; } } } return d; }
+  if (!d) { const last = (b.mkDesigns || []).filter(x => x.concept === c).pop(); d = newDesign(b, c); if (last) { for (const r in d.parts) d.parts[r] = JSON.parse(JSON.stringify(last.parts[r])); return d; } for (const r in d.parts) { const ch = choicesFor(b, CONCEPTS[c].roles[r]); if (ch.length && !CONCEPTS[c].roles[r].opt) { d.parts[r].k = ch[0].k; d.parts[r].sp = ch[0].sp; } } } return d; }
 const pct = x => Math.round(x * 100) + '%';
 function renderMake() {
   const b = R.band, ideas = mkIdeas(b), el = $('mkBody'); lotsSync(R, b); // pieces brought in today show at once
-  if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">Nothing to work on yet. When someone stumbles on a way to make fire and the band talks it over, you can build it here from real pieces.</p>`; return; }
-  const d = mkDesign(b), C = CONCEPTS[d.concept], who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0;
-  const P = designProfile(R, b, d, sk); const Pdamp = (() => { const keep = R.rainToday; R.rainToday = 9; const x = designProfile(R, b, d, sk); R.rainToday = keep; return x; })();
-  let h = `<div class="lcol"><h3>Ideas the band agreed on</h3><div class="verbs">${ideas.map(k => `<button class="chip${k === d.concept ? ' on' : ''}" data-mc="${k}">${esc(CONCEPTS[k].short)}</button>`).join('')}</div>
-    <p class="note">${esc(C.name)}. Version ${d.ver}.</p>
-    <h3 style="margin-top:14px">Kits your people have made</h3>${(b.kits || []).length ? b.kits.map(k => { const kp = judgeKit(b, k.concept, k.parts, sk, R.rainToday > 4); return `<div class="mkKit"><b>${esc(CONCEPTS[k.concept].short)} v${k.ver}</b> <small>${k.used} of ${kp.lasts} uses · about ${pct(kp.ok)} a try today${k.fires ? ` · ${k.fires} fires made` : ''}</small><button data-mt="${k.id}" ${k.lastTry === R.day || b.fire.lit ? 'disabled' : ''}>${b.fire.lit ? 'Fire is lit' : k.lastTry === R.day ? 'Tried today' : 'Try it now'}</button></div>`; }).join('') : '<p class="note">None yet.</p>'}
-    ${(b.making || []).map(m => `<p class="note">Being made: ${esc(CONCEPTS[(b.mkDesigns.find(x => x.id === m.did) || {}).concept || 'handDrill'].short)}, ${dur(m.left)} left.</p>`).join('')}
-    <h3 style="margin-top:14px">What happened</h3>${(b.fireLog || []).slice(0, 6).map(f => `<p class="note" style="${f.ok ? 'color:var(--good)' : ''}">${esc(f.text)}</p>`).join('') || '<p class="note">No tries yet.</p>'}</div>`;
+  if (!ideas.length) { el.innerHTML = `<p class="note" style="padding:18px">Nothing to work on yet. When someone sees something useful happen at work (a stone that splits with a sharp edge, a stick that smokes when twirled) and the council talks it over, you can build it here from real pieces.</p>`; return; }
+  const d = mkDesign(b), C = CONCEPTS[d.concept], tool = C.goal === 'tool', who = makerFor(b, d.concept), sk = who ? (tool ? toolSkill(who, d.concept) : skillOf(who, 'fire')) : 0;
+  const P = tool ? null : designProfile(R, b, d, sk); const Pdamp = tool ? null : (() => { const keep = R.rainToday; R.rainToday = 9; const x = designProfile(R, b, d, sk); R.rainToday = keep; return x; })();
+  const grp = (g, t) => { const ks = ideas.filter(k => (CONCEPTS[k].goal === 'tool') === g); return ks.length ? `<p class="vh">${t}</p><div class="verbs">${ks.map(k => `<button class="chip${k === d.concept ? ' on' : ''}" data-mc="${k}">${esc(CONCEPTS[k].short)}</button>`).join('')}</div>` : ''; };
+  let h = `<div class="lcol"><h3>Ideas the band agreed on</h3>${grp(false, 'Fire')}${grp(true, 'Tools and things')}
+    <p class="note">${esc(C.name)}. Version ${d.ver}.</p>`;
+  if (tool) { const mine = (b.mkDesigns || []).filter(x => x.concept === d.concept && b.designs[toolKey(x)]);
+    h += `<h3 style="margin-top:14px">What your people have</h3>${mine.length ? mine.map(x => { const D = b.designs[toolKey(x)]; return `<div class="mkTool"><b>${esc(D.name)}</b> <small>${fmt(b.items[toolKey(x)] || 0)} on hand · lasts about ${usesOf(D.props)} days of use · keep <button data-mkk="${toolKey(x)}" data-d="-1">−</button> ${D.keep || 0} <button data-mkk="${toolKey(x)}" data-d="1">+</button></small></div>`; }).join('') : '<p class="note">None yet.</p>'}
+      <p class="note">When one breaks, the people making things replace it (set how many make things in the People window).</p>`; }
+  else h += `<h3 style="margin-top:14px">Kits your people have made</h3>`;
+  h += `${tool ? '' : ((b.kits || []).length ? b.kits.map(k => { const kp = judgeKit(b, k.concept, k.parts, sk, R.rainToday > 4); return `<div class="mkKit"><b>${esc(CONCEPTS[k.concept].short)} v${k.ver}</b> <small>${k.used} of ${kp.lasts} uses · about ${pct(kp.ok)} a try today${k.fires ? ` · ${k.fires} fires made` : ''}</small><button data-mt="${k.id}" ${k.lastTry === R.day || b.fire.lit ? 'disabled' : ''}>${b.fire.lit ? 'Fire is lit' : k.lastTry === R.day ? 'Tried today' : 'Try it now'}</button></div>`; }).join('') : '<p class="note">None yet.</p>')}
+    ${tool ? '' : '<h3 style="margin-top:14px">What happened</h3>' + ((b.fireLog || []).slice(0, 6).map(f => `<p class="note" style="${f.ok ? 'color:var(--good)' : ''}">${esc(f.text)}</p>`).join('') || '<p class="note">No tries yet.</p>')}
+    ${(b.making || []).map(m => `<p class="note">Being made: ${esc(CONCEPTS[(b.mkDesigns.find(x => x.id === m.did) || {}).concept || 'handDrill'].short)} by ${esc(nameOf(R, b.people.find(p => p.id === m.who) || { id: m.who }))}, ${dur(m.left)} left.</p>`).join('')}
+    </div>`;
   h += `<div class="lcol">`;
   for (const r in C.roles) { const role = C.roles[r], part = d.parts[r], ch = choicesFor(b, role);
-    h += `<div class="mkRole"><h3>${esc(role.name)}</h3>${ch.length ? `<div class="verbs">${ch.map(c => `<button class="chip${c.k === part.k && c.sp === part.sp ? ' on' : ''}" data-mr="${r}" data-mk="${c.k}" data-ms="${c.sp}" title="${esc(c.k.startsWith('f:') ? '' : [qWord(c.k, c.q), PIECES[c.k] && PIECES[c.k].wooden ? dryWord(c.dry) : ''].filter(Boolean).join(', '))}">${esc(c.label)} <small>${Math.floor(c.n)}${c.k.startsWith('f:') ? '' : ' · ' + [qWord(c.k, c.q), PIECES[c.k] && PIECES[c.k].wooden ? dryWord(c.dry) : ''].filter(Boolean).join(', ')}</small></button>`).join('')}</div>` : `<p class="note">Nothing on hand fits: ${esc(role.from.map(pieceName).join(', ').toLowerCase())}. Ask the gatherers for it.</p>`}`;
+    h += `<div class="mkRole"><h3>${esc(role.name)}${roleNeed(d, r) > 1 ? ` <small class="note">takes ${roleNeed(d, r)}</small>` : ''}</h3>${ch.length ? `<div class="verbs">${role.opt ? `<button class="chip${!part.k ? ' on' : ''}" data-mr="${r}" data-mk="" data-ms="">none</button>` : ''}${ch.map(c => `<button class="chip${c.k === part.k && c.sp === part.sp ? ' on' : ''}" data-mr="${r}" data-mk="${c.k}" data-ms="${c.sp}" title="${esc(c.k.startsWith('f:') ? '' : [qWord(c.k, c.q), PIECES[c.k] && PIECES[c.k].wooden ? dryWord(c.dry) : ''].filter(Boolean).join(', '))}">${esc(c.label)} <small>${Math.floor(c.n)}${(w => w ? ' · ' + w : '')(c.k.startsWith('f:') || !PIECES[c.k] ? '' : [qWord(c.k, c.q), PIECES[c.k].wooden ? dryWord(c.dry) : ''].filter(Boolean).join(', '))}</small></button>`).join('')}</div>` : `<p class="note">Nothing on hand fits: ${esc(role.from.map(pieceName).join(', ').toLowerCase())}. Ask the gatherers for it.</p>`}`;
     const W = part.sp && WOODS[part.sp]; if (W) h += `<p class="note">${esc(W.note)}</p>`;
-    const steps = role.steps.filter(s => PREP[s] && (!part.k || PREP[s].on.includes(part.k)));
+    const steps = role.steps.filter(s => PREP[s] && (!part.k || prepOn(PREP[s], part.k)));
     if (steps.length) h += `<div class="verbs">${steps.map(s => { const why = prepBlock(b, s), on = part.steps.includes(s); return `<button class="chip${on ? ' on' : ''}" data-mp="${r}" data-mx="${s}" ${why && !on ? 'disabled' : ''} title="${esc(why)}">${on ? '✓ ' : ''}${esc(PREP[s].name)}${why ? ` <small>(${esc(why)})</small>` : ''}</button>`; }).join('')}</div>`;
     h += `</div>`; }
-  h += `</div><div class="lcol"><h3>How it would work</h3>
+  h += `</div><div class="lcol"><h3>How it would work</h3>` + (tool ? toolProfileHtml(b, d, who, sk) : `
     <div class="mkProf"><div><span>A try succeeds, dry day</span><b>${pct(P.ok)}</b></div><div><span>A try succeeds, damp day</span><b>${pct(Pdamp.ok)}</b></div><div><span>Ember comes</span><b>${pct(P.ember)}</b></div><div><span>Tinder catches the ember</span><b>${pct(P.catch)}</b></div><div><span>Work for an ember</span><b>${P.minutes ? P.minutes + ' min' : '–'}</b></div><div><span>Lasts</span><b>${P.lasts ? P.lasts + ' tries' : '–'}</b></div><div><span>Making it takes</span><b>${dur(Math.ceil(stepDays(d) * 3))}</b></div></div>
     <p class="note">Judged for ${who ? esc(nameOf(R, who)) + ', the best hand at fire (skill ' + pct(sk) + ')' : 'nobody'}. Practice makes every try better.</p>
     ${P.why.length ? `<ul class="mkWhy">${P.why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p class="note" style="color:var(--good)">Nothing obvious is wrong with it.</p>'}
-    <button class="primary" id="mkMake" style="width:100%;min-height:46px;margin-top:10px">Make it (version ${d.ver})</button><p class="note" id="mkMsg"></p></div>`;
+    <button class="primary" id="mkMake" style="width:100%;min-height:46px;margin-top:10px">Make it (version ${d.ver})</button><p class="note" id="mkMsg"></p>`) + `</div>`;
   el.innerHTML = h;
   el.querySelectorAll('[data-mc]').forEach(x => x.onclick = () => { ui.mk.concept = x.dataset.mc; renderMake(); });
-  el.querySelectorAll('[data-mr]').forEach(x => x.onclick = () => { const p = d.parts[x.dataset.mr]; p.k = x.dataset.mk; p.sp = x.dataset.ms; p.steps = p.steps.filter(s => PREP[s].on.includes(p.k)); renderMake(); });
+  el.querySelectorAll('[data-mr]').forEach(x => x.onclick = () => { const p = d.parts[x.dataset.mr]; p.k = x.dataset.mk || null; p.sp = x.dataset.ms || null; p.steps = p.k ? p.steps.filter(s => prepOn(PREP[s], p.k)) : []; renderMake(); });
+  el.querySelectorAll('[data-mkk]').forEach(x => x.onclick = () => { const D = b.designs[x.dataset.mkk]; D.keep = Math.max(0, Math.min(20, (D.keep || 0) + +x.dataset.d)); renderMake(); });
   el.querySelectorAll('[data-mp]').forEach(x => x.onclick = () => { const p = d.parts[x.dataset.mp], s = x.dataset.mx; p.steps = p.steps.includes(s) ? p.steps.filter(y => y !== s) : p.steps.concat(s); renderMake(); });
   el.querySelectorAll('[data-mt]').forEach(x => x.onclick = () => { const k = b.kits.find(y => y.id === x.dataset.mt); if (!k) return; k.lastTry = R.day; const r = tryKit(R, b, k); toast(r.text); renderMake(); });
   $('mkMake').onclick = () => { const why = startMaking(R, b, d); if (why) { $('mkMsg').textContent = why; return; } d.locked = true; renderMake(); };
 }
 // the box at the top of "Around the fire": the ways back to fire, and the ideas people have seen happen
 function fireBoxHtml(b) {
-  const pc = proposableConcepts(b), ideas = mkIdeas(b), o = oldClan(R), out = !b.fire.lit, made = !!b.known.fireMadeBy;
+  const pc = proposableConcepts(b).filter(k => CONCEPTS[k].goal !== 'tool'), ideas = mkIdeas(b), o = oldClan(R), out = !b.fire.lit, made = !!b.known.fireMadeBy;
   if (made && !pc.length) return ideas.length ? `<div class="council"><div class="clab"><span>Making fire</span><b>you can</b></div><button id="cMake" style="width:100%;margin-top:6px">Open the making bench</button></div>` : '';
   let h = `<div class="council cFire"><div class="clab"><span>${out ? 'Get fire back' : 'Fire is burning'}</span><b>${out ? 'no fire' : made ? 'you can make it' : 'keep it alive'}</b></div>`;
   if (out) {
@@ -8480,6 +8672,23 @@ function fireBoxHtml(b) {
   h += pc.map(k => `<p class="try">${esc(ACCIDENTS[k] ? ACCIDENTS[k].q : CONCEPTS[k].name)} <a href="#" data-cc="${k}">Talk it over</a> <small>(${(b.mkIdeas || []).length ? '1 topic' : 'at once'})</small></p>`).join('');
   if (ideas.length) h += `<button id="cMake" class="primary" style="width:100%;margin-top:6px">Open the making bench</button>`;
   return h + '</div>';
+}
+
+function toolProfileHtml(b, d, who, sk) {
+  const P = toolProfile(R, b, d, sk), caps = Object.entries(P.caps || {}).filter(([c]) => CAP_WORD[c]).sort((x, y) => y[1] - x[1]);
+  const bar = v => `<span class="mkBar"><i style="width:${v}%"></i></span>`;
+  let h = caps.length ? `<div class="mkProf">${caps.map(([c, v]) => `<div><span>${esc(CAP_WORD[c].charAt(0).toUpperCase() + CAP_WORD[c].slice(1))}${(typeof knowsUse === 'function' && !knowsUse(b, c)) ? ' <small>(nobody uses it for that yet)</small>' : ''}</span>${bar(v)}<b>${v}</b></div>`).join('')}
+    <div><span>Lasts</span><b>${P.life ? 'about ' + P.life + ' days of use' : '–'}</b></div>${P.weak ? `<div><span>Gives way first</span><b>${esc(P.weak)}</b></div>` : ''}<div><span>Making it takes</span><b>${dur(Math.max(1, Math.ceil(stepDays(d) * 2)))}</b></div></div>` : '<p class="note">It would not be good for anything yet.</p>';
+  h += `<p class="note">Judged for ${who ? esc(nameOf(R, who)) + ', the best hands for it (skill ' + pct(sk) + ')' : 'nobody'}. Practice makes every one better.</p>`;
+  const why = (P.why || []).concat(P.flaws || []), notes = P.notes || [];
+  h += why.length ? `<ul class="mkWhy">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul>` : '<p class="note" style="color:var(--good)">Nothing obvious is wrong with it.</p>';
+  if (notes.length) h += notes.map(n => `<p class="note">${esc(n)}</p>`).join('');
+  return h + `<button class="primary" id="mkMake" style="width:100%;min-height:46px;margin-top:10px">Make it (version ${d.ver})</button><p class="note" id="mkMsg"></p>`;
+}
+// the council box for tools: what people saw at work, waiting to be talked over
+function toolBoxHtml(b) {
+  const pc = typeof toolIdeas === 'function' ? toolIdeas(b) : []; if (!pc.length) return '';
+  return `<div class="council cFire"><div class="clab"><span>Seen at work</span><b>${pc.length} idea${pc.length > 1 ? 's' : ''}</b></div>` + pc.map(k => `<p class="try">${esc(TOOL_SEEN[k].q)} <a href="#" data-cc="${k}">Talk it over</a> <small>(${(b.mkIdeas || []).length ? '1 topic' : 'at once'})</small></p>`).join('') + '</div>';
 }
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('mkClose').onclick = closeMake;

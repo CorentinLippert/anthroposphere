@@ -2,8 +2,8 @@
 // Nobody starts wise. People gain experience in what they do; after enough of it, at a gathering, one may see further
 // than the rest in that discipline. They then speak at the council, and the player reaches the matching design work through them.
 const DISC = {
-  craft:   { name: 'Crafting', who: 'maker', idea: 'sees new tools in the things they make', opens: 'bench', fx: 'Opens the workbench: design your own tools and objects.' },
-  weapons: { name: 'Weapon crafting', who: 'weapon maker', idea: 'dreams of weapons that reach further and strike harder', opens: 'bench', fx: 'Opens the workbench, and weapons they make hold up longer.' },
+  craft:   { name: 'Crafting', who: 'maker', idea: 'sees new tools in the things they make', fx: 'Notices new uses at work more often, and the things they make turn out better.' },
+  weapons: { name: 'Weapon crafting', who: 'weapon maker', idea: 'dreams of weapons that reach further and strike harder', fx: 'Spears and bows they make turn out better.' },
   build:   { name: 'Building', who: 'builder', idea: 'sees how stones, clay and earth could hold heat and shelter', opens: 'kiln', fx: 'Opens the fire pit and kiln designer.' },
   hunt:    { name: 'Hunting', who: 'hunter', idea: 'reads tracks like others read faces', fx: 'Hunters bring back a fifth more.' },
   gather:  { name: 'Gathering', who: 'gatherer', idea: 'knows where everything grows and lies', fx: 'Gatherers and foragers bring back a tenth more.' },

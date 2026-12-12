@@ -58,6 +58,9 @@ function itemProps(band, key) {
 function shapePart(band, part) {
   const base = itemProps(band, part.src); if (!base) return null;
   const p = Object.assign({}, base); p.ops = part.ops.slice();
+  // a real piece: its tree species and how good it is (from the making bench)
+  if (part.sp && typeof WOODS !== 'undefined' && WOODS[part.sp] && p.cls === 'wood') { const W = WOODS[part.sp]; p.hard = W.hard; p.tough = W.tough; p.flex = W.flex; p.spName = W.name; }
+  if (part.q != null) { p.tough = Math.min(1, (p.tough || .5) * (.7 + .45 * part.q)); if (p.knap) p.knap = Math.min(1, p.knap * (.75 + .35 * part.q)); if (p.cord) p.cord = Math.min(1, p.cord * (.75 + .35 * part.q)); }
   for (const o of part.ops) { const op = OPS[o]; if (op && opApplies(op, p)) op.f(p); }
   return p;
 }
