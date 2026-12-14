@@ -576,6 +576,15 @@ function prehistoryInit(R) {
     if ((steep > .09 && R.elev[i] > .45) || (sea && R.elev[i] > .22 && steep > .1)) cc.push([hash2(i, 31, R.seed), i]); }
   cc.sort((a, b) => a[0] - b[0]); const caves = [];
   for (const [, i] of cc) { if (caves.length >= 7) break; if (caves.some(j => dist(R, i, j) < 6)) continue; caves.push(i); R.cave[i] = 1; }
+  flatInit(R);
+}
+// big flat stones to work on: in every cave, and here and there among rocks (hash only: the world's dice stay untouched)
+function flatInit(R) {
+  R.flat = new Uint8Array(R.N); const cc = [], got = [];
+  for (let i = 0; i < R.N; i++) { if (R.cave[i]) { R.flat[i] = 1; got.push(i); continue; } if (R.type[i] !== 0) continue; let steep = 0, bank = false; for (const j of nbrs8(R, i)) { steep = Math.max(steep, Math.abs(R.elev[i] - R.elev[j])); if (R.type[j] === 2) bank = true; }
+    if ((R.stone && R.stone[i]) || steep > .06 || R.elev[i] > .66 || (bank && hash2(i, 48, R.seed) < .25)) cc.push([hash2(i, 47, R.seed), i]); }
+  cc.sort((a, b) => a[0] - b[0]); let n = 0;
+  for (const [, i] of cc) { if (n >= 24) break; if (got.some(j => dist(R, i, j) < 4)) continue; got.push(i); R.flat[i] = 2; n++; }
 }
 function prehistoryStep(R, T, doy) {
   const S = R.S;

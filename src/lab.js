@@ -80,8 +80,8 @@ function renderLab() {
   const meetIn = Math.max(0, (b.nextMeet || 0) - R.day);
   $('lTries').innerHTML = `<b>${b.tries || 0}</b> of ${b.triesMax || b.tries || 0} topics left tonight · next council ${meetWhen(R, b)}`;
   // after a discovery, the band first wants to see it work
-  const ps = pendingState(R, b), P = b.pending;
-  $('lCombo').style.display = P || L.talk ? 'none' : ''; $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
+  const ps = pendingState(R, b), P = null; // no more "put the idea to use first": trying happens on the bench
+  $('lCombo').style.display = 'none'; // trying things now happens on the bench $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
   if (P) {
     const name = techName(P.k).toLowerCase();
     let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
@@ -114,10 +114,8 @@ function renderLab() {
       if (!it.sample) makeDraggable(el, it.k);
       el.onclick = () => {
         if (it.sample) return labDiscuss(it.k);
-        if (L.talk) { L.talk = null; }
-        if (L.a === it.k) L.a = null; else if (L.c === it.k) L.c = null;
-        else if (!L.a) L.a = it.k; else if (L.v && VERBS[L.v].two && !L.c) L.c = it.k; else if (!L.v || !VERBS[L.v].two) L.a = it.k; else L.c = it.k;
-        renderLab(); };
+        if (L.talk === it.k) { L.talk = null; return renderLab(); }
+        labDiscuss(it.k); };
       grid.appendChild(el);
     }
   }
@@ -147,7 +145,7 @@ function renderLab() {
   $('lSamp').innerHTML = sm.length ? '' : '<p class="note">Nothing new. Curious foragers and gatherers bring back things nobody knows yet; they show up here.</p>';
   for (const x of sm) { const d = document.createElement('div'); d.className = 'samp'; d.appendChild(iconCanvas(x.k, 46, true)); d.insertAdjacentHTML('beforeend', `<span>${esc(x.who || 'Someone')} brought back ${esc(SAMPLE[x.k].look)}.</span><button class="primary">Talk it over</button>`); d.querySelector('button').onclick = () => labDiscuss(x.k); d.querySelector('button').disabled = !(b.tries > 0); $('lSamp').appendChild(d); }
   // projects: what has been invented, how many to keep, who works on it
-  const ad = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), made = Object.entries(b.designs);
+  const ad = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), made = Object.entries(b.designs).filter(([, d]) => !d.bench); // bench things are single objects, not kept in numbers
   let h = `<div class="job"><span><b>People making things</b><small>${ad - used} adults free</small></span><button data-j="craft" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.craft}</output><button data-j="craft" data-d="1" aria-label="more">+</button></div>
     <div class="job"><span><b>People gathering materials</b><small>fetch what is on the wish list</small></span><button data-j="gather" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.gather}</output><button data-j="gather" data-d="1" aria-label="more">+</button></div>`;
   h += made.length ? made.map(([k, d]) => { const need = {}; for (const p of d.design.parts) need[p.src] = (need[p.src] || 0) + Math.max(1, ...p.ops.map(o => (OPS[o] && OPS[o].qty) || 1)); const miss = Object.entries(need).filter(([m, n]) => (b.items[m] || 0) < n).map(([m]) => itemName(m).toLowerCase());

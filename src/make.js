@@ -212,8 +212,8 @@ function agreeConcept(R, b, k) {
   const first = !(b.mkIdeas || []).length; // the first fire idea is talked over at once: nothing matters more
   if (!first && (b.tries || 0) < 1) return 'No topics left tonight. The council meets again ' + meetWhen(R, b) + '.';
   if (!first) b.tries--; (b.mkIdeas = b.mkIdeas || []).push(k); const p = (b.mkSeer && b.mkSeer[k] && b.people.find(q => q.id === b.mkSeer[k])) || makerFor(b, k), who = p ? nameOf(R, p) : 'Someone';
-  const t = CONCEPT_TALK[k] ? CONCEPT_TALK[k](who) : toolTalk(k, who);
-  if (CONCEPTS[k].goal === 'tool') toolAgreed(R, b, k, p, who);
+  const t = CONCEPT_TALK[k] ? CONCEPT_TALK[k](who) : typeof toolTalk === 'function' ? toolTalk(k, who) : '';
+  if (CONCEPTS[k].goal === 'tool' && typeof toolAgreed === 'function') toolAgreed(R, b, k, p, who);
   msg(R, `${t} The band agrees to try: ${CONCEPTS[k].name.toLowerCase()}.${CONCEPTS[k].goal === 'tool' ? ' Work it out on the making bench.' : ''}`, 'good'); if (p) lifeLog(R, p, `Brought the idea: ${CONCEPTS[k].name.toLowerCase()}.`);
   return '';
 }

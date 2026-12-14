@@ -285,31 +285,11 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   </div>
 </div>
 
-<div class="modal" id="bench">
-  <div class="sheet">
-    <canvas id="bHero" class="hero" aria-label="Your people talking around the fire"></canvas>
-    <div class="shead"><h2>The workbench <span id="bWho" class="who"></span></h2><span class="note">Sketch an idea together: lay parts end to end, like a handle running to a tip, shape each one and choose how they join. Only what your people have worked out can be used. The world decides what it is good for.</span><span class="spacer"></span><button id="bClear">Clear bench</button><button id="bClose">Close</button></div>
-    <div class="bgrid">
-      <div><h3>Your materials</h3><p class="note" style="margin-top:-4px">Drag onto the bench, or click.</p><div class="inv" id="bMats"></div><h3>Your inventions</h3><p class="note" style="margin-top:-4px">Click to open one on the bench. Inventions can also be parts of new things.</p><div class="inv" id="bKnown"></div></div>
-      <div>
-        <div class="row2" id="bRow"></div>
-        <label class="check"><input type="checkbox" id="bCross"><span>The last part sits crosswise to the rest<small>Like a head set across a handle, instead of continuing the line.</small></span></label>
-        <div class="objwrap"><canvas id="bObj"></canvas></div>
-      </div>
-      <div>
-        <h3>What it can do</h3><div id="bCaps2"></div><div id="bFlaws"></div>
-        <p class="note" id="bUses"></p>
-        <label for="bName" class="note">Name it yourself</label>
-        <input type="text" id="bName" maxlength="28" placeholder="Your word for it" style="width:100%">
-        <div style="display:flex;gap:8px;margin-top:10px;align-items:center"><button id="bMake" class="primary">Agree on it</button></div>
-      </div>
-    </div>
-  </div>
-</div>
+<div class="modal" id="b3m" style="padding:0;overflow:hidden"><div id="b3root" style="position:absolute;inset:0"></div></div>
 <div class="modal" id="lab">
   <div class="sheet">
     <canvas id="lHero" class="hero" aria-label="Your people looking at things together around the fire"></canvas>
-    <div class="shead"><h2>The council</h2><span class="note">Your people sit together with what they have. You guide their hands: pick things, pick what to do with them. Only what the band has talked over can be used.</span><span class="spacer"></span><span class="note" id="lTries"></span><button id="lClose">Close</button></div>
+    <div class="shead"><h2>The council</h2><span class="note">Your people sit together and talk over what was brought back: click a thing to talk about what it could be good for. Trying things with your hands happens at the bench.</span><span class="spacer"></span><span class="note" id="lTries"></span><button id="lClose">Close</button></div>
     <div class="lgrid">
       <div class="lcol"><div id="lInv"></div></div>
       <div class="lcol">
@@ -322,7 +302,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
         <p class="say" id="lSay"></p>
         <button class="primary big" id="lTry">Try it</button>
         </div>
-        <div class="hintb"><button id="lHint">Stuck? Ask the elders</button><p class="note" id="lHintT"></p></div>
+        <div class="hintb" style="display:none"><button id="lHint">Stuck? Ask the elders</button><p class="note" id="lHintT"></p></div>
         <div id="lRes"></div><div id="lHist"></div>
       </div>
       <div class="lcol">
