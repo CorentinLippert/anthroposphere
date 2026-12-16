@@ -62,6 +62,14 @@ function tqBody(g, p, x, y, a) { const P = tqRot(tqShape(p), a, x, y), m = p.mat
   g.restore(); }
 function tqArrow(g, x, y, dx, dy, w, col) { const L = Math.hypot(dx, dy); if (L < 1) return; const ux = dx / L, uy = dy / L; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx - ux * w * 2, y + dy - uy * w * 2); g.stroke();
   g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - ux * (8 + w * 2) - uy * (5 + w), y + dy - uy * (8 + w * 2) + ux * (5 + w)); g.lineTo(x + dx - ux * (8 + w * 2) + uy * (5 + w), y + dy - uy * (8 + w * 2) - ux * (5 + w)); g.closePath(); g.fill(); }
+// how strong an arrow is: 0..1 along its scale, and 1-3 marks (light, medium, hard)
+// move: length is speed (hit energy grows with its square); press: full strength at 54 scene px (tech.js: P = min(3, L/30))
+function tqForce(kind, L) { const f = kind === 'press' ? Math.min(1, L / 54) : Math.min(1, L / 160); return { f, lvl: f < .38 ? 1 : f < .72 ? 2 : 3 }; }
+function tqForceArrow(g, x, y, dx, dy, kind) { const L = Math.hypot(dx, dy); if (L < 1) return; const { f, lvl } = tqForce(kind, L);
+  const col = `rgb(${Math.round(242 - 22 * f)},${Math.round(196 - 140 * f)},${Math.round(70 - 30 * f)})`, w = kind === 'press' ? 4 + 5 * f : 1.8 + 2.8 * f;
+  tqArrow(g, x, y, dx, dy, w, col); const ux = dx / L, uy = dy / L; g.save(); g.strokeStyle = '#fff3dc'; g.lineWidth = 2; g.lineCap = 'round';
+  for (let k = 0; k < lvl; k++) { const t = Math.min(L * .45, 14 + k * 7), cx = x + ux * t, cy = y + uy * t, h = w / 2 + 4; g.beginPath(); g.moveTo(cx - uy * h - ux * 3, cy + ux * h - uy * 3); g.lineTo(cx, cy); g.lineTo(cx + uy * h - ux * 3, cy - ux * h - uy * 3); g.stroke(); }
+  g.restore(); }
 function tqLoops(g, x, y, n) { const k = Math.min(5, Math.abs(n)), dir = Math.sign(n) || 1; g.strokeStyle = '#8fd07a'; g.lineWidth = 2; for (let j = 0; j < Math.ceil(k); j++) { g.beginPath(); g.ellipse(x, y, 16 + j * 4, 6 + j * 1.5, 0, .4, 5.9, dir < 0); g.stroke(); }
   const r = 16 + (Math.ceil(k) - 1) * 4, ex = x + Math.cos(dir < 0 ? .4 : 5.9) * r, ey = y + Math.sin(dir < 0 ? .4 : 5.9) * (6 + (Math.ceil(k) - 1) * 1.5); g.fillStyle = '#8fd07a'; g.beginPath(); g.arc(ex, ey, 3.5, 0, 7); g.fill(); }
 function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = '#efe6d0'; g.fillStyle = '#efe6d0'; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
@@ -80,7 +88,7 @@ function tqPanel(cv, t, i, r, view) {
   const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, firstEv = r && r.ev.length ? Math.min(...r.ev.map(e => e.f)) : 99;
   if (after && r) { for (const o of r.end) { const p = r.post[o.ref]; if (p) tqBody(g, p, o.x, o.y, o.a); } }
   else st.objs.forEach((o, k) => { const p = (frame && view.f >= firstEv ? r.post : r && r.pre || {})[o.ref] || tqFresh(o.ref, true, () => .5); const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
-    if (!frame) { if (o.mv) tqArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 2.5, '#f2a43a'); if (o.pr) tqArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 6, 'rgba(224,122,58,.85)'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
+    if (!frame) { if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
   if (frame && r) { // things that came off, and what flies
     for (const nb of r.born) { const e = r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - Math.sin(q * Math.PI) * 30, nb.a * q); }
     for (const e of r.ev) { const q = view.f - e.f; if (q < 0) continue;
@@ -127,8 +135,8 @@ function renderTech() {
       if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, ang: Math.atan2(p.y - o.y, p.x - o.x), sweep: 0 }; });
     cv.addEventListener('pointermove', e => { if (!drag) return; const p = at(e), o = drag.o;
       if (Q.mode === 'place') { const ox = o.x, oy = o.y; o.x = clamp(drag.ox + p.x - drag.x0, 8, TQ_PW - 8); o.y = clamp(drag.oy + p.y - drag.y0, 8, TQ_GY); if (o.mv) { o.mv.dx = Math.round(o.mv.dx + ox - o.x); o.mv.dy = Math.round(o.mv.dy + oy - o.y); } } // a move keeps aiming at the same place
-      else if (Q.mode === 'move') o.mv = { dx: Math.round(p.x - o.x), dy: Math.round(p.y - o.y) };
-      else if (Q.mode === 'press') o.pr = { dx: Math.round((p.x - o.x) / .6), dy: Math.round((p.y - o.y) / .6) };
+      else if (Q.mode === 'move') { let dx = p.x - o.x, dy = p.y - o.y; const L = Math.hypot(dx, dy); if (L > 160) { dx *= 160 / L; dy *= 160 / L; } o.mv = { dx: Math.round(dx), dy: Math.round(dy) }; }
+      else if (Q.mode === 'press') { let dx = (p.x - o.x) / .6, dy = (p.y - o.y) / .6; const L = Math.hypot(dx, dy); if (L > 90) { dx *= 90 / L; dy *= 90 / L; } o.pr = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'turn') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
       redraw(); });
     cv.addEventListener('pointerup', () => { if (!drag) return; const o = drag.o; drag = null;
