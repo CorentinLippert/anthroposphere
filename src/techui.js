@@ -1,9 +1,8 @@
 // ------------------------------------------------------------- the methods screen: a technique drawn as a strip of pictures, no words
 // Drag a thing onto a picture: onto the middle it is what is worked, onto the round slot it is what you hold, onto the dish it is what lies under.
 // Click the worked thing to choose where. Pick the action and the force below. Play watches it done well; the hand lets someone really try.
-const TQ_W = 240, TQ_H = 196, TQ_C = { x: 128, y: 96 }, TQ_TOOL = { x: 38, y: 40 }, TQ_UNDER = { x: 128, y: 170 };
 let tqAnim = null;
-function openTech(id, place) { if (!R) return; const b = R.band; tqInit(b); ui.tq = ui.tq || { pid: null, sel: 0 };
+function openTech(id, place) { if (!R) return; const b = R.band; tqInit(b); ui.tq = ui.tq || { pid: null, sel: 0, mode: 'place' };
   if (id != null) ui.tq.id = id; if (!b.techs.some(t => t.id === ui.tq.id)) ui.tq.id = b.techs.length ? b.techs[b.techs.length - 1].id : newTech(b, [tqStep()], { place: workPlace(R, b) }).id;
   if (place) { const t = tqCur(b); if (t && !t.who) t.place = place; }
   if (!$('tq').classList.contains('on')) { ui.wasSpeedT = ui.speed; setSpeed(0); } $('tq').classList.add('on'); renderTech(); }
@@ -11,26 +10,6 @@ function closeTech() { $('tq').classList.remove('on'); if (tqAnim) tqAnim.stop =
 const tqCur = b => (b.techs || []).find(t => t.id === ui.tq.id);
 function tqIconInto(g, k, x, y, s) { if (!k) return; if (k.startsWith('o:')) return tqDrawPiece(g, { shape: 'flake', mat: 'flint', edge: .7 }, x, y, s * .45); const c = iconCanvas(k, s); g.drawImage(c, x - s / 2, y - s / 2, s, s); }
 // ---------------------------------------------------------------- drawing
-function tqOutline(seed, n) { const pts = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283; pts.push([Math.cos(a) * (1 + (hash2(seed, i, 7) - .5) * .16), Math.sin(a) * (1 + (hash2(seed, i, 9) - .5) * .16)]); } return pts; }
-function tqPoly(g, pts, cx, cy, rx, ry) { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(cx + x * rx, cy + y * ry) : g.moveTo(cx + x * rx, cy + y * ry)); g.closePath(); }
-const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
-function tqTarget(g, k, st, seed) { // the thing being worked, big, in the middle
-  const m = tqMatOf(k), { x: cx, y: cy } = TQ_C, F = k.startsWith('f:') ? FINDS[k.slice(2)] : null;
-  g.save(); g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(cx + 6, cy + 30, 60, 12, 0, 0, 7); g.fill();
-  if (m === 'stick' || m === 'pole') { const L = m === 'pole' ? 92 : 80, r = m === 'pole' ? 8 : 6, pt = st && st.point ? st.point : 0; g.fillStyle = '#7b5a3a'; g.beginPath(); g.moveTo(cx - L, cy - r); g.lineTo(cx + L - 30 * pt, cy - r); g.lineTo(cx + L + 6 * pt, cy); g.lineTo(cx + L - 30 * pt, cy + r); g.lineTo(cx - L, cy + r); g.closePath(); g.fill();
-    g.fillStyle = '#d8b884'; g.beginPath(); g.ellipse(cx - L, cy, 3, r, 0, 0, 7); g.fill(); if (st && st.snap) { g.strokeStyle = '#1b1408'; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - 4, cy - r - 2); g.lineTo(cx + 3, cy); g.lineTo(cx - 3, cy + r + 2); g.stroke(); } }
-  else if (m === 'root') { const s = st && st.smash ? [1, .7, .45, .3][st.smash] : 1; g.fillStyle = st && st.smash >= 2 ? '#e8d8b0' : '#a07a4a'; g.beginPath(); g.ellipse(cx, cy + (1 - s) * 18, 70 * (1 + (1 - s) * .3), 16 * s, .1, 0, 7); g.fill(); if (st && st.juice) { g.fillStyle = 'rgba(216,192,112,.8)'; g.beginPath(); g.ellipse(cx + 50, cy + 26, 24, 7, 0, 0, 7); g.fill(); } }
-  else if (m === 'fungus') { g.fillStyle = '#7a6248'; g.beginPath(); g.moveTo(cx - 54, cy + 22); g.quadraticCurveTo(cx - 50, cy - 40, cx, cy - 42); g.quadraticCurveTo(cx + 50, cy - 40, cx + 54, cy + 22); g.closePath(); g.fill(); for (let i = 0; i < 4; i++) { g.strokeStyle = '#5e4a36'; g.lineWidth = 2; g.beginPath(); g.ellipse(cx, cy + 22, 50 - i * 10, 50 - i * 12, 0, Math.PI, 0); g.stroke(); } }
-  else if (m === 'grass' || m === 'bark') { for (let i = 0; i < 22; i++) { g.strokeStyle = m === 'grass' ? (i % 2 ? '#cbb26a' : '#b89a50') : (i % 2 ? '#8a6a4a' : '#9a7a52'); g.lineWidth = m === 'grass' ? 2 : 5; g.beginPath(); g.moveTo(cx - 60 + hash2(i, 1, 3) * 20, cy + (hash2(i, 2, 3) - .5) * 40); g.quadraticCurveTo(cx, cy + (hash2(i, 4, 3) - .5) * 50, cx + 60 - hash2(i, 5, 3) * 20, cy + (hash2(i, 6, 3) - .5) * 40); g.stroke(); } }
-  else { const sk = TQ_SKIN[m] || TQ_SKIN.find, pts = tqOutline(seed, 16), rx = m === 'flint' ? 70 : m === 'pyrite' || m === 'find' ? 48 : 64, ry = m === 'flint' ? 46 : m === 'pyrite' || m === 'find' ? 36 : 44;
-    g.fillStyle = F ? F.col : sk[0]; tqPoly(g, pts, cx, cy, rx, ry); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 1.5; g.stroke();
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.beginPath(); g.ellipse(cx - rx * .25, cy - ry * .35, rx * .45, ry * .25, -.2, 0, 7); g.fill();
-    if (st && st.scars) for (const sc of st.scars) { g.fillStyle = sk[1]; g.beginPath(); g.ellipse(cx + sc.x * rx * .92, cy + sc.y * ry * .92, 13, 9, Math.atan2(sc.y, sc.x), 0, 7); g.fill(); }
-    if (st && st.split) { g.strokeStyle = sk[1]; g.lineWidth = 5; g.beginPath(); g.moveTo(cx + 4, cy - ry - 2); g.lineTo(cx - 4, cy); g.lineTo(cx + 2, cy + ry + 2); g.stroke(); }
-    if (st && st.bruise) { g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.arc(cx + st.bruise.x * rx, cy + st.bruise.y * ry, 4, 0, 7); g.fill(); } }
-  if (st && st.ember && st.on === 'target') tqGlow(g, cx, cy, 1);
-  g.restore(); return { rx: m === 'stick' || m === 'pole' ? 90 : m === 'root' ? 70 : m === 'pyrite' || m === 'find' ? 48 : 68, ry: m === 'stick' || m === 'pole' ? 14 : m === 'root' ? 18 : 44, wood: m === 'stick' || m === 'pole' };
-}
 function tqGlow(g, x, y, k) { const t = performance.now() / 300, r = 10 + 3 * Math.sin(t) * k; const gr = g.createRadialGradient(x, y, 1, x, y, r * 2.2); gr.addColorStop(0, '#fff2a0'); gr.addColorStop(.3, '#ff8a20'); gr.addColorStop(1, 'rgba(255,80,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r * 2.2, 0, 7); g.fill(); }
 function tqFlame(g, x, y, s) { const t = performance.now() / 120; for (const [c, k] of [['#ff7a1a', 1], ['#ffc040', .65], ['#fff3b0', .35]]) { g.fillStyle = c; g.beginPath(); g.moveTo(x - 14 * s * k, y); g.quadraticCurveTo(x - 16 * s * k, y - 22 * s * k, x + Math.sin(t) * 4 * s, y - 44 * s * k); g.quadraticCurveTo(x + 16 * s * k, y - 22 * s * k, x + 14 * s * k, y); g.closePath(); g.fill(); } }
 function tqDrawPiece(g, p, x, y, s) { const sk = TQ_SKIN[p.mat] || TQ_SKIN.find; g.save(); g.translate(x, y);
@@ -59,137 +38,143 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'noStone': g.fillStyle = '#7c776c'; g.beginPath(); g.ellipse(0, 3, 13, 5, 0, 0, 7); g.fill(); grey(); break;
     default: grey(); }
   g.restore(); }
-// the action symbols
-function tqActIcon(g, a, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = '#efe6d0'; g.fillStyle = '#efe6d0'; g.lineWidth = 2.2; g.lineCap = 'round'; g.lineJoin = 'round';
-  if (a === 'hit') { for (let i = 0; i < 8; i++) { const an = i / 8 * 6.283; g.beginPath(); g.moveTo(Math.cos(an) * 4, Math.sin(an) * 4); g.lineTo(Math.cos(an) * (i % 2 ? 8 : 12), Math.sin(an) * (i % 2 ? 8 : 12)); g.stroke(); } }
-  else if (a === 'press') { g.beginPath(); g.moveTo(-10, 9); g.lineTo(10, 9); g.stroke(); for (const dx of [-5, 5]) { g.beginPath(); g.moveTo(dx, -11); g.lineTo(dx, 3); g.moveTo(dx - 3, 0); g.lineTo(dx, 4); g.lineTo(dx + 3, 0); g.stroke(); } }
-  else if (a === 'scrape') { g.beginPath(); g.moveTo(-12, 4); for (let i = 0; i < 6; i++) g.lineTo(-10 + i * 4.5, i % 2 ? 4 : -4); g.stroke(); g.beginPath(); g.moveTo(-12, 10); g.lineTo(12, 10); g.stroke(); }
-  else if (a === 'twirl') { g.beginPath(); g.moveTo(0, -12); g.lineTo(0, 10); g.stroke(); g.beginPath(); g.ellipse(0, -2, 10, 4, 0, .3, 5.6); g.stroke(); g.beginPath(); g.moveTo(9, 0); g.lineTo(11, -4); g.lineTo(6, -3); g.fill(); }
-  else if (a === 'blow') { g.beginPath(); g.arc(-8, 0, 4, 0, 7); g.stroke(); for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-2 + i * 6, (i - 1) * 4, 1.6 + i * .6, 0, 7); g.fill(); } }
+const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
+const TQ_Z = 1.35;
+const TQ_MODES = ['place', 'move', 'turn', 'press', 'erase'];
+// a thing in the scene, drawn from its state
+function tqBody(g, p, x, y, a) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
+  const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
+  g.save();
+  if (m === 'air') { for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(230,236,240,${.5 - k * .12})`; g.beginPath(); g.arc(x - 6 + k * 7, y + (k % 2 ? -3 : 3), 7 - k, 0, 7); g.fill(); } g.strokeStyle = 'rgba(230,236,240,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - 14, y, 4, -1, 1); g.stroke(); g.restore(); return; }
+  g.fillStyle = 'rgba(0,0,0,.22)'; const xs = P.map(q => q[0]), ys = P.map(q => q[1]); g.beginPath(); g.ellipse((Math.min(...xs) + Math.max(...xs)) / 2 + 3, Math.max(...ys) + 2, (Math.max(...xs) - Math.min(...xs)) / 2, 3, 0, 0, 7); g.fill();
+  if (M.stone) { const sk = TQ_SKIN[m] || TQ_SKIN.find; g.fillStyle = p.shape === 'flake' ? sk[1] : F ? F.col : sk[0]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke();
+    if (p.shape !== 'flake') { g.save(); path(); g.clip(); g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.ellipse(x - 6, y - 6, 14, 6, a - .2, 0, 7); g.fill();
+      for (const sc of p.scars || []) { const [qx, qy] = tqRot([sc], a, x, y)[0]; g.fillStyle = sk[1]; g.beginPath(); g.ellipse(qx, qy, 8, 6, 0, 0, 7); g.fill(); }
+      if (p.shape === 'half' || p.shape === 'chunk') { g.fillStyle = sk[1]; const q = tqRot([[-2, -40], [3, -40], [3, 40], [-2, 40]], a, x, y); g.beginPath(); q.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.fill(); } g.restore(); }
+    if (p.edge > .2) { g.strokeStyle = `rgba(255,255,255,${.25 + .5 * p.edge})`; g.lineWidth = 1.2; path(); g.stroke(); } }
+  else if (M.wood) { g.fillStyle = m === 'pole' ? '#8a6a42' : '#7b5a3a'; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); const e = tqRot([[-Math.min(220, p.len * 145) / 2, 0]], a, x, y)[0]; g.fillStyle = '#d8b884'; g.beginPath(); g.ellipse(e[0], e[1], 1.5, m === 'pole' ? 4.5 : 3.5, a, 0, 7); g.fill();
+    if (p.notch) { const n = tqRot([[p.notchAt * Math.min(220, p.len * 145) / 2, -3.5]], a, x, y)[0]; g.fillStyle = '#2a1c10'; g.beginPath(); g.moveTo(n[0] - 4, n[1]); g.lineTo(n[0], n[1] + 3 * p.notch + 1); g.lineTo(n[0] + 4, n[1]); g.fill(); } }
+  else if (m === 'root') { g.fillStyle = p.smash >= 2 ? '#e8d8b0' : p.smash ? '#b08a58' : '#a07a4a'; path(); g.fill(); if (p.juice) { g.fillStyle = 'rgba(216,192,112,.8)'; g.beginPath(); g.ellipse(x + 30, Math.max(...ys) + 2, 18, 4, 0, 0, 7); g.fill(); } }
+  else if (m === 'fungus') { g.fillStyle = '#7a6248'; path(); g.fill(); g.strokeStyle = '#5e4a36'; g.lineWidth = 1.5; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(x, y + 12, 22 - k * 5, 24 - k * 6, a, Math.PI, 0); g.stroke(); } }
+  else if (m === 'grass' || m === 'bark') { g.save(); path(); g.clip(); g.fillStyle = m === 'grass' ? '#a89050' : '#6e5038'; path(); g.fill(); for (let k = 0; k < 14; k++) { g.strokeStyle = m === 'grass' ? (k % 2 ? '#d6be76' : '#b89a50') : '#8a6a4a'; g.lineWidth = m === 'grass' ? 1.5 : 2.5; const q = tqRot([[-36, -6 + k * .9], [36, -5 + k * .85]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.quadraticCurveTo(x, y - 4 + hash2(k, 2, 3) * 8, q[1][0], q[1][1]); g.stroke(); } g.restore(); }
+  else { g.fillStyle = F ? F.col : '#999'; path(); g.fill(); }
+  if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if (p.ember) tqGlow(g, x, (Math.min(...ys) + Math.max(...ys)) / 2, 1);
   g.restore(); }
-function tqForceIcon(g, f, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = '#f2a43a'; g.lineWidth = 2.2; g.lineCap = 'round'; for (let i = 0; i < f; i++) { g.beginPath(); g.arc(-6 - i * 6, 0, 8 + i * 3, -.8, .8); g.stroke(); } g.restore(); }
-// one picture of the strip; st: the state after it was played (or the ideal outcome when not yet played)
-function tqPanel(cv, t, i, st, anim) {
-  const s = t.steps[i], dpr = devicePixelRatio || 1; if (cv.width !== TQ_W * dpr) { cv.width = TQ_W * dpr; cv.height = TQ_H * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  // the place: bare ground or a big flat stone
-  const bg = g.createLinearGradient(0, 0, 0, TQ_H); bg.addColorStop(0, '#3a3024'); bg.addColorStop(1, '#4a3d2c'); g.fillStyle = bg; g.fillRect(0, 0, TQ_W, TQ_H);
-  for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(hash2(k, 1, 5) * TQ_W, hash2(k, 2, 5) * TQ_H, 3, 2); }
-  if (t.place === 'stone') { g.fillStyle = '#6e695e'; g.beginPath(); g.ellipse(TQ_C.x, TQ_C.y + 34, 112, 34, 0, 0, 7); g.fill(); g.fillStyle = '#827c70'; g.beginPath(); g.ellipse(TQ_C.x, TQ_C.y + 28, 106, 28, 0, 0, 7); g.fill(); }
-  // what lies under
-  g.save(); g.setLineDash([4, 4]); g.strokeStyle = s.under ? 'rgba(242,164,58,.5)' : 'rgba(239,230,208,.25)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(TQ_UNDER.x, TQ_UNDER.y, 30, 12, 0, 0, 7); g.stroke(); g.restore();
-  if (s.under) { tqIconInto(g, s.under, TQ_UNDER.x, TQ_UNDER.y - 6, 34); if (st && st.ember && st.on === 'under') tqGlow(g, TQ_UNDER.x, TQ_UNDER.y - 6, 1); if (st && st.flame) tqFlame(g, TQ_UNDER.x, TQ_UNDER.y, .9); }
-  // the thing worked
-  let geo = { rx: 68, ry: 44 };
-  if (s.target) geo = tqTarget(g, s.target, st, t.id * 31 + i);
-  else { g.save(); g.setLineDash([6, 5]); g.strokeStyle = 'rgba(239,230,208,.3)'; g.lineWidth = 2; g.beginPath(); g.ellipse(TQ_C.x, TQ_C.y, 60, 40, 0, 0, 7); g.stroke(); g.restore(); }
-  if (s.target && !geo.wood && TQ_MAT[tqMatOf(s.target)] && TQ_MAT[tqMatOf(s.target)].stone && !anim) { g.save(); g.setLineDash([3, 5]); g.lineWidth = 1.5; for (const [r, c] of [[.86, 'rgba(143,208,122,.55)'], [.57, 'rgba(242,208,106,.45)']]) { g.strokeStyle = c; g.beginPath(); g.ellipse(TQ_C.x, TQ_C.y, geo.rx * r, geo.ry * r, 0, 0, 7); g.stroke(); } g.restore(); }
-  const sp = { x: TQ_C.x + s.spot.x * geo.rx, y: TQ_C.y + s.spot.y * geo.ry };
-  // the hand: what is held, the arrow to where it lands, how hard
-  g.save(); g.setLineDash([4, 4]); g.strokeStyle = s.tool ? 'rgba(242,164,58,.5)' : 'rgba(239,230,208,.25)'; g.lineWidth = 1.5; g.beginPath(); g.arc(TQ_TOOL.x, TQ_TOOL.y, 24, 0, 7); g.stroke(); g.restore();
-  let tp = { x: TQ_TOOL.x, y: TQ_TOOL.y }, rot = 0;
-  if (anim && s.tool) { const a = anim.t; const E = q => q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2, hitAt = anim.spot ? { x: TQ_C.x + anim.spot.x * geo.rx, y: TQ_C.y + anim.spot.y * geo.ry } : sp;
-    if (s.act === 'hit') { if (a < .3) tp = { x: TQ_TOOL.x, y: TQ_TOOL.y - 26 * E(a / .3) }; else if (a < .5) { const q = E((a - .3) / .2); tp = { x: TQ_TOOL.x + (hitAt.x - 14 - TQ_TOOL.x) * q, y: TQ_TOOL.y - 26 + (hitAt.y - 14 - TQ_TOOL.y + 26) * q }; } else tp = { x: hitAt.x - 14 + (TQ_TOOL.x - hitAt.x + 14) * E(Math.min(1, (a - .5) / .5)), y: hitAt.y - 14 + (TQ_TOOL.y - hitAt.y + 14) * E(Math.min(1, (a - .5) / .5)) }; rot = a < .5 ? -.6 * a : 0; }
-    else if (s.act === 'scrape') { const q = Math.min(1, a / .2); tp = { x: TQ_TOOL.x + (hitAt.x - 10 - TQ_TOOL.x) * q + (a > .2 && a < .85 ? Math.sin(a * 60) * 12 : 0), y: TQ_TOOL.y + (hitAt.y - 14 - TQ_TOOL.y) * q }; }
-    else if (s.act === 'press') { const q = Math.min(1, a / .2); tp = { x: TQ_TOOL.x + (TQ_C.x - TQ_TOOL.x) * q, y: TQ_TOOL.y + (TQ_C.y - 30 - TQ_TOOL.y) * q + (a > .2 && a < .85 ? Math.abs(Math.sin(a * 18)) * 10 : 0) }; }
-    else if (s.act === 'twirl') { const q = Math.min(1, a / .2); tp = { x: TQ_TOOL.x + (hitAt.x - TQ_TOOL.x) * q, y: TQ_TOOL.y + (hitAt.y - 34 - TQ_TOOL.y) * q }; rot = Math.PI / 2 * q; } }
-  if (s.tool && !(anim && s.act === 'twirl' && anim.t > .2)) { g.save(); g.translate(tp.x, tp.y); g.rotate(rot); tqIconInto(g, s.tool, 0, 0, 40); g.restore(); }
-  if (anim && s.act === 'twirl' && anim.t > .2 && s.tool) { const w = Math.sin(anim.t * 90) * 6; g.strokeStyle = '#7b5a3a'; g.lineWidth = 6; g.beginPath(); g.moveTo(tp.x - w * .3, tp.y - 30); g.lineTo(tp.x, tp.y + 30); g.stroke(); g.strokeStyle = '#d8b884'; g.lineWidth = 2; g.beginPath(); g.moveTo(tp.x + w - 8, tp.y - 22); g.lineTo(tp.x + w + 8, tp.y - 22); g.stroke(); }
-  if (anim && s.act === 'blow' && anim.t < .8) { for (let k = 0; k < 4; k++) { const q = (anim.t * 3 + k / 4) % 1; g.fillStyle = `rgba(239,230,208,${.5 - q * .5})`; g.beginPath(); g.arc(20 + q * (TQ_C.x - 30), TQ_C.y - 10 + Math.sin(k + q * 5) * 6, 3 + q * 5, 0, 7); g.fill(); } }
-  if (!anim && s.target) { // the arrow and the chosen spot
-    if (s.tool && s.act !== 'blow') { g.strokeStyle = '#f2a43a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(TQ_TOOL.x + 18, TQ_TOOL.y + 10); g.quadraticCurveTo((TQ_TOOL.x + sp.x) / 2 + 10, Math.min(TQ_TOOL.y, sp.y) - 24, sp.x, sp.y - 4); g.stroke();
-      const an = Math.atan2(sp.y - 4 - (Math.min(TQ_TOOL.y, sp.y) - 24), sp.x - ((TQ_TOOL.x + sp.x) / 2 + 10)); g.fillStyle = '#f2a43a'; g.beginPath(); g.moveTo(sp.x, sp.y - 2); g.lineTo(sp.x - 10 * Math.cos(an - .4), sp.y - 2 - 10 * Math.sin(an - .4)); g.lineTo(sp.x - 10 * Math.cos(an + .4), sp.y - 2 - 10 * Math.sin(an + .4)); g.fill(); }
-    g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(sp.x, sp.y, 6, 0, 7); g.moveTo(sp.x - 10, sp.y); g.lineTo(sp.x - 3, sp.y); g.moveTo(sp.x + 3, sp.y); g.lineTo(sp.x + 10, sp.y); g.stroke();
-    if (st && st.hitAt && (Math.abs(st.hitAt.x - s.spot.x) + Math.abs(st.hitAt.y - s.spot.y)) > .05) { const h = { x: TQ_C.x + st.hitAt.x * geo.rx, y: TQ_C.y + st.hitAt.y * geo.ry }; g.strokeStyle = '#e0806a'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(h.x - 5, h.y - 5); g.lineTo(h.x + 5, h.y + 5); g.moveTo(h.x + 5, h.y - 5); g.lineTo(h.x - 5, h.y + 5); g.stroke(); } }
-  // effects while playing
-  if (anim && anim.t > .5) { const q = (anim.t - .5) / .5, at = anim.spot ? { x: TQ_C.x + anim.spot.x * geo.rx, y: TQ_C.y + anim.spot.y * geo.ry } : sp, res = anim.res;
-    if (res === 'sparks' || res === 'fewSparks' || (anim.spk && res === 'ember')) for (let k = 0; k < (res === 'fewSparks' ? 5 : 16); k++) { const a2 = hash2(k, 3, 9) * 6.283, v = 30 + hash2(k, 4, 9) * 50; g.fillStyle = `rgba(255,210,110,${1 - q})`; g.beginPath(); g.arc(at.x + Math.cos(a2) * v * q, at.y + Math.sin(a2) * v * q * .6 + 60 * q * q, 2.2, 0, 7); g.fill(); }
-    if (res === 'flake' || res === 'shatter') tqDrawPiece(g, { shape: 'flake', mat: tqMatOf(s.target) }, at.x + (s.spot.x >= 0 ? 1 : -1) * 50 * q, at.y - 40 * Math.sin(q * Math.PI) + 20 * q, .8);
-    if (res === 'smoke' || res === 'warm' || res === 'ember') for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * (1 - q)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(at.x + k * 6, at.y); g.bezierCurveTo(at.x - 10 + k * 6, at.y - 20 * q, at.x + 10 + k * 6, at.y - 30 * q, at.x + k * 6, at.y - 50 * q); g.stroke(); }
-    if (res === 'grit' || res === 'crumble') for (let k = 0; k < 12; k++) { g.fillStyle = '#c2bcae'; g.fillRect(at.x + (hash2(k, 5, 9) - .5) * 60 * q, at.y + 40 * q * q * hash2(k, 6, 9), 3, 3); }
-    if (res === 'shavings' || res === 'point') for (let k = 0; k < 4; k++) { g.strokeStyle = '#d8b884'; g.lineWidth = 2; g.beginPath(); g.arc(at.x + 10 + k * 8 * q, at.y + 20 * q * q + k * 3, 4, 0, 5); g.stroke(); } }
-  // corner marks: the action, the force, and what it gives
-  tqActIcon(g, s.act, TQ_W - 22, 20, .9); if (s.act !== 'blow' || s.force) tqForceIcon(g, s.force, TQ_W - 46, 20, .8);
-  if (st && st.res && (!anim || anim.t >= 1)) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_W - 24, TQ_H - 24, 18, 0, 7); g.fill(); tqResIcon(g, st.res, TQ_W - 24, TQ_H - 24, .95); }
-  g.fillStyle = 'rgba(239,230,208,.5)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, TQ_H - 10);
-}
-// the state each picture shows: from a sim log
-function tqStates(t, out) { const st = []; const scars = {}; let flame = false;
-  t.steps.forEach((s, i) => { const r = out.log[i] || { res: 'empty' }, k = s.target || ''; scars[k] = scars[k] || [];
-    if (r.res === 'flake' || r.res === 'grit') scars[k].push(r.spot);
-    const x = { res: r.res, hitAt: r.spot, scars: scars[k].slice(), split: r.res === 'split' || r.res === 'shatter', bruise: r.res === 'bruise' ? r.spot : null, snap: r.res === 'snap', ember: r.res === 'ember' || r.res === 'glow', on: r.on || 'target', spk: r.spk };
-    if (r.res === 'flame') { flame = true; x.flame = 1; } const P = out.pieces.find(p => p.src === s.target && !String(p.id).startsWith('o')); if (P) { x.point = r.res === 'point' ? P.point : 0; x.smash = r.res === 'smash' ? P.smash : 0; x.juice = r.res === 'juice'; } st.push(x); });
-  return st; }
+function tqArrow(g, x, y, dx, dy, w, col) { const L = Math.hypot(dx, dy); if (L < 1) return; const ux = dx / L, uy = dy / L; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx - ux * w * 2, y + dy - uy * w * 2); g.stroke();
+  g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - ux * (8 + w * 2) - uy * (5 + w), y + dy - uy * (8 + w * 2) + ux * (5 + w)); g.lineTo(x + dx - ux * (8 + w * 2) + uy * (5 + w), y + dy - uy * (8 + w * 2) - ux * (5 + w)); g.closePath(); g.fill(); }
+function tqLoops(g, x, y, n) { const k = Math.min(5, Math.abs(n)), dir = Math.sign(n) || 1; g.strokeStyle = '#8fd07a'; g.lineWidth = 2; for (let j = 0; j < Math.ceil(k); j++) { g.beginPath(); g.ellipse(x, y, 16 + j * 4, 6 + j * 1.5, 0, .4, 5.9, dir < 0); g.stroke(); }
+  const r = 16 + (Math.ceil(k) - 1) * 4, ex = x + Math.cos(dir < 0 ? .4 : 5.9) * r, ey = y + Math.sin(dir < 0 ? .4 : 5.9) * (6 + (Math.ceil(k) - 1) * 1.5); g.fillStyle = '#8fd07a'; g.beginPath(); g.arc(ex, ey, 3.5, 0, 7); g.fill(); }
+function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = '#efe6d0'; g.fillStyle = '#efe6d0'; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
+  if (m === 'place') { g.beginPath(); g.moveTo(-6, 10); g.lineTo(-6, -4); g.lineTo(-3, -10); g.lineTo(0, -4); g.lineTo(3, -10); g.lineTo(6, -4); g.lineTo(6, 10); g.closePath(); g.stroke(); }
+  else if (m === 'move') tqArrow(g, -11, 6, 22, -12, 2.5, '#f2a43a');
+  else if (m === 'turn') tqLoops(g, 0, 0, 1.5);
+  else if (m === 'press') { tqArrow(g, 0, -11, 0, 16, 5, '#e07a3a'); g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(-10, 10); g.lineTo(10, 10); g.stroke(); }
+  else if (m === 'erase') { g.beginPath(); g.moveTo(-8, -8); g.lineTo(8, 8); g.moveTo(8, -8); g.lineTo(-8, 8); g.stroke(); }
+  g.restore(); }
+function tqBg(g, place) { const bg = g.createLinearGradient(0, 0, 0, TQ_PH); bg.addColorStop(0, '#2a3229'); bg.addColorStop(1, '#3a3226'); g.fillStyle = bg; g.fillRect(0, 0, TQ_PW, TQ_PH);
+  g.fillStyle = '#4a3d2c'; g.fillRect(0, TQ_GY, TQ_PW, TQ_PH - TQ_GY); for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(hash2(k, 1, 5) * TQ_PW, TQ_GY + 3 + hash2(k, 2, 5) * 20, 3, 2); }
+  if (place === 'stone') { const S = TQ_SLAB; g.fillStyle = '#6e695e'; g.beginPath(); g.moveTo(S.x0, S.y + 6); g.lineTo(S.x0 + 14, S.y); g.lineTo(S.x1 - 14, S.y); g.lineTo(S.x1, S.y + 6); g.lineTo(S.x1, TQ_GY + 2); g.lineTo(S.x0, TQ_GY + 2); g.closePath(); g.fill(); g.fillStyle = '#878175'; g.fillRect(S.x0 + 14, S.y, S.x1 - S.x0 - 28, 3); } }
+// one picture: the scene as placed (with its motions), or a frame of it being played
+function tqPanel(cv, t, i, r, view) {
+  const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); tqBg(g, t.place);
+  const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, firstEv = r && r.ev.length ? Math.min(...r.ev.map(e => e.f)) : 99;
+  if (after && r) { for (const o of r.end) { const p = r.post[o.ref]; if (p) tqBody(g, p, o.x, o.y, o.a); } }
+  else st.objs.forEach((o, k) => { const p = (frame && view.f >= firstEv ? r.post : r && r.pre || {})[o.ref] || tqFresh(o.ref, true, () => .5); const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
+    if (!frame) { if (o.mv) tqArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 2.5, '#f2a43a'); if (o.pr) tqArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 6, 'rgba(224,122,58,.85)'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
+  if (frame && r) { // things that came off, and what flies
+    for (const nb of r.born) { const e = r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - Math.sin(q * Math.PI) * 30, nb.a * q); }
+    for (const e of r.ev) { const q = view.f - e.f; if (q < 0) continue;
+      if (e.k === 'spark' && q < 30) { const k = Math.min(e.path.length - 1, Math.floor(q * 1.6)); for (let j = Math.max(0, k - 3); j <= k; j++) { g.fillStyle = `rgba(255,${200 + j * 2},110,${(j - k + 4) / 4})`; g.beginPath(); g.arc(e.path[j][0], e.path[j][1], 1.8, 0, 7); g.fill(); } }
+      if ((e.k === 'hit' || e.k === 'bruise') && q < 6) { g.strokeStyle = `rgba(255,255,255,${1 - q / 6})`; g.lineWidth = 2; g.beginPath(); g.arc(e.x, e.y, 4 + q * 3, 0, 7); g.stroke(); }
+      if ((e.k === 'grit' || e.k === 'shave') && q < 16) for (let k = 0; k < 8; k++) { g.fillStyle = e.k === 'shave' ? '#d8b884' : '#c2bcae'; g.fillRect(e.x + (hash2(k, 5, 9) - .5) * 4 * q, e.y + q * q * .3 * hash2(k, 6, 9), 2.5, 2.5); }
+      if ((e.k === 'smoke' || e.k === 'ember') && e.x != null) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * Math.max(0, 1 - q / 30)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + k * 5, e.y); g.bezierCurveTo(e.x - 8 + k * 5, e.y - q, e.x + 8 + k * 5, e.y - q * 1.5, e.x + k * 5, e.y - q * 2.2); g.stroke(); }
+      if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
+  if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
+  g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
+// where things are, for clicking: their outlines as placed
+function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.length - 1; k >= 0; k--) { const o = st.objs[k], p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5), P = tqRot(tqShape(p), o.a || 0, o.x, o.y);
+  if (tqInside([x, y], P) || Math.hypot(x - o.x, y - o.y) < 12) return o; } return null; }
+function tqSettleIn(t, i, r, o) { const st = t.steps[i], polys = tqStatics(t.place).map(s => s.poly).concat(st.objs.filter(q => q !== o && q.ref !== 'air').map(q => tqRot(tqShape((r && r.pre[q.ref]) || tqFresh(q.ref, true, () => .5)), q.a || 0, q.x, q.y)));
+  tqSettle(o, tqShape((r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5)), polys); }
+function tqNewRef(t, i, k) { if (k === 'air' || k.startsWith('o:')) return k; const st = t.steps[i], used = st.objs.map(o => o.ref); if (!used.includes(k)) return k; let n = 2; while (used.includes(k + '#' + n)) n++; return k + '#' + n; }
 // ---------------------------------------------------------------- the screen
 function renderTech() {
-  const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return;
-  const ideal = tqSim(b, t, { ideal: true }), states = Q.run && Q.run.id === t.id && Q.run.n === t.steps.length ? Q.run.states : tqStates(t, ideal);
-  // the methods the band has, as pictures of what they give
+  const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; Q.mode = Q.mode || 'place';
+  const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + (m.draft && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
-    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }); if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) tqDrawPiece(g, o.prods[o.prods.length - 1].shape === 'pointed' ? { shape: 'snapped' } : o.prods[o.prods.length - 1], 22, 22, .9); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); }
+    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }); if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); g.scale(.5, .5); tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); }
     const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.seenBy ? `${m.seenBy} saw this happen at work` : 'Not done yet';
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
-  // the strip
+  // the tools of the hand: place things, draw a move, a turn, a press, or rub out
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', erase: 'rub out a motion, then the thing' }[m];
+    const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
   const strip = $('tqStrip'); strip.innerHTML = '';
-  t.steps.forEach((s, i) => { const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_W + 'px'; cv.style.height = TQ_H + 'px'; card.appendChild(cv);
-    tqPanel(cv, t, i, states[i]); cv.dataset.i = i;
-    const row = document.createElement('div'); row.className = 'tqrow';
-    for (const a of TQ_ACTS) { const x = document.createElement('button'); x.className = s.act === a ? 'on' : ''; x.title = { hit: 'hit', press: 'press and grind (on a flat stone)', scrape: 'scrape or rub along', twirl: 'twirl between the palms', blow: 'blow on it' }[a]; const c = document.createElement('canvas'); c.width = c.height = 52; c.style.width = c.style.height = '26px'; tqActIcon(c.getContext('2d'), a, 26, 26, 1.6); x.appendChild(c); x.onclick = () => { s.act = a; tqEdited(t); }; row.appendChild(x); }
-    row.insertAdjacentHTML('beforeend', '<span class="sp"></span>');
-    for (const f of [1, 2, 3]) { const x = document.createElement('button'); x.className = s.force === f ? 'on' : ''; x.title = ['gently', 'firmly', 'as hard as they can'][f - 1]; const c = document.createElement('canvas'); c.width = 56; c.height = 52; c.style.width = '28px'; c.style.height = '26px'; tqForceIcon(c.getContext('2d'), f, 46, 26, 1.4); x.appendChild(c); x.onclick = () => { s.force = f; tqEdited(t); }; row.appendChild(x); }
-    card.appendChild(row);
-    const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="copy this step" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this step" data-x>✕</button>`;
-    tools.querySelector('[data-dup]').onclick = () => { t.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(s))); Q.sel = i + 1; tqEdited(t); };
+  t.steps.forEach((st, i) => { const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_PW * TQ_Z + 'px'; cv.style.height = TQ_PH * TQ_Z + 'px'; card.appendChild(cv);
+    const R0 = (run || ideal).log[i]; tqPanel(cv, t, i, R0, run ? { after: 1, badge: 1 } : { badge: 1 }); cv.dataset.i = i; cv.classList.add('m-' + Q.mode);
+    const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this picture" data-x>✕</button>`;
+    tools.querySelector('[data-see]').onclick = () => tqPlay(t, run || ideal, i);
+    tools.querySelector('[data-dup]').onclick = () => { t.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(st))); Q.sel = i + 1; tqEdited(t); };
     tools.querySelector('[data-l]').onclick = () => { if (i) { t.steps.splice(i - 1, 0, t.steps.splice(i, 1)[0]); Q.sel = i - 1; tqEdited(t); } };
     tools.querySelector('[data-r]').onclick = () => { if (i < t.steps.length - 1) { t.steps.splice(i + 1, 0, t.steps.splice(i, 1)[0]); Q.sel = i + 1; tqEdited(t); } };
     tools.querySelector('[data-x]').onclick = () => { t.steps.splice(i, 1); Q.sel = Math.max(0, i - 1); tqEdited(t); }; card.appendChild(tools);
-    // clicking: choose the spot, or pick this picture; dropping: what goes where
-    const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_W / r.width, y: (e.clientY - r.top) * TQ_H / r.height }; };
-    const slotAt = p => Math.hypot(p.x - TQ_TOOL.x, p.y - TQ_TOOL.y) < 32 ? 'tool' : Math.hypot((p.x - TQ_UNDER.x) / 1.6, p.y - TQ_UNDER.y) < 22 ? 'under' : 'target';
-    cv.onclick = e => { Q.sel = i; const p = at(e), sl = slotAt(p); if (sl === 'target' && s.target) { const m = tqMatOf(s.target), wood = m === 'stick' || m === 'pole', rx = wood ? 90 : m === 'root' ? 70 : m === 'pyrite' || m === 'find' ? 48 : 68, ry = wood ? 14 : m === 'root' ? 18 : 44;
-      let x = (p.x - TQ_C.x) / rx, y = (p.y - TQ_C.y) / ry; const h = Math.hypot(x, y); if (h > 1.15) return renderTech(); if (h > 1) { x /= h; y /= h; } s.spot = { x: +x.toFixed(2), y: +y.toFixed(2) }; } tqEdited(t); };
-    cv.oncontextmenu = e => { e.preventDefault(); const sl = slotAt(at(e)); s[sl] = null; tqEdited(t); };
+    const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_PW / r.width, y: (e.clientY - r.top) * TQ_PH / r.height }; };
+    let drag = null; const preR = ideal.log[i];
+    const redraw = () => tqPanel(cv, t, i, preR, {});
+    cv.addEventListener('pointerdown', e => { if (e.button !== 0) return; Q.sel = i; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; cv.setPointerCapture(e.pointerId);
+      if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
+      if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, ang: Math.atan2(p.y - o.y, p.x - o.x), sweep: 0 }; });
+    cv.addEventListener('pointermove', e => { if (!drag) return; const p = at(e), o = drag.o;
+      if (Q.mode === 'place') { const ox = o.x, oy = o.y; o.x = clamp(drag.ox + p.x - drag.x0, 8, TQ_PW - 8); o.y = clamp(drag.oy + p.y - drag.y0, 8, TQ_GY); if (o.mv) { o.mv.dx = Math.round(o.mv.dx + ox - o.x); o.mv.dy = Math.round(o.mv.dy + oy - o.y); } } // a move keeps aiming at the same place
+      else if (Q.mode === 'move') o.mv = { dx: Math.round(p.x - o.x), dy: Math.round(p.y - o.y) };
+      else if (Q.mode === 'press') o.pr = { dx: Math.round((p.x - o.x) / .6), dy: Math.round((p.y - o.y) / .6) };
+      else if (Q.mode === 'turn') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
+      redraw(); });
+    cv.addEventListener('pointerup', () => { if (!drag) return; const o = drag.o; drag = null;
+      if (Q.mode === 'place') tqSettleIn(t, i, preR, o);
+      if (o.mv && Math.hypot(o.mv.dx, o.mv.dy) < 8) o.mv = null; if (o.pr && Math.hypot(o.pr.dx, o.pr.dy) < 10) o.pr = null; if (o.tn) o.tn = clamp(o.tn, -12, 12);
+      if (Q.mode === 'place' && !o.mv && !o.tn && !o.pr) tqSettleIn(t, i, preR, o); tqEdited(t); });
+    cv.addEventListener('wheel', e => { const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; e.preventDefault(); o.a = ((o.a || 0) + Math.sign(e.deltaY) * .13) % 6.283; if (!o.mv && !o.tn && !o.pr) tqSettleIn(t, i, preR, o); Q.run = null; redraw(); clearTimeout(cv._w); cv._w = setTimeout(() => tqEdited(t), 350); }, { passive: false });
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
-    cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); const k = e.dataTransfer.getData('text/plain'); if (!k) return; s[slotAt(at(e))] = k; Q.sel = i; tqEdited(t); });
+    cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); const k = e.dataTransfer.getData('text/plain'); if (!k) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqSettleIn(t, i, preR, o); Q.sel = i; tqEdited(t); });
     strip.appendChild(card); });
-  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'add a step'; add.onclick = () => { const last = t.steps[t.steps.length - 1]; t.steps.push(last ? Object.assign(tqStep(), { tool: last.tool, target: last.target, place: last.place }) : tqStep()); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.appendChild(add);
-  // the heaps: drag onto a picture, or click to fill the chosen picture
-  const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = ideal.log.map((r, i) => r.res === 'flake' || r.res === 'split' || r.res === 'shatter' || r.res === 'snap' ? 'o:' + i : null).filter(Boolean);
-  for (const k of tqShelf(b).concat(outs)) { const el = document.createElement('button'); el.className = 'ic tqi'; const n = k.startsWith('o:') ? null : tqHave(b, k);
-    if (k.startsWith('o:')) { const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2); const P = ideal.pieces.find(p => p.id === 'o' + k.slice(2)); tqDrawPiece(g, P || { shape: 'flake', mat: 'flint' }, 21, 21, .8); el.appendChild(c); el.insertAdjacentHTML('beforeend', `<b>${+k.slice(2) + 1}</b>`); el.title = `what came off in picture ${+k.slice(2) + 1}`; }
-    else { el.appendChild(iconCanvas(k, 42, n < 1)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = itemName(k); }
-    makeDraggable(el, k); el.onclick = () => { const s = t.steps[Q.sel]; if (!s) return; if (!s.target) s.target = k; else if (!s.tool && s.act !== 'blow') s.tool = k; else s.under = k; tqEdited(t); }; shelf.appendChild(el); }
-  // hands: who tries it, and how well each one knows it
+  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'add a picture: it starts where the last one ended'; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
+    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air').map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.appendChild(add);
+  // the heaps, things that came off in earlier pictures, and a puff of air
+  const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach(r => r.born.forEach(nb => outs.push(nb.p)));
+  for (const k of tqShelf(b).concat(['air'], outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
+    if (k === 'air' || k.startsWith('o:')) { const p = k === 'air' ? { mat: 'air', shape: 'whole', id: 'air' } : outs.find(q => q.id === k); g.translate(21, 21); g.scale(.55, .55); tqBody(g, p, 0, 0, 0); el.appendChild(c); el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : `what came off in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k !== 'air') el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
+    else { const n = tqHave(b, k); el.appendChild(iconCanvas(k, 42, n < 1)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = itemName(k); }
+    makeDraggable(el, k); el.onclick = () => { const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); if (k !== 'air') tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
   const who = $('tqWho'); who.innerHTML = ''; const ad = b.people.filter(p => p.age >= 12); if (!ad.some(p => p.id === Q.pid)) Q.pid = (tqKnowers(b, t)[0] || ad.slice().sort((x, y) => (y.apt ? y.apt.hands : 0) - (x.apt ? x.apt.hands : 0))[0] || {}).id;
   for (const p of ad) { const sk = skillOf(p, 'tq:' + t.id), el = document.createElement('button'); el.className = 'tqf' + (p.id === Q.pid ? ' on' : ''); const c = document.createElement('canvas'); c.width = c.height = 88; c.style.width = c.style.height = '44px'; drawFace(c, p);
     const g = c.getContext('2d'); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(44, 44, 40, 0, 7); g.stroke(); if (sk > 0) { g.strokeStyle = sk >= .15 ? '#f2a43a' : '#8a8676'; g.beginPath(); g.arc(44, 44, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * sk); g.stroke(); }
-    el.appendChild(c); const left = tqTriesLeft(R, b, p); el.insertAdjacentHTML('beforeend', `<i>${'•'.repeat(left)}</i>`); el.title = `${nameOf(R, p)}${sk >= .15 ? ' knows this' : sk > 0 ? ' has tried this' : ''}`; el.onclick = () => { Q.pid = p.id; renderTech(); }; who.appendChild(el); }
-  // where, play, try
+    el.appendChild(c); el.insertAdjacentHTML('beforeend', `<i>${'•'.repeat(tqTriesLeft(R, b, p))}</i>`); el.title = `${nameOf(R, p)}${sk >= .15 ? ' knows this' : sk > 0 ? ' has tried this' : ''}`; el.onclick = () => { Q.pid = p.id; renderTech(); }; who.appendChild(el); }
   const okStone = tqPlaceOk(R, b, 'stone'); $('tqGround').classList.toggle('on', t.place !== 'stone'); $('tqStone').classList.toggle('on', t.place === 'stone'); $('tqStone').disabled = !okStone; $('tqStone').title = okStone ? 'on a big flat stone' : 'no flat stone near camp';
   $('tqGround').onclick = () => { t.place = 'ground'; tqEdited(t); }; $('tqStone').onclick = () => { t.place = 'stone'; tqEdited(t); };
-  const P = b.people.find(p => p.id === Q.pid), miss = tqMissing(b, t), tired = P && !tqTriesLeft(R, b, P), placeBad = !tqPlaceOk(R, b, t.place);
-  $('tqPlay').onclick = () => tqPlay(t, tqStates(t, ideal), ideal.log); $('tqPlay').disabled = !t.steps.length;
-  $('tqTry').disabled = !P || !!miss.length || tired || placeBad || !t.steps.length; $('tqTry').title = miss.length ? 'not enough ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
-  $('tqTry').onclick = () => { const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); const st = tqStates(t, out); Q.run = { id: t.id, n: t.steps.length, states: st }; tqPlay(t, st, out.log, true); };
-  // what it gives, and how many the makers keep
+  const P = b.people.find(p => p.id === Q.pid), miss = tqMissing(b, t), tired = P && !tqTriesLeft(R, b, P), placeBad = !tqPlaceOk(R, b, t.place), empty = !t.steps.some(s => s.objs.length);
+  $('tqPlay').onclick = () => tqPlay(t, ideal); $('tqPlay').disabled = empty;
+  $('tqTry').disabled = !P || !!miss.length || tired || placeBad || empty; $('tqTry').title = miss.length ? 'not enough ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
+  $('tqTry').onclick = () => { const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out); };
   const prod = $('tqProd'); prod.innerHTML = ''; const pr = ideal.prods[ideal.prods.length - 1];
   if (ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
-  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqDrawPiece(g, pr.shape === 'pointed' ? { shape: 'snapped' } : pr, 24, 24, .9); prod.appendChild(c);
+  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); g.scale(.6, .6); tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
     const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="the makers keep this many">${tqHas(b, t)} / ${t.keep || 0}</output><button data-k="1" title="more">+</button>`;
     k.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { t.keep = Math.max(0, Math.min(20, (t.keep || 0) + +x.dataset.k)); renderTech(); }); prod.appendChild(k); }
   else prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
 }
-function tqEdited(t) { ui.tq.run = null; renderTech(); }
-function tqPlay(t, states, log, real) { if (tqAnim) tqAnim.stop = 1; const cvs = [...document.querySelectorAll('#tqStrip .tqp > canvas')]; const A = tqAnim = { stop: 0 }; let i = 0, t0 = performance.now();
-  cvs.forEach((cv, k) => tqPanel(cv, t, k, null)); // clear outcomes first
-  (function step(now) { if (A.stop || !$('tq').classList.contains('on')) return; if (i >= t.steps.length) { renderTech(); return; }
-    const q = Math.min(1, (now - t0) / 1150), r = log[i] || {}; tqPanel(cvs[i], t, i, states[i], { t: q, res: r.res, spot: r.spot, spk: r.spk }); cvs[i].parentElement.classList.add('play');
-    if (q >= .5 && !A['c' + i]) { A['c' + i] = 1; if (/flake|split|shatter|bruise|tock|grit|sparks/.test(r.res || '') && typeof clackSound === 'function') clackSound(); }
-    if (q >= 1) { cvs[i].parentElement.classList.remove('play'); tqPanel(cvs[i], t, i, states[i]); i++; t0 = now; }
-    requestAnimationFrame(step); })(t0); }
 function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new AudioContext()), n = ac.createBufferSource(), bf = ac.createBuffer(1, 2400, 48000), d = bf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260); n.buffer = bf; const g = ac.createGain(); g.gain.value = .35; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; n.connect(bp).connect(g).connect(ac.destination); n.start(); } catch (e) {} }
+function tqEdited(t) { ui.tq.run = null; renderTech(); }
+// play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame
+function tqPlay(t, out, only) { if (tqAnim) tqAnim.stop = 1; const cvs = [...document.querySelectorAll('#tqStrip .tqp > canvas')]; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
+  const END = TQ_N + 30;
+  (function step(now) { if (A.stop || !$('tq').classList.contains('on')) return; if (i >= t.steps.length || (only != null && i > only)) { A.stop = 1; renderTech(); return; }
+    if (now - last > 30) { last = now; const r = out.log[i]; if (!r) { i++; f = 0; } else { tqPanel(cvs[i], t, i, r, f > TQ_N ? { f: Math.min(f, END), badge: f >= END } : { f }); cvs[i].parentElement.classList.add('play');
+      for (const e of r.ev) if (e.f === f && /hit|flake|split|bruise/.test(e.k) && !clacked[i + e.k]) { clacked[i + e.k] = 1; clackSound(); }
+      f++; if (f > END) { cvs[i].parentElement.classList.remove('play'); tqPanel(cvs[i], t, i, r, { after: 1, badge: 1 }); i++; f = 0; } } }
+    requestAnimationFrame(step); })(performance.now()); }
 // ---------------------------------------------------------------- the fire box Around the fire
 function fireBoxHtml(b) {
   const o = typeof oldClan === 'function' ? oldClan(R) : null, out = !b.fire.lit, made = !!b.known.fireMadeBy, drafts = (b.techs || []).filter(t => t.draft && !t.who);

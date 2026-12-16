@@ -5,11 +5,9 @@
 // they spread at gatherings and die with the last person who knows them.
 const TQ_MAT = { // what each heap or find is, as stuff
   cobble: { hard: 6, tough: .75, knap: .35, stone: 1 }, flint: { hard: 7, tough: .4, knap: .95, stone: 1 }, pyrite: { hard: 6.5, tough: .5, knap: .15, stone: 1, spark: 1 },
-  find: { hard: 3, tough: .3, knap: .1, stone: 1 }, stick: { hard: 3, wood: 1 }, pole: { hard: 3.5, wood: 1 }, root: { hard: 1 }, fungus: { hard: 1, tinder: .9 }, grass: { hard: 0, tinder: .7 }, bark: { hard: 1, tinder: .45 },
+  find: { hard: 3, tough: .3, knap: .1, stone: 1 }, air: {}, stick: { hard: 3, wood: 1 }, pole: { hard: 3.5, wood: 1 }, root: { hard: 1 }, fungus: { hard: 1, tinder: .9 }, grass: { hard: 0, tinder: .7 }, bark: { hard: 1, tinder: .45 },
 };
 const TQ_HEAPS = ['pebble', 'flint', 'stick', 'pole', 'grass', 'bark'];
-const TQ_ACTS = ['hit', 'press', 'scrape', 'twirl', 'blow'];
-const TQ_FORCE = [.35, .65, 1];
 const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; }
@@ -23,70 +21,159 @@ function flatNear(R, t, d) { if (!R.flat) return -1; let best = -1, bd = 1e9; co
   for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.flat[i] && Math.hypot(dx, dy) < bd) { bd = Math.hypot(dx, dy); best = i; } } return best; }
 function workPlace(R, b, t) { t = t == null ? b.camp : t; return flatNear(R, t, R.cave[t] ? 0 : 1) >= 0 ? 'stone' : 'ground'; }
 function newTech(b, steps, extra) { tqInit(b); const t = Object.assign({ id: b.tqSeq++, steps: steps || [], keep: 0, place: 'ground', day: 0 }, extra || {}); b.techs.push(t); return t; }
-const tqStep = () => ({ tool: null, target: null, under: null, act: 'hit', force: 2, spot: { x: .8, y: -.1 } });
-// ---------------------------------------------------------------- one run of the method
-// ctx: { skill 0..1, dice() -> [0,1), wet, place, ideal }. Returns what happened at each step and what came out.
+// ---------------------------------------------------------------- one run of the method: a little scene, seen from the side
+// Every picture is a free scene: things lie where the player put them, at the angle they chose, and rest on what is under them.
+// Three motions can be drawn on any thing: move (an arrow: direction and speed), turn (loops: how many turns) and press (a thick arrow: how hard).
+// What happens is worked out from the contacts: where things touch, how fast, how hard, and whether they slide. Then the stuff decides.
+const TQ_PW = 320, TQ_PH = 230, TQ_GY = 206, TQ_SLAB = { x0: 24, x1: 296, y: 188 }, TQ_N = 40;
+const tqStep = () => ({ objs: [] });
+const tqBase = ref => ref.split('#')[0];
+function tqSeedOf(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; }
+// the outline of a thing, in its own frame (px; +y is down)
+function tqShape(p) {
+  const m = p.mat, sc = Math.cbrt(Math.max(.002, p.mass) / ({ cobble: .7, flint: .8, pyrite: .5, find: .2 }[m] || 1)), seed = tqSeedOf(p.id);
+  const ell = (rx, ry, n, rough) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, k = 1 + (hash2(seed, i, 3) - .5) * rough; o.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]); } return o; };
+  if (m === 'air') return ell(10, 10, 10, 0);
+  if (TQ_MAT[m] && TQ_MAT[m].stone) {
+    if (p.shape === 'flake') return [[-11, 2], [-4, -3], [9, -2], [11, 1], [2, 3]];
+    const R0 = { cobble: [28, 18], flint: [32, 21], pyrite: [18, 14], find: [14, 11] }[m] || [14, 11], rx = R0[0] * (p.shape === 'flake' ? 1 : sc), ry = R0[1] * sc;
+    if (p.shape === 'half' || p.shape === 'chunk') return ell(rx * .6, ry, 12, .08).map(([x, y]) => [Math.max(-rx * .1, x), y]);
+    return ell(rx, ry, 16, m === 'flint' ? .14 : .06); }
+  if (m === 'stick' || m === 'pole') { const L = Math.min(220, p.len * 145) / 2, r = m === 'pole' ? 4.5 : 3.5, pt = p.point || 0;
+    return pt > .1 ? [[-L, -r], [L - 24 * pt, -r], [L + 4, 0], [L - 24 * pt, r], [-L, r]] : [[-L, -r], [L, -r], [L, r], [-L, r]]; }
+  if (m === 'root') { const s = [1, .75, .55, .4][p.smash || 0]; return ell(37 / s * .9 + 3, 6.5 * s, 12, .05); }
+  if (m === 'fungus') return [[-22, 0], [-20, -12], [-10, -22], [0, -24], [10, -22], [20, -12], [22, 0]].map(([x, y]) => [x, y + 12]);
+  if (m === 'grass') return [[-32, -6], [32, -6], [34, 0], [32, 6], [-32, 6], [-34, 0]];
+  if (m === 'bark') return [[-28, -3.5], [28, -3.5], [28, 3.5], [-28, 3.5]];
+  return ell(12, 10, 10, .1);
+}
+const tqRot = (pts, a, x, y) => { const c = Math.cos(a), s = Math.sin(a); return pts.map(([px, py]) => [x + px * c - py * s, y + px * s + py * c]); };
+function tqAxes(P) { const out = []; for (let i = 0; i < P.length; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length], dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1; out.push([-dy / l, dx / l]); } return out; }
+function tqSAT(A, B) { let best = 1e9, nb = null; for (const ax of tqAxes(A).concat(tqAxes(B))) { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [x, y] of A) { const d = x * ax[0] + y * ax[1]; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, y] of B) { const d = x * ax[0] + y * ax[1]; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
+    const o = Math.min(a1, b1) - Math.max(a0, b0); if (o <= 0) return null; if (o < best) { best = o; nb = ax; } }
+  const ca = A.reduce((s, p) => [s[0] + p[0] / A.length, s[1] + p[1] / A.length], [0, 0]), cb = B.reduce((s, p) => [s[0] + p[0] / B.length, s[1] + p[1] / B.length], [0, 0]);
+  if ((cb[0] - ca[0]) * nb[0] + (cb[1] - ca[1]) * nb[1] < 0) nb = [-nb[0], -nb[1]]; return { d: best, n: nb }; } // n points from A to B
+function tqInside(pt, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [xi, yi] = P[i], [xj, yj] = P[j]; if ((yi > pt[1]) !== (yj > pt[1]) && pt[0] < (xj - xi) * (pt[1] - yi) / (yj - yi) + xi) c = !c; } return c; }
+function tqContactPt(A, B) { const pts = A.filter(p => tqInside(p, B)).concat(B.filter(p => tqInside(p, A))); if (pts.length) return pts.reduce((s, p) => [s[0] + p[0] / pts.length, s[1] + p[1] / pts.length], [0, 0]);
+  let bd = 1e9, bp = A[0]; for (const p of A) for (const q of B) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bp = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; } } return bp; }
+const tqStatics = place => { const g = [[-50, TQ_GY], [TQ_PW + 50, TQ_GY], [TQ_PW + 50, TQ_GY + 80], [-50, TQ_GY + 80]], out = [{ id: 'ground', mat: 'soil', poly: g, fixed: 1 }];
+  if (place === 'stone') out.push({ id: 'slab', mat: 'slab', poly: [[TQ_SLAB.x0, TQ_SLAB.y + 6], [TQ_SLAB.x0 + 14, TQ_SLAB.y], [TQ_SLAB.x1 - 14, TQ_SLAB.y], [TQ_SLAB.x1, TQ_SLAB.y + 6], [TQ_SLAB.x1, TQ_GY + 2], [TQ_SLAB.x0, TQ_GY + 2]], fixed: 1 }); return out; };
+// let a thing fall until it rests on something (things that are held, with a motion drawn on them, stay where they are)
+function tqSettle(o, poly0, others) { if (o.ref === 'air' || o.mv || o.tn || o.pr) return o; let y = o.y; const hit = yy => { const P = tqRot(poly0, o.a, o.x, yy); return others.some(B => tqSAT(P, B)); };
+  for (let k = 0; k < 80 && hit(y); k++) y -= 2; for (let k = 0; k < 400 && !hit(y + 1); k++) y += 1; o.y = y; return o; }
+function tqFresh(ref, ideal, dice) { const k = tqBase(ref), m = k === 'air' ? 'air' : tqMatOf(k), j = ideal ? 1 : .9 + .2 * dice();
+  return { id: ref, src: k, mat: m, mass: ({ cobble: .7, flint: .8, pyrite: .5, find: .2, stick: .4, pole: 1.5, root: .12, fungus: .1, grass: .05, bark: .1, air: 0 }[m] || .2) * j, len: m === 'pole' ? 1.5 : m === 'stick' ? .9 : .1, edge: 0, point: 0, notch: 0, scars: [], smash: 0, shape: 'whole' }; }
+const TQ_FRIC = (a, b) => { const w = m => TQ_MAT[m] && TQ_MAT[m].wood || m === 'bark', s = m => (TQ_MAT[m] && TQ_MAT[m].stone) || m === 'slab'; return w(a) && w(b) ? 1 : (w(a) || w(b)) && (s(a) || s(b)) ? .45 : s(a) && s(b) ? .3 : .2; };
 function tqSim(b, t, ctx) {
-  const dice = ctx.ideal ? () => .5 : ctx.dice, sk = ctx.ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = [], uses = {}, log = [];
-  const fresh = (k, n) => { const m = tqMatOf(k), M = TQ_MAT[m], j = ctx.ideal ? 1 : .85 + .3 * dice();
-    const p = { id: n, src: k, mat: m, mass: { cobble: .7, flint: .8, pyrite: .5, find: .2, stick: .4, pole: 1.5, root: .12, fungus: .1, grass: .05, bark: .1 }[m] * j, len: m === 'pole' ? 2 : m === 'stick' ? .9 : .1, edge: 0, point: 0, scars: 0, smash: 0, shape: 'whole' };
-    if (M && M.stone && m !== 'find') p.edge = 0; return p; };
-  const get = ref => { if (!ref) return null; if (ref.startsWith('o:')) { const p = born[+ref.slice(2)]; return p && !p.gone ? p : null; }
-    if (inPlay[ref] && !inPlay[ref].gone) return inPlay[ref]; if (inPlay[ref] && inPlay[ref].gone) return null;
-    uses[ref] = (uses[ref] || 0) + 1; return (inPlay[ref] = fresh(ref, ref)); };
-  const wetF = ctx.wet ? .45 : 1;
-  t.steps.forEach((s, i) => {
-    const r = { i, res: 'none', spot: { x: s.spot.x, y: s.spot.y } }; log.push(r);
-    const T = get(s.target), A = get(s.tool), U = get(s.under); if (!T) { r.res = 'empty'; return; }
-    const F = TQ_FORCE[(s.force || 2) - 1], MT = TQ_MAT[T.mat] || TQ_MAT.find;
-    // aim: skill, and a flat stone, decide how close to the chosen spot the blow lands
-    const spread = (1 - sk) * (place === 'stone' ? .3 : .55) * (s.force === 3 ? 1.25 : 1);
-    if (!ctx.ideal) { r.spot.x += (dice() - .5) * 2 * spread; r.spot.y += (dice() - .5) * 2 * spread; const h = Math.hypot(r.spot.x, r.spot.y); if (h > 1) { r.spot.x /= h; r.spot.y /= h; } }
-    const rad = Math.hypot(r.spot.x, r.spot.y), ev = clamp((rad - .3) / .6, 0, 1), endish = Math.abs(r.spot.x) > .65;
-    r.zone = MT.wood ? (endish ? 'end' : 'middle') : rad > .72 ? 'edge' : rad > .42 ? 'shoulder' : 'middle';
-    const catchOn = (chance, holder) => { if (dice() < chance) { holder.ember = 1; r.res = 'ember'; r.on = holder === U ? 'under' : 'target'; return true; } return false; };
-    if (s.act === 'hit') {
-      if (!A) { r.res = 'empty'; return; } const MA = TQ_MAT[A.mat] || TQ_MAT.find;
-      // stone on the yellow stone: sparks
-      if ((MA.spark && MT.stone) || (MT.spark && MA.stone)) { const other = MA.spark ? T : A, S = (other.mat === 'flint' ? 1 : .35) * (s.force === 1 ? .6 : 1); r.res = S > .5 ? 'sparks' : 'fewSparks';
-        if (U && TQ_MAT[U.mat] && TQ_MAT[U.mat].tinder) { const tin = U.mat === 'fungus' ? 1 : U.mat === 'grass' ? .4 : .2; catchOn(S * tin * (.35 + .5 * sk) * wetF, U); r.spk = 1; }
-        if (T.src && T.src.startsWith('f:')) r.reveal = T.src.slice(2); else if (A.src && A.src.startsWith('f:')) r.reveal = A.src.slice(2); return; }
-      const E = .5 * Math.min(A.mass, 1.5) * Math.pow(F * 9, 2) * (place === 'stone' ? 1 : .8);
-      if (T.mat === 'root') { if (E < 1.5) { r.res = 'dent'; return; } T.smash = Math.min(3, T.smash + (E > 12 ? 2 : 1)); T.shape = 'smashed'; r.res = 'smash'; return; }
-      if (MT.wood) { const need = T.mat === 'pole' ? 30 : 8; if (r.zone === 'middle' && E > need) { const h = Object.assign({}, T, { id: 'o' + i, len: T.len / 2, mass: T.mass / 2 }); T.len /= 2; T.mass /= 2; T.shape = h.shape = 'snapped'; born[i] = h; r.res = 'snap'; } else if (r.zone === 'end' && MA.stone) { T.fray = 1; r.res = 'fray'; } else r.res = 'bounce'; return; }
-      if (T.src && T.src.startsWith('f:')) { r.res = 'crumble'; r.reveal = T.src.slice(2); return; }
-      if (!MA.stone || MA.hard < MT.hard - 2.5) { r.res = 'bounce'; return; }
-      const Ee = E * clamp(MA.hard / MT.hard, .2, 1.15), flakeNeed = (.6 + 12 * (1 - ev) ** 2) * MT.tough * 1.6, splitNeed = 3 + 40 * T.mass * MT.tough;
-      if (ev > .3 && Ee > flakeNeed && !(ev < .55 && Ee > splitNeed)) {
-        const thin = clamp(1.3 - .15 * Math.log2(Math.max(1, Ee / flakeNeed)), .3, 1); T.scars++; T.shape = 'core';
-        T.edge = Math.max(T.edge, Math.min(T.mat === 'flint' ? .75 : .5, MT.knap * (.3 + .06 * T.scars)));
-        if (MT.knap < .5 && dice() < .55) { r.res = 'grit'; T.mass *= .96; return; }
-        const fl = { id: 'o' + i, src: T.src, mat: T.mat, mass: T.mass * (.04 + .08 * (1 - thin)), len: .06, edge: MT.knap * (.45 + .55 * thin), point: 0, scars: 0, shape: 'flake', thin };
-        T.mass -= fl.mass; born[i] = fl; r.res = 'flake'; r.thin = thin; return; }
-      if (Ee > splitNeed) { const half = Object.assign({}, T, { id: 'o' + i, mass: T.mass / 2, shape: 'half', edge: MT.knap * .35 }); T.mass /= 2; T.shape = 'half'; T.edge = Math.max(T.edge, MT.knap * .35);
-        if (T.mat === 'flint' && Ee > 2.5 * splitNeed) { half.shape = T.shape = 'chunk'; half.edge = T.edge = .5; r.res = 'shatter'; } else r.res = 'split'; born[i] = half; return; }
-      r.res = Ee > splitNeed * .4 ? 'bruise' : 'tock'; return;
+  const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
+  const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
+    if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice)); };
+  const wetF = ctx.wet ? .45 : 1, steady = ideal ? 1 : .6 + .6 * sk;
+  t.steps.forEach((st, i) => {
+    const r = { i, ev: [], frames: [], end: [], born: [] }; log.push(r);
+    const snapP = () => { const m = {}; for (const o of st.objs) { const p = get(o.ref); if (p) m[o.ref] = Object.assign({}, p, { scars: (p.scars || []).slice() }); } return m; };
+    r.pre = snapP();
+    const statics = tqStatics(place), bodies = [];
+    for (const o of st.objs) { const p = get(o.ref); if (!p) continue; let mv = o.mv, pr = o.pr, tn = o.tn;
+      if (!ideal) { const wob = (1 - sk) * (place === 'stone' ? .55 : 1), rot = (v, a, s) => v && { dx: (v.dx * Math.cos(a) - v.dy * Math.sin(a)) * s, dy: (v.dx * Math.sin(a) + v.dy * Math.cos(a)) * s };
+        mv = rot(mv, (dice() - .5) * .5 * wob, 1 + (dice() - .5) * .45 * wob); pr = rot(pr, (dice() - .5) * .4 * wob, 1 + (dice() - .5) * .4 * wob); if (tn) tn = tn * (1 + (dice() - .5) * .4 * wob); }
+      bodies.push({ o, p, x: o.x, y: o.y, a: o.a || 0, mv, pr, tn, shape: tqShape(p), held: !!(mv || pr || tn), air: p.mat === 'air', slide: {}, heat: {}, hit: false }); }
+    const polyOf = B => tqRot(B.shape, B.a, B.x, B.y), solid = bodies.filter(B => !B.air);
+    const others = B => statics.map(s => ({ id: s.id, mat: s.mat, P: s.poly, fixed: 1 })).concat(solid.filter(C => C !== B).map(C => ({ id: C.p.id, mat: C.p.mat, P: polyOf(C), B: C })));
+    const touching = (B, P) => { let res = null; for (const O of others(B)) { const c = tqSAT(P, O.P); if (c && (!res || c.d > res.c.d)) res = { O, c }; } return res; };
+    // presses first bring the thing against whatever lies in that direction
+    for (const B of solid) if (B.pr) { const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L; for (let k = 0; k < 220; k++) { const P = tqRot(B.shape, B.a, B.x + ux, B.y + uy); if (touching(B, P)) break; B.x += ux; B.y += uy; } B.P = Math.min(3, L / 30); }
+    const snap = () => r.frames.push(bodies.map(B => [B.x, B.y, B.a]));
+    snap();
+    for (let f = 1; f <= TQ_N; f++) {
+      for (const B of solid) { if (B.stop) continue;
+        if (B.pr) { // held down: turning and moving slide against whatever it is pressed on
+          const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L, da = B.tn ? B.tn * 6.283 / TQ_N : 0, dx = B.mv ? B.mv.dx / TQ_N : 0, dy = B.mv ? B.mv.dy / TQ_N : 0;
+          B.a += da; B.x += dx; B.y += dy;
+          for (let k = 0; k < 40 && touching(B, polyOf(B)); k++) { B.x -= ux; B.y -= uy; }
+          for (let k = 0; k < 8; k++) { const P = tqRot(B.shape, B.a, B.x + ux, B.y + uy); if (touching(B, P)) break; B.x += ux; B.y += uy; }
+          const P1 = tqRot(B.shape, B.a, B.x + ux * 1.5, B.y + uy * 1.5), T = touching(B, P1);
+          if (T) { const cp = tqContactPt(P1, T.O.P), wood = B.p.mat === 'stick' || B.p.mat === 'pole', rr = wood && B.tn ? 3.5 : Math.max(2, Math.hypot(cp[0] - B.x, cp[1] - B.y));
+            B.slide[T.O.id] = (B.slide[T.O.id] || 0) + Math.hypot(dx, dy) + Math.abs(da) * rr * 6; B.cp = cp; B.on = T.O; }
+          continue; }
+        if (B.tn) { const da = B.tn * 6.283 / TQ_N, P = tqRot(B.shape, B.a + da, B.x, B.y), T = touching(B, P);
+          if (T && !B.pr) { /* blocked */ } else { B.a += da; if (T) { const cp = tqContactPt(P, T.O.P), rr = Math.max(2, Math.hypot(cp[0] - B.x, cp[1] - B.y) * (B.p.mat === 'stick' || B.p.mat === 'pole' ? .06 : 1)); B.slide[T.O.id] = (B.slide[T.O.id] || 0) + Math.abs(da) * rr * 6; B.cp = cp; B.on = T.O; } } }
+        if (B.mv) { const dx = B.mv.dx / TQ_N, dy = B.mv.dy / TQ_N, P = tqRot(B.shape, B.a, B.x + dx, B.y + dy), T = touching(B, P);
+          if (!T) { B.x += dx; B.y += dy; if (B.pr) { const L = Math.hypot(B.pr.dx, B.pr.dy) || 1; for (let k = 0; k < 4; k++) { const P2 = tqRot(B.shape, B.a, B.x + B.pr.dx / L, B.y + B.pr.dy / L); if (touching(B, P2)) break; B.x += B.pr.dx / L; B.y += B.pr.dy / L; } } }
+          else if (B.pr) { const n = T.c.n, d = dx * n[0] + dy * n[1], tx = dx - d * n[0], ty = dy - d * n[1], P2 = tqRot(B.shape, B.a, B.x + tx, B.y + ty);
+            if (!touching(B, P2) || tqSAT(P2, T.O.P) && tqSAT(P2, T.O.P).d < T.c.d + .5) { B.x += tx; B.y += ty; B.slide[T.O.id] = (B.slide[T.O.id] || 0) + Math.hypot(tx, ty); B.cp = tqContactPt(P2, T.O.P); B.on = T.O; } }
+          else if (!B.hit) { B.hit = true; B.stop = true; const v = Math.hypot(B.mv.dx, B.mv.dy) / 16, n = T.c.n, cosA = Math.abs((B.mv.dx * n[0] + B.mv.dy * n[1]) / (Math.hypot(B.mv.dx, B.mv.dy) || 1));
+            impact(B, T.O, tqContactPt(P, T.O.P), v * (.35 + .65 * cosA), cosA, f, [B.mv.dx / (Math.hypot(B.mv.dx, B.mv.dy) || 1), B.mv.dy / (Math.hypot(B.mv.dx, B.mv.dy) || 1)]); } } }
+      snap(); }
+    function impact(B, O, cp, v, cosA, f, dir) {
+      const A = B.p, T = O.B ? O.B.p : { mat: O.mat, mass: 1e3, fixed: 1 }, MA = TQ_MAT[A.mat] || {}, MT = TQ_MAT[T.mat] || (O.mat === 'slab' ? TQ_MAT.cobble : {}), E = .5 * Math.min(A.mass, 1.5) * v * v * (O.mat === 'soil' ? .5 : 1);
+      r.ev.push({ f, k: 'hit', x: cp[0], y: cp[1], v });
+      // stone on the yellow stone: sparks fly on along the blow and fall
+      if ((MA.spark && (MT.stone || O.mat === 'slab')) || (MT.spark && MA.stone)) { const other = MA.spark ? T : A, S = (other.mat === 'flint' ? 1 : .35) * clamp(v / 4, .2, 1);
+        if (A.src && A.src.startsWith('f:')) r.reveal = A.src.slice(2); if (T.src && T.src.startsWith('f:')) r.reveal = T.src.slice(2);
+        const land = []; for (let k = 0; k < 14; k++) { let x = cp[0], y = cp[1], vx = dir[0] * 3 + (hash2(k, i, 31) - .5) * 5, vy = dir[1] * 2 - 2 - hash2(k, i, 37) * 2; const path = [[x, y]];
+          for (let s = 0; s < 40; s++) { x += vx; y += vy; vy += .35; path.push([x, y]); const on = solid.find(C => C.p !== A && C.p !== T && tqInside([x, y], polyOf(C))); if (on || y >= TQ_GY || (place === 'stone' && y >= TQ_SLAB.y && x > TQ_SLAB.x0 && x < TQ_SLAB.x1)) { land.push(on || null); break; } }
+          r.ev.push({ f, k: 'spark', path, s: S }); }
+        const tin = solid.filter(C => C.p.mat && TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder); for (const C of tin) { const n = land.filter(x => x === C).length; if (!n) continue; const q = TQ_MAT[C.p.mat].tinder * (C.p.mat === 'fungus' ? 1.1 : .5);
+          if (dice() < 1 - Math.pow(1 - S * q * .22 * steady * wetF, n)) { C.p.ember = 1; r.ev.push({ f: f + 4, k: 'ember', on: C.p.id }); } }
+        r.res = r.res || (S > .5 ? 'sparks' : 'fewSparks'); return; }
+      if (!O.B) { if (MA.stone && E > 8) { const z = { lp: tqRot([[cp[0] - B.x, cp[1] - B.y]], -B.a, 0, 0)[0] }; brk(A, B, z, E * (O.mat === 'slab' ? 1 : .6), .5, f, cp, [-dir[0], -dir[1]], 1); } else r.res = r.res || 'tock'; return; }
+      if (T.mat === 'root') { if (E > 1.5) { T.smash = Math.min(3, (T.smash || 0) + (E > 12 ? 2 : 1)); T.shape = 'smashed'; r.res = 'smash'; r.ev.push({ f, k: 'smash', x: cp[0], y: cp[1] }); } return; }
+      if (MT.wood) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, need = T.mat === 'pole' ? 30 : 8;
+        if (Math.abs(lp[0]) < half * .7 && E > need) { const fr = (lp[0] + half) / (2 * half), h = Object.assign({}, T, { id: 'o:' + i, len: T.len * (1 - fr), mass: T.mass * (1 - fr), shape: 'snapped', point: 0 }); T.len *= fr; T.mass *= fr; T.shape = 'snapped';
+          born[h.id] = h; r.born.push({ p: h, x: cp[0] + 40, y: cp[1], a: O.B.a }); O.B.x -= (1 - fr) * half; r.res = 'snap'; r.ev.push({ f, k: 'snap', x: cp[0], y: cp[1] }); } else r.res = r.res || 'bounce'; return; }
+      if (!MT.stone) { r.res = r.res || 'squash'; return; }
+      if (T.src && T.src.startsWith('f:')) { r.reveal = T.src.slice(2); r.res = 'crumble'; r.ev.push({ f, k: 'grit', x: cp[0], y: cp[1] }); return; }
+      if (!MA.stone || (MA.hard || 0) < MT.hard - 2.5) { r.res = r.res || 'bounce'; return; }
+      const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0]; brk(T, O.B, { lp }, E * clamp(MA.hard / MT.hard, .2, 1.15), cosA, f, cp, dir, 0);
     }
-    if (s.act === 'press') { if (place !== 'stone') { r.res = 'noStone'; return; }
-      if (T.mat === 'root') { if (T.smash < 1) { r.res = 'roll'; return; } r.res = 'juice'; T.juice = 1; return; }
-      if (MT.stone && T.mat !== 'find') { T.ground = 1; T.edge = Math.min(1, T.edge * 1.1 + .02); r.res = 'smooth'; return; } r.res = 'none'; return; }
-    if (s.act === 'scrape') { if (!A) { r.res = 'empty'; return; }
-      if (A.edge > .15) { if (MT.wood && r.zone === 'end') { T.point = clamp(T.point + A.edge * (.25 + .25 * sk) * [.6, 1, 1.4][s.force - 1], 0, 1); T.shape = 'pointed'; r.res = 'point'; return; }
-        r.res = MT.wood ? 'shavings' : T.mat === 'root' ? 'peel' : 'blunt'; return; }
-      if (TQ_MAT[A.mat] && TQ_MAT[A.mat].wood && MT.wood) { if (!catchOn((.05 + .3 * sk) * [.3, .7, 1][s.force - 1] * wetF, U && TQ_MAT[U.mat].tinder ? U : T)) r.res = s.force > 1 ? 'smoke' : 'warm'; return; }
-      r.res = 'none'; return; }
-    if (s.act === 'twirl') { if (!A || !(TQ_MAT[A.mat] || {}).wood || !(MT.wood || T.mat === 'bark')) { r.res = 'none'; return; }
-      if (!catchOn((.1 + .5 * sk) * [.4, .8, 1][s.force - 1] * wetF * (A.point > .3 ? 1.1 : 1), U && TQ_MAT[U.mat].tinder ? U : T)) r.res = s.force > 1 ? 'smoke' : 'warm'; return; }
-    if (s.act === 'blow') { if (!T.ember) { r.res = 'puff'; return; }
-      const tin = U && TQ_MAT[U.mat] && TQ_MAT[U.mat].tinder && U.mat !== 'fungus' ? TQ_MAT[U.mat].tinder : 0;
-      if (!tin) { if (s.force === 3) { T.ember = 0; r.res = 'out'; } else r.res = 'glow'; return; }
-      if (dice() < (.45 + .45 * sk) * [.8, 1, .6][s.force - 1] * (ctx.wet ? .6 : 1) * (tin / .7)) { U.flame = 1; T.burnt = 1; r.res = 'flame'; } else { T.ember = 0; r.res = 'out'; } return; }
+    function brk(T, TB, z, Ee, cosA, f, cp, dir, self) {
+      const MT = TQ_MAT[T.mat], ex = Math.max(...TB.shape.map(q => Math.abs(q[0]))), ey = Math.max(...TB.shape.map(q => Math.abs(q[1]))), rad = Math.hypot(z.lp[0] / ex, z.lp[1] / ey), ev = clamp((rad - .3) / .6, 0, 1);
+      const flakeNeed = (.6 + 12 * (1 - ev) ** 2) * MT.tough * 2 * (.6 + .4 * cosA), splitNeed = 3 + 40 * T.mass * MT.tough;
+      if (ev > .3 && Ee > flakeNeed && !(ev < .55 && Ee > splitNeed)) {
+        const thin = clamp(1.3 - .15 * Math.log2(Math.max(1, Ee / flakeNeed)), .3, 1) * (.75 + .25 * cosA); T.scars = (T.scars || []).concat([z.lp]); T.shape = T.shape === 'whole' ? 'core' : T.shape;
+        T.edge = Math.max(T.edge, Math.min(T.mat === 'flint' ? .75 : .5, MT.knap * (.3 + .06 * T.scars.length)));
+        if (MT.knap < .5 && dice() < .55) { r.res = 'grit'; T.mass *= .96; r.ev.push({ f, k: 'grit', x: cp[0], y: cp[1] }); return; }
+        const id = 'o:' + i + (r.born.length ? '.' + r.born.length : ''), fl = { id, src: T.src, mat: T.mat, mass: T.mass * (.04 + .08 * (1 - thin)), len: .06, edge: MT.knap * (.45 + .55 * thin), point: 0, scars: [], shape: 'flake', thin };
+        T.mass -= fl.mass; born[id] = fl; r.born.push({ p: fl, x: cp[0] + dir[0] * 30, y: cp[1] - 10, a: 0 }); r.res = 'flake'; r.ev.push({ f, k: 'flake', x: cp[0], y: cp[1], dx: dir[0], dy: dir[1], mat: T.mat }); return; }
+      if (Ee > splitNeed) { const id = 'o:' + i + (r.born.length ? '.' + r.born.length : ''), half = Object.assign({}, T, { id, mass: T.mass / 2, shape: 'half', edge: MT.knap * .35, scars: [] }); T.mass /= 2; T.shape = 'half'; T.edge = Math.max(T.edge, MT.knap * .35);
+        if (T.mat === 'flint' && Ee > 2.5 * splitNeed) { half.shape = T.shape = 'chunk'; half.edge = T.edge = .5; r.res = 'shatter'; } else r.res = 'split';
+        born[id] = half; r.born.push({ p: half, x: TB.x + 26, y: TB.y, a: TB.a + Math.PI }); TB.x -= 6; r.ev.push({ f, k: 'split', x: cp[0], y: cp[1], mat: T.mat }); return; }
+      r.res = r.res || (Ee > splitNeed * .4 ? 'bruise' : 'tock'); if (Ee > splitNeed * .4) r.ev.push({ f, k: 'bruise', x: cp[0], y: cp[1] });
+    }
+    // rubbing, drilling and grinding: what slides under pressure wears, shapes, and heats
+    for (const B of solid) { if (!B.pr) continue; for (const id in B.slide) { const S = B.slide[id], O = others(B).find(x => x.id === id); if (!O || S < 4) continue;
+      const T = O.B ? O.B.p : { mat: O.mat }, A = B.p, MA = TQ_MAT[A.mat] || {}, MT = TQ_MAT[T.mat] || {}, cp = B.cp || [B.x, B.y], P = B.P || 1;
+      if (A.edge > .15 && (MT.wood || T.mat === 'bark') && O.B) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, amt = A.edge * (.2 + .3 * sk) * Math.min(2, S / 60) * Math.min(1.5, P);
+        if (Math.abs(lp[0]) > half * .7) { T.point = clamp((T.point || 0) + amt, 0, 1); T.shape = 'pointed'; if (lp[0] < 0) T.flip = 1; r.res = 'point'; } else { T.notch = clamp((T.notch || 0) + amt, 0, 1); T.notchAt = lp[0] / half; r.res = 'notch'; } r.ev.push({ f: TQ_N / 2, k: 'shave', x: cp[0], y: cp[1] }); continue; }
+      if (MA.edge > .15 || (TQ_MAT[A.mat] && TQ_MAT[A.mat].stone && (MT.stone || O.mat === 'slab'))) { if (S > 30) { const g = A.edge > .1 ? A : T; if (g.edge != null) { g.ground = 1; g.edge = Math.min(1, (g.edge || 0) * 1.08 + .02); } r.res = r.res || 'smooth'; r.ev.push({ f: TQ_N / 2, k: 'grit', x: cp[0], y: cp[1] }); } continue; }
+      if (T.mat === 'root' || A.mat === 'root') { const R2 = T.mat === 'root' ? T : A; R2.smash = Math.min(3, (R2.smash || 0) + 1); if (R2.smash >= 2) { R2.juice = 1; r.res = 'juice'; } else r.res = 'smash'; continue; }
+      const H = S * P * TQ_FRIC(A.mat, T.mat) / 40 * steady * wetF; if (H < .8) continue; r.ev.push({ f: TQ_N * .4, k: 'smoke', x: cp[0], y: cp[1] }); r.res = r.res || (H > 2 ? 'smoke' : 'warm');
+      if (dice() < clamp((H - 4) / 6, 0, 1)) { // the hot dust smoulders: an ember, which drops onto whatever lies below
+        const below = solid.filter(C => C !== B && C.p.mat && TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder).find(C => { const P2 = polyOf(C), xs = P2.map(q => q[0]), ys = P2.map(q => q[1]); return cp[0] > Math.min(...xs) - 10 && cp[0] < Math.max(...xs) + 10 && Math.min(...ys) > cp[1] - 14 && Math.min(...ys) < cp[1] + 70; });
+        const holder = below ? below.p : (O.B && TQ_MAT[T.mat] && TQ_MAT[T.mat].wood ? T : A); holder.ember = 1; r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); } } }
+    // pressing down without sliding crushes soft things
+    for (const B of solid) if (B.pr && !Object.keys(B.slide).length) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B) continue; const S = T.O.B.p;
+      if (S.mat === 'root' && (B.P || 1) * B.p.mass > .5) { S.smash = Math.min(3, (S.smash || 0) + 1); S.shape = 'smashed'; if (S.smash >= 2 && (place === 'stone')) S.juice = 1; r.res = S.juice ? 'juice' : 'smash'; } }
+    // moving air: a puff on an ember that touches dry grass or bark makes flame; too hard a blow kills it
+    for (const B of bodies) { if (!B.air || !B.mv) continue; const L = Math.hypot(B.mv.dx, B.mv.dy), ux = B.mv.dx / (L || 1), uy = B.mv.dy / (L || 1); r.ev.push({ f: 2, k: 'puff', x: B.x, y: B.y, dx: B.mv.dx, dy: B.mv.dy });
+      for (const C of solid) { if (!C.p.ember) continue; const P = polyOf(C), c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]), along = (c[0] - B.x) * ux + (c[1] - B.y) * uy, side = Math.abs((c[0] - B.x) * uy - (c[1] - B.y) * ux);
+        if (along < -10 || along > L + 60 || side > 34) continue;
+        const tin = (TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder && C.p.mat !== 'fungus') ? C : solid.find(D => D !== C && D.p.mat && (D.p.mat === 'grass' || D.p.mat === 'bark') && [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => tqSAT(tqRot(D.shape, D.a, D.x + ox, D.y + oy), P)));
+        if (L > 170) { C.p.ember = 0; r.res = 'out'; continue; }
+        if (!tin) { r.res = r.res || 'glow'; continue; }
+        if (dice() < (.45 + .45 * sk) * (L < 40 ? .5 : L < 130 ? 1 : .6) * (ctx.wet ? .6 : 1) * TQ_MAT[tin.p.mat].tinder / .7) { tin.p.flame = 1; C.p.burnt = 1; r.res = 'flame'; r.ev.push({ f: TQ_N * .6, k: 'flame', on: tin.p.id }); } else { C.p.ember = 0; r.res = 'out'; } } }
+    // where everything ends up (loose things settle again)
+    const fin = r.frames[r.frames.length - 1];
+    r.end = bodies.map((B, k) => ({ ref: B.o.ref, x: fin[k][0], y: fin[k][1], a: fin[k][2] }));
+    r.post = {}; for (const B of bodies) r.post[B.o.ref] = Object.assign({}, B.p, { scars: (B.p.scars || []).slice() });
+    const endPolys = statics.map(x => x.poly).concat(bodies.filter(B => !B.air).map((B, k) => tqRot(tqShape(B.p), fin[bodies.indexOf(B)][2], fin[bodies.indexOf(B)][0], fin[bodies.indexOf(B)][1])));
+    for (const nb of r.born) { const o = { ref: nb.p.id, x: clamp(nb.x, 20, TQ_PW - 20), y: Math.min(nb.y, TQ_GY - 30), a: nb.a }; tqSettle(o, tqShape(nb.p), endPolys); nb.x = o.x; nb.y = o.y; r.post[nb.p.id] = Object.assign({}, nb.p, { scars: [] }); r.end.push(o); endPolys.push(tqRot(tqShape(nb.p), o.a, o.x, o.y)); }
+    r.res = r.res || (bodies.some(B => B.held) ? 'none' : 'empty');
   });
-  // what came out: shaped stones and pointed sticks are kept; fire is fire
-  const pieces = Object.values(inPlay).concat(born.filter(Boolean)), prods = [];
+  const pieces = Object.values(inPlay).concat(Object.values(born)), prods = [];
   for (const p of pieces) { if (p.gone) continue; const M = TQ_MAT[p.mat] || {};
-    if (M.stone && p.mat !== 'find' && p.mat !== 'pyrite' && p.shape !== 'whole' && p.edge >= .2) prods.push(p);
-    else if (M.wood && p.point >= .3) prods.push(p); }
+    if (M.stone && p.mat !== 'find' && p.mat !== 'pyrite' && p.shape !== 'whole' && p.edge >= .2) prods.push(p); else if (M.wood && p.point >= .3) prods.push(p); }
   const fire = pieces.some(p => p.flame);
   return { log, pieces, prods, fire, uses, ok: fire || prods.length > 0 };
 }
@@ -161,8 +248,8 @@ function techStep(R, b) {
     for (const p of tqKnowers(b, t)) { if (hands <= 0 || tqHas(b, t) >= t.keep || tqMissing(b, t).length) break; hands--; tqRun(R, b, t, p); } }
 }
 // ---------------------------------------------------------------- an accident at work leaves a picture in someone's head: a first draft of a method
-function tqDraft(R, b, k, who) { tqInit(b); const fung = b.finds.fungus && b.finds.fungus.n >= 1 ? 'f:fungus' : null;
-  const S = { strike: [{ tool: 'f:pyrite', target: 'flint', under: fung, act: 'hit', force: 2, spot: { x: .78, y: .1 } }],
-    handDrill: [{ tool: 'stick', target: 'stick', under: null, act: 'twirl', force: 2, spot: { x: .1, y: 0 } }],
-    plough: [{ tool: 'stick', target: (b.items.pole || 0) >= 1 ? 'pole' : 'stick', under: null, act: 'scrape', force: 3, spot: { x: 0, y: 0 } }] }[k];
-  if (!S) return null; if (b.techs.some(t => t.seen === k)) return null; return newTech(b, S, { seen: k, seenBy: who, draft: true }); }
+function tqDraft(R, b, k, who) { tqInit(b); if (b.techs.some(t => t.seen === k)) return null; const fung = b.finds.fungus && b.finds.fungus.n >= 1;
+  const O = { strike: [{ ref: 'flint', x: 150, y: 188, a: 0 }, { ref: 'f:pyrite', x: 96, y: 120, a: 0, mv: { dx: 50, dy: 52 } }].concat(fung ? [{ ref: 'f:fungus', x: 220, y: 194, a: 0 }] : []),
+    handDrill: [{ ref: 'stick', x: 160, y: 202, a: 0 }, { ref: 'stick#2', x: 160, y: 130, a: Math.PI / 2, tn: 3, pr: { dx: 0, dy: 40 } }],
+    plough: [{ ref: 'stick', x: 160, y: 202, a: 0 }, { ref: 'stick#2', x: 110, y: 160, a: -.6, pr: { dx: 10, dy: 40 }, mv: { dx: 90, dy: 0 } }] }[k];
+  if (!O) return null; return newTech(b, [{ objs: O }], { seen: k, seenBy: who, draft: true }); }
