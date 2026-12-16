@@ -228,7 +228,7 @@ function bandStep(R, planet) {
   sampleStep(R, b);
   if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
   if (typeof makeStep === 'function') makeStep(R, b); // kits being made from real pieces, and kits drying or getting damp
-  if (typeof thingsStep === 'function') thingsStep(R, b); // worn-out bench things leave the bench
+  if (typeof techStep === 'function') techStep(R, b); // makers repeat the methods they know; the fire-maker relights at dusk
   if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);

@@ -336,7 +336,7 @@ function setLegend() {
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('b3m').classList.contains('on')) closeBench3d(); else setTool('inspect'); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('tq').classList.contains('on')) closeTech(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 4200); }
 
 // ------------------------------------------------------------- panels
@@ -492,8 +492,7 @@ function refreshTalk(force) {
   h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
   const oq = (b.questions || []).filter(q => !q.answered);
   if (oq.length) h += `<div class="council"><div class="clab"><span>On people's minds</span><b>${oq.length === 1 ? 'one question' : oq.length + ' questions'}</b></div>${oq.map(q => `<p class="try"><b>${esc(q.who)}</b> keeps asking: "${esc(needQuestion(q.need))}"</p>`).join('')}<p class="note">An open question makes the band think harder at each gathering.</p></div>`;
-  const wp = workPlace(R, b);
-  h += `<button class="primary" id="cBench3" style="width:100%;min-height:48px;font-size:16.5px">Work with your hands</button><p class="note" style="margin:6px 0 10px">Take stones, sticks and finds and try things on them: hit, throw, scrape, press. ${wp === 'stone' ? 'There is a big flat stone at camp to work on.' : 'At camp there is only bare ground. Right-click a flat stone near rocks or in a cave to work there.'}</p>`;
+  h += `<button class="primary" id="cBench3" style="width:100%;min-height:48px;font-size:16.5px">Ways of doing things</button><p class="note" style="margin:6px 0 10px">Show your people a way to work stone, wood and finds, step by step. Whoever tries it and succeeds keeps it in their head; makers repeat it, and teach it at gatherings. ${tqPlaceOk(R, b, 'stone') ? 'There is a big flat stone near camp to work on.' : 'At camp there is only bare ground: flat stones lie near rocks and in caves.'}</p>`;
   h += `<button id="cLab" style="width:100%">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. At the council the band talks over what was brought back and decides what to keep and who makes it.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
@@ -505,7 +504,7 @@ function refreshTalk(force) {
   if ($('cMake')) $('cMake').onclick = () => openMake();
   if ($('cErrand')) $('cErrand').onclick = () => { const why = sendErrand(R, b); toast(why || 'They set out at first light.'); refreshPanels(true); };
   el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
-  $('cLab').onclick = () => openLab(); $('cBench3').onclick = () => openBench3d(); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
+  $('cLab').onclick = () => openLab(); $('cBench3').onclick = () => openTech(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); }); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
@@ -515,10 +514,10 @@ function refreshFinds(force) {
   const sig = JSON.stringify([Object.entries(b.finds).map(([k, e]) => [k, e.n, Object.keys(e.tests).length, e.known]), b.fire.lit]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   const fk = Object.keys(b.finds);
-  let h = `<p class="note">Foragers bring back things nobody understands. Take them to the bench to look closely: strike them, taste them, put them in the fire. Tasting can be dangerous.</p>`;
-  h += fk.length ? fk.map(f => { const F = FINDS[f], e = b.finds[f]; return `<div class="find"><span class="sw" style="background:${F.col}"></span><b>${esc(F.look)}</b> × ${fmt(e.n)}${e.known ? `<br><span style="color:var(--good)">${esc(F.use)}</span>${e.who ? ` <small class="note">(${esc(e.who)} found out)</small>` : ''}` : ''}${Object.keys(e.tests).length ? `<ul>${Object.entries(e.tests).map(([t, r]) => `<li>${esc(TESTS[t])}: ${esc(r)}</li>`).join('')}</ul>` : ''}</div>`; }).join('') + `<button class="primary" id="fBench" style="width:100%;margin-top:8px">Examine them on the bench</button>` : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>';
+  let h = `<p class="note">Foragers bring back things nobody understands. Strike one on stone in a way of doing things, and see what it does.</p>`;
+  h += fk.length ? fk.map(f => { const F = FINDS[f], e = b.finds[f]; return `<div class="find"><span class="sw" style="background:${F.col}"></span><b>${esc(F.look)}</b> × ${fmt(e.n)}${e.known ? `<br><span style="color:var(--good)">${esc(F.use)}</span>${e.who ? ` <small class="note">(${esc(e.who)} found out)</small>` : ''}` : ''}${Object.keys(e.tests).length ? `<ul>${Object.entries(e.tests).map(([t, r]) => `<li>${esc(TESTS[t])}: ${esc(r)}</li>`).join('')}</ul>` : ''}</div>`; }).join('') + `<button class="primary" id="fBench" style="width:100%;margin-top:8px">Try them in a way of doing things</button>` : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>';
   el.innerHTML = h;
-  if ($('fBench')) $('fBench').onclick = () => openBench3d();
+  if ($('fBench')) $('fBench').onclick = () => openTech();
 }
 const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
@@ -661,7 +660,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
-  const busy = $('planet').classList.contains('on') || $('b3m').classList.contains('on') || $('lab').classList.contains('on');
+  const busy = $('planet').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0;
     while (ui.acc >= 1 && n < 64) { stepDay(R, planet); ui.acc -= 1; n++; }
@@ -677,7 +676,7 @@ function frame(now) {
 addEventListener('resize', () => { if ($('planet').classList.contains('on')) drawPlanet(); });
 new ResizeObserver(() => { if ($('planet').classList.contains('on')) drawPlanet(); }).observe(pcan);
 drawPlanet(); setLegend();
-window.__game = { get R() { return R; }, get planet() { return planet; }, cam, centerOn, get bench() { return b3; }, openBench3d, closeBench3d };
+window.__game = { get R() { return R; }, get planet() { return planet; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay };
 requestAnimationFrame(frame);
 // the wise: who has become enlightened, and who is getting close; design work is reached through them
 function renderWise(b) {

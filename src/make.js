@@ -271,7 +271,7 @@ function accidentStep(R, b) {
   for (const k in ACCIDENTS) { if (b.mkFound.includes(k)) continue; const A = ACCIDENTS[k];
     if (hash2(R.day, k.length * 13 + 7, regionSeed(R)) >= A.odds(R, b) * keen) continue;
     const p = qPick(R, b, k.length + 3); if (!p) continue; const nm = nameOf(R, p);
-    b.mkFound.push(k); lifeLog(R, p, 'Saw something strange at work: ' + A.q.toLowerCase());
+    b.mkFound.push(k); lifeLog(R, p, 'Saw something strange at work: ' + A.q.toLowerCase()); if (typeof tqDraft === 'function') tqDraft(R, b, k, nm);
     let t = A.text(nm, b);
     if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && R.rainToday < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
       b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'strike'; (b.mkIdeas = b.mkIdeas || []).push('strike'); giveSkill(p, 'fire', .3);

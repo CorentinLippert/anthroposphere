@@ -46,8 +46,8 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); if (!R || !R.band
       add(`Go here`, () => orderTo(p, { kind: 'go', idx: t }));
       for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderTo(p, { kind: 'gather', idx: t, mat: o.k }), o.why); }
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
-    if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openBench3d(t), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
-    else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openBench3d(t));
+    if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
+    else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
     if (R.type[t] === 0 && t !== b.camp) add('Move camp here', () => { toast(moveCamp(R, b, t) || 'Camp moved.'); ui.dirty = true; refreshPanels(true); });
     if (R.type[t] === 0) add('Dig a pit here', () => { b.orders.push({ kind: 'dig', idx: t }); toast('Gatherers will dig here.'); }, (b.caps && b.caps.dig >= 15) ? '' : 'needs something that digs (15+)');
     if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });

@@ -60,7 +60,7 @@ const SKILL_MIN = .15;
 // the band is fed, warm, sheltered, safe and healthy. When the last person who knows it dies, it is lost.
 function skillOf(p, k) { return (p.skills && p.skills[k]) || 0; }
 function giveSkill(p, k, v) { p.skills = p.skills || {}; p.skills[k] = Math.max(p.skills[k] || 0, v); }
-function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); return ks; }
+function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); for (const t of b.techs || []) if (t.who) ks.push('tq:' + t.id); return ks; }
 function bestOf(b, k) { let best = null, v = 0; for (const p of b.people) if (skillOf(p, k) > v) { v = skillOf(p, k); best = p; } return [best, v]; }
 function skillStep(R, b) {
   const prev = b.skillMax || {}, now = {};
@@ -71,7 +71,7 @@ function skillStep(R, b) {
   }
   b.skillMax = now;
 }
-const techName0 = k => (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
+const techName0 = k => k.startsWith('tq:') && typeof tqName === 'function' ? tqName(k) : (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
 // how well basic needs are met (0..1) and what that does to thinking and learning
 function needsOf(R, b) {
   const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
