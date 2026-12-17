@@ -105,6 +105,58 @@ function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.l
 function tqSettleIn(t, i, r, o) { const st = t.steps[i], polys = tqStatics(t.place).map(s => s.poly).concat(st.objs.filter(q => q !== o && q.ref !== 'air').map(q => tqRot(tqShape((r && r.pre[q.ref]) || tqFresh(q.ref, true, () => .5)), q.a || 0, q.x, q.y)));
   tqSettle(o, tqShape((r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5)), polys); }
 function tqNewRef(t, i, k) { if (k === 'air' || k.startsWith('o:')) return k; const st = t.steps[i], used = st.objs.map(o => o.ref); if (!used.includes(k)) return k; let n = 2; while (used.includes(k + '#' + n)) n++; return k + '#' + n; }
+// ---------------------------------------------------------------- the drawing: the method as one picture, sketched from what was tried
+// The surface follows what the band knows: scratched in the dirt (it fades, so the method lives only in heads),
+// or painted on a cave wall once they know paint (it stays there, and whoever comes by can learn from it).
+const TQ_DW = 600, TQ_DH = 430, TQ_VW = 168, TQ_VH = 120;
+// where each moment sits on the drawing: where the player dragged it, or along a path that winds like a furrow
+function tqSpot(t, i) { const st = t.steps[i]; if (st.at) return st.at; const cols = 3, r = Math.floor(i / cols), c = r % 2 ? cols - 1 - i % cols : i % cols; return [18 + TQ_VW / 2 + c * (TQ_VW + 30), 22 + TQ_VH / 2 + r * (TQ_VH + 34)]; }
+function tqInk(surf, fade) { const a = 1 - .85 * fade; return surf === 'wall' ? { line: `rgba(168,67,42,${.9 * a})`, dark: `rgba(42,36,32,${.85 * a})`, fill: `rgba(168,67,42,${.18 * a})`, hi: null, a } : { line: `rgba(52,36,22,${.95 * a})`, dark: `rgba(40,28,18,${.9 * a})`, fill: `rgba(40,28,18,${.12 * a})`, hi: `rgba(214,184,138,${.45 * a})`, a }; }
+function tqSurfaceBg(g, surf) { g.save(); if (surf === 'wall') { const gr = g.createLinearGradient(0, 0, 0, TQ_DH); gr.addColorStop(0, '#8d8476'); gr.addColorStop(1, '#6f665a'); g.fillStyle = gr; g.fillRect(0, 0, TQ_DW, TQ_DH);
+    for (let k = 0; k < 40; k++) { g.fillStyle = `rgba(${hash2(k, 1, 7) < .5 ? '255,250,240' : '30,26,22'},${.025 + .03 * hash2(k, 2, 7)})`; g.beginPath(); g.ellipse(hash2(k, 3, 7) * TQ_DW, hash2(k, 4, 7) * TQ_DH, 20 + 60 * hash2(k, 5, 7), 10 + 30 * hash2(k, 6, 7), hash2(k, 8, 7) * 3, 0, 7); g.fill(); }
+    g.strokeStyle = 'rgba(30,26,22,.22)'; g.lineWidth = 1; for (let k = 0; k < 4; k++) { let x = hash2(k, 9, 7) * TQ_DW, y = hash2(k, 10, 7) * TQ_DH; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 6; j++) { x += (hash2(k, j, 11) - .5) * 40; y += 8 + hash2(k, j, 12) * 14; g.lineTo(x, y); } g.stroke(); } }
+  else { const gr = g.createLinearGradient(0, 0, 0, TQ_DH); gr.addColorStop(0, '#8a6f4e'); gr.addColorStop(1, '#76603f'); g.fillStyle = gr; g.fillRect(0, 0, TQ_DW, TQ_DH);
+    for (let k = 0; k < 700; k++) { g.fillStyle = hash2(k, 1, 3) < .5 ? 'rgba(60,44,28,.35)' : 'rgba(210,186,150,.3)'; g.fillRect(hash2(k, 2, 3) * TQ_DW, hash2(k, 3, 3) * TQ_DH, 1 + hash2(k, 4, 3) * 2, 1 + hash2(k, 5, 3) * 1.5); }
+    for (let k = 0; k < 9; k++) { g.fillStyle = 'rgba(150,140,120,.55)'; g.beginPath(); g.ellipse(hash2(k, 6, 3) * TQ_DW, hash2(k, 7, 3) * TQ_DH, 2 + 3 * hash2(k, 8, 3), 1.5 + 2 * hash2(k, 9, 3), 0, 0, 7); g.fill(); } }
+  g.restore(); }
+// a wobbly hand-drawn line through points; scratched lines get a pale lip beside the groove
+function tqScratch(g, pts, ink, w, closed, col, seed) { const go = (dx, dy, c, lw) => { g.strokeStyle = c; g.lineWidth = lw; g.lineCap = g.lineJoin = 'round'; g.beginPath(); pts.forEach(([x, y], k) => { const jx = (hash2(k, seed, 21) - .5) * 1.6, jy = (hash2(k, seed, 22) - .5) * 1.6; k ? g.lineTo(x + jx + dx, y + jy + dy) : g.moveTo(x + jx + dx, y + jy + dy); }); if (closed) g.closePath(); g.stroke(); };
+  if (ink.hi) go(1.2, 1.2, ink.hi, w * .8); go(0, 0, col || ink.line, w); }
+function tqSketchThing(g, p, x, y, a, s, ink, seed) { if (p.mat === 'air') { for (let k = 0; k < 3; k++) { g.strokeStyle = ink.line; g.lineWidth = 1.6; g.beginPath(); g.arc(x - 8 * s + k * 8 * s, y, (6 - k) * s, Math.PI * .8, Math.PI * 2.1); g.stroke(); } return; }
+  const P = tqRot(tqShape(p), a, 0, 0).map(([px, py]) => [x + px * s, y + py * s]); g.fillStyle = ink.fill; g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); g.fill(); tqScratch(g, P, ink, 2, true, null, seed);
+  const M = TQ_MAT[p.mat] || {}; // a few marks that say what it is
+  if (p.mat === 'pyrite') for (let k = 0; k < 4; k++) { g.fillStyle = ink.line; g.fillRect(x + (hash2(k, seed, 5) - .5) * 14 * s, y + (hash2(k, seed, 6) - .5) * 10 * s, 2, 2); }
+  else if (p.mat === 'flint') tqScratch(g, [[x - 10 * s, y - 4 * s], [x + 2 * s, y + 2 * s], [x + 12 * s, y - 2 * s]], ink, 1.2, false, null, seed + 1);
+  else if (p.mat === 'fungus') for (let k = 1; k < 3; k++) { g.strokeStyle = ink.line; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y + 10 * s, (22 - k * 6) * s, (22 - k * 6) * s * .9, a, Math.PI, 0); g.stroke(); }
+  else if (p.mat === 'grass' || p.mat === 'bark') for (let k = 0; k < 4; k++) tqScratch(g, [[x - 26 * s, y - 3 * s + k * 2 * s], [x + 26 * s, y - 2 * s + k * 2 * s]], ink, 1, false, null, seed + k);
+  else if (M.wood && p.point > .3) { const e = tqRot([[Math.min(220, p.len * 145) / 2, 0]], a, 0, 0)[0]; g.fillStyle = ink.line; g.beginPath(); g.arc(x + e[0] * s, y + e[1] * s, 2.5, 0, 7); g.fill(); }
+  if (p.ember || p.flame) { g.fillStyle = 'rgba(255,140,40,.9)'; g.beginPath(); g.arc(x, y - 6 * s, 4, 0, 7); g.fill(); } }
+function tqSketchArrow(g, x, y, dx, dy, ink, w, col) { const L = Math.hypot(dx, dy); if (L < 2) return; const ux = dx / L, uy = dy / L, h = 5 + w * 1.5;
+  tqScratch(g, [[x, y], [x + dx * .5 + uy * 2, y + dy * .5 - ux * 2], [x + dx, y + dy]], ink, w, false, col, 7);
+  tqScratch(g, [[x + dx - ux * h - uy * h * .7, y + dy - uy * h + ux * h * .7], [x + dx, y + dy], [x + dx - ux * h + uy * h * .7, y + dy - uy * h - ux * h * .7]], ink, w, false, col, 8); }
+// one moment of the method, drawn small: the things where they start, and the motions on them
+function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i]; if (!st.objs.length) { tqScratch(g, [[cx - 14, cy], [cx + 14, cy]], ink, 1.5, false, null, i); return; }
+  let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+  for (const o of st.objs) { grow(o.x - 30, o.y - 24); grow(o.x + 30, o.y + 18); if (o.mv) grow(o.x + o.mv.dx, o.y + o.mv.dy); if (o.pr) grow(o.x + o.pr.dx * .6, o.y + o.pr.dy * .6); }
+  const s = Math.min(TQ_VW / (x1 - x0), TQ_VH / (y1 - y0), .85), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, X = x => cx + (x - mx) * s, Y = y => cy + (y - my) * s;
+  const ground = TQ_GY - 4; if (ground < y1 + 10) tqScratch(g, [[X(x0) - 4, Y(ground) + 4], [X(x1) + 4, Y(ground) + 4]], ink, 1, false, ink.dark, i + 40);
+  st.objs.forEach((o, k) => { const p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5); tqSketchThing(g, p, X(o.x), Y(o.y), o.a || 0, s, ink, i * 10 + k); });
+  st.objs.forEach(o => { if (o.mv) { const f = tqForce('move', Math.hypot(o.mv.dx, o.mv.dy)); tqSketchArrow(g, X(o.x), Y(o.y), o.mv.dx * s, o.mv.dy * s, ink, 1.5 + f.lvl * .8, ink.dark); }
+    if (o.pr) { const f = tqForce('press', Math.hypot(o.pr.dx, o.pr.dy) * .6); tqSketchArrow(g, X(o.x), Y(o.y), o.pr.dx * .6 * s, o.pr.dy * .6 * s, ink, 2.5 + f.lvl * 1.4, ink.dark); }
+    if (o.tn) { g.strokeStyle = ink.dark; g.lineWidth = 1.8; for (let j = 0; j < Math.min(3, Math.ceil(Math.abs(o.tn))); j++) { g.beginPath(); g.ellipse(X(o.x), Y(o.y), 12 + j * 4, 4 + j * 1.2, 0, .4, 5.9, o.tn < 0); g.stroke(); } } }); }
+function tqDrawing(cv, t, out, hi) { const dpr = devicePixelRatio || 1; if (cv.width !== TQ_DW * dpr) { cv.width = TQ_DW * dpr; cv.height = TQ_DH * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const b = R.band, surf = tqSurface(t), ink = tqInk(surf, tqFade(R, b, t)); tqSurfaceBg(g, surf);
+  const n = t.steps.length, at = t.steps.map((_, i) => tqSpot(t, i));
+  for (let i = 0; i < n; i++) { const [x, y] = at[i], r = out.log[i], nx = i + 1 < n ? at[i + 1] : [x + TQ_VW / 2 + 46, y]; // the path to what comes next, with what happened on it
+    const ax = x + (nx[0] > x ? TQ_VW / 2 + 4 : nx[0] < x ? -TQ_VW / 2 - 4 : 0), ay = y + (nx[0] === x ? TQ_VH / 2 + 4 : 0), bx = nx[0] + (i + 1 < n ? (nx[0] > x ? -TQ_VW / 2 - 4 : nx[0] < x ? TQ_VW / 2 + 4 : 0) : 0), by = nx[1] + (i + 1 < n && nx[0] === x ? -TQ_VH / 2 - 4 : 0);
+    const mxp = (ax + bx) / 2, myp = (ay + by) / 2 - 10; tqScratch(g, [[ax, ay], [mxp, myp], [bx, by]], ink, 1.6, false, null, 90 + i); const L = Math.hypot(bx - mxp, by - myp) || 1, ux = (bx - mxp) / L, uy = (by - myp) / L;
+    tqScratch(g, [[bx - ux * 7 - uy * 5, by - uy * 7 + ux * 5], [bx, by], [bx - ux * 7 + uy * 5, by - uy * 7 - ux * 5]], ink, 1.6, false, null, 95 + i);
+    if (r && r.res) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
+  for (let i = 0; i < n; i++) { const [x, y] = at[i]; if (i === hi) { g.strokeStyle = surf === 'wall' ? 'rgba(255,240,200,.8)' : 'rgba(255,236,190,.75)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.ellipse(x, y, TQ_VW / 2 + 8, TQ_VH / 2 + 8, 0, 0, 7); g.stroke(); g.setLineDash([]); }
+    tqVignette(g, t, i, out.log[i], x, y, ink); }
+  if (out.fire && n) { const [x, y] = at[n - 1]; g.save(); g.globalAlpha = ink.a; tqFlame(g, x + TQ_VW / 2 + 60, y + 14, .7); g.restore(); }
+  else if (out.prods.length && n) { const [x, y] = at[n - 1], p = out.prods[out.prods.length - 1]; tqSketchThing(g, p, x + TQ_VW / 2 + 62, y, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0, .55, ink, 77); }
+  if (tqFar(R, b, t)) { g.fillStyle = 'rgba(20,18,16,.45)'; g.fillRect(0, 0, TQ_DW, TQ_DH); } }
 // ---------------------------------------------------------------- the screen
 function renderTech() {
   const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; Q.mode = Q.mode || 'place';
@@ -118,8 +170,17 @@ function renderTech() {
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
   const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', erase: 'rub out a motion, then the thing' }[m];
     const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
-  const strip = $('tqStrip'); strip.innerHTML = '';
-  t.steps.forEach((st, i) => { const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_PW * TQ_Z + 'px'; cv.style.height = TQ_PH * TQ_Z + 'px'; card.appendChild(cv);
+  const strip = $('tqStrip'); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
+  // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
+  const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
+  tqDrawing(cvD, t, run || ideal, Q.sel);
+  { let dd = null; const atD = e => { const r = cvD.getBoundingClientRect(); return [(e.clientX - r.left) * TQ_DW / r.width, (e.clientY - r.top) * TQ_DH / r.height]; };
+    const hitV = ([x, y]) => { for (let i = t.steps.length - 1; i >= 0; i--) { const [vx, vy] = tqSpot(t, i); if (Math.abs(x - vx) < TQ_VW / 2 + 6 && Math.abs(y - vy) < TQ_VH / 2 + 6) return i; } return -1; };
+    cvD.addEventListener('pointerdown', e => { const p = atD(e), i = hitV(p); if (i < 0) return; cvD.setPointerCapture(e.pointerId); const at = tqSpot(t, i); dd = { i, p0: p, at0: at.slice(), moved: 0 }; });
+    cvD.addEventListener('pointermove', e => { if (!dd || far) return; const p = atD(e), dx = p[0] - dd.p0[0], dy = p[1] - dd.p0[1]; if (Math.hypot(dx, dy) > 4) dd.moved = 1; if (!dd.moved) return;
+      t.steps[dd.i].at = [clamp(Math.round(dd.at0[0] + dx), TQ_VW / 2, TQ_DW - TQ_VW / 2), clamp(Math.round(dd.at0[1] + dy), TQ_VH / 2, TQ_DH - TQ_VH / 2)]; tqDrawing(cvD, t, run || ideal, dd.i); });
+    cvD.addEventListener('pointerup', () => { if (!dd) return; const i = dd.i; dd = null; Q.sel = i; renderTech(); }); }
+  t.steps.forEach((st, i) => { if (i !== Q.sel) return; const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_PW * TQ_Z + 'px'; cv.style.height = TQ_PH * TQ_Z + 'px'; card.appendChild(cv);
     const R0 = (run || ideal).log[i]; tqPanel(cv, t, i, R0, run ? { after: 1, badge: 1 } : { badge: 1 }); cv.dataset.i = i; cv.classList.add('m-' + Q.mode);
     const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this picture" data-x>✕</button>`;
     tools.querySelector('[data-see]').onclick = () => tqPlay(t, run || ideal, i);
@@ -129,8 +190,8 @@ function renderTech() {
     tools.querySelector('[data-x]').onclick = () => { t.steps.splice(i, 1); Q.sel = Math.max(0, i - 1); tqEdited(t); }; card.appendChild(tools);
     const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_PW / r.width, y: (e.clientY - r.top) * TQ_PH / r.height }; };
     let drag = null; const preR = ideal.log[i];
-    const redraw = () => tqPanel(cv, t, i, preR, {});
-    cv.addEventListener('pointerdown', e => { if (e.button !== 0) return; Q.sel = i; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; cv.setPointerCapture(e.pointerId);
+    const redraw = () => { tqPanel(cv, t, i, preR, {}); tqDrawing(cvD, t, ideal, i); };
+    cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; cv.setPointerCapture(e.pointerId);
       if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, ang: Math.atan2(p.y - o.y, p.x - o.x), sweep: 0 }; });
     cv.addEventListener('pointermove', e => { if (!drag) return; const p = at(e), o = drag.o;
@@ -143,23 +204,31 @@ function renderTech() {
       if (Q.mode === 'place') tqSettleIn(t, i, preR, o);
       if (o.mv && Math.hypot(o.mv.dx, o.mv.dy) < 8) o.mv = null; if (o.pr && Math.hypot(o.pr.dx, o.pr.dy) < 10) o.pr = null; if (o.tn) o.tn = clamp(o.tn, -12, 12);
       if (Q.mode === 'place' && !o.mv && !o.tn && !o.pr) tqSettleIn(t, i, preR, o); tqEdited(t); });
-    cv.addEventListener('wheel', e => { const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; e.preventDefault(); o.a = ((o.a || 0) + Math.sign(e.deltaY) * .13) % 6.283; if (!o.mv && !o.tn && !o.pr) tqSettleIn(t, i, preR, o); Q.run = null; redraw(); clearTimeout(cv._w); cv._w = setTimeout(() => tqEdited(t), 350); }, { passive: false });
+    cv.addEventListener('wheel', e => { if (far) return; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; e.preventDefault(); o.a = ((o.a || 0) + Math.sign(e.deltaY) * .13) % 6.283; if (!o.mv && !o.tn && !o.pr) tqSettleIn(t, i, preR, o); Q.run = null; redraw(); clearTimeout(cv._w); cv._w = setTimeout(() => tqEdited(t), 350); }, { passive: false });
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
-    cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); const k = e.dataTransfer.getData('text/plain'); if (!k) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqSettleIn(t, i, preR, o); Q.sel = i; tqEdited(t); });
+    cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqSettleIn(t, i, preR, o); Q.sel = i; tqEdited(t); });
     strip.appendChild(card); });
-  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'add a picture: it starts where the last one ended'; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
-    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air').map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.appendChild(add);
+  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
+    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air').map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add);
   // the heaps, things that came off in earlier pictures, and a puff of air
   const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach(r => r.born.forEach(nb => outs.push(nb.p)));
   for (const k of tqShelf(b).concat(['air'], outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'air' || k.startsWith('o:')) { const p = k === 'air' ? { mat: 'air', shape: 'whole', id: 'air' } : outs.find(q => q.id === k); g.translate(21, 21); g.scale(.55, .55); tqBody(g, p, 0, 0, 0); el.appendChild(c); el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : `what came off in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k !== 'air') el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
     else { const n = tqHave(b, k); el.appendChild(iconCanvas(k, 42, n < 1)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = itemName(k); }
-    makeDraggable(el, k); el.onclick = () => { const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); if (k !== 'air') tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
+    makeDraggable(el, k); el.onclick = () => { const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); if (k !== 'air') tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
   const who = $('tqWho'); who.innerHTML = ''; const ad = b.people.filter(p => p.age >= 12); if (!ad.some(p => p.id === Q.pid)) Q.pid = (tqKnowers(b, t)[0] || ad.slice().sort((x, y) => (y.apt ? y.apt.hands : 0) - (x.apt ? x.apt.hands : 0))[0] || {}).id;
   for (const p of ad) { const sk = skillOf(p, 'tq:' + t.id), el = document.createElement('button'); el.className = 'tqf' + (p.id === Q.pid ? ' on' : ''); const c = document.createElement('canvas'); c.width = c.height = 88; c.style.width = c.style.height = '44px'; drawFace(c, p);
     const g = c.getContext('2d'); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(44, 44, 40, 0, 7); g.stroke(); if (sk > 0) { g.strokeStyle = sk >= .15 ? '#f2a43a' : '#8a8676'; g.beginPath(); g.arc(44, 44, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * sk); g.stroke(); }
     el.appendChild(c); el.insertAdjacentHTML('beforeend', `<i>${'•'.repeat(tqTriesLeft(R, b, p))}</i>`); el.title = `${nameOf(R, p)}${sk >= .15 ? ' knows this' : sk > 0 ? ' has tried this' : ''}`; el.onclick = () => { Q.pid = p.id; renderTech(); }; who.appendChild(el); }
   const okStone = tqPlaceOk(R, b, 'stone'); $('tqGround').classList.toggle('on', t.place !== 'stone'); $('tqStone').classList.toggle('on', t.place === 'stone'); $('tqStone').disabled = !okStone; $('tqStone').title = okStone ? 'on a big flat stone' : 'no flat stone near camp';
+  for (const [id, surf] of [['tqDirt', 'ground'], ['tqWall', 'wall']]) { const bt = $(id); if (bt.dataset.drawn) continue; bt.dataset.drawn = 1; bt.textContent = ''; const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(56 / TQ_DW * 1, 56 / TQ_DH); tqSurfaceBg(g, surf); g.setTransform(1, 0, 0, 1, 0, 0);
+    const ink = tqInk(surf, 0); if (surf === 'wall') { g.fillStyle = ink.line; g.beginPath(); g.ellipse(28, 33, 9, 11, 0, 0, 7); g.fill(); for (let k = 0; k < 5; k++) { g.save(); g.translate(28, 30); g.rotate(-1.2 + k * .55); g.fillRect(-2.5, -24, 5, 14); g.restore(); } }
+    else tqScratch(g, [[8, 38], [18, 18], [30, 34], [42, 14], [50, 28]], ink, 3, false, null, 3); bt.appendChild(c); }
+  const wallOk = tqWallOk(R, b), onWall = tqSurface(t) === 'wall'; $('tqDirt').classList.toggle('on', !onWall); $('tqWall').classList.toggle('on', onWall); $('tqWall').disabled = !onWall && !wallOk;
+  $('tqWall').title = onWall ? (far ? 'painted on a cave wall far from here: go back there to change it' : 'painted on the cave wall: it stays, and others can learn from it') : wallOk ? 'paint it on the cave wall: it stays, and others can learn from it' : !(R.cave && R.cave[b.camp]) ? 'only in a cave' : 'nobody has thought of painting on rock yet';
+  $('tqDirt').title = onWall ? 'scratch a copy in the dirt here' : 'scratched in the dirt: it fades unless someone keeps it in their head';
+  $('tqDirt').onclick = () => { if (!onWall) return; if (far) { const c = newTech(b, JSON.parse(JSON.stringify(t.steps)), { place: t.place, keep: 0, touch: tqDay(R), copyOf: t.id }); ui.tq.id = c.id; } else { t.medium = null; t.wall = null; t.touch = tqDay(R); } tqEdited(t); };
+  $('tqWall').onclick = () => { if (onWall || !wallOk) return; t.medium = 'wall'; t.wall = b.camp; tqEdited(t); };
   $('tqGround').onclick = () => { t.place = 'ground'; tqEdited(t); }; $('tqStone').onclick = () => { t.place = 'stone'; tqEdited(t); };
   const P = b.people.find(p => p.id === Q.pid), miss = tqMissing(b, t), tired = P && !tqTriesLeft(R, b, P), placeBad = !tqPlaceOk(R, b, t.place), empty = !t.steps.some(s => s.objs.length);
   $('tqPlay').onclick = () => tqPlay(t, ideal); $('tqPlay').disabled = empty;
@@ -174,14 +243,14 @@ function renderTech() {
   else prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
 }
 function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new AudioContext()), n = ac.createBufferSource(), bf = ac.createBuffer(1, 2400, 48000), d = bf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260); n.buffer = bf; const g = ac.createGain(); g.gain.value = .35; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; n.connect(bp).connect(g).connect(ac.destination); n.start(); } catch (e) {} }
-function tqEdited(t) { ui.tq.run = null; renderTech(); }
+function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
 // play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame
-function tqPlay(t, out, only) { if (tqAnim) tqAnim.stop = 1; const cvs = [...document.querySelectorAll('#tqStrip .tqp > canvas')]; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
-  const END = TQ_N + 30;
+function tqPlay(t, out, only) { if (tqAnim) tqAnim.stop = 1; const cv = document.querySelector('#tqStrip .tqp > canvas'), cvD = ui.tq.cvD; if (!cv) return; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
+  const END = TQ_N + 30; if (cvD) tqDrawing(cvD, t, out, i);
   (function step(now) { if (A.stop || !$('tq').classList.contains('on')) return; if (i >= t.steps.length || (only != null && i > only)) { A.stop = 1; renderTech(); return; }
-    if (now - last > 30) { last = now; const r = out.log[i]; if (!r) { i++; f = 0; } else { tqPanel(cvs[i], t, i, r, f > TQ_N ? { f: Math.min(f, END), badge: f >= END } : { f }); cvs[i].parentElement.classList.add('play');
+    if (now - last > 30) { last = now; const r = out.log[i]; if (!r) { i++; f = 0; if (cvD && i < t.steps.length) tqDrawing(cvD, t, out, i); } else { tqPanel(cv, t, i, r, f > TQ_N ? { f: Math.min(f, END), badge: f >= END } : { f }); cv.parentElement.classList.add('play');
       for (const e of r.ev) if (e.f === f && /hit|flake|split|bruise/.test(e.k) && !clacked[i + e.k]) { clacked[i + e.k] = 1; clackSound(); }
-      f++; if (f > END) { cvs[i].parentElement.classList.remove('play'); tqPanel(cvs[i], t, i, r, { after: 1, badge: 1 }); i++; f = 0; } } }
+      f++; if (f > END) { cv.parentElement.classList.remove('play'); i++; f = 0; if (cvD && i < t.steps.length && (only == null)) tqDrawing(cvD, t, out, i); } } }
     requestAnimationFrame(step); })(performance.now()); }
 // ---------------------------------------------------------------- the fire box Around the fire
 function fireBoxHtml(b) {

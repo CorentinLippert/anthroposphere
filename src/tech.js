@@ -222,7 +222,7 @@ function tqTry(R, b, t, pid) {
   const p = b.people.find(q => q.id === pid); if (!p) return { why: 'nobody' }; if (!t.steps.length) return { why: 'empty' };
   if (!tqPlaceOk(R, b, t.place)) return { why: 'place' }; const miss = tqMissing(b, t); if (miss.length) return { why: 'miss', miss };
   if (!tqTriesLeft(R, b, p)) return { why: 'tired' };
-  const k = b.tqTries[p.id] && b.tqTries[p.id].day === tqDay(R) ? b.tqTries[p.id] : (b.tqTries[p.id] = { day: tqDay(R), n: 0 }); k.n++;
+  t.touch = tqDay(R); const k = b.tqTries[p.id] && b.tqTries[p.id].day === tqDay(R) ? b.tqTries[p.id] : (b.tqTries[p.id] = { day: tqDay(R), n: 0 }); k.n++;
   const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
   const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: R.rainToday > 2 && !roof, place: t.place });
   const who = nameOf(R, p); out.made = tqApply(R, b, t, out, who);
@@ -234,11 +234,23 @@ function tqTry(R, b, t, pid) {
 // ---------------------------------------------------------------- makers repeat known methods; the fire-maker relights at dusk
 function tqKnowers(b, t) { return b.people.filter(p => p.age >= 12 && skillOf(p, 'tq:' + t.id) >= .15).sort((x, y) => skillOf(y, 'tq:' + t.id) - skillOf(x, 'tq:' + t.id)); }
 function tqHas(b, t) { let n = 0; for (const k in b.designs) if (b.designs[k].tq === t.id) n += b.items[k] || 0; return n; }
-function tqRun(R, b, t, p) { const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
+function tqRun(R, b, t, p) { t.touch = tqDay(R); const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
   const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: R.rainToday > 2 && !roof, place: t.place });
   tqApply(R, b, t, out, nameOf(R, p)); giveSkill(p, key, Math.min(1, s + (out.ok ? .02 : .008) * (1 - s))); return out; }
+function tqSurface(t) { return t.medium === 'wall' ? 'wall' : 'ground'; }
+function tqFade(R, b, t) { if (tqSurface(t) === 'wall') return 0; if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
+function tqWallOk(R, b) { return !!(R.cave && R.cave[b.camp]) && knows(b, 'paint'); }
+function tqFar(R, b, t) { return tqSurface(t) === 'wall' && t.wall != null && dist(R, b.camp, t.wall) > 3; }
+// pictures last as long as their surface: scratched in the dirt they fade, and a method nobody holds in their head is gone with them;
+// painted on a cave wall they stay, and people who live near the wall slowly pick the method up from it
+function tqKeepStep(R, b) { const d = tqDay(R);
+  b.techs = b.techs.filter(t => { if (tqSurface(t) === 'wall' || tqFade(R, b, t) < 1) return true; if (tqKnowers(b, t).length) { t.touch = d - 3; return true; } // someone draws it again from memory
+    if (t.seenBy && b.people.some(p => p.name === t.seenBy)) return true; msg(R, 'Rain and feet wiped out a drawing in the dirt that nobody remembered.', 'info'); return false; });
+  for (const t of b.techs) { if (tqSurface(t) !== 'wall' || t.wall == null || dist(R, b.camp, t.wall) > 3 || !t.who) continue; const key = 'tq:' + t.id;
+    const ps = b.people.filter(p => p.age >= 8 && skillOf(p, key) < .3); if (!ps.length) continue; const p = ps[Math.floor(hash2(d, t.id, 31) * ps.length)];
+    p.skills = p.skills || {}; p.skills[key] = Math.min(.3, (p.skills[key] || 0) + .04); } }
 function techStep(R, b) {
-  if (!b.techs || !b.techs.length) return;
+  if (!b.techs || !b.techs.length) return; if (R.day % TICKS_PER_DAY === 5) tqKeepStep(R, b);
   if (R.day % TICKS_PER_DAY === DUSK_TICK && !b.fire.lit && b.makeFire !== false) { // fire on demand, by whoever knows a way
     for (const t of b.techs) { if (!tqSim(b, t, { ideal: true }).fire || tqMissing(b, t).length || !tqPlaceOk(R, b, t.place)) continue; const p = tqKnowers(b, t)[0]; if (!p) continue;
       const out = tqRun(R, b, t, p); msg(R, out.fire ? `The fire was out. ${nameOf(R, p)} made a new one before dark.` : `The fire was out. ${nameOf(R, p)} tried to make a new one, but it would not catch tonight.`, out.fire ? 'good' : 'info'); if (out.fire) break; } }
