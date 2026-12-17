@@ -7027,13 +7027,13 @@ function refreshTile() {
   if (!fog().explored[i]) { $('pTile').innerHTML = `<h3>Unexplored</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp. Nobody in the band has been here yet. Move camp toward it to find out what lies there.</p>`; return; }
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
-  let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · ${R.elev[i] < .2 ? 'low ground' : R.elev[i] < .45 ? 'rolling ground' : R.elev[i] < .7 ? 'up on the hills' : 'high up in the rocks'}${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0) h += `<p><b>${esc(o.name)}</b> camp here: ${o.pop} people${o.fire ? ', with a fire' : ''}. ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
-  if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
+  if (R.type[i] === 0 && !R.field[i]) h += `<p class="note" title="Observer instruments: ${fmt((1 - R.picked[i]) * 100)}% of wild food left">Wild food for foragers: ${esc(plentyWords(1 - R.picked[i], 1))}.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src));
     if (R.bioC[i] > 8 && typeof woodsHere === 'function') h += `<p class="note"><b>Trees:</b> ${woodsHere(R, i).join(', ')}</p>`;
