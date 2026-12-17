@@ -223,9 +223,15 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .tqstrip{flex:1;display:flex;gap:14px;align-items:flex-start;overflow:auto;padding:16px}.tqdraw{flex:none;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4);border:1px solid #4a3a28}.tqdraw.wall{border-color:#5a544a}.tqdraw canvas{display:block;cursor:pointer}.tqp{background:#1d2620;border:1px solid #34433a;border-radius:12px;padding:6px;flex:none}.tqp.sel{border-color:#f2a43a}.tqp.drop{border-color:#8fd07a;box-shadow:0 0 0 2px #8fd07a}.tqp.play{border-color:#fff3b0}.tqp canvas{display:block;border-radius:8px;cursor:crosshair}
 .tqrow{display:flex;gap:3px;margin-top:6px;align-items:center}.tqrow button{padding:2px 3px;min-height:32px;background:#2a352e;border:1px solid #34433a;border-radius:7px}.tqrow button.on{border-color:#f2a43a;background:#3a2c14}.tqrow .sp{flex:1}.tqrow canvas{display:block}
 .tqtools{display:flex;gap:4px;margin-top:4px;justify-content:flex-end}.tqtools button{padding:1px 8px;min-height:26px;font-size:13px;opacity:.75}.tqadd{flex:none;width:70px;height:310px;font-size:40px;border:2px dashed #34433a;background:transparent;color:#a9a48f;border-radius:12px;margin-top:6px}
+.tqp canvas{touch-action:none}.tqghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;transform:translate(-50%,-50%)}
 .tqbot{display:flex;gap:14px;padding:10px 12px;border-top:1px solid #2a352e;align-items:flex-start}.tqshelf{flex:1;display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto}.tqi{position:relative;width:58px;min-height:58px;padding:4px}.tqi b{position:absolute;right:4px;bottom:2px;font-size:12px;color:#f2a43a}
 .tqmid{display:flex;flex-direction:column;gap:8px;align-items:center}.tqwho{display:flex;gap:4px;flex-wrap:wrap;max-width:420px;justify-content:center}.tqf{position:relative;padding:2px;border-radius:50%;background:transparent;border:2px solid transparent}.tqf.on{border-color:#fff}.tqf i{position:absolute;left:0;right:0;bottom:-6px;font-style:normal;color:#8fd07a;font-size:14px;letter-spacing:1px}
 .tqgo{display:flex;gap:8px}.tqgo button{font-size:24px;min-width:64px;min-height:48px}.tqprod{width:200px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tqprod .q{font-size:38px;color:#6d6a5c}.tqbar{display:flex;align-items:center;gap:6px;width:100%}.tqbar span{flex:1;height:7px;background:#2a2a24;border-radius:4px;overflow:hidden}.tqbar i{display:block;height:100%;background:#f2a43a}.tqkeep{display:flex;align-items:center;gap:6px;margin-top:4px}.tqkeep output{min-width:44px;text-align:center}
+@media(max-width:900px){#tq .tqbox *{box-sizing:border-box}#tq .tqbox{inset:0;border-radius:0;border:0;overflow:auto}.tqtop{flex-wrap:wrap;padding:6px;gap:4px}.tqtop .spacer{display:none}.tqlist{flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0}.tqm{min-width:44px;min-height:44px;flex:none}
+  .tqmodes{order:3;width:100%;overflow-x:auto;justify-content:space-between}.tqmodes button{flex:1 0 auto;min-height:44px}.tqpl,#tqClose{min-width:40px}
+  .tqstrip{flex:none;flex-direction:column;align-items:stretch;padding:8px;gap:8px;overflow:visible}.tqp{order:-3;width:auto}.tqstrip .tqshelf{order:-2;flex:none}.tqadd{order:-1;width:100%;height:44px;margin:0;font-size:28px}.tqdraw{width:auto}
+  .tqdraw canvas,.tqp canvas{width:100%!important;height:auto!important}.tqdraw canvas{touch-action:pan-y}
+  .tqtools button{min-height:36px;padding:2px 12px;font-size:15px}.tqbot{flex-wrap:wrap;padding:6px;gap:8px}.tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;max-height:none}.tqi{flex:none;width:52px;min-height:52px}.tqmid{flex:1;min-width:0}.tqwho{flex-wrap:wrap}}
 </style>
 </head>
 <body>
@@ -8674,7 +8680,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'hold', 'move', 'turn', 'press', 'blow', 'erase'];
+const TQ_MODES = ['place', 'spin', 'hold', 'move', 'turn', 'press', 'blow', 'erase'];
 // a thing in the scene, drawn from its state
 function tqBody(g, p, x, y, a) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
@@ -8712,6 +8718,7 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'move') tqArrow(g, -11, 6, 22, -12, 2.5, '#f2a43a');
   else if (m === 'turn') tqLoops(g, 0, 0, 1.5);
   else if (m === 'press') { tqArrow(g, 0, -11, 0, 16, 5, '#e07a3a'); g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(-10, 10); g.lineTo(10, 10); g.stroke(); }
+  else if (m === 'spin') { g.beginPath(); g.arc(0, 0, 9, -2.6, 1.9); g.stroke(); g.beginPath(); g.moveTo(-4, 9); g.lineTo(-10, 6); g.lineTo(-4, 2); g.stroke(); }
   else if (m === 'hold') tqHand(g, 0, 0, 1.1, '#efe6d0');
   else if (m === 'blow') { for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(-8 + k * 8, 0, 6 - k * 1.5, Math.PI * .7, Math.PI * 2.2); g.stroke(); } tqArrow(g, 4, 8, 10, 0, 2, '#efe6d0'); }
   else if (m === 'erase') { g.beginPath(); g.moveTo(-8, -8); g.lineTo(8, 8); g.moveTo(8, -8); g.lineTo(-8, 8); g.stroke(); }
@@ -8746,6 +8753,13 @@ function tqSettleIn(t, i, r, o) { const st = t.steps[i], polys = tqStatics(t.pla
 function tqPut(t, i, r, o) { if (o.ref === 'air' || o.mv || o.tn || o.pr) return; const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
 function tqHand(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   g.moveTo(-6, 9); g.lineTo(-7, 0); for (let k = 0; k < 4; k++) { const fx = -6 + k * 4; g.lineTo(fx, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -2); } g.lineTo(9, 1); g.lineTo(11, -3); g.lineTo(7, 9); g.closePath(); g.stroke(); g.restore(); }
+// on a phone there is no drag and drop: a finger drags a ghost of the thing onto the trying place
+const tqCap = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (x) {} };
+function tqTouchDrag(el, k) { el.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') return; const x0 = e.clientX, y0 = e.clientY; let gh = null;
+  const mv = ev => { if (!gh && Math.hypot(ev.clientX - x0, ev.clientY - y0) > 10) { gh = el.cloneNode(true); gh.className = 'tqghost ic tqi'; document.body.appendChild(gh); el._dragged = 1; } if (gh) { gh.style.left = ev.clientX + 'px'; gh.style.top = ev.clientY + 'px'; ev.preventDefault(); } };
+  const up = ev => { window.removeEventListener('pointermove', mv); window.removeEventListener('pointerup', up); window.removeEventListener('pointercancel', up); if (!gh) return; gh.remove(); const Q = ui.tq, r = Q.dropCv && Q.dropCv.getBoundingClientRect();
+    if (r && ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom) Q.dropAt(k, ev.clientX, ev.clientY); setTimeout(() => { el._dragged = 0; }, 50); };
+  window.addEventListener('pointermove', mv, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }); el.style.touchAction = 'pan-x'; }
 function tqNewRef(t, i, k) { if (k === 'air' || k.startsWith('o:')) return k; const st = t.steps[i], used = st.objs.map(o => o.ref); if (!used.includes(k)) return k; let n = 2; while (used.includes(k + '#' + n)) n++; return k + '#' + n; }
 // ---------------------------------------------------------------- the drawing: the method as one picture, sketched from what was tried
 // The surface follows what the band knows: scratched in the dirt (it fades, so the method lives only in heads),
@@ -8811,15 +8825,15 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', erase: 'rub out a motion, then the hand, then the thing' }[m];
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', erase: 'rub out a motion, then the hand, then the thing' }[m];
     const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
-  const strip = $('tqStrip'); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
+  const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
   const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
   tqDrawing(cvD, t, run || ideal, Q.sel);
   { let dd = null; const atD = e => { const r = cvD.getBoundingClientRect(); return [(e.clientX - r.left) * TQ_DW / r.width, (e.clientY - r.top) * TQ_DH / r.height]; };
     const hitV = ([x, y]) => { for (let i = t.steps.length - 1; i >= 0; i--) { const [vx, vy] = tqSpot(t, i); if (Math.abs(x - vx) < TQ_VW / 2 + 6 && Math.abs(y - vy) < TQ_VH / 2 + 6) return i; } return -1; };
-    cvD.addEventListener('pointerdown', e => { const p = atD(e), i = hitV(p); if (i < 0) return; cvD.setPointerCapture(e.pointerId); const at = tqSpot(t, i); dd = { i, p0: p, at0: at.slice(), moved: 0 }; });
+    cvD.addEventListener('pointerdown', e => { const p = atD(e), i = hitV(p); if (i < 0) return; tqCap(cvD, e); const at = tqSpot(t, i); dd = { i, p0: p, at0: at.slice(), moved: 0 }; });
     cvD.addEventListener('pointermove', e => { if (!dd || far) return; const p = atD(e), dx = p[0] - dd.p0[0], dy = p[1] - dd.p0[1]; if (Math.hypot(dx, dy) > 4) dd.moved = 1; if (!dd.moved) return;
       t.steps[dd.i].at = [clamp(Math.round(dd.at0[0] + dx), TQ_VW / 2, TQ_DW - TQ_VW / 2), clamp(Math.round(dd.at0[1] + dy), TQ_VH / 2, TQ_DH - TQ_VH / 2)]; tqDrawing(cvD, t, run || ideal, dd.i); });
     cvD.addEventListener('pointerup', () => { if (!dd) return; const i = dd.i; dd = null; Q.sel = i; renderTech(); }); }
@@ -8835,8 +8849,8 @@ function renderTech() {
     let drag = null; const preR = ideal.log[i];
     const redraw = () => { tqPanel(cv, t, i, preR, {}); tqDrawing(cvD, t, ideal, i); };
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e); let o = tqHitObj(t, i, preR, p.x, p.y);
-      if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } cv.setPointerCapture(e.pointerId); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
-      if (!o) return; cv.setPointerCapture(e.pointerId);
+      if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
+      if (!o) return; tqCap(cv, e);
       if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; if (o.ref === 'air') st.objs.splice(st.objs.indexOf(o), 1); } else if (o.hold) { o.hold = null; tqSettleIn(t, i, preR, o); } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'hold') { if (o.ref === 'air') return; o.hold = o.hold ? null : 1; if (!o.hold) tqSettleIn(t, i, preR, o); return tqEdited(t); }
       if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, ang: Math.atan2(p.y - o.y, p.x - o.x), sweep: 0 }; });
@@ -8844,24 +8858,27 @@ function renderTech() {
       if (Q.mode === 'place') { const ox = o.x, oy = o.y; o.x = clamp(drag.ox + p.x - drag.x0, 8, TQ_PW - 8); o.y = clamp(drag.oy + p.y - drag.y0, 8, TQ_GY); if (o.mv) { o.mv.dx = Math.round(o.mv.dx + ox - o.x); o.mv.dy = Math.round(o.mv.dy + oy - o.y); } } // a move keeps aiming at the same place
       else if (Q.mode === 'move' || Q.mode === 'blow') { let dx = p.x - o.x, dy = p.y - o.y; const L = Math.hypot(dx, dy); if (L > 160) { dx *= 160 / L; dy *= 160 / L; } o.mv = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'press') { let dx = (p.x - o.x) / .6, dy = (p.y - o.y) / .6; const L = Math.hypot(dx, dy); if (L > 90) { dx *= 90 / L; dy *= 90 / L; } o.pr = { dx: Math.round(dx), dy: Math.round(dy) }; }
+      else if (Q.mode === 'spin') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.ang = a; o.a = ((o.a || 0) + d) % 6.283; }
       else if (Q.mode === 'turn') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
       redraw(); });
     cv.addEventListener('pointerup', () => { if (!drag) return; const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'place') tqPut(t, i, preR, o);
+      if (Q.mode === 'spin' && !o.mv && !o.tn && !o.pr && !o.hold) tqSettleIn(t, i, preR, o);
       if (o.mv && Math.hypot(o.mv.dx, o.mv.dy) < 8) o.mv = null; if (o.pr && Math.hypot(o.pr.dx, o.pr.dy) < 10) o.pr = null; if (o.tn) o.tn = clamp(o.tn, -12, 12);
       tqEdited(t); });
     cv.addEventListener('wheel', e => { if (far) return; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; e.preventDefault(); o.a = ((o.a || 0) + Math.sign(e.deltaY) * .13) % 6.283; if (!o.mv && !o.tn && !o.pr && !o.hold) tqSettleIn(t, i, preR, o); Q.run = null; redraw(); clearTimeout(cv._w); cv._w = setTimeout(() => tqEdited(t), 350); }, { passive: false });
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
+    Q.dropAt = (k, cx, cy) => { if (far || !k) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
     strip.appendChild(card); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
-    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air').map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add);
+    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air').map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
   // the heaps, things that came off in earlier pictures, and a puff of air
   const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach(r => r.born.forEach(nb => outs.push(nb.p)));
   for (const k of tqShelf(b).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'air' || k.startsWith('o:')) { const p = k === 'air' ? { mat: 'air', shape: 'whole', id: 'air' } : outs.find(q => q.id === k); g.translate(21, 21); g.scale(.55, .55); tqBody(g, p, 0, 0, 0); el.appendChild(c); el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : `what came off in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k !== 'air') el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
     else { const n = tqHave(b, k); el.appendChild(iconCanvas(k, 42, n < 1)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = itemName(k); }
-    makeDraggable(el, k); el.onclick = () => { const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
+    makeDraggable(el, k); tqTouchDrag(el, k); el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
   const who = $('tqWho'); who.innerHTML = ''; const ad = b.people.filter(p => p.age >= 12); if (!ad.some(p => p.id === Q.pid)) Q.pid = (tqKnowers(b, t)[0] || ad.slice().sort((x, y) => (y.apt ? y.apt.hands : 0) - (x.apt ? x.apt.hands : 0))[0] || {}).id;
   for (const p of ad) { const sk = skillOf(p, 'tq:' + t.id), el = document.createElement('button'); el.className = 'tqf' + (p.id === Q.pid ? ' on' : ''); const c = document.createElement('canvas'); c.width = c.height = 88; c.style.width = c.style.height = '44px'; drawFace(c, p);
     const g = c.getContext('2d'); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(44, 44, 40, 0, 7); g.stroke(); if (sk > 0) { g.strokeStyle = sk >= .15 ? '#f2a43a' : '#8a8676'; g.beginPath(); g.arc(44, 44, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * sk); g.stroke(); }
