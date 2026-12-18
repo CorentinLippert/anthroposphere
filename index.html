@@ -137,6 +137,25 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .council .cap{grid-template-columns:70px minmax(0,1fr) 42px;font-size:13px;margin:3px 0}
 .skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
+.cxminib{display:block;width:100%;padding:0;margin:0 0 10px;overflow:hidden;position:relative;border-radius:12px}.cxminib canvas{display:block;width:100%;height:130px}.cxminib span{position:absolute;left:8px;bottom:8px;background:rgba(14,21,18,.85);padding:3px 9px;border-radius:8px;font-size:13px}.circ{max-width:1280px}.cxscene{position:relative;height:clamp(300px,44vh,470px);overflow:hidden;background:#16202e}.cxscene>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cxseat{position:absolute;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:2px 4px;min-height:0;font-size:12.5px;line-height:1.2;border-radius:8px}
+.cxseat b{background:rgba(14,21,18,.82);padding:1px 7px;border-radius:6px;font-weight:600;color:var(--ink);white-space:nowrap}.cxseat small{background:rgba(14,21,18,.82);padding:0 6px;border-radius:6px;color:#c9c2ad;font-size:11.5px;white-space:nowrap}
+.cxseat.yes small{color:var(--good)}.cxseat.doubt small{color:var(--fire)}.cxseat.can{outline:2px dashed #b9a8f0;outline-offset:2px;cursor:pointer}.cxseat.dim{opacity:.5}.cxseat:focus-visible{outline:2px solid var(--fire)}
+.cxbub{position:absolute;display:none;width:min(300px,70%);box-sizing:border-box;background:#f6efdc;color:#2a2014;border-radius:14px;padding:9px 13px;font-size:14.5px;line-height:1.4;box-shadow:0 4px 18px #0008;z-index:2}.cxbub b{display:block;font-size:12px;color:#8a5a1c}.cxbub.on{display:block}.cxbub.cxw{background:#e6defa}
+.cxmid{position:absolute;left:50%;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;text-align:center;max-width:140px}.cxmid canvas{background:#2b2216;border:2px solid var(--fire);border-radius:12px}
+.cxhelp{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(440px,86%);text-align:center;font-size:15px;line-height:1.45;background:rgba(14,21,18,.82);border-radius:12px;padding:10px 16px}.cxhelp:empty{display:none}
+.cxmoons{display:flex;gap:5px}.cxmoons i{width:13px;height:13px;border-radius:50%;border:1px solid #e8dfc4;display:inline-block}.cxmoons i.on{background:#efe6c8}
+.cxgrid{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr) minmax(260px,340px);border-top:1px solid var(--line)}.cxcol{padding:14px 18px;display:flex;flex-direction:column;gap:7px;min-width:0}.cxcol+.cxcol{border-left:1px solid var(--line)}.cxcol h3{font-size:16px;color:var(--fire);margin:0}
+.cxtopic{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:7px 10px;min-height:48px}.cxtopic canvas{grid-row:span 2}.cxtopic small{color:#c9c2ad;font-size:11.5px}.cxtopic span{font-size:14px;line-height:1.25}.cxtopic.on{border-color:var(--fire);background:#3a2e1c}
+.cxbasket{display:flex;flex-wrap:wrap;gap:4px}.cxbasket button{padding:3px;min-height:44px;min-width:44px}.cxbasket button.on{border-color:var(--fire)}
+.cxsaidh{display:flex;align-items:center;gap:10px}.cxbar{width:110px;height:8px;border-radius:4px;background:#0f1915;overflow:hidden;display:inline-block}.cxbar i{display:block;height:100%;background:var(--good);width:0}
+.cxlog{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow:auto;font-size:14.5px;line-height:1.45}.cxlog p{margin:0}.cxlog b{color:var(--fire)}.cxlog .doubt b{color:#f0c27a}.cxlog .cxw b{color:#c9b4f5}.cxlog .new{animation:cxin .35s ease-out}
+@keyframes cxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#cxNext{align-self:flex-start;min-height:44px}
+.cxch{display:block;width:100%;text-align:left;margin-bottom:6px;min-height:46px}.cxch small{display:block;color:#c9c2ad;font-size:12px}.cxch:disabled{opacity:.55}
+.cxwh{margin-top:auto;display:flex;gap:10px;align-items:center;padding-top:8px}#cxWhisper{background:#2a2f45;border-color:#8a7ad0;min-height:44px;flex:none}#cxWhisper.on{background:#4a3f7a}
+@media(max-width:900px){.cxgrid{grid-template-columns:1fr}.cxgrid>.cxcol:first-child{order:3}.cxcol+.cxcol{border-left:0;border-top:1px solid var(--line)}.cxscene{height:clamp(260px,52vw,380px)}.cxseat{font-size:11px}.cxseat small{font-size:10.5px}#cxSub{display:none}}
+@media(prefers-reduced-motion:reduce){.cxlog .new{animation:none}}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .mBench{border-color:var(--fire)!important;color:var(--fire)}.cFire{border:1px solid var(--fire)!important;box-shadow:0 0 0 1px rgba(240,150,60,.25)}
 .mkRole{border-bottom:1px dotted var(--line);padding:8px 0 10px}.mkRole h3{margin:0 0 6px}#mk .chip{margin:3px 4px 3px 0;cursor:pointer}#mk .chip.on{border-color:var(--fire);background:#3a2c14;color:#fbeed2}#mk .chip small{color:var(--mute)}#mk .chip:disabled{opacity:.45;cursor:not-allowed}
@@ -159,7 +178,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .who{font-size:15px;color:var(--mute);font-family:inherit}
 .dusk{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,18,30,.94);border:1px solid var(--fire);border-radius:14px;padding:12px 16px;display:none;z-index:12;max-width:460px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.dusk.on{display:block}.dusk .acts{margin:10px 0 6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
-.hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}#lHero{height:250px}
+.hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
 .portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
@@ -307,28 +326,13 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <div class="tqbot"><div id="tqShelf" class="tqshelf"></div><div class="tqmid"><div id="tqWho" class="tqwho"></div><div class="tqgo"><button id="tqPlay" title="watch it done well">▶</button><button id="tqTry" class="primary" title="try it for real">✋</button></div></div><div id="tqProd" class="tqprod"></div></div>
 </div></div>
 <div class="modal" id="lab">
-  <div class="sheet">
-    <canvas id="lHero" class="hero" aria-label="Your people looking at things together around the fire"></canvas>
-    <div class="shead"><h2>The council</h2><span class="note">Your people sit together and talk over what was brought back: click a thing to talk about what it could be good for. Trying things with your hands happens at the bench.</span><span class="spacer"></span><span class="note" id="lTries"></span><button id="lClose">Close</button></div>
-    <div class="lgrid">
-      <div class="lcol"><div id="lInv"></div></div>
-      <div class="lcol">
-        <div id="lTalk" class="talk"></div>
-        <div id="lPend"></div>
-        <div id="lCombo">
-        <h3>Try a combination</h3>
-        <div class="combo"><button class="slot" id="lA"></button><span class="plus">+</span><button class="slot" id="lC"></button></div>
-        <div class="verbs" id="lVerbs"></div>
-        <p class="say" id="lSay"></p>
-        <button class="primary big" id="lTry">Try it</button>
-        </div>
-        <div class="hintb" style="display:none"><button id="lHint">Stuck? Ask the elders</button><p class="note" id="lHintT"></p></div>
-        <div id="lRes"></div><div id="lHist"></div>
-      </div>
-      <div class="lcol">
-        <h3>Brought back to show</h3><div id="lSamp"></div>
-        <h3>Inventions and who works on them</h3><div id="lProj"></div>
-      </div>
+  <div class="sheet circ">
+    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="lClose">Close</button></div>
+    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div><div id="cxHelp" class="cxhelp"></div></div>
+    <div class="cxgrid">
+      <div class="cxcol"><h3>Laid by the fire</h3><div id="cxTopics"></div><h3 style="margin-top:12px">In the basket</h3><p class="note" style="margin:0 0 6px">What the band holds. Pick one to wonder what else it could be good for.</p><div id="cxBasket" class="cxbasket"></div></div>
+      <div class="cxcol"><div class="cxsaidh"><h3>What is being said</h3><span class="spacer"></span><span class="note" id="cxAgreeT"></span><span class="cxbar"><i id="cxAgree"></i></span></div><div id="cxLog" class="cxlog"></div><button class="primary" id="cxNext">Let the next one speak</button></div>
+      <div class="cxcol"><h3>The band decides</h3><div id="cxChoices"></div><div class="cxwh"><button id="cxWhisper"></button><span class="note" id="cxWhNote"></span></div></div>
     </div>
   </div>
 </div>
@@ -6495,6 +6499,151 @@ function tqDraft(R, b, k, who) { tqInit(b); if (b.techs.some(t => t.seen === k))
     handDrill: [{ ref: 'stick', x: 160, y: 202, a: 0 }, { ref: 'stick#2', x: 160, y: 130, a: Math.PI / 2, tn: 3, pr: { dx: 0, dy: 40 } }],
     plough: [{ ref: 'stick', x: 160, y: 202, a: 0 }, { ref: 'stick#2', x: 110, y: 160, a: -.6, pr: { dx: 10, dy: 40 }, mv: { dx: 90, dy: 0 } }] }[k];
   if (!O) return null; return newTech(b, [{ objs: O }], { seen: k, seenBy: who, draft: true }); }
+// ---------------------------------------------------------------- the council around the fire
+// At dusk the band sits in a circle and talks things over, one topic at a time: a way of doing things someone worked out
+// at the bench, something a forager brought back, or a hardship that keeps coming back. Each person takes a side, for
+// reasons of their own (what they saw, what they know, their temper, how they feel tonight), and the band decides
+// together. The player may whisper to one doubter: an alien nudge that recharges slowly and can be noticed.
+// Randomness here uses hash2, never R.rnd, so the circle does not shift the world's dice.
+const C_WHISPER_MAX = 3, C_WHISPER_DAYS = 4;
+function cAdults(b) { return b.people.filter(p => p.age >= 12); }
+function cName(R, p) { return p ? nameOf(R, p) : 'Someone'; }
+function cByName(R, b, n) { return b.people.find(p => p.age >= 12 && nameOf(R, p) === n) || null; }
+function cWiseIn(p, d) { return !!(p.enl && p.enl[d]); }
+// the talk of tonight (or the last talk, still on the ground until the next gathering)
+function cTalk(b) { return b.cTalk && b.cTalk.met === b.metDay ? b.cTalk : null; }
+// ---------------------------------------------------------------- topics laid by the fire
+function cTopics(R, b) {
+  const out = [];
+  for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
+    out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqName(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
+  for (const x of b.samples || []) if (matState(b, x.k) === 1) out.push({ id: 'f' + x.k, kind: 'find', k: x.k, who: x.who || 'Someone', title: SAMPLE[x.k].look, sub: `Brought back by ${x.who || 'someone'}` });
+  for (const q of b.questions || []) if (!q.answered && !q.dropped && !(q.talked != null && R.day - q.talked < WONDER_COOLDOWN / 3)) out.push({ id: 'w' + q.need, kind: 'worry', q, who: q.who, title: needQuestion(q.need), sub: `${q.who} keeps asking` });
+  return out;
+}
+function tqName(b, t) { const n = t.name || (typeof tqLabel === 'function' ? tqLabel(b, t) : 'a way of doing things'); return n[0].toUpperCase() + n.slice(1); }
+// ---------------------------------------------------------------- what the facts say about a method
+function cMethodFacts(b, t) {
+  const ideal = tqSim(b, t, { ideal: true }), pr = ideal.prods[ideal.prods.length - 1], val = ideal.fire ? 100 : pr ? Math.max(0, ...Object.values(tqGood(pr))) : 0;
+  const rate = (t.okN || 0) / Math.max(1, t.tries || 0), cost = Object.values(ideal.uses).reduce((a, v) => a + v, 0) - (ideal.uses.fire || 0) - (ideal.uses.water || 0) - (ideal.uses.air || 0);
+  const doubts = [];
+  if ((t.okN || 0) < 2) doubts.push(`We only heard it worked once. Maybe it was luck.`);
+  if (rate < .4) doubts.push(`It fails more often than it works. ${t.okN || 0} of ${t.tries || 0} tries.`);
+  if (val < 15) doubts.push(`What comes out of it is not much use to us yet.`);
+  if (cost > 5 && val < 40) doubts.push(`It eats a lot of what we gather for what it gives.`);
+  const q = .62 - .32 * Math.min(2, doubts.length) + (ideal.fire ? .12 : 0) + .1 * Math.min(1, val / 60);
+  return { val, rate, cost, fire: !!ideal.fire, doubts, q };
+}
+// ---------------------------------------------------------------- who takes which side
+// s: 'yes' agrees, 'doubt' doubts, 'calm' takes no side. Fixed for a topic within one evening.
+function cLean(R, b, p, T) {
+  const h = (k) => hash2(p.id, k, (b.metDay || 0) + R.seed), mood = p.mood == null ? .7 : p.mood, tr = p.traits || [];
+  let v = (h(T.salt || 1) - .5) * .5 + (mood - .6) * .4;
+  if (tr.includes('cautious')) v -= .15; if (tr.includes('curious')) v += .12; if (tr.includes('stubborn')) v -= .1; if (tr.includes('thoughtful')) v += .05;
+  return v;
+}
+function cStances(R, b, T) {
+  const won = new Set(((b.cWon || {})[T.id]) || []), out = {};
+  for (const p of cAdults(b)) {
+    let s = 'calm';
+    if (T.kind === 'method') { const t = T.t, F = T.F || (T.F = cMethodFacts(b, t)), knows = nameOf(R, p) === t.who || skillOf(p, 'tq:' + t.id) >= .15;
+      const v = F.q + cLean(R, b, p, T) + (cWiseIn(p, 'craft') ? .15 * Math.sign(F.q - .45) : 0) + (F.fire && cWiseIn(p, 'spirit') ? .1 : 0);
+      s = knows ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
+    else if (T.kind === 'worry') { const felt = (feltNeeds(R, b)[T.q.need] || 0); s = p.id === T.q.pid ? 'yes' : felt + cLean(R, b, p, T) > .45 ? 'yes' : 'calm'; }
+    else s = 'calm';
+    if (won.has(p.id)) s = 'yes';
+    out[p.id] = s;
+  }
+  return out;
+}
+function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); return { yes: ids.filter(i => st[i] === 'yes').length, doubt: ids.filter(i => st[i] === 'doubt').length, n: ids.length, st }; }
+// ---------------------------------------------------------------- raising a topic: who speaks, and what they say
+function cRaise(R, b, T) {
+  const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
+  if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
+  const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
+  const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
+  if (T.kind === 'method') {
+    b.tries--; const t = T.t, F = T.F = cMethodFacts(b, t), st = cStances(R, b, T), finder = cByName(R, b, t.who) || pick(p => st[p.id] === 'yes', 1);
+    say(finder, `I scratched it on the ground for you. I did it with my own hands: ${t.okN || 0} of ${t.tries || 0} tries worked${F.fire ? ', and fire came' : ''}.`, 'yes');
+    const fan = pick(p => p !== finder && st[p.id] === 'yes', 2);
+    if (fan) say(fan, cWiseIn(fan, 'craft') ? 'I know good work when I see it. This is good work.' : F.fire ? 'Fire whenever we want it. Think what that means for the cold nights.' : 'I watched. It is a good way. Let us use it.', 'yes');
+    const doubters = ad.filter(p => st[p.id] === 'doubt');
+    const other = [`Will it work in other hands than ${t.who}'s?`, 'We have managed without it. Why change?', 'I want to see it with my own eyes first.'];
+    doubters.slice(0, 2).forEach((p, i) => say(p, F.doubts[i] || other[Math.floor(hash2(p.id, t.id, 5) * other.length)], 'doubt'));
+    if (!fan && !doubters.length) { const any = pick(p => p !== finder, 3); if (any) say(any, 'I do not know. Show me again some day.', 'calm'); }
+  } else if (T.kind === 'worry') {
+    b.tries--; const q = T.q, me = b.people.find(p => p.id === q.pid) || cByName(R, b, q.who); q.talked = R.day;
+    say(me, `${needQuestion(q.need)} ${C_NEED_SAY[q.need] ? C_NEED_SAY[q.need][0] : ''}`.trim(), 'yes');
+    const lines = (C_NEED_SAY[q.need] || []).slice(1), st = cStances(R, b, T);
+    lines.forEach((l, i) => { const p = pick(x => x !== me && st[x.id] === 'yes', 10 + i) || pick(x => x !== me, 20 + i); if (p) say(p, l, 'yes'); });
+  } else if (T.kind === 'find') {
+    const r = examineThing(R, b, T.k); if (!r.ok) return r; for (const l of r.D.lines.slice(-6)) say(cByName(R, b, l.who), l.t, '');
+  }
+  b.cTalk = { id: T.id, met: b.metDay, beats, shown: 1, day: R.day };
+  return { ok: true, talk: b.cTalk };
+}
+// a thing from the basket, looked at again (free) to suggest a use for it
+function cRaiseThing(R, b, k) {
+  const r = examineThing(R, b, k); if (!r.ok) return r;
+  const beats = r.D.lines.slice(-5).map(l => { const p = cByName(R, b, l.who); return { pid: p ? p.id : null, who: l.who, text: l.t, s: '' }; });
+  b.cTalk = { id: 't' + k, k, met: b.metDay, beats, shown: 1, day: R.day }; return { ok: true, talk: b.cTalk };
+}
+// suggest a use for the thing on the ground: the band argues it out (one topic)
+function cSuggest(R, b, k, cap) {
+  const D = talkOf(b, k), n0 = D ? D.lines.length : 0, r = suggestUse(R, b, k, cap), T = cTalk(b); if (!T || !D) return r;
+  for (const l of D.lines.slice(n0)) { const p = cByName(R, b, l.who); T.beats.push({ pid: p ? p.id : null, who: l.who, text: l.t, s: l.kind === 'yes' || l.kind === 'found' ? 'yes' : l.kind === 'no' ? 'doubt' : '' }); }
+  return r;
+}
+// ---------------------------------------------------------------- deciding
+function cDecideMethod(R, b, T, v) {
+  const t = T.t, A = cAgree(R, b, T), first = cTalk(b) && cTalk(b).beats[0], who = first ? first.who : 'An elder';
+  if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree before the band takes it up.` };
+  if (v === 'aside') { tqSetAside(b, t); msg(R, `The council set aside the way to ${tqName(b, t).toLowerCase()}.`, 'info'); }
+  else { t.council = v; t.councilV = JSON.stringify(t.steps); t.councilDay = R.day; t.agree = A.yes / Math.max(1, A.n);
+    if (v === 'yes') for (const p of cAdults(b)) if (A.st[p.id] === 'yes' && skillOf(p, 'tq:' + t.id) < .05) giveSkill(p, 'tq:' + t.id, .05); // those who agreed listened closely
+    const text = v === 'yes' ? `The council accepted ${t.who}'s way to ${tqName(b, t).toLowerCase()}: ${A.yes} of ${A.n} agreed. The makers take it up, and those who know it will show the others.` : `The council asked ${t.who} for a surer or better way to ${tqName(b, t).toLowerCase()}.`;
+    msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day }); }
+  cEnd(R, b, T, v); return { ok: true };
+}
+function cDecideWorry(R, b, T, v) {
+  const q = T.q;
+  if (v === 'look') { q.promised = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) + .04, 0, 1); msg(R, `The band promised ${q.who} to look for a way: "${needQuestion(q.need)}"`, 'info'); }
+  else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
+  cEnd(R, b, T, v); return { ok: true };
+}
+function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
+// ---------------------------------------------------------------- the whisper
+function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;
+  while (w.n < C_WHISPER_MAX && R.day - w.t >= step) { w.n++; w.t += step; } if (w.n >= C_WHISPER_MAX) w.t = R.day; return w.n; }
+function cWhisper(R, b, T, p) {
+  if (cWhispers(R, b) <= 0) return { why: 'Your strength to whisper comes back slowly. Wait a few days.' };
+  const st = cStances(R, b, T); if (st[p.id] === 'yes') return { why: `${nameOf(R, p)} already agrees.` };
+  b.whisper.n--; if (b.whisper.n === C_WHISPER_MAX - 1) b.whisper.t = R.day; (b.cWon = b.cWon || {})[T.id] = [...((b.cWon || {})[T.id] || []), p.id];
+  const recent = (b.whispered || []).filter(d => R.day - d < 20 * TICKS_PER_DAY).length; (b.whispered = b.whispered || []).push(R.day); b.whispered = b.whispered.slice(-8);
+  const noticed = hash2(R.day, p.id, 77) < .15 + .2 * recent; let felt = null;
+  if (noticed) { const q = cAdults(b).filter(x => x !== p).sort((x, y) => (cWiseIn(y, 'spirit') - cWiseIn(x, 'spirit')) || (hash2(x.id, R.day, 3) - hash2(y.id, R.day, 3)))[0]; if (q) { felt = nameOf(R, q); b.spirits = (b.spirits || 0) + 1;
+    msg(R, `${felt} felt a breath in the dark while ${nameOf(R, p)} changed their mind. ${b.spirits >= 3 ? 'People now say the spirits sit with them at the fire.' : 'Some say a spirit was listening.'}`, 'info'); } }
+  const c = cTalk(b); if (c) { c.beats.push({ pid: p.id, who: nameOf(R, p), text: ['Hm. Somehow I feel it could work after all.', 'Let me think again… Yes. Why not try it.', 'Something tells me we should give it a chance.'][(b.whispered || []).length % 3], s: 'yes', whisper: 1 }); c.shown = c.beats.length; }
+  return { ok: true, felt };
+}
+// what people say about a hardship (the first line follows the question itself)
+const C_NEED_SAY = {
+  hunger: ['My belly talks louder than I do.', 'The children cry for food at night.', 'We walk further every day and come back with less.'],
+  cold: ['My hands are numb before dawn.', 'The little ones sleep between us to stay warm.', 'The wind finds us wherever we lie down.'],
+  spoil: ['Half of what we bring back goes bad.', 'The flies get it before we do.', 'If only food would keep a few days.'],
+  dark: ['The night is long and full of noises.', 'Without light we cannot see what comes.', 'The dark makes the children afraid.'],
+  sick: ['Too many lie sick by the fire.', 'We do not know what helps and what harms.', 'My leg will not heal.'],
+  danger: ['Something hunts us at night.', 'We need to keep it away.', 'I do not sleep well any more.'],
+  hunt: ['The animals run before we come close.', 'We come back with empty hands.', 'They see us, hear us, smell us.'],
+  carry: ['We drop half on the way back.', 'My arms are not enough.', 'If we could carry more, we would walk less.'],
+  grief: ['We have lost too many.', 'The fire feels empty without them.', 'Who will remember them?'],
+  wet: ['Everything we own is wet.', 'The rain gets into our bones.', 'We need a roof, or a cave.'],
+  snow: ['The snow is deep and our feet sink.', 'We cannot reach the far places any more.', 'The cold comes up from the ground.'],
+  river: ['The river stops us.', 'The best places are on the other side.', 'There must be a way across.'],
+  thirst: ['The water is far.', 'We walk half the day for water.', 'If we could carry water, we could stay longer.'],
+  neighbours: ['Who are the others?', 'Do they want what we have?', 'Should we talk to them, or keep away?'],
+};
 
 </script>
 <script>
@@ -7075,7 +7224,8 @@ function refreshTalk(force) {
   const pw = councilPower(b);
   const sig = JSON.stringify([b.camp, (b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
-  let h = `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
+  let h = `<button class="cxminib" id="cMiniB" title="Join the council around the fire"><canvas id="cMini"></canvas><span>${(b.tries || 0) > 0 ? 'The band is gathered: join the council' : 'Next council ' + meetWhen(R, b)}</span></button>`;
+  h += `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   if (typeof proposableConcepts === 'function') h += fireBoxHtml(b);
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
   const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
@@ -7094,6 +7244,7 @@ function refreshTalk(force) {
   if ($('cMake')) $('cMake').onclick = () => openMake();
   if ($('cErrand')) $('cErrand').onclick = () => { const why = sendErrand(R, b); toast(why || 'They set out at first light.'); refreshPanels(true); };
   el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
+  $('cMiniB').onclick = () => openLab(); requestAnimationFrame(() => $('cMini') && drawCircleScene($('cMini'), b));
   $('cLab').onclick = () => openLab(); $('cBench3').onclick = () => openTech(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); }); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
@@ -7259,7 +7410,7 @@ function frame(now) {
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; if ((b.tries || 0) > 0 && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${b.tries} ${b.tries === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
   }
   if (R && R.band && !busy) stepPeople(dt);
-  if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; drawHero($('lHero'), R.band); } }
+  if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; drawCircleScene($('lHero'), R.band); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { drawIso(now); ui.drawn = now; }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; refreshPanels(); }
 }
@@ -7618,109 +7769,12 @@ function labInventory(b) {
   for (const k in b.designs) if ((b.items[k] || 0) >= 1) out.push({ k, group: 'Things you made' });
   return out;
 }
-function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); renderLab(); }
+function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); cxState().seen = 1e9; renderLab(); }
 function closeLab() { $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
 $('lClose').onclick = closeLab;
-function renderLab() {
-  const b = R.band, L = ui.lab, inv = labInventory(b);
-  drawHero($('lHero'), b);
-  const meetIn = Math.max(0, (b.nextMeet || 0) - R.day);
-  $('lTries').innerHTML = `<b>${b.tries || 0}</b> of ${b.triesMax || b.tries || 0} topics left tonight · next council ${meetWhen(R, b)}`;
-  // after a discovery, the band first wants to see it work
-  const ps = pendingState(R, b), P = null; // no more "put the idea to use first": trying happens on the bench
-  $('lCombo').style.display = 'none'; // trying things now happens on the bench $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
-  if (P) {
-    const name = techName(P.k).toLowerCase();
-    let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
-    if (ps.kiln) {
-      h += `<p class="note">Design a fire pit or kiln that uses ${esc(name)} and let the makers build it. New samples can still be talked over meanwhile.</p>${opensFor(b, 'kiln').length ? `<button class="primary" id="lGoKiln" style="margin-top:6px">Design it with ${esc(nameOf(R, opensFor(b, 'kiln')[0]))}</button>` : '<p class="note">Only someone the band sees as its builder can design fire pits. Nobody has become one yet.</p>'}`;
-      if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button>`;
-    } else if (ps.build) {
-      h += `<p class="note">Design something on the workbench that uses ${esc(name)}, agree on it, and let the makers build one. New samples can still be talked over meanwhile.</p>`;
-      h += ps.ds.length ? ps.ds.map(([k, d]) => { const inQ = b.queue.some(q => q.key === k), talk = b.talks.some(t => t.key === k); return `<div class="st"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b>: ${d.made ? '<span class="ok">built</span>' : talk ? 'still being talked over' : inQ ? (b.jobs.craft ? 'the makers are working on it' : '<span style="color:var(--bad)">waiting: nobody is making things</span>') : d.agreed ? 'agreed, waiting for materials' : 'not agreed yet'}</span></div>`; }).join('') : '';
-      if (opensFor(b, 'bench').length) h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design something else with ${esc(nameOf(R, opensFor(b, 'bench')[0]))}</button>`;
-      if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`; else h += `<p class="note">If it cannot be built, it can be set aside in ${dur(ASIDE_DAYS - (R.day - P.day))}.</p>`;
-    } else h += `<p class="note">They are putting it into practice: ${dur(ps.left)} more.</p>`;
-    $('lPend').innerHTML = h + '</div>';
-    $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
-    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openMake(); };
-    if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
-    if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
-  } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again ${meetWhen(R, b)}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';
-  if (typeof tqCouncilBox === 'function') tqCouncilBox($('lPend'), b); // methods worked out at the bench wait here to be talked over
-  // inventory, by group
-  const box = $('lInv'); box.innerHTML = '';
-  for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
-    const items = inv.filter(x => x.group === grp); if (!items.length) continue;
-    const h = document.createElement('h3'); h.textContent = grp; box.appendChild(h);
-    const grid = document.createElement('div'); grid.className = 'inv'; box.appendChild(grid);
-    for (const it of items) {
-      const el = document.createElement('button'); el.className = 'ic' + (it.sample ? ' isnew' : '') + (L.a === it.k || L.c === it.k ? ' sel' : '');
-      el.appendChild(iconCanvas(it.k, 46, it.sample));
-      const nm = it.sample ? 'New: talk it over' : itemName(it.k);
-      el.insertAdjacentHTML('beforeend', `<span>${esc(nm)}</span><b>${labCount(b, it.k)}</b>`); el.title = it.sample ? `${SAMPLE[it.k].look}: talk it over first` : itemName(it.k);
-      if (!it.sample) makeDraggable(el, it.k);
-      el.onclick = () => {
-        if (it.sample) return labDiscuss(it.k);
-        if (L.talk === it.k) { L.talk = null; return renderLab(); }
-        labDiscuss(it.k); };
-      grid.appendChild(el);
-    }
-  }
-  if (!inv.length) box.innerHTML = '<p class="note">The band holds nothing. Send people to gather and forage.</p>';
-  // the combination
-  const slot = (id, k, label) => { const el = $(id); el.innerHTML = ''; if (k && (k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : expHas(b, k))) { el.appendChild(iconCanvas(k, 64)); el.insertAdjacentHTML('beforeend', `<span>${esc(itemName(k))}</span>`); el.classList.add('full'); } else { el.innerHTML = `<span>${label}</span>`; el.classList.remove('full'); } };
-  slot('lA', L.a, 'Pick something'); const two = L.v && VERBS[L.v].two;
-  slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
-  $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
-  if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
-  const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
-  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([k, v]) => !v.use && !LAB_GONE.has(k)).map(chip).join(''); addSyms($('lVerbs'), 22);
-  $('lTalkA').onclick = () => labDiscuss(L.a);
-  $('lVerbs').querySelectorAll('button[data-v]').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
-  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
-  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
-  $('lTry').disabled = !ready;
-  $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; L.hint = ''; renderLab(); refreshTalk(true); };
-  if (!$('lHint').dataset.on) { $('lHint').dataset.on = 1; $('lHint').onclick = () => { const r = hintNext(R, R.band); ui.lab.hint = r ? r.text : 'Nobody has an idea right now. Bring back new things to look at (gatherers and foragers find them), or make something new on the workbench.'; renderLab(); }; }
-  $('lHint').disabled = !!b.pending; $('lHintT').textContent = L.hint || '';
-  const last = L.last;
-  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}</div>` : '';
-  $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
-  const wl = (b.wiseLog || []).filter(w => R.day - w.day < 30).slice(0, 2); if (wl.length) $('lHist').insertAdjacentHTML('afterbegin', wl.map(w => `<p class="try hit"><b>${esc(w.who)} speaks:</b> ${esc(w.text)}</p>`).join(''));
-  // samples to talk over
-  const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
-  $('lSamp').innerHTML = sm.length ? '' : '<p class="note">Nothing new. Curious foragers and gatherers bring back things nobody knows yet; they show up here.</p>';
-  for (const x of sm) { const d = document.createElement('div'); d.className = 'samp'; d.appendChild(iconCanvas(x.k, 46, true)); d.insertAdjacentHTML('beforeend', `<span>${esc(x.who || 'Someone')} brought back ${esc(SAMPLE[x.k].look)}.</span><button class="primary">Talk it over</button>`); d.querySelector('button').onclick = () => labDiscuss(x.k); d.querySelector('button').disabled = !(b.tries > 0); $('lSamp').appendChild(d); }
-  // projects: what has been invented, how many to keep, who works on it
-  const ad = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), made = Object.entries(b.designs).filter(([, d]) => !d.bench); // bench things are single objects, not kept in numbers
-  let h = `<div class="job"><span><b>People making things</b><small>${ad - used} adults free</small></span><button data-j="craft" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.craft}</output><button data-j="craft" data-d="1" aria-label="more">+</button></div>
-    <div class="job"><span><b>People gathering materials</b><small>fetch what is on the wish list</small></span><button data-j="gather" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.gather}</output><button data-j="gather" data-d="1" aria-label="more">+</button></div>`;
-  h += made.length ? made.map(([k, d]) => { const need = {}; for (const p of d.design.parts) need[p.src] = (need[p.src] || 0) + Math.max(1, ...p.ops.map(o => (OPS[o] && OPS[o].qty) || 1)); const miss = Object.entries(need).filter(([m, n]) => (b.items[m] || 0) < n).map(([m]) => itemName(m).toLowerCase());
-      return `<div class="proj"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b><small>${d.agreed ? `have ${fmt(b.items[k] || 0)}` : b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet'}${miss.length ? ` · short of ${esc(miss.join(', '))}` : ''}</small></span><button data-k="${k}" data-d="-1" aria-label="fewer">−</button><output>${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="more">+</button></div>`; }).join('') : '<p class="note">Nothing invented yet. Once a technique is found, design something with it.</p>';
-  $('lProj').innerHTML = h;
-  $('lProj').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 36)));
-  $('lProj').querySelectorAll('[data-j]').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= ad) return toast('Everyone already has a job. Take someone off foraging in the People window.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); renderLab(); });
-  $('lProj').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d));
-    for (const p of d.design.parts) if (GATHER[p.src] && matState(b, p.src) >= 3) b.wish[p.src] = Math.max(b.wish[p.src] || 0, (d.keep || 0) * 3); // ask the gatherers for what it needs
-    if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
-  
-}
+function renderLab() { renderCircle(); } // the council is a scene around the fire now (circleui.js)
 const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
-function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
-// the council talk: what they see in it, then your suggestions one at a time
-function renderTalk(b, L) {
-  const el = $('lTalk'); if (!L.talk || !talkOf(b, L.talk)) { el.innerHTML = ''; el.style.display = 'none'; return; }
-  el.style.display = ''; const k = L.talk, D = talkOf(b, k);
-  let h = `<div class="tkh"><span class="pi" id="lTalkIc"></span><span><b>The council talks over the ${esc(itemName(k).toLowerCase())}</b><small>${b.tries || 0} of ${b.triesMax || b.tries || 0} topics left tonight · each suggestion is one topic</small></span><button id="lTalkX">Leave it for now</button></div><div class="tlog" id="lTlog">`;
-  h += D.lines.map(l => `<p class="tl ${l.kind}"><b>${l.kind === 'you' ? esc(l.who) + ' (your idea)' : esc(l.who)}</b>${esc(l.t)}</p>`).join('') + '</div>';
-  h += `<p class="vh">Suggest a use</p><div class="verbs">` + Object.entries(USES).map(([cap, u]) => { const st = D.tried[cap]; return `<button data-cap="${cap}" data-sym="${SYM_OF[u.verb]}" class="${st === 'new' || st === 'yes' ? 'known' : ''} ${st === 'no' ? 'nope' : ''}" ${(b.tries || 0) <= 0 || st === 'new' || st === 'yes' ? 'disabled' : ''} title="${st === 'no' ? 'They thought it would not work. You can raise it again.' : knowsUse(b, cap) ? 'The band already knows this use; does this thing do it too?' : ''}"><span>${esc(USE_ASK[cap].replace(/^could (we |it )?/, '').replace('?', ''))}${st === 'new' || st === 'yes' ? ' ✓' : st === 'no' ? ' ✗' : ''}</span></button>`; }).join('') + '</div>';
-  if ((b.tries || 0) <= 0) h += `<p class="note">The talk goes on at the next council, ${meetWhen(R, b)}. Uses nobody thought of yet can be raised then.</p>`;
-  el.innerHTML = h; $('lTalkIc').appendChild(iconCanvas(k, 52)); addSyms(el, 20);
-  const lg = $('lTlog'); lg.scrollTop = lg.scrollHeight;
-  $('lTalkX').onclick = () => { L.talk = null; renderLab(); };
-  el.querySelectorAll('[data-cap]').forEach(x => x.onclick = () => { const r = suggestUse(R, b, k, x.dataset.cap); L.last = r.k ? { ok: true, text: r.text } : null; renderLab(); refreshTalk(true); });
-}
+function labDiscuss(k) { const b = R.band, T = cTopics(R, b).find(t => t.kind === 'find' && t.k === k), r = T ? cRaise(R, b, T) : cRaiseThing(R, b, k); if (!r.ok) { toast(r.text); return; } cxState().T = T || null; renderCircle(); refreshTalk(true); }
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
 const SYM_OF = { hollow: 'fire', bore: 'point', useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',
@@ -9251,6 +9305,127 @@ function fireBoxHtml(b) {
   if (made && out) h += `<p class="note">Someone knows how to make fire: they will light it again at dusk.</p>`;
   return h + '</div>';
 }
+// ------------------------------------------------------------- the council around the fire (UI)
+// The scene: your own people sitting in a circle at night, each with their side on the topic. Below: what lies by the
+// fire to be talked over, what is being said, and what the band decides. council.js holds the rules.
+const CX_DISC_COL = { craft: '#5fb2e3', weapons: '#d07a5a', build: '#c9a46a', hunt: '#e8664f', gather: '#86bb5c', fish: '#6ac0c0', wood: '#a07a48', music: '#e6a0d0', story: '#f2d06a', thought: '#b9a8f0', nature: '#c9a0e0', spirit: '#efe6c8', heal: '#9fd36b' };
+function cxState() { return ui.cx = ui.cx || { T: null, wh: false, seen: 0 }; }
+// where each adult sits, as fractions of the scene (the same numbers place the canvas figures and the name buttons)
+function cxSeats(b) { const ad = cAdults(b).slice(0, 16), n = ad.length, out = [];
+  ad.forEach((p, k) => { const gap = .5, a = Math.PI * 1.5 + gap + (n > 1 ? k / (n - 1) : .5) * (Math.PI * 2 - 2 * gap), c = Math.cos(a), s = Math.sin(a); // nobody sits right behind the flames
+    out.push({ p, x: .5 + c * .37, y: .62 + s * .23, front: s > .35, sc: .82 + .42 * (s + 1) / 2 }); });
+  return out; }
+function cxBase(H) { return Math.max(13, Math.min(26, H / 19)); }
+function cxTopicObj(R, b) { const S = cxState(), tk = cTalk(b); if (!tk) return null; if (S.T && S.T.id === tk.id) return S.T;
+  const T = cTopics(R, b).find(t => t.id === tk.id) || (tk.k ? { id: tk.id, kind: 'thing', k: tk.k, title: itemName(tk.k) } : null);
+  if (!T && tk.id[0] === 'm') { const t = (b.techs || []).find(x => 'm' + x.id === tk.id); if (t) return S.T = { id: tk.id, kind: 'method', t, who: t.who, title: tqName(b, t) }; }
+  return S.T = T; }
+// ---- drawing the circle
+function drawCircleScene(cv, b) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height; if (!W || !H) return;
+  if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const t = performance.now() / 1000, lit = b.fire.lit, still = matchMedia('(prefers-reduced-motion: reduce)').matches, fx = W / 2, fy = H * .62;
+  g.fillStyle = lit ? '#16202e' : '#0f1520'; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(239,233,214,.8)'; for (let k = 0; k < 50; k++) g.fillRect(hash2(k, 1, 9) * W, hash2(k, 2, 9) * H * .42, 1.4, 1.4);
+  const used = b.triesMax ? 1 - (b.tries || 0) / b.triesMax : 0, ma = Math.PI * (.12 + .76 * used);
+  g.fillStyle = '#efe6c8'; g.beginPath(); g.arc(W / 2 - Math.cos(ma) * W * .44, H * .42 - Math.sin(ma) * H * .34, Math.max(9, H * .035), 0, 7); g.fill();
+  g.fillStyle = '#0f1915'; g.beginPath(); g.moveTo(0, H * .45); for (let x = 0; x <= W + 40; x += 40) g.lineTo(x, H * .42 - 18 * Math.sin(x / 160) - 10 * hash2(Math.round(x), 3, 5)); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  g.fillStyle = '#17241a'; g.beginPath(); g.moveTo(0, H * .52); for (let x = 0; x <= W + 60; x += 60) g.lineTo(x, H * .5 - 8 * Math.sin(x / 210 + 1)); g.lineTo(W, H); g.lineTo(0, H); g.fill();
+  if (lit) { const fl = still ? 1 : 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13), gl = g.createRadialGradient(fx, fy, 6, fx, fy, Math.max(W, H) * .5 * fl); gl.addColorStop(0, 'rgba(255,160,60,.55)'); gl.addColorStop(.4, 'rgba(120,70,25,.35)'); gl.addColorStop(1, 'rgba(18,27,23,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
+  g.fillStyle = '#2a1d12'; g.beginPath(); g.ellipse(fx, fy + 4, 46, 12, 0, 0, 7); g.fill(); g.fillStyle = '#7d7a72'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.ellipse(fx + Math.cos(a) * 44, fy + 4 + Math.sin(a) * 11, 9, 5.5, 0, 0, 7); g.fill(); }
+  g.strokeStyle = '#5a3a20'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 26, fy + 4); g.lineTo(fx + 24, fy - 6); g.moveTo(fx - 24, fy - 6); g.lineTo(fx + 26, fy + 4); g.stroke();
+  if (lit) flame(g, fx, fy - 2, Math.max(48, H * .2), still ? 0 : t); else { g.fillStyle = 'rgba(200,80,30,.35)'; g.beginPath(); g.ellipse(fx, fy, 14, 4, 0, 0, 7); g.fill(); }
+  const tk = cTalk(b), S = cxState(), spk = tk && tk.shown ? tk.beats[tk.shown - 1] : null, base = cxBase(H);
+  const seats = cxSeats(b).sort((x, y) => x.y - y.y);
+  for (const st of seats) { const p = st.p, x = st.x * W, y = st.y * H, s = base * st.sc, d = x < fx ? 1 : -1, L = personLook(b, p, b.people.indexOf(p)), talking = spk && spk.pid === p.id && !still;
+    const bob = talking ? Math.sin(t * 9) * 1.5 : 0;
+    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, s * 1.4, s * .32, 0, 0, 7); g.fill();
+    const wear = { cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear] || '#6a4a30';
+    g.lineCap = 'round'; g.strokeStyle = L.skin; g.lineWidth = s * .5; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * 1.1 * d, y - s * .3); g.lineTo(x + s * 1.2 * d, y); g.stroke();
+    g.fillStyle = wear; g.beginPath(); g.moveTo(x - s * .75, y - s * .2); g.quadraticCurveTo(x - s * .8, y - s * 2, x, y - s * 2.15 + bob); g.quadraticCurveTo(x + s * .8, y - s * 2, x + s * .75, y - s * .2); g.fill();
+    if (!st.front) { g.strokeStyle = L.skin; g.lineWidth = s * .3; g.beginPath(); g.moveTo(x + s * .2 * d, y - s * 1.7 + bob); g.lineTo(x + s * (talking ? 1.15 : .7) * d, y - s * (talking ? 2.3 + Math.sin(t * 5) * .2 : 1.0)); g.stroke(); }
+    const hx = x + s * .12 * d, hy = y - s * 2.65 + bob;
+    const en = p.enl ? Object.keys(p.enl) : []; if (en.length) { g.setLineDash([4, 3]); g.strokeStyle = CX_DISC_COL[en[0]] || '#efe6c8'; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, s * .95, 0, 7); g.stroke(); g.setLineDash([]); }
+    g.fillStyle = L.skin; g.beginPath(); g.arc(hx, hy, s * .58, 0, 7); g.fill();
+    g.fillStyle = p.age >= 55 ? '#bdb5a8' : L.hair;
+    if (st.front) { g.beginPath(); g.arc(hx, hy - s * .05, s * .62, 0, 7); g.fill(); }
+    else { g.beginPath(); g.arc(hx, hy - s * .1, s * .62, Math.PI * 1.05, Math.PI * 1.95); g.fill(); g.beginPath(); g.arc(hx - s * .32 * d, hy + s * .05, s * .4, 0, 7); g.fill();
+      g.fillStyle = '#1b130c'; g.beginPath(); g.arc(hx + s * .25 * d, hy + s * .02, s * .08, 0, 7); g.fill(); if (talking && Math.sin(t * 14) > 0) { g.fillStyle = '#3a1a10'; g.beginPath(); g.ellipse(hx + s * .3 * d, hy + s * .3, s * .12, s * .08, 0, 0, 7); g.fill(); } }
+    if (L.ochre) { g.fillStyle = '#b3402a'; g.fillRect(hx + s * .1 * d - 2, hy + s * .1, s * .35, 1.6); }
+  }
+}
+// ---- icons for the topics
+function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return iconCanvas(T.k, s, T.kind === 'find');
+  const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); const u = s / 40;
+  if (T.kind === 'method') { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(20 * u, 22 * u, 17 * u, 13 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.6 * u; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(9 * u, 26 * u); g.lineTo(15 * u, 18 * u); g.lineTo(19 * u, 24 * u); g.moveTo(22 * u, 16 * u); g.lineTo(31 * u, 20 * u); g.moveTo(24 * u, 26 * u); g.lineTo(29 * u, 29 * u); g.stroke(); g.fillStyle = '#f2a43a'; g.beginPath(); g.arc(20 * u, 14 * u, 2 * u, 0, 7); g.fill(); }
+  else { g.fillStyle = '#efe6d0'; g.beginPath(); g.ellipse(20 * u, 17 * u, 16 * u, 12 * u, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(12 * u, 25 * u); g.lineTo(9 * u, 35 * u); g.lineTo(19 * u, 28 * u); g.fill(); g.fillStyle = '#8a5a1c'; g.font = `bold ${17 * u}px Rubik, sans-serif`; g.textAlign = 'center'; g.fillText('?', 20 * u, 23 * u); }
+  return cv; }
+// ---- the whole screen
+function renderCircle() {
+  if (!R || !$('lab').classList.contains('on')) return; const b = R.band, S = cxState(), tk = cTalk(b), T = cxTopicObj(R, b), topics = cTopics(R, b);
+  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry');
+  $('lTries').innerHTML = (b.tries || 0) > 0 ? `<b>${b.tries}</b> of ${b.triesMax || b.tries} topics left tonight${b.fire.lit ? '' : ' (a fire keeps them talking longer)'}` : `The council is over for tonight. Next council ${meetWhen(R, b)}.`;
+  $('cxMoons').innerHTML = Array.from({ length: Math.min(8, b.triesMax || 0) }, (_, i) => `<i class="${i < (b.tries || 0) ? 'on' : ''}"></i>`).join('');
+  // who sits where, and which side they take
+  const st = T && judged ? cStances(R, b, T) : {}, spoke = new Map(); if (tk) tk.beats.slice(0, tk.shown).forEach(x => x.pid != null && spoke.set(x.pid, x.s));
+  const seatsEl = $('cxSeats'); seatsEl.innerHTML = '';
+  for (const s of cxSeats(b)) { const p = s.p, en = p.enl ? Object.keys(p.enl) : [];
+    let side = judged && (tk.done || all) ? st[p.id] : spoke.get(p.id) || ''; if (side === 'calm' && spoke.get(p.id) === 'yes') side = 'yes';
+    const can = S.wh && judged && open && all && side !== 'yes', bt = document.createElement('button');
+    bt.className = 'cxseat ' + (side || '') + (can ? ' can' : '') + (S.wh && !can ? ' dim' : ''); const SH = $('cxScene').clientHeight || 400; bt.style.left = (s.x * 100) + '%'; bt.style.top = Math.round(s.y * SH - cxBase(SH) * s.sc * 3.75 - 38) + 'px'; // the name floats over the head
+    const txt = side === 'yes' ? '● agrees' : side === 'doubt' ? '● doubts' : en.length ? 'wise in ' + DISC[en[0]].name.toLowerCase() : '· listens';
+    bt.innerHTML = `<b>${esc(nameOf(R, p))}</b><small>${esc(txt)}</small>`; bt.title = can ? 'Whisper to ' + nameOf(R, p) : nameOf(R, p) + (en.length ? ', ' + en.map(d => DISC[d].who).join(', ') : '');
+    bt.onclick = () => { if (!can) { if (!S.wh && typeof selectVillager === 'function') { closeLab(); selectVillager(p); } return; } const r = cWhisper(R, b, T, p); S.wh = false; if (r.why) toast(r.why); renderCircle(); refreshTalk(true); };
+    seatsEl.appendChild(bt); }
+  // what lies in the middle, and the speech bubble
+  const mid = $('cxMid'); mid.innerHTML = ''; mid.style.top = 'calc(62% + 22px)'; if (T && open) { mid.appendChild(T.kind === 'find' ? iconCanvas(T.k, 44) : cxTopicIcon(T, 44)); const tt = T.kind === 'find' ? itemName(T.k) : T.title; mid.insertAdjacentHTML('beforeend', `<span>${esc(tt.length > 40 ? tt.slice(0, 38) + '…' : tt[0].toUpperCase() + tt.slice(1))}</span>`); }
+  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null, seat = beat && cxSeats(b).find(s => s.p.id === beat.pid);
+  if (beat && open) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
+    const sc = $('cxScene').getBoundingClientRect(), bw = Math.min(300, sc.width * .7), x = seat ? seat.x * sc.width : sc.width / 2, y = seat ? seat.y * sc.height : sc.height * .3;
+    bub.style.left = clamp(x - bw / 2, 8, sc.width - bw - 8) + 'px'; bub.style.top = Math.max(6, y - cxBase(sc.height) * (seat ? seat.sc : 1) * 3.75 - 44 - bub.offsetHeight) + 'px'; } else bub.className = 'cxbub';
+  $('cxHelp').textContent = tk && !tk.done ? '' : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
+  // laid by the fire
+  const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
+  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
+    bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
+    bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
+  const bk = $('cxBasket'); bk.innerHTML = '';
+  for (const it of labInventory(b).filter(i => !i.sample && !i.untested && i.group !== 'Food')) { const bt = document.createElement('button'); bt.className = tk && tk.k === it.k ? 'on' : ''; bt.title = itemName(it.k); bt.setAttribute('aria-label', itemName(it.k)); bt.appendChild(iconCanvas(it.k, 36));
+    bt.onclick = () => { const r = cRaiseThing(R, b, it.k); if (!r.ok) return toast(r.text); S.T = { id: 't' + it.k, kind: 'thing', k: it.k, title: itemName(it.k) }; S.wh = false; renderCircle(); }; bk.appendChild(bt); }
+  if (!bk.children.length) bk.innerHTML = '<p class="note" style="margin:0">Empty.</p>';
+  // what is being said
+  const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
+  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
+  const A = T && T.kind === 'method' && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
+  // the band decides
+  const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
+  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
+  if (!tk) ch.innerHTML = '<p class="note" style="margin:0">When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.</p>';
+  else if (tk.done) ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`;
+  else if (!all) ch.innerHTML = '<p class="note" style="margin:0">Let everyone speak first. Then the band chooses together.</p>';
+  else if (T && T.kind === 'method') { const need = Math.ceil(A.n / 2);
+    add('Accept it', `${T.t.who}'s way becomes the band's: the makers do it, and those who know it show the others.`, () => { const r = cDecideMethod(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Ask for a surer way', 'Back to the bench. The drawing stays; bring it again once it works better.', () => { cDecideMethod(R, b, T, 'better'); after(); });
+    add('Set it aside', 'Nobody uses it. A drawing in the dirt fades if nobody remembers it.', () => { cDecideMethod(R, b, T, 'aside'); after(); }); }
+  else if (T && T.kind === 'worry') {
+    add('We will look for a way', `${T.who} feels heard. An open question makes the band think harder at each gathering.`, () => { cDecideWorry(R, b, T, 'look'); after(); });
+    add('Bear it for now', 'They stop talking about it. Spirits sink a little.', () => { cDecideWorry(R, b, T, 'bear'); after(); }); }
+  else if (T) { const D = talkOf(b, T.k) || { tried: {} };
+    ch.insertAdjacentHTML('beforeend', '<p class="note" style="margin:0 0 4px">Suggest what it could be good for (one topic each):</p>'); const vb = document.createElement('div'); vb.className = 'verbs'; vb.style.margin = '0'; ch.appendChild(vb);
+    for (const [cap, u] of Object.entries(USES)) { const s2 = D.tried[cap], bt = document.createElement('button'); bt.dataset.sym = SYM_OF[u.verb]; bt.className = (s2 === 'new' || s2 === 'yes' ? 'known ' : '') + (s2 === 'no' ? 'nope' : ''); bt.innerHTML = `<span>${esc(USE_ASK[cap].replace(/^could (we |it )?/, '').replace('?', ''))}</span>`;
+      bt.disabled = (b.tries || 0) <= 0 || s2 === 'new' || s2 === 'yes'; bt.onclick = () => { cSuggest(R, b, T.k, cap); tk.shown = tk.beats.length; renderCircle(); refreshTalk(true); }; vb.appendChild(bt); }
+    addSyms(vb, 18); add('Put it back', 'Enough talk about this one.', () => { tk.done = 'back'; renderCircle(); }); }
+  // the whisper
+  const n = cWhispers(R, b), wb = $('cxWhisper'), canW = A && open && A.yes < A.n;
+  wb.textContent = S.wh ? 'Pick someone…' : `Whisper (${n} left)`; wb.className = S.wh ? 'on' : ''; wb.disabled = !canW || n <= 0;
+  wb.onclick = () => { S.wh = !S.wh; renderCircle(); };
+  $('cxWhNote').textContent = S.wh ? 'Click someone who doubts or has no side.' : (b.spirits || 0) >= 1 ? `People have felt something in the dark ${b.spirits} time${b.spirits > 1 ? 's' : ''}. Whisper too often and they will believe the spirits sit with them.` : 'Your quiet nudge turns one person. It comes back slowly, and someone might feel it.';
+  drawCircleScene($('lHero'), b);
+}
+function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
+  if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
+if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech;
 
