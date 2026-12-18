@@ -3820,6 +3820,26 @@ const SAMPLE = {
   sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },
   bone:   { look: 'bones from the kill', saw: 'Hard; they can be ground or sharpened.', hint: 'Rubbed on stone it smooths. With a hole, a cord could pass through it.' },
 };
+// Plant fibres: which grow in a valley depends on its climate (mean temperature t and wetness w ranges).
+// ret: the stems must rot in water for a long while (retting) before the fibre comes free; then they are beaten.
+// Without that, they give only a weak, stiff strand. Leaves like yucca are beaten or scraped, no soaking needed.
+const FIBRE_PLANTS = {
+  nettle: { name: 'Nettle stems', look: 'a bundle of tall stinging stems', saw: 'They sting, but the skin of the stem is stringy and hard to tear.', src: 'wet', t: [1, 20], w: [.35, 1.3], fibre: .8, tough: .7, ret: 1, col: '#6f8a48' },
+  hemp: { name: 'Wild hemp stems', look: 'tall stems with hand-shaped leaves', saw: 'The stems are hollow and their skin pulls off in long threads.', src: 'open', t: [6, 28], w: [.2, 1.1], fibre: .9, tough: .85, ret: 1, col: '#8aa050' },
+  flax: { name: 'Wild flax', look: 'thin stems with small blue flowers', saw: 'Fine stems. Their skin parts into hair-thin threads.', src: 'open', t: [5, 22], w: [.3, 1.1], fibre: .8, tough: .75, ret: 1, col: '#a8a868' },
+  linden: { name: 'Lime-tree bast', look: 'soft inner bark of a lime tree', saw: 'Under the rough bark lie pale, soft layers that peel apart.', src: 'forest', t: [1, 16], w: [.35, 1.3], fibre: .7, tough: .7, ret: 1, need: { cut: 10 }, col: '#c8b088' },
+  willow: { name: 'Willow withies', look: 'long whippy willow shoots', saw: 'They bend round a finger without breaking.', src: 'wet', t: [-4, 20], w: [.35, 1.3], fibre: .3, tough: .6, weave: 1, col: '#8a7a48' },
+  dogbane: { name: 'Dogbane stems', look: 'red stems with milky sap', saw: 'When the stem dries, its skin cracks into fine strong strands.', src: 'open', t: [6, 24], w: [.2, .9], fibre: .75, tough: .75, col: '#9a5a40' },
+  yucca: { name: 'Yucca leaves', look: 'stiff sword-shaped leaves with a sharp tip', saw: 'Beaten, the leaf falls apart into tough white threads.', src: 'open', t: [14, 40], w: [.1, .5], fibre: .7, tough: .75, col: '#7a9a6a' },
+  palm: { name: 'Palm leaves', look: 'long fronds of a palm', saw: 'They split into strips that bend and hold.', src: 'forest', t: [20, 40], w: [.5, 1.3], fibre: .4, tough: .5, weave: 1, col: '#7aa04a' },
+  cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
+};
+for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];
+  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
+  GATHER[k] = { rate: 6, src: F.src, need: F.need || null, slow: F.need ? .4 : 0, clim: { t: F.t, w: F.w } };
+  SAMPLE[k] = { look: F.look, saw: F.saw, hint: F.ret ? 'Left a long time in water, the stems might give up their threads.' : 'Twisted together, the strands could make a cord.' }; }
+// does it grow in this valley at all
+function growsHere(R, k) { const c = GATHER[k] && GATHER[k].clim, cl = R && R.climate; return !c || !cl || (cl.baseT >= c.t[0] && cl.baseT <= c.t[1] && cl.wet >= c.w[0] && cl.wet <= c.w[1]); }
 function matState(b, k) { return RAW[k] ? (b.mats && b.mats[k]) || 0 : 3; }
 function noticeSample(R, b, k, who) { // a first piece of something nobody has looked at yet
   if (!RAW[k] || matState(b, k)) return; b.mats[k] = 1; (b.samples = b.samples || []).push({ k, who, day: R.day });
@@ -3883,8 +3903,8 @@ function takeFromWorld(R, k, src, got) {
   const c = RAW[k].C * got;
   if (c > 0) {
       if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
-      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin') { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
-      else if (k === 'grass' || k === 'seeds' || k === 'reed') { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
+      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
+      else if (k === 'grass' || k === 'seeds' || k === 'reed' || (FIBRE_PLANTS[k] && GATHER[k].src !== 'forest')) { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
   }
   return got;
 }
@@ -3893,13 +3913,13 @@ function sampleStep(R, b) {
   const n = b.jobs.forage + b.jobs.gather + b.jobs.hunt; if (!n) return;
   for (let k = 0; k < n; k++) {
     if (R.rnd() > .012) continue;
-    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
+    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
     if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, b.camp, GATHER[m].src, 10);
     if (takeFromWorld(R, m, src, 1) < 1) continue; addItem(b, m, 1); const p = someAdult(R, b); noticeSample(R, b, m, p ? nameOf(R, p) : null); return;
   }
 }
 function gatherBlock(R, b, k, caps) {
-  const g = GATHER[k]; const s = seasonOf(R);
+  const g = GATHER[k]; const s = seasonOf(R); if (!growsHere(R, k)) return 'it does not grow in this valley';
   if (matState(b, k) < 3) return matState(b, k) ? 'nobody has found a use for it yet' : 'nobody knows it yet';
   if (g.season === 'dry' && (s === 0 || s === 3)) return 'only dry in summer and autumn';
   if (g.season === 'seed' && s !== 2 && !(s === 1 && R.day % 90 > 60)) return 'ripens in late summer and autumn';
@@ -5273,7 +5293,7 @@ function endOrder(R, b, p, quiet) {
 // what can be taken from a tile by hand
 function gatherOptions(R, b, i) {
   const tags = tileTags(R, i), caps = b.caps || {}, out = [];
-  for (const k in GATHER) { const g = GATHER[k]; if (!tags.includes(g.src)) continue;
+  for (const k in GATHER) { const g = GATHER[k]; if (!tags.includes(g.src) || !growsHere(R, k)) continue;
     const ms = matState(b, k);
     let why = ms === 3 ? '' : ms ? 'nobody has found a use for it yet' : '';
     if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) why = `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
@@ -5295,7 +5315,7 @@ function deliverOrder(R, b, p) {
   }
   if (o.kind === 'scout') { xp(p, 'nature', (o.kind === 'scout' ? 1.5 : .5) * xpMult(p, 'nature'));
     const curious = (p.traits || []).includes('curious') ? 2 : 1;
-    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
+    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
       if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while out ${o.kind === 'scout' ? 'scouting' : 'walking'}.`); } } }
     if (o.kind === 'scout') { p._scouted = R.day; text = text || `${nm} is back from scouting.`; lifeLog(R, p, 'Went scouting into unknown land.'); }
   }
@@ -6038,7 +6058,15 @@ const TQ_MAT = {
   cord: { hard: 0, tough: .6, soft: 1, fibre: 1, absorb: .5, tinder: .3 }, mat: { hard: 0, tough: .5, soft: 1, sheet: 1, absorb: .5, tinder: .3 }, basket: { hard: 1, tough: .5, absorb: .3, tinder: .2 },
   net: { hard: 0, tough: .6, soft: 1, sheet: 1 }, tool: { hard: 3, tough: .6 },
 };
-const TQ_HEAPS = ['pebble', 'flint', 'stick', 'pole', 'grass', 'bark', 'reed', 'sinew', 'hide', 'clay', 'resin', 'bone', 'charcoal'];
+// plant fibres: soft strands; the ones that need retting give a poor strand until soaked a long time, then beaten
+for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k]; TQ_MAT[k] = { hard: 1, tough: F.tough, soft: 1, fibre: F.fibre, ret: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .35, fuel: .15, absorb: .6, plant: 1 }; }
+const TQ_HEAPS = ['pebble', 'flint', 'stick', 'pole', 'grass', 'bark', 'reed', 'sinew', 'hide', 'clay', 'resin', 'bone', 'charcoal'].concat(Object.keys(FIBRE_PLANTS));
+// how good a strand is for cord, from what it is and what was done to it
+function tqFibre(p) { const M = TQ_MAT[p.mat] || {}; if (p.mat === 'cord') return Math.max(.2, p.strength || .4);
+  let f = M.fibre || 0; if (M.plant) f *= M.ret ? (p.retted ? (p.beaten ? 1 : .6) : p.beaten ? .35 : .25) : p.beaten ? 1 : .6;
+  if (p.wet > .3 && (p.mat === 'bark' || p.mat === 'sinew' || p.mat === 'hide' || p.mat === 'linden')) f *= 1.25; if (p.mat === 'grass' && p.powder) f *= .5; return f; }
+// stems and leaves beaten with a stone: the woody part breaks and the threads come free
+function tqBeat(r, q, f, cp) { const M = TQ_MAT[q.mat] || {}; if (!M.plant) return false; q.beaten = 1; r.res = r.res || 'beat'; r.ev.push({ f, k: 'shave', on: q.id, x: cp ? cp[0] : null, y: cp ? cp[1] : null }); return true; }
 const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; }
@@ -6078,7 +6106,8 @@ function tqShape(p) {
   if (m === 'grass') return [[-32, -6], [32, -6], [34, 0], [32, 6], [-32, 6], [-34, 0]];
   if (m === 'bark') return [[-28, -3.5], [28, -3.5], [28, 3.5], [-28, 3.5]];
   const strip = (L, h) => [[-L, -h], [L, -h], [L, h], [-L, h]];
-  if (m === 'reed') return strip(60, 2.2); if (m === 'sinew') return strip(34, 1.6); if (m === 'hide') return strip(44, 3); if (m === 'cord') return strip(Math.min(80, 30 + 40 * (p.len || .6)), 1.8);
+  if (TQ_MAT[m] && TQ_MAT[m].plant) return strip(p.beaten ? 46 : 50, p.beaten ? 3.2 : 2.4);
+  if (m === 'reed') return strip(60, 2.2); if (m === 'sinew') return strip(34, 1.6); if (m === 'hide') return strip(44, 3); if (m === 'cord') return strip(p.px ? clamp(p.px / 2, 20, 130) : Math.min(80, 30 + 40 * (p.len || .6)), 1.6 + .5 * Math.min(3, p.ply || 1));
   if (m === 'mat' || m === 'net') return strip(Math.min(70, 22 + 8 * (p.n || 4)), 3.5);
   if (m === 'basket') return [[-24, -18], [24, -18], [18, 14], [-18, 14]];
   if (m === 'clay') return p.shape === 'pot' ? [[-18, -16], [18, -16], [22, 4], [14, 14], [-14, 14], [-22, 4]] : ell(18 * sc, 12 * sc, 12, .12);
@@ -6184,6 +6213,7 @@ function tqSim(b, t, ctx) {
           if (was < 1 && C.p.heat >= 1) { C.p.ember = 1; r.ev.push({ f: L0.f, k: 'ember', on: C.p.id }); } }
         r.res = r.res || (S > .5 ? 'sparks' : 'fewSparks'); return; }
       if (!O.B) { if (MA.stone && E > 8) { const z = { lp: tqRot([[cp[0] - B.x, cp[1] - B.y]], -B.a, 0, 0)[0] }; brk(A, B, z, E * (O.mat === 'slab' ? 1 : .6), .5, f, cp, [-dir[0], -dir[1]], 1); } else r.res = r.res || 'tock'; return; }
+      if (MA.stone && E > .8 && tqBeat(r, T, f, cp)) return;
       if (tqSoft(T) && MA.stone && E > .8) { tqCrumble(r, T, f, cp); return; }
       if (T.mat === 'root') { if (E > 1.5) { T.smash = Math.min(3, (T.smash || 0) + (E > 12 ? 2 : 1)); T.shape = 'smashed'; r.res = 'smash'; r.ev.push({ f, k: 'smash', x: cp[0], y: cp[1] }); } return; }
       if (MT.wood) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, need = T.mat === 'pole' ? 30 : 8;
@@ -6216,6 +6246,7 @@ function tqSim(b, t, ctx) {
       if (A.edge > .15 && (MT.wood || T.mat === 'bark') && O.B) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, amt = A.edge * (.2 + .3 * sk) * Math.min(2, S / 60) * Math.min(1.5, P);
         if (Math.abs(lp[0]) > half * .7) { T.point = clamp((T.point || 0) + amt, 0, 1); T.shape = 'pointed'; if (lp[0] < 0) T.flip = 1; r.res = 'point'; } else { T.notch = clamp((T.notch || 0) + amt, 0, 1); T.notchAt = lp[0] / half; r.res = 'notch'; } r.ev.push({ f: TQ_N / 2, k: 'shave', x: cp[0], y: cp[1] }); continue; }
       if (MA.edge > .15 || (TQ_MAT[A.mat] && TQ_MAT[A.mat].stone && (MT.stone || O.mat === 'slab'))) { if (S > 30) { const g = A.edge > .1 ? A : T; if (g.edge != null) { g.ground = 1; g.edge = Math.min(1, (g.edge || 0) * 1.08 + .02); } r.res = r.res || 'smooth'; r.ev.push({ f: TQ_N / 2, k: 'grit', x: cp[0], y: cp[1] }); } continue; }
+      if (MA.stone && tqBeat(r, T, TQ_N / 2, cp)) continue;
       const soft = tqSoft(T) ? T : tqSoft(A) ? A : null; if (soft) { tqCrumble(r, soft, TQ_N / 2, cp); continue; } // fungus, grass and bark rubbed or ground fall apart: they do not get hot
       if (T.mat === 'root' || A.mat === 'root') { const R2 = T.mat === 'root' ? T : A; R2.smash = Math.min(3, (R2.smash || 0) + 1); if (R2.smash >= 2) { R2.juice = 1; r.res = 'juice'; } else r.res = 'smash'; continue; }
       if (TQ_FRIC(A.mat, T.mat) < 1) continue; // only wood on wood gets hot enough to smoke
@@ -6225,6 +6256,7 @@ function tqSim(b, t, ctx) {
         const holder = below ? below.p : (O.B && TQ_MAT[T.mat] && TQ_MAT[T.mat].wood ? T : A); holder.ember = 1; holder.heat = Math.max(holder.heat || 0, 1.2); r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); r.ev.push({ f: TQ_N * .7, k: 'heat', on: holder.id, h: holder.heat }); } } }
     // pressing down without sliding crushes soft things
     for (const B of solid) if (B.pr && Object.values(B.slide).every(v => v < 4)) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B) continue; const S = T.O.B.p;
+      if ((TQ_MAT[B.p.mat] || {}).stone && (B.P || 1) * B.p.mass > .4 && tqBeat(r, S, TQ_N / 2, [B.x, B.y + 16])) continue;
       if (tqSoft(S) && (B.P || 1) * B.p.mass > .4) { tqCrumble(r, S, TQ_N / 2, [B.x, B.y + 16]); continue; }
       if (S.mat === 'clay' && !S.fired && !S.dried && (B.P || 1) * B.p.mass > .1) { S.shape = 'pot'; r.res = 'shape'; r.ev.push({ f: TQ_N / 2, k: 'shape', on: S.id }); continue; }
       if (S.mat === 'root' && (B.P || 1) * B.p.mass > .5) { S.smash = Math.min(3, (S.smash || 0) + 1); S.shape = 'smashed'; if (S.smash >= 2 && (place === 'stone')) S.juice = 1; r.res = S.juice ? 'juice' : 'smash'; } }
@@ -6250,10 +6282,14 @@ function tqSim(b, t, ctx) {
       if (gst.k === 'twist') { // strands of fibre twisted together become cord: more strands, more turns and better fibre make it stronger
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && hitsStroke(polyOf(C), pts); }), turns = tqTurns(pts);
         if (!strands.length) { r.res = r.res || 'none'; continue; } if (turns < 1.5) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
-        const fib = strands.reduce((a, C) => a + TQ_MAT[C.p.mat].fibre * (C.p.wet > .3 && (C.p.mat === 'bark' || C.p.mat === 'sinew' || C.p.mat === 'hide') ? 1.25 : C.p.mat === 'grass' && C.p.powder ? .5 : 1) * (C.p.mat === 'cord' ? Math.max(.6, C.p.strength || .5) : 1), 0) / strands.length;
-        const strength = clamp(fib * (.55 + .2 * Math.min(3, strands.length - 1)) * clamp(turns / 5, .3, 1) * steady, .05, 1);
+        // laid one after another they make a longer cord; laid side by side, a thicker one; cords twisted together make rope
+        const ex = pts[pts.length - 1][0] - pts[0][0], ey = pts[pts.length - 1][1] - pts[0][1], el = Math.hypot(ex, ey) || 1, ux = ex / el, uy = ey / el, iv = strands.map(C => { const pr = polyOf(C).map(q => q[0] * ux + q[1] * uy); return [Math.min(...pr), Math.max(...pr)]; }).sort((x, y) => x[0] - y[0]);
+        let span = 0, cur = null; for (const v of iv) { if (!cur || v[0] > cur[1]) { if (cur) span += cur[1] - cur[0]; cur = v.slice(); } else cur[1] = Math.max(cur[1], v[1]); } span += cur[1] - cur[0]; const tot = iv.reduce((a, v) => a + v[1] - v[0], 0), thick = tot / Math.max(1, span);
+        const cords = strands.length >= 2 && strands.every(C => C.p.mat === 'cord'), tw = clamp(turns / 5, .3, 1) * steady;
+        const strength = cords ? clamp(strands.reduce((a, C) => a + (C.p.strength || .3), 0) / strands.length * (1 + .35 * (strands.length - 1)) * tw, .05, 1)
+          : clamp(strands.reduce((a, C) => a + tqFibre(C.p), 0) / strands.length * (.35 + .3 * Math.min(3, thick)) * tw, .05, 1);
         const [cx, cy] = centre(strands); for (const C of strands) goneB(C, f);
-        born1({ src: 'cord', mat: 'cord', refs: [].concat(...strands.map(C => tqRefs(C.p))), mass: strands.reduce((a, C) => a + C.p.mass, 0) * .9, len: Math.min(1.6, .3 + .5 * strands.reduce((a, C) => a + (C.p.len || .5), 0)), strength, n: strands.length, shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
+        born1({ src: 'cord', mat: 'cord', refs: [].concat(...strands.map(C => tqRefs(C.p))), mass: strands.reduce((a, C) => a + C.p.mass, 0) * .9, len: +(span / 145 + .05).toFixed(2), px: Math.round(span * .92), strength, n: strands.length, ply: cords ? strands.length : 1, shape: 'whole', scars: [] }, cx, cy, Math.atan2(uy, ux) % Math.PI, f + 2);
         r.res = 'cord'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'weave') { // over and under, back and forth through several strands: a sheet; with cords a net; round a stick frame a basket
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.soft || M.weave) && (M.fibre || M.weave) && hitsStroke(polyOf(C), pts); }), rev = tqReversals(pts);
@@ -6306,6 +6342,7 @@ function tqSim(b, t, ctx) {
         if (p.hot > 2) { p.hot = 0; p.shape = 'chunk'; p.edge = Math.max(p.edge || 0, .2); W.p.warm = (W.p.warm || 0) + 1; r.res = 'crack'; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: C.y }); r.ev.push({ f: fw + 2, k: 'crack', on: p.id, x: C.x, y: C.y }); continue; }
         if (M.clay && !p.fired && p.shape === 'pot' && T >= 4) { p.shape = 'whole'; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); }
         const was = p.wet || 0; p.wet = Math.min(1, was + (M.absorb || 0) * T * .3); if (M.clay) { p.dried = 0; }
+        if (M.ret && !p.retted) { p.soakT = (p.soakT || 0) + T; if (p.soakT >= 12) { p.retted = 1; r.res = 'ret'; r.ev.push({ f: fw + 6, k: 'ret', on: p.id }); } } // the stems rot soft in the water and the threads loosen
         if (p.wet > was + .05) { r.res = r.res || 'soak'; r.ev.push({ f: fw, k: 'soak', on: p.id }); } } }
     // where everything ends up (loose things settle again)
     const fin = r.frames[r.frames.length - 1];
@@ -6342,7 +6379,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
     else if (p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).length >= 2) out.build = Math.round(60 * bind); }
   return out; }
 function tqProdName(p) { const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
-  if (p.mat === 'cord') return (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
+  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
   if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return 'Smoked hide';
   if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
   if ((p.mat === 'stick' || p.mat === 'pole') && p.hardened >= .3 && p.point >= .3) return p.mat === 'pole' ? 'Fire-hardened spear' : 'Fire-hardened point';
@@ -6955,7 +6992,7 @@ function refreshBand(force) {
   $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
   $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
   $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
-  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small>${typeof lotsText === 'function' && lotsText(b, k) ? `<small class="lots">${lotsText(b, k)}</small>` : ''}</span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
+  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3 && growsHere(R, k)).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small>${typeof lotsText === 'function' && lotsText(b, k) ? `<small class="lots">${lotsText(b, k)}</small>` : ''}</span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
   $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
   $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${` · each survives about ${usesOf(d.props)} uses${d.props.weak ? ' (the ' + esc(d.props.weak) + ' gives way first)' : ''}${b.items[k] > 0 ? `; ${Math.round(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)))} uses left in what you hold${d.rate > .05 ? `, at today's work about ${esc(dur(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)) / d.rate))}` : ''}` : ''}`}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
@@ -6978,7 +7015,7 @@ function refreshTile() {
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
-    const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src));
+    const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
     if (R.bioC[i] > 8 && typeof woodsHere === 'function') h += `<p class="note"><b>Trees:</b> ${woodsHere(R, i).join(', ')}</p>`;
     h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
     h += `<h3>Stores on this tile</h3><table>${row('Trees and shrubs (carbon)', fmt(R.bioC[i], 1), 'tC')}${row('Grasses and herbs', fmt(R.herbC[i], 2), 'tC')}${row('Dead wood and litter', fmt(R.litC[i], 2), 'tC')}${row('Soil organic carbon', fmt(R.somC[i], 1), 'tC')}${row('Plant-available nitrogen', fmt(R.minN[i], 1), 'kg')}${row('Soil water', fmt(R.soilW[i]), 'mm')}${row('Groundwater', fmt(R.gw[i]), 'mm')}${row('Rain today', fmt(R.fRain[i], 1), 'mm')}</table>`;
@@ -7483,7 +7520,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
 function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) return ''; o.looked = true;
   const before = (b.samples || []).length; const nm = nameOf(R, p); xp(p, 'nature', .5 * xpMult(p, 'nature'));
   const curious = (p.traits || []).includes('curious') ? 2 : 1;
-  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx, GATHER[m].src, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx, GATHER[m].src, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
+  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, o.idx, GATHER[m].src, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx, GATHER[m].src, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
   return (b.samples || []).length > before ? `${nm} picked up something new.` : `${nm} is there, looking around. Give another order, or call ${pronoun(p, 'them')} back.`; }
 // a loop out into land nobody has seen, then home
 function scoutPath(b, p) {
@@ -7508,7 +7545,8 @@ function drawIcon(g, k, s) {
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
   const shade = (x, y, rx, ry) => blob(g, x, y, rx, ry, 'rgba(0,0,0,.25)');
   shade(c, s * .82, s * .32, s * .07);
-  if (raw === 'stick') { strokeL(g, [[10 * u, 38 * u], [38 * u, 12 * u]], '#7b5232', 4 * u); strokeL(g, [[26 * u, 24 * u], [34 * u, 26 * u]], '#7b5232', 2.5 * u); strokeL(g, [[18 * u, 31 * u], [16 * u, 22 * u]], '#7b5232', 2 * u); }
+  if (raw && typeof FIBRE_PLANTS !== 'undefined' && FIBRE_PLANTS[raw]) { const F = FIBRE_PLANTS[raw]; for (let i = 0; i < 7; i++) strokeL(g, [[18 * u + i * 2 * u, 42 * u], [12 * u + i * 4.5 * u, 8 * u + Math.abs(i - 3) * 2.5 * u]], F.col, (F.weave ? 2.6 : 1.8) * u); if (raw === 'flax') for (let i = 0; i < 3; i++) blob(g, 14 * u + i * 10 * u, 9 * u, 2.5 * u, 2.5 * u, '#7a9ae0'); if (raw === 'nettle' || raw === 'hemp') for (let i = 0; i < 4; i++) blob(g, 16 * u + i * 6 * u, 20 * u + (i % 2) * 6 * u, 4 * u, 2 * u, '#5a7a3a', .6); }
+  else if (raw === 'stick') { strokeL(g, [[10 * u, 38 * u], [38 * u, 12 * u]], '#7b5232', 4 * u); strokeL(g, [[26 * u, 24 * u], [34 * u, 26 * u]], '#7b5232', 2.5 * u); strokeL(g, [[18 * u, 31 * u], [16 * u, 22 * u]], '#7b5232', 2 * u); }
   else if (raw === 'pole') { strokeL(g, [[6 * u, 40 * u], [42 * u, 8 * u]], '#a07a48', 4 * u); strokeL(g, [[38 * u, 11 * u], [44 * u, 10 * u]], '#6fa84a', 2.5 * u); }
   else if (raw === 'log') { g.fillStyle = '#6b4a2e'; rr(g, 8 * u, 18 * u, 30 * u, 16 * u, 3 * u); g.fill(); blob(g, 38 * u, 26 * u, 6 * u, 8 * u, '#c9a070'); g.strokeStyle = '#8a6440'; g.lineWidth = u; g.beginPath(); g.ellipse(38 * u, 26 * u, 3 * u, 4.5 * u, 0, 0, 7); g.stroke(); }
   else if (raw === 'pebble') { blob(g, 20 * u, 28 * u, 10 * u, 8 * u, '#8f8c84'); blob(g, 32 * u, 31 * u, 8 * u, 6 * u, '#a9a59a'); blob(g, 18 * u, 25 * u, 4 * u, 2 * u, 'rgba(255,255,255,.25)'); }
@@ -8832,6 +8870,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'cord': case 'tied': g.strokeStyle = '#d8b884'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 20; k++) { const xx = -12 + k * 1.2, yy = Math.sin(k * 1.2) * 3; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); if (res === 'tied') { g.fillStyle = '#9a9488'; g.beginPath(); g.arc(8, -6, 5, 0, 7); g.fill(); } break;
     case 'mat': case 'net': case 'basket': g.strokeStyle = '#d8b884'; g.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 4, -10); g.lineTo(k * 4, 10); g.moveTo(-10, k * 4); g.lineTo(10, k * 4); g.stroke(); } break;
     case 'dig': g.fillStyle = '#2a2018'; g.beginPath(); g.moveTo(-12, -2); g.quadraticCurveTo(0, 16, 12, -2); g.fill(); break;
+    case 'ret': case 'beat': g.strokeStyle = res === 'ret' ? '#8cc8ec' : '#e8dcb0'; g.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(-10, k * 3); g.quadraticCurveTo(0, k * 3 + (k % 2 ? 3 : -3), 10, k * 3); g.stroke(); } break;
     case 'steam': case 'dried': case 'soak': for (let k = 0; k < 3; k++) { g.strokeStyle = res === 'soak' ? '#8cc8ec' : '#d8d8d8'; g.lineWidth = 2; g.beginPath(); g.moveTo(-6 + k * 6, 8); g.bezierCurveTo(-10 + k * 6, 0, -2 + k * 6, -4, -6 + k * 6, -11); g.stroke(); } break;
     case 'fired': case 'shape': case 'slump': g.fillStyle = res === 'fired' ? '#c86a3a' : '#8a5a3e'; g.beginPath(); g.moveTo(-9, -8); g.lineTo(9, -8); g.lineTo(11, 2); g.lineTo(6, 9); g.lineTo(-6, 9); g.lineTo(-11, 2); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(0, -7, 7, 2, 0, 0, 7); g.fill(); break;
     case 'melt': g.fillStyle = '#d89a30'; g.beginPath(); g.moveTo(-8, -6); g.quadraticCurveTo(0, -12, 8, -6); g.quadraticCurveTo(6, 4, 2, 10); g.quadraticCurveTo(-2, 4, -8, -6); g.fill(); break;
@@ -8847,7 +8886,7 @@ const TQ_Z = 1.35;
 const TQ_MODES = ['place', 'spin', 'hold', 'move', 'turn', 'press', 'blow', 'twist', 'wrap', 'weave', 'dig', 'erase'];
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
-const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' };
+const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
 function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
   g.save();
@@ -8876,6 +8915,7 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
   else if (TQ_COL[m]) { g.fillStyle = TQ_COL[m]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); g.save(); path(); g.clip();
     if (m === 'cord') { g.strokeStyle = '#7a6036'; g.lineWidth = 1; for (let k = -90; k < 90; k += 5) { const q = tqRot([[k, -3], [k + 3, 3]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
     else if (m === 'mat' || m === 'basket' || m === 'net') { g.strokeStyle = m === 'net' ? '#e6d2a0' : '#6e5a30'; g.lineWidth = m === 'net' ? 1 : 1.4; for (let k = -80; k < 80; k += m === 'net' ? 7 : 5) { const q = tqRot([[k, -30], [k + 10, 30]], a, x, y), q2 = tqRot([[k, 30], [k + 10, -30]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); if (m !== 'mat') { g.moveTo(q2[0][0], q2[0][1]); g.lineTo(q2[1][0], q2[1][1]); } g.stroke(); } }
+    else if (TQ_MAT[m] && TQ_MAT[m].plant) { if (p.retted) { g.fillStyle = 'rgba(70,60,30,.45)'; path(); g.fill(); } if (p.beaten) { g.strokeStyle = '#e8dcb0'; g.lineWidth = .8; for (let k = -46; k < 46; k += 3) { const q = tqRot([[k, -3], [k + 2, 3]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } } }
     else if (m === 'reed') { g.fillStyle = '#6e7a38'; for (let k = -50; k < 60; k += 22) { const q = tqRot([[k, 0]], a, x, y)[0]; g.fillRect(q[0] - 1, q[1] - 3, 2, 6); } }
     else if (m === 'hide') { g.strokeStyle = '#5e4430'; g.lineWidth = 1; for (let k = -44; k < 44; k += 3) { const q = tqRot([[k, -3], [k + 1, -6]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
     else if (m === 'clay') { if (p.fired) { g.fillStyle = 'rgba(200,106,58,.9)'; path(); g.fill(); } else if (p.dried) { g.fillStyle = 'rgba(200,150,100,.5)'; path(); g.fill(); } if (p.shape === 'pot') { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y - 13, 14, 3, a, 0, 7); g.fill(); }

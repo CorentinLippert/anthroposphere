@@ -133,7 +133,7 @@ function endOrder(R, b, p, quiet) {
 // what can be taken from a tile by hand
 function gatherOptions(R, b, i) {
   const tags = tileTags(R, i), caps = b.caps || {}, out = [];
-  for (const k in GATHER) { const g = GATHER[k]; if (!tags.includes(g.src)) continue;
+  for (const k in GATHER) { const g = GATHER[k]; if (!tags.includes(g.src) || !growsHere(R, k)) continue;
     const ms = matState(b, k);
     let why = ms === 3 ? '' : ms ? 'nobody has found a use for it yet' : '';
     if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) why = `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
@@ -155,7 +155,7 @@ function deliverOrder(R, b, p) {
   }
   if (o.kind === 'scout') { xp(p, 'nature', (o.kind === 'scout' ? 1.5 : .5) * xpMult(p, 'nature'));
     const curious = (p.traits || []).includes('curious') ? 2 : 1;
-    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
+    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
       if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while out ${o.kind === 'scout' ? 'scouting' : 'walking'}.`); } } }
     if (o.kind === 'scout') { p._scouted = R.day; text = text || `${nm} is back from scouting.`; lifeLog(R, p, 'Went scouting into unknown land.'); }
   }

@@ -10,7 +10,8 @@ function drawIcon(g, k, s) {
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
   const shade = (x, y, rx, ry) => blob(g, x, y, rx, ry, 'rgba(0,0,0,.25)');
   shade(c, s * .82, s * .32, s * .07);
-  if (raw === 'stick') { strokeL(g, [[10 * u, 38 * u], [38 * u, 12 * u]], '#7b5232', 4 * u); strokeL(g, [[26 * u, 24 * u], [34 * u, 26 * u]], '#7b5232', 2.5 * u); strokeL(g, [[18 * u, 31 * u], [16 * u, 22 * u]], '#7b5232', 2 * u); }
+  if (raw && typeof FIBRE_PLANTS !== 'undefined' && FIBRE_PLANTS[raw]) { const F = FIBRE_PLANTS[raw]; for (let i = 0; i < 7; i++) strokeL(g, [[18 * u + i * 2 * u, 42 * u], [12 * u + i * 4.5 * u, 8 * u + Math.abs(i - 3) * 2.5 * u]], F.col, (F.weave ? 2.6 : 1.8) * u); if (raw === 'flax') for (let i = 0; i < 3; i++) blob(g, 14 * u + i * 10 * u, 9 * u, 2.5 * u, 2.5 * u, '#7a9ae0'); if (raw === 'nettle' || raw === 'hemp') for (let i = 0; i < 4; i++) blob(g, 16 * u + i * 6 * u, 20 * u + (i % 2) * 6 * u, 4 * u, 2 * u, '#5a7a3a', .6); }
+  else if (raw === 'stick') { strokeL(g, [[10 * u, 38 * u], [38 * u, 12 * u]], '#7b5232', 4 * u); strokeL(g, [[26 * u, 24 * u], [34 * u, 26 * u]], '#7b5232', 2.5 * u); strokeL(g, [[18 * u, 31 * u], [16 * u, 22 * u]], '#7b5232', 2 * u); }
   else if (raw === 'pole') { strokeL(g, [[6 * u, 40 * u], [42 * u, 8 * u]], '#a07a48', 4 * u); strokeL(g, [[38 * u, 11 * u], [44 * u, 10 * u]], '#6fa84a', 2.5 * u); }
   else if (raw === 'log') { g.fillStyle = '#6b4a2e'; rr(g, 8 * u, 18 * u, 30 * u, 16 * u, 3 * u); g.fill(); blob(g, 38 * u, 26 * u, 6 * u, 8 * u, '#c9a070'); g.strokeStyle = '#8a6440'; g.lineWidth = u; g.beginPath(); g.ellipse(38 * u, 26 * u, 3 * u, 4.5 * u, 0, 0, 7); g.stroke(); }
   else if (raw === 'pebble') { blob(g, 20 * u, 28 * u, 10 * u, 8 * u, '#8f8c84'); blob(g, 32 * u, 31 * u, 8 * u, 6 * u, '#a9a59a'); blob(g, 18 * u, 25 * u, 4 * u, 2 * u, 'rgba(255,255,255,.25)'); }

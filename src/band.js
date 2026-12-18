@@ -54,6 +54,26 @@ const SAMPLE = {
   sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },
   bone:   { look: 'bones from the kill', saw: 'Hard; they can be ground or sharpened.', hint: 'Rubbed on stone it smooths. With a hole, a cord could pass through it.' },
 };
+// Plant fibres: which grow in a valley depends on its climate (mean temperature t and wetness w ranges).
+// ret: the stems must rot in water for a long while (retting) before the fibre comes free; then they are beaten.
+// Without that, they give only a weak, stiff strand. Leaves like yucca are beaten or scraped, no soaking needed.
+const FIBRE_PLANTS = {
+  nettle: { name: 'Nettle stems', look: 'a bundle of tall stinging stems', saw: 'They sting, but the skin of the stem is stringy and hard to tear.', src: 'wet', t: [1, 20], w: [.35, 1.3], fibre: .8, tough: .7, ret: 1, col: '#6f8a48' },
+  hemp: { name: 'Wild hemp stems', look: 'tall stems with hand-shaped leaves', saw: 'The stems are hollow and their skin pulls off in long threads.', src: 'open', t: [6, 28], w: [.2, 1.1], fibre: .9, tough: .85, ret: 1, col: '#8aa050' },
+  flax: { name: 'Wild flax', look: 'thin stems with small blue flowers', saw: 'Fine stems. Their skin parts into hair-thin threads.', src: 'open', t: [5, 22], w: [.3, 1.1], fibre: .8, tough: .75, ret: 1, col: '#a8a868' },
+  linden: { name: 'Lime-tree bast', look: 'soft inner bark of a lime tree', saw: 'Under the rough bark lie pale, soft layers that peel apart.', src: 'forest', t: [1, 16], w: [.35, 1.3], fibre: .7, tough: .7, ret: 1, need: { cut: 10 }, col: '#c8b088' },
+  willow: { name: 'Willow withies', look: 'long whippy willow shoots', saw: 'They bend round a finger without breaking.', src: 'wet', t: [-4, 20], w: [.35, 1.3], fibre: .3, tough: .6, weave: 1, col: '#8a7a48' },
+  dogbane: { name: 'Dogbane stems', look: 'red stems with milky sap', saw: 'When the stem dries, its skin cracks into fine strong strands.', src: 'open', t: [6, 24], w: [.2, .9], fibre: .75, tough: .75, col: '#9a5a40' },
+  yucca: { name: 'Yucca leaves', look: 'stiff sword-shaped leaves with a sharp tip', saw: 'Beaten, the leaf falls apart into tough white threads.', src: 'open', t: [14, 40], w: [.1, .5], fibre: .7, tough: .75, col: '#7a9a6a' },
+  palm: { name: 'Palm leaves', look: 'long fronds of a palm', saw: 'They split into strips that bend and hold.', src: 'forest', t: [20, 40], w: [.5, 1.3], fibre: .4, tough: .5, weave: 1, col: '#7aa04a' },
+  cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
+};
+for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];
+  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
+  GATHER[k] = { rate: 6, src: F.src, need: F.need || null, slow: F.need ? .4 : 0, clim: { t: F.t, w: F.w } };
+  SAMPLE[k] = { look: F.look, saw: F.saw, hint: F.ret ? 'Left a long time in water, the stems might give up their threads.' : 'Twisted together, the strands could make a cord.' }; }
+// does it grow in this valley at all
+function growsHere(R, k) { const c = GATHER[k] && GATHER[k].clim, cl = R && R.climate; return !c || !cl || (cl.baseT >= c.t[0] && cl.baseT <= c.t[1] && cl.wet >= c.w[0] && cl.wet <= c.w[1]); }
 function matState(b, k) { return RAW[k] ? (b.mats && b.mats[k]) || 0 : 3; }
 function noticeSample(R, b, k, who) { // a first piece of something nobody has looked at yet
   if (!RAW[k] || matState(b, k)) return; b.mats[k] = 1; (b.samples = b.samples || []).push({ k, who, day: R.day });
@@ -117,8 +137,8 @@ function takeFromWorld(R, k, src, got) {
   const c = RAW[k].C * got;
   if (c > 0) {
       if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
-      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin') { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
-      else if (k === 'grass' || k === 'seeds' || k === 'reed') { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
+      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
+      else if (k === 'grass' || k === 'seeds' || k === 'reed' || (FIBRE_PLANTS[k] && GATHER[k].src !== 'forest')) { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
   }
   return got;
 }
@@ -127,13 +147,13 @@ function sampleStep(R, b) {
   const n = b.jobs.forage + b.jobs.gather + b.jobs.hunt; if (!n) return;
   for (let k = 0; k < n; k++) {
     if (R.rnd() > .012) continue;
-    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
+    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
     if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, b.camp, GATHER[m].src, 10);
     if (takeFromWorld(R, m, src, 1) < 1) continue; addItem(b, m, 1); const p = someAdult(R, b); noticeSample(R, b, m, p ? nameOf(R, p) : null); return;
   }
 }
 function gatherBlock(R, b, k, caps) {
-  const g = GATHER[k]; const s = seasonOf(R);
+  const g = GATHER[k]; const s = seasonOf(R); if (!growsHere(R, k)) return 'it does not grow in this valley';
   if (matState(b, k) < 3) return matState(b, k) ? 'nobody has found a use for it yet' : 'nobody knows it yet';
   if (g.season === 'dry' && (s === 0 || s === 3)) return 'only dry in summer and autumn';
   if (g.season === 'seed' && s !== 2 && !(s === 1 && R.day % 90 > 60)) return 'ripens in late summer and autumn';
