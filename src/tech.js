@@ -107,6 +107,15 @@ function tqTurns(pts) { let a = 0, prev = null; for (let k = 1; k < pts.length; 
     if (prev != null) { let d = th - prev; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; if (Math.abs(d) < 2.6) a += Math.abs(d); } prev = th; } return a / 6.283; }
 function tqReversals(pts) { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), ax = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys) ? 0 : 1; // along the main sweep: each time the hand turns back is a new row
   const v = pts.map(q => q[ax]); let n = 0, dir = 0, ext = v[0]; for (const x of v) { if (dir >= 0 && x < ext - 8) { if (dir > 0) n++; dir = -1; ext = x; } else if (dir <= 0 && x > ext + 8) { if (dir < 0) n++; dir = 1; ext = x; } else if ((dir > 0 && x > ext) || (dir < 0 && x < ext)) ext = x; } return n; }
+// how well the twisting was done, from the stroke itself: it should run the whole length of the strands,
+// with turns close together and even (same spacing, same size). A sloppy scribble gives a loose, weak cord
+function tqTwistQ(pts, ux, uy, iv, turns) { const along = pts.map(q => q[0] * ux + q[1] * uy), side = pts.map(q => -q[0] * uy + q[1] * ux);
+  const a0 = Math.min(...iv.map(v => v[0])), a1 = Math.max(...iv.map(v => v[1])), L = Math.max(1, a1 - a0), cover = clamp((Math.min(a1, Math.max(...along)) - Math.max(a0, Math.min(...along))) / L, 0, 1);
+  const mid = side.reduce((s, v) => s + v, 0) / side.length, pk = []; for (let k = 1; k < side.length - 1; k++) if ((side[k] > side[k - 1] && side[k] >= side[k + 1]) || (side[k] < side[k - 1] && side[k] <= side[k + 1])) pk.push(k); // the turning points of the loops
+  const cv = xs => { if (xs.length < 3) return 1; const m = xs.reduce((s, v) => s + v, 0) / xs.length; if (m <= 0) return 1; return Math.sqrt(xs.reduce((s, v) => s + (v - m) ** 2, 0) / xs.length) / m; };
+  const gaps = [], amps = []; for (let k = 2; k < pk.length; k++) gaps.push(Math.abs(along[pk[k]] - along[pk[k - 2]])); for (let k = 1; k < pk.length; k++) amps.push(Math.abs(side[pk[k]] - side[pk[k - 1]])); // loop to loop, and the height of each swing
+  const even = clamp(1 - (cv(gaps.filter(g => g > 1)) + cv(amps.filter(v => v > 1))) / 1.1, 0, 1), dens = clamp(turns / (L / 18), .2, 1);
+  return clamp(.25 + .75 * cover * (.4 + .6 * even) * dens, .1, 1); }
 // let a thing fall until it rests on something (things that are held, with a motion drawn on them, stay where they are)
 function tqSettle(o, poly0, others) { if (o.ref === 'air' || o.mv || o.tn || o.pr || o.hold) return o; let y = o.y; const hit = yy => { const P = tqRot(poly0, o.a, o.x, yy); return others.some(B => tqSAT(P, B)); };
   for (let k = 0; k < 80 && hit(y); k++) y -= 2; for (let k = 0; k < 400 && !hit(y + 1); k++) y += 1; o.y = y; return o; }
@@ -246,7 +255,7 @@ function tqSim(b, t, ctx) {
         // laid one after another they make a longer cord; laid side by side, a thicker one; cords twisted together make rope
         const ex = pts[pts.length - 1][0] - pts[0][0], ey = pts[pts.length - 1][1] - pts[0][1], el = Math.hypot(ex, ey) || 1, ux = ex / el, uy = ey / el, iv = strands.map(C => { const pr = polyOf(C).map(q => q[0] * ux + q[1] * uy); return [Math.min(...pr), Math.max(...pr)]; }).sort((x, y) => x[0] - y[0]);
         let span = 0, cur = null; for (const v of iv) { if (!cur || v[0] > cur[1]) { if (cur) span += cur[1] - cur[0]; cur = v.slice(); } else cur[1] = Math.max(cur[1], v[1]); } span += cur[1] - cur[0]; const tot = iv.reduce((a, v) => a + v[1] - v[0], 0), thick = tot / Math.max(1, span);
-        const cords = strands.length >= 2 && strands.every(C => C.p.mat === 'cord'), tw = clamp(turns / 5, .3, 1) * steady;
+        const cords = strands.length >= 2 && strands.every(C => C.p.mat === 'cord'), tw = tqTwistQ(pts, ux, uy, iv, turns) * steady; r.twq = tw;
         const strength = cords ? clamp(strands.reduce((a, C) => a + (C.p.strength || .3), 0) / strands.length * (1 + .35 * (strands.length - 1)) * tw, .05, 1)
           : clamp(strands.reduce((a, C) => a + tqFibre(C.p), 0) / strands.length * (.35 + .3 * Math.min(3, thick)) * tw, .05, 1);
         const [cx, cy] = centre(strands); for (const C of strands) goneB(C, f);
