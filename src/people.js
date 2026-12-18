@@ -15,7 +15,9 @@ function workSpot(b, p) {
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
   if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30 && (typeof reachable !== 'function' || reachable(R, hb.idx, 40))) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
   if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
-  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const s = near(GATHER[k].src, 14); if (s) { p.fetch = k; return s; } } }
+  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const [si] = matNear(R, b.camp, k, 14), s = si >= 0 ? [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6] : null; if (s) { p.fetch = k; return s; } } }
+  if (p.role === 'forage' && typeof foodSpots === 'function') { const sp = (foodSpots(R, b.camp, 6) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8 && (typeof reachable !== 'function' || reachable(R, q.idx, 12)));
+    if (sp.length) { const q = sp[Math.floor(rnd() * sp.length)]; return [q.idx % R.S + .25 + rnd() * .5, ((q.idx / R.S) | 0) + .25 + rnd() * .5]; } } // to a berry patch, a nut tree, a tuber bed
   for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
     const x = cx + Math.round((rnd() - .5) * 10), y = cy + Math.round((rnd() - .5) * 10); if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue;
     const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5) && (typeof reachable !== 'function' || reachable(R, i, 12))) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
@@ -191,7 +193,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
 function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) return ''; o.looked = true;
   const before = (b.samples || []).length; const nm = nameOf(R, p); xp(p, 'nature', .5 * xpMult(p, 'nature'));
   const curious = (p.traits || []).includes('curious') ? 2 : 1;
-  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, o.idx, GATHER[m].src, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx, GATHER[m].src, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
+  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && matNear(R, o.idx, m, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = matNear(R, o.idx, m, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
   return (b.samples || []).length > before ? `${nm} picked up something new.` : `${nm} is there, looking around. Give another order, or call ${pronoun(p, 'them')} back.`; }
 // a loop out into land nobody has seen, then home
 function scoutPath(b, p) {

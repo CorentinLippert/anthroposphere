@@ -134,21 +134,26 @@ function nextDusk(R, after) { const t = R.day - R.day % TICKS_PER_DAY + DUSK_TIC
 function seasonOf(R) { return Math.floor((R.day % 360) / 90); } // 0 spring 1 summer 2 autumn 3 winter
 // take what was gathered out of the world store it really comes from (carbon stays balanced)
 function takeFromWorld(R, k, src, got) {
+  if (typeof srcRoom === 'function') got = Math.min(got, srcRoom(R, src, k)); // only what is left at that spot
+  if (!(got > 0)) return 0;
   const c = RAW[k].C * got;
   if (c > 0) {
       if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
       else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
       else if (k === 'grass' || k === 'seeds' || k === 'reed' || (FIBRE_PLANTS[k] && GATHER[k].src !== 'forest')) { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
   }
+  if (got > 0 && typeof srcUse === 'function') srcUse(R, src, k, got);
   return got;
 }
+// the nearest place within maxD with some of material k: a real spot (sources.js), or by kind of ground in old worlds
+function matNear(R, from, k, maxD) { return typeof srcNear === 'function' ? srcNear(R, from, k, maxD) : nearestSrc(R, from, GATHER[k].src, maxD); }
 // curious people sometimes bring back a piece of something the band has never looked at
 function sampleStep(R, b) {
   const n = b.jobs.forage + b.jobs.gather + b.jobs.hunt; if (!n) return;
   for (let k = 0; k < n; k++) {
     if (R.rnd() > .012) continue;
-    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
-    if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, b.camp, GATHER[m].src, 10);
+    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && matNear(R, b.camp, m, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
+    if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = matNear(R, b.camp, m, 10);
     if (takeFromWorld(R, m, src, 1) < 1) continue; addItem(b, m, 1); const p = someAdult(R, b); noticeSample(R, b, m, p ? nameOf(R, p) : null); return;
   }
 }
@@ -158,7 +163,7 @@ function gatherBlock(R, b, k, caps) {
   if (g.season === 'dry' && (s === 0 || s === 3)) return 'only dry in summer and autumn';
   if (g.season === 'seed' && s !== 2 && !(s === 1 && R.day % 90 > 60)) return 'ripens in late summer and autumn';
   if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) return `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
-  const [src, d] = nearestSrc(R, b.camp, g.src); if (src < 0) return `no ${SRC_NAME[g.src]} within a day's walk`;
+  const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) return `no ${typeof srcWord === 'function' ? srcWord(R, k) : SRC_NAME[g.src]} within a day's walk`;
   return '';
 }
 function bandStep(R, planet) {
@@ -189,8 +194,25 @@ function bandStep(R, planet) {
   for (const f of ['blueberry', 'browncap']) if (b.finds[f] && b.finds[f].known && FINDS[f].seasons.includes(s)) seasonF *= 1 + FINDS[f].bonus; // known good foods
   let forage = 0; const fk = {};
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
+  const spots = typeof foodSpots === 'function' ? foodSpots(R, b.camp, 6) : null;
+  if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
   for (let k = 0; k < b.jobs.forage; k++) {
     let got = 0, want = .0013 * seasonF * contain * digB * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1);
+    if (spots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp
+      for (let t = 0; t < 12 && got < want && spots.length; t++) {
+        const sp = spots[Math.floor(R.rnd() * spots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
+        if (typeof reachable === 'function' && !reachable(R, i, 12)) continue;
+        if (K.gives && srcGives(K).some(g => g.startsWith('f:') && FINDS[g.slice(2)].poison && b.finds[g.slice(2)] && b.finds[g.slice(2)].known)) continue; // they leave the poison patches alone once they know
+        const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, tot = (hp + tp) * fresh * sf * 2;
+        const take = Math.min(tot, want - got); if (!(take > 0)) continue;
+        const fh = take * hp / (hp + tp), ft = take - fh;
+        if (fh > 0 && R.herbC[i] > fh) { const fr = fh / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fh; } else if (fh > 0) continue;
+        if (ft > 0 && R.bioC[i] > ft) { const fr = ft / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= ft; } else if (ft > 0) { got += fh; for (const f in K.food) fk[f] = (fk[f] || 0) + fh * K.food[f][s] / sf; continue; }
+        got += take; for (const f in K.food) fk[f] = (fk[f] || 0) + take * K.food[f][s] / sf;
+        R.picked[i] = Math.min(.95, R.picked[i] + take / .004);
+      }
+      forage += got; continue;
+    }
     for (let t = 0; t < 12 && got < want; t++) {
       const x = (b.camp % R.S) + Math.round((R.rnd() - .5) * 12), y = ((b.camp / R.S) | 0) + Math.round((R.rnd() - .5) * 12);
       if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue; const i = y * R.S + x; if (R.type[i] !== 0) continue;
@@ -237,7 +259,7 @@ function bandStep(R, planet) {
     if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
     const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why) continue;
     let rate = g.rate; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-    const [src, d] = nearestSrc(R, b.camp, g.src); rate /= (1 + d / 8);
+    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 8);
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
@@ -427,6 +449,7 @@ function dangerStep(R, b, caps, s) {
 if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, plantField, shelterAt, capLine, addItem, useItem };
 
 // share of wild food left within a forager's walk of a tile (1 = untouched)
-function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
+function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) return sp.length ? sp.reduce((a, q) => a + 1 - R.picked[q.idx], 0) / sp.length : 0;
+  const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
 function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; if (d < 720) { const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } return `about ${Math.round(d / 36) / 10} years`; } // one tick is one calendar day; a play day stands for 18 of them

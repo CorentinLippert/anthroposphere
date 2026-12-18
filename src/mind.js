@@ -199,16 +199,19 @@ const FINDS = {
   salt:    { look: 'White crust on rocks', src: 'stony', C: 0, col: '#f0eee6', tests: { taste: 'Sharply salty. Meat rubbed with it stops smelling.', rub: 'It stings small cuts.', fire: 'It crackles.', strike: 'It crumbles.', soak: 'It vanishes into the water.' }, key: 'taste', use: 'Rubbed into food it keeps much longer.' },
 };
 const TESTS = { taste: 'Taste it', rub: 'Rub it on skin', fire: 'Put it in the fire', strike: 'Strike it against stone', soak: 'Soak it in water' };
+// the nearest place a find comes from: a real spot (sources.js), or the right kind of ground in old worlds
+function findNear(R, from, f) { return typeof srcNear === 'function' ? srcNear(R, from, 'f:' + f, 8) : nearestSrc(R, from, FINDS[f].src, 8); }
 function findStep(R, b) {
   // foragers sometimes come back with something nobody recognises
   const s = seasonOf(R);
   for (let k = 0; k < b.jobs.forage; k++) {
     if (R.rnd() > .03) continue;
-    const keys = Object.keys(FINDS).filter(f => nearestSrc(R, b.camp, FINDS[f].src, 8)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)));
+    const keys = Object.keys(FINDS).filter(f => findNear(R, b.camp, f)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)));
     if (!keys.length) continue;
     const f = keys[Math.floor(R.rnd() * keys.length)], F = FINDS[f];
     const n = 1 + Math.floor(R.rnd() * 3), c = F.C * n;
     if (c > b.foodC) continue; // organic finds are part of what was foraged
+    if (typeof srcUse === 'function') srcUse(R, findNear(R, b.camp, f)[0], 'f:' + f, n); // it came from that ochre scar, that berry patch
     takeFood(b, c); b.C += c; // carbon stays with the band, moved from food to the find
     const e = b.finds[f] || (b.finds[f] = { n: 0, tests: {}, known: false, day: R.day });
     e.n += n; e.C = (e.C || 0) + c;
@@ -216,7 +219,7 @@ function findStep(R, b) {
   }
   // once a stone find is understood, gatherers pick it up when they pass the right ground
   for (const f in b.finds) { const F = FINDS[f], e = b.finds[f]; if (!e.known || F.food || F.C || !b.jobs.gather) continue;
-    if (R.rnd() < .05 * b.jobs.gather && nearestSrc(R, b.camp, F.src, 8)[0] >= 0) e.n += 1; }
+    if (R.rnd() < .05 * b.jobs.gather) { const [i] = findNear(R, b.camp, f); if (i >= 0) { e.n += 1; if (typeof srcUse === 'function') srcUse(R, i, 'f:' + f, 1); } } }
   // until people know better, poisonous finds get eaten by mistake
   for (const f in b.finds) {
     const F = FINDS[f], e = b.finds[f]; if (!F.poison || e.known || !b.jobs.forage) continue;
