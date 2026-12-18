@@ -33,7 +33,7 @@ function vertexHeights() {
   for (let vy = 0; vy <= S; vy++) for (let vx = 0; vx <= S; vx++) {
     let s = 0, n = 0, sea = false;
     for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const x = vx + dx, y = vy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] === 1) sea = true; s += R.elev[i]; n++; }
-    VH[vy * (S + 1) + vx] = sea ? 0 : Math.max(.015, s / n - .12);
+    const e = s / n; VH[vy * (S + 1) + vx] = sea ? 0 : Math.max(.015, e - .12 + Math.pow(Math.max(0, e - .8), 1.3) * 2.2); // the heights are drawn steeper, so mountains read as mountains
   }
   VHseed = R.seed; return VH;
 }
@@ -52,10 +52,123 @@ function groundCol(i) {
   c = mix(c, [66, 96, 44], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.stone[i] || R.elev[i] > .74) c = mix(c, [142, 134, 116], .45);
+  if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
+  const snowLine = 1.25 + (R.climate ? R.climate.baseT - 8 : 0) * .03 + (R.T > 8 ? .15 : R.T < 2 ? -.2 : 0);
+  if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
   if (nearSea(i)) c = mix(c, [214, 198, 146], .65);
   if (R.dug[i]) c = mix(c, [110, 80, 52], .5);
   const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
+}
+// ------------------------------------------------------------- water: sea, lakes, rivers, brooks and springs
+// Rain falls hardest on the eastern heights; what the soil cannot hold runs downhill. Where enough of it gathers
+// a spring wells up and a brook begins; brooks join into rivers, rivers rest in lakes and end in the sea.
+const BROOK_ACC = 14; // upstream tiles a brook needs (drawn only: brooks can be walked through)
+function isBrook(i) { return R.type[i] === 0 && R.acc[i] >= BROOK_ACC && !(R.lake && R.lake[i]); }
+function isLake(i) { return !!(R.lake && R.lake[i]); }
+function waterDist(key, isW) { // steps from the shore for every tile of one kind of water
+  if (R[key] && R[key + 'Seed'] === R.seed) return R[key];
+  const S = R.S, D = new Uint8Array(R.N).fill(255), q = [];
+  for (let i = 0; i < R.N; i++) if (isW(i)) { for (const j of nbrs8(R, i)) if (!isW(j)) { D[i] = 1; q.push(i); break; } }
+  for (let h = 0; h < q.length; h++) { const i = q[h]; for (const j of nbrs8(R, i)) if (isW(j) && D[j] > D[i] + 1) { D[j] = D[i] + 1; q.push(j); } }
+  R[key] = D; R[key + 'Seed'] = R.seed; return D;
+}
+const frozen = () => R.T < -3;
+function waterCol(d) { const c = mix([96, 172, 178], [36, 98, 140], clamp((d - 1) / 3, 0, 1)); return frozen() ? mix(c, [214, 230, 238], .7) : c; }
+function lakeDepth(i) { return waterDist('_lakeD', isLake)[i]; }
+function seaCol(i, x, y) { // shallow and pale by the shore, deep blue further out; depth is smoothed so it shades softly
+  if (!R._seaS || R._seaSSeed !== R.seed) { const D = waterDist('_seaD', j => R.type[j] === 1), S = R.S, out = new Float32Array(R.N);
+    for (let k = 0; k < R.N; k++) { if (R.type[k] !== 1) continue; const kx = k % S, ky = (k / S) | 0; let t = 0, n = 0;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = kx + dx, ny = ky + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; t += R.type[j] === 1 ? Math.min(D[j], 12) : 0; n++; }
+      out[k] = t / n; }
+    R._seaS = out; R._seaSSeed = R.seed; }
+  return mix(mix([104, 182, 184], [28, 74, 120], clamp((R._seaS[i] - .6) / 7, 0, 1)), [24, 64, 104], hash2(x, y, 77) * .05); }
+function waterTileDeco(g, i, x, y, P, z) { // foam where the water meets the shore, glints on open water
+  const S = R.S, sea = R.type[i] === 1, wet = j => sea ? R.type[j] === 1 : isLake(j) || R.type[j] === 1;
+  if (z > 6) { g.lineCap = 'round';
+    for (const [dx, dy, a, b] of [[0, -1, 0, 1], [1, 0, 1, 2], [0, 1, 2, 3], [-1, 0, 3, 0]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (wet(j)) continue;
+      const mx = (P[a][0] + P[b][0]) / 2, my = (P[a][1] + P[b][1]) / 2, cx = (P[0][0] + P[2][0]) / 2, cy = (P[0][1] + P[2][1]) / 2, k = .14;
+      g.strokeStyle = sea ? 'rgba(240,250,250,.55)' : 'rgba(225,240,235,.4)'; g.lineWidth = Math.max(1, z * .06);
+      g.beginPath(); g.moveTo(P[a][0] + (cx - mx) * k, P[a][1] + (cy - my) * k); g.lineTo(P[b][0] + (cx - mx) * k, P[b][1] + (cy - my) * k); g.stroke();
+      if (sea) { g.strokeStyle = 'rgba(220,240,245,.25)'; g.lineWidth = Math.max(1, z * .035); g.beginPath(); g.moveTo(P[a][0] + (cx - mx) * .4, P[a][1] + (cy - my) * .4); g.lineTo(P[b][0] + (cx - mx) * .4, P[b][1] + (cy - my) * .4); g.stroke(); } } }
+  if (z > 10 && !frozen() && hash2(x, y, 4) > (sea ? .7 : .8)) { const [cx, cy] = iso(x + .25 + hash2(x, y, 5) * .5, y + .25 + hash2(y, x, 6) * .5, i), L = z * (.15 + hash2(x, y, 7) * .2);
+    g.strokeStyle = 'rgba(230,245,255,.35)'; g.lineWidth = Math.max(1, z * .03); g.beginPath(); g.moveTo(cx - L, cy); g.quadraticCurveTo(cx, cy - z * .06, cx + L, cy); g.stroke(); }
+}
+// Each brook or river is drawn as one smooth line from its spring (or the point where it joins a bigger one)
+// down to the confluence, lake, sea or edge; it widens with the land it drains and swells or shrinks with the flow.
+function waterChains() {
+  if (R._chains && R._chainsSeed === R.seed) return R._chains;
+  const S = R.S, N = R.N, node = i => R.type[i] === 2 || isBrook(i), mainUp = new Int32Array(N).fill(-1);
+  for (let i = 0; i < N; i++) { if (!node(i)) continue; const d = R.down[i]; if (d < 0 || !node(d) || isLake(d)) continue; const m = mainUp[d]; if (m < 0 || R.acc[i] > R.acc[m]) mainUp[d] = i; }
+  const chains = [];
+  for (let i = 0; i < N; i++) {
+    if (!node(i) || isLake(i)) continue; const m = mainUp[i]; if (m >= 0 && !isLake(m)) continue; // continues a bigger line
+    const tiles = m >= 0 ? [m, i] : [i]; let cur = i, end = 'join';
+    for (let n = 0; n < 400; n++) { const d = R.down[cur]; if (d === -1) { end = 'edge'; break; } if (d < 0 || R.type[d] === 1) { end = 'sea'; tiles.push(d); break; } tiles.push(d); if (isLake(d)) { end = 'lake'; break; } if (mainUp[d] !== cur) break; cur = d; }
+    let spring = m < 0; if (spring) for (const j of nbrs8(R, i)) if (R.down[j] === i && node(j)) spring = false;
+    chains.push({ tiles, end, spring, fromLake: m >= 0 });
+  }
+  chains.sort((a, b) => R.acc[a.tiles[a.tiles.length - 2] ?? a.tiles[0]] - R.acc[b.tiles[b.tiles.length - 2] ?? b.tiles[0]]);
+  R._chains = chains; R._chainsSeed = R.seed; return chains;
+}
+function waterWidth(i, z) {
+  const a = R.acc[i];
+  if (R.type[i] !== 2) return z * (.045 + .035 * clamp((a - BROOK_ACC) / (CFG.RIVER_ACC - BROOK_ACC), 0, 1));
+  if (!R._swRef) { const v = []; for (let j = 0; j < R.N; j++) if (R.type[j] === 2 && !isLake(j)) v.push(R.sw[j] / R.acc[j]); v.sort((p, q) => p - q); R._swRef = v[v.length >> 1] || 1; }
+  const flow = clamp(Math.pow(Math.max(R.sw[i] / a, 1e-6) / R._swRef, .3), .6, 1.35); // seasons and droughts
+  return z * clamp(.1 + .09 * Math.log2(a / CFG.RIVER_ACC + 1), .1, .62) * flow;
+}
+function waterStory(i) { // where this water comes from, told plainly
+  let j = i, far = i; for (let n = 0; n < 300; n++) { let best = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && (best < 0 || R.acc[k] > R.acc[best])) best = k; if (best < 0 || R.acc[best] < BROOK_ACC) break; j = far = best; }
+  let o = i; for (let n = 0; n < 400 && isLake(o) && R.down[o] >= 0 && isLake(R.down[o]); n++) o = R.down[o]; // a lake drains all the land around it
+  const up = Math.round(R.acc[o]), d = Math.round(dist(R, i, far)), hi = R.elev[far] - R.elev[i];
+  const fromSnow = R.elev[far] > 1.1 ? 'snow and rain on the mountains' : 'rain on the hills';
+  if (isLake(i)) return `A hollow in the land where the water gathers and lies still before it runs on. It is fed by ${fromSnow}, from ${up} tiles of land around and above it.`;
+  if (far === i) return `Here water that fell as ${fromSnow} and sank into the ground comes back out of the earth. From here it runs downhill, joining others until it reaches a lake or the sea.`;
+  return `This water fell as ${fromSnow} on ${up} tiles of land upstream. Its farthest spring rises ${d} tiles away${hi > .05 ? `, ${fmt(hi * 400)} m higher up` : ''}. ${R.type[i] === 2 ? 'It runs fuller after rain and in spring, thinner in dry summers.' : 'A brook this small can be stepped across.'}`;
+}
+function drawWaters(g, r, z) {
+  const S = R.S, chains = waterChains(), ice = frozen();
+  const pt = (i, jit) => { const x = i % S, y = (i / S) | 0, j = jit && !isLake(i) ? .34 : 0; return iso(x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j, i); };
+  const lines = [];
+  for (const c of chains) {
+    const T = c.tiles, P = T.map((i, k) => pt(i, true)), W = T.map(i => R.type[i] === 1 || isLake(i) ? 0 : waterWidth(i, z));
+    if (c.end === 'sea') { const a = P[P.length - 2], b = P[P.length - 1]; P[P.length - 1] = [a[0] + (b[0] - a[0]) * .5, a[1] + (b[1] - a[1]) * .5]; W[W.length - 1] = W[W.length - 2] * 1.3; }
+    if (c.end === 'edge') { const a = P[P.length - 2] || P[0], b = P[P.length - 1]; P.push([b[0] + (b[0] - a[0]), b[1] + (b[1] - a[1])]); W.push(W[W.length - 1]); }
+    if (c.end === 'lake') W[W.length - 1] = W[W.length - 2];
+    if (c.fromLake) W[0] = W[1];
+    if (c.end === 'join' && T.length > 1) W[W.length - 1] = W[W.length - 2]; // the bigger line covers the join
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+    if (x1 < -z * 2 || x0 > r.width + z * 2 || y1 < -z * 2 || y0 > r.height + z * 2 || P.length < 2) continue;
+    lines.push({ c, P, W, river: R.type[T[Math.min(1, T.length - 1)]] === 2 && !isLake(T[Math.min(1, T.length - 1)]) || R.type[T[0]] === 2 && !isLake(T[0]) });
+  }
+  const seg = (P, k) => { const p0 = P[Math.max(0, k - 1)], p1 = P[k], p2 = P[k + 1], p3 = P[Math.min(P.length - 1, k + 2)];
+    return [p1, [p1[0] + (p2[0] - p0[0]) / 6, p1[1] + (p2[1] - p0[1]) / 6], [p2[0] - (p3[0] - p1[0]) / 6, p2[1] - (p3[1] - p1[1]) / 6], p2]; };
+  const stroke = (L, col, wf, dy = 0) => { g.strokeStyle = col; for (let k = 0; k < L.P.length - 1; k++) { const w = wf((L.W[k] + L.W[k + 1]) / 2); if (w <= .3) continue; const [a, b, c2, d] = seg(L.P, k); g.lineWidth = w; g.beginPath(); g.moveTo(a[0], a[1] + dy); g.bezierCurveTo(b[0], b[1] + dy, c2[0], c2[1] + dy, d[0], d[1] + dy); g.stroke(); } };
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  // lakes: soft rounded shapes laid over the hollow, a pale shore, darker where deep
+  const lk = []; for (let i = 0; i < R.N; i++) if (isLake(i)) { const [x, y] = pt(i, false); if (x > -z * 3 && x < r.width + z * 3 && y > -z * 3 && y < r.height + z * 3) lk.push([i, x + (hash2(i, 1, 93) - .5) * z * .3, y + (hash2(i, 2, 93) - .5) * z * .15, lakeDepth(i)]); }
+  const blob = (col, rf, only) => { g.fillStyle = col; g.beginPath(); for (const [i, x, y, d] of lk) { if (only && d < only) continue; const rr = z * rf * (.9 + hash2(i, 3, 93) * .25); g.moveTo(x + rr, y); g.ellipse(x, y, rr, rr * .5, 0, 0, 7); } g.fill(); };
+  if (lk.length) { blob('rgba(150,150,96,.45)', 1.5); blob('rgba(222,210,160,.9)', 1.36); blob(ice ? '#c8dbe4' : 'rgb(98,168,176)', 1.24); blob(ice ? '#d6e6ee' : 'rgb(62,130,160)', 1.3, 2); blob(ice ? '#e2eef3' : 'rgb(44,106,142)', 1.3, 4);
+    if (z > 10 && !ice) { g.strokeStyle = 'rgba(230,245,255,.4)'; g.lineWidth = Math.max(1, z * .03); for (const [i, x, y, d] of lk) if (d >= 3 && hash2(i, 4, 93) > .8) { const L = z * .25; g.beginPath(); g.moveTo(x - L, y); g.quadraticCurveTo(x, y - z * .06, x + L, y); g.stroke(); } } }
+  // river mouths: a fan of sand and shallow water where the river meets the sea
+  for (const L of lines) if (L.c.end === 'sea' && L.river) { const [x, y] = L.P[L.P.length - 1], w = L.W[L.W.length - 1];
+    const gr = g.createRadialGradient(x, y, 0, x, y, w * 2 + z * .3); gr.addColorStop(0, ice ? 'rgba(220,234,240,.8)' : 'rgba(120,188,196,.85)'); gr.addColorStop(.55, 'rgba(206,196,150,.55)'); gr.addColorStop(1, 'rgba(206,196,150,0)');
+    g.fillStyle = gr; g.save(); g.translate(x, y); g.scale(1, .5); g.translate(-x, -y); g.beginPath(); g.arc(x, y, w * 2 + z * .3, 0, 7); g.fill(); g.restore(); } // silt the river drops where it slows
+  for (const L of lines) if (L.river) stroke(L, 'rgba(92,100,58,.35)', w => w + z * .22); // damp banks, reeds and mud
+  for (const L of lines) stroke(L, ice ? '#9db8c6' : L.river ? '#2a5e7c' : '#3c7392', w => w + Math.max(1, z * (L.river ? .055 : .03)));
+  for (const L of lines) stroke(L, ice ? '#d8e8ef' : L.river ? '#4b95bf' : '#5ba4c8', w => w);
+  if (!ice) for (const L of lines) if (L.river && z > 8) stroke(L, 'rgba(150,206,232,.5)', w => w * .32, -z * .015); // light on the water
+  // ripples where the current runs
+  if (z > 14 && !ice) { g.lineWidth = Math.max(1, z * .025); g.strokeStyle = 'rgba(235,248,255,.6)';
+    for (const L of lines) if (L.river) for (let k = 0; k < L.P.length - 1; k++) { const i = L.c.tiles[k]; if (hash2(i, 5, 3) < .55) continue; const [a, b] = [L.P[k], L.P[k + 1]], t = .3 + hash2(i, 6, 3) * .4, mx = a[0] + (b[0] - a[0]) * t, my = a[1] + (b[1] - a[1]) * t, dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12, o = (hash2(i, 7, 3) - .5) * L.W[k] * .5;
+      g.beginPath(); g.moveTo(mx - dx + o * .5, my - dy + o); g.lineTo(mx + dx + o * .5, my + dy + o); g.stroke(); } }
+  // springs: where the hillside gives up its water, a small pool among stones
+  if (z > 7) for (const L of lines) { if (!L.c.spring) continue; const [x, y] = L.P[0], s = z * .17;
+    g.fillStyle = ice ? '#cfe0e8' : '#2f6a8a'; g.beginPath(); g.ellipse(x, y, s * 1.3, s * .7, 0, 0, 7); g.fill();
+    g.fillStyle = ice ? '#eef6f9' : '#6fb6d8'; g.beginPath(); g.ellipse(x - s * .2, y - s * .15, s * .7, s * .3, 0, 0, 7); g.fill();
+    const i = L.c.tiles[0]; for (let k = 0; k < 4; k++) { const a = k * 1.7 + hash2(i, k, 8) * .8, sx = x + Math.cos(a) * s * 1.5, sy = y + Math.sin(a) * s * .8, rr = s * (.28 + hash2(i, k, 9) * .2);
+      g.fillStyle = '#6d685c'; g.beginPath(); g.ellipse(sx, sy + rr * .2, rr, rr * .7, 0, 0, 7); g.fill(); g.fillStyle = '#a9a293'; g.beginPath(); g.ellipse(sx - rr * .15, sy, rr * .75, rr * .5, 0, 0, 7); g.fill(); } }
 }
 // The landscape (ground, rivers, trees, rocks) is drawn once into a cache canvas twice the size of the view,
 // then only moved or scaled while you pan and zoom. It is redrawn when the view leaves it, when zooming stops,
@@ -76,7 +189,7 @@ function drawStatic(g, r, t) {
       if (p1[0] < -z || p3[0] > r.width + z || p2[1] < -z * 2 || p0[1] > r.height + z * 2) continue;
       vis.push(i);
       let fill;
-      if (R.type[i] === 1) { const d = clamp((.12 - R.elev[i]) * 3 + hash2(x, y, 77) * .05, 0, 1); fill = shadeRGB(mix([60, 128, 162], [34, 82, 128], d), 1); }
+      if (R.type[i] === 1) fill = shadeRGB(seaCol(i, x, y), 1);
       else {
         const h0 = VH[y * (S + 1) + x], h1 = VH[y * (S + 1) + x + 1], h2 = VH[(y + 1) * (S + 1) + x + 1], h3 = VH[(y + 1) * (S + 1) + x];
         const light = clamp(1 + ((h0 + h3) - (h1 + h2)) * 9 + ((h0 + h1) - (h2 + h3)) * 3, .72, 1.28);
@@ -96,26 +209,12 @@ function drawStatic(g, r, t) {
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
-      if (R.type[i] === 1 && z > 10 && hash2(x, y, 4) > .82) { const [cx, cy] = iso(x + .5, y + .5, i); g.strokeStyle = 'rgba(230,245,255,.3)'; g.beginPath(); g.moveTo(cx - z * .3, cy); g.quadraticCurveTo(cx, cy - 2, cx + z * .3, cy); g.stroke(); }
+      if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
-  // pass 2: rivers as smooth ribbons, curving through each tile centre between midpoints
-  g.lineCap = 'round'; g.lineJoin = 'round';
+  // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
-  for (const pass of [0, 1]) for (const i of vis) {
-    if (R.type[i] !== 2) continue; const d = R.down[i]; const x = i % S, y = (i / S) | 0;
-    const [ax, ay] = C(i); let bx, by; if (d >= 0) [bx, by] = C(d); else { bx = ax - z; by = ay - z * .5; }
-    const m1 = [(ax + bx) / 2, (ay + by) / 2];
-    let hasUp = false; for (const j of nbrs8(R, i)) if (R.down[j] === i && R.type[j] === 2) hasUp = true;
-    const w = clamp(z * .12 + Math.log1p(R.sw[i]) * z * .04, z * .1, z * .5);
-    g.strokeStyle = pass ? '#5aa6d0' : '#2f6b8f'; g.lineWidth = pass ? w : w + z * .1;
-    g.beginPath();
-    if (!hasUp) { g.moveTo(ax, ay); g.lineTo(m1[0], m1[1]); }
-    if (d >= 0 && R.type[d] === 2) { const dd = R.down[d]; let cx2, cy2; if (dd >= 0) [cx2, cy2] = C(dd); else { cx2 = bx - z; cy2 = by - z * .5; } g.moveTo(m1[0], m1[1]); g.quadraticCurveTo(bx, by, (bx + cx2) / 2, (by + cy2) / 2); }
-    else { g.moveTo(m1[0], m1[1]); g.lineTo(bx, by); }
-    g.stroke();
-    if (pass && z > 14 && hash2(x, y, 2) > .7) { g.strokeStyle = 'rgba(230,245,255,.45)'; g.lineWidth = 1; g.beginPath(); g.moveTo(ax, ay); g.lineTo(ax + (bx - ax) * .2, ay + (by - ay) * .2); g.stroke(); }
-  }
+  drawWaters(g, r, z);
   // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
   if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = C(i);
     if (R.cross && R.cross[i]) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], ang = Math.atan2(dy2 - cy, dx2 - cx) + Math.PI / 2, L = z * .55;
@@ -427,13 +526,14 @@ function refreshTile() {
   const i = ui.sel, b = R.band; if (i < 0) { $('pTile').innerHTML = '<p class="note">Click any tile on the map.</p>'; return; }
   if (!fog().explored[i]) { $('pTile').innerHTML = `<h3>Unexplored</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp. Nobody in the band has been here yet. Move camp toward it to find out what lies there.</p>`; return; }
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
-  const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : R.type[i] === 2 ? 'River' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
+  const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : isLake(i) ? 'Lake' : R.type[i] === 2 ? 'River' : isBrook(i) ? (waterChains().some(c => c.spring && c.tiles[0] === i) ? 'A spring' : 'A brook') : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0) h += `<p><b>${esc(o.name)}</b> camp here: ${o.pop} people${o.fire ? ', with a fire' : ''}. ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
+  if (R.type[i] === 2 || isBrook(i)) h += `<p class="note" style="color:var(--ink)">${waterStory(i)}</p>`;
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
@@ -451,7 +551,7 @@ function refreshTile() {
     h += `</div>`;
     if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. At the council, talk a stone or a branch over and suggest piling it up to build.</p>`;
     else if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
-  } else if (R.type[i] === 2) h += `<p>Water flowing: ${fmt(R.sw[i])} mm. Fish live in the rivers (whole valley: ${fmt(R.fishC * 1000)} kgC).</p>`;
+  } else if (R.type[i] === 2) h += `<p>${isLake(i) ? 'Water resting here' : 'Water flowing'}: ${fmt(R.sw[i])} mm. Fish live in the rivers and lakes (whole valley: ${fmt(R.fishC * 1000)} kgC).</p>`;
   // only rebuild when something changed, so buttons and choices stay usable between game ticks
   const sig = i + '|' + h; if ($('pTile').dataset.sig === sig) return; $('pTile').dataset.sig = sig;
   $('pTile').innerHTML = h;
@@ -676,7 +776,7 @@ function frame(now) {
 addEventListener('resize', () => { if ($('planet').classList.contains('on')) drawPlanet(); });
 new ResizeObserver(() => { if ($('planet').classList.contains('on')) drawPlanet(); }).observe(pcan);
 drawPlanet(); setLegend();
-window.__game = { get R() { return R; }, get planet() { return planet; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay };
+window.__game = { get R() { return R; }, get planet() { return planet; }, get ui() { return ui; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay };
 requestAnimationFrame(frame);
 // the wise: who has become enlightened, and who is getting close; design work is reached through them
 function renderWise(b) {
