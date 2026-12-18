@@ -60,7 +60,7 @@ const SKILL_MIN = .15;
 // the band is fed, warm, sheltered, safe and healthy. When the last person who knows it dies, it is lost.
 function skillOf(p, k) { return (p.skills && p.skills[k]) || 0; }
 function giveSkill(p, k, v) { p.skills = p.skills || {}; p.skills[k] = Math.max(p.skills[k] || 0, v); }
-function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); for (const t of b.techs || []) if (t.who) ks.push('tq:' + t.id); return ks; }
+function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); for (const t of b.techs || []) if (t.who && (typeof tqAccepted !== 'function' || tqAccepted(t))) ks.push('tq:' + t.id); return ks; }
 function bestOf(b, k) { let best = null, v = 0; for (const p of b.people) if (skillOf(p, k) > v) { v = skillOf(p, k); best = p; } return [best, v]; }
 function skillStep(R, b) {
   const prev = b.skillMax || {}, now = {};
@@ -560,7 +560,7 @@ function firstDesign(R, b, k, a, c, who) {
   return key;
 }
 // How many things one council can talk over: few when people are hungry, cold or afraid, more when their needs are met
-function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 0; const n = adults(b);
+function councilCap(b) { const m = (b.needs || { m: 1 }).m; if (m < .3) return 1; /* even hungry people sit together and talk one thing over */ const n = adults(b);
   return Math.max(1, Math.round(1 + 4 * Math.min(1, (m - .3) / .9)) + (b.fire.lit ? 1 : 0) + (n < 5 ? -1 : n >= 12 ? 1 : 0) + (typeof hasWise === 'function' && hasWise(b, 'thought') ? 1 : 0) + (typeof wonderTries === 'function' ? wonderTries(b) : 0) - (typeof elderDrag === 'function' ? elderDrag(b) : 0)); }
 function councilEnd(R, b, D) {
   const p = someAdult(R, b), who = p ? nameOf(R, p) : 'An elder';

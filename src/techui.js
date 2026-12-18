@@ -36,14 +36,26 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'grit': case 'crumble': g.fillStyle = '#c2bcae'; for (let i = 0; i < 7; i++) g.fillRect(-10 + hash2(i, 1, 2) * 20, -6 + hash2(i, 3, 2) * 14, 2.5, 2.5); break;
     case 'shavings': case 'peel': g.strokeStyle = '#d8b884'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-8 + i * 8, 0, 4, 0, 5); g.stroke(); } break;
     case 'smooth': g.strokeStyle = '#d8d2c2'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 4); g.lineTo(12, 4); g.stroke(); break;
+    case 'cord': case 'tied': g.strokeStyle = '#d8b884'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 20; k++) { const xx = -12 + k * 1.2, yy = Math.sin(k * 1.2) * 3; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); if (res === 'tied') { g.fillStyle = '#9a9488'; g.beginPath(); g.arc(8, -6, 5, 0, 7); g.fill(); } break;
+    case 'mat': case 'net': case 'basket': g.strokeStyle = '#d8b884'; g.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 4, -10); g.lineTo(k * 4, 10); g.moveTo(-10, k * 4); g.lineTo(10, k * 4); g.stroke(); } break;
+    case 'dig': g.fillStyle = '#2a2018'; g.beginPath(); g.moveTo(-12, -2); g.quadraticCurveTo(0, 16, 12, -2); g.fill(); break;
+    case 'steam': case 'dried': case 'soak': for (let k = 0; k < 3; k++) { g.strokeStyle = res === 'soak' ? '#8cc8ec' : '#d8d8d8'; g.lineWidth = 2; g.beginPath(); g.moveTo(-6 + k * 6, 8); g.bezierCurveTo(-10 + k * 6, 0, -2 + k * 6, -4, -6 + k * 6, -11); g.stroke(); } break;
+    case 'fired': case 'shape': case 'slump': g.fillStyle = res === 'fired' ? '#c86a3a' : '#8a5a3e'; g.beginPath(); g.moveTo(-9, -8); g.lineTo(9, -8); g.lineTo(11, 2); g.lineTo(6, 9); g.lineTo(-6, 9); g.lineTo(-11, 2); g.closePath(); g.fill(); g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(0, -7, 7, 2, 0, 0, 7); g.fill(); break;
+    case 'melt': g.fillStyle = '#d89a30'; g.beginPath(); g.moveTo(-8, -6); g.quadraticCurveTo(0, -12, 8, -6); g.quadraticCurveTo(6, 4, 2, 10); g.quadraticCurveTo(-2, 4, -8, -6); g.fill(); break;
+    case 'crack': g.strokeStyle = '#2a1a10'; g.lineWidth = 2; g.fillStyle = '#9a9488'; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); g.beginPath(); g.moveTo(-3, -10); g.lineTo(2, -2); g.lineTo(-2, 4); g.lineTo(3, 10); g.stroke(); break;
+    case 'hot': case 'treat': case 'roast': case 'harden': case 'smoked': case 'catch': g.fillStyle = '#e07a3a'; g.beginPath(); g.moveTo(-6, 8); g.quadraticCurveTo(-8, -2, 0, -11); g.quadraticCurveTo(8, -2, 6, 8); g.fill(); g.fillStyle = '#ffd070'; g.beginPath(); g.ellipse(0, 4, 3, 5, 0, 0, 7); g.fill(); break;
+    case 'out': g.fillStyle = '#4a4a4a'; g.beginPath(); g.ellipse(0, 6, 11, 4, 0, 0, 7); g.fill(); g.strokeStyle = '#8cc8ec'; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -10); g.lineTo(-4, -2); g.moveTo(3, -12); g.lineTo(3, -4); g.stroke(); break;
+    case 'loose': g.strokeStyle = '#b8a070'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.quadraticCurveTo(-2, 10, 4, -4); g.quadraticCurveTo(8, -10, 12, 6); g.stroke(); break;
     case 'noStone': g.fillStyle = '#7c776c'; g.beginPath(); g.ellipse(0, 3, 13, 5, 0, 0, 7); g.fill(); grey(); break;
     default: grey(); }
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'spin', 'hold', 'move', 'turn', 'press', 'blow', 'erase'];
+const TQ_MODES = ['place', 'spin', 'hold', 'move', 'turn', 'press', 'blow', 'twist', 'wrap', 'weave', 'dig', 'erase'];
+const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
-function tqBody(g, p, x, y, a) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
+const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' };
+function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
   g.save();
   if (m === 'air') { for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(230,236,240,${.5 - k * .12})`; g.beginPath(); g.arc(x - 6 + k * 7, y + (k % 2 ? -3 : 3), 7 - k, 0, 7); g.fill(); } g.strokeStyle = 'rgba(230,236,240,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - 14, y, 4, -1, 1); g.stroke(); g.restore(); return; }
@@ -59,7 +71,31 @@ function tqBody(g, p, x, y, a) { const P = tqRot(tqShape(p), a, x, y), m = p.mat
   else if (m === 'fungus' && p.powder) { g.fillStyle = '#9a7a58'; path(); g.fill(); for (let k = 0; k < 18; k++) { g.fillStyle = k % 2 ? '#c4a27a' : '#6e5640'; const q = P[0], z = hash2(k, 4, 9), w = Math.max(...P.map(v => v[0])) - Math.min(...P.map(v => v[0])); g.fillRect(Math.min(...P.map(v => v[0])) + 6 + z * (w - 12), Math.max(...P.map(v => v[1])) - 3 - hash2(k, 5, 9) * 6, 2, 2); } }
   else if (m === 'fungus') { g.fillStyle = '#7a6248'; path(); g.fill(); g.strokeStyle = '#5e4a36'; g.lineWidth = 1.5; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(x, y + 12, 22 - k * 5, 24 - k * 6, a, Math.PI, 0); g.stroke(); } }
   else if (m === 'grass' || m === 'bark') { g.save(); path(); g.clip(); g.fillStyle = m === 'grass' ? '#a89050' : '#6e5038'; path(); g.fill(); for (let k = 0; k < 14; k++) { g.strokeStyle = m === 'grass' ? (k % 2 ? '#d6be76' : '#b89a50') : '#8a6a4a'; g.lineWidth = m === 'grass' ? 1.5 : 2.5; const q = tqRot([[-36, -6 + k * .9], [36, -5 + k * .85]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.quadraticCurveTo(x, y - 4 + hash2(k, 2, 3) * 8, q[1][0], q[1][1]); g.stroke(); } g.restore(); }
+  else if (m === 'fire') { g.fillStyle = '#2e2018'; path(); g.fill(); for (let k = 0; k < 9; k++) { const z = hash2(k, 3, 17), w = .5 + .5 * Math.sin(performance.now() / 260 + k); g.fillStyle = `rgba(255,${120 + 80 * w | 0},40,${.6 + .4 * w})`; g.beginPath(); g.arc(x - 30 + z * 60, y + 2 - hash2(k, 4, 17) * 6, 2.5 + 2 * hash2(k, 5, 17), 0, 7); g.fill(); }
+    tqFlame(g, x - 8, y - 3, .55); tqFlame(g, x + 10, y - 2, .45); }
+  else if (m === 'water') { const yb = Math.max(...ys); g.fillStyle = p.warm ? 'rgba(120,150,170,.8)' : 'rgba(58,120,168,.78)'; g.beginPath(); g.ellipse(x, yb - 5, 46, 7, 0, 0, 7); g.fill(); y = yb - 2; g.strokeStyle = 'rgba(200,230,250,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 30, y - 6); g.lineTo(x + 6, y - 6); g.moveTo(x + 14, y - 3); g.lineTo(x + 30, y - 3); g.stroke(); if (p.warm) for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgba(230,230,230,.5)'; g.beginPath(); g.moveTo(x - 14 + k * 14, y - 10); g.bezierCurveTo(x - 20 + k * 14, y - 18, x - 8 + k * 14, y - 22, x - 14 + k * 14, y - 30); g.stroke(); } }
+  else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
+    g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); }
+    if (p.glue) { g.fillStyle = 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
+  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...P.map(q => Math.abs(q[1] - y))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
+    g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = th + 1.5; g.beginPath(); drape.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
+    g.strokeStyle = col; g.lineWidth = th; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.stroke(); }
+  else if (TQ_COL[m]) { g.fillStyle = TQ_COL[m]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); g.save(); path(); g.clip();
+    if (m === 'cord') { g.strokeStyle = '#7a6036'; g.lineWidth = 1; for (let k = -90; k < 90; k += 5) { const q = tqRot([[k, -3], [k + 3, 3]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
+    else if (m === 'mat' || m === 'basket' || m === 'net') { g.strokeStyle = m === 'net' ? '#e6d2a0' : '#6e5a30'; g.lineWidth = m === 'net' ? 1 : 1.4; for (let k = -80; k < 80; k += m === 'net' ? 7 : 5) { const q = tqRot([[k, -30], [k + 10, 30]], a, x, y), q2 = tqRot([[k, 30], [k + 10, -30]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); if (m !== 'mat') { g.moveTo(q2[0][0], q2[0][1]); g.lineTo(q2[1][0], q2[1][1]); } g.stroke(); } }
+    else if (m === 'reed') { g.fillStyle = '#6e7a38'; for (let k = -50; k < 60; k += 22) { const q = tqRot([[k, 0]], a, x, y)[0]; g.fillRect(q[0] - 1, q[1] - 3, 2, 6); } }
+    else if (m === 'hide') { g.strokeStyle = '#5e4430'; g.lineWidth = 1; for (let k = -44; k < 44; k += 3) { const q = tqRot([[k, -3], [k + 1, -6]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
+    else if (m === 'clay') { if (p.fired) { g.fillStyle = 'rgba(200,106,58,.9)'; path(); g.fill(); } else if (p.dried) { g.fillStyle = 'rgba(200,150,100,.5)'; path(); g.fill(); } if (p.shape === 'pot') { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y - 13, 14, 3, a, 0, 7); g.fill(); }
+      if (p.cracked) { g.strokeStyle = '#2a1a10'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 8, y - 12); g.lineTo(x - 2, y - 2); g.lineTo(x - 6, y + 6); g.moveTo(x + 6, y - 10); g.lineTo(x + 10, y + 4); g.stroke(); } }
+    else if (m === 'resin' && p.molten) { g.fillStyle = 'rgba(255,220,140,.6)'; g.beginPath(); g.ellipse(x - 2, y - 2, 4, 2, 0, 0, 7); g.fill(); }
+    else if (m === 'bone') { g.fillStyle = '#d6ccb4'; g.beginPath(); g.arc(tqRot([[-24, 0]], a, x, y)[0][0], tqRot([[-24, 0]], a, x, y)[0][1], 5, 0, 7); g.arc(tqRot([[24, 0]], a, x, y)[0][0], tqRot([[24, 0]], a, x, y)[0][1], 5, 0, 7); g.fill(); }
+    g.restore(); }
   else { g.fillStyle = F ? F.col : '#999'; path(); g.fill(); }
+  if (p.wet > .1 && m !== 'water' && !(drape && drape.length > 1)) { g.fillStyle = `rgba(20,44,80,${.35 * Math.min(1, p.wet)})`; path(); g.fill(); g.fillStyle = 'rgba(200,230,255,.7)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(x - 8 + k * 8, Math.max(...ys) + 1 + k % 2 * 2, 1.4, 0, 7); g.fill(); } }
+  if (p.hardened > .1 && M.wood) { g.fillStyle = `rgba(30,18,8,${.45 * p.hardened})`; path(); g.fill(); }
+  if (p.smoked > .1 && m === 'hide') { g.fillStyle = `rgba(40,26,12,${.4 * p.smoked})`; path(); g.fill(); }
+  if (p.roast && m === 'root') { g.fillStyle = 'rgba(60,30,10,.45)'; path(); g.fill(); }
+  if (p.treat && m === 'flint') { g.fillStyle = `rgba(150,60,40,${.25 * p.treat})`; path(); g.fill(); }
   if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if ((p.heat || 0) > .15 || p.ember) { const h = p.heat || (p.ember ? 1.2 : 0); g.save(); g.globalAlpha = clamp(h / 2, .12, 1); g.translate(x, (Math.min(...ys) + Math.max(...ys)) / 2); g.scale(.45 + .35 * Math.min(1.5, h), .45 + .35 * Math.min(1.5, h)); tqGlow(g, 0, 0, h >= 1 ? 1 : .3); g.restore(); }
   g.restore(); }
 function tqArrow(g, x, y, dx, dy, w, col) { const L = Math.hypot(dx, dy); if (L < 1) return; const ux = dx / L, uy = dy / L; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx - ux * w * 2, y + dy - uy * w * 2); g.stroke();
@@ -83,39 +119,67 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'hold') tqHand(g, 0, 0, 1.1, '#efe6d0');
   else if (m === 'blow') { for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(-8 + k * 8, 0, 6 - k * 1.5, Math.PI * .7, Math.PI * 2.2); g.stroke(); } tqArrow(g, 4, 8, 10, 0, 2, '#efe6d0'); }
   else if (m === 'erase') { g.beginPath(); g.moveTo(-8, -8); g.lineTo(8, 8); g.moveTo(8, -8); g.lineTo(-8, 8); g.stroke(); }
+  else if (m === 'twist') { g.strokeStyle = TQ_GCOL.twist; g.beginPath(); for (let k = 0; k <= 40; k++) { const t = k / 40, xx = -11 + 22 * t, yy = Math.sin(t * 18) * 5; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); g.strokeStyle = '#efe6d0'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, -2); g.lineTo(12, -2); g.moveTo(-12, 2); g.lineTo(12, 2); g.stroke(); }
+  else if (m === 'wrap') { g.fillStyle = '#efe6d0'; g.fillRect(-12, -3, 24, 6); g.strokeStyle = TQ_GCOL.wrap; for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(k * 5, 0, 3, 8, .3, 0, 7); g.stroke(); } }
+  else if (m === 'weave') { g.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 7, -11); g.lineTo(k * 7, 11); g.stroke(); } g.strokeStyle = TQ_GCOL.weave; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.lineTo(12, -6); g.lineTo(-12, 0); g.lineTo(12, 0); g.lineTo(-12, 6); g.lineTo(12, 6); g.stroke(); }
+  else if (m === 'dig') { g.beginPath(); g.moveTo(-12, 4); g.lineTo(-6, 4); g.quadraticCurveTo(0, 14, 6, 4); g.lineTo(12, 4); g.stroke(); g.strokeStyle = TQ_GCOL.dig; g.lineWidth = 2.5; g.beginPath(); g.moveTo(8, -12); g.lineTo(0, 6); g.stroke(); }
   g.restore(); }
-function tqBg(g, place) { const bg = g.createLinearGradient(0, 0, 0, TQ_PH); bg.addColorStop(0, '#2a3229'); bg.addColorStop(1, '#3a3226'); g.fillStyle = bg; g.fillRect(0, 0, TQ_PW, TQ_PH);
+// the hourglass: how long a moment lasts (a little while, a good while, a long time)
+function tqHourglass(g, x, y, s, n) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = '#efe6d0'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(-7, -10); g.lineTo(7, -10); g.lineTo(-7, 10); g.lineTo(7, 10); g.closePath(); g.stroke();
+  g.fillStyle = '#f2b24a'; const h = [3, 6, 9][n - 1]; g.beginPath(); g.moveTo(-7 * h / 10, 10 - h); g.lineTo(7 * h / 10, 10 - h); g.lineTo(7, 10); g.lineTo(-7, 10); g.closePath(); g.fill(); g.restore(); }
+function tqBg(g, place, holes) { const bg = g.createLinearGradient(0, 0, 0, TQ_PH); bg.addColorStop(0, '#2a3229'); bg.addColorStop(1, '#3a3226'); g.fillStyle = bg; g.fillRect(0, 0, TQ_PW, TQ_PH);
   g.fillStyle = '#4a3d2c'; g.fillRect(0, TQ_GY, TQ_PW, TQ_PH - TQ_GY); for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(255,255,255,.05)'; g.fillRect(hash2(k, 1, 5) * TQ_PW, TQ_GY + 3 + hash2(k, 2, 5) * 20, 3, 2); }
-  if (place === 'stone') { const S = TQ_SLAB; g.fillStyle = '#6e695e'; g.beginPath(); g.moveTo(S.x0, S.y + 6); g.lineTo(S.x0 + 14, S.y); g.lineTo(S.x1 - 14, S.y); g.lineTo(S.x1, S.y + 6); g.lineTo(S.x1, TQ_GY + 2); g.lineTo(S.x0, TQ_GY + 2); g.closePath(); g.fill(); g.fillStyle = '#878175'; g.fillRect(S.x0 + 14, S.y, S.x1 - S.x0 - 28, 3); } }
+  if (place === 'stone') { const S = TQ_SLAB; g.fillStyle = '#6e695e'; g.beginPath(); g.moveTo(S.x0, S.y + 6); g.lineTo(S.x0 + 14, S.y); g.lineTo(S.x1 - 14, S.y); g.lineTo(S.x1, S.y + 6); g.lineTo(S.x1, TQ_GY + 2); g.lineTo(S.x0, TQ_GY + 2); g.closePath(); g.fill(); g.fillStyle = '#878175'; g.fillRect(S.x0 + 14, S.y, S.x1 - S.x0 - 28, 3); }
+  for (const h of holes || []) { g.fillStyle = '#231a12'; g.beginPath(); g.moveTo(h.x - h.w / 2 - 4, TQ_GY); g.lineTo(h.x - h.w / 2, TQ_GY + h.d); g.lineTo(h.x + h.w / 2, TQ_GY + h.d); g.lineTo(h.x + h.w / 2 + 4, TQ_GY); g.closePath(); g.fill();
+    g.fillStyle = '#5a4630'; g.beginPath(); g.ellipse(h.x - h.w / 2 - 8, TQ_GY - 1, 7, 3, 0, Math.PI, 0); g.ellipse(h.x + h.w / 2 + 8, TQ_GY - 1, 7, 3, 0, Math.PI, 0); g.fill(); } }
+// a soft thing lying on uneven things bends over them: where nothing holds it up, it hangs down as far as its length lets it
+function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.mat === 'mat' || p.mat === 'net' || o.hold || o.mv || o.pr || o.tn) return null;
+  const P = tqShape(p), xs = P.map(q => q[0]), L = (Math.max(...xs) - Math.min(...xs)) / 2, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0), th = Math.max(...P.map(q => q[1])), out = [], sup = [];
+  for (let sx = -L; sx <= L + .1; sx += Math.max(4, L / 10)) { const wx = o.x + sx * c, wy = o.y + sx * sn; let ys = wy; while (ys < TQ_GY + 60 && !polys.some(Q => tqInside([wx, ys + th + 1], Q))) ys += 1; out.push([wx, wy, ys, sx]); }
+  const held = out.map(q => q[2] - q[1] <= 3); if (!held.some(Boolean)) return null;
+  return out.map(([wx, wy, ys, sx], k) => { if (held[k]) return [wx, wy]; let d = 1e9; out.forEach((q, j) => { if (held[j]) d = Math.min(d, Math.abs(q[3] - sx)); }); return [wx, Math.min(ys, wy + d * .9)]; }); }
+function tqPolysOf(t, i, r, skip, end) { const st = t.steps[i], pOf = ref => (end ? r.post[ref] : r && r.pre[ref]) || tqFresh(ref, true, () => .5), me = skip ? pOf(skip.ref) : null;
+  const objs = end ? r.end.filter(o => !o.gone) : st.objs; return tqStatics(t.place, r ? (end ? r.holes : r.holes0) : []).map(x => x.poly).concat(objs.filter(q => q !== skip && q.ref !== 'air' && !tqPass(me, pOf(q.ref)) && pOf(q.ref).mat !== 'water').map(q => tqRot(tqShape(pOf(q.ref)), q.a || 0, q.x, q.y))); }
 // one picture: the scene as placed (with its motions), or a frame of it being played
+function tqStroke(g, gs, frac, pts0) { const pts = pts0 || gs.pts, n = Math.max(2, Math.ceil(pts.length * (frac == null ? 1 : frac))); if (pts.length < 2) return; g.save(); g.strokeStyle = TQ_GCOL[gs.k] || '#fff'; g.lineWidth = gs.k === 'dig' ? 3 : 2.2; g.lineCap = g.lineJoin = 'round'; if (frac == null) g.setLineDash([5, 4]);
+  g.beginPath(); pts.slice(0, n).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); const c0 = g.strokeStyle, w0 = g.lineWidth; g.strokeStyle = 'rgba(16,20,18,.8)'; g.lineWidth = w0 + 2.5; g.stroke(); g.strokeStyle = c0; g.lineWidth = w0; g.stroke(); g.setLineDash([]); const e = pts[n - 1];
+  if (frac != null) tqHand(g, e[0] + 2, e[1] - 12, .8, 'rgba(239,230,208,.9)'); else { g.save(); g.translate(pts[0][0], pts[0][1]); g.fillStyle = 'rgba(20,26,22,.7)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore(); tqModeIcon(g, gs.k, pts[0][0], pts[0][1], .42); } g.restore(); }
 function tqPanel(cv, t, i, r, view) {
-  const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); tqBg(g, t.place);
-  const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, firstEv = r && r.ev.length ? Math.min(...r.ev.map(e => e.f)) : 99;
-  if (after && r) { for (const o of r.end) { const p = r.post[o.ref]; if (p) tqBody(g, p, o.x, o.y, o.a); } }
-  else st.objs.forEach((o, k) => { const pre = view && view.fresh ? {} : (r && r.pre) || {}, at = r ? tqChangeAt(r, o.ref) : 99, p0 = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5);
-    let p = p0; if (frame && r) { const b0 = pre[o.ref] || {}, hs = r.ev.filter(e => e.k === 'heat' && e.on === o.ref && e.f <= view.f), fl = r.ev.some(e => e.k === 'flame' && e.on === o.ref && e.f <= view.f), h = hs.length ? hs[hs.length - 1].h : b0.heat || 0; // warmth, glow and flame come when their own moment comes
-      p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
-    if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
-  if (frame && r) { // things that came off, and what flies
-    for (const nb of r.born) { const e = r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - Math.sin(q * Math.PI) * 30, nb.a * q); }
+  const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, late = frame && view.f > TQ_N + 2;
+  tqBg(g, t.place, r ? (after || late ? r.holes : r.holes0) : []);
+  if (after && r) { const polys = tqPolysOf(t, i, r, null, true); for (const o of r.end) { const p = r.post[o.ref]; if (!p || o.gone || p.gone) continue; tqBody(g, p, o.x, o.y, o.a, tqDrape(o, p, tqPolysOf(t, i, r, o, true))); } }
+  else { const pre = view && view.fresh ? {} : (r && r.pre) || {};
+    st.objs.forEach((o, k) => { const at = r ? tqChangeAt(r, o.ref) : 99, p0 = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5);
+      if (frame && r && r.ev.some(e => e.k === 'gone' && e.on === o.ref && e.f <= view.f)) return; // twisted, woven, tied or burnt away by now
+      let p = p0; if (frame && r) { const b0 = pre[o.ref] || {}, hs = r.ev.filter(e => e.k === 'heat' && e.on === o.ref && e.f <= view.f), fl = r.ev.some(e => e.k === 'flame' && e.on === o.ref && e.f <= view.f), h = hs.length ? hs[hs.length - 1].h : b0.heat || 0; // warmth, glow and flame come when their own moment comes
+        p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0];
+      tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
+      if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
+    for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N) tqStroke(g, gs, view.f / TQ_N); }
+  if (frame && r) { // things that came off or were made, and what flies
+    for (const nb of r.born) { const e = nb.e || r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; if (r.ev.some(x => x.k === 'gone' && x.on === nb.p.id && x.f <= view.f)) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - (nb.e ? 0 : Math.sin(q * Math.PI) * 30), nb.a * q); }
     for (const e of r.ev) { const q = view.f - e.f; if (q < 0) continue;
       if (e.k === 'spark' && q < 30) { const k = Math.min(e.path.length - 1, Math.floor(q * 1.6)); for (let j = Math.max(0, k - 3); j <= k; j++) { g.fillStyle = `rgba(255,${200 + j * 2},110,${(j - k + 4) / 4})`; g.beginPath(); g.arc(e.path[j][0], e.path[j][1], 1.8, 0, 7); g.fill(); } }
-      if ((e.k === 'hit' || e.k === 'bruise') && q < 6) { g.strokeStyle = `rgba(255,255,255,${1 - q / 6})`; g.lineWidth = 2; g.beginPath(); g.arc(e.x, e.y, 4 + q * 3, 0, 7); g.stroke(); }
+      if ((e.k === 'hit' || e.k === 'bruise' || e.k === 'crack') && e.x != null && q < 6) { g.strokeStyle = `rgba(255,255,255,${1 - q / 6})`; g.lineWidth = 2; g.beginPath(); g.arc(e.x, e.y, 4 + q * 3, 0, 7); g.stroke(); }
+      if (e.k === 'made' && q < 12) { g.strokeStyle = `rgba(255,240,190,${1 - q / 12})`; g.lineWidth = 2; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.moveTo(e.x + Math.cos(a) * (8 + q), e.y + Math.sin(a) * (8 + q)); g.lineTo(e.x + Math.cos(a) * (13 + q * 1.5), e.y + Math.sin(a) * (13 + q * 1.5)); g.stroke(); } }
+      if ((e.k === 'steam' || e.k === 'hiss') && e.x != null && q < 24) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(235,235,235,${.6 * (1 - q / 24)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x - 6 + k * 6, e.y); g.bezierCurveTo(e.x - 12 + k * 6, e.y - q, e.x + k * 6, e.y - q * 1.4, e.x - 6 + k * 6, e.y - q * 2); g.stroke(); }
       if (e.k === 'dust' && e.x != null && q < 20) for (let k = 0; k < 10; k++) { g.fillStyle = `rgba(196,162,122,${1 - q / 20})`; g.fillRect(e.x + (hash2(k, 7, 9) - .5) * 5 * q, e.y - q * .6 + q * q * .04 * hash2(k, 8, 9), 2.5, 2.5); }
+      if (e.k === 'dig' && q < 16) for (let k = 0; k < 10; k++) { g.fillStyle = '#6a5236'; g.fillRect(e.x + (hash2(k, 5, 19) - .5) * 6 * q, e.y - 2 - q * 1.5 * hash2(k, 6, 19) + q * q * .08, 3, 3); }
       if ((e.k === 'grit' || e.k === 'shave') && q < 16) for (let k = 0; k < 8; k++) { g.fillStyle = e.k === 'shave' ? '#d8b884' : '#c2bcae'; g.fillRect(e.x + (hash2(k, 5, 9) - .5) * 4 * q, e.y + q * q * .3 * hash2(k, 6, 9), 2.5, 2.5); }
       if ((e.k === 'smoke' || e.k === 'ember') && e.x != null) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * Math.max(0, 1 - q / 30)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + k * 5, e.y); g.bezierCurveTo(e.x - 8 + k * 5, e.y - q, e.x + 8 + k * 5, e.y - q * 1.5, e.x + k * 5, e.y - q * 2.2); g.stroke(); }
       if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
+  if (st.dur > 1 && !frame) tqHourglass(g, 18, TQ_PH - 18, .8, st.dur);
   if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
   g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
 // when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
-function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && e.k === 'dust').map(e => e.f); if (own.length) return Math.min(...own);
-  const strip = q => q && Object.assign({}, q, { heat: 0, ember: 0, flame: 0, burnt: 0 }), pre = strip(r.pre[ref]), post = strip(r.post[ref]); if (pre && post && JSON.stringify(pre) === JSON.stringify(post)) return 0;
+function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && !/heat|ember|flame|gone/.test(e.k)).map(e => e.f); if (own.length) return Math.min(...own);
+  const strip = q => q && Object.assign({}, q, { heat: 0, ember: 0, flame: 0, burnt: 0, gone: 0, fromFire: 0, ash: 0 }), pre = strip(r.pre[ref]), post = strip(r.post[ref]); if (pre && post && JSON.stringify(pre) === JSON.stringify(post)) return 0;
   const hits = r.ev.filter(e => /hit|flake|split|bruise|grit|shave|smash|tock/.test(e.k)).map(e => e.f); return hits.length ? Math.min(...hits) + 1 : TQ_N; }
 // where things are, for clicking: their outlines as placed
 function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.length - 1; k >= 0; k--) { const o = st.objs[k], p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5), P = tqRot(tqShape(p), o.a || 0, o.x, o.y);
   if (tqInside([x, y], P) || Math.hypot(x - o.x, y - o.y) < 12) return o; } return null; }
-function tqSettleIn(t, i, r, o) { const st = t.steps[i], polys = tqStatics(t.place).map(s => s.poly).concat(st.objs.filter(q => q !== o && q.ref !== 'air').map(q => tqRot(tqShape((r && r.pre[q.ref]) || tqFresh(q.ref, true, () => .5)), q.a || 0, q.x, q.y)));
-  tqSettle(o, tqShape((r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5)), polys); }
+function tqSettleIn(t, i, r, o) { tqSettle(o, tqShape((r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5)), tqPolysOf(t, i, r, o)); }
 // a thing stays where it is put: if it would fall from there, a hand holds it; close to resting, it settles
 function tqPut(t, i, r, o) { if (o.ref === 'air' || o.mv || o.tn || o.pr) return; const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
 function tqHand(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath();
@@ -162,12 +226,15 @@ function tqSketchArrow(g, x, y, dx, dy, ink, w, col) { const L = Math.hypot(dx, 
 function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i]; if (!st.objs.length) { tqScratch(g, [[cx - 14, cy], [cx + 14, cy]], ink, 1.5, false, null, i); return; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const o of st.objs) { grow(o.x - 30, o.y - (o.hold ? 48 : 24)); grow(o.x + 30, o.y + 18); if (o.mv) grow(o.x + o.mv.dx, o.y + o.mv.dy); if (o.pr) grow(o.x + o.pr.dx * .6, o.y + o.pr.dy * .6); }
+  for (const gs of st.g || []) for (const q of gs.pts) grow(q[0], q[1]);
   const s = Math.min(TQ_VW / (x1 - x0), TQ_VH / (y1 - y0), .85), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, X = x => cx + (x - mx) * s, Y = y => cy + (y - my) * s;
   const ground = TQ_GY - 4; if (ground < y1 + 10) tqScratch(g, [[X(x0) - 4, Y(ground) + 4], [X(x1) + 4, Y(ground) + 4]], ink, 1, false, ink.dark, i + 40);
   st.objs.forEach((o, k) => { const p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5); tqSketchThing(g, p, X(o.x), Y(o.y), o.a || 0, s, ink, i * 10 + k); if (o.hold && o.ref !== 'air') tqHand(g, X(o.x) + 3, Y(o.y) - 22 * s - 6, .7, ink.dark); });
   st.objs.forEach(o => { if (o.mv) { const f = tqForce('move', Math.hypot(o.mv.dx, o.mv.dy)); tqSketchArrow(g, X(o.x), Y(o.y), o.mv.dx * s, o.mv.dy * s, ink, 1.5 + f.lvl * .8, ink.dark); }
     if (o.pr) { const f = tqForce('press', Math.hypot(o.pr.dx, o.pr.dy) * .6); tqSketchArrow(g, X(o.x), Y(o.y), o.pr.dx * .6 * s, o.pr.dy * .6 * s, ink, 2.5 + f.lvl * 1.4, ink.dark); }
-    if (o.tn) { g.strokeStyle = ink.dark; g.lineWidth = 1.8; for (let j = 0; j < Math.min(3, Math.ceil(Math.abs(o.tn))); j++) { g.beginPath(); g.ellipse(X(o.x), Y(o.y), 12 + j * 4, 4 + j * 1.2, 0, .4, 5.9, o.tn < 0); g.stroke(); } } }); }
+    if (o.tn) { g.strokeStyle = ink.dark; g.lineWidth = 1.8; for (let j = 0; j < Math.min(3, Math.ceil(Math.abs(o.tn))); j++) { g.beginPath(); g.ellipse(X(o.x), Y(o.y), 12 + j * 4, 4 + j * 1.2, 0, .4, 5.9, o.tn < 0); g.stroke(); } } });
+  (st.g || []).forEach((gs, k) => tqScratch(g, gs.pts.filter((_, j) => j % 2 === 0 || j === gs.pts.length - 1).map(([x, y]) => [X(x), Y(y)]), ink, 1.4, false, ink.dark, 60 + k));
+  if (st.dur > 1) { g.save(); g.globalAlpha = ink.a; tqScratch(g, [[cx + TQ_VW / 2 - 14, cy + TQ_VH / 2 - 18], [cx + TQ_VW / 2 - 4, cy + TQ_VH / 2 - 18], [cx + TQ_VW / 2 - 14, cy + TQ_VH / 2 - 4], [cx + TQ_VW / 2 - 4, cy + TQ_VH / 2 - 4]], ink, 1.4, true, ink.dark, 70); g.restore(); } }
 function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr = devicePixelRatio || 1; if (cv.width !== TQ_DW * dpr) { cv.width = TQ_DW * dpr; cv.height = TQ_DH * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const b = R.band, surf = tqSurface(t), ink = tqInk(surf, tqFade(R, b, t)); tqSurfaceBg(g, surf);
   const n = t.steps.length, at = t.steps.map((_, i) => tqSpot(t, i));
@@ -193,7 +260,7 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', erase: 'rub out a motion, then the hand, then the thing' }[m];
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
     const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
@@ -207,8 +274,9 @@ function renderTech() {
     cvD.addEventListener('pointerup', () => { if (!dd) return; const i = dd.i; dd = null; Q.sel = i; renderTech(); }); }
   t.steps.forEach((st, i) => { if (i !== Q.sel) return; const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_PW * TQ_Z + 'px'; cv.style.height = TQ_PH * TQ_Z + 'px'; card.appendChild(cv);
     const R0 = (run || ideal).log[i]; tqPanel(cv, t, i, R0, run ? { after: 1, badge: 1 } : { badge: seen.has(i), fresh: !tqAllSeenBefore(seen, i) }); cv.dataset.i = i; cv.classList.add('m-' + Q.mode);
-    const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this picture" data-x>✕</button>`;
+    const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="how long this moment lasts: a little while, a good while, a long time" data-dur></button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this picture" data-x>✕</button>`;
     tools.querySelector('[data-see]').onclick = () => tqPlay(t, run || ideal, i);
+    { const hb = tools.querySelector('[data-dur]'), hc = document.createElement('canvas'); hc.width = hc.height = 40; hc.style.width = hc.style.height = '20px'; tqHourglass(hc.getContext('2d'), 20, 20, 1.6, st.dur || 1); hb.appendChild(hc); hb.onclick = () => { st.dur = ((st.dur || 1) % 3) + 1; tqEdited(t); }; }
     tools.querySelector('[data-dup]').onclick = () => { t.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(st))); Q.sel = i + 1; tqEdited(t); };
     tools.querySelector('[data-l]').onclick = () => { if (i) { t.steps.splice(i - 1, 0, t.steps.splice(i, 1)[0]); Q.sel = i - 1; tqEdited(t); } };
     tools.querySelector('[data-r]').onclick = () => { if (i < t.steps.length - 1) { t.steps.splice(i + 1, 0, t.steps.splice(i, 1)[0]); Q.sel = i + 1; tqEdited(t); } };
@@ -216,20 +284,24 @@ function renderTech() {
     const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_PW / r.width, y: (e.clientY - r.top) * TQ_PH / r.height }; };
     let drag = null; const preR = ideal.log[i];
     const redraw = () => { tqPanel(cv, t, i, preR, { fresh: !tqAllSeenBefore(seen, i) }); tqDrawing(cvD, t, ideal, i); };
-    cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e); let o = tqHitObj(t, i, preR, p.x, p.y);
+    cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e);
+      if (TQ_GCOL[Q.mode]) { st.g = st.g || []; const gs = { k: Q.mode, pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // a stroke of the hand: twist, wrap, weave, dig
+      if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
+      let o = tqHitObj(t, i, preR, p.x, p.y);
       if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
       if (!o) return; tqCap(cv, e);
       if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; if (o.ref === 'air') st.objs.splice(st.objs.indexOf(o), 1); } else if (o.hold) { o.hold = null; tqSettleIn(t, i, preR, o); } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'hold') { if (o.ref === 'air') return; o.hold = o.hold ? null : 1; if (!o.hold) tqSettleIn(t, i, preR, o); return tqEdited(t); }
       if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, ang: Math.atan2(p.y - o.y, p.x - o.x), sweep: 0 }; });
     cv.addEventListener('pointermove', e => { if (!drag) return; const p = at(e), o = drag.o;
+      if (drag.gs) { const pts = drag.gs.pts, l = pts[pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 4 && pts.length < 80) pts.push([Math.round(p.x), Math.round(p.y)]); return redraw(); }
       if (Q.mode === 'place') { const ox = o.x, oy = o.y; o.x = clamp(drag.ox + p.x - drag.x0, 8, TQ_PW - 8); o.y = clamp(drag.oy + p.y - drag.y0, 8, TQ_GY); if (o.mv) { o.mv.dx = Math.round(o.mv.dx + ox - o.x); o.mv.dy = Math.round(o.mv.dy + oy - o.y); } } // a move keeps aiming at the same place
       else if (Q.mode === 'move' || Q.mode === 'blow') { let dx = p.x - o.x, dy = p.y - o.y; const L = Math.hypot(dx, dy); if (L > 160) { dx *= 160 / L; dy *= 160 / L; } o.mv = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'press') { let dx = (p.x - o.x) / .6, dy = (p.y - o.y) / .6; const L = Math.hypot(dx, dy); if (L > 90) { dx *= 90 / L; dy *= 90 / L; } o.pr = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'spin') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.ang = a; o.a = ((o.a || 0) + d) % 6.283; }
       else if (Q.mode === 'turn') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
       redraw(); });
-    cv.addEventListener('pointerup', () => { if (!drag) return; const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
+    cv.addEventListener('pointerup', () => { if (!drag) return; if (drag.gs) { const gs = drag.gs; drag = null; if (gs.pts.length < 3 || tqStrokeLen(gs.pts) < 14) st.g.splice(st.g.indexOf(gs), 1); return tqEdited(t); } const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'place') tqPut(t, i, preR, o);
       if (Q.mode === 'spin' && !o.mv && !o.tn && !o.pr && !o.hold) tqSettleIn(t, i, preR, o);
       if (o.mv && Math.hypot(o.mv.dx, o.mv.dy) < 8) o.mv = null; if (o.pr && Math.hypot(o.pr.dx, o.pr.dy) < 10) o.pr = null; if (o.tn) o.tn = clamp(o.tn, -12, 12);
@@ -240,11 +312,12 @@ function renderTech() {
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
     strip.appendChild(card); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
-    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air').map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
+    t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
   // the heaps, things that came off in earlier pictures, and a puff of air
   const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach(r => r.born.forEach(nb => outs.push(nb.p)));
   for (const k of tqShelf(b).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
-    if (k === 'air' || k.startsWith('o:')) { const p = k === 'air' ? { mat: 'air', shape: 'whole', id: 'air' } : outs.find(q => q.id === k); g.translate(21, 21); g.scale(.55, .55); tqBody(g, p, 0, 0, 0); el.appendChild(c); el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : `what came off in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k !== 'air') el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
+    if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); el.appendChild(c);
+      el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : k === 'fire' ? 'the camp fire: put things in it or hold them over it' : k === 'water' ? 'water: things put in it soak' : `made in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k.startsWith('o:')) el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
     else { const n = tqHave(b, k); el.appendChild(iconCanvas(k, 42, n < 1)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = itemName(k); }
     makeDraggable(el, k); tqTouchDrag(el, k); el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
   const who = $('tqWho'); who.innerHTML = ''; const ad = b.people.filter(p => p.age >= 12); if (!ad.some(p => p.id === Q.pid)) Q.pid = (tqKnowers(b, t)[0] || ad.slice().sort((x, y) => (y.apt ? y.apt.hands : 0) - (x.apt ? x.apt.hands : 0))[0] || {}).id;
@@ -268,11 +341,33 @@ function renderTech() {
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); g.scale(.6, .6); tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
-    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
+    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['build', 'build']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
+    if (!tqAccepted(t)) prod.appendChild(tqCouncilBtn(t)); else {
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="the makers keep this many">${tqHas(b, t)} / ${t.keep || 0}</output><button data-k="1" title="more">+</button>`;
-    k.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { t.keep = Math.max(0, Math.min(20, (t.keep || 0) + +x.dataset.k)); renderTech(); }); prod.appendChild(k); }
-  else prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
+    k.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { t.keep = Math.max(0, Math.min(20, (t.keep || 0) + +x.dataset.k)); renderTech(); }); prod.appendChild(k); prod.appendChild(tqCouncilBtn(t)); } }
+  if (known && ideal.fire && t.who) prod.appendChild(tqCouncilBtn(t));
+  if (!prod.children.length) prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
 }
+// the council's mark on a method: three people round a fire, with how they decided
+function tqCouncilIcon(g, x, y, s, st) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#ff9a3a'; g.beginPath(); g.moveTo(-3, 6); g.quadraticCurveTo(0, -4, 3, 6); g.fill();
+  g.fillStyle = '#efe6d0'; for (const [hx, hy] of [[-10, 2], [0, -8], [10, 2]]) { g.beginPath(); g.arc(hx, hy, 3.2, 0, 7); g.fill(); g.beginPath(); g.ellipse(hx, hy + 7, 4, 3, 0, Math.PI, 0); g.fill(); }
+  if (st === 'yes') { g.strokeStyle = '#8fd07a'; g.lineWidth = 3; g.beginPath(); g.moveTo(4, 10); g.lineTo(8, 14); g.lineTo(15, 5); g.stroke(); }
+  else if (st === 'better') { g.fillStyle = '#f2b24a'; g.font = 'bold 13px system-ui'; g.fillText('?', 8, 15); }
+  else if (st === 'aside') { g.strokeStyle = '#a9a48f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(5, 6); g.lineTo(14, 15); g.moveTo(14, 6); g.lineTo(5, 15); g.stroke(); }
+  g.restore(); }
+function tqCouncilBtn(t) { const st = tqCouncilState(t), bt = document.createElement('button'); bt.className = 'tqcouncil ' + st; const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqCouncilIcon(c.getContext('2d'), 30, 30, 1.6, st); bt.appendChild(c);
+  bt.title = { none: 'Someone must do it for real before the council can talk it over', new: 'Not talked over yet: only those who tried it know it. Bring it to the council', better: 'The council asked for a better way: change it or show it works, then bring it again', aside: 'The council set it aside', yes: 'The council accepted it: the makers can do it, and it is taught at gatherings' }[st];
+  bt.onclick = () => { closeTech(); openLab(); }; return bt; }
+// in the council: the ways of doing things that people have worked out, to be talked over
+function tqCouncilBox(el, b) { const ts = (b.techs || []).filter(t => t.who && tqCouncilState(t) !== 'aside'); if (!ts.length) return;
+  const d = document.createElement('div'); d.className = 'pend tqcbox'; d.innerHTML = '<h3>Ways of doing things</h3><p class="note">A way someone worked out at the bench spreads only once the council accepts it: then the makers do it every day and those who know it show the others.</p>';
+  for (const t of ts) { const st = tqCouncilState(t), row = document.createElement('div'); row.className = 'st'; const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqCouncilIcon(c.getContext('2d'), 30, 30, 1.6, st); row.appendChild(c);
+    const name = t.name || tqLabel(b, t), how = st === 'yes' ? 'accepted' : st === 'better' ? 'they asked for a surer or better way' : `worked out by ${t.who}, ${t.okN || 0} of ${t.tries || 0} tries worked`;
+    row.insertAdjacentHTML('beforeend', `<span><b>${esc(name[0].toUpperCase() + name.slice(1))}</b> <small>${esc(how)}</small></span>`);
+    if (st !== 'yes') { const go = document.createElement('button'); go.className = 'primary'; go.textContent = 'Talk it over'; go.disabled = (b.tries || 0) <= 0; go.title = go.disabled ? 'no topics left tonight' : 'costs one topic'; go.onclick = () => { const r = tqCouncilTalk(R, b, t); if (r.text) { ui.lab.last = { ok: r.v === 'yes', text: r.text }; } renderLab(); if (typeof refreshTalk === 'function') refreshTalk(true); }; row.appendChild(go); }
+    const ab = document.createElement('button'); ab.textContent = 'Set aside'; ab.onclick = () => { tqSetAside(b, t); renderLab(); }; row.appendChild(ab);
+    const op = document.createElement('button'); op.textContent = 'See it'; op.onclick = () => { closeLab(); openTech(t.id); }; row.appendChild(op); d.appendChild(row); }
+  el.appendChild(d); }
 function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new AudioContext()), n = ac.createBufferSource(), bf = ac.createBuffer(1, 2400, 48000), d = bf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260); n.buffer = bf; const g = ac.createGain(); g.gain.value = .35; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; n.connect(bp).connect(g).connect(ac.destination); n.start(); } catch (e) {} }
 // what has been watched since the method was last changed: results stay hidden until then, so nothing shows before it happens
 function tqSeen(t) { return t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); }

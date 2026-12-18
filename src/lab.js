@@ -100,6 +100,7 @@ function renderLab() {
     if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
     if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
   } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again ${meetWhen(R, b)}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';
+  if (typeof tqCouncilBox === 'function') tqCouncilBox($('lPend'), b); // methods worked out at the bench wait here to be talked over
   // inventory, by group
   const box = $('lInv'); box.innerHTML = '';
   for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
