@@ -6071,7 +6071,7 @@ const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; }
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
-function tqHave(b, k) { if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return 9; if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
+function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return 9; if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 function tqShelf(b) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || k === 'pebble' || k === 'stick') out.push(k);
   for (const f in b.finds) if (b.finds[f].n >= 1) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); return out; }
 const tqPlaceOk = (R, b, place) => place !== 'stone' || (typeof flatNear === 'function' && flatNear(R, b.camp, 3) >= 0);
@@ -6113,7 +6113,7 @@ function tqShape(p) {
   if (m === 'clay') return p.shape === 'pot' ? [[-18, -16], [18, -16], [22, 4], [14, 14], [-14, 14], [-22, 4]] : ell(18 * sc, 12 * sc, 12, .12);
   if (m === 'resin') return ell(9, 6, 10, .15); if (m === 'charcoal') return ell(12, 8, 10, .2); if (m === 'bone') return [[-26, -3], [-22, -6], [22, -6], [26, -3], [26, 3], [22, 6], [-22, 6], [-26, 3]];
   if (m === 'fire') return [[-38, 8], [-26, -3], [0, -7], [26, -3], [38, 8]];
-  if (m === 'water') return [[-44, 0], [44, 0], [38, 9], [-38, 9]];
+  if (m === 'water') return [[-52, -12], [52, -12], [50, 9], [-50, 9]]; // a pool: things placed in it sink to the bottom and stay wet
   if (m === 'tool' && p.parts) { const pts = []; for (const q of p.parts) for (const v of tqRot(tqShape(q), q.a || 0, q.dx || 0, q.dy || 0)) pts.push(v); return tqHull(pts); }
   return ell(12, 10, 10, .1);
 }
@@ -8893,7 +8893,7 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
   g.save();
   if (m === 'air') { for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(230,236,240,${.5 - k * .12})`; g.beginPath(); g.arc(x - 6 + k * 7, y + (k % 2 ? -3 : 3), 7 - k, 0, 7); g.fill(); } g.strokeStyle = 'rgba(230,236,240,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - 14, y, 4, -1, 1); g.stroke(); g.restore(); return; }
-  g.fillStyle = 'rgba(0,0,0,.22)'; const xs = P.map(q => q[0]), ys = P.map(q => q[1]); g.beginPath(); g.ellipse((Math.min(...xs) + Math.max(...xs)) / 2 + 3, Math.max(...ys) + 2, (Math.max(...xs) - Math.min(...xs)) / 2, 3, 0, 0, 7); g.fill();
+  const xs = P.map(q => q[0]), ys = P.map(q => q[1]); g.fillStyle = m === 'water' ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse((Math.min(...xs) + Math.max(...xs)) / 2 + 3, Math.max(...ys) + 2, (Math.max(...xs) - Math.min(...xs)) / 2, 3, 0, 0, 7); g.fill();
   if (M.stone) { const sk = TQ_SKIN[m] || TQ_SKIN.find; g.fillStyle = p.shape === 'flake' ? sk[1] : F ? F.col : sk[0]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke();
     if (p.shape !== 'flake') { g.save(); path(); g.clip(); g.fillStyle = 'rgba(255,255,255,.13)'; g.beginPath(); g.ellipse(x - 6, y - 6, 14, 6, a - .2, 0, 7); g.fill();
       for (const sc of p.scars || []) { const [qx, qy] = tqRot([sc], a, x, y)[0]; g.fillStyle = sk[1]; g.beginPath(); g.ellipse(qx, qy, 8, 6, 0, 0, 7); g.fill(); }
@@ -8907,7 +8907,12 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
   else if (m === 'grass' || m === 'bark') { g.save(); path(); g.clip(); g.fillStyle = m === 'grass' ? '#a89050' : '#6e5038'; path(); g.fill(); for (let k = 0; k < 14; k++) { g.strokeStyle = m === 'grass' ? (k % 2 ? '#d6be76' : '#b89a50') : '#8a6a4a'; g.lineWidth = m === 'grass' ? 1.5 : 2.5; const q = tqRot([[-36, -6 + k * .9], [36, -5 + k * .85]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.quadraticCurveTo(x, y - 4 + hash2(k, 2, 3) * 8, q[1][0], q[1][1]); g.stroke(); } g.restore(); }
   else if (m === 'fire') { g.fillStyle = '#2e2018'; path(); g.fill(); for (let k = 0; k < 9; k++) { const z = hash2(k, 3, 17), w = .5 + .5 * Math.sin(performance.now() / 260 + k); g.fillStyle = `rgba(255,${120 + 80 * w | 0},40,${.6 + .4 * w})`; g.beginPath(); g.arc(x - 30 + z * 60, y + 2 - hash2(k, 4, 17) * 6, 2.5 + 2 * hash2(k, 5, 17), 0, 7); g.fill(); }
     tqFlame(g, x - 8, y - 3, .55); tqFlame(g, x + 10, y - 2, .45); }
-  else if (m === 'water') { const yb = Math.max(...ys); g.fillStyle = p.warm ? 'rgba(120,150,170,.8)' : 'rgba(58,120,168,.78)'; g.beginPath(); g.ellipse(x, yb - 5, 46, 7, 0, 0, 7); g.fill(); y = yb - 2; g.strokeStyle = 'rgba(200,230,250,.6)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 30, y - 6); g.lineTo(x + 6, y - 6); g.moveTo(x + 14, y - 3); g.lineTo(x + 30, y - 3); g.stroke(); if (p.warm) for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgba(230,230,230,.5)'; g.beginPath(); g.moveTo(x - 14 + k * 14, y - 10); g.bezierCurveTo(x - 20 + k * 14, y - 18, x - 8 + k * 14, y - 22, x - 14 + k * 14, y - 30); g.stroke(); } }
+  else if (m === 'water') { // a liquid: see-through, with a moving surface, drawn over what lies in it
+    const xs0 = P.map(q => q[0]), x0 = Math.min(...xs0), x1 = Math.max(...xs0), yt = Math.min(...ys), yb = Math.max(...ys), tm = performance.now() / 500;
+    g.beginPath(); g.moveTo(x0 + 2, yb); for (let k = 0; k <= 24; k++) { const xx = x0 + (x1 - x0) * k / 24; g.lineTo(xx, yt + 2 + Math.sin(tm + k * .9) * 1.2); } g.lineTo(x1 - 2, yb); g.closePath();
+    const gr = g.createLinearGradient(0, yt, 0, yb); gr.addColorStop(0, p.warm ? 'rgba(140,165,180,.55)' : 'rgba(70,140,190,.5)'); gr.addColorStop(1, p.warm ? 'rgba(90,110,120,.65)' : 'rgba(30,80,130,.7)'); g.fillStyle = gr; g.fill();
+    g.strokeStyle = 'rgba(210,235,250,.75)'; g.lineWidth = 1.4; g.beginPath(); for (let k = 0; k <= 24; k++) { const xx = x0 + (x1 - x0) * k / 24, yy = yt + 2 + Math.sin(tm + k * .9) * 1.2; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke();
+    if (p.warm) for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgba(230,230,230,.5)'; g.beginPath(); g.moveTo(x - 14 + k * 14, yt - 2); g.bezierCurveTo(x - 20 + k * 14, yt - 10, x - 8 + k * 14, yt - 14, x - 14 + k * 14, yt - 22); g.stroke(); } }
   else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
     g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); }
     if (p.glue) { g.fillStyle = 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
@@ -8983,14 +8988,15 @@ function tqPanel(cv, t, i, r, view) {
   const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, late = frame && view.f > TQ_N + 2;
   tqBg(g, t.place, r ? (after || late ? r.holes : r.holes0) : []);
-  if (after && r) { const polys = tqPolysOf(t, i, r, null, true); for (const o of r.end) { const p = r.post[o.ref]; if (!p || o.gone || p.gone) continue; tqBody(g, p, o.x, o.y, o.a, tqDrape(o, p, tqPolysOf(t, i, r, o, true))); } }
-  else { const pre = view && view.fresh ? {} : (r && r.pre) || {};
+  if (after && r) { const polys = tqPolysOf(t, i, r, null, true); const ws = []; for (const o of r.end) { const p = r.post[o.ref]; if (!p || o.gone || p.gone) continue; if (p.mat === 'water') { ws.push([p, o]); continue; } tqBody(g, p, o.x, o.y, o.a, tqDrape(o, p, tqPolysOf(t, i, r, o, true))); } for (const [p, o] of ws) tqBody(g, p, o.x, o.y, o.a); }
+  else { const pre = view && view.fresh ? {} : (r && r.pre) || {}; let late0 = null;
     st.objs.forEach((o, k) => { const at = r ? tqChangeAt(r, o.ref) : 99, p0 = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5);
       if (frame && r && r.ev.some(e => e.k === 'gone' && e.on === o.ref && e.f <= view.f)) return; // twisted, woven, tied or burnt away by now
       let p = p0; if (frame && r) { const b0 = pre[o.ref] || {}, hs = r.ev.filter(e => e.k === 'heat' && e.on === o.ref && e.f <= view.f), fl = r.ev.some(e => e.k === 'flame' && e.on === o.ref && e.f <= view.f), h = hs.length ? hs[hs.length - 1].h : b0.heat || 0; // warmth, glow and flame come when their own moment comes
         p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0];
-      tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
+      if (p.mat === 'water') { (late0 = late0 || []).push([p, pos]); return; } tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
       if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
+    for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
     for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
     for (const nb of r.born) { const e = nb.e || r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; if (r.ev.some(x => x.k === 'gone' && x.on === nb.p.id && x.f <= view.f)) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - (nb.e ? 0 : Math.sin(q * Math.PI) * 30), nb.a * q); }
