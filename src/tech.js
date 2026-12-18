@@ -392,8 +392,10 @@ function tqTry(R, b, t, pid) {
   if (out.ok) { if (!t.who) { t.who = who; t.day = R.day; t.name = tqLabel(b, t); TQ_NAMES['tq:' + t.id] = t.name; lifeLog(R, p, `Worked out how to ${t.name}.`); } giveSkill(p, key, Math.max(s + .04 * (1 - s), t.who === who && s < .55 ? .55 : 0)); }
   else giveSkill(p, key, Math.min(.5, s + .015));
   if (out.fire) giveSkill(p, 'fire', Math.max(skillOf(p, 'fire'), skillOf(p, key)));
-  t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; return out;
+  t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; t.tried = JSON.parse(JSON.stringify(t.steps)); return out;
 }
+// how many moments, from the first, are just as someone really tried them: only what came out of those is in the band's hands
+function tqTriedN(t) { const a = t.tried || []; let n = 0; while (n < t.steps.length && n < a.length && JSON.stringify(a[n]) === JSON.stringify(t.steps[n])) n++; return n; }
 // ---------------------------------------------------------------- makers repeat known methods; the fire-maker relights at dusk
 function tqKnowers(b, t) { return b.people.filter(p => p.age >= 12 && skillOf(p, 'tq:' + t.id) >= .15).sort((x, y) => skillOf(y, 'tq:' + t.id) - skillOf(x, 'tq:' + t.id)); }
 function tqHas(b, t) { let n = 0; for (const k in b.designs) if (b.designs[k].tq === t.id) n += b.items[k] || 0; return n; }
