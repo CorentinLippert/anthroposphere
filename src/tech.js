@@ -76,6 +76,7 @@ function tqSim(b, t, ctx) {
   t.steps.forEach((st, i) => {
     const r = { i, ev: [], frames: [], end: [], born: [] }; log.push(r);
     const snapP = () => { const m = {}; for (const o of st.objs) { const p = get(o.ref); if (p) m[o.ref] = Object.assign({}, p, { scars: (p.scars || []).slice() }); } return m; };
+    for (const k in inPlay) { const p = inPlay[k]; if (p && p.heat && !p.ember) p.heat *= .6; }
     r.pre = snapP();
     const statics = tqStatics(place), bodies = [];
     for (const o of st.objs) { const p = get(o.ref); if (!p) continue; let mv = o.mv, pr = o.pr, tn = o.tn;
@@ -115,11 +116,14 @@ function tqSim(b, t, ctx) {
       // stone on the yellow stone: sparks fly on along the blow and fall
       if ((MA.spark && (MT.stone || O.mat === 'slab')) || (MT.spark && MA.stone)) { const other = MA.spark ? T : A, S = (other.mat === 'flint' ? 1 : .35) * clamp(v / 4, .2, 1);
         if (A.src && A.src.startsWith('f:')) r.reveal = A.src.slice(2); if (T.src && T.src.startsWith('f:')) r.reveal = T.src.slice(2);
-        const land = []; for (let k = 0; k < 14; k++) { let x = cp[0], y = cp[1], vx = dir[0] * 3 + (hash2(k, i, 31) - .5) * 5, vy = dir[1] * 2 - 2 - hash2(k, i, 37) * 2; const path = [[x, y]];
-          for (let s = 0; s < 40; s++) { x += vx; y += vy; vy += .35; path.push([x, y]); const on = solid.find(C => C.p !== A && C.p !== T && tqInside([x, y], polyOf(C))); if (on || y >= TQ_GY || (place === 'stone' && y >= TQ_SLAB.y && x > TQ_SLAB.x0 && x < TQ_SLAB.x1)) { land.push(on || null); break; } }
+        const land = []; let hitN = 0; for (const e of r.ev) if (e.k === 'spark') hitN++; for (let k = 0; k < 14; k++) { let x = cp[0], y = cp[1], vx = dir[0] * 3 + (hash2(k, i, 31) - .5) * 5, vy = dir[1] * 2 - 2 - hash2(k, i, 37) * 2; const path = [[x, y]];
+          for (let s = 0; s < 40; s++) { x += vx; y += vy; vy += .35; path.push([x, y]); const on = solid.find(C => C.p !== A && C.p !== T && tqInside([x, y], polyOf(C))); if (on || y >= TQ_GY || (place === 'stone' && y >= TQ_SLAB.y && x > TQ_SLAB.x0 && x < TQ_SLAB.x1)) { land.push({ C: on || null, f: f + Math.ceil(path.length / 1.6) }); break; } }
           r.ev.push({ f, k: 'spark', path, s: S }); }
-        const tin = solid.filter(C => C.p.mat && TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder); for (const C of tin) { const n = land.filter(x => x === C).length; if (!n) continue; const q = TQ_MAT[C.p.mat].tinder * (C.p.mat === 'fungus' ? (C.p.powder ? 2 : 1.1) : C.p.powder ? .8 : .5); // crumbled fungus and shredded grass take sparks far better
-          if (dice() < 1 - Math.pow(1 - S * q * .22 * steady * wetF, n)) { C.p.ember = 1; r.ev.push({ f: f + 4, k: 'ember', on: C.p.id }); } }
+        // each spark that lands on tinder warms it a little; enough of them and it smoulders. It is the spark that does it, when it lands
+        land.sort((x, y) => x.f - y.f); for (const L0 of land) { const C = L0.C; if (!C || !C.p.mat || !TQ_MAT[C.p.mat] || !TQ_MAT[C.p.mat].tinder || C.p.flame) continue;
+          const q = TQ_MAT[C.p.mat].tinder * (C.p.mat === 'fungus' ? (C.p.powder ? 2 : 1.1) : C.p.powder ? .8 : .5), was = C.p.heat || 0; // crumbled fungus and shredded grass take sparks far better
+          C.p.heat = Math.min(3, was + S * q * .2 * steady * wetF * (.6 + .8 * dice())); r.ev.push({ f: L0.f, k: 'heat', on: C.p.id, h: C.p.heat });
+          if (was < 1 && C.p.heat >= 1) { C.p.ember = 1; r.ev.push({ f: L0.f, k: 'ember', on: C.p.id }); } }
         r.res = r.res || (S > .5 ? 'sparks' : 'fewSparks'); return; }
       if (!O.B) { if (MA.stone && E > 8) { const z = { lp: tqRot([[cp[0] - B.x, cp[1] - B.y]], -B.a, 0, 0)[0] }; brk(A, B, z, E * (O.mat === 'slab' ? 1 : .6), .5, f, cp, [-dir[0], -dir[1]], 1); } else r.res = r.res || 'tock'; return; }
       if (tqSoft(T) && MA.stone && E > .8) { tqCrumble(r, T, f, cp); return; }
@@ -160,7 +164,7 @@ function tqSim(b, t, ctx) {
       const H = S * P * TQ_FRIC(A.mat, T.mat) / 40 * steady * wetF; if (H < .8) continue; r.ev.push({ f: TQ_N * .4, k: 'smoke', x: cp[0], y: cp[1] }); r.res = r.res || (H > 2 ? 'smoke' : 'warm');
       if (dice() < clamp((H - 4) / 6, 0, 1)) { // the hot dust smoulders: an ember, which drops onto whatever lies below
         const below = solid.filter(C => C !== B && C.p.mat && TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder).find(C => { const P2 = polyOf(C), xs = P2.map(q => q[0]), ys = P2.map(q => q[1]); return cp[0] > Math.min(...xs) - 10 && cp[0] < Math.max(...xs) + 10 && Math.min(...ys) > cp[1] - 14 && Math.min(...ys) < cp[1] + 70; });
-        const holder = below ? below.p : (O.B && TQ_MAT[T.mat] && TQ_MAT[T.mat].wood ? T : A); holder.ember = 1; r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); } } }
+        const holder = below ? below.p : (O.B && TQ_MAT[T.mat] && TQ_MAT[T.mat].wood ? T : A); holder.ember = 1; holder.heat = Math.max(holder.heat || 0, 1.2); r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); r.ev.push({ f: TQ_N * .7, k: 'heat', on: holder.id, h: holder.heat }); } } }
     // pressing down without sliding crushes soft things
     for (const B of solid) if (B.pr && !Object.keys(B.slide).length) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B) continue; const S = T.O.B.p;
       if (tqSoft(S) && (B.P || 1) * B.p.mass > .4) { tqCrumble(r, S, TQ_N / 2, [B.x, B.y + 16]); continue; }
@@ -169,10 +173,12 @@ function tqSim(b, t, ctx) {
     for (const B of bodies) { if (!B.air || !B.mv) continue; const L = Math.hypot(B.mv.dx, B.mv.dy), ux = B.mv.dx / (L || 1), uy = B.mv.dy / (L || 1); r.ev.push({ f: 2, k: 'puff', x: B.x, y: B.y, dx: B.mv.dx, dy: B.mv.dy });
       for (const C of solid) { if (!C.p.ember) continue; const P = polyOf(C), c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]), along = (c[0] - B.x) * ux + (c[1] - B.y) * uy, side = Math.abs((c[0] - B.x) * uy - (c[1] - B.y) * ux);
         if (along < -10 || along > L + 60 || side > 34) continue;
+        const fa = Math.round(2 + Math.min(26, 20 * Math.max(0, along) / (L || 1))), caught = r.ev.filter(e => e.k === 'ember' && e.on === C.p.id).map(e => e.f); if (caught.length && Math.min(...caught) > fa) continue; // the breath went by before it caught
+        if (L > 140) { C.p.ember = 0; C.p.heat = 0; r.res = 'out'; r.ev.push({ f: fa, k: 'heat', on: C.p.id, h: 0 }); continue; }
+        C.p.heat = Math.min(3, (C.p.heat || 1) + (L < 40 ? .4 : .9) * (ctx.wet ? .6 : 1)); r.ev.push({ f: fa, k: 'heat', on: C.p.id, h: C.p.heat });
         const tin = (TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder && C.p.mat !== 'fungus') ? C : solid.find(D => D !== C && D.p.mat && (D.p.mat === 'grass' || D.p.mat === 'bark') && [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => tqSAT(tqRot(D.shape, D.a, D.x + ox, D.y + oy), P)));
-        if (L > 170) { C.p.ember = 0; r.res = 'out'; continue; }
-        if (!tin) { r.res = r.res || 'glow'; continue; }
-        if (dice() < (.45 + .45 * sk) * (L < 40 ? .5 : L < 130 ? 1 : .6) * (ctx.wet ? .6 : 1) * TQ_MAT[tin.p.mat].tinder / .7) { tin.p.flame = 1; C.p.burnt = 1; r.res = 'flame'; r.ev.push({ f: TQ_N * .6, k: 'flame', on: tin.p.id }); } else { C.p.ember = 0; r.res = 'out'; } } }
+        if (!tin || C.p.heat < 2) { r.res = r.res === 'flame' ? 'flame' : 'glow'; continue; }
+        if (dice() < (.5 + .45 * sk) * TQ_MAT[tin.p.mat].tinder / .7) { tin.p.flame = 1; C.p.burnt = 1; r.res = 'flame'; r.ev.push({ f: fa + 4, k: 'flame', on: tin.p.id }); } else r.res = r.res === 'flame' ? 'flame' : 'glow'; } }
     // where everything ends up (loose things settle again)
     const fin = r.frames[r.frames.length - 1];
     r.end = bodies.map((B, k) => ({ ref: B.o.ref, x: fin[k][0], y: fin[k][1], a: fin[k][2] }));

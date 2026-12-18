@@ -60,7 +60,7 @@ function tqBody(g, p, x, y, a) { const P = tqRot(tqShape(p), a, x, y), m = p.mat
   else if (m === 'fungus') { g.fillStyle = '#7a6248'; path(); g.fill(); g.strokeStyle = '#5e4a36'; g.lineWidth = 1.5; for (let k = 1; k < 4; k++) { g.beginPath(); g.ellipse(x, y + 12, 22 - k * 5, 24 - k * 6, a, Math.PI, 0); g.stroke(); } }
   else if (m === 'grass' || m === 'bark') { g.save(); path(); g.clip(); g.fillStyle = m === 'grass' ? '#a89050' : '#6e5038'; path(); g.fill(); for (let k = 0; k < 14; k++) { g.strokeStyle = m === 'grass' ? (k % 2 ? '#d6be76' : '#b89a50') : '#8a6a4a'; g.lineWidth = m === 'grass' ? 1.5 : 2.5; const q = tqRot([[-36, -6 + k * .9], [36, -5 + k * .85]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.quadraticCurveTo(x, y - 4 + hash2(k, 2, 3) * 8, q[1][0], q[1][1]); g.stroke(); } g.restore(); }
   else { g.fillStyle = F ? F.col : '#999'; path(); g.fill(); }
-  if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if (p.ember) tqGlow(g, x, (Math.min(...ys) + Math.max(...ys)) / 2, 1);
+  if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if ((p.heat || 0) > .15 || p.ember) { const h = p.heat || (p.ember ? 1.2 : 0); g.save(); g.globalAlpha = clamp(h / 2, .12, 1); g.translate(x, (Math.min(...ys) + Math.max(...ys)) / 2); g.scale(.45 + .35 * Math.min(1.5, h), .45 + .35 * Math.min(1.5, h)); tqGlow(g, 0, 0, h >= 1 ? 1 : .3); g.restore(); }
   g.restore(); }
 function tqArrow(g, x, y, dx, dy, w, col) { const L = Math.hypot(dx, dy); if (L < 1) return; const ux = dx / L, uy = dy / L; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx - ux * w * 2, y + dy - uy * w * 2); g.stroke();
   g.beginPath(); g.moveTo(x + dx, y + dy); g.lineTo(x + dx - ux * (8 + w * 2) - uy * (5 + w), y + dy - uy * (8 + w * 2) + ux * (5 + w)); g.lineTo(x + dx - ux * (8 + w * 2) + uy * (5 + w), y + dy - uy * (8 + w * 2) - ux * (5 + w)); g.closePath(); g.fill(); }
@@ -92,7 +92,9 @@ function tqPanel(cv, t, i, r, view) {
   const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); tqBg(g, t.place);
   const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, firstEv = r && r.ev.length ? Math.min(...r.ev.map(e => e.f)) : 99;
   if (after && r) { for (const o of r.end) { const p = r.post[o.ref]; if (p) tqBody(g, p, o.x, o.y, o.a); } }
-  else st.objs.forEach((o, k) => { const pre = view && view.fresh ? {} : (r && r.pre) || {}, at = r ? tqChangeAt(r, o.ref) : 99, p = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5); const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
+  else st.objs.forEach((o, k) => { const pre = view && view.fresh ? {} : (r && r.pre) || {}, at = r ? tqChangeAt(r, o.ref) : 99, p0 = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5);
+    let p = p0; if (frame && r) { const b0 = pre[o.ref] || {}, hs = r.ev.filter(e => e.k === 'heat' && e.on === o.ref && e.f <= view.f), fl = r.ev.some(e => e.k === 'flame' && e.on === o.ref && e.f <= view.f), h = hs.length ? hs[hs.length - 1].h : b0.heat || 0; // warmth, glow and flame come when their own moment comes
+      p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
     if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
   if (frame && r) { // things that came off, and what flies
     for (const nb of r.born) { const e = r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - Math.sin(q * Math.PI) * 30, nb.a * q); }
@@ -106,8 +108,8 @@ function tqPanel(cv, t, i, r, view) {
   if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
   g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
 // when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
-function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref).map(e => e.f); if (own.length) return Math.min(...own);
-  const pre = r.pre[ref], post = r.post[ref]; if (pre && post && JSON.stringify(pre) === JSON.stringify(post)) return 0;
+function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && e.k === 'dust').map(e => e.f); if (own.length) return Math.min(...own);
+  const strip = q => q && Object.assign({}, q, { heat: 0, ember: 0, flame: 0, burnt: 0 }), pre = strip(r.pre[ref]), post = strip(r.post[ref]); if (pre && post && JSON.stringify(pre) === JSON.stringify(post)) return 0;
   const hits = r.ev.filter(e => /hit|flake|split|bruise|grit|shave|smash|tock/.test(e.k)).map(e => e.f); return hits.length ? Math.min(...hits) + 1 : TQ_N; }
 // where things are, for clicking: their outlines as placed
 function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.length - 1; k >= 0; k--) { const o = st.objs[k], p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5), P = tqRot(tqShape(p), o.a || 0, o.x, o.y);
