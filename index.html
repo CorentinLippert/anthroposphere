@@ -8731,7 +8731,7 @@ function tqPanel(cv, t, i, r, view) {
   const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); tqBg(g, t.place);
   const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, firstEv = r && r.ev.length ? Math.min(...r.ev.map(e => e.f)) : 99;
   if (after && r) { for (const o of r.end) { const p = r.post[o.ref]; if (p) tqBody(g, p, o.x, o.y, o.a); } }
-  else st.objs.forEach((o, k) => { const p = (frame && view.f >= firstEv ? r.post : r && r.pre || {})[o.ref] || tqFresh(o.ref, true, () => .5); const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
+  else st.objs.forEach((o, k) => { const pre = view && view.fresh ? {} : (r && r.pre) || {}, at = r ? tqChangeAt(r, o.ref) : 99, p = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5); const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; tqBody(g, p, pos[0], pos[1], pos[2]);
     if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
   if (frame && r) { // things that came off, and what flies
     for (const nb of r.born) { const e = r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - Math.sin(q * Math.PI) * 30, nb.a * q); }
@@ -8744,6 +8744,10 @@ function tqPanel(cv, t, i, r, view) {
       if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
   if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
   g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
+// when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
+function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref).map(e => e.f); if (own.length) return Math.min(...own);
+  const pre = r.pre[ref], post = r.post[ref]; if (pre && post && JSON.stringify(pre) === JSON.stringify(post)) return 0;
+  const hits = r.ev.filter(e => /hit|flake|split|bruise|grit|shave|smash|tock/.test(e.k)).map(e => e.f); return hits.length ? Math.min(...hits) + 1 : TQ_N; }
 // where things are, for clicking: their outlines as placed
 function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.length - 1; k >= 0; k--) { const o = st.objs[k], p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5), P = tqRot(tqShape(p), o.a || 0, o.x, o.y);
   if (tqInside([x, y], P) || Math.hypot(x - o.x, y - o.y) < 12) return o; } return null; }
@@ -8801,26 +8805,27 @@ function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i]; if (!st.ob
   st.objs.forEach(o => { if (o.mv) { const f = tqForce('move', Math.hypot(o.mv.dx, o.mv.dy)); tqSketchArrow(g, X(o.x), Y(o.y), o.mv.dx * s, o.mv.dy * s, ink, 1.5 + f.lvl * .8, ink.dark); }
     if (o.pr) { const f = tqForce('press', Math.hypot(o.pr.dx, o.pr.dy) * .6); tqSketchArrow(g, X(o.x), Y(o.y), o.pr.dx * .6 * s, o.pr.dy * .6 * s, ink, 2.5 + f.lvl * 1.4, ink.dark); }
     if (o.tn) { g.strokeStyle = ink.dark; g.lineWidth = 1.8; for (let j = 0; j < Math.min(3, Math.ceil(Math.abs(o.tn))); j++) { g.beginPath(); g.ellipse(X(o.x), Y(o.y), 12 + j * 4, 4 + j * 1.2, 0, .4, 5.9, o.tn < 0); g.stroke(); } } }); }
-function tqDrawing(cv, t, out, hi) { const dpr = devicePixelRatio || 1; if (cv.width !== TQ_DW * dpr) { cv.width = TQ_DW * dpr; cv.height = TQ_DH * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr = devicePixelRatio || 1; if (cv.width !== TQ_DW * dpr) { cv.width = TQ_DW * dpr; cv.height = TQ_DH * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const b = R.band, surf = tqSurface(t), ink = tqInk(surf, tqFade(R, b, t)); tqSurfaceBg(g, surf);
   const n = t.steps.length, at = t.steps.map((_, i) => tqSpot(t, i));
   for (let i = 0; i < n; i++) { const [x, y] = at[i], r = out.log[i], nx = i + 1 < n ? at[i + 1] : [x + TQ_VW / 2 + 46, y]; // the path to what comes next, with what happened on it
     const ax = x + (nx[0] > x ? TQ_VW / 2 + 4 : nx[0] < x ? -TQ_VW / 2 - 4 : 0), ay = y + (nx[0] === x ? TQ_VH / 2 + 4 : 0), bx = nx[0] + (i + 1 < n ? (nx[0] > x ? -TQ_VW / 2 - 4 : nx[0] < x ? TQ_VW / 2 + 4 : 0) : 0), by = nx[1] + (i + 1 < n && nx[0] === x ? -TQ_VH / 2 - 4 : 0);
     const mxp = (ax + bx) / 2, myp = (ay + by) / 2 - 10; tqScratch(g, [[ax, ay], [mxp, myp], [bx, by]], ink, 1.6, false, null, 90 + i); const L = Math.hypot(bx - mxp, by - myp) || 1, ux = (bx - mxp) / L, uy = (by - myp) / L;
     tqScratch(g, [[bx - ux * 7 - uy * 5, by - uy * 7 + ux * 5], [bx, by], [bx - ux * 7 + uy * 5, by - uy * 7 - ux * 5]], ink, 1.6, false, null, 95 + i);
-    if (r && r.res) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
+    if (r && r.res && seen.has(i)) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
   for (let i = 0; i < n; i++) { const [x, y] = at[i]; if (i === hi) { g.strokeStyle = surf === 'wall' ? 'rgba(255,240,200,.8)' : 'rgba(255,236,190,.75)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.ellipse(x, y, TQ_VW / 2 + 8, TQ_VH / 2 + 8, 0, 0, 7); g.stroke(); g.setLineDash([]); }
-    tqVignette(g, t, i, out.log[i], x, y, ink); }
-  if (out.fire && n) { const [x, y] = at[n - 1]; g.save(); g.globalAlpha = ink.a; tqFlame(g, x + TQ_VW / 2 + 60, y + 14, .7); g.restore(); }
-  else if (out.prods.length && n) { const [x, y] = at[n - 1], p = out.prods[out.prods.length - 1]; tqSketchThing(g, p, x + TQ_VW / 2 + 62, y, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0, .55, ink, 77); }
+    tqVignette(g, t, i, tqAllSeenBefore(seen, i) ? out.log[i] : null, x, y, ink); }
+  const all = n && tqAllSeenBefore(seen, n);
+  if (all && out.fire) { const [x, y] = at[n - 1]; g.save(); g.globalAlpha = ink.a; tqFlame(g, x + TQ_VW / 2 + 60, y + 14, .7); g.restore(); }
+  else if (all && out.prods.length) { const [x, y] = at[n - 1], p = out.prods[out.prods.length - 1]; tqSketchThing(g, p, x + TQ_VW / 2 + 62, y, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0, .55, ink, 77); }
   if (tqFar(R, b, t)) { g.fillStyle = 'rgba(20,18,16,.45)'; g.fillRect(0, 0, TQ_DW, TQ_DH); } }
 // ---------------------------------------------------------------- the screen
 function renderTech() {
   const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; Q.mode = Q.mode || 'place';
-  const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
+  const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const seen = tqSeen(t); const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + (m.draft && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
-    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }); if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); g.scale(.5, .5); tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); }
+    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); g.scale(.5, .5); tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); }
     const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.seenBy ? `${m.seenBy} saw this happen at work` : 'Not done yet';
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
@@ -8838,7 +8843,7 @@ function renderTech() {
       t.steps[dd.i].at = [clamp(Math.round(dd.at0[0] + dx), TQ_VW / 2, TQ_DW - TQ_VW / 2), clamp(Math.round(dd.at0[1] + dy), TQ_VH / 2, TQ_DH - TQ_VH / 2)]; tqDrawing(cvD, t, run || ideal, dd.i); });
     cvD.addEventListener('pointerup', () => { if (!dd) return; const i = dd.i; dd = null; Q.sel = i; renderTech(); }); }
   t.steps.forEach((st, i) => { if (i !== Q.sel) return; const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_PW * TQ_Z + 'px'; cv.style.height = TQ_PH * TQ_Z + 'px'; card.appendChild(cv);
-    const R0 = (run || ideal).log[i]; tqPanel(cv, t, i, R0, run ? { after: 1, badge: 1 } : { badge: 1 }); cv.dataset.i = i; cv.classList.add('m-' + Q.mode);
+    const R0 = (run || ideal).log[i]; tqPanel(cv, t, i, R0, run ? { after: 1, badge: 1 } : { badge: seen.has(i), fresh: !tqAllSeenBefore(seen, i) }); cv.dataset.i = i; cv.classList.add('m-' + Q.mode);
     const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this picture" data-x>✕</button>`;
     tools.querySelector('[data-see]').onclick = () => tqPlay(t, run || ideal, i);
     tools.querySelector('[data-dup]').onclick = () => { t.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(st))); Q.sel = i + 1; tqEdited(t); };
@@ -8847,7 +8852,7 @@ function renderTech() {
     tools.querySelector('[data-x]').onclick = () => { t.steps.splice(i, 1); Q.sel = Math.max(0, i - 1); tqEdited(t); }; card.appendChild(tools);
     const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_PW / r.width, y: (e.clientY - r.top) * TQ_PH / r.height }; };
     let drag = null; const preR = ideal.log[i];
-    const redraw = () => { tqPanel(cv, t, i, preR, {}); tqDrawing(cvD, t, ideal, i); };
+    const redraw = () => { tqPanel(cv, t, i, preR, { fresh: !tqAllSeenBefore(seen, i) }); tqDrawing(cvD, t, ideal, i); };
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e); let o = tqHitObj(t, i, preR, p.x, p.y);
       if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
       if (!o) return; tqCap(cv, e);
@@ -8897,8 +8902,8 @@ function renderTech() {
   $('tqPlay').onclick = () => tqPlay(t, ideal); $('tqPlay').disabled = empty;
   $('tqTry').disabled = !P || !!miss.length || tired || placeBad || empty; $('tqTry').title = miss.length ? 'not enough ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
   $('tqTry').onclick = () => { const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out); };
-  const prod = $('tqProd'); prod.innerHTML = ''; const pr = ideal.prods[ideal.prods.length - 1];
-  if (ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
+  const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
+  if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); g.scale(.6, .6); tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
     const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="the makers keep this many">${tqHas(b, t)} / ${t.keep || 0}</output><button data-k="1" title="more">+</button>`;
@@ -8906,6 +8911,10 @@ function renderTech() {
   else prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
 }
 function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new AudioContext()), n = ac.createBufferSource(), bf = ac.createBuffer(1, 2400, 48000), d = bf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / 260); n.buffer = bf; const g = ac.createGain(); g.gain.value = .35; const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2400; n.connect(bp).connect(g).connect(ac.destination); n.start(); } catch (e) {} }
+// what has been watched since the method was last changed: results stay hidden until then, so nothing shows before it happens
+function tqSeen(t) { return t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); }
+function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { t.seenV = v; t.seenS = []; } if (!t.seenS.includes(i)) t.seenS.push(i); }
+const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
 function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
 // play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame
 function tqPlay(t, out, only) { if (tqAnim) tqAnim.stop = 1; const cv = document.querySelector('#tqStrip .tqp > canvas'), cvD = ui.tq.cvD; if (!cv) return; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
@@ -8913,7 +8922,7 @@ function tqPlay(t, out, only) { if (tqAnim) tqAnim.stop = 1; const cv = document
   (function step(now) { if (A.stop || !$('tq').classList.contains('on')) return; if (i >= t.steps.length || (only != null && i > only)) { A.stop = 1; renderTech(); return; }
     if (now - last > 30) { last = now; const r = out.log[i]; if (!r) { i++; f = 0; if (cvD && i < t.steps.length) tqDrawing(cvD, t, out, i); } else { tqPanel(cv, t, i, r, f > TQ_N ? { f: Math.min(f, END), badge: f >= END } : { f }); cv.parentElement.classList.add('play');
       for (const e of r.ev) if (e.f === f && /hit|flake|split|bruise/.test(e.k) && !clacked[i + e.k]) { clacked[i + e.k] = 1; clackSound(); }
-      f++; if (f > END) { cv.parentElement.classList.remove('play'); i++; f = 0; if (cvD && i < t.steps.length && (only == null)) tqDrawing(cvD, t, out, i); } } }
+      f++; if (f > END) { cv.parentElement.classList.remove('play'); tqMarkSeen(t, i); i++; f = 0; if (cvD) tqDrawing(cvD, t, out, Math.min(i, t.steps.length - 1)); } } }
     requestAnimationFrame(step); })(performance.now()); }
 // ---------------------------------------------------------------- the fire box Around the fire
 function fireBoxHtml(b) {
