@@ -306,7 +306,10 @@ function bandStep(R, planet) {
     R.co2[a] += fuelC;
     if (logs * 20 + sticks < need * .5) { b.fire.lit = false; msg(R, 'The fire went out: nobody fed it enough wood.', 'bad'); }
     if (!fireSite.stones && !R.cave[b.camp] && R.rainToday > 12 && R.rnd() < .3) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire.', 'bad'); }
-  } else if (b.makeFire && (caps.fire || 0) > 0 && b.jobs.fire + idle > 0 && !b.known.fireLost) { // the old way; in the fire quest fire comes only from the three ways and the making bench (make.js)
+    if (!b.fire.lit && typeof tqKeeperDays === 'function') { const kd = tqKeeperDays(b); if (kd > 0) { b.fire.kept = Math.max(b.fire.kept || 0, R.day + kd); msg(R, 'An ember still glows in the keeper. It will not last forever.', 'warn'); } }
+  } else if ((b.fire.kept || 0) > R.day && (b.items.stick || 0) + 20 * (b.items.log || 0) >= 6 && !(R.rainToday > 12 && !R.cave[b.camp] && !fireSite.stones)) { // blow the kept ember back into flame
+    b.fire.lit = true; b.fire.kept = 0; msg(R, 'Someone blew the kept ember onto dry grass, and the fire burns again.', 'good');
+  } else if ((b.fire.kept || 0) > 0 && b.fire.kept <= R.day) { b.fire.kept = 0; msg(R, 'The kept ember has burnt out.', 'bad'); } else if (b.makeFire && (caps.fire || 0) > 0 && b.jobs.fire + idle > 0 && !b.known.fireLost) { // the old way; in the fire quest fire comes only from the three ways and the making bench (make.js)
     const fung = knownFind(b, 'fungus');
     const tinder = fung ? 1.4 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
     if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (R.rainToday > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
@@ -381,13 +384,14 @@ function placeOnTile(R, b, i, k, n) {
 function moveCamp(R, b, i) {
   if (R.type[i] !== 0) return 'Pick dry land.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
-  const carryFire = b.fire.lit && ((b.caps.contain || 0) >= 50 || knownFind(b, 'fungus'));
+  // fire travels only as an ember shut in a keeper the band made (see tqKeeperDays in tech.js), topped up from the hearth while it burned
+  const kd = typeof tqKeeperDays === 'function' ? tqKeeperDays(b) : 0, carryFire = (b.fire.lit && kd > 0) || (b.fire.kept || 0) > R.day;
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
-  if (b.fire.lit && !carryFire) b.fire.lit = false;
+  if (b.fire.lit && !carryFire) b.fire.lit = false; if (carryFire) { b.fire.lit = true; b.fire.kept = 0; }
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0; b.warnLand = false;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
-  return carryFire ? 'Camp moved. Embers were carried along.' : b.fire.lit ? '' : 'Camp moved. Any fire was left behind.';
+  return carryFire ? 'Camp moved. The ember kept in its carrier was blown back into flame at the new camp.' : b.fire.lit ? '' : 'Camp moved. Any fire was left behind.';
 }
 function harvestField(R, i) {
   const b = R.band; if (!b || !b.fields.includes(i)) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; return; }
