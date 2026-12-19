@@ -91,6 +91,15 @@ function makeRegion(planet, ci, opts = {}) {
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x;
     let e = (x / S) * .75 + fbm(x / 13, y / 13, seed, 5) * .7 - .25 + Math.max(0, fbm(x / 7, y / 7, seed + 5, 3) - .55) * 1.1;
+    // a main valley winds from the eastern heights to the coast, so side streams gather into one river
+    const ax = S * (.5 + (fbm(x / 22, 3.7, seed + 21, 3) - .5) * 1.1), dv = Math.min(1, Math.abs(y - ax) / (S * .42));
+    e += .22 * Math.pow(dv, 1.2) - .11;
+    // mountains rise in the east: ridged crests where the rain falls hardest and the springs begin
+    const ridge = 1 - Math.abs(2 * fbm(x / 8, y / 8, seed + 33, 4) - 1), east = clamp((x / S - .6) * 2.5, 0, 1);
+    e += east * (.06 + .7 * ridge * ridge) * (.45 + .55 * dv);
+    // the valley's rim: hills close it to the north, south and east, so its water leaves by the coast
+    const rim = Math.min(y, S - 1 - y, S - 1 - x, coastal ? S : x);
+    e += .12 * Math.pow(clamp(1 - rim / 7, 0, 1), 2);
     if (!coastal) e += .25;
     R.elev[i] = e;
   }
@@ -112,10 +121,19 @@ function makeRegion(planet, ci, opts = {}) {
   const order = [];
   while (heap.length) { const [e, i] = pop(); order.push(i); const x = i % S, y = (i / S) | 0;
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (seen[j]) continue; seen[j] = 1; filled[j] = Math.max(R.elev[j], e + 1e-5); R.down[j] = i; push(j, filled[j]); } }
+  // hollows the flood had to fill hold standing water: lakes (river water that lies still)
+  R.lake = U8();
+  { const deep = U8(); for (let i = 0; i < N; i++) if (R.type[i] === 0 && filled[i] - R.elev[i] > .02) deep[i] = 1;
+    const done = U8(), lakes = [];
+    for (let i = 0; i < N; i++) { if (!deep[i] || done[i]) continue; const grp = [i], st = [i]; done[i] = 1;
+      while (st.length) { const k = st.pop(), x = k % S, y = (k / S) | 0;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (deep[j] && !done[j]) { done[j] = 1; grp.push(j); st.push(j); } } }
+      if (grp.length >= 5) lakes.push(grp); }
+    lakes.sort((a, b) => b.length - a.length); for (const grp of lakes.slice(0, 3)) for (const k of grp) R.lake[k] = 1; }
   for (let i = 0; i < N; i++) R.elev[i] = filled[i];
   for (let i = 0; i < N; i++) R.acc[i] = 1;
   for (let k = order.length - 1; k >= 0; k--) { const i = order[k]; const d = R.down[i]; if (d >= 0) R.acc[d] += R.acc[i]; }
-  for (let i = 0; i < N; i++) if (R.type[i] === 0 && R.acc[i] > CFG.RIVER_ACC) R.type[i] = 2;
+  for (let i = 0; i < N; i++) if (R.type[i] === 0 && (R.acc[i] > CFG.RIVER_ACC || R.lake[i])) R.type[i] = 2;
   R.order = order;
   // deposits and initial stores
   const forestFrac = clamp(cell.forest + .15, .25, 1);
@@ -127,7 +145,7 @@ function makeRegion(planet, ci, opts = {}) {
     R.stone[i] = e > .72 ? 1 : 0;
     R.soilW[i] = CFG.SOIL_CAP * .55; R.gw[i] = 260 + 200 * (1 - hill);
     const meadow = fbm(x / 9, y / 9, seed + 99, 3);
-    const f = R.type[i] === 2 ? 0 : clamp((meadow - .28) * 2.2, 0, 1) * forestFrac * (1 - hill * .6);
+    const f = R.type[i] === 2 ? 0 : clamp((meadow - .28) * 2.2, 0, 1) * forestFrac * (1 - hill * .6) * treeLine(e);
     R.bioC[i] = CFG.FOREST_K * f * (.75 + .25 * hash2(x, y, seed));
     R.bioN[i] = R.bioC[i] * 1000 / CFG.CN_BIO;
     R.litC[i] = 1 + R.bioC[i] * .06; R.litN[i] = R.litC[i] * 1000 / 50;
@@ -159,6 +177,7 @@ function makeRegion(planet, ci, opts = {}) {
   return R;
 }
 
+function treeLine(e) { return clamp((1.22 - e) * 3.5, 0, 1); } // high on the mountains trees thin out, then give way to bare rock
 function nbrs8(R, i) { const S = R.S, x = i % S, y = (i / S) | 0, out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < S && ny < S) out.push(ny * S + nx); } return out; }
 const dist = (R, a, b) => Math.hypot(a % R.S - b % R.S, ((a / R.S) | 0) - ((b / R.S) | 0));
 const airOf = (R, i) => (((i / R.S) | 0) / CFG.AIR | 0) * R.AS + ((i % R.S) / CFG.AIR | 0);
@@ -291,6 +310,8 @@ function stepDay(R, planet, spinup) {
     const d = R.down[i];
     if (R.type[i] === 2) { const bf = .02 * gw; gw -= bf; sw += bf; }
     else { const lat = .004 * gw; gw -= lat; if (d >= 0 && R.type[d] !== 1) ngw[d] += lat; else if (d >= 0) R.sea += lat; else { R.log.W.out += lat; flowAdd(R, 'Groundwater leaving region', lat); } }
+    // a lake holds its water and lets a little run on each day, more when it is full
+    if (R.lake && R.lake[i]) { const keep = Math.min(sw * .94, 4000); nsw[i] += keep; sw -= keep; }
     // runoff to the downstream tile (river water travels one tile a day)
     R.fRun[i] = R.type[i] === 2 ? 0 : sw;
     if (d >= 0 && R.type[d] !== 1) nsw[d] += sw; else if (d >= 0) R.sea += sw; else { R.log.W.out += sw; flowAdd(R, 'River and runoff leaving region', sw); }
@@ -331,7 +352,7 @@ function stepDay(R, planet, spinup) {
         R.cropC[i] = 0; R.cropN[i] = 0;
       }
     } else if (R.type[i] === 0 && !R.bld[i]) {
-      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1);
+      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * treeLine(R.elev[i]);
       if (b < K) {
         let nb = 0; for (const j of [i - 1, i + 1, i - S, i + S]) if (j >= 0 && j < N) nb += R.bioC[j];
         const seedRain = .0006 + .004 * clamp(nb / (4 * CFG.FOREST_K), 0, 1);

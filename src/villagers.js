@@ -207,8 +207,8 @@ function riverUp(R) {
   for (const i of order) { up[i] += 1; const d = R.down[i]; if (d >= 0) up[d] = Math.min(65000, up[d] + up[i]); }
   R._up = up; return up;
 }
-function fordLimit(R) { if (R._fordLim != null) return R._fordLim; const up = riverUp(R), v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) v.push(up[i]); v.sort((a, c) => a - c); R._fordLim = v.length ? v[Math.floor(v.length * .3)] : 0; return R._fordLim; }
-function isFord(R, i) { return R.type[i] === 2 && riverUp(R)[i] <= fordLimit(R); } // the smallest third of the streams
+function fordLimit(R) { if (R._fordLim != null) return R._fordLim; const up = riverUp(R), v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2 && !(R.lake && R.lake[i])) v.push(up[i]); v.sort((a, c) => a - c); R._fordLim = v.length ? v[Math.floor(v.length * .3)] : 0; return R._fordLim; }
+function isFord(R, i) { return R.type[i] === 2 && !(R.lake && R.lake[i]) && riverUp(R)[i] <= fordLimit(R); } // the smallest third of the streams (a lake is never waded)
 function passable(R, i) { return R.type[i] === 0 || R.type[i] === 2 && (isFord(R, i) || !!(R.cross && R.cross[i])); }
 // how many steps it takes to walk from camp to every tile (65535: no way there at all)
 function reachMap(R) {
