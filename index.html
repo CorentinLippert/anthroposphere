@@ -2960,7 +2960,12 @@ const MATERIALS = {
     "birch":  { "name": "Birch",  "hard": 3.6, "tough": 0.6, "flex": 0.55, "density": 0.62, "straight": 0.75, "spindle": 0.5, "board": 0.45, "bastCord": 0.3, "tinderBark": 0.95, "resin": 0.3, "where": { "tmin": -8, "tmax": 12, "wet": 0, "hill": 0, "open": 1 }, "note": "Its papery bark burns even when damp, and heated without air it gives tar." },
     "pine":   { "name": "Pine",   "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.9, "spindle": 0.35, "board": 0.5, "bastCord": 0.2, "tinderBark": 0.4, "resin": 1.0, "where": { "tmin": -10, "tmax": 16, "wet": 0, "hill": 1, "open": 0 }, "note": "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood." },
     "oak":    { "name": "Oak",    "hard": 5.2, "tough": 0.85, "flex": 0.35, "density": 0.75, "straight": 0.55, "spindle": 0.3, "board": 0.1, "bastCord": 0.2, "tinderBark": 0.15, "resin": 0.0, "where": { "tmin": 6, "tmax": 20, "wet": 0, "hill": 0, "open": 0 }, "note": "Hard, heavy, lasting. Too hard for a fire board; slow fuel that burns all night." },
-    "elder":  { "name": "Elder",  "hard": 2.0, "tough": 0.4, "flex": 0.6, "density": 0.48, "straight": 0.8, "spindle": 0.85, "board": 0.5, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 4, "tmax": 20, "wet": 0.5, "hill": 0, "open": 1 }, "note": "Straight shoots with soft pith: light spindles that spin fast. The pith pushes out to make tubes." }
+    "elder":  { "name": "Elder",  "hard": 2.0, "tough": 0.4, "flex": 0.6, "density": 0.48, "straight": 0.8, "spindle": 0.85, "board": 0.5, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 4, "tmax": 20, "wet": 0.5, "hill": 0, "open": 1 }, "note": "Straight shoots with soft pith: light spindles that spin fast. The pith pushes out to make tubes." },
+    "spruce": { "name": "Spruce", "hard": 2.5, "tough": 0.5, "flex": 0.55, "density": 0.45, "straight": 0.95, "spindle": 0.3, "board": 0.7, "bastCord": 0.15, "tinderBark": 0.3, "resin": 0.8, "where": { "tmin": -14, "tmax": 9, "wet": 0, "hill": 1, "open": 0 }, "note": "Dark cones of the cold north and the mountains. Light, very straight wood; its resin seals and glues, its roots split into lashing." },
+    "holmoak": { "name": "Holm oak (evergreen oak)", "hard": 5.0, "tough": 0.8, "flex": 0.45, "density": 0.95, "straight": 0.3, "spindle": 0.3, "board": 0.4, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 12, "tmax": 24, "wet": 0, "hill": 0, "open": 0 }, "note": "Evergreen oak of hot, dry summers. Very hard, heavy wood and the best charcoal; acorns to eat after soaking." },
+    "stonepine": { "name": "Stone pine", "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.3, "board": 0.5, "bastCord": 0.15, "tinderBark": 0.4, "resin": 0.8, "where": { "tmin": 12, "tmax": 24, "wet": 0, "hill": 0, "open": 1 }, "note": "Umbrella pine of warm coasts. Resin for glue and torches, and big cones full of pine nuts." },
+    "fig":    { "name": "Wild fig", "hard": 1.8, "tough": 0.5, "flex": 0.6, "density": 0.45, "straight": 0.35, "spindle": 0.2, "board": 0.3, "bastCord": 0.8, "tinderBark": 0.4, "resin": 0.0, "where": { "tmin": 17, "tmax": 32, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Wide evergreen crowns of hot lands. Soft wood, but the inner bark is beaten into cloth and cord, and the fruit feeds people and animals." },
+    "palm":   { "name": "Palm", "hard": 1.5, "tough": 0.6, "flex": 0.7, "density": 0.4, "straight": 1.0, "spindle": 0.1, "board": 0.2, "bastCord": 0.9, "tinderBark": 0.7, "resin": 0.0, "where": { "tmin": 18, "tmax": 34, "wet": 0.5, "hill": 0, "open": 1 }, "note": "No real wood: a straight fibrous trunk. The fronds thatch roofs and weave baskets, the fibres twist into strong cord and make tinder." }
   },
   "pieces": {
     "_about": "What a gathered piece is like before anyone works it. dry = how dry it is when picked up; q = typical quality range: straightness for sticks and poles, soundness for logs, cleanness of the stone for flint.",
@@ -5857,7 +5862,7 @@ function woodMix(R, i) {
   for (const o of out) o[1] /= tot; out.sort((a, b) => b[1] - a[1]);
   return (R.woodMixC[i] = out);
 }
-function woodsHere(R, i) { return woodMix(R, i).filter(([, f]) => f > .12).map(([k]) => WOODS[k].name.split(' ')[0].toLowerCase()); }
+function woodsHere(R, i) { return woodMix(R, i).filter(([, f]) => f > .12).map(([k]) => WOODS[k].name.replace(/\s*\(.*\)/, '').toLowerCase()); }
 // dice from the day, the tile and a counter, so the world's own random stream is left alone
 function pDice(R, b, i) { b.pDice = (b.pDice || 0) + 1; return hash2(i + R.day * 7, b.pDice, regionSeed(R)); }
 function lotAdd(R, b, k, src, n) {
@@ -7115,6 +7120,7 @@ function drawStatic(g, r, t) {
       if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
+        forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
       if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
@@ -7221,18 +7227,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }
   // trees, drawn back to front inside the tile
   const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
-  if (bio > 3) {
-    const spot = R.srcs && srcOf(R, i), n = Math.min(spot ? (SRC_KINDS[spot.k].bare ? 1 : 3) : 6, Math.ceil(bio / 7)), size = .6 + .45 * clamp(bio / CFG.FOREST_K, 0, 1), conifer = R.elev[i] > .55;
-    const sp = spot ? .45 : .8; // a spot to take from stands in a small clearing at the front of the tile, so it can be seen
-    const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * sp, .1 + hash2(x, y, k * 3 + 2) * sp, k]);
-    pts.sort((a, b2) => (a[0] + a[1]) - (b2[0] + b2[1]));
-    for (const [u, v, k] of pts) {
-      const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
-      const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
-      const tf = 1;
-      g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
-    }
-  }
+  if (bio > 3) drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i)); // species, ages and layers: see forest.js
   if (R.srcs) drawSource(g, i, x, y, cx, cy, z); // the spot things come from: a gravel bar, a berry patch, an ochre scar (after the trees: it stands in their clearing)
   if (R.flat && R.flat[i] === 2) { const [px, py] = tp(cx, cy, z, .55, .6); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
@@ -7972,6 +7967,213 @@ function scoutPath(b, p) {
 }
 function drawSelRing(g, p) { const v = p.v, z = cam.z, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, s = z * .17;
   g.strokeStyle = '#f3d9a4'; g.lineWidth = Math.max(1.5, z / 40); g.beginPath(); g.ellipse(px, py, s * 1.25, s * .5, 0, 0, 7); g.stroke(); }
+// ------------------------------------------------------------- forests: real species, ages and layers
+// A wooded tile is a stand, not a clump of lollipops. The species are the ones woodMix (pieces.js) says grow
+// here for this region's climate and ground: pine on hills and in the cold, birch at edges, oak, lime and ash in
+// mild lowland, willow by the water, hazel and elder as shrubs. Each tree has an age (sapling, young, grown,
+// old), so a regrowing wood is low and even and an old wood has giants, gaps, dead snags and fallen logs.
+// Layers, back to front: floor (litter, moss, ferns, logs; drawn with the ground), shrubs and saplings, canopy.
+// Proportions follow Banished: a grown tree is about four people tall and slim, so a forest reads as many trees.
+// Every tree is a sprite drawn once per species, age, variant and season, then stamped; randomness is hash2 only.
+const TREE_LOOK = {
+  pine:   { leaf: ['#22472f', '#2f5c3b', '#4d7a52'], bark: '#8a5a3a', barkD: '#4e3220', top: '#b8703e', ever: 1, h: 1.08 },
+  birch:  { leaf: ['#4f8a34', '#6fa646', '#a2cc6c'], aut: ['#b98d24', '#d8b03a', '#f0d670'], bark: '#ece6d8', barkD: '#2a2622', h: .92 },
+  oak:    { leaf: ['#29502a', '#3a6a31', '#62904a'], aut: ['#7d4e22', '#a0662a', '#c78f46'], bark: '#5c4632', barkD: '#36291c', h: .9 },
+  lime:   { leaf: ['#346228', '#4a7f34', '#78a850'], aut: ['#a88026', '#c99c34', '#e4c25a'], bark: '#5e4e3e', barkD: '#3a3026', h: 1.0 },
+  ash:    { leaf: ['#41703a', '#5a8a44', '#8cb866'], aut: ['#7f8a36', '#a3a446', '#cfc972'], bark: '#8f897c', barkD: '#5c574e', h: 1.02 },
+  willow: { leaf: ['#56744a', '#76955e', '#a9c28c'], aut: ['#9a9446', '#bab25a', '#d9d088'], bark: '#6a5a44', barkD: '#433628', h: .74 },
+  hazel:  { leaf: ['#3a6a2a', '#528838', '#80ae58'], aut: ['#a98a2a', '#c6a23a', '#e2c464'], bark: '#7a5a3e', barkD: '#4a3424', h: .42, shrub: 1 },
+  spruce: { leaf: ['#1d3e30', '#28503c', '#41705a'], bark: '#6a4a34', barkD: '#3e2a1e', ever: 1, h: 1.12, cone: 1 },
+  holmoak: { leaf: ['#2a4426', '#3a5a32', '#62804c'], bark: '#4e4236', barkD: '#2e271f', ever: 1, h: .82 },
+  stonepine: { leaf: ['#284c2c', '#36603a', '#5c8656'], bark: '#7a5236', barkD: '#4a3020', ever: 1, h: 1.0 },
+  fig:    { leaf: ['#23502a', '#326a34', '#5c944c'], bark: '#8a8070', barkD: '#5a5246', ever: 1, h: .9 },
+  palm:   { leaf: ['#3a6a2a', '#4f8a34', '#86b65a'], bark: '#8a7458', barkD: '#5c4a36', ever: 1, h: 1.0 },
+  elder:  { leaf: ['#36642e', '#4c7e3e', '#78a45a'], aut: ['#6f6436', '#8e7f3e', '#b09e5a'], bark: '#8a7a62', barkD: '#584c3c', h: .4, shrub: 1, flower: 1 },
+};
+const AGE_H = [.36, .78, 1.3, 1.62]; // sapling, young, grown, old: height in tile units (a person is about .37)
+const FOREST = { m: new Map(), dpr: 0, season: -1, snow: -1 };
+const fRand = (a, b, c) => hash2(a * 7 + 3, b * 13 + 5, c + 4242);
+function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
+function rgbMix(a, b, t) { const A = hexRGB(a), B = hexRGB(b); return `rgb(${A.map((v, k) => Math.round(v + (B[k] - v) * t)).join(',')})`; }
+// leaf colours for a season: fresh in spring, full in summer, turning in autumn (each tree at its own pace)
+function leafCols(L, season, v) {
+  if (season === 0) return L.leaf.map(c => rgbMix(c, '#b6dc6a', .28));
+  if (season === 2 && L.aut) { const t = [.35, .7, 1, .85][v & 3]; return L.leaf.map((c, k) => rgbMix(c, L.aut[k], t)); }
+  return L.leaf;
+}
+// a sprite: U is the size of one tile unit in the sprite, the tree stands at (U*.65, U*2.05)
+function treeSprite2(sp, age, v, season, snow, U) {
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (FOREST.dpr !== dpr || FOREST.season !== season || FOREST.snow !== snow) { FOREST.m.clear(); FOREST.dpr = dpr; FOREST.season = season; FOREST.snow = snow; }
+  const key = sp + age + '|' + v + '|' + U; let cv = FOREST.m.get(key); if (cv) return cv;
+  cv = document.createElement('canvas'); cv.width = Math.ceil(U * 1.3 * dpr); cv.height = Math.ceil(U * 2.15 * dpr);
+  const g = cv.getContext('2d'); g.scale(dpr, dpr); g.lineCap = 'round'; g.lineJoin = 'round';
+  const L = TREE_LOOK[sp] || TREE_LOOK.oak, bx = U * .65, by = U * 2.05, seed = (sp.charCodeAt(0) * 31 + sp.charCodeAt(1)) * 10 + age * 4 + v;
+  const r = k => fRand(seed, k, 77), bare = season === 3 && !L.ever, h = U * (L.shrub ? .42 + age * .07 : AGE_H[age] * L.h) * (.92 + r(1) * .16);
+  const cols = leafCols(L, season, v);
+  // shadow on the ground, cast to the lower right like the rest of the map
+  g.fillStyle = 'rgba(20,30,15,.28)'; g.beginPath(); g.ellipse(bx + U * .1, by + U * .01, U * (L.shrub ? .26 : .12 + age * .05), U * (L.shrub ? .09 : .05 + age * .018), 0, 0, 7); g.fill();
+  if (sp === 'dead') drawSnag(g, bx, by, h, U, r);
+  else if (sp === 'pine') drawPine(g, L, bx, by, h, U, age, r, snow);
+  else if (L.cone) drawCone(g, L, bx, by, h, U, age, snow);
+  else if (sp === 'palm') drawPalm(g, L, cols, bx, by, h, U, age, r);
+  else if (L.shrub) drawShrub(g, L, cols, bx, by, h, U, age, r, bare, season, snow);
+  else drawBroadleaf(g, sp, L, cols, bx, by, h, U, age, r, bare, snow);
+  FOREST.m.set(key, cv); return cv;
+}
+function trunk(g, L, x0, y0, x1, y1, w0, w1, birch) {
+  const a = Math.atan2(y1 - y0, x1 - x0) + Math.PI / 2, c = Math.cos(a), s = Math.sin(a);
+  g.fillStyle = L.bark; g.beginPath(); g.moveTo(x0 - c * w0, y0 - s * w0); g.lineTo(x1 - c * w1, y1 - s * w1); g.lineTo(x1 + c * w1, y1 + s * w1); g.lineTo(x0 + c * w0, y0 + s * w0); g.closePath(); g.fill();
+  g.fillStyle = birch ? 'rgba(120,110,95,.35)' : 'rgba(0,0,0,.25)'; g.beginPath(); g.moveTo(x0 + c * w0 * .1, y0 + s * w0 * .1); g.lineTo(x1 + c * w1 * .1, y1 + s * w1 * .1); g.lineTo(x1 + c * w1, y1 + s * w1); g.lineTo(x0 + c * w0, y0 + s * w0); g.closePath(); g.fill(); // shaded side
+  if (birch) { g.fillStyle = L.barkD; const n = Math.max(2, Math.round(Math.hypot(x1 - x0, y1 - y0) / (w0 * 2.2))); for (let k = 1; k < n; k++) { const t = k / n, xx = x0 + (x1 - x0) * t, yy = y0 + (y1 - y0) * t, ww = w0 + (w1 - w0) * t; g.fillRect(xx - ww * (k % 2 ? 1 : .2), yy, ww * (k % 2 ? .8 : 1.1), Math.max(.8, ww * .35)); } }
+}
+function branch(g, col, x, y, len, ang, w, depth, r, k0) { // bare branches for winter and for open crowns
+  const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+  g.strokeStyle = col; g.lineWidth = Math.max(.6, w); g.beginPath(); g.moveTo(x, y); g.lineTo(x2, y2); g.stroke();
+  if (depth <= 0) return;
+  for (let k = 0; k < 2; k++) branch(g, col, x2, y2, len * (.62 + r(k0 + k) * .2), ang + (k ? .45 : -.45) + (r(k0 + k + 7) - .5) * .4, w * .62, depth - 1, r, k0 * 2 + k + 3);
+}
+// a crown of leaf clusters: a dark rim, the body, then light on the upper left where the sun comes from
+function crown(g, cols, cx, cy, rx, ry, n, br, r, k0, gap) {
+  const P = []; for (let k = 0; k < n; k++) { const a = r(k0 + k) * Math.PI * 2, d = Math.sqrt(r(k0 + k + 50)) * .78; P.push([cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d, br * (.75 + r(k0 + k + 90) * .5)]); }
+  P.sort((a, b) => a[1] - b[1]);
+  g.fillStyle = 'rgba(15,28,12,.55)'; for (const [x, y, b] of P) { g.beginPath(); g.arc(x + b * .1, y + b * .12, b * 1.08, 0, 7); g.fill(); }
+  g.fillStyle = cols[0]; for (const [x, y, b] of P) { g.beginPath(); g.arc(x, y, b, 0, 7); g.fill(); }
+  g.fillStyle = cols[1]; for (const [x, y, b] of P) { if (y > cy + ry * .35) continue; g.beginPath(); g.arc(x - b * .18, y - b * .2, b * .78, 0, 7); g.fill(); }
+  g.fillStyle = cols[2]; for (const [x, y, b] of P) { if ((x - cx) / rx + (y - cy) / ry > -.15) continue; g.beginPath(); g.arc(x - b * .3, y - b * .32, b * .42, 0, 7); g.fill(); }
+  if (gap) { g.fillStyle = 'rgba(25,35,20,.6)'; for (let k = 0; k < gap; k++) { const x = cx + (r(k0 + k + 200) - .5) * rx, y = cy + (r(k0 + k + 210) - .2) * ry * .8; g.beginPath(); g.arc(x, y, br * .28, 0, 7); g.fill(); } } // small holes where the sky shows through
+}
+function snowOn(g, cx, cy, rx, ry) { g.fillStyle = 'rgba(244,248,250,.92)'; g.beginPath(); g.ellipse(cx - rx * .1, cy - ry * .55, rx * .7, ry * .3, 0, Math.PI, 0); g.fill(); }
+function drawBroadleaf(g, sp, L, cols, bx, by, h, U, age, r, bare, snow) {
+  // shape per species: where the crown starts, how wide and tall it is, how many clusters
+  const S = { oak: [.3, .78, .62, 15, .14], lime: [.32, .56, .72, 14, .13], ash: [.42, .54, .52, 10, .12], birch: [.4, .36, .62, 11, .085], willow: [.26, .9, .6, 13, .13], holmoak: [.3, .72, .62, 17, .11], stonepine: [.62, 1.05, .28, 16, .1], fig: [.32, 1.0, .5, 18, .13] }[sp] || [.35, .6, .6, 12, .12];
+  const young = age === 0, lean = (r(3) - .5) * (sp === 'birch' || sp === 'willow' ? .3 : .12) * U;
+  const tw = U * (sp === 'birch' ? .022 : .028) * (age + 1) * (sp === 'oak' && age === 3 ? 1.35 : 1), topX = bx + lean, topY = by - h * (bare ? .9 : 1 - S[2] * .45);
+  const rx = h * S[1] * .4 * (age === 3 ? 1.12 : 1) * (young ? .8 : 1), ry = h * S[2] * .44, cx = bx + lean * .9, cy = by - h + ry * 1.02;
+  trunk(g, L, bx, by, topX, topY, tw, tw * .45, sp === 'birch');
+  if (bare) { // winter: the branching skeleton and a faint haze of twigs that keeps the crown's shape
+    g.fillStyle = sp === 'birch' ? 'rgba(140,100,90,.3)' : 'rgba(120,100,90,.26)'; g.beginPath(); g.ellipse(cx, cy, rx * .95, ry * .95, 0, 0, 7); g.fill();
+    const col = sp === 'birch' ? '#7a5e52' : rgbMix(L.barkD, '#9a8a7c', .35), nb = age < 2 ? 3 : 4;
+    for (let k = 0; k < nb; k++) { const t = .4 + k / nb * .6, x = bx + (topX - bx) * t, y = by + (topY - by) * t, side = k % 2 ? 1 : -1; branch(g, col, x, y, h * (sp === 'oak' ? .24 : .18), -Math.PI / 2 + side * (sp === 'oak' ? .95 : sp === 'willow' ? 1.1 : .55) + (r(k + 20) - .5) * .3, tw * .32, age < 2 ? 1 : 2, r, k * 5 + 30); }
+    g.fillStyle = 'rgba(150,125,110,.18)'; g.beginPath(); g.ellipse(cx, cy - ry * .1, rx * .8, ry * .75, 0, 0, 7); g.fill(); // the haze of fine twigs
+    if (snow) { g.strokeStyle = 'rgba(245,248,250,.8)'; g.lineWidth = Math.max(.8, tw * .4); g.beginPath(); g.ellipse(cx, cy - ry * .2, rx * .7, ry * .5, 0, Math.PI * 1.15, Math.PI * 1.85); g.stroke(); }
+    return;
+  }
+  // a few limbs show below and inside the crown
+  if (!young) { g.strokeStyle = L.bark; g.lineWidth = tw * .6; for (let k = 0; k < 3; k++) { const side = k - 1; g.beginPath(); g.moveTo(topX, topY + h * .05 * k); g.lineTo(topX + side * rx * .55, cy + ry * (.1 - k * .15)); g.stroke(); } }
+  const n = Math.round(S[3] * (young ? .6 : age === 3 ? 1.3 : 1)), br = h * S[4] * .8 * (young ? 1.15 : 1);
+  if (sp === 'oak' || sp === 'ash') { // irregular, lumpy crowns made of a few sub-crowns
+    const m = age < 2 ? 1 : age === 2 ? 3 : 4;
+    for (let c = 0; c < m; c++) { const a = m === 1 ? 0 : (c / (m - 1) - .5) * 1.8, ox = Math.sin(a) * rx * .45, oy = (1 - Math.cos(a)) * ry * .5 + (c === Math.floor(m / 2) ? -ry * .15 : 0); crown(g, cols, cx + ox, cy + oy, rx * (m === 1 ? 1 : .62), ry * (m === 1 ? 1 : .7), Math.ceil(n / m) + 2, br, r, 100 + c * 37, sp === 'ash' ? 2 : 0); }
+  } else crown(g, cols, cx, cy, rx, ry, n, br, r, 100, sp === 'birch' ? 2 : 0);
+  if (sp === 'willow') { g.strokeStyle = cols[1]; g.lineWidth = Math.max(1, U * .018); for (let k = 0; k < 9; k++) { const x = cx + (k / 8 - .5) * rx * 1.7, y0 = cy + ry * (.2 + r(k + 300) * .4); g.beginPath(); g.moveTo(x, y0); g.quadraticCurveTo(x + U * .02, y0 + ry * .4, x - U * .01, y0 + ry * (.55 + r(k + 310) * .35)); g.stroke(); } }
+  if (sp === 'birch') { g.fillStyle = L.bark; g.fillRect(bx + lean * .5 - tw * .5, cy + ry * .55, tw, ry * .4); } // the white trunk shows through the airy crown
+  if (snow) snowOn(g, cx, cy, rx, ry);
+}
+function drawPine(g, L, bx, by, h, U, age, r, snow) {
+  const tw = U * .022 * (age + 1), lean = (r(3) - .5) * .06 * U, topX = bx + lean, topY = by - h;
+  const [d0, d1, d2] = L.leaf;
+  if (age < 2) { // young pines are cones of whorled branches
+    trunk(g, L, bx, by, topX, topY + h * .1, tw, tw * .4);
+    const tiers = age ? 4 : 3, w = h * .3;
+    for (let t = 0; t < tiers; t++) { const yb = by - h * (.18 + t * .2), yt = yb - h * .34, ww = w * (1 - t * .2);
+      g.fillStyle = 'rgba(12,26,14,.55)'; g.beginPath(); g.moveTo(topX + ww * .1, yt - 1); g.lineTo(bx + ww + 1.2, yb + 1.2); g.lineTo(bx - ww - 1, yb + 1.2); g.closePath(); g.fill();
+      g.fillStyle = d0; g.beginPath(); g.moveTo(topX, yt); g.lineTo(bx + ww, yb); g.lineTo(bx - ww, yb); g.closePath(); g.fill();
+      g.fillStyle = d1; g.beginPath(); g.moveTo(topX, yt); g.lineTo(bx - ww * .15, yb - h * .03); g.lineTo(bx - ww, yb); g.closePath(); g.fill();
+      if (snow) { g.fillStyle = 'rgba(244,248,250,.9)'; g.beginPath(); g.moveTo(topX, yt); g.lineTo(bx - ww * .5, yb - h * .14); g.lineTo(bx + ww * .3, yb - h * .2); g.closePath(); g.fill(); } }
+    return;
+  }
+  // grown Scots pine: a tall bare trunk, orange near the top, and flat clumps of needles up high
+  trunk(g, L, bx, by, topX, topY + h * .12, tw, tw * .5);
+  g.strokeStyle = L.top; g.lineWidth = tw * .9; g.beginPath(); g.moveTo(bx + lean * .5, by - h * .55); g.lineTo(topX, topY + h * .14); g.stroke();
+  const n = age === 3 ? 6 : 5, P = [];
+  for (let k = 0; k < n; k++) { const t = k / (n - 1), y = by - h * (.5 + t * .45), side = k % 2 ? 1 : -1, w = h * (.13 + (1 - t) * .1) * (age === 3 ? 1.25 : 1); P.push([bx + lean * t + side * w * (.4 + r(k + 40) * .5) * (k === n - 1 ? 0 : 1), y, w]); }
+  g.strokeStyle = L.barkD; g.lineWidth = tw * .45; for (const [x, y] of P) { g.beginPath(); g.moveTo(bx + lean * .7, y + h * .04); g.lineTo(x, y); g.stroke(); }
+  for (const [x, y, w] of P) { g.fillStyle = 'rgba(10,22,12,.6)'; g.beginPath(); g.ellipse(x + w * .06, y + w * .12, w * 1.04, w * .5, 0, 0, 7); g.fill(); }
+  for (const [x, y, w] of P) { g.fillStyle = d0; g.beginPath(); g.ellipse(x, y, w, w * .45, 0, 0, 7); g.fill(); g.fillStyle = d1; g.beginPath(); g.ellipse(x - w * .15, y - w * .12, w * .75, w * .28, 0, 0, 7); g.fill(); g.fillStyle = d2; g.beginPath(); g.ellipse(x - w * .35, y - w * .2, w * .3, w * .12, 0, 0, 7); g.fill();
+    if (snow) { g.fillStyle = 'rgba(244,248,250,.92)'; g.beginPath(); g.ellipse(x - w * .1, y - w * .22, w * .8, w * .2, 0, 0, 7); g.fill(); } }
+}
+function drawCone(g, L, bx, by, h, U, age, snow) { // spruce: a dark, narrow cone of drooping tiers at every age
+  const tw = U * .02 * (age + 1), tiers = 3 + age * 2, w = h * .2, [d0, d1, d2] = L.leaf;
+  trunk(g, L, bx, by, bx, by - h * .3, tw, tw * .7);
+  for (let t = 0; t < tiers; t++) { const f = t / tiers, yb = by - h * (.1 + f * .78), yt = yb - h * (.26 - f * .08), ww = w * (1 - f * .82) + U * .01;
+    g.fillStyle = 'rgba(8,20,14,.6)'; g.beginPath(); g.moveTo(bx + ww * .1, yt - 1); g.lineTo(bx + ww + 1.2, yb + 1.4); g.lineTo(bx - ww - 1, yb + 1.4); g.closePath(); g.fill();
+    g.fillStyle = d0; g.beginPath(); g.moveTo(bx, yt); g.quadraticCurveTo(bx + ww * .5, yb - h * .05, bx + ww, yb + h * .015); g.lineTo(bx - ww, yb + h * .015); g.quadraticCurveTo(bx - ww * .5, yb - h * .05, bx, yt); g.fill();
+    g.fillStyle = d1; g.beginPath(); g.moveTo(bx, yt); g.lineTo(bx - ww * .1, yb); g.lineTo(bx - ww, yb + h * .015); g.closePath(); g.fill();
+    if (t === tiers - 1) { g.fillStyle = d2; g.fillRect(bx - .6, yt - h * .05, 1.2, h * .06); }
+    if (snow) { g.fillStyle = 'rgba(244,248,250,.92)'; g.beginPath(); g.moveTo(bx, yt + 1); g.lineTo(bx - ww * .75, yb - h * .01); g.lineTo(bx + ww * .5, yb - h * .03); g.closePath(); g.fill(); } }
+}
+function drawPalm(g, L, cols, bx, by, h, U, age, r) { // a ringed, curving trunk and a crown of arching fronds
+  const lean = (r(3) - .5) * h * .35, tx = bx + lean, ty = by - h * .92, tw = U * .028;
+  g.strokeStyle = L.bark; g.lineWidth = tw * 2; g.beginPath(); g.moveTo(bx, by); g.quadraticCurveTo(bx, by - h * .5, tx, ty); g.stroke();
+  g.strokeStyle = L.barkD; g.lineWidth = Math.max(.7, tw * .4); for (let k = 1; k < 8; k++) { const t = k / 8, x = (1 - t) * (1 - t) * bx + 2 * (1 - t) * t * bx + t * t * tx, y = by - h * .92 * t; g.beginPath(); g.moveTo(x - tw, y); g.lineTo(x + tw, y + tw * .3); g.stroke(); }
+  const n = age < 2 ? 6 : 9, Lf = h * (age < 2 ? .5 : .42);
+  for (let k = 0; k < n; k++) { const a = Math.PI * (k / (n - 1)) * 1.3 - Math.PI * 1.15 + (r(k + 900) - .5) * .2, ex = tx + Math.cos(a) * Lf, ey = ty + Math.sin(a) * Lf * .55 + Lf * .35, mx = tx + Math.cos(a) * Lf * .55, my = ty + Math.sin(a) * Lf * .55 - Lf * .12;
+    g.fillStyle = k % 2 ? cols[0] : cols[1]; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(mx, my - Lf * .1, ex, ey); g.quadraticCurveTo(mx, my + Lf * .06, tx, ty); g.fill();
+    g.strokeStyle = cols[2]; g.lineWidth = .8; g.beginPath(); g.moveTo(tx, ty); g.quadraticCurveTo(mx, my - Lf * .03, ex, ey); g.stroke(); }
+  g.fillStyle = '#6a4a2a'; g.beginPath(); g.arc(tx, ty + tw, tw * 1.1, 0, 7); g.fill(); // the knot of dates or coconuts
+}
+function drawShrub(g, L, cols, bx, by, h, U, age, r, bare, season, snow) {
+  // hazel and elder: many thin stems from the ground and a low, wide dome
+  g.strokeStyle = L.bark; g.lineWidth = Math.max(.8, U * .012);
+  for (let k = 0; k < 6; k++) { const a = -Math.PI / 2 + (k / 5 - .5) * 1.1; g.beginPath(); g.moveTo(bx + (k - 2.5) * U * .012, by); g.lineTo(bx + Math.cos(a) * h * .9, by + Math.sin(a) * h * .9); g.stroke(); }
+  const rx = h * .62, ry = h * .45, cx = bx, cy = by - h * .55;
+  if (bare) { g.fillStyle = 'rgba(70,55,45,.16)'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill(); if (snow) snowOn(g, cx, cy, rx * .8, ry * .8); return; }
+  crown(g, cols, cx, cy, rx, ry, 9, h * .2, r, 500, 0);
+  if (L.flower && season === 1 && r(640) < .6) { g.fillStyle = '#ece6c4'; for (let k = 0; k < 4; k++) { g.beginPath(); g.ellipse(cx + (r(k + 600) - .5) * rx * 1.3, cy + (r(k + 610) - .7) * ry, Math.max(1.2, U * .03), Math.max(.8, U * .018), 0, 0, 7); g.fill(); } } // flat umbels of elderflower
+  if (season === 2) { g.fillStyle = L.flower ? '#2a1e2e' : '#8a6a3a'; for (let k = 0; k < 6; k++) { g.beginPath(); g.arc(cx + (r(k + 620) - .5) * rx * 1.4, cy + (r(k + 630) - .4) * ry, Math.max(.8, U * .014), 0, 7); g.fill(); } } // elderberries or hazelnuts
+  if (snow) snowOn(g, cx, cy, rx, ry);
+}
+function drawSnag(g, bx, by, h, U, r) { // a standing dead tree: grey, broken off, a few bare limbs
+  const L = { bark: '#8c8478', barkD: '#5e574c' }, tw = U * .05, top = by - h * .7;
+  trunk(g, L, bx, by, bx + U * .02, top, tw, tw * .55);
+  g.fillStyle = '#5e574c'; g.beginPath(); g.moveTo(bx + U * .02 - tw * .55, top); g.lineTo(bx + U * .01, top - U * .06); g.lineTo(bx + U * .03 + tw * .55, top); g.closePath(); g.fill();
+  for (let k = 0; k < 3; k++) branch(g, L.barkD, bx + U * .01, by - h * (.35 + k * .1), h * .14, -Math.PI / 2 + (k % 2 ? 1 : -1) * .9, tw * .35, 1, r, k * 9 + 3);
+}
+// ------------------------------------------------------------- a tile's stand
+// The stand is laid out on a jittered 4x4 grid, so trees spread evenly instead of piling up.
+function standOf(i, bio, spot) {
+  const x = i % R.S, y = (i / R.S) | 0, cover = clamp(bio / CFG.FOREST_K, 0, 1), mix = typeof woodMix === 'function' ? woodMix(R, i) : [['oak', 1]];
+  const canopy = mix.filter(([k]) => !TREE_LOOK[k] || !TREE_LOOK[k].shrub), shrubs = mix.filter(([k]) => TREE_LOOK[k] && TREE_LOOK[k].shrub);
+  const pick = (list, u) => { let tot = 0; for (const [, f] of list) tot += f; let t = u * tot; for (const [k, f] of list) { t -= f; if (t <= 0) return k; } return list[0][0]; };
+  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 9)), nShrub = spot ? 1 : Math.round(cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0));
+  const cells = []; for (let k = 0; k < 16; k++) cells.push([hash2(x, y, k + 700), k]); cells.sort((a, b) => a[0] - b[0]);
+  const out = [], room = spot ? .5 : 1;
+  for (let n = 0; n < Math.min(16, nTree + nShrub); n++) {
+    const c = cells[n][1], u = ((c & 3) + .15 + hash2(x, y, n * 5 + 710) * .7) / 4 * room * .9 + .05, v = (((c >> 2) & 3) + .15 + hash2(y, x, n * 5 + 711) * .7) / 4 * room * .9 + .05, hh = hash2(x + n, y, 720);
+    let sp, age;
+    if (n < nTree) {
+      sp = canopy.length ? pick(canopy, hash2(x, y, n + 730)) : pick(shrubs, hash2(x, y, n + 730));
+      const a = hh * .6 + cover * .62; age = bio < 8 ? (hh < .5 ? 0 : 1) : a < .38 ? 0 : a < .62 ? 1 : a < 1.03 ? 2 : 3;
+      if (cover > .75 && hash2(x, y, n + 740) < .05) sp = 'dead', age = 2;
+    } else { sp = shrubs.length && hash2(x, y, n + 750) < .75 ? pick(shrubs, hash2(x, y, n + 760)) : (canopy.length ? pick(canopy, hash2(x, y, n + 760)) : 'hazel'); age = TREE_LOOK[sp] && TREE_LOOK[sp].shrub ? (hh < .4 ? 1 : 2) : 0; }
+    out.push([u, v, sp, age, (hash2(x, y, n + 770) * 4) | 0, .9 + hash2(y, x, n + 780) * .2]);
+  }
+  return out.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
+}
+function drawForest(g, i, x, y, cx, cy, z, bio, spot) {
+  const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, U = z >= 60 ? 150 : z >= 30 ? 72 : 44, k = z / U;
+  let st = standOf(i, bio, spot);
+  if (z < 16) st = st.filter((t, n) => n % 2 === 0 || t[3] >= 2); // far away: fewer, so it stays light and readable
+  for (const [u, v, sp, age, vr, sc] of st) {
+    const [px, py] = tp(cx, cy, z, u, v), cv = treeSprite2(sp === 'dead' ? 'dead' : sp, age, vr, season, snow, U), w = cv.width / (Math.min(2, devicePixelRatio || 1)), h = cv.height / (Math.min(2, devicePixelRatio || 1)), f = k * sc * (z < 16 ? 1.15 : 1);
+    g.drawImage(cv, px - U * .65 * f, py - U * 2.05 * f, w * f, h * f);
+  }
+}
+// the forest floor, drawn with the ground: leaf litter, moss, ferns and fallen trunks under the canopy
+function forestFloor(g, i, x, y, cx, cy, z) {
+  const bio = R.bioC[i], cover = clamp(bio / CFG.FOREST_K, 0, 1); if (cover < .25 || R.field[i]) return;
+  const season = seasonOf(R), snow = R.T < 0, n = Math.round(cover * (z >= 30 ? 10 : 5));
+  for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 800), hash2(y, x, k + 801)), r = z * (.04 + hash2(x, k, 802) * .05);
+    g.fillStyle = snow ? 'rgba(255,255,255,.25)' : k % 3 === 0 ? 'rgba(60,90,40,.35)' : season === 2 ? 'rgba(170,100,40,.3)' : 'rgba(95,70,40,.25)'; g.beginPath(); g.ellipse(px, py, r * 1.6, r * .7, 0, 0, 7); g.fill(); }
+  if (z >= 22 && !snow) { const nf = Math.round(cover * (z >= 40 ? 6 : 3)), fc = season === 3 ? '#8a6a3e' : season === 2 ? '#b0843a' : '#4f8a3a';
+    g.strokeStyle = fc; g.lineWidth = Math.max(1, z / 70);
+    for (let k = 0; k < nf; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 820), hash2(y, x, k + 821)), s = z * (.07 + hash2(k, x, 822) * .05); g.beginPath(); for (let f = 0; f < 5; f++) { const a = -Math.PI / 2 + (f - 2) * .5; g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(a) * s * .6, py + Math.sin(a) * s * .9, px + Math.cos(a) * s * 1.2, py + Math.sin(a) * s * .5 + s * .2); } g.stroke(); } }
+  if (z >= 14 && (R.litC[i] > 2 || cover > .8) && hash2(x, y, 840) < .35) { // a fallen trunk, slowly turning back into soil
+    const [px, py] = tp(cx, cy, z, .3 + hash2(x, y, 841) * .4, .3 + hash2(y, x, 842) * .4), a = hash2(x, y, 843) * Math.PI, L = z * .35, dx = Math.cos(a) * L, dy = Math.sin(a) * L * .5;
+    g.strokeStyle = '#3e2c1c'; g.lineWidth = z * .07; g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke(); g.strokeStyle = '#6e5236'; g.lineWidth = z * .045; g.stroke();
+    g.fillStyle = 'rgba(80,120,50,.7)'; g.beginPath(); g.ellipse(px + dx * .2, py + dy * .2 - z * .02, z * .06, z * .025, a * .5, 0, 7); g.fill(); g.fillStyle = '#c9a77a'; g.beginPath(); g.ellipse(px + dx, py + dy, z * .03, z * .022, 0, 0, 7); g.fill(); }
+}
 // ---------------------------------------------------------------- sources on the map (sources.js): drawn in the landscape
 // Each spot is drawn as what it is, and thins out as people take from it: a stripped bush, a thinned gravel bar.
 const SRC_CAT_COL = { food: '#7fc35a', plant: '#d8c060', stone: '#b8b4aa', find: '#e0603a' };

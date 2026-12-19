@@ -219,6 +219,7 @@ function drawStatic(g, r, t) {
       if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
+        forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
       if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
@@ -325,18 +326,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }
   // trees, drawn back to front inside the tile
   const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
-  if (bio > 3) {
-    const spot = R.srcs && srcOf(R, i), n = Math.min(spot ? (SRC_KINDS[spot.k].bare ? 1 : 3) : 6, Math.ceil(bio / 7)), size = .6 + .45 * clamp(bio / CFG.FOREST_K, 0, 1), conifer = R.elev[i] > .55;
-    const sp = spot ? .45 : .8; // a spot to take from stands in a small clearing at the front of the tile, so it can be seen
-    const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * sp, .1 + hash2(x, y, k * 3 + 2) * sp, k]);
-    pts.sort((a, b2) => (a[0] + a[1]) - (b2[0] + b2[1]));
-    for (const [u, v, k] of pts) {
-      const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
-      const sp = treeSprite(z, conifer, Math.round((size - .6) / .45 * 8) / 8 * .45 + .6, .8 + .4 * hf, hue, R.day % 360 > 200 && R.day % 360 < 270);
-      const tf = 1;
-      g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
-    }
-  }
+  if (bio > 3) drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i)); // species, ages and layers: see forest.js
   if (R.srcs) drawSource(g, i, x, y, cx, cy, z); // the spot things come from: a gravel bar, a berry patch, an ochre scar (after the trees: it stands in their clearing)
   if (R.flat && R.flat[i] === 2) { const [px, py] = tp(cx, cy, z, .55, .6); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }

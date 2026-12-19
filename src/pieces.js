@@ -24,7 +24,7 @@ function woodMix(R, i) {
   for (const o of out) o[1] /= tot; out.sort((a, b) => b[1] - a[1]);
   return (R.woodMixC[i] = out);
 }
-function woodsHere(R, i) { return woodMix(R, i).filter(([, f]) => f > .12).map(([k]) => WOODS[k].name.split(' ')[0].toLowerCase()); }
+function woodsHere(R, i) { return woodMix(R, i).filter(([, f]) => f > .12).map(([k]) => WOODS[k].name.replace(/\s*\(.*\)/, '').toLowerCase()); }
 // dice from the day, the tile and a counter, so the world's own random stream is left alone
 function pDice(R, b, i) { b.pDice = (b.pDice || 0) + 1; return hash2(i + R.day * 7, b.pDice, regionSeed(R)); }
 function lotAdd(R, b, k, src, n) {
