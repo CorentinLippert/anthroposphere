@@ -220,6 +220,7 @@ function drawStatic(g, r, t) {
         const [cx, cy] = iso(x + .5, y + .5, i);
         for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
         forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
+        if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
       if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);

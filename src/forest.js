@@ -182,27 +182,31 @@ function standOf(i, bio, spot) {
   }
   return out.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1]));
 }
-// test: trees baked from 3D models (baked.js) instead of the drawn ones, for grown and old oak, ash, birch and pine
-const BAKED = { on: /trees=3d/.test(location.search), img: {} };
-function bakedTree(sp, age, v, season) {
-  if (!BAKED.on || typeof BAKED_TREES === 'undefined' || age < 1) return null;
-  const s = season === 3 ? 'winter' : season === 2 && sp !== 'pine' ? 'autumn' : 'summer', k = sp + Math.max(2, age) + '_' + (v & 1) + '_' + s, d = BAKED_TREES[k]; if (!d) return null;
+// Trees baked from 3D models (baked.js) are the default; the drawn ones remain for palms, stone pines, dead snags
+// and as a fallback. ?trees=drawn or the T key switches to the drawn ones.
+const BAKED = { on: !/trees=drawn/.test(location.search), img: {} };
+if (typeof BAKED_TREES !== 'undefined') { let left = Object.keys(BAKED_TREES).length; for (const k in BAKED_TREES) { const im = BAKED.img[k] = new Image(); im.onload = im.onerror = () => { if (--left === 0) ui.staticV = (ui.staticV || 0) + 1; }; im.src = BAKED_TREES[k].u; } } // decode them all at start, redraw once ready
+function bakedTree(sp, age, v, season, snow) {
+  if (!BAKED.on || typeof BAKED_TREES === 'undefined') return null;
+  const T = BAKED_TREES, base = sp + age + '_' + (v & 1) + '_';
+  const k = [snow ? 'snow' : null, season === 3 ? 'winter' : season === 2 ? 'autumn' : null, 'summer'].filter(Boolean).map(s => base + s).find(x => T[x]), d = k && T[k]; if (!d) return null;
   let im = BAKED.img[k]; if (!im) { im = BAKED.img[k] = new Image(); im.onload = () => { ui.staticV = (ui.staticV || 0) + 1; }; im.src = d.u; }
   return im.complete && im.naturalWidth ? [im, d] : null;
 }
 addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) { BAKED.on = !BAKED.on; ui.staticV = (ui.staticV || 0) + 1; toast(BAKED.on ? 'Trees baked from 3D models (test). Press T to switch back.' : 'Hand-drawn trees. Press T for the 3D-baked test.'); } });
+// one tree stamped at (px, py): baked from 3D when there is one, else drawn. Also used for trees that are resource spots.
+function stampTree(g, sp, age, vr, px, py, z, sc) {
+  const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
+  if (bk) { const [im, d] = bk, hh = L.shrub ? .42 + age * .07 : AGE_H[age] * L.h, f = hh * z * sc / d.ph, sw = L.shrub ? .26 : .12 + age * .05;
+    g.fillStyle = 'rgba(20,30,15,.26)'; g.beginPath(); g.ellipse(px + z * .08 * sc, py, z * sw * sc, z * sw * .4 * sc, 0, 0, 7); g.fill();
+    g.drawImage(im, px - d.bx * f, py - d.by * f, im.naturalWidth * f, im.naturalHeight * f); return; }
+  const U = z >= 60 ? 150 : z >= 30 ? 72 : 44, cv = treeSprite2(sp, age, vr, season, snow, U), dp = Math.min(2, devicePixelRatio || 1), f = z / U * sc;
+  g.drawImage(cv, px - U * .65 * f, py - U * 2.05 * f, cv.width / dp * f, cv.height / dp * f);
+}
 function drawForest(g, i, x, y, cx, cy, z, bio, spot) {
-  const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, U = z >= 60 ? 150 : z >= 30 ? 72 : 44, k = z / U;
   let st = standOf(i, bio, spot);
   if (z < 16) st = st.filter((t, n) => n % 2 === 0 || t[3] >= 2); // far away: fewer, so it stays light and readable
-  for (const [u, v, sp, age, vr, sc] of st) {
-    const bk = bakedTree(sp, age, vr, season);
-    if (bk) { const [im, d] = bk, [px, py] = tp(cx, cy, z, u, v), L = TREE_LOOK[sp], f = AGE_H[age] * L.h * z * sc / d.ph;
-      g.fillStyle = 'rgba(20,30,15,.28)'; g.beginPath(); g.ellipse(px + z * .1, py, z * (.12 + age * .05), z * (.05 + age * .018), 0, 0, 7); g.fill();
-      g.drawImage(im, px - d.bx * f, py - d.by * f, im.naturalWidth * f, im.naturalHeight * f); continue; }
-    const [px, py] = tp(cx, cy, z, u, v), cv = treeSprite2(sp === 'dead' ? 'dead' : sp, age, vr, season, snow, U), w = cv.width / (Math.min(2, devicePixelRatio || 1)), h = cv.height / (Math.min(2, devicePixelRatio || 1)), f = k * sc * (z < 16 ? 1.15 : 1);
-    g.drawImage(cv, px - U * .65 * f, py - U * 2.05 * f, w * f, h * f);
-  }
+  for (const [u, v, sp, age, vr, sc] of st) { const [px, py] = tp(cx, cy, z, u, v); stampTree(g, sp, age, vr, px, py, z, sc * (z < 16 ? 1.15 : 1)); }
 }
 // the forest floor, drawn with the ground: leaf litter, moss, ferns and fallen trunks under the canopy
 function forestFloor(g, i, x, y, cx, cy, z) {
