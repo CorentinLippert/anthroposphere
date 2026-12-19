@@ -72,109 +72,12 @@ function labInventory(b) {
   for (const k in b.designs) if ((b.items[k] || 0) >= 1) out.push({ k, group: 'Things you made' });
   return out;
 }
-function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); renderLab(); }
+function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); cxState().seen = 1e9; renderLab(); }
 function closeLab() { $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
 $('lClose').onclick = closeLab;
-function renderLab() {
-  const b = R.band, L = ui.lab, inv = labInventory(b);
-  drawHero($('lHero'), b);
-  const meetIn = Math.max(0, (b.nextMeet || 0) - R.day);
-  $('lTries').innerHTML = `<b>${b.tries || 0}</b> of ${b.triesMax || b.tries || 0} topics left tonight · next council ${meetWhen(R, b)}`;
-  // after a discovery, the band first wants to see it work
-  const ps = pendingState(R, b), P = null; // no more "put the idea to use first": trying happens on the bench
-  $('lCombo').style.display = 'none'; // trying things now happens on the bench $('lPend').style.display = L.talk ? 'none' : ''; renderTalk(b, L);
-  if (P) {
-    const name = techName(P.k).toLowerCase();
-    let h = `<div class="pend"><h3>Put ${esc(P.who)}'s idea to use first</h3><p>The band found <b>${esc(name)}</b>. Before they talk about anything new, they want to see it work.</p>`;
-    if (ps.kiln) {
-      h += `<p class="note">Design a fire pit or kiln that uses ${esc(name)} and let the makers build it. New samples can still be talked over meanwhile.</p>${opensFor(b, 'kiln').length ? `<button class="primary" id="lGoKiln" style="margin-top:6px">Design it with ${esc(nameOf(R, opensFor(b, 'kiln')[0]))}</button>` : '<p class="note">Only someone the band sees as its builder can design fire pits. Nobody has become one yet.</p>'}`;
-      if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button>`;
-    } else if (ps.build) {
-      h += `<p class="note">Design something on the workbench that uses ${esc(name)}, agree on it, and let the makers build one. New samples can still be talked over meanwhile.</p>`;
-      h += ps.ds.length ? ps.ds.map(([k, d]) => { const inQ = b.queue.some(q => q.key === k), talk = b.talks.some(t => t.key === k); return `<div class="st"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b>: ${d.made ? '<span class="ok">built</span>' : talk ? 'still being talked over' : inQ ? (b.jobs.craft ? 'the makers are working on it' : '<span style="color:var(--bad)">waiting: nobody is making things</span>') : d.agreed ? 'agreed, waiting for materials' : 'not agreed yet'}</span></div>`; }).join('') : '';
-      if (opensFor(b, 'bench').length) h += `<button class="primary" id="lGoBench" style="margin-top:6px">Design something else with ${esc(nameOf(R, opensFor(b, 'bench')[0]))}</button>`;
-      if (R.day - P.day >= ASIDE_DAYS) h += ` <button id="lAside" style="margin-top:6px">Put the idea aside</button><p class="note">If it cannot be built yet, the band can set it aside and talk about other things; they will not forget it.</p>`; else h += `<p class="note">If it cannot be built, it can be set aside in ${dur(ASIDE_DAYS - (R.day - P.day))}.</p>`;
-    } else h += `<p class="note">They are putting it into practice: ${dur(ps.left)} more.</p>`;
-    $('lPend').innerHTML = h + '</div>';
-    $('lPend').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 30)));
-    if ($('lGoBench')) $('lGoBench').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'bench')[0]); ui.designerId = opensFor(b, 'bench')[0].id; closeLab(); openMake(); };
-    if ($('lGoKiln')) $('lGoKiln').onclick = () => { ui.designer = nameOf(R, opensFor(b, 'kiln')[0]); closeLab(); openKiln(null); };
-    if ($('lAside')) $('lAside').onclick = () => { b.pending = null; renderLab(); refreshTalk(true); };
-  } else $('lPend').innerHTML = (b.tries || 0) <= 0 ? `<div class="pend"><h3>The council has ended for tonight</h3><p>They have talked well and will sleep on it. They meet again ${meetWhen(R, b)}.</p><p class="note">How many things one council can talk over depends on how well their basic needs are met: ${b.triesMax || 0} last time. A fire and more adults help too.</p></div>` : '';
-  if (typeof tqCouncilBox === 'function') tqCouncilBox($('lPend'), b); // methods worked out at the bench wait here to be talked over
-  // inventory, by group
-  const box = $('lInv'); box.innerHTML = '';
-  for (const grp of ['Materials', 'Finds', 'Food', 'Things you made']) {
-    const items = inv.filter(x => x.group === grp); if (!items.length) continue;
-    const h = document.createElement('h3'); h.textContent = grp; box.appendChild(h);
-    const grid = document.createElement('div'); grid.className = 'inv'; box.appendChild(grid);
-    for (const it of items) {
-      const el = document.createElement('button'); el.className = 'ic' + (it.sample ? ' isnew' : '') + (L.a === it.k || L.c === it.k ? ' sel' : '');
-      el.appendChild(iconCanvas(it.k, 46, it.sample));
-      const nm = it.sample ? 'New: talk it over' : itemName(it.k);
-      el.insertAdjacentHTML('beforeend', `<span>${esc(nm)}</span><b>${labCount(b, it.k)}</b>`); el.title = it.sample ? `${SAMPLE[it.k].look}: talk it over first` : itemName(it.k);
-      if (!it.sample) makeDraggable(el, it.k);
-      el.onclick = () => {
-        if (it.sample) return labDiscuss(it.k);
-        if (L.talk === it.k) { L.talk = null; return renderLab(); }
-        labDiscuss(it.k); };
-      grid.appendChild(el);
-    }
-  }
-  if (!inv.length) box.innerHTML = '<p class="note">The band holds nothing. Send people to gather and forage.</p>';
-  // the combination
-  const slot = (id, k, label) => { const el = $(id); el.innerHTML = ''; if (k && (k.startsWith('food:') ? (b.food[k.slice(5)] || 0) > 1e-6 : expHas(b, k))) { el.appendChild(iconCanvas(k, 64)); el.insertAdjacentHTML('beforeend', `<span>${esc(itemName(k))}</span>`); el.classList.add('full'); } else { el.innerHTML = `<span>${label}</span>`; el.classList.remove('full'); } };
-  slot('lA', L.a, 'Pick something'); const two = L.v && VERBS[L.v].two;
-  slot('lC', two ? L.c : null, two ? 'Pick what with' : '—'); $('lC').classList.toggle('off', !two);
-  $('lA').onclick = () => { L.a = null; renderLab(); }; $('lC').onclick = () => { L.c = null; renderLab(); };
-  if (!$('lA').dataset.dt) { $('lA').dataset.dt = 1; dropTarget($('lA'), k => { ui.lab.a = k; renderLab(); }); dropTarget($('lC'), k => { const L2 = ui.lab; if (!L2.v || !VERBS[L2.v].two) { const v2 = Object.keys(VERBS).find(v => VERBS[v].two); if (!L2.v) L2.v = v2; } L2.c = k; renderLab(); }); }
-  const chip = ([k, v]) => `<button data-v="${k}" data-sym="${k}" class="${L.v === k ? 'on' : ''} ${v.use && knowsUse(b, USE_OF_VERB[k]) ? 'known' : ''}"><span>${esc(v.name)}${v.two ? ' …' : ''}</span></button>`;
-  $('lVerbs').innerHTML = `<p class="vh">What could it be good for? <button class="tk" id="lTalkA" ${L.a ? '' : 'disabled'}>Talk ${L.a ? 'the ' + esc(itemName(L.a).toLowerCase()) : 'it'} over at the council</button></p><p class="vh">Work it</p>` + Object.entries(VERBS).filter(([k, v]) => !v.use && !LAB_GONE.has(k)).map(chip).join(''); addSyms($('lVerbs'), 22);
-  $('lTalkA').onclick = () => labDiscuss(L.a);
-  $('lVerbs').querySelectorAll('button[data-v]').forEach(x => x.onclick = () => { L.v = x.dataset.v; renderLab(); });
-  const ready = L.a && L.v && (!two || L.c) && (b.tries || 0) > 0 && !b.pending;
-  $('lSay').textContent = L.a && L.v ? `${itemName(L.a)}: ${VERBS[L.v].name.toLowerCase()}${two ? ' ' + (L.c ? itemName(L.c).toLowerCase() : '…') : ''}` : 'Drag a thing from the left into the first box (or click it), then pick what to do with it.';
-  $('lTry').disabled = !ready;
-  $('lTry').onclick = () => { const r = experiment(R, b, L.v, L.a, two ? L.c : null); L.last = r; L.hint = ''; renderLab(); refreshTalk(true); };
-  if (!$('lHint').dataset.on) { $('lHint').dataset.on = 1; $('lHint').onclick = () => { const r = hintNext(R, R.band); ui.lab.hint = r ? r.text : 'Nobody has an idea right now. Bring back new things to look at (gatherers and foragers find them), or make something new on the workbench.'; renderLab(); }; }
-  $('lHint').disabled = !!b.pending; $('lHintT').textContent = L.hint || '';
-  const last = L.last;
-  $('lRes').innerHTML = last ? `<div class="res ${last.ok ? 'hit' : ''}">${last.ok ? '<b>Discovery!</b> ' : ''}${esc(last.text)}</div>` : '';
-  $('lHist').innerHTML = (b.tried || []).slice(last ? 1 : 0, 6).map(t => `<p class="try ${t.k ? 'hit' : ''}">${t.k ? '<b>Found:</b> ' : `<b>${esc(t.who)}</b>: `}${esc(itemName(t.a).toLowerCase())}, ${esc(VERBS[t.v].name.toLowerCase())}${t.c ? ' ' + esc(itemName(t.c).toLowerCase()) : ''}. <span class="note">${esc(t.text || '')}</span></p>`).join('');
-  const wl = (b.wiseLog || []).filter(w => R.day - w.day < 30).slice(0, 2); if (wl.length) $('lHist').insertAdjacentHTML('afterbegin', wl.map(w => `<p class="try hit"><b>${esc(w.who)} speaks:</b> ${esc(w.text)}</p>`).join(''));
-  // samples to talk over
-  const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
-  $('lSamp').innerHTML = sm.length ? '' : '<p class="note">Nothing new. Curious foragers and gatherers bring back things nobody knows yet; they show up here.</p>';
-  for (const x of sm) { const d = document.createElement('div'); d.className = 'samp'; d.appendChild(iconCanvas(x.k, 46, true)); d.insertAdjacentHTML('beforeend', `<span>${esc(x.who || 'Someone')} brought back ${esc(SAMPLE[x.k].look)}.</span><button class="primary">Talk it over</button>`); d.querySelector('button').onclick = () => labDiscuss(x.k); d.querySelector('button').disabled = !(b.tries > 0); $('lSamp').appendChild(d); }
-  // projects: what has been invented, how many to keep, who works on it
-  const ad = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), made = Object.entries(b.designs).filter(([, d]) => !d.bench); // bench things are single objects, not kept in numbers
-  let h = `<div class="job"><span><b>People making things</b><small>${ad - used} adults free</small></span><button data-j="craft" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.craft}</output><button data-j="craft" data-d="1" aria-label="more">+</button></div>
-    <div class="job"><span><b>People gathering materials</b><small>fetch what is on the wish list</small></span><button data-j="gather" data-d="-1" aria-label="fewer">−</button><output>${b.jobs.gather}</output><button data-j="gather" data-d="1" aria-label="more">+</button></div>`;
-  h += made.length ? made.map(([k, d]) => { const need = {}; for (const p of d.design.parts) need[p.src] = (need[p.src] || 0) + Math.max(1, ...p.ops.map(o => (OPS[o] && OPS[o].qty) || 1)); const miss = Object.entries(need).filter(([m, n]) => (b.items[m] || 0) < n).map(([m]) => itemName(m).toLowerCase());
-      return `<div class="proj"><span class="pi" data-ic="${k}"></span><span><b>${esc(d.name)}</b><small>${d.agreed ? `have ${fmt(b.items[k] || 0)}` : b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet'}${miss.length ? ` · short of ${esc(miss.join(', '))}` : ''}</small></span><button data-k="${k}" data-d="-1" aria-label="fewer">−</button><output>${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="more">+</button></div>`; }).join('') : '<p class="note">Nothing invented yet. Once a technique is found, design something with it.</p>';
-  $('lProj').innerHTML = h;
-  $('lProj').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 36)));
-  $('lProj').querySelectorAll('[data-j]').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= ad) return toast('Everyone already has a job. Take someone off foraging in the People window.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); renderLab(); });
-  $('lProj').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d));
-    for (const p of d.design.parts) if (GATHER[p.src] && matState(b, p.src) >= 3) b.wish[p.src] = Math.max(b.wish[p.src] || 0, (d.keep || 0) * 3); // ask the gatherers for what it needs
-    if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design) }); renderLab(); });
-  
-}
+function renderLab() { renderCircle(); } // the council is a scene around the fire now (circleui.js)
 const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
-function labDiscuss(k) { const b = R.band, r = examineThing(R, b, k); if (!r.ok) { toast(r.text); return; } ui.lab.talk = k; ui.lab.a = k; renderLab(); refreshTalk(true); }
-// the council talk: what they see in it, then your suggestions one at a time
-function renderTalk(b, L) {
-  const el = $('lTalk'); if (!L.talk || !talkOf(b, L.talk)) { el.innerHTML = ''; el.style.display = 'none'; return; }
-  el.style.display = ''; const k = L.talk, D = talkOf(b, k);
-  let h = `<div class="tkh"><span class="pi" id="lTalkIc"></span><span><b>The council talks over the ${esc(itemName(k).toLowerCase())}</b><small>${b.tries || 0} of ${b.triesMax || b.tries || 0} topics left tonight · each suggestion is one topic</small></span><button id="lTalkX">Leave it for now</button></div><div class="tlog" id="lTlog">`;
-  h += D.lines.map(l => `<p class="tl ${l.kind}"><b>${l.kind === 'you' ? esc(l.who) + ' (your idea)' : esc(l.who)}</b>${esc(l.t)}</p>`).join('') + '</div>';
-  h += `<p class="vh">Suggest a use</p><div class="verbs">` + Object.entries(USES).map(([cap, u]) => { const st = D.tried[cap]; return `<button data-cap="${cap}" data-sym="${SYM_OF[u.verb]}" class="${st === 'new' || st === 'yes' ? 'known' : ''} ${st === 'no' ? 'nope' : ''}" ${(b.tries || 0) <= 0 || st === 'new' || st === 'yes' ? 'disabled' : ''} title="${st === 'no' ? 'They thought it would not work. You can raise it again.' : knowsUse(b, cap) ? 'The band already knows this use; does this thing do it too?' : ''}"><span>${esc(USE_ASK[cap].replace(/^could (we |it )?/, '').replace('?', ''))}${st === 'new' || st === 'yes' ? ' ✓' : st === 'no' ? ' ✗' : ''}</span></button>`; }).join('') + '</div>';
-  if ((b.tries || 0) <= 0) h += `<p class="note">The talk goes on at the next council, ${meetWhen(R, b)}. Uses nobody thought of yet can be raised then.</p>`;
-  el.innerHTML = h; $('lTalkIc').appendChild(iconCanvas(k, 52)); addSyms(el, 20);
-  const lg = $('lTlog'); lg.scrollTop = lg.scrollHeight;
-  $('lTalkX').onclick = () => { L.talk = null; renderLab(); };
-  el.querySelectorAll('[data-cap]').forEach(x => x.onclick = () => { const r = suggestUse(R, b, k, x.dataset.cap); L.last = r.k ? { ok: true, text: r.text } : null; renderLab(); refreshTalk(true); });
-}
+function labDiscuss(k) { const b = R.band, T = cTopics(R, b).find(t => t.kind === 'find' && t.k === k), r = T ? cRaise(R, b, T) : cRaiseThing(R, b, k); if (!r.ok) { toast(r.text); return; } cxState().T = T || null; renderCircle(); refreshTalk(true); }
 
 // ------------------------------------------------------------- little symbols for every action, shaping step and joint
 const SYM_OF = { hollow: 'fire', bore: 'point', useHit: 'strike', useThrow: 'throw', useDig: 'dig', useCut: 'flake', useStab: 'point', useChop: 'chop', useCarry: 'carry', useCover: 'cover', useTie: 'wrap', useBuild: 'build', strike: 'strike', glance: 'glance', rub: 'rub', scrape: 'scrape', press: 'press', push: 'push', wrap: 'wrap', across: 'across', bend: 'bend', twist: 'twist', weave: 'weave', pinch: 'pinch', fire: 'fire', sun: 'sun', thread: 'thread', smear: 'smear', soak: 'soak',

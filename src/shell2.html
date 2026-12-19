@@ -138,6 +138,25 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .council .cap{grid-template-columns:70px minmax(0,1fr) 42px;font-size:13px;margin:3px 0}
 .skr{padding:5px 0;border-bottom:1px dotted var(--line);font-size:13.5px}.skr b{display:block;margin-bottom:2px}.skr span{display:inline-block;margin:0 10px 2px 0;color:var(--mute)}.skr i{font-style:normal;color:var(--fire);letter-spacing:-1px}
 .place2{display:grid;grid-template-columns:minmax(0,1fr) 38px 40px 38px;gap:6px;align-items:center}.place2 output{text-align:center}.pic{display:block}
+.cxminib{display:block;width:100%;padding:0;margin:0 0 10px;overflow:hidden;position:relative;border-radius:12px}.cxminib canvas{display:block;width:100%;height:130px}.cxminib span{position:absolute;left:8px;bottom:8px;background:rgba(14,21,18,.85);padding:3px 9px;border-radius:8px;font-size:13px}.circ{max-width:1280px}.cxscene{position:relative;height:clamp(300px,44vh,470px);overflow:hidden;background:#16202e}.cxscene>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.cxseat{position:absolute;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:2px 4px;min-height:0;font-size:12.5px;line-height:1.2;border-radius:8px}
+.cxseat b{background:rgba(14,21,18,.82);padding:1px 7px;border-radius:6px;font-weight:600;color:var(--ink);white-space:nowrap}.cxseat small{background:rgba(14,21,18,.82);padding:0 6px;border-radius:6px;color:#c9c2ad;font-size:11.5px;white-space:nowrap}
+.cxseat.yes small{color:var(--good)}.cxseat.doubt small{color:var(--fire)}.cxseat.can{outline:2px dashed #b9a8f0;outline-offset:2px;cursor:pointer}.cxseat.dim{opacity:.5}.cxseat:focus-visible{outline:2px solid var(--fire)}
+.cxbub{position:absolute;display:none;width:min(300px,70%);box-sizing:border-box;background:#f6efdc;color:#2a2014;border-radius:14px;padding:9px 13px;font-size:14.5px;line-height:1.4;box-shadow:0 4px 18px #0008;z-index:2}.cxbub b{display:block;font-size:12px;color:#8a5a1c}.cxbub.on{display:block}.cxbub.cxw{background:#e6defa}
+.cxmid{position:absolute;left:50%;transform:translate(-50%,0);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;text-align:center;max-width:140px}.cxmid canvas{background:#2b2216;border:2px solid var(--fire);border-radius:12px}
+.cxhelp{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);width:min(440px,86%);text-align:center;font-size:15px;line-height:1.45;background:rgba(14,21,18,.82);border-radius:12px;padding:10px 16px}.cxhelp:empty{display:none}
+.cxmoons{display:flex;gap:5px}.cxmoons i{width:13px;height:13px;border-radius:50%;border:1px solid #e8dfc4;display:inline-block}.cxmoons i.on{background:#efe6c8}
+.cxgrid{display:grid;grid-template-columns:minmax(240px,320px) minmax(0,1fr) minmax(260px,340px);border-top:1px solid var(--line)}.cxcol{padding:14px 18px;display:flex;flex-direction:column;gap:7px;min-width:0}.cxcol+.cxcol{border-left:1px solid var(--line)}.cxcol h3{font-size:16px;color:var(--fire);margin:0}
+.cxtopic{width:100%;display:grid;grid-template-columns:40px minmax(0,1fr);gap:2px 10px;align-items:center;text-align:left;padding:7px 10px;min-height:48px}.cxtopic canvas{grid-row:span 2}.cxtopic small{color:#c9c2ad;font-size:11.5px}.cxtopic span{font-size:14px;line-height:1.25}.cxtopic.on{border-color:var(--fire);background:#3a2e1c}
+.cxbasket{display:flex;flex-wrap:wrap;gap:4px}.cxbasket button{padding:3px;min-height:44px;min-width:44px}.cxbasket button.on{border-color:var(--fire)}
+.cxsaidh{display:flex;align-items:center;gap:10px}.cxbar{width:110px;height:8px;border-radius:4px;background:#0f1915;overflow:hidden;display:inline-block}.cxbar i{display:block;height:100%;background:var(--good);width:0}
+.cxlog{display:flex;flex-direction:column;gap:5px;max-height:190px;overflow:auto;font-size:14.5px;line-height:1.45}.cxlog p{margin:0}.cxlog b{color:var(--fire)}.cxlog .doubt b{color:#f0c27a}.cxlog .cxw b{color:#c9b4f5}.cxlog .new{animation:cxin .35s ease-out}
+@keyframes cxin{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+#cxNext{align-self:flex-start;min-height:44px}
+.cxch{display:block;width:100%;text-align:left;margin-bottom:6px;min-height:46px}.cxch small{display:block;color:#c9c2ad;font-size:12px}.cxch:disabled{opacity:.55}
+.cxwh{margin-top:auto;display:flex;gap:10px;align-items:center;padding-top:8px}#cxWhisper{background:#2a2f45;border-color:#8a7ad0;min-height:44px;flex:none}#cxWhisper.on{background:#4a3f7a}
+@media(max-width:900px){.cxgrid{grid-template-columns:1fr}.cxgrid>.cxcol:first-child{order:3}.cxcol+.cxcol{border-left:0;border-top:1px solid var(--line)}.cxscene{height:clamp(260px,52vw,380px)}.cxseat{font-size:11px}.cxseat small{font-size:10.5px}#cxSub{display:none}}
+@media(prefers-reduced-motion:reduce){.cxlog .new{animation:none}}
 @media(max-width:1100px){.lgrid{grid-template-columns:1fr}}
 .mBench{border-color:var(--fire)!important;color:var(--fire)}.cFire{border:1px solid var(--fire)!important;box-shadow:0 0 0 1px rgba(240,150,60,.25)}
 .mkRole{border-bottom:1px dotted var(--line);padding:8px 0 10px}.mkRole h3{margin:0 0 6px}#mk .chip{margin:3px 4px 3px 0;cursor:pointer}#mk .chip.on{border-color:var(--fire);background:#3a2c14;color:#fbeed2}#mk .chip small{color:var(--mute)}#mk .chip:disabled{opacity:.45;cursor:not-allowed}
@@ -160,7 +179,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .who{font-size:15px;color:var(--mute);font-family:inherit}
 .dusk{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,18,30,.94);border:1px solid var(--fire);border-radius:14px;padding:12px 16px;display:none;z-index:12;max-width:460px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.dusk.on{display:block}.dusk .acts{margin:10px 0 6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
-.hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}#lHero{height:250px}
+.hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
 .portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
@@ -309,28 +328,13 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <div class="tqbot"><div id="tqShelf" class="tqshelf"></div><div class="tqmid"><div id="tqWho" class="tqwho"></div><div class="tqgo"><button id="tqPlay" title="watch it done well">▶</button><button id="tqTry" class="primary" title="try it for real">✋</button></div></div><div id="tqProd" class="tqprod"></div></div>
 </div></div>
 <div class="modal" id="lab">
-  <div class="sheet">
-    <canvas id="lHero" class="hero" aria-label="Your people looking at things together around the fire"></canvas>
-    <div class="shead"><h2>The council</h2><span class="note">Your people sit together and talk over what was brought back: click a thing to talk about what it could be good for. Trying things with your hands happens at the bench.</span><span class="spacer"></span><span class="note" id="lTries"></span><button id="lClose">Close</button></div>
-    <div class="lgrid">
-      <div class="lcol"><div id="lInv"></div></div>
-      <div class="lcol">
-        <div id="lTalk" class="talk"></div>
-        <div id="lPend"></div>
-        <div id="lCombo">
-        <h3>Try a combination</h3>
-        <div class="combo"><button class="slot" id="lA"></button><span class="plus">+</span><button class="slot" id="lC"></button></div>
-        <div class="verbs" id="lVerbs"></div>
-        <p class="say" id="lSay"></p>
-        <button class="primary big" id="lTry">Try it</button>
-        </div>
-        <div class="hintb" style="display:none"><button id="lHint">Stuck? Ask the elders</button><p class="note" id="lHintT"></p></div>
-        <div id="lRes"></div><div id="lHist"></div>
-      </div>
-      <div class="lcol">
-        <h3>Brought back to show</h3><div id="lSamp"></div>
-        <h3>Inventions and who works on them</h3><div id="lProj"></div>
-      </div>
+  <div class="sheet circ">
+    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="lClose">Close</button></div>
+    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div><div id="cxHelp" class="cxhelp"></div></div>
+    <div class="cxgrid">
+      <div class="cxcol"><h3>Laid by the fire</h3><div id="cxTopics"></div><h3 style="margin-top:12px">In the basket</h3><p class="note" style="margin:0 0 6px">What the band holds. Pick one to wonder what else it could be good for.</p><div id="cxBasket" class="cxbasket"></div></div>
+      <div class="cxcol"><div class="cxsaidh"><h3>What is being said</h3><span class="spacer"></span><span class="note" id="cxAgreeT"></span><span class="cxbar"><i id="cxAgree"></i></span></div><div id="cxLog" class="cxlog"></div><button class="primary" id="cxNext">Let the next one speak</button></div>
+      <div class="cxcol"><h3>The band decides</h3><div id="cxChoices"></div><div class="cxwh"><button id="cxWhisper"></button><span class="note" id="cxWhNote"></span></div></div>
     </div>
   </div>
 </div>

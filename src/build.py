@@ -3,10 +3,10 @@ import os
 d = os.path.dirname(os.path.abspath(__file__)); r = lambda f: open(os.path.join(d, f)).read()
 s = r('shell2.html')
 u2 = r('ui2b.js').rstrip(); assert u2.endswith('}')
-ui = r('ui2a.js') + u2[:-1] + r('people.js') + r('srcui.js') + r('lab.js') + r('kilnui.js') + r('mile.js') + r('projui.js') + r('villui.js') + r('sound.js') + r('intro.js') + r('techui.js') + "\n$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech;\n" + '\n}\n'
+ui = r('ui2a.js') + u2[:-1] + r('people.js') + r('srcui.js') + r('lab.js') + r('kilnui.js') + r('mile.js') + r('projui.js') + r('villui.js') + r('sound.js') + r('intro.js') + r('techui.js') + r('circleui.js') + "\n$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech;\n" + '\n}\n'
 techs = 'const TECHS = ' + open(os.path.join(d, '..', 'data', 'techs.json')).read() + ';\n'
 techs += 'const SRC_KINDS = ' + open(os.path.join(d, '..', 'data', 'sources.json')).read() + ';\n'  # where every material, find and wild food comes from (shared with Godot)
 techs += 'const MATERIALS = ' + open(os.path.join(d, '..', 'data', 'materials.json')).read() + ';\n'  # tree species, pieces and drying (shared with Godot)  # the shared tech catalogue (Godot reads the same file)
-for k, v in [('/*SIM*/', techs + r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('sources.js') + r('kiln.js') + r('wise.js') + r('proj.js') + r('villagers.js') + r('wonder.js') + r('paths.js') + r('pieces.js') + r('make.js') + r('tech.js')), ('/*UI*/', ui)]:
+for k, v in [('/*SIM*/', techs + r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('sources.js') + r('kiln.js') + r('wise.js') + r('proj.js') + r('villagers.js') + r('wonder.js') + r('paths.js') + r('pieces.js') + r('make.js') + r('tech.js') + r('council.js')), ('/*UI*/', ui)]:
     s = s.replace(k, v)
 open(os.path.join(d, '..', 'index.html'), 'w').write(s)
