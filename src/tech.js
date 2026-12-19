@@ -133,7 +133,7 @@ function tqSim(b, t, ctx) {
   t.steps.forEach((st, i) => {
     const r = { i, ev: [], frames: [], end: [], born: [], holes0: holes.slice() }; log.push(r);
     const snapP = () => { const m = {}; for (const o of st.objs) { const p = get(o.ref); if (p) m[o.ref] = Object.assign({}, p, { scars: (p.scars || []).slice() }); } return m; };
-    for (const k in Object.assign({}, inPlay, born)) { const p = inPlay[k] || born[k]; if (!p) continue; if (p.heat && !p.ember) p.heat *= .6; if (p.hot) p.hot *= .3; }
+    for (const k in Object.assign({}, inPlay, born)) { const p = inPlay[k] || born[k]; if (!p) continue; if (p.heat && !p.ember) p.heat *= .6; if (p.hot) p.hot *= .3; if (p.fh) p.fh = p.fh * .7 < .05 ? 0 : p.fh * .7; }
     r.pre = snapP();
     const statics = tqStatics(place, holes), bodies = [];
     for (const o of st.objs) { const p = get(o.ref); if (!p) continue; let mv = o.mv, pr = o.pr, tn = o.tn; if (p.mat === 'fire' || p.mat === 'water') mv = pr = tn = null; // a fire and a puddle stay where they are
@@ -220,10 +220,15 @@ function tqSim(b, t, ctx) {
       const soft = tqSoft(T) ? T : tqSoft(A) ? A : null; if (soft) { tqCrumble(r, soft, TQ_N / 2, cp); continue; } // fungus, grass and bark rubbed or ground fall apart: they do not get hot
       if (T.mat === 'root' || A.mat === 'root') { const R2 = T.mat === 'root' ? T : A; R2.smash = Math.min(3, (R2.smash || 0) + 1); if (R2.smash >= 2) { R2.juice = 1; r.res = 'juice'; } else r.res = 'smash'; continue; }
       if (TQ_FRIC(A.mat, T.mat) < 1) continue; // only wood on wood gets hot enough to smoke
-      const H = S * P * TQ_FRIC(A.mat, T.mat) / 40 * steady * wetF * (1 - .8 * Math.max(A.wet || 0, T.wet || 0)); if (H < .8) continue; r.ev.push({ f: TQ_N * .4, k: 'smoke', x: cp[0], y: cp[1] }); r.res = r.res || (H > 2 ? 'smoke' : 'warm');
-      if (dice() < clamp((H - 4) / 6, 0, 1)) { // the hot dust smoulders: an ember, which drops onto whatever lies below
+      const H = S * P * TQ_FRIC(A.mat, T.mat) / 40 * steady * wetF * (1 - .8 * Math.max(A.wet || 0, T.wet || 0)); if (H < .8) continue;
+      // one stroke only warms the wood: the hot black dust builds up stroke after stroke, back and forth, and cools a little between strokes
+      const board = O.B && (TQ_MAT[T.mat] || {}).wood ? T : A, dir = B.mv ? Math.sign(B.mv.dx || B.mv.dy) : B.tn ? Math.sign(B.tn) : 0;
+      const back = dir && A.fdir && dir !== A.fdir ? 1.25 : dir && A.fdir === dir ? .85 : 1; A.fdir = dir || A.fdir;
+      board.fh = Math.min(1.4, (board.fh || 0) + Math.min(.45, H / 12) * back * (.85 + .3 * dice())); r.ev.push({ f: TQ_N * .4, k: 'smoke', x: cp[0], y: cp[1], h: board.fh }); r.ev.push({ f: TQ_N * .55, k: 'fh', on: board.id, h: board.fh, x: cp[0], y: cp[1] });
+      r.res = r.res || (board.fh > .6 ? 'smoke' : 'warm');
+      if (board.fh >= 1) { // the dust smoulders: an ember, which drops onto whatever lies below
         const below = solid.filter(C => C !== B && C.p.mat && TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder).find(C => { const P2 = polyOf(C), xs = P2.map(q => q[0]), ys = P2.map(q => q[1]); return cp[0] > Math.min(...xs) - 10 && cp[0] < Math.max(...xs) + 10 && Math.min(...ys) > cp[1] - 14 && Math.min(...ys) < cp[1] + 70; });
-        const holder = below ? below.p : (O.B && TQ_MAT[T.mat] && TQ_MAT[T.mat].wood ? T : A); holder.ember = 1; holder.heat = Math.max(holder.heat || 0, 1.2); r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); r.ev.push({ f: TQ_N * .7, k: 'heat', on: holder.id, h: holder.heat }); } } }
+        const holder = below ? below.p : board; board.fh = 0; holder.ember = 1; holder.heat = Math.max(holder.heat || 0, 1.2); r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'fh', on: board.id, h: 0 }); r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); r.ev.push({ f: TQ_N * .7, k: 'heat', on: holder.id, h: holder.heat }); } } }
     // pressing down without sliding crushes soft things
     for (const B of solid) if (B.pr && Object.values(B.slide).every(v => v < 4)) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B) continue; const S = T.O.B.p;
       if ((TQ_MAT[B.p.mat] || {}).stone && (B.P || 1) * B.p.mass > .4 && tqBeat(r, S, TQ_N / 2, [B.x, B.y + 16])) continue;

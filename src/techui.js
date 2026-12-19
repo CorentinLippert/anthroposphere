@@ -103,6 +103,7 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
   if (p.smoked > .1 && m === 'hide') { g.fillStyle = `rgba(40,26,12,${.4 * p.smoked})`; path(); g.fill(); }
   if (p.roast && m === 'root') { g.fillStyle = 'rgba(60,30,10,.45)'; path(); g.fill(); }
   if (p.treat && m === 'flint') { g.fillStyle = `rgba(150,60,40,${.25 * p.treat})`; path(); g.fill(); }
+  if (p.fh > .05 && M.wood) { const k = Math.min(1, p.fh), yt = Math.min(...ys); g.fillStyle = `rgba(28,16,8,${.5 + .4 * k})`; g.beginPath(); g.ellipse(x, yt + 1, 4 + 7 * k, 2 + 3 * k, 0, 0, 7); g.fill(); if (k > .55) { g.fillStyle = `rgba(230,90,30,${(k - .55) * 1.6})`; g.beginPath(); g.arc(x, yt, 1.5 + 2 * k, 0, 7); g.fill(); } }
   if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if ((p.heat || 0) > .15 || p.ember) { const h = p.heat || (p.ember ? 1.2 : 0); g.save(); g.globalAlpha = clamp(h / 2, .12, 1); g.translate(x, (Math.min(...ys) + Math.max(...ys)) / 2); g.scale(.45 + .35 * Math.min(1.5, h), .45 + .35 * Math.min(1.5, h)); tqGlow(g, 0, 0, h >= 1 ? 1 : .3); g.restore(); }
   g.restore(); }
 function tqArrow(g, x, y, dx, dy, w, col) { const L = Math.hypot(dx, dy); if (L < 1) return; const ux = dx / L, uy = dy / L; g.strokeStyle = col; g.fillStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x, y); g.lineTo(x + dx - ux * w * 2, y + dy - uy * w * 2); g.stroke();
@@ -160,7 +161,7 @@ function tqPanel(cv, t, i, r, view) {
     st.objs.forEach((o, k) => { const at = r ? tqChangeAt(r, o.ref) : 99, p0 = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5);
       if (frame && r && r.ev.some(e => e.k === 'gone' && e.on === o.ref && e.f <= view.f)) return; // twisted, woven, tied or burnt away by now
       let p = p0; if (frame && r) { const b0 = pre[o.ref] || {}, hs = r.ev.filter(e => e.k === 'heat' && e.on === o.ref && e.f <= view.f), fl = r.ev.some(e => e.k === 'flame' && e.on === o.ref && e.f <= view.f), h = hs.length ? hs[hs.length - 1].h : b0.heat || 0; // warmth, glow and flame come when their own moment comes
-        p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0];
+        const fs = r.ev.filter(e => e.k === 'fh' && e.on === o.ref && e.f <= view.f); p = Object.assign({}, p0, { fh: fs.length ? fs[fs.length - 1].h : b0.fh || 0, heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0];
       if (p.mat === 'water') { (late0 = late0 || []).push([p, pos]); return; } tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
       if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
     for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
