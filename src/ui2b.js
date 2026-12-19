@@ -113,10 +113,11 @@ function waterChains() {
 }
 function waterWidth(i, z) {
   const a = R.acc[i];
-  if (R.type[i] !== 2) return z * (.045 + .035 * clamp((a - BROOK_ACC) / (CFG.RIVER_ACC - BROOK_ACC), 0, 1));
+  const wob = .85 + .3 * fbm(i % R.S / 3, ((i / R.S) | 0) / 3, 977, 2) * 1.2; // pools and narrows along the course
+  if (R.type[i] !== 2) return z * (.06 + .06 * clamp((a - BROOK_ACC) / (CFG.RIVER_ACC - BROOK_ACC), 0, 1)) * wob;
   if (!R._swRef) { const v = []; for (let j = 0; j < R.N; j++) if (R.type[j] === 2 && !isLake(j)) v.push(R.sw[j] / R.acc[j]); v.sort((p, q) => p - q); R._swRef = v[v.length >> 1] || 1; }
   const flow = clamp(Math.pow(Math.max(R.sw[i] / a, 1e-6) / R._swRef, .3), .6, 1.35); // seasons and droughts
-  return z * clamp(.1 + .09 * Math.log2(a / CFG.RIVER_ACC + 1), .1, .62) * flow;
+  return z * clamp(.16 + .22 * Math.log2(a / CFG.RIVER_ACC + 1), .16, 1.3) * flow * wob; // a stream to a broad river, in step with trees and people
 }
 function waterStory(i) { // where this water comes from, told plainly
   let j = i, far = i; for (let n = 0; n < 300; n++) { let best = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && (best < 0 || R.acc[k] > R.acc[best])) best = k; if (best < 0 || R.acc[best] < BROOK_ACC) break; j = far = best; }
@@ -126,6 +127,28 @@ function waterStory(i) { // where this water comes from, told plainly
   if (isLake(i)) return `A hollow in the land where the water gathers and lies still before it runs on. It is fed by ${fromSnow}, from ${up} tiles of land around and above it.`;
   if (far === i) return `Here water that fell as ${fromSnow} and sank into the ground comes back out of the earth. From here it runs downhill, joining others until it reaches a lake or the sea.`;
   return `This water fell as ${fromSnow} on ${up} tiles of land upstream. Its farthest spring rises ${d} tiles away${hi > .05 ? `, ${fmt(hi * 400)} m higher up` : ''}. ${R.type[i] === 2 ? 'It runs fuller after rain and in spring, thinner in dry summers.' : 'A brook this small can be stepped across.'}`;
+}
+// the current, drawn every frame over the cached map: light streaks that slide downstream, faster in big rivers.
+// They are left out where trees in front would hide the water, since the trees are part of the cached picture.
+function drawFlow(g, W, H, t) {
+  const z = cam.z; if (z < 10 || frozen()) return; const S = R.S, chains = waterChains();
+  const pt = i => { const x = i % S, y = (i / S) | 0, j = isLake(i) ? 0 : .34; return iso(x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j, i); };
+  const hidden = i => { const x = i % S, y = (i / S) | 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const j = (y + dy) * S + x + dx; if (x + dx < S && y + dy < S && R.type[j] === 0 && R.bioC[j] > 9) return true; } return false; };
+  g.save(); g.lineCap = 'round';
+  for (const c of chains) {
+    const T = c.tiles; if (T.length < 2) continue; const P = T.map(pt);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; for (const [x, y] of P) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); } if (x1 < -z || x0 > W + z || y1 < -z || y0 > H + z) continue;
+    const big = R.type[T[0]] === 2 || R.type[T[1]] === 2, lanes = big ? 3 : 1;
+    for (let k = 0; k < T.length - 1; k++) {
+      const i = T[k], d = T[k + 1]; if (R.type[d] === 1 || isLake(i) || isLake(d) || hidden(i)) continue;
+      const a = P[k], b = P[k + 1], w = (R.type[i] === 1 ? 0 : waterWidth(i, z)), dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+      const sp = z * (big ? .5 + .25 * Math.log2(R.acc[i] / CFG.RIVER_ACC + 1) : .4), ph = (t * sp + k * len) % (z * .7);
+      for (let l = 0; l < lanes; l++) { const off = lanes === 1 ? 0 : (l - 1) * w * .28, ox = nx * off, oy = ny * off * .5;
+        g.strokeStyle = `rgba(236,248,255,${big ? .42 : .35})`; g.lineWidth = Math.max(1, z * (big ? .022 : .014));
+        g.setLineDash([z * (.1 + .05 * l), z * .6]); g.lineDashOffset = -ph - l * z * .23;
+        g.beginPath(); g.moveTo(a[0] + ox, a[1] + oy); g.lineTo(b[0] + ox, b[1] + oy); g.stroke(); } }
+  }
+  g.setLineDash([]); g.restore();
 }
 function drawWaters(g, r, z) {
   const S = R.S, chains = waterChains(), ice = frozen();
@@ -165,11 +188,16 @@ function drawWaters(g, r, z) {
     const gr = g.createLinearGradient(a[0], a[1], e[0], e[1]); gr.addColorStop(0, col0); gr.addColorStop(.6, col0.replace(/rgb\((.*)\)/, 'rgba($1,.85)')); gr.addColorStop(1, col0.replace(/rgb\((.*)\)/, 'rgba($1,0)'));
     g.fillStyle = gr; g.beginPath(); g.moveTo(a[0] + nx * w / 2, a[1] + ny * w / 2); g.quadraticCurveTo(a[0] + dx * .55 + nx * w * .7, a[1] + dy * .55 + ny * w * .7, e[0] + nx * w1 / 2, e[1] + ny * w1 / 4);
     g.lineTo(e[0] - nx * w1 / 2, e[1] - ny * w1 / 4); g.quadraticCurveTo(a[0] + dx * .55 - nx * w * .7, a[1] + dy * .55 - ny * w * .7, a[0] - nx * w / 2, a[1] - ny * w / 2); g.closePath(); g.fill(); };
-  for (const L of lines) if (L.river) strokeOne(L, 'rgba(92,100,58,.35)', w => w + z * .22); // damp banks, reeds and mud
-  for (const L of lines) stroke(L, ice ? '#9db8c6' : L.river ? '#2a5e7c' : '#3c7392', w => w + Math.max(1, z * (L.river ? .055 : .03)));
-  for (const L of mouths) estuary(L, ice ? 'rgb(216,232,239)' : 'rgb(75,149,191)');
-  for (const L of lines) stroke(L, ice ? '#d8e8ef' : L.river ? '#4b95bf' : '#5ba4c8', w => w);
-  if (!ice) for (const L of lines) if (L.river && z > 8) strokeOne(L, 'rgba(150,206,232,.5)', w => w * .32, -z * .015); // light on the water
+  // banks: damp earth and reeds fading into the meadow, then wet sand and pebbles at the water's edge
+  for (const L of lines) strokeOne(L, 'rgba(88,98,56,.22)', w => w + z * (L.river ? .42 : .16));
+  for (const L of lines) stroke(L, 'rgba(120,112,74,.4)', w => w + z * (L.river ? .2 : .07));
+  for (const L of lines) stroke(L, ice ? '#b8ccd6' : 'rgb(176,164,122)', w => w + Math.max(1.5, z * (L.river ? .07 : .03)));
+  for (const L of mouths) estuary(L, ice ? 'rgb(216,232,239)' : 'rgb(78,150,178)');
+  // the water: shallow and greenish at the edges, deeper and darker towards the middle of the current
+  for (const L of lines) stroke(L, ice ? '#d8e8ef' : L.river ? '#6aaab4' : '#6aaeb8', w => w);
+  if (!ice) { for (const L of lines) stroke(L, L.river ? '#5898b2' : '#5ca0b6', w => w * .7);
+    for (const L of lines) if (L.river) stroke(L, '#4a88aa', w => w > z * .22 ? w * .4 : 0);
+    for (const L of lines) if (z > 8) strokeOne(L, 'rgba(214,236,246,.32)', w => w * .14, -z * .02); } // the sky in the water
   // ripples where the current runs
   if (z > 14 && !ice) { g.lineWidth = Math.max(1, z * .025); g.strokeStyle = 'rgba(235,248,255,.6)';
     for (const L of lines) if (L.river) for (let k = 0; k < L.P.length - 1; k++) { const i = L.c.tiles[k]; if (hash2(i, 5, 3) < .55) continue; const [a, b] = [L.P[k], L.P[k + 1]], t = .3 + hash2(i, 6, 3) * .4, mx = a[0] + (b[0] - a[0]) * t, my = a[1] + (b[1] - a[1]) * t, dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12, o = (hash2(i, 7, 3) - .5) * L.W[k] * .5;
@@ -185,6 +213,32 @@ function drawWaters(g, r, z) {
 // The landscape (ground, rivers, trees, rocks) is drawn once into a cache canvas twice the size of the view,
 // then only moved or scaled while you pan and zoom. It is redrawn when the view leaves it, when zooming stops,
 // or every couple of game days. Animals, people, fire and fog are drawn on top every frame.
+// a ford: the stream spreads over a gravel bar, white riffles run downstream of the stepping stones
+function drawFord(g, cx, cy, ux, uy, px0, py0, w, z, x, y) {
+  w = w / Math.hypot(px0, py0); const n = Math.max(3, Math.round(w * Math.hypot(px0, py0) / (z * .11)) + 1), half = (n - 1) / 2, ice = frozen();
+  const gr = g.createRadialGradient(cx, cy, 0, cx, cy, w * .9 + z * .1); gr.addColorStop(0, 'rgba(206,196,156,.55)'); gr.addColorStop(1, 'rgba(206,196,156,0)');
+  g.save(); g.translate(cx, cy); g.scale(1, .6); g.translate(-cx, -cy); g.fillStyle = gr; g.beginPath(); g.arc(cx, cy, w * .9 + z * .1, 0, 7); g.fill(); g.restore(); // the shallow gravel shows through
+  for (let k = 0; k < n; k++) { const t = (k - half) / Math.max(1, half), j1 = (k % 2 ? 1 : -1) * z * (.05 + hash2(x, k, 31) * .05), sx = cx + px0 * (w * .78) * t + ux * j1, sy = cy + py0 * (w * .78) * t + uy * j1, r = z * (.035 + hash2(y, k, 32) * .02);
+    if (!ice) { g.strokeStyle = 'rgba(240,250,255,.7)'; g.lineWidth = Math.max(1, z * .012); g.beginPath(); g.moveTo(sx + px0 * r * 1.1, sy + py0 * r * 1.1); g.quadraticCurveTo(sx + ux * r * 1.6, sy + uy * r * 1.6, sx - px0 * r * 1.1, sy - py0 * r * 1.1); g.stroke(); // water parting around the stone
+      g.strokeStyle = 'rgba(240,250,255,.4)'; g.beginPath(); g.moveTo(sx + ux * r * 1.6 + px0 * r * .6, sy + uy * r * 1.6 + py0 * r * .6); g.lineTo(sx + ux * r * 3.2, sy + uy * r * 3.2); g.stroke(); }
+    g.fillStyle = 'rgba(30,50,55,.35)'; g.beginPath(); g.ellipse(sx + z * .01, sy + r * .35, r * 1.25, r * .65, 0, 0, 7); g.fill();
+    g.fillStyle = '#6a665a'; g.beginPath(); g.ellipse(sx, sy, r * 1.2, r * .6, hash2(x, y, k) - .5, 0, 7); g.fill(); // wet, dark sides
+    g.fillStyle = '#b3ac9a'; g.beginPath(); g.ellipse(sx - r * .15, sy - r * .15, r * .85, r * .35, hash2(x, y, k) - .5, 0, 7); g.fill(); // dry top, worn by feet
+    if (hash2(k, x + y, 33) > .6) { g.fillStyle = 'rgba(96,130,60,.7)'; g.beginPath(); g.ellipse(sx + r * .35, sy - r * .05, r * .3, r * .16, 0, 0, 7); g.fill(); } } // moss
+}
+// a crossing the band built: two trunks laid from bank to bank, lashed together, with stakes holding the ends
+function drawCrossing(g, cx, cy, px0, py0, ux, uy, w, z, x, y) {
+  const pl = Math.hypot(px0, py0), ul = Math.hypot(ux, uy), ax = px0 / pl, ay = py0 / pl, sx = ux / ul, sy = uy / ul, L = w * .62 + z * .26; // ax,ay: along the logs (across the water); sx,sy: along the flow
+  for (const o of [-1, 1]) { const ox = sx * z * .075 * o, oy = sy * z * .075 * o, x1 = cx - ax * L + ox, y1 = cy - ay * L + oy, x2 = cx + ax * L + ox, y2 = cy + ay * L + oy, r = z * .062;
+    g.strokeStyle = 'rgba(20,30,30,.3)'; g.lineWidth = r * 2.2; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x1 + z * .02, y1 + z * .04); g.lineTo(x2 + z * .02, y2 + z * .04); g.stroke(); // shadow on the water
+    g.strokeStyle = '#4a3420'; g.lineWidth = r * 2; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    g.strokeStyle = '#7a5a38'; g.lineWidth = r * 1.3; g.beginPath(); g.moveTo(x1, y1 - r * .3); g.lineTo(x2, y2 - r * .3); g.stroke();
+    g.strokeStyle = 'rgba(40,26,14,.55)'; g.lineWidth = Math.max(.6, z * .006); for (let k = 1; k < 7; k++) { const t = k / 7, bx = x1 + (x2 - x1) * t, by = y1 + (y2 - y1) * t; g.beginPath(); g.moveTo(bx - ax * z * .03, by - ay * z * .03 - r * .5); g.lineTo(bx + ax * z * .03, by + ay * z * .03 - r * .2); g.stroke(); } // bark furrows
+    for (const [ex, ey] of [[x1, y1], [x2, y2]]) { g.fillStyle = '#c9a77a'; g.beginPath(); g.ellipse(ex, ey - r * .1, r * .55, r * .85, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(120,85,50,.7)'; g.lineWidth = Math.max(.5, z * .005); g.beginPath(); g.ellipse(ex, ey - r * .1, r * .3, r * .5, 0, 0, 7); g.stroke(); } } // cut ends with rings
+  g.strokeStyle = '#b89a62'; g.lineWidth = Math.max(1, z * .014); g.lineCap = 'round';
+  for (const t of [-.8, .8]) { const bx = cx + ax * L * t, by = cy + ay * L * t; g.beginPath(); g.moveTo(bx - sx * z * .1, by - sy * z * .1 - z * .03); g.lineTo(bx + sx * z * .1, by + sy * z * .1 - z * .03); g.stroke(); // lashing
+    for (const o of [-1, 1]) { const qx = bx + sx * z * .12 * o + ax * z * .06 * Math.sign(t), qy = by + sy * z * .12 * o + ay * z * .06 * Math.sign(t); g.strokeStyle = '#5a4028'; g.lineWidth = Math.max(1, z * .02); g.beginPath(); g.moveTo(qx, qy + z * .02); g.lineTo(qx, qy - z * .09); g.stroke(); g.strokeStyle = '#b89a62'; g.lineWidth = Math.max(1, z * .014); } } // stakes
+}
 function drawStatic(g, r, t) {
   const z = cam.z, S = R.S;
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, r.width, r.height);
@@ -230,13 +284,13 @@ function drawStatic(g, r, t) {
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
   drawWaters(g, r, z);
   // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
-  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = C(i);
-    if (R.cross && R.cross[i]) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], ang = Math.atan2(dy2 - cy, dx2 - cx) + Math.PI / 2, L = z * .55;
-      for (const o of [-1, 1]) { const ox = Math.cos(ang - Math.PI / 2) * z * .06 * o, oy = Math.sin(ang - Math.PI / 2) * z * .06 * o; g.strokeStyle = '#3d2a18'; g.lineWidth = z * .1; g.beginPath(); g.moveTo(cx - Math.cos(ang) * L + ox, cy - Math.sin(ang) * L * .5 + oy); g.lineTo(cx + Math.cos(ang) * L + ox, cy + Math.sin(ang) * L * .5 + oy); g.stroke(); g.strokeStyle = '#8a6440'; g.lineWidth = z * .07; g.stroke(); } }
-    else if (isFord(R, i)) { const d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5], fl = Math.atan2(dy2 - cy, dx2 - cx), px0 = Math.cos(fl + Math.PI / 2), py0 = Math.sin(fl + Math.PI / 2) * .5;
-      g.fillStyle = 'rgba(214,200,150,.55)'; g.beginPath(); g.ellipse(cx, cy, z * .32, z * .16, 0, 0, 7); g.fill(); // shallow, sandy water
-      for (let k = -2; k <= 2; k++) { const sx = cx + px0 * z * .13 * k + (hash2(x, k, 31) - .5) * z * .05, sy = cy + py0 * z * .13 * k * 2 + (hash2(y, k, 32) - .5) * z * .03;
-        g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(sx, sy + z * .015, z * .065, z * .04, 0, 0, 7); g.fill(); g.fillStyle = '#c4bdaa'; g.beginPath(); g.ellipse(sx - z * .01, sy, z * .05, z * .03, 0, 0, 7); g.fill(); } } }
+  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
+    let up = -1; for (const j of nbrs8(R, i)) if (R.down[j] === i && (up < 0 || R.acc[j] > R.acc[up])) up = j; // the course through this tile: from the main inflow to the outflow, so bends are crossed straight
+    const ex = d >= 0 ? d % S : x - 1, ey = d >= 0 ? (d / S) | 0 : y, fx = up >= 0 ? up % S : 2 * x - ex, fy = up >= 0 ? (up / S) | 0 : 2 * y - ey;
+    const gx = ex - fx || ex - x, gy = ey - fy || (ex - fx ? 0 : ey - y), gl = Math.hypot(gx, gy) || 1, scr = (u, v) => [(u - v), (u + v) * .5]; // directions on the ground, then turned to the screen
+    const [ux, uy] = scr(gx / gl, gy / gl), [px0, py0] = scr(-gy / gl, gx / gl), w = waterWidth(i, z); // along the flow, and across it (one tile unit = z)
+    if (R.cross && R.cross[i]) drawCrossing(g, cx, cy, px0, py0, ux, uy, w, z, x, y);
+    else if (isFord(R, i)) drawFord(g, cx, cy, ux, uy, px0, py0, w, z, x, y); }
   return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
 }
 // The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
@@ -275,6 +329,7 @@ function drawIso(now) {
   const vis = [];
   for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
+  drawFlow(g, W, H, t);
   bucketPeople();
   for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
   drawNight(g, W, H, z, t);
