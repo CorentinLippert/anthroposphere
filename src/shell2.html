@@ -38,6 +38,7 @@ header h1{font-size:22px;color:var(--fire);letter-spacing:.5px}
 .scroll{overflow-x:auto}
 .ovl{position:absolute;right:10px;top:10px;display:flex;gap:6px;align-items:center;background:rgba(27,39,33,.92);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px}
 .legend{position:absolute;left:10px;bottom:10px;background:rgba(14,21,18,.9);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mute);max-width:min(460px,70%)}
+.srctip{position:absolute;display:none;pointer-events:none;background:rgba(14,21,18,.92);border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:4px 8px;font-size:13px;max-width:260px;z-index:5}.srctip b{display:block}.srctip small{color:var(--mute)}
 .toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--fire);border-radius:10px;padding:8px 14px;font-size:14px;display:none;max-width:80%}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -257,7 +258,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="ctx" id="ctx" role="menu"></div>
     <div class="vmoment" id="vMoment" role="status"></div>
     <div class="ovl"><label for="overlay">Overlay</label>
-      <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
+      <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
+    <div class="srctip" id="srcTip"></div>
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>

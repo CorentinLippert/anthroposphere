@@ -1,0 +1,74 @@
+// ---------------------------------------------------------------- sources: where each thing that can be taken really is
+// Every material, find and wild food comes from a real spot on the map (a gravel bar, a reed bed, an ochre scar,
+// a berry patch). Each spot has a stock that people use up and that comes back at its own pace.
+// The kinds live in data/sources.json (SRC_KINDS, shared with Godot). The carbon still comes out of the tile's
+// own stores (takeFromWorld), so the ledger stays balanced: the stock only says how much is left to take here.
+// Food spots use R.picked as their stock, so the "Food left for foragers" overlay still tells the truth.
+const SRC_WHERE = { // what ground each kind of spot needs
+  open: (R, i, t) => t.includes('open') && R.bioC[i] < 8,
+  greens: (R, i, t) => t.includes('open') && (t.includes('wet') || R.herbC[i] > .5),
+  edge: (R, i) => R.bioC[i] > 3 && R.bioC[i] < 18,
+  forest: (R, i, t) => t.includes('forest'),
+  oldforest: (R, i) => R.bioC[i] > 20,
+  conifer: (R, i, t) => t.includes('conifer'),
+  bank: (R, i, t) => t.includes('wet'),
+  river: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2),
+  gravel: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2) || (R.stone[i] && R.elev[i] > .6),
+  flint: (R, i) => !!R.flint[i],
+  clay: (R, i) => !!R.clay[i],
+  rock: (R, i, t) => t.includes('stony') && R.bioC[i] < 12 && !nbrs8(R, i).some(j => R.type[j] === 2),
+  salt: (R, i, t) => (t.includes('stony') && R.bioC[i] < 12) || (R.elev[i] < .3 && nbrs8(R, i).some(j => R.type[j] === 1)),
+};
+const srcGives = K => Object.keys(K.gives || {});
+// does this kind of spot belong in this valley's climate at all (fibre plants, limes, palms)
+function srcGrows(R, K) { const g = srcGives(K).filter(k => !k.startsWith('f:')); return !g.length || g.some(k => growsHere(R, k)); }
+function srcInit(R) {
+  R.srcs = []; R.srcAt = new Int32Array(R.N).fill(-1);
+  const tags = []; for (let i = 0; i < R.N; i++) tags.push(R.type[i] === 0 ? tileTags(R, i) : null);
+  let salt = 101;
+  for (const k in SRC_KINDS) { if (k[0] === '_') continue; const K = SRC_KINDS[k], at = SRC_WHERE[K.where]; salt++;
+    if (!at || !srcGrows(R, K)) continue;
+    const cand = []; for (let i = 0; i < R.N; i++) if (tags[i] && R.srcAt[i] < 0 && !R.cave[i] && at(R, i, tags[i])) cand.push([hash2(i, salt, R.seed), i]);
+    cand.sort((a, b) => a[0] - b[0]); const want = Math.min(K.cap || 1e9, Math.ceil(cand.length * K.dens)), mine = [];
+    for (const [, i] of cand) { if (mine.length >= want) break; if (R.srcAt[i] >= 0) continue; if (K.gap && mine.some(j => dist(R, i, j) <= K.gap)) continue;
+      mine.push(i); R.srcAt[i] = R.srcs.length; R.srcs.push({ k, idx: i, n: K.max || 0 }); }
+  }
+}
+function srcOf(R, i) { return R.srcAt && i >= 0 && R.srcAt[i] >= 0 ? R.srcs[R.srcAt[i]] : null; }
+// how full a spot is, 0..1 (food spots: what foragers have not picked)
+function srcFull(R, s) { const K = SRC_KINDS[s.k]; return K.food ? 1 - R.picked[s.idx] : K.max ? s.n / K.max : 1; }
+// stock comes back: plants regrow, floods bring gravel, frost cracks out flint
+function srcStep(R) { if (!R.srcs) return; for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (K.max && K.regen && s.n < K.max) s.n = Math.min(K.max, s.n + K.regen / 360); } }
+// how many of k can still be taken from tile i (Infinity when the tile is not a spot, so old saves and orders still work)
+function srcRoom(R, i, k) { const s = srcOf(R, i); if (!s) return R.srcs ? 0 : Infinity; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (!c) return 0; return K.max ? s.n / c : Infinity; }
+function srcUse(R, i, k, got) { const s = srcOf(R, i); if (!s) return; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (c && K.max) s.n = Math.max(0, s.n - got * c); }
+// the nearest spot within reach that still has some of k (k = material, or 'f:find')
+function srcNear(R, from, k, maxD = 14) {
+  if (!R.srcs) { const tag = k.startsWith('f:') ? FINDS[k.slice(2)].src : GATHER[k].src; return nearestSrc(R, from, tag, maxD); }
+  let best = -1, bd = 1e9; const S = R.S, x0 = from % S, y0 = (from / S) | 0;
+  for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (!K.gives || !K.gives[k]) continue; const dx = s.idx % S - x0, dy = ((s.idx / S) | 0) - y0; if (Math.abs(dx) > maxD || Math.abs(dy) > maxD) continue;
+    const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue; if (K.max && s.n < K.gives[k]) continue;
+    if (typeof reachable === 'function' && !reachable(R, s.idx, maxD * 1.6)) continue; bd = d; best = s.idx; }
+  return [best, bd];
+}
+// the kind of spot a material comes from, in words ("a gravel bar")
+function srcWord(R, k) { for (const n in SRC_KINDS) { const K = SRC_KINDS[n]; if (K.gives && K.gives[k] && (!R || srcGrows(R, K))) return K.name.toLowerCase(); } return GATHER[k] ? SRC_NAME[GATHER[k].src] : 'place'; }
+// food spots around a tile that foragers can reach (the forage loop and the walkers use the same list)
+function foodSpots(R, c, rad = 6) {
+  if (!R.srcs) return null; const S = R.S, x0 = c % S, y0 = (c / S) | 0, out = [];
+  for (const s of R.srcs) { if (!SRC_KINDS[s.k].food) continue; const x = s.idx % S, y = (s.idx / S) | 0; if (Math.abs(x - x0) <= rad && Math.abs(y - y0) <= rad) out.push(s); }
+  return out;
+}
+// how much a food spot gives in this season (sum of its food shares)
+function foodSeason(K, s) { let f = 0; for (const t in K.food) f += K.food[t][s]; return f; }
+// what the people call it: its name once they know what it is, else just what it looks like
+function srcKnown(b, s) { const K = SRC_KINDS[s.k]; if (K.known || !b) return true;
+  return srcGives(K).some(k => k.startsWith('f:') ? (b.finds && b.finds[k.slice(2)] && b.finds[k.slice(2)].known) : matState(b, k) >= 2); }
+function srcLabel(R, b, s) { const K = SRC_KINDS[s.k]; return srcKnown(b, s) ? K.name : K.look[0].toUpperCase() + K.look.slice(1); }
+function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seasonOf(R);
+  if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
+  if (!K.food && !K.max) return 'plenty';
+  if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
+  return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
+}
+if (typeof module !== 'undefined') module.exports = { srcInit, srcStep, srcNear, srcOf, srcFull, srcRoom, srcUse, foodSpots };

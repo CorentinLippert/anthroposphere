@@ -38,6 +38,7 @@ header h1{font-size:22px;color:var(--fire);letter-spacing:.5px}
 .scroll{overflow-x:auto}
 .ovl{position:absolute;right:10px;top:10px;display:flex;gap:6px;align-items:center;background:rgba(27,39,33,.92);border:1px solid var(--line);border-radius:8px;padding:4px 8px;font-size:14px}
 .legend{position:absolute;left:10px;bottom:10px;background:rgba(14,21,18,.9);border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:13px;color:var(--mute);max-width:min(460px,70%)}
+.srctip{position:absolute;display:none;pointer-events:none;background:rgba(14,21,18,.92);border:1px solid var(--line);border-left-width:4px;border-radius:6px;padding:4px 8px;font-size:13px;max-width:260px;z-index:5}.srctip b{display:block}.srctip small{color:var(--mute)}
 .toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);background:var(--panel);border:1px solid var(--fire);border-radius:10px;padding:8px 14px;font-size:14px;display:none;max-width:80%}
 aside{background:var(--panel);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
 .tabs{display:flex;border-bottom:1px solid var(--line)}
@@ -257,7 +258,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="ctx" id="ctx" role="menu"></div>
     <div class="vmoment" id="vMoment" role="status"></div>
     <div class="ovl"><label for="overlay">Overlay</label>
-      <select id="overlay"><option value="none">None</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
+      <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></div>
+    <div class="srctip" id="srcTip"></div>
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
@@ -2912,6 +2914,38 @@ const TECHS = {
   }
  ]
 };
+const SRC_KINDS = {
+  "_about": "bare: open ground, at most one tree drawn on it. Where each thing that can be taken really is. Placed once per valley (hash-based, the world's dice stay untouched). gives: material -> units of stock one piece uses up (f:x = a find). food: share of each food type by season [spring, summer, autumn, winter]. max: stock when full; regen: stock that comes back per year. where: the kind of ground (see SRC_WHERE in sources.js). dens: share of fitting tiles that get one; gap: tiles between two of the same; cap: most in a valley. known: people know it on sight. Shared with the Godot port.",
+  "flintbed":  { "name": "Flint in the chalk", "look": "white chalky ground with dark glassy lumps", "bare": 1, "cat": "stone", "gives": { "flint": 1 }, "max": 60, "regen": 8, "where": "flint", "dens": 1, "gap": 0, "cap": 40 },
+  "claybank":  { "name": "Clay bank", "look": "a cut bank of sticky grey-brown earth", "bare": 1, "cat": "stone", "gives": { "clay": 1 }, "max": 120, "regen": 15, "where": "clay", "dens": 1, "gap": 0, "cap": 60 },
+  "ochre":     { "name": "Red ochre scar", "look": "a raw red scar in the ground", "bare": 1, "cat": "find", "gives": { "f:ochre": 1 }, "max": 120, "regen": 0, "where": "rock", "dens": 1, "gap": 10, "cap": 3 },
+  "pyrite":    { "name": "Firestone vein", "look": "grey rock with brassy glints", "bare": 1, "cat": "find", "gives": { "f:pyrite": 1 }, "max": 25, "regen": 0, "where": "rock", "dens": 1, "gap": 12, "cap": 2 },
+  "malachite": { "name": "Green-stone vein", "look": "rock streaked with green", "bare": 1, "cat": "find", "gives": { "f:malachite": 1 }, "max": 25, "regen": 0, "where": "rock", "dens": 1, "gap": 12, "cap": 2 },
+  "salt":      { "name": "Salt lick", "look": "white crust on the rocks, trodden by animals", "bare": 1, "cat": "find", "gives": { "f:salt": 1 }, "max": 60, "regen": 15, "where": "salt", "dens": 1, "gap": 14, "cap": 2 },
+  "hemp":      { "name": "Wild hemp stand", "look": "tall stems with hand-shaped leaves", "cat": "plant", "gives": { "hemp": 1 }, "max": 40, "regen": 60, "where": "open", "dens": 0.05, "gap": 3, "cap": 20 },
+  "flax":      { "name": "Wild flax", "look": "thin stems with small blue flowers", "cat": "plant", "gives": { "flax": 1 }, "max": 40, "regen": 60, "where": "open", "dens": 0.05, "gap": 3, "cap": 20 },
+  "dogbane":   { "name": "Dogbane patch", "look": "red stems with milky sap", "cat": "plant", "gives": { "dogbane": 1 }, "max": 40, "regen": 60, "where": "open", "dens": 0.04, "gap": 3, "cap": 16 },
+  "yucca":     { "name": "Yucca clump", "look": "stiff sword-shaped leaves", "cat": "plant", "gives": { "yucca": 1 }, "max": 40, "regen": 40, "where": "open", "dens": 0.05, "gap": 3, "cap": 20 },
+  "nettles":   { "name": "Nettle patch", "look": "a thick patch of tall stinging stems", "cat": "plant", "gives": { "nettle": 1 }, "max": 40, "regen": 80, "where": "bank", "dens": 0.12, "gap": 2, "cap": 24 },
+  "limes":     { "name": "Lime trees", "look": "tall trees with soft heart-shaped leaves", "cat": "plant", "gives": { "linden": 1 }, "max": 25, "regen": 25, "where": "oldforest", "dens": 0.08, "gap": 3, "cap": 20 },
+  "palms":     { "name": "Palm grove", "look": "palms with long fronds", "cat": "plant", "gives": { "palm": 1 }, "max": 40, "regen": 40, "where": "forest", "dens": 0.12, "gap": 2, "cap": 30 },
+  "pines":     { "name": "Resin pines", "look": "old pines weeping golden drops", "cat": "plant", "gives": { "resin": 1 }, "max": 10, "regen": 10, "where": "conifer", "dens": 0.2, "gap": 2, "cap": 30 },
+  "birches":   { "name": "Birches", "look": "white-barked trees, some with hoof-shaped fungus", "cat": "plant", "gives": { "bark": 1, "f:fungus": 1 }, "max": 30, "regen": 30, "where": "forest", "dens": 0.08, "gap": 2, "cap": 40 },
+  "willows":   { "name": "Willow thicket", "look": "whippy shoots leaning over the water", "cat": "plant", "gives": { "willow": 1, "f:willow": 1 }, "max": 40, "regen": 40, "where": "river", "dens": 0.15, "gap": 2, "cap": 30 },
+  "reeds":     { "name": "Reed bed", "look": "tall hollow stems and flat leaves in the shallows", "bare": 1, "cat": "plant", "gives": { "reed": 1, "cattail": 1 }, "max": 80, "regen": 150, "where": "bank", "dens": 0.3, "gap": 1, "cap": 80 },
+  "gravel":    { "name": "Gravel bar", "look": "rounded stones left by the river", "bare": 1, "cat": "stone", "gives": { "pebble": 1 }, "max": 150, "regen": 60, "where": "gravel", "dens": 0.45, "gap": 1, "cap": 80, "known": 1 },
+  "saplings":  { "name": "Young saplings", "look": "a thicket of straight young trees", "cat": "plant", "gives": { "pole": 1 }, "max": 12, "regen": 12, "where": "edge", "dens": 0.14, "gap": 1, "cap": 60 },
+  "hazel":     { "name": "Hazel and oak", "look": "nut trees with husks on the ground", "cat": "food", "food": { "nuts": [0, 0, 1.8, 0.7] }, "where": "forest", "dens": 0.14, "gap": 1, "cap": 120, "known": 1 },
+  "blueberry": { "name": "Blueberry bushes", "look": "low bushes with dusky blue berries", "cat": "food", "food": { "berries": [0, 1.5, 1.1, 0] }, "gives": { "f:blueberry": 1 }, "where": "edge", "dens": 0.12, "gap": 1, "cap": 80 },
+  "redberry":  { "name": "Red-berry bushes", "look": "bushes with shiny red berries", "cat": "food", "food": { "berries": [0, 0.6, 0.6, 0] }, "gives": { "f:redberry": 1 }, "where": "forest", "dens": 0.05, "gap": 2, "cap": 40 },
+  "browncap":  { "name": "Brown mushrooms", "look": "a ring of brown fleshy mushrooms", "cat": "food", "food": { "greens": [0.1, 0.3, 1.4, 0] }, "gives": { "f:browncap": 1 }, "where": "forest", "dens": 0.06, "gap": 2, "cap": 40 },
+  "palecap":   { "name": "Pale mushrooms", "look": "a ring of pale white mushrooms", "cat": "food", "food": { "greens": [0, 0.2, 0.8, 0] }, "gives": { "f:palecap": 1 }, "where": "forest", "dens": 0.04, "gap": 3, "cap": 30 },
+  "meadow":    { "name": "Tall grass", "look": "a stand of tall grass with seed heads", "cat": "plant", "gives": { "grass": 1, "seeds": 1 }, "max": 80, "regen": 200, "where": "open", "dens": 0.14, "gap": 1, "cap": 160, "known": 1 },
+  "deadwood":  { "name": "Fallen wood", "look": "dead branches and a fallen trunk", "cat": "plant", "gives": { "stick": 1, "log": 6 }, "max": 50, "regen": 60, "where": "forest", "dens": 0.28, "gap": 1, "cap": 200, "known": 1 },
+  "tubers":    { "name": "Wild tubers", "look": "low feathery leaves over fat roots", "cat": "food", "food": { "roots": [0.7, 0.6, 1, 1.3], "greens": [0.4, 0.2, 0, 0] }, "where": "open", "dens": 0.3, "gap": 0, "cap": 400, "known": 1 },
+  "greens":    { "name": "Greens and shoots", "look": "soft young leaves and shoots", "cat": "food", "food": { "greens": [1.2, 0.9, 0.3, 0], "roots": [0.2, 0.3, 0.5, 0.7] }, "where": "greens", "dens": 0.2, "gap": 0, "cap": 300, "known": 1 }
+}
+;
 const MATERIALS = {
   "_about": "Shared material data for Anthroposphere (browser and Godot). Numbers are 0..1 unless noted. hard is on the 0..10 scale used by craft.js. 'where' says where a tree grows: tmin/tmax = the region's mean yearly temperature in °C, wet = 1 if it prefers riverbanks and damp ground, hill = 1 if it prefers high ground, open = 1 if it grows at forest edges.",
   "woods": {
@@ -3536,6 +3570,7 @@ function prehistoryInit(R) {
   cc.sort((a, b) => a[0] - b[0]); const caves = [];
   for (const [, i] of cc) { if (caves.length >= 7) break; if (caves.some(j => dist(R, i, j) < 6)) continue; caves.push(i); R.cave[i] = 1; }
   flatInit(R);
+  if (typeof srcInit === 'function') srcInit(R); // real spots for every material, find and wild food (sources.js)
 }
 // big flat stones to work on: in every cave, and here and there among rocks (hash only: the world's dice stay untouched)
 function flatInit(R) {
@@ -3547,6 +3582,7 @@ function flatInit(R) {
 }
 function prehistoryStep(R, T, doy) {
   const S = R.S;
+  if (typeof srcStep === 'function') srcStep(R);
   // herds graze the open ground near them and wander towards better grazing
   for (const h of R.herds) {
     const x = h.idx % S, y = (h.idx / S) | 0; let best = h.idx, bv = -1; let eaten = 0;
@@ -3921,21 +3957,26 @@ function nextDusk(R, after) { const t = R.day - R.day % TICKS_PER_DAY + DUSK_TIC
 function seasonOf(R) { return Math.floor((R.day % 360) / 90); } // 0 spring 1 summer 2 autumn 3 winter
 // take what was gathered out of the world store it really comes from (carbon stays balanced)
 function takeFromWorld(R, k, src, got) {
+  if (typeof srcRoom === 'function') got = Math.min(got, srcRoom(R, src, k)); // only what is left at that spot
+  if (!(got > 0)) return 0;
   const c = RAW[k].C * got;
   if (c > 0) {
       if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
       else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
       else if (k === 'grass' || k === 'seeds' || k === 'reed' || (FIBRE_PLANTS[k] && GATHER[k].src !== 'forest')) { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
   }
+  if (got > 0 && typeof srcUse === 'function') srcUse(R, src, k, got);
   return got;
 }
+// the nearest place within maxD with some of material k: a real spot (sources.js), or by kind of ground in old worlds
+function matNear(R, from, k, maxD) { return typeof srcNear === 'function' ? srcNear(R, from, k, maxD) : nearestSrc(R, from, GATHER[k].src, maxD); }
 // curious people sometimes bring back a piece of something the band has never looked at
 function sampleStep(R, b) {
   const n = b.jobs.forage + b.jobs.gather + b.jobs.hunt; if (!n) return;
   for (let k = 0; k < n; k++) {
     if (R.rnd() > .012) continue;
-    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, b.camp, GATHER[m].src, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
-    if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, b.camp, GATHER[m].src, 10);
+    const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && matNear(R, b.camp, m, 10)[0] >= 0 && !(GATHER[m].season === 'seed' && seasonOf(R) < 1));
+    if (!ks.length) return; const m = ks[Math.floor(R.rnd() * ks.length)], [src] = matNear(R, b.camp, m, 10);
     if (takeFromWorld(R, m, src, 1) < 1) continue; addItem(b, m, 1); const p = someAdult(R, b); noticeSample(R, b, m, p ? nameOf(R, p) : null); return;
   }
 }
@@ -3945,7 +3986,7 @@ function gatherBlock(R, b, k, caps) {
   if (g.season === 'dry' && (s === 0 || s === 3)) return 'only dry in summer and autumn';
   if (g.season === 'seed' && s !== 2 && !(s === 1 && R.day % 90 > 60)) return 'ripens in late summer and autumn';
   if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) return `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
-  const [src, d] = nearestSrc(R, b.camp, g.src); if (src < 0) return `no ${SRC_NAME[g.src]} within a day's walk`;
+  const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) return `no ${typeof srcWord === 'function' ? srcWord(R, k) : SRC_NAME[g.src]} within a day's walk`;
   return '';
 }
 function bandStep(R, planet) {
@@ -3976,8 +4017,25 @@ function bandStep(R, planet) {
   for (const f of ['blueberry', 'browncap']) if (b.finds[f] && b.finds[f].known && FINDS[f].seasons.includes(s)) seasonF *= 1 + FINDS[f].bonus; // known good foods
   let forage = 0; const fk = {};
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
+  const spots = typeof foodSpots === 'function' ? foodSpots(R, b.camp, 6) : null;
+  if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
   for (let k = 0; k < b.jobs.forage; k++) {
     let got = 0, want = .0013 * seasonF * contain * digB * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1);
+    if (spots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp
+      for (let t = 0; t < 12 && got < want && spots.length; t++) {
+        const sp = spots[Math.floor(R.rnd() * spots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
+        if (typeof reachable === 'function' && !reachable(R, i, 12)) continue;
+        if (K.gives && srcGives(K).some(g => g.startsWith('f:') && FINDS[g.slice(2)].poison && b.finds[g.slice(2)] && b.finds[g.slice(2)].known)) continue; // they leave the poison patches alone once they know
+        const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, tot = (hp + tp) * fresh * sf * 2;
+        const take = Math.min(tot, want - got); if (!(take > 0)) continue;
+        const fh = take * hp / (hp + tp), ft = take - fh;
+        if (fh > 0 && R.herbC[i] > fh) { const fr = fh / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fh; } else if (fh > 0) continue;
+        if (ft > 0 && R.bioC[i] > ft) { const fr = ft / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= ft; } else if (ft > 0) { got += fh; for (const f in K.food) fk[f] = (fk[f] || 0) + fh * K.food[f][s] / sf; continue; }
+        got += take; for (const f in K.food) fk[f] = (fk[f] || 0) + take * K.food[f][s] / sf;
+        R.picked[i] = Math.min(.95, R.picked[i] + take / .004);
+      }
+      forage += got; continue;
+    }
     for (let t = 0; t < 12 && got < want; t++) {
       const x = (b.camp % R.S) + Math.round((R.rnd() - .5) * 12), y = ((b.camp / R.S) | 0) + Math.round((R.rnd() - .5) * 12);
       if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue; const i = y * R.S + x; if (R.type[i] !== 0) continue;
@@ -4024,7 +4082,7 @@ function bandStep(R, planet) {
     if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
     const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why) continue;
     let rate = g.rate; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-    const [src, d] = nearestSrc(R, b.camp, g.src); rate /= (1 + d / 8);
+    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 8);
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
@@ -4214,7 +4272,8 @@ function dangerStep(R, b, caps, s) {
 if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, plantField, shelterAt, capLine, addItem, useItem };
 
 // share of wild food left within a forager's walk of a tile (1 = untouched)
-function landLeft(R, c) { const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
+function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) return sp.length ? sp.reduce((a, q) => a + 1 - R.picked[q.idx], 0) / sp.length : 0;
+  const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
 function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; if (d < 720) { const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } return `about ${Math.round(d / 36) / 10} years`; } // one tick is one calendar day; a play day stands for 18 of them
 'use strict';
@@ -4418,16 +4477,19 @@ const FINDS = {
   salt:    { look: 'White crust on rocks', src: 'stony', C: 0, col: '#f0eee6', tests: { taste: 'Sharply salty. Meat rubbed with it stops smelling.', rub: 'It stings small cuts.', fire: 'It crackles.', strike: 'It crumbles.', soak: 'It vanishes into the water.' }, key: 'taste', use: 'Rubbed into food it keeps much longer.' },
 };
 const TESTS = { taste: 'Taste it', rub: 'Rub it on skin', fire: 'Put it in the fire', strike: 'Strike it against stone', soak: 'Soak it in water' };
+// the nearest place a find comes from: a real spot (sources.js), or the right kind of ground in old worlds
+function findNear(R, from, f) { return typeof srcNear === 'function' ? srcNear(R, from, 'f:' + f, 8) : nearestSrc(R, from, FINDS[f].src, 8); }
 function findStep(R, b) {
   // foragers sometimes come back with something nobody recognises
   const s = seasonOf(R);
   for (let k = 0; k < b.jobs.forage; k++) {
     if (R.rnd() > .03) continue;
-    const keys = Object.keys(FINDS).filter(f => nearestSrc(R, b.camp, FINDS[f].src, 8)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)));
+    const keys = Object.keys(FINDS).filter(f => findNear(R, b.camp, f)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)));
     if (!keys.length) continue;
     const f = keys[Math.floor(R.rnd() * keys.length)], F = FINDS[f];
     const n = 1 + Math.floor(R.rnd() * 3), c = F.C * n;
     if (c > b.foodC) continue; // organic finds are part of what was foraged
+    if (typeof srcUse === 'function') srcUse(R, findNear(R, b.camp, f)[0], 'f:' + f, n); // it came from that ochre scar, that berry patch
     takeFood(b, c); b.C += c; // carbon stays with the band, moved from food to the find
     const e = b.finds[f] || (b.finds[f] = { n: 0, tests: {}, known: false, day: R.day });
     e.n += n; e.C = (e.C || 0) + c;
@@ -4435,7 +4497,7 @@ function findStep(R, b) {
   }
   // once a stone find is understood, gatherers pick it up when they pass the right ground
   for (const f in b.finds) { const F = FINDS[f], e = b.finds[f]; if (!e.known || F.food || F.C || !b.jobs.gather) continue;
-    if (R.rnd() < .05 * b.jobs.gather && nearestSrc(R, b.camp, F.src, 8)[0] >= 0) e.n += 1; }
+    if (R.rnd() < .05 * b.jobs.gather) { const [i] = findNear(R, b.camp, f); if (i >= 0) { e.n += 1; if (typeof srcUse === 'function') srcUse(R, i, 'f:' + f, 1); } } }
   // until people know better, poisonous finds get eaten by mistake
   for (const f in b.finds) {
     const F = FINDS[f], e = b.finds[f]; if (!F.poison || e.known || !b.jobs.forage) continue;
@@ -4788,6 +4850,80 @@ function councilEnd(R, b, D) {
   b.councilEnded = R.day; msg(R, t, 'info'); return t;
 }
 function meetWhen(R, b) { const d = Math.floor((b.nextMeet || 0) / TICKS_PER_DAY) - Math.floor(R.day / TICKS_PER_DAY); return d <= 0 ? (R.day >= (b.nextMeet || 0) ? 'now' : 'tonight at dusk') : d === 1 ? 'tomorrow at dusk' : `in ${d} days, at dusk`; }
+// ---------------------------------------------------------------- sources: where each thing that can be taken really is
+// Every material, find and wild food comes from a real spot on the map (a gravel bar, a reed bed, an ochre scar,
+// a berry patch). Each spot has a stock that people use up and that comes back at its own pace.
+// The kinds live in data/sources.json (SRC_KINDS, shared with Godot). The carbon still comes out of the tile's
+// own stores (takeFromWorld), so the ledger stays balanced: the stock only says how much is left to take here.
+// Food spots use R.picked as their stock, so the "Food left for foragers" overlay still tells the truth.
+const SRC_WHERE = { // what ground each kind of spot needs
+  open: (R, i, t) => t.includes('open') && R.bioC[i] < 8,
+  greens: (R, i, t) => t.includes('open') && (t.includes('wet') || R.herbC[i] > .5),
+  edge: (R, i) => R.bioC[i] > 3 && R.bioC[i] < 18,
+  forest: (R, i, t) => t.includes('forest'),
+  oldforest: (R, i) => R.bioC[i] > 20,
+  conifer: (R, i, t) => t.includes('conifer'),
+  bank: (R, i, t) => t.includes('wet'),
+  river: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2),
+  gravel: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2) || (R.stone[i] && R.elev[i] > .6),
+  flint: (R, i) => !!R.flint[i],
+  clay: (R, i) => !!R.clay[i],
+  rock: (R, i, t) => t.includes('stony') && R.bioC[i] < 12 && !nbrs8(R, i).some(j => R.type[j] === 2),
+  salt: (R, i, t) => (t.includes('stony') && R.bioC[i] < 12) || (R.elev[i] < .3 && nbrs8(R, i).some(j => R.type[j] === 1)),
+};
+const srcGives = K => Object.keys(K.gives || {});
+// does this kind of spot belong in this valley's climate at all (fibre plants, limes, palms)
+function srcGrows(R, K) { const g = srcGives(K).filter(k => !k.startsWith('f:')); return !g.length || g.some(k => growsHere(R, k)); }
+function srcInit(R) {
+  R.srcs = []; R.srcAt = new Int32Array(R.N).fill(-1);
+  const tags = []; for (let i = 0; i < R.N; i++) tags.push(R.type[i] === 0 ? tileTags(R, i) : null);
+  let salt = 101;
+  for (const k in SRC_KINDS) { if (k[0] === '_') continue; const K = SRC_KINDS[k], at = SRC_WHERE[K.where]; salt++;
+    if (!at || !srcGrows(R, K)) continue;
+    const cand = []; for (let i = 0; i < R.N; i++) if (tags[i] && R.srcAt[i] < 0 && !R.cave[i] && at(R, i, tags[i])) cand.push([hash2(i, salt, R.seed), i]);
+    cand.sort((a, b) => a[0] - b[0]); const want = Math.min(K.cap || 1e9, Math.ceil(cand.length * K.dens)), mine = [];
+    for (const [, i] of cand) { if (mine.length >= want) break; if (R.srcAt[i] >= 0) continue; if (K.gap && mine.some(j => dist(R, i, j) <= K.gap)) continue;
+      mine.push(i); R.srcAt[i] = R.srcs.length; R.srcs.push({ k, idx: i, n: K.max || 0 }); }
+  }
+}
+function srcOf(R, i) { return R.srcAt && i >= 0 && R.srcAt[i] >= 0 ? R.srcs[R.srcAt[i]] : null; }
+// how full a spot is, 0..1 (food spots: what foragers have not picked)
+function srcFull(R, s) { const K = SRC_KINDS[s.k]; return K.food ? 1 - R.picked[s.idx] : K.max ? s.n / K.max : 1; }
+// stock comes back: plants regrow, floods bring gravel, frost cracks out flint
+function srcStep(R) { if (!R.srcs) return; for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (K.max && K.regen && s.n < K.max) s.n = Math.min(K.max, s.n + K.regen / 360); } }
+// how many of k can still be taken from tile i (Infinity when the tile is not a spot, so old saves and orders still work)
+function srcRoom(R, i, k) { const s = srcOf(R, i); if (!s) return R.srcs ? 0 : Infinity; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (!c) return 0; return K.max ? s.n / c : Infinity; }
+function srcUse(R, i, k, got) { const s = srcOf(R, i); if (!s) return; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (c && K.max) s.n = Math.max(0, s.n - got * c); }
+// the nearest spot within reach that still has some of k (k = material, or 'f:find')
+function srcNear(R, from, k, maxD = 14) {
+  if (!R.srcs) { const tag = k.startsWith('f:') ? FINDS[k.slice(2)].src : GATHER[k].src; return nearestSrc(R, from, tag, maxD); }
+  let best = -1, bd = 1e9; const S = R.S, x0 = from % S, y0 = (from / S) | 0;
+  for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (!K.gives || !K.gives[k]) continue; const dx = s.idx % S - x0, dy = ((s.idx / S) | 0) - y0; if (Math.abs(dx) > maxD || Math.abs(dy) > maxD) continue;
+    const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue; if (K.max && s.n < K.gives[k]) continue;
+    if (typeof reachable === 'function' && !reachable(R, s.idx, maxD * 1.6)) continue; bd = d; best = s.idx; }
+  return [best, bd];
+}
+// the kind of spot a material comes from, in words ("a gravel bar")
+function srcWord(R, k) { for (const n in SRC_KINDS) { const K = SRC_KINDS[n]; if (K.gives && K.gives[k] && (!R || srcGrows(R, K))) return K.name.toLowerCase(); } return GATHER[k] ? SRC_NAME[GATHER[k].src] : 'place'; }
+// food spots around a tile that foragers can reach (the forage loop and the walkers use the same list)
+function foodSpots(R, c, rad = 6) {
+  if (!R.srcs) return null; const S = R.S, x0 = c % S, y0 = (c / S) | 0, out = [];
+  for (const s of R.srcs) { if (!SRC_KINDS[s.k].food) continue; const x = s.idx % S, y = (s.idx / S) | 0; if (Math.abs(x - x0) <= rad && Math.abs(y - y0) <= rad) out.push(s); }
+  return out;
+}
+// how much a food spot gives in this season (sum of its food shares)
+function foodSeason(K, s) { let f = 0; for (const t in K.food) f += K.food[t][s]; return f; }
+// what the people call it: its name once they know what it is, else just what it looks like
+function srcKnown(b, s) { const K = SRC_KINDS[s.k]; if (K.known || !b) return true;
+  return srcGives(K).some(k => k.startsWith('f:') ? (b.finds && b.finds[k.slice(2)] && b.finds[k.slice(2)].known) : matState(b, k) >= 2); }
+function srcLabel(R, b, s) { const K = SRC_KINDS[s.k]; return srcKnown(b, s) ? K.name : K.look[0].toUpperCase() + K.look.slice(1); }
+function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seasonOf(R);
+  if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
+  if (!K.food && !K.max) return 'plenty';
+  if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
+  return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
+}
+if (typeof module !== 'undefined') module.exports = { srcInit, srcStep, srcNear, srcOf, srcFull, srcRoom, srcUse, foodSpots };
 // ---------------------------------------------------------------- fire technology: pits, kilns and furnaces
 // The player designs a fire structure from parts. Physics stays fixed: how hot it gets follows from how much
 // air goes through the fuel and how much heat the walls hold in; what happens inside follows real thresholds
@@ -5313,8 +5449,8 @@ function endOrder(R, b, p, quiet) {
 }
 // what can be taken from a tile by hand
 function gatherOptions(R, b, i) {
-  const tags = tileTags(R, i), caps = b.caps || {}, out = [];
-  for (const k in GATHER) { const g = GATHER[k]; if (!tags.includes(g.src) || !growsHere(R, k)) continue;
+  const tags = tileTags(R, i), caps = b.caps || {}, out = [], sp = typeof srcOf === 'function' && R.srcs ? srcOf(R, i) : null;
+  for (const k in GATHER) { const g = GATHER[k]; if (R.srcs ? !(sp && SRC_KINDS[sp.k].gives && SRC_KINDS[sp.k].gives[k] && srcRoom(R, i, k) >= 1) : !tags.includes(g.src)) continue; if (!growsHere(R, k)) continue;
     const ms = matState(b, k);
     let why = ms === 3 ? '' : ms ? 'nobody has found a use for it yet' : '';
     if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) why = `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
@@ -5336,8 +5472,8 @@ function deliverOrder(R, b, p) {
   }
   if (o.kind === 'scout') { xp(p, 'nature', (o.kind === 'scout' ? 1.5 : .5) * xpMult(p, 'nature'));
     const curious = (p.traits || []).includes('curious') ? 2 : 1;
-    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6)[0] >= 0);
-      if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx >= 0 ? o.idx : b.camp, GATHER[m].src, 6); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while out ${o.kind === 'scout' ? 'scouting' : 'walking'}.`); } } }
+    if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && matNear(R, o.idx >= 0 ? o.idx : b.camp, m, 6)[0] >= 0);
+      if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = matNear(R, o.idx >= 0 ? o.idx : b.camp, m, 6); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while out ${o.kind === 'scout' ? 'scouting' : 'walking'}.`); } } }
     if (o.kind === 'scout') { p._scouted = R.day; text = text || `${nm} is back from scouting.`; lifeLog(R, p, 'Went scouting into unknown land.'); }
   }
   endOrder(R, b, p, true);
@@ -6928,8 +7064,8 @@ function treeSprite(zIgnored, conifer, size, hfac, hueB, autumn) {
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { g.strokeStyle = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; g.lineWidth = 1; g.beginPath(); for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 40), hash2(y, x, k + 41)); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); } g.stroke(); }
-  if (R.flint[i]) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
-  if (R.clay[i]) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
+  if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
+  if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
   if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); g.beginPath(); g.ellipse(px, py, z * .07, z * .045, 0, 0, 7); g.fill(); } }
   if (R.dug[i]) { const [px, py] = tp(cx, cy, z, .5, .5); g.fillStyle = '#3a2717'; g.beginPath(); g.ellipse(px, py, z * .38, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#5d4128'; g.beginPath(); g.ellipse(px, py - 2, z * .38, z * .12, 0, Math.PI, 0); g.fill(); }
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
@@ -6937,8 +7073,9 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   // trees, drawn back to front inside the tile
   const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
   if (bio > 3) {
-    const n = Math.min(6, Math.ceil(bio / 7)), size = .6 + .45 * clamp(bio / CFG.FOREST_K, 0, 1), conifer = R.elev[i] > .55;
-    const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * .8, .1 + hash2(x, y, k * 3 + 2) * .8, k]);
+    const spot = R.srcs && srcOf(R, i), n = Math.min(spot ? (SRC_KINDS[spot.k].bare ? 1 : 3) : 6, Math.ceil(bio / 7)), size = .6 + .45 * clamp(bio / CFG.FOREST_K, 0, 1), conifer = R.elev[i] > .55;
+    const sp = spot ? .45 : .8; // a spot to take from stands in a small clearing at the front of the tile, so it can be seen
+    const pts = []; for (let k = 0; k < n; k++) pts.push([.1 + hash2(x, y, k * 3 + 1) * sp, .1 + hash2(x, y, k * 3 + 2) * sp, k]);
     pts.sort((a, b2) => (a[0] + a[1]) - (b2[0] + b2[1]));
     for (const [u, v, k] of pts) {
       const [px, py] = tp(cx, cy, z, u, v), hf = Math.round((hash2(x, y, k + 9)) * 4) / 4, hue = hash2(x, y, k + 50) > .5 ? 1 : 0;
@@ -6947,6 +7084,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
       g.drawImage(sp, px - z * .6 * tf, py - z * 1.8 * tf, z * 1.2 * tf, z * 2 * tf);
     }
   }
+  if (R.srcs) drawSource(g, i, x, y, cx, cy, z); // the spot things come from: a gravel bar, a berry patch, an ochre scar (after the trees: it stands in their clearing)
   if (R.flat && R.flat[i] === 2) { const [px, py] = tp(cx, cy, z, .55, .6); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
 }
@@ -6958,6 +7096,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   // herds (only where your people can see)
   if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
   if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; for (let k = 0; k < Math.min(K.n, 5); k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55); predator(g, px, py, z, p.kind, k, t); } }
+  if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
@@ -7018,6 +7157,7 @@ function overlayVal(i) {
     case 'soilW': return [R.soilW[i] / CFG.SOIL_CAP, 'water']; case 'gw': return [R.gw[i] / 1600, 'water'];
     case 'bioC': return [R.bioC[i] / CFG.FOREST_K, 'f']; case 'herbC': return [R.herbC[i] / 1.2, 'f'];
     case 'picked': return [(1 - R.picked[i]) * Math.min(1, R.herbC[i] / .6 + R.bioC[i] / 20), 'f'];
+    case 'sources': { const sp = R.srcs && srcOf(R, i); return sp ? [srcFull(R, sp), 'f'] : null; }
     case 'minN': return [R.minN[i] / 120, 'n']; case 'rain': return [R.fRain[i] / 12, 'water'];
   }
   return null;
@@ -7037,7 +7177,9 @@ map.addEventListener('pointermove', e => {
   if (!R) return;
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
+  if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
+map.addEventListener('pointerleave', e => srcTipAt(e, -1));
 map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
@@ -7161,7 +7303,7 @@ function refreshTile() {
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
     if (R.bioC[i] > 8 && typeof woodsHere === 'function') h += `<p class="note"><b>Trees:</b> ${woodsHere(R, i).join(', ')}</p>`;
-    h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
+    if (R.srcs) h += srcTileHtml(i); else h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
     h += `<h3>Stores on this tile</h3><table>${row('Trees and shrubs (carbon)', fmt(R.bioC[i], 1), 'tC')}${row('Grasses and herbs', fmt(R.herbC[i], 2), 'tC')}${row('Dead wood and litter', fmt(R.litC[i], 2), 'tC')}${row('Soil organic carbon', fmt(R.somC[i], 1), 'tC')}${row('Plant-available nitrogen', fmt(R.minN[i], 1), 'kg')}${row('Soil water', fmt(R.soilW[i]), 'mm')}${row('Groundwater', fmt(R.gw[i]), 'mm')}${row('Rain today', fmt(R.fRain[i], 1), 'mm')}</table>`;
     const t = b.tiles[i]; if (t) h += `<h3>Put here by your people</h3><p>${Object.entries(t).filter(([k]) => k !== 'C' && t[k] > 0).map(([k, v]) => `${fmt(v)} ${esc(k === 'mat' ? 'woven or hide covers' : itemName(k))}`).join(', ') || 'nothing'}</p>${i === b.camp ? `<p class="note">Shelter here: ${b.shelter || 0} places. Three or more poles make a frame; hides, mats or bark cover it. Six or more stones around a fire keep it from wind and rain.</p>` : ''}`;
     // actions
@@ -7488,7 +7630,9 @@ function workSpot(b, p) {
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
   if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30 && (typeof reachable !== 'function' || reachable(R, hb.idx, 40))) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
   if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
-  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const s = near(GATHER[k].src, 14); if (s) { p.fetch = k; return s; } } }
+  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const [si] = matNear(R, b.camp, k, 14), s = si >= 0 ? [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6] : null; if (s) { p.fetch = k; return s; } } }
+  if (p.role === 'forage' && typeof foodSpots === 'function') { const sp = (foodSpots(R, b.camp, 6) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8 && (typeof reachable !== 'function' || reachable(R, q.idx, 12)));
+    if (sp.length) { const q = sp[Math.floor(rnd() * sp.length)]; return [q.idx % R.S + .25 + rnd() * .5, ((q.idx / R.S) | 0) + .25 + rnd() * .5]; } } // to a berry patch, a nut tree, a tuber bed
   for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
     const x = cx + Math.round((rnd() - .5) * 10), y = cy + Math.round((rnd() - .5) * 10); if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue;
     const i = y * R.S + x; if (R.type[i] === 0 && (R.herbC[i] > .15 || R.bioC[i] > 5) && (typeof reachable !== 'function' || reachable(R, i, 12))) return [x + .2 + rnd() * .6, y + .2 + rnd() * .6];
@@ -7664,7 +7808,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
 function deliverOrderLook(p) { const b = R.band, o = p.ord; if (!o || o.looked) return ''; o.looked = true;
   const before = (b.samples || []).length; const nm = nameOf(R, p); xp(p, 'nature', .5 * xpMult(p, 'nature'));
   const curious = (p.traits || []).includes('curious') ? 2 : 1;
-  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && nearestSrc(R, o.idx, GATHER[m].src, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = nearestSrc(R, o.idx, GATHER[m].src, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
+  if (R.rnd() < .15 * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && matNear(R, o.idx, m, 3)[0] >= 0); if (ks.length) { const m = ks[Math.floor(R.rnd() * ks.length)], [src] = matNear(R, o.idx, m, 3); if (takeFromWorld(R, m, src, 1) >= 1) { addItem(b, m, 1); noticeSample(R, b, m, nm); lifeLog(R, p, `Found ${SAMPLE[m] ? SAMPLE[m].look : m} while looking around.`); } } }
   return (b.samples || []).length > before ? `${nm} picked up something new.` : `${nm} is there, looking around. Give another order, or call ${pronoun(p, 'them')} back.`; }
 // a loop out into land nobody has seen, then home
 function scoutPath(b, p) {
@@ -7677,6 +7821,80 @@ function scoutPath(b, p) {
 }
 function drawSelRing(g, p) { const v = p.v, z = cam.z, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, s = z * .17;
   g.strokeStyle = '#f3d9a4'; g.lineWidth = Math.max(1.5, z / 40); g.beginPath(); g.ellipse(px, py, s * 1.25, s * .5, 0, 0, 7); g.stroke(); }
+// ---------------------------------------------------------------- sources on the map (sources.js): drawn in the landscape
+// Each spot is drawn as what it is, and thins out as people take from it: a stripped bush, a thinned gravel bar.
+const SRC_CAT_COL = { food: '#7fc35a', plant: '#d8c060', stone: '#b8b4aa', find: '#e0603a' };
+function srcPts(x, y, n, salt, lo = .18, hi = .82) { const out = []; for (let k = 0; k < n; k++) out.push([lo + hash2(x * 13 + k, y, salt) * (hi - lo), lo + hash2(y * 13 + k, x, salt + 1) * (hi - lo), k]); return out.sort((a, b) => (a[0] + a[1]) - (b[0] + b[1])); }
+function dot(g, x, y, r, c) { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+function ell(g, x, y, rx, ry, c, rot) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 7); g.fill(); }
+function stems(g, px, py, z, n, h, col, salt, lean = .25) { g.strokeStyle = col; g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < n; k++) { const a = (hash2(k, salt, 3) - .5) * lean * 2, hh = z * h * (.7 + hash2(salt, k, 4) * .5); g.moveTo(px + (k - n / 2) * z * .02, py); g.lineTo(px + (k - n / 2) * z * .02 + a * hh, py - hh); } g.stroke(); }
+function bush(g, px, py, z, r, leaf, fruit, nf, salt) {
+  ell(g, px + z * .03, py + z * .01, r * 1.1, r * .45, 'rgba(0,0,0,.2)');
+  for (const [ox, oy, rf] of [[-.5, -.4, .7], [.5, -.4, .7], [0, -.8, .75], [0, -.45, .85]]) dot(g, px + ox * r, py + oy * r, r * rf, leaf);
+  dot(g, px - r * .3, py - r * .95, r * .35, 'rgba(190,220,120,.25)');
+  for (let k = 0; k < nf; k++) dot(g, px + (hash2(k, salt, 7) - .5) * r * 1.6, py - r * (.2 + hash2(salt, k, 8) * .9), Math.max(1.1, r * .13), fruit);
+}
+function drawSource(g, i, x, y, cx, cy, z) {
+  const s = srcOf(R, i); if (!s || z < 9) return; const K = SRC_KINDS[s.k], f = clamp(srcFull(R, s), 0, 1), se = seasonOf(R), d = R.day % 360, autumn = d > 200 && d < 270, winter = se === 3;
+  const P = (u, v) => tp(cx, cy, z, u, v), Z = z * 1.6, lw = Math.max(1, Z / 40); // drawn a bit larger than life so they read at the usual zoom
+  g.lineWidth = lw;
+  switch (s.k) {
+    case 'flintbed': { const [px, py] = P(.5, .5); ell(g, px, py, Z * .42, Z * .17, 'rgba(232,228,214,.75)'); for (const [u, v, k] of srcPts(x, y, 1 + Math.round(5 * f), 61, .3, .7)) { const [qx, qy] = P(u, v); ell(g, qx, qy, Z * .07, Z * .045, '#3c4150', hash2(k, x, 2)); ell(g, qx - Z * .02, qy - Z * .015, Z * .03, Z * .015, '#8a93a8'); } break; }
+    case 'claybank': { const [px, py] = P(.5, .55); ell(g, px, py, Z * .38, Z * .16, '#6e4a32'); ell(g, px, py - Z * .03, Z * .3 * (.4 + .6 * f), Z * .11 * (.4 + .6 * f), '#a87452'); ell(g, px - Z * .08, py - Z * .05, Z * .08, Z * .03, 'rgba(255,230,200,.25)'); break; }
+    case 'ochre': { const [px, py] = P(.5, .5); ell(g, px, py, Z * .4, Z * .18, '#7a3020'); ell(g, px, py - Z * .02, Z * .32 * (.3 + .7 * f), Z * .13 * (.3 + .7 * f), '#c0502e'); for (const [u, v] of srcPts(x, y, 4, 63, .3, .7)) { const [qx, qy] = P(u, v); dot(g, qx, qy, Z * .025, '#e07a48'); } break; }
+    case 'pyrite': case 'malachite': { const [px, py] = P(.5, .5), c = s.k === 'pyrite' ? '#e8c860' : '#3fae74'; ell(g, px + Z * .04, py + Z * .03, Z * .3, Z * .12, 'rgba(0,0,0,.25)'); g.fillStyle = '#7d786e'; g.beginPath(); g.moveTo(px - Z * .3, py); g.lineTo(px - Z * .15, py - Z * .28); g.lineTo(px + Z * .18, py - Z * .32); g.lineTo(px + Z * .3, py - Z * .02); g.closePath(); g.fill(); g.fillStyle = '#968f82'; g.beginPath(); g.moveTo(px - Z * .15, py - Z * .28); g.lineTo(px + Z * .18, py - Z * .32); g.lineTo(px + Z * .06, py - Z * .12); g.closePath(); g.fill();
+      for (let k = 0; k < 1 + Math.round(4 * f); k++) { const qx = px + (hash2(k, x, 64) - .5) * Z * .4, qy = py - Z * (.05 + hash2(y, k, 65) * .22); if (s.k === 'pyrite') { dot(g, qx, qy, Z * .025, c); dot(g, qx - Z * .008, qy - Z * .008, Z * .01, '#fff6c8'); } else { g.strokeStyle = c; g.lineWidth = Z * .03; g.beginPath(); g.moveTo(qx - Z * .06, qy); g.lineTo(qx + Z * .06, qy - Z * .03); g.stroke(); } } break; }
+    case 'salt': { for (const [u, v] of srcPts(x, y, 2 + Math.round(4 * f), 66, .25, .75)) { const [qx, qy] = P(u, v); ell(g, qx, qy, Z * .1, Z * .045, 'rgba(244,242,236,.9)'); } const [tx, ty] = P(.2, .8); g.fillStyle = 'rgba(80,60,40,.5)'; for (let k = 0; k < 4; k++) g.fillRect(tx + k * Z * .08, ty - k * Z * .03, Z * .03, Z * .02); break; } // hoof prints
+    case 'gravel': { for (const [u, v, k] of srcPts(x, y, 3 + Math.round(11 * f), 67, .15, .85)) { const [qx, qy] = P(u, v), r = Z * (.035 + hash2(k, x, 68) * .035); ell(g, qx, qy + r * .3, r * 1.2, r * .7, '#6e685c'); ell(g, qx - r * .2, qy, r, r * .62, ['#b9b2a2', '#a89f8c', '#c8c0ae', '#9c9688'][k % 4]); } break; }
+    case 'reeds': { const n = 2 + Math.round(4 * f); for (const [u, v, k] of srcPts(x, y, n, 69)) { const [qx, qy] = P(u, v); stems(g, qx, qy, Z, 5, .32, winter ? '#a08a58' : '#6f8e3e', x + k, .15); if (k % 2 && !winter) { g.fillStyle = '#5a3a20'; g.fillRect(qx - Z * .015, qy - Z * .3, Z * .03, Z * .08); } } break; }
+    case 'willows': { const n = 1 + Math.round(3 * f); for (const [u, v, k] of srcPts(x, y, n, 70)) { const [qx, qy] = P(u, v); g.strokeStyle = winter ? '#9a6a3a' : '#8aa04a'; g.lineCap = 'round'; g.beginPath(); for (let j = 0; j < 7; j++) { const a = (j - 3) * .18; g.moveTo(qx, qy); g.quadraticCurveTo(qx + a * Z * .5, qy - Z * .5, qx + a * Z * .9, qy - Z * .25); } g.stroke(); } break; }
+    case 'nettles': case 'hemp': case 'flax': case 'dogbane': { const F = FIBRE_PLANTS[{ nettles: 'nettle' }[s.k] || s.k], n = 1 + Math.round(3 * f); for (const [u, v, k] of srcPts(x, y, n, 71)) { const [qx, qy] = P(u, v); stems(g, qx, qy, Z, 6, s.k === 'flax' ? .22 : .34, winter ? '#8a7a50' : F.col, x * 7 + k, .2);
+        if (!winter && s.k === 'flax') for (let j = 0; j < 3; j++) dot(g, qx + (j - 1) * Z * .04, qy - Z * .22, Z * .022, '#7a9ae0'); if (!winter && (s.k === 'nettles' || s.k === 'hemp')) for (let j = 0; j < 3; j++) ell(g, qx + (j - 1) * Z * .04, qy - Z * (.14 + j * .06), Z * .04, Z * .018, '#4d6e30'); } break; }
+    case 'yucca': { for (const [u, v] of srcPts(x, y, 1 + Math.round(2 * f), 72)) { const [qx, qy] = P(u, v); g.strokeStyle = '#7a9a6a'; g.lineWidth = Math.max(1.4, Z * .025); g.beginPath(); for (let j = 0; j < 9; j++) { const a = (j / 8 - .5) * 2.4; g.moveTo(qx, qy); g.lineTo(qx + Math.sin(a) * Z * .2, qy - Math.cos(a) * Z * .22); } g.stroke(); } break; }
+    case 'meadow': { const ripe = d > 150 && d < 260, n = 3 + Math.round(5 * f); for (const [u, v, k] of srcPts(x, y, n, 73)) { const [qx, qy] = P(u, v); stems(g, qx, qy, Z, 4, .26, ripe || winter ? '#c8a858' : '#7aa848', y * 5 + k, .3); if (ripe) { dot(g, qx - Z * .02, qy - Z * .25, Z * .022, '#e0c070'); dot(g, qx + Z * .03, qy - Z * .23, Z * .022, '#e0c070'); } } break; }
+    case 'deadwood': { const [px, py] = P(.5, .55); if (f > .25) { g.strokeStyle = '#5a3e26'; g.lineWidth = Z * .07; g.beginPath(); g.moveTo(px - Z * .3, py + Z * .02); g.lineTo(px + Z * .22, py - Z * .1); g.stroke(); dot(g, px + Z * .22, py - Z * .1, Z * .035, '#8a6a46'); }
+      g.strokeStyle = '#7b5a36'; g.lineWidth = Math.max(1, Z * .02); g.beginPath(); for (const [u, v, k] of srcPts(x, y, 1 + Math.round(5 * f), 74)) { const [qx, qy] = P(u, v), a = hash2(k, y, 75) * 3; g.moveTo(qx - Math.cos(a) * Z * .1, qy - Math.sin(a) * Z * .04); g.lineTo(qx + Math.cos(a) * Z * .1, qy + Math.sin(a) * Z * .04); } g.stroke(); break; }
+    case 'saplings': { for (const [u, v, k] of srcPts(x, y, 1 + Math.round(5 * f), 76)) { const [qx, qy] = P(u, v), h = Z * (.4 + hash2(k, x, 77) * .2); g.strokeStyle = '#6a5030'; g.lineWidth = Math.max(1, Z * .02); g.beginPath(); g.moveTo(qx, qy); g.lineTo(qx, qy - h); g.stroke(); if (!winter) { dot(g, qx, qy - h, Z * .06, autumn ? '#c08a3a' : '#5a9a3e'); dot(g, qx - Z * .04, qy - h * .8, Z * .04, autumn ? '#b07a30' : '#4a8a36'); } } break; }
+    case 'birches': { for (const [u, v, k] of srcPts(x, y, 2, 78, .25, .75)) { const [qx, qy] = P(u, v), h = Z * .8; g.fillStyle = '#e8e4da'; g.fillRect(qx - Z * .025, qy - h, Z * .05, h); g.fillStyle = '#2a2a2a'; for (let j = 0; j < 4; j++) g.fillRect(qx - Z * .025, qy - h * (.2 + j * .18), Z * .03, Z * .012); if (!winter) { dot(g, qx, qy - h, Z * .16, autumn ? '#d8b040' : '#7aa84a'); dot(g, qx - Z * .08, qy - h * .9, Z * .1, autumn ? '#c8a038' : '#6a9a40'); } if (k === 0 && f > .2) ell(g, qx + Z * .04, qy - h * .4, Z * .05, Z * .025, '#8a6a4a'); } break; }
+    case 'pines': { const [px, py] = P(.45, .55); g.fillStyle = '#5c3d22'; g.fillRect(px - Z * .04, py - Z * .3, Z * .08, Z * .3); for (let k = 0; k < 1 + Math.round(4 * f); k++) dot(g, px + (hash2(k, x, 79) - .5) * Z * .07, py - Z * (.05 + hash2(y, k, 80) * .22), Math.max(1.2, Z * .02), 'rgba(232,160,40,.95)'); break; }
+    case 'limes': { const [px, py] = P(.65, .65), h = Z * .55, lc = winter ? '#7a6a4a' : autumn ? '#d0b050' : '#a8c060'; g.fillStyle = '#5c3d22'; g.fillRect(px - Z * .025, py - h, Z * .05, h); if (f > .3) { g.fillStyle = '#e0d0a8'; g.fillRect(px - Z * .015, py - h * .6, Z * .03, h * .3); } // pale stripe: where the bast was peeled
+      if (!winter) for (const [ox, oy, rf] of [[-.09, .02, .1], [.09, .02, .1], [0, -.08, .12], [0, 0, .11]]) dot(g, px + ox * Z, py - h + oy * Z, rf * Z, lc); break; }
+    case 'palms': { for (const [u, v] of srcPts(x, y, 2, 81, .3, .7)) { const [qx, qy] = P(u, v), h = Z * .9; g.strokeStyle = '#7a5a3a'; g.lineWidth = Z * .04; g.beginPath(); g.moveTo(qx, qy); g.quadraticCurveTo(qx + Z * .1, qy - h * .5, qx + Z * .05, qy - h); g.stroke(); g.strokeStyle = '#5a9040'; g.lineWidth = Z * .03; g.beginPath(); for (let j = 0; j < 3 + Math.round(3 * f); j++) { const a = j * 1.1; g.moveTo(qx + Z * .05, qy - h); g.quadraticCurveTo(qx + Z * .05 + Math.cos(a) * Z * .2, qy - h - Z * .1, qx + Z * .05 + Math.cos(a) * Z * .3, qy - h + Z * .08); } g.stroke(); } break; }
+    // food
+    case 'hazel': { const [px, py] = P(.5, .6); bush(g, px, py, Z, Z * .2, winter ? '#5a4a36' : autumn ? '#9a8a3a' : '#3e7a30', '#7a5428', se === 2 || se === 3 ? Math.round(8 * f) : 0, x + y); if (se >= 2) for (let k = 0; k < Math.round(5 * f); k++) { const [qx, qy] = P(.3 + hash2(k, x, 82) * .4, .55 + hash2(y, k, 83) * .3); ell(g, qx, qy, Z * .02, Z * .014, '#6a4a24'); } break; }
+    case 'blueberry': case 'redberry': { const fr = s.k === 'blueberry' ? '#3a4a9a' : '#d02030', ripe = se === 1 || se === 2; for (const [u, v, k] of srcPts(x, y, 2, 84, .3, .7)) { const [qx, qy] = P(u, v); bush(g, qx, qy, Z, Z * (s.k === 'blueberry' ? .1 : .14), winter ? '#4a4030' : '#2f6a2a', fr, ripe ? Math.round(7 * f) : 0, x * 3 + k); } break; }
+    case 'browncap': case 'palecap': { if (se === 3) break; const cap = s.k === 'browncap' ? '#8a5a32' : '#ece6d6', n = se === 2 ? 3 + Math.round(5 * f) : 1 + Math.round(f); for (let k = 0; k < n; k++) { const a = k / n * 6.28 + hash2(x, y, 85), [qx, qy] = P(.5 + Math.cos(a) * .2, .5 + Math.sin(a) * .2); g.fillStyle = '#e8e0cc'; g.fillRect(qx - Z * .01, qy - Z * .05, Z * .02, Z * .05); ell(g, qx, qy - Z * .055, Z * .05, Z * .028, cap); ell(g, qx - Z * .015, qy - Z * .065, Z * .015, Z * .008, 'rgba(255,255,255,.35)'); } break; }
+    case 'tubers': { for (const [u, v, k] of srcPts(x, y, 1 + Math.round(3 * f), 86)) { const [qx, qy] = P(u, v); g.strokeStyle = winter ? '#8a7a4a' : '#6a9a3a'; g.lineWidth = Math.max(1, Z * .015); g.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * 6.28; g.moveTo(qx, qy); g.lineTo(qx + Math.cos(a) * Z * .09, qy - Z * .05 + Math.sin(a) * Z * .03); } g.stroke(); if (!winter) dot(g, qx, qy - Z * .1, Z * .02, '#f0ecd8'); } break; } // feathery rosettes with a white umbel
+    case 'greens': { if (winter) break; for (const [u, v, k] of srcPts(x, y, 1 + Math.round(4 * f), 87)) { const [qx, qy] = P(u, v); for (let j = 0; j < 3; j++) ell(g, qx + (j - 1) * Z * .035, qy - Z * .03, Z * .035, Z * .018, se === 0 ? '#9ad05a' : '#78b048', (j - 1) * .6); } break; }
+  }
+}
+// what the people call a spot, shown when the pointer rests on it
+function srcTipAt(e, t) {
+  const el = $('srcTip'); if (!el) return; const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null;
+  if (!s || !(ui.noFog || fog().explored[t])) { el.style.display = 'none'; return; }
+  const b = R.band, K = SRC_KINDS[s.k], known = srcKnown(b, s);
+  el.innerHTML = `<b>${esc(srcLabel(R, b, s))}</b><small>${esc(srcState(R, s))}${known ? '' : ' · nobody knows what it is yet'}</small>`;
+  el.style.borderColor = SRC_CAT_COL[K.cat]; const r = map.getBoundingClientRect(); el.style.left = (e.clientX - r.left + 14) + 'px'; el.style.top = (e.clientY - r.top + 12) + 'px'; el.style.display = 'block';
+}
+// the Land window: what this spot is and what can be taken from it
+function srcTileHtml(i) {
+  const s = srcOf(R, i), b = R.band; if (!s) return `<h3>What could be taken here</h3><p class="note">Nothing in particular. ${R.herbC[i] > .2 ? 'Grass and weeds, like everywhere.' : ''}</p>`;
+  const K = SRC_KINDS[s.k], known = srcKnown(b, s); let h = `<h3>${esc(srcLabel(R, b, s))}</h3><p class="note">${known ? esc(K.look[0].toUpperCase() + K.look.slice(1)) + '. ' : 'Nobody knows what it is yet. Someone has to bring a piece back and look at it with the others. '}${esc(srcState(R, s))[0].toUpperCase() + esc(srcState(R, s)).slice(1)}.</p>`;
+  const items = [];
+  if (K.food) { const names = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts' }, SE = ['spring', 'summer', 'autumn', 'winter']; for (const t in K.food) { const when = SE.filter((_, q) => K.food[t][q] > 0); if (known || K.known) items.push(`<li><b>${FOODS[t].name}</b> <small>${when.join(', ')}</small></li>`); } }
+  for (const k of srcGives(K)) { if (k.startsWith('f:')) { const e = b.finds && b.finds[k.slice(2)]; if (e && e.known) items.push(`<li><b>${esc(FIND_NAME[k.slice(2)] || k.slice(2))}</b></li>`); continue; }
+    if (!growsHere(R, k) || matState(b, k) < 1) continue; const g2 = GATHER[k], need = g2 && g2.need ? Object.entries(g2.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : '';
+    items.push(`<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g2.slow ? ' (slow by hand)' : ''}</small>` : ''}${matState(b, k) < 3 ? ' <small>nobody has found a use for it yet</small>' : ''}</li>`); }
+  h += items.length ? `<ul class="takes">${items.join('')}</ul>` : '';
+  return h;
+}
+// the "What can be taken" overlay: a small marker on every spot people have seen
+function drawSrcPin(g, i, cx, cy, z) {
+  const s = srcOf(R, i); if (!s) return; const K = SRC_KINDS[s.k], f = clamp(srcFull(R, s), 0, 1), r = Math.max(3, z * .1), y = cy - z * .55;
+  g.fillStyle = 'rgba(10,14,12,.75)'; g.beginPath(); g.arc(cx, y, r + 2, 0, 7); g.fill();
+  g.strokeStyle = SRC_CAT_COL[K.cat]; g.lineWidth = Math.max(1.5, r * .45); g.beginPath(); g.arc(cx, y, r, -Math.PI / 2, -Math.PI / 2 + f * 6.283); g.stroke();
+  if (z > 58) { g.fillStyle = "#e8e4d8"; g.font = `${Math.round(Math.min(13, z * .24))}px system-ui,sans-serif`; g.textAlign = 'center'; g.fillText(srcLabel(R, R.band, s).split(' ').slice(0, 3).join(' '), cx, y - r - 4); }
+}
 
 // ------------------------------------------------------------- the council: the band's combination screen
 // Every thing the band holds is drawn as an icon. Only what has been talked over can be used.

@@ -598,6 +598,7 @@ function prehistoryInit(R) {
   cc.sort((a, b) => a[0] - b[0]); const caves = [];
   for (const [, i] of cc) { if (caves.length >= 7) break; if (caves.some(j => dist(R, i, j) < 6)) continue; caves.push(i); R.cave[i] = 1; }
   flatInit(R);
+  if (typeof srcInit === 'function') srcInit(R); // real spots for every material, find and wild food (sources.js)
 }
 // big flat stones to work on: in every cave, and here and there among rocks (hash only: the world's dice stay untouched)
 function flatInit(R) {
@@ -609,6 +610,7 @@ function flatInit(R) {
 }
 function prehistoryStep(R, T, doy) {
   const S = R.S;
+  if (typeof srcStep === 'function') srcStep(R);
   // herds graze the open ground near them and wander towards better grazing
   for (const h of R.herds) {
     const x = h.idx % S, y = (h.idx / S) | 0; let best = h.idx, bv = -1; let eaten = 0;
