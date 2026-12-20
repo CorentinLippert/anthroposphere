@@ -891,7 +891,7 @@ function frame(now) {
 addEventListener('resize', () => { if ($('planet').classList.contains('on')) drawPlanet(); });
 new ResizeObserver(() => { if ($('planet').classList.contains('on')) drawPlanet(); }).observe(pcan);
 drawPlanet(); setLegend();
-window.__game = { get R() { return R; }, get planet() { return planet; }, get ui() { return ui; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay, setArea, selectVillager };
+window.__game = { get R() { return R; }, get planet() { return planet; }, get ui() { return ui; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay, setArea, selectVillager, openShelter, renderShelter };
 requestAnimationFrame(frame);
 // the wise: who has become enlightened, and who is getting close; design work is reached through them
 function renderWise(b) {

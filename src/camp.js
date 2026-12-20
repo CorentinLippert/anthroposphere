@@ -139,6 +139,7 @@ function drawShelterMap(g, s, cx, cy, z, k0, part) {
     let a, c; if (p.k === 'pole' || p.k === 'log') { a = [p.x, p.y, 0]; c = down ? [p.x + (shTip(p)[0] - p.x), p.y + (shTip(p)[1] - p.y), .02] : shTip(p); }
     else if (p.k === 'ridge') { a = down ? [p.a[0], p.a[1], 0] : p.a; c = down ? [p.b[0], p.b[1], 0] : p.b; } else if (p.k === 'hoop') { for (let q = 0; q < 6; q++) { const A = P(shHoopPt(p, q / 6)), C = P(shHoopPt(p, (q + 1) / 6)); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = '#7d8a4e'; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); } return; } else return;
     const A = P(a), C = P(c); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); });
+  if (part == null && z >= 30 && typeof shIcon === 'function') for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => shIcon(g, 'f_' + x.f, A[0], A[1] - k * .25, k * .3 / 12)]); } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
 }
 // where the k-th shelter stands, around the hearth and away from it (tile coords), on dry ground

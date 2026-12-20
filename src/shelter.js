@@ -110,13 +110,14 @@ function shCost(d, caps) {
   const F = shFrame(d, caps), need = {}; let work = 0; const add = (k, n) => { need[k] = (need[k] || 0) + n; };
   for (const p of d.parts) { if (p.k === 'pole' || p.k === 'hoop') add('pole', 1); else if (p.k === 'log') add('log', 1); else if (p.k === 'ridge') add(p.m || 'pole', 1); else if (p.k === 'tie') add('tie', 1); work += SH_WORK[p.k] || .3; }
   for (const f of F.faces) for (const m of (d.cov || {})[f.key] || []) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area)); add(m, n); work += .2 * n; }
+  if (typeof FITS !== 'undefined') for (const x of d.fits || []) { const T = FITS[x.f]; if (!T) continue; for (const k in T.need) add(k, T.need[k]); work += T.work; } // what is put inside
   return { need, work };
 }
 function shTieItem(b) { const c = typeof bestCord === 'function' && bestCord(b); return c || ((b.items.sinew || 0) >= 1 ? 'sinew' : (b.items.bark || 0) >= 1 ? 'bark' : null); }
 function shMissing(b, d) { const { need } = shCost(d, b.caps), out = {};
   for (const k in need) { if (k === 'tie') { const t = shTieItem(b), have = t ? b.items[t] || 0 : 0, n = Math.ceil(need.tie / 3) + (t === 'bark' ? need.bark || 0 : 0); if (have < n) out.tie = n - have; continue; } const have = b.items[k] || 0; if (have < need[k]) out[k] = need[k] - have; }
   return out; }
-function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stringify([d.parts, d.cov]) !== d.councilV; }
+function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stringify([d.parts, d.cov]) !== d.councilV; } // fittings can be changed any time
 function shState(d) { if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
 // ------------------------------------------------------------------ building at camp, and living in it
 function shStartBuild(R, b, d) {
@@ -134,10 +135,11 @@ function shStep(R, b) {
     else { const ad = b.people.filter(p => p.age >= 12), idle = ad.filter(p => p.role === 'idle' || p.role === 'craft').length; B.done += Math.max(1, idle) / TICKS_PER_DAY;
       if (typeof workXp === 'function') workXp(R, b, 'build', Math.max(1, idle), .05);
       if (B.done >= B.work) { const d = shDesigns(b).find(x => x.id === B.sid); b.shBuild = null; if (d) { const J = shJudge(d, b.caps);
-        (b.shelters = b.shelters || []).push({ sid: d.id, tile: B.tile, day: R.day, cond: 1, frame: 1, C: B.C, parts: JSON.parse(JSON.stringify(d.parts)), cov: JSON.parse(JSON.stringify(d.cov)), places: J.places, warm: J.warm, rain: J.rain, dur: shDur(d) });
-        msg(R, `${d.name || 'The shelter'} stands at camp: room for ${J.places} to sleep dry.`, 'good'); } } } }
+        (b.shelters = b.shelters || []).push({ sid: d.id, tile: B.tile, day: R.day, cond: 1, frame: 1, C: B.C, parts: JSON.parse(JSON.stringify(d.parts)), cov: JSON.parse(JSON.stringify(d.cov)), places: Math.max(0, J.places - (d.fits || []).length), warm: J.warm, rain: J.rain, dur: shDur(d), fits: JSON.parse(JSON.stringify(d.fits || [])) });
+        const shop = typeof shopName === 'function' ? shopName(d.fits) : ''; msg(R, `${d.name || 'The shelter'} stands at camp${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${J.places} to sleep dry`}.`, 'good'); } } } }
   // covers wear with every night slept under them; shelters left behind fall apart and return to the soil
   if (!b.shelters) return; const night = R.day % TICKS_PER_DAY === DUSK_TICK;
+  if (night && typeof shopEvening === 'function') shopEvening(R, b);
   for (const s of b.shelters) { if (s.tile === b.camp) { if (night) { const sl = Math.min(b.people.length, s.places); s.cond = Math.max(0, s.cond - sl / (s.places * 90 * s.dur + 1)); } }
     else { s.cond = Math.max(0, s.cond - 1 / 400); s.frame -= 1 / 1500; } }
   for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }

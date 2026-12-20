@@ -110,7 +110,7 @@ function insightStep(R, b, caps) {
 // all techniques the band could ever think of, to show how much is still unknown
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
-function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (1 + .25 * (b.monuments && typeof monumentPower === 'function' ? monumentPower(null, b) : 0)) * (b.needs ? b.needs.m : 1); }
+function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (1 + .25 * (b.monuments && typeof monumentPower === 'function' ? monumentPower(null, b) : 0)) * (b.needs ? b.needs.m : 1) * (typeof hasFit === 'function' ? (hasFit(b, 'drum') ? 1.1 : 1) * (hasFit(b, 'post') ? 1.1 : 1) : 1); }
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
@@ -121,7 +121,7 @@ function inspiredBy(b, k, caps) {
 // how long food keeps: day by day at first, longer with each way of keeping it
 function foodKeeping(R, b) {
   let r = .5; const m = [];
-  if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
+  if (b.fire.lit && typeof hasFit === 'function' && hasFit(b, 'smoke')) { r *= b.know.food.smoke ? .12 : .3; m.push('smoked on the rack'); } else if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
   if (b.know.food.dry && R.rainToday < 2 && R.T > 8) { r *= .45; m.push('dried in sun and wind'); }
   if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
   if (R.dug[b.camp]) { r *= .6; m.push('kept in a pit'); }

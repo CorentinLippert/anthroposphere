@@ -131,9 +131,9 @@ function tileTags(R, i) {
 // ---- who works where. People keep their own will (they choose their spot round camp), but the player can give
 // someone a job and a work area of their own (Banished-style). Skill in the discipline makes the work go better.
 function workArea(b, p) { return p && p.mode === 'pin' && p.area ? p.area : null; }
-function workerSkill(p, d) { if (!p) return 1; const x = (p.xp || {})[d] || 0; return .8 + .4 * Math.min(1, x / (typeof WISE_XP !== 'undefined' ? WISE_XP : 110)) + (p.enl && p.enl[d] ? .15 : 0); }
+function workerSkill(p, d, b) { if (!p) return 1; const x = (p.xp || {})[d] || 0; return .8 + .4 * Math.min(1, x / (typeof WISE_XP !== 'undefined' ? WISE_XP : 110)) + (p.enl && p.enl[d] ? .15 : 0) + (typeof shopBonus === 'function' ? shopBonus(b || p._band, p, d) : 0); }
 // the people on a job (people with no person yet, in a fresh world, count as plain hands)
-function workersOf(b, job) { const l = b.people.filter(p => p.age >= 12 && p.role === job); while (l.length < (b.jobs[job] || 0)) l.push(null); return l; }
+function workersOf(b, job) { const l = b.people.filter(p => p.age >= 12 && p.role === job); for (const p of l) Object.defineProperty(p, '_band', { value: b, enumerable: false, configurable: true, writable: true }); while (l.length < (b.jobs[job] || 0)) l.push(null); return l; }
 // a long walk out and back eats into the day
 function walkShare(R, b, c) { return 1 / (1 + Math.max(0, dist(R, c, b.camp) - 4) / 8); }
 // ---- what the band has seen with its own eyes: only there do they know where to find things
@@ -301,7 +301,7 @@ function bandStep(R, planet) {
     }
   }
   if (typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
-  if (b.jobs.hunt) { wearOut('throw', b.jobs.hunt); wearOut('pierce', b.jobs.hunt); wearOut('launch', b.jobs.hunt); }
+  if (b.jobs.hunt) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
@@ -364,7 +364,7 @@ function bandStep(R, planet) {
   // --- fire: tend it, feed it, or try to make one
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
   if (b.fire.lit) {
-    const ring = (fireSite.stones || 0) >= 6 ? .7 : 1, need = (s === 3 ? 6 : 3) * ring;
+    const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 6 : 3) * ring;
     const logs = useItem(b, 'log', Math.min(b.items.log || 0, need / 20)); let fuelC = logs * RAW.log.C;
     const sticks = useItem(b, 'stick', Math.max(0, need - logs * 20)); fuelC += sticks * RAW.stick.C;
     R.co2[a] += fuelC;

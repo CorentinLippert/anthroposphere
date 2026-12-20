@@ -2,9 +2,9 @@
 // make, and watch it stand, or fall, in the side view. No words needed: icons, numbers and a rain test.
 const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
 const SH_COL = { hide: ['#9a6a42', '#c4935e'], bark: ['#5e4330', '#7d5c40'], grass: ['#b8a95a', '#d9cb7a'], reed: ['#9da95a', '#c3cd7a'], stick: ['#4f7d3a', '#6f9e4c'] };
-const SH_TOOLS = ['pole', 'log', 'hoop', 'ridge', 'tie', 'cover', 'erase'];
+const SH_TOOLS = ['pole', 'log', 'hoop', 'ridge', 'tie', 'cover', 'fit', 'erase'];
 function openShelter(id) {
-  if (!R || !R.band) return; const b = R.band; ui.sh = ui.sh || { mode: 'pole', mat: 'grass', rot: .6, rain: 0 };
+  if (!R || !R.band) return; const b = R.band; ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 };
   const ds = shDesigns(b); let d = ds.find(x => x.id === (id || ui.sh.id)); if (!d) d = ds.filter(x => shState(x) !== 'aside').slice(-1)[0] || shNew(b, shMaker(b), R.day); ui.sh.id = d.id;
   ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); renderShelter();
 }
@@ -21,6 +21,15 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
   else if (k === 'ridge') { L(-8, 2, -3, -8, 2, '#c9a56e'); L(-8, 2, 1, 2, 2); L(4, 2, 9, -8, 2); L(4, 2, 13, 2, 2); L(-3, -8, 9, -8, 3.6, '#7a5532'); }
   else if (k === 'tie') { L(-8, 10, 0, -6, 2, '#c9a56e'); L(8, 10, 0, -6, 2); L(0, 10, 0, -9, 2); g.strokeStyle = '#e6c27a'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, -4, 4, 2.2, 0, 0, 7); g.stroke(); }
   else if (k === 'cover') { g.fillStyle = '#c4935e'; g.beginPath(); g.moveTo(-10, 10); g.lineTo(0, -10); g.lineTo(10, 10); g.closePath(); g.fill(); g.strokeStyle = '#7a5532'; g.stroke(); }
+  else if (k === 'fit' || k === 'f_hearth') { g.fillStyle = '#9a9488'; for (let a = 0; a < 6; a++) { g.beginPath(); g.arc(Math.cos(a * 1.05) * 7, Math.sin(a * 1.05) * 7, 2.6, 0, 7); g.fill(); } g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(-3, 4); g.quadraticCurveTo(0, -8, 3, 4); g.fill(); }
+  else if (k === 'f_smoke') { L(-9, 10, -9, -8, 2.4, '#c9a56e'); L(9, 10, 9, -8, 2.4); L(-10, -6, 10, -6, 2); L(-10, 0, 10, 0, 2); g.fillStyle = '#b5523a'; for (const x of [-5, 0, 5]) g.fillRect(x - 1.5, -5, 3, 5); g.fillStyle = 'rgba(220,220,220,.6)'; g.beginPath(); g.arc(-2, -12, 3, 0, 7); g.arc(3, -14, 2.4, 0, 7); g.fill(); }
+  else if (k === 'f_weapons') { L(-10, -4, 10, -4, 2.6, '#7a5532'); for (const x of [-7, -2, 3, 8]) { L(x, 10, x + 2, -11, 1.8, '#c9a56e'); g.fillStyle = '#8a8a8a'; g.beginPath(); g.moveTo(x + 2, -14); g.lineTo(x + 4, -10); g.lineTo(x, -10); g.fill(); } }
+  else if (k === 'f_knap') { g.fillStyle = '#8f8a80'; g.beginPath(); g.ellipse(0, 4, 11, 5, 0, 0, 7); g.fill(); g.fillStyle = '#3c3a38'; g.beginPath(); g.moveTo(-3, 2); g.lineTo(2, -6); g.lineTo(6, 2); g.fill(); g.fillStyle = '#d8d0c0'; g.fillRect(-8, 0, 2, 1.5); g.fillRect(7, 3, 2, 1.5); }
+  else if (k === 'f_shelf') { L(-10, 10, -10, -9, 2, '#c9a56e'); L(10, 10, 10, -9, 2); L(-10, -3, 10, -3, 2.4, '#7a5532'); L(-10, 5, 10, 5, 2.4); g.fillStyle = '#b07850'; g.beginPath(); g.arc(-4, -6, 3, Math.PI, 0); g.fill(); g.beginPath(); g.arc(4, 2, 3, Math.PI, 0); g.fill(); }
+  else if (k === 'f_frame') { g.strokeStyle = '#c9a56e'; g.lineWidth = 2.4; g.strokeRect(-10, -10, 20, 20); g.fillStyle = '#c4935e'; g.beginPath(); g.moveTo(-6, -6); g.lineTo(6, -7); g.lineTo(7, 6); g.lineTo(-7, 7); g.fill(); g.strokeStyle = '#e6c27a'; g.lineWidth = 1; L(-10, -10, -6, -6); L(10, -10, 6, -7); L(10, 10, 7, 6); L(-10, 10, -7, 7); }
+  else if (k === 'f_drum') { g.fillStyle = '#7a5532'; g.fillRect(-11, -5, 22, 10); g.fillStyle = '#c9a56e'; g.beginPath(); g.ellipse(-11, 0, 2.6, 5, 0, 0, 7); g.fill(); g.fillStyle = '#2a1c12'; g.fillRect(-6, -5, 12, 2); L(-4, -12, 0, -6, 2, '#efe6d0'); L(6, -12, 3, -6, 2); }
+  else if (k === 'f_post') { g.fillStyle = '#7a5532'; g.fillRect(-4, -12, 8, 23); g.fillStyle = '#e6c27a'; g.beginPath(); g.arc(-1.5, -7, 1.3, 0, 7); g.arc(1.5, -7, 1.3, 0, 7); g.fill(); L(-2, -3, 2, -3, 1.4, '#e6c27a'); g.fillStyle = '#b5523a'; g.fillRect(-4, 2, 8, 2); }
+  else if (k === 'f_baskets') { g.fillStyle = '#c9a56e'; for (const [x, w] of [[-5, 8], [5, 7]]) { g.beginPath(); g.moveTo(x - w / 2 - 1, -2); g.lineTo(x + w / 2 + 1, -2); g.lineTo(x + w / 2 - 1, 9); g.lineTo(x - w / 2 + 1, 9); g.closePath(); g.fill(); } g.strokeStyle = '#7a5532'; g.lineWidth = 1; for (const y of [1, 4, 7]) L(-10, y, 10, y); g.fillStyle = '#6f9e4c'; g.beginPath(); g.arc(-5, -3, 3, Math.PI, 0); g.fill(); g.fillStyle = '#b5523a'; g.beginPath(); g.arc(5, -3, 2.6, Math.PI, 0); g.fill(); }
   else if (k === 'erase') { g.strokeStyle = '#e07a5a'; g.lineWidth = 2.6; L(-7, -7, 7, 7); L(7, -7, -7, 7); }
   else if (k === 'undo') { g.beginPath(); g.arc(1, 2, 7, -2.6, 1.6); g.stroke(); g.beginPath(); g.moveTo(-8, -7); g.lineTo(-6, 0); g.lineTo(0, -3); g.fill(); }
   else if (k === 'rain') { g.fillStyle = '#7fb8e0'; for (const [a, b2] of [[-6, -4], [3, -8], [7, 3], [-2, 6]]) { g.beginPath(); g.moveTo(a, b2 - 5); g.quadraticCurveTo(a + 3, b2 + 1, a, b2 + 2); g.quadraticCurveTo(a - 3, b2 + 1, a, b2 - 5); g.fill(); } }
@@ -45,14 +54,16 @@ function renderShelter() {
   // tools
   const tl = $('shTools'); tl.innerHTML = '';
   for (const m of SH_TOOLS) { const x = document.createElement('button'); x.className = S.mode === m ? 'on' : ''; x.appendChild(shIconCv(m, 30));
-    x.title = { pole: 'a pole: press where its foot goes, drag to where it leans', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', ridge: 'a ridge pole: drag from top to top, or down to the ground', tie: 'lash where tops meet', cover: 'cover a face (pick the material below); again adds a layer', erase: 'take a part or a layer away' }[m];
+    x.title = { pole: 'a pole: press where its foot goes, drag to where it leans', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', ridge: 'a ridge pole: drag from top to top, or down to the ground', tie: 'lash where tops meet', cover: 'cover a face (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
     if ((m === 'log' && !(b.caps.chop >= 30) && !(b.items.log >= 1))) { x.disabled = true; x.title += ' (needs logs, or something that chops)'; }
     if (m === 'tie' && !shTieItem(b)) { x.disabled = true; x.title += ' (needs cord, sinew or bark strips)'; }
     x.onclick = () => { S.mode = m; renderShelter(); }; tl.appendChild(x); }
-  const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { const o = JSON.parse(h); d.parts = o.parts; d.cov = o.cov; d.nid = o.nid; } renderShelter(); }; tl.appendChild(un);
+  const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { const o = JSON.parse(h); d.parts = o.parts; d.cov = o.cov; d.nid = o.nid; d.fits = o.fits || []; } renderShelter(); }; tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
-  for (const m of Object.keys(SH_COVER)) { const bt = document.createElement('button'); bt.className = 'tqi' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40)); bt.insertAdjacentHTML('beforeend', `<b>${fmt(b.items[m] || 0)}</b>`);
+  if (S.mode === 'fit') for (const f in FITS) { const T = FITS[f], bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(shIconCv('f_' + f, 40));
+    bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { S.fit = f; renderShelter(); }; sh.appendChild(bt); }
+  if (S.mode !== 'fit') for (const m of Object.keys(SH_COVER)) { const bt = document.createElement('button'); bt.className = 'tqi' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40)); bt.insertAdjacentHTML('beforeend', `<b>${fmt(b.items[m] || 0)}</b>`);
     bt.title = `${m === 'stick' ? 'Leafy boughs' : itemName(m)}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out`; bt.onclick = () => { S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
   // what it takes
   const { need, work } = shCost(d, b.caps), miss = shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
@@ -61,6 +72,7 @@ function renderShelter() {
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
+  const shop = shopName(d.fits); if (shop) { const sp = document.createElement('span'); sp.className = 'note shop'; sp.style.cssText = 'color:#f2c46b;font-weight:600'; sp.textContent = '⌂ ' + shop; sp.title = 'What is inside makes it this kind of place: ' + (d.fits || []).map(x => FITS[x.f].name.toLowerCase()).join(', '); who.appendChild(sp); }
   const name = document.createElement('input'); name.placeholder = 'name it'; name.value = d.name || ''; name.onchange = () => { d.name = name.value.trim().slice(0, 30); renderShelter(); }; who.appendChild(name);
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
@@ -92,6 +104,7 @@ function drawShTop() {
       g.fillStyle = '#3a2a1c'; for (const [a, c] of [[p.x, p.y], [p.x2, p.y2]]) { g.beginPath(); g.arc(X(a), Y(c), 4, 0, 7); g.fill(); } const m = shHoopPt(p, .5); g.fillStyle = '#e8f0c0'; g.beginPath(); g.arc(X(m[0]), Y(m[1]), 2 + m[2] * 1.6, 0, 7); g.fill(); }
     else if (p.k === 'ridge') { g.strokeStyle = ok ? '#7a5532' : '#e07a5a'; g.lineWidth = p.m === 'log' ? 8 : 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(X(p.a[0]), Y(p.a[1])); g.lineTo(X(p.b[0]), Y(p.b[1])); g.stroke(); }
     else if (p.k === 'tie') { g.strokeStyle = '#e6c27a'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(X(p.x), Y(p.y), 8, 5, 0, 0, 7); g.stroke(); } }
+  for (const x of d.fits || []) { g.fillStyle = 'rgba(30,24,16,.45)'; g.beginPath(); g.arc(X(x.x), Y(x.y), s * .3, 0, 7); g.fill(); shIcon(g, 'f_' + x.f, X(x.x), Y(x.y), s * .3 / 12); }
   if (S.drag && S.drag.cur) { const D = S.drag; g.strokeStyle = 'rgba(242,164,58,.9)'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X(D.x0), Y(D.y0)); g.lineTo(X(D.cur[0]), Y(D.cur[1])); g.stroke(); g.setLineDash([]); }
   // why something falls, written small next to it
   g.font = '11px Rubik, sans-serif'; g.fillStyle = '#ffb59a'; for (const [p, w] of J.F.why) { const at = p.k === 'ridge' ? p.a : [p.x, p.y]; g.fillText(w, Math.min(W - 150, X(at[0]) + 8), Y(at[1]) - 6); }
@@ -117,11 +130,12 @@ function shSnapTop(d, x, y, skip) { // a top, or a point on a ridge, near (x,y):
   for (const p of d.parts) if (p.k === 'ridge') { const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], L2 = dx * dx + dy * dy || 1, t = clamp(((x - p.a[0]) * dx + (y - p.a[1]) * dy) / L2, 0, 1), px = p.a[0] + dx * t, py = p.a[1] + dy * t;
     if (Math.hypot(px - x, py - y) < .3) return [px, py, p.a[2] + (p.b[2] - p.a[2]) * t]; }
   return null; }
-function shPush(d) { (d.hist = d.hist || []).push(JSON.stringify({ parts: d.parts, cov: d.cov, nid: d.nid })); if (d.hist.length > 40) d.hist.shift(); }
+function shPush(d) { (d.hist = d.hist || []).push(JSON.stringify({ parts: d.parts, cov: d.cov, nid: d.nid, fits: d.fits || [] })); if (d.hist.length > 40) d.hist.shift(); }
 function shTopInput() {
   const el = $('shTopV'); const mxy = e => { const r = el.getBoundingClientRect(), [s] = shTopXY(r.width); const q = v => Math.round(v * 10) / 10; return [q((e.clientX - r.left - r.width / 2) / s), q((e.clientY - r.top - r.height / 2) / s)]; };
   el.addEventListener('pointerdown', e => { const S = ui.sh, d = shCur(); if (!d) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const [x, y] = mxy(e), J = S.J;
-    if (S.mode === 'erase') { const f = shFaceAt(J, x, y), p = shPick(d, J, x, y); if (p && (p.k === 'tie' || !f || !(d.cov[f.key] || []).length)) { shPush(d); d.parts = d.parts.filter(q => q !== p); } else if (f && (d.cov[f.key] || []).length) { shPush(d); d.cov[f.key].pop(); } renderShelter(); return; }
+    if (S.mode === 'fit') { if (!J.hull || J.hull.length < 3 || !shInPoly([x, y], J.hull)) return toast('Fittings go inside the shelter, under its frame.'); if ((d.fits || []).length >= 6) return toast('Six things inside are enough.'); shPush(d); (d.fits = d.fits || []).push({ f: S.fit, x, y }); clackSound && clackSound(); renderShelter(); return; }
+    if (S.mode === 'erase') { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4); if (fi >= 0) { shPush(d); d.fits.splice(fi, 1); renderShelter(); return; } const f = shFaceAt(J, x, y), p = shPick(d, J, x, y); if (p && (p.k === 'tie' || !f || !(d.cov[f.key] || []).length)) { shPush(d); d.parts = d.parts.filter(q => q !== p); } else if (f && (d.cov[f.key] || []).length) { shPush(d); d.cov[f.key].pop(); } renderShelter(); return; }
     if (S.mode === 'cover') { const f = shFaceAt(J, x, y); if (!f) return toast('Cover goes on a face between poles, rafters or hoops.'); const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); L.push(S.mat); clackSound && clackSound(); renderShelter(); return; }
     if (S.mode === 'tie') { const t = shSnapTop(d, x, y); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && Math.hypot(p.x - t[0], p.y - t[1]) < .3); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); renderShelter(); return; }
     S.drag = { x0: x, y0: y, cur: [x, y] }; });
@@ -157,6 +171,7 @@ function drawShSide(rainT) {
     else if (p.k === 'hoop') for (let k = 0; k < 10; k++) line(shHoopPt(p, k / 10), shHoopPt(p, (k + 1) / 10), 3, ok ? '#8fa060' : cl);
     else if (p.k === 'ridge') line(ok ? p.a : [p.a[0], p.a[1], 0], ok ? p.b : [p.b[0], p.b[1], 0], p.m === 'log' ? 6 : 4, ok ? '#6b4a2c' : cl);
     else if (p.k === 'tie') { const A = P([p.x, p.y, p.z]); items.push([A[2] - .02, () => { g.strokeStyle = '#e6c27a'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(A[0], A[1], 6, 3, 0, 0, 7); g.stroke(); }]); } }
+  for (const x of d.fits || []) { const A = P([x.x, x.y, 0]), B = P([x.x, x.y, .5]), sz = Math.abs(A[1] - B[1]) / 15; items.push([A[2], () => shIcon(g, 'f_' + x.f, A[0], A[1] - sz * 9, sz)]); } // what is inside
   { const A = P([2.4, 1.6, 0]); items.push([A[2], () => shPerson(g, A[0], A[1], Math.min(W / 7, H / 3.6) * 1.6)]); } // someone standing beside it: 1.6 m
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (rainT) { const t = (performance.now() - rainT) / 1000; g.strokeStyle = 'rgba(200,225,240,.7)'; g.lineWidth = 1.2;
