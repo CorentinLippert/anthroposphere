@@ -6,7 +6,7 @@ const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
 ui.vsel = null; ui.vPick = null; ui.watch = false;
 function villB() { return R && R.band && !R.band.gone ? R.band : null; }
 function selPerson() { const b = villB(); return b && ui.vsel != null ? b.people.find(p => p.id === ui.vsel) || null : null; }
-function screenOf(p) { const v = p.v, z = cam.z; return [(v.x - v.y) * z - cam.x, (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, z * (p.age < 12 ? .12 : .17)]; }
+function screenOf(p) { const v = p.v, z = cam.z; return [(v.x - v.y) * z - cam.x, (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, z * (p.age < 12 ? .095 : .135)]; }
 function personAtScreen(mx, my) {
   const b = villB(); if (!b) return null; let best = null, bd = -1e9;
   for (const p of b.people) { if (!p.v) continue; const [px, py, s0] = screenOf(p), s = Math.max(s0, 5);

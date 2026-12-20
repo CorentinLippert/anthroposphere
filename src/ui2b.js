@@ -128,6 +128,28 @@ function waterStory(i) { // where this water comes from, told plainly
   if (far === i) return `Here water that fell as ${fromSnow} and sank into the ground comes back out of the earth. From here it runs downhill, joining others until it reaches a lake or the sea.`;
   return `This water fell as ${fromSnow} on ${up} tiles of land upstream. Its farthest spring rises ${d} tiles away${hi > .05 ? `, ${fmt(hi * 400)} m higher up` : ''}. ${R.type[i] === 2 ? 'It runs fuller after rain and in spring, thinner in dry summers.' : 'A brook this small can be stepped across.'}`;
 }
+// someone behind trees shows as a dotted outline, so you never lose sight of your people
+const HID = {};
+function drawHiddenOutlines(g, list, t) {
+  const z = cam.z, dpr = 1;
+  if (!HID.dots) { const c = document.createElement('canvas'); c.width = c.height = 4; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 2, 2); q.fillRect(2, 2, 2, 2); HID.dots = c; HID.a = document.createElement('canvas'); HID.b = document.createElement('canvas'); }
+  const S = R.S;
+  for (const [p, tx, ty] of list) { if (!p.v) continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
+    const bw = Math.ceil(s * 5), bh = Math.ceil(s * 5.5), bx = Math.floor(px - bw / 2), by = Math.floor(py - s * 4.2); if (bx > g.canvas.width || by > g.canvas.height || bx + bw < 0 || by + bh < 0) continue;
+    const A = HID.a, B = HID.b; A.width = B.width = bw; A.height = B.height = bh; const a = A.getContext('2d'), b2 = B.getContext('2d');
+    a.translate(-bx, -by); drawPerson(a, p, t); a.setTransform(1, 0, 0, 1, 0, 0);
+    const o = Math.max(1, z / 70); for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) b2.drawImage(A, dx, dy); // a ring around the figure
+    b2.globalCompositeOperation = 'source-in'; b2.fillStyle = p.id === ui.vsel ? '#f2a43a' : 'rgba(255,246,224,.95)'; b2.fillRect(0, 0, bw, bh);
+    b2.globalCompositeOperation = 'destination-out'; b2.drawImage(A, 0, 0);
+    b2.globalCompositeOperation = 'destination-in'; b2.fillStyle = b2.createPattern(HID.dots, 'repeat'); b2.fillRect(0, 0, bw, bh);
+    // keep the outline only where trees in front actually cover the person
+    const C = HID.c || (HID.c = document.createElement('canvas')); C.width = bw; C.height = bh; const c = C.getContext('2d'); c.translate(-bx, -by);
+    const fr = []; for (let a2 = 0; a2 <= 4; a2++) for (let b3 = 0; b3 <= 4; b3++) { if (a2 + b3 < 1 || a2 + b3 > 5 || Math.abs(a2 - b3) > 1 || tx + a2 >= S || ty + b3 >= S) continue; const j = (ty + b3) * S + tx + a2; if (R.type[j] === 0) fr.push(j); }
+    fr.sort((u, w) => (u % S + ((u / S) | 0)) - (w % S + ((w / S) | 0))); for (const j of fr) { const x = j % S, y = (j / S) | 0, [cx, cy] = iso(x + .5, y + .5, j); drawTileThings(c, j, x, y, cx, cy, z, t); }
+    b2.drawImage(C, 0, 0); b2.globalCompositeOperation = 'source-over';
+    let any = false; const px2 = b2.getImageData(0, 0, bw, bh).data; for (let k = 3; k < px2.length; k += 16) if (px2[k] > 40) { any = true; break; } if (!any) continue;
+    g.drawImage(B, bx, by); }
+}
 // the current, drawn every frame over the cached map: light streaks that slide downstream, faster in big rivers.
 // They are left out where trees in front would hide the water, since the trees are part of the cached picture.
 function drawFlow(g, W, H, t) {
@@ -158,7 +180,7 @@ function drawWaters(g, r, z) {
     const T = c.tiles, P = T.map((i, k) => pt(i, true)), W = T.map(i => R.type[i] === 1 || isLake(i) ? 0 : waterWidth(i, z));
     let mouth = null;
     if (c.end === 'sea') { const sI = T[T.length - 1], a = P[P.length - 2], b = iso(sI % S + .5, ((sI / S) | 0) + .5, -1); // the sea point at sea level
-      P.pop(); W.pop(); mouth = { a, b, w: W[W.length - 1] }; }
+      P.pop(); W.pop(); mouth = { a, b, w: W[W.length - 1], sea: seaCol(sI, sI % S, (sI / S) | 0) }; }
     if (c.end === 'edge') { const a = P[P.length - 2] || P[0], b = P[P.length - 1]; P.push([b[0] + (b[0] - a[0]), b[1] + (b[1] - a[1])]); W.push(W[W.length - 1]); }
     if (c.end === 'lake') W[W.length - 1] = W[W.length - 2];
     if (c.fromLake) W[0] = W[1];
@@ -192,12 +214,18 @@ function drawWaters(g, r, z) {
   for (const L of lines) strokeOne(L, 'rgba(88,98,56,.22)', w => w + z * (L.river ? .42 : .16));
   for (const L of lines) stroke(L, 'rgba(120,112,74,.4)', w => w + z * (L.river ? .2 : .07));
   for (const L of lines) stroke(L, ice ? '#b8ccd6' : 'rgb(176,164,122)', w => w + Math.max(1.5, z * (L.river ? .07 : .03)));
-  for (const L of mouths) estuary(L, ice ? 'rgb(216,232,239)' : 'rgb(78,150,178)');
+
   // the water: shallow and greenish at the edges, deeper and darker towards the middle of the current
   for (const L of lines) stroke(L, ice ? '#d8e8ef' : L.river ? '#6aaab4' : '#6aaeb8', w => w);
   if (!ice) { for (const L of lines) stroke(L, L.river ? '#5898b2' : '#5ca0b6', w => w * .7);
     for (const L of lines) if (L.river) stroke(L, '#4a88aa', w => w > z * .22 ? w * .4 : 0);
     for (const L of lines) if (z > 8) strokeOne(L, 'rgba(214,236,246,.32)', w => w * .14, -z * .02); } // the sky in the water
+  // the mouth: the river runs on into the sea and fades into the sea's own colour, no rim at the shore
+  for (const L of mouths) { const { a, b, w, sea } = L.mouth, sc = ice ? [216, 232, 239] : sea, ext = [b[0] + (b[0] - a[0]) * .3, b[1] + (b[1] - a[1]) * .3];
+    const gr = g.createLinearGradient(a[0], a[1], ext[0], ext[1]); gr.addColorStop(0, ice ? '#d8e8ef' : 'rgb(106,170,180)'); gr.addColorStop(1, `rgb(${sc.map(v => v | 0).join(',')})`);
+    g.strokeStyle = gr; g.lineCap = 'butt'; for (const [wf, al] of [[2.6, .35], [1.8, .6], [1.1, 1]]) { g.globalAlpha = al; g.lineWidth = w * wf; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(ext[0], ext[1]); g.stroke(); } g.globalAlpha = 1; g.lineCap = 'round';
+    const R0 = w * 1.6 + z * .45, rg = g.createRadialGradient(ext[0], ext[1], 0, ext[0], ext[1], R0), c0 = sc.map(v => v | 0).join(','); rg.addColorStop(0, `rgba(${c0},1)`); rg.addColorStop(.55, `rgba(${c0},.7)`); rg.addColorStop(1, `rgba(${c0},0)`);
+    g.fillStyle = rg; g.save(); g.translate(ext[0], ext[1]); g.scale(1, .55); g.translate(-ext[0], -ext[1]); g.beginPath(); g.arc(ext[0], ext[1], R0, 0, 7); g.fill(); g.restore(); }
   // ripples where the current runs
   if (z > 14 && !ice) { g.lineWidth = Math.max(1, z * .025); g.strokeStyle = 'rgba(235,248,255,.6)';
     for (const L of lines) if (L.river) for (let k = 0; k < L.P.length - 1; k++) { const i = L.c.tiles[k]; if (hash2(i, 5, 3) < .55) continue; const [a, b] = [L.P[k], L.P[k + 1]], t = .3 + hash2(i, 6, 3) * .4, mx = a[0] + (b[0] - a[0]) * t, my = a[1] + (b[1] - a[1]) * t, dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12, o = (hash2(i, 7, 3) - .5) * L.W[k] * .5;
@@ -244,7 +272,7 @@ function drawStatic(g, r, t) {
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, r.width, r.height);
   const vis = [];
   // ground colour per tile corner, so neighbouring tiles blend instead of making a chessboard
-  const VC = new Array((S + 1) * (S + 1)); const TC = new Array(R.N);
+  const VC = new Array((S + 1) * (S + 1)); const TC = new Array(R.N); const SV = new Array((S + 1) * (S + 1));
   const vcol = (vx, vy) => { const k = vy * (S + 1) + vx; if (VC[k]) return VC[k]; let c = [0, 0, 0], n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const xx = vx + dx, yy = vy + dy; if (xx < 0 || yy < 0 || xx >= S || yy >= S) continue; const j = yy * S + xx; if (R.type[j] === 1) continue; const cc = TC[j] || (TC[j] = groundCol(j)); c[0] += cc[0]; c[1] += cc[1]; c[2] += cc[2]; n++; } return VC[k] = n ? [c[0] / n, c[1] / n, c[2] / n] : [214, 198, 146]; };
   // pass 1: ground and sea, back to front
   for (let s = 0; s <= 2 * S - 2; s++) {
@@ -255,7 +283,10 @@ function drawStatic(g, r, t) {
       if (p1[0] < -z || p3[0] > r.width + z || p2[1] < -z * 2 || p0[1] > r.height + z * 2) continue;
       vis.push(i);
       let fill;
-      if (R.type[i] === 1) fill = shadeRGB(seaCol(i, x, y), 1);
+      if (R.type[i] === 1) { // the sea blends from corner to corner like the land, so its depth shades softly with no tile edges
+        const sc = (vx, vy) => { const k = vy * (S + 1) + vx; if (SV[k]) return SV[k]; let c = [0, 0, 0], n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const xx = vx + dx, yy = vy + dy; if (xx < 0 || yy < 0 || xx >= S || yy >= S) continue; const j = yy * S + xx, cc = R.type[j] === 1 ? seaCol(j, xx, yy) : [104, 182, 184]; c[0] += cc[0]; c[1] += cc[1]; c[2] += cc[2]; n++; } return SV[k] = [c[0] / n, c[1] / n, c[2] / n]; };
+        const cL = sc(x, y + 1), cR = sc(x + 1, y), cT = sc(x, y), cB = sc(x + 1, y + 1), gr = g.createLinearGradient(p3[0], (p0[1] + p2[1]) / 2, p1[0], (p0[1] + p2[1]) / 2);
+        gr.addColorStop(0, shadeRGB(mix(cL, mix(cT, cB, .5), .3), 1)); gr.addColorStop(1, shadeRGB(mix(cR, mix(cT, cB, .5), .3), 1)); fill = gr; }
       else {
         const h0 = VH[y * (S + 1) + x], h1 = VH[y * (S + 1) + x + 1], h2 = VH[(y + 1) * (S + 1) + x + 1], h3 = VH[(y + 1) * (S + 1) + x];
         const light = clamp(1 + ((h0 + h3) - (h1 + h2)) * 9 + ((h0 + h1) - (h2 + h3)) * 3, .72, 1.28);
@@ -331,7 +362,12 @@ function drawIso(now) {
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   drawFlow(g, W, H, t);
   bucketPeople();
-  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
+  // trees standing in front of someone are drawn again over them, so people walk behind trunks and under crowns
+  const front = new Set(), hidden = []; if (R.band && R.band._buckets && z > 9) for (const [pi, list] of R.band._buckets) { const px = pi % S, py = (pi / S) | 0; let cov = false;
+    for (let a = 0; a <= 4; a++) for (let b2 = 0; b2 <= 4; b2++) { if (a + b2 < 1 || a + b2 > 5 || Math.abs(a - b2) > 1 || px + a >= S || py + b2 >= S) continue; const j = (py + b2) * S + px + a; if (R.type[j] !== 0) continue; front.add(j); if (R.bioC[j] > 3 || (R.srcs && srcOf(R, j))) cov = true; }
+    if (cov) for (const p of list) hidden.push([p, px, py]); }
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (front.has(i)) drawTileThings(g, i, x, y, cx, cy, z, t); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
+  if (hidden.length) drawHiddenOutlines(g, hidden, t);
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
   if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();

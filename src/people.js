@@ -80,7 +80,7 @@ function carryWay(b) { const c = b.caps || {}; if ((c.contain || 0) >= 30) { con
 function drawPerson(g, p, t) {
   const b = R.band, v = p.v, z = cam.z, k = b.people.indexOf(p), L = p._look && p._lookT > t - 2 ? p._look : (p._look = personLook(b, p, k), p._lookT = t, p._look);
   const px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
-  const s = z * (p.age < 12 ? .12 : .17) * (p.age < 12 ? 1 : .95 + hash2(p.id, 27, 1) * .12), d = v.dir || 1;
+  const s = z * (p.age < 12 ? .095 : .135) * (p.age < 12 ? 1 : .95 + hash2(p.id, 27, 1) * .12), d = v.dir || 1;
   const caps = b.caps || {}, src = caps.src || {};
   // choose a pose
   let st = v.st, pose = 'stand', ph = v.ph;

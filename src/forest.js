@@ -21,7 +21,8 @@ const TREE_LOOK = {
   palm:   { leaf: ['#3a6a2a', '#4f8a34', '#86b65a'], bark: '#8a7458', barkD: '#5c4a36', ever: 1, h: 1.0 },
   elder:  { leaf: ['#36642e', '#4c7e3e', '#78a45a'], aut: ['#6f6436', '#8e7f3e', '#b09e5a'], bark: '#8a7a62', barkD: '#584c3c', h: .4, shrub: 1, flower: 1 },
 };
-const AGE_H = [.36, .78, 1.3, 1.62]; // sapling, young, grown, old: height in tile units (a person is about .37)
+const AGE_H = [.36, .78, 1.3, 1.62];
+const TREE_SCALE = 1.35; // trees are stamped this much bigger: a grown tree stands about six people tall, an old one eight // sapling, young, grown, old: height in tile units (a person is about .37)
 const FOREST = { m: new Map(), dpr: 0, season: -1, snow: -1 };
 const fRand = (a, b, c) => hash2(a * 7 + 3, b * 13 + 5, c + 4242);
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; }
@@ -167,7 +168,7 @@ function standOf(i, bio, spot) {
   const x = i % R.S, y = (i / R.S) | 0, cover = clamp(bio / CFG.FOREST_K, 0, 1), mix = typeof woodMix === 'function' ? woodMix(R, i) : [['oak', 1]];
   const canopy = mix.filter(([k]) => !TREE_LOOK[k] || !TREE_LOOK[k].shrub), shrubs = mix.filter(([k]) => TREE_LOOK[k] && TREE_LOOK[k].shrub);
   const pick = (list, u) => { let tot = 0; for (const [, f] of list) tot += f; let t = u * tot; for (const [k, f] of list) { t -= f; if (t <= 0) return k; } return list[0][0]; };
-  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 9)), nShrub = spot ? 1 : Math.round(cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0));
+  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 7)), nShrub = spot ? 1 : Math.round(cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0));
   const cells = []; for (let k = 0; k < 16; k++) cells.push([hash2(x, y, k + 700), k]); cells.sort((a, b) => a[0] - b[0]);
   const out = [], room = spot ? .5 : 1;
   for (let n = 0; n < Math.min(16, nTree + nShrub); n++) {
@@ -197,10 +198,10 @@ addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !/INP
 // one tree stamped at (px, py): baked from 3D when there is one, else drawn. Also used for trees that are resource spots.
 function stampTree(g, sp, age, vr, px, py, z, sc) {
   const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
-  if (bk) { const [im, d] = bk, hh = L.shrub ? .42 + age * .07 : AGE_H[age] * L.h, f = hh * z * sc / d.ph, sw = L.shrub ? .26 : .12 + age * .05;
+  if (bk) { const [im, d] = bk, hh = (L.shrub ? .42 + age * .07 : AGE_H[age] * L.h) * (L.shrub ? 1.1 : TREE_SCALE), f = hh * z * sc / d.ph, sw = L.shrub ? .26 : .12 + age * .05;
     g.fillStyle = 'rgba(20,30,15,.26)'; g.beginPath(); g.ellipse(px + z * .08 * sc, py, z * sw * sc, z * sw * .4 * sc, 0, 0, 7); g.fill();
     g.drawImage(im, px - d.bx * f, py - d.by * f, im.naturalWidth * f, im.naturalHeight * f); return; }
-  const U = z >= 60 ? 150 : z >= 30 ? 72 : 44, cv = treeSprite2(sp, age, vr, season, snow, U), dp = Math.min(2, devicePixelRatio || 1), f = z / U * sc;
+  const U = z >= 60 ? 150 : z >= 30 ? 72 : 44, cv = treeSprite2(sp, age, vr, season, snow, U), dp = Math.min(2, devicePixelRatio || 1), f = z / U * sc * (L.shrub ? 1.1 : TREE_SCALE);
   g.drawImage(cv, px - U * .65 * f, py - U * 2.05 * f, cv.width / dp * f, cv.height / dp * f);
 }
 function drawForest(g, i, x, y, cx, cy, z, bio, spot) {
