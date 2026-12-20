@@ -10082,7 +10082,7 @@ function tqPanel(cv, t, i, r, view) {
         p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0];
       if (p.mat === 'water') { (late0 = late0 || []).push([p, pos]); return; } tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
       if (frame && o.tn && tqTwirls(p)) tqTwirlMarks(g, p, pos, view.f * o.tn);
-      if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
+      if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn); } } });
     for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
     for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
@@ -10218,11 +10218,7 @@ function renderTech() {
     let drag = null; const preR = ideal.log[i];
     const redraw = () => { tqPanel(cv, t, i, preR, { fresh: !tqAllSeenBefore(seen, i) }); tqDrawing(cvD, t, ideal, i); };
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e);
-      if (Q.mode === 'rub') { const pc = o => o && o.ref !== 'air' ? ((preR && preR.pre[o.ref]) || tqFresh(o.ref, true, () => .5)) : null, hard = o => { const q = pc(o), M = q && TQ_MAT[q.mat] || {}; return q && !M.soft && !M.fibre; };
-        let o0 = tqHitObj(t, i, preR, p.x, p.y); if (!hard(o0)) { const nb = st.objs.filter(hard).map(o => [o, Math.hypot(o.x - p.x, o.y - p.y)]).filter(([, d]) => d < 40).sort((a, c) => a[1] - c[1])[0]; if (nb && !(o0 && pc(o0))) o0 = nb[0]; } // starting the circle just beside a stick still twirls it
-        const p0 = o0 && o0.ref !== 'air' ? ((preR && preR.pre[o0.ref]) || tqFresh(o0.ref, true, () => .5)) : null, M0 = p0 && TQ_MAT[p0.mat] || {};
-        if (!p0 || M0.soft || M0.fibre) { st.g = st.g || []; const gs = { k: 'twist', pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // on fibres: twist them into cord
-        tqCap(cv, e); if (Q.run) Q.run = null; drag = { o: o0, x0: p.x, y0: p.y, ox: o0.x, oy: o0.y, ang: Math.atan2(p.y - o0.y, p.x - o0.x), sweep: 0 }; return; } // on a stick: twirl it
+      if (Q.mode === 'rub') { st.g = st.g || []; const gs = { k: 'twist', pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs, rub: 1 }; return; } // the palms: a zigzag or circles; on fibres it twists cord, on a stick it twirls it (decided when the hand lifts)
       if (TQ_GCOL[Q.mode]) { st.g = st.g || []; const gs = { k: Q.mode, pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // a stroke of the hand: twist, wrap, weave, dig
       if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
       let o = tqHitObj(t, i, preR, p.x, p.y);
@@ -10239,7 +10235,7 @@ function renderTech() {
       else if (Q.mode === 'spin') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.ang = a; o.a = ((o.a || 0) + d) % 6.283; }
       else if (Q.mode === 'turn' || Q.mode === 'rub') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
       redraw(); });
-    cv.addEventListener('pointerup', () => { if (!drag) return; if (drag.gs) { const gs = drag.gs; drag = null; if (gs.pts.length < 3 || tqStrokeLen(gs.pts) < 14) st.g.splice(st.g.indexOf(gs), 1); return tqEdited(t); } const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
+    cv.addEventListener('pointerup', () => { if (!drag) return; if (drag.gs) { const gs = drag.gs, rub = drag.rub; drag = null; if (rub && tqRubTwirl(t, i, preR, st, gs)) return tqEdited(t); if (gs.pts.length < 3 || tqStrokeLen(gs.pts) < 14) st.g.splice(st.g.indexOf(gs), 1); return tqEdited(t); } const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'place') tqPut(t, i, preR, o);
       if (Q.mode === 'spin' && !o.mv && !o.tn && !o.pr && !o.hold) tqSettleIn(t, i, preR, o);
       if (o.mv && Math.hypot(o.mv.dx, o.mv.dy) < 8) o.mv = null; if (o.pr && Math.hypot(o.pr.dx, o.pr.dy) < 10) o.pr = null; if (o.tn) o.tn = clamp(o.tn, -12, 12);
@@ -10340,6 +10336,25 @@ function tqTwirlMarks(g, p, pos, ph) { const P = tqShape(p); let L = 0; for (con
   for (let j = 0; j < 5; j++) { const u = ((j / 5 + ph * .02) % 1 + 1) % 1, x = -L * .8 + u * L * 1.6, w = 3.5 * Math.sin(u * Math.PI * 2 + ph * .4);
     const ax = pos[0] + x * c, ay = pos[1] + x * s; g.beginPath(); g.moveTo(ax - s * w - c * 2, ay + c * w - s * 2); g.lineTo(ax + s * w + c * 2, ay - c * w + s * 2); g.stroke(); }
   tqLoops(g, pos[0], pos[1], ph > 0 ? 1 : -1); g.restore(); }
+// palms rubbed along or round a hard thing (a stick, a stone) twirl it: the number of back-and-forths or circles sets how long
+function tqRubTwirl(t, i, preR, st, gs) {
+  const pc = o => o && o.ref !== 'air' ? ((preR && preR.pre[o.ref]) || tqFresh(o.ref, true, () => .5)) : null, kind = o => { const q = pc(o), M = q && TQ_MAT[q.mat] || {}; return !q ? 0 : M.soft || M.fibre ? 1 : 2; }, P = gs.pts;
+  if (P.length < 3) return false; let soft = 0; for (const [x, y] of P) if (kind(tqHitObj(t, i, preR, x, y)) === 1) soft++; if (soft > P.length * .3) return false; // over fibres: it stays a twist
+  let best = null, bf = .6;
+  for (const o of st.objs) { if (kind(o) !== 2) continue; const q = pc(o), sh = tqShape(q); let L = 6; for (const v of sh) L = Math.max(L, Math.abs(v[0])); const c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0);
+    let n = 0; for (const [x, y] of P) { const dx = x - o.x, dy = y - o.y, al = dx * c + dy * sn, pe = -dx * sn + dy * c; if (Math.abs(al) < L + 12 && Math.abs(pe) < 32) n++; } if (n / P.length > bf) { bf = n / P.length; best = o; } }
+  if (!best) return false;
+  // back-and-forths across the thing, or turns round it
+  const c = Math.cos(best.a || 0), sn = Math.sin(best.a || 0); let rev = 0, last = 0, sweep = 0;
+  for (let k = 1; k < P.length; k++) { const dx = P[k][0] - P[k - 1][0], dy = P[k][1] - P[k - 1][1], pe = -dx * sn + dy * c, sg = Math.abs(pe) > 1.5 ? Math.sign(pe) : 0; if (sg && last && sg !== last) rev++; if (sg) last = sg;
+    let d = Math.atan2(P[k][1] - best.y, P[k][0] - best.x) - Math.atan2(P[k - 1][1] - best.y, P[k - 1][0] - best.x); if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; sweep += d; }
+  const turns = Math.max(rev / 2, Math.abs(sweep) / 6.283); best.tn = clamp(Math.round(turns * 2) / 2 || 1, 1, 12) * (sweep < -3 ? -1 : 1);
+  st.g.splice(st.g.indexOf(gs), 1); return true;
+}
+// the palms' zigzag drawn along a twirled stick: more back-and-forths, longer twirling
+function tqZig(g, p, pos, n) { const P = tqShape(p); let L = 6; for (const q of P) L = Math.max(L, Math.abs(q[0])); const c = Math.cos(pos[2]), s = Math.sin(pos[2]), k = Math.max(2, Math.round(Math.abs(n) * 2));
+  g.save(); g.strokeStyle = TQ_GCOL.twist; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath();
+  for (let j = 0; j <= k; j++) { const al = -L * .75 + 1.5 * L * j / k, pe = j % 2 ? 11 : -11, x = pos[0] + al * c - pe * s, y = pos[1] + al * s + pe * c; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
 // The shelter bench: lay out poles, bent saplings, ridges and lashing on the ground (top view), cover the faces they
 // make, and watch it stand, or fall, in the side view. No words needed: icons, numbers and a rain test.
 const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
