@@ -48,7 +48,7 @@ const SAMPLE = {
   bark:   { look: 'strips of peeling bark', saw: 'It peels in long, tough strips that do not snap.', hint: 'It could be rolled into cord, or wrapped around a wound or a handle.' },
   reed:   { look: 'a bundle of tall hollow stems from the river', saw: 'Long, light and bendy. They float.', hint: 'Passed over and under each other they might make something flat that holds things.' },
   clay:   { look: 'a lump of sticky grey earth from the river bank', saw: 'Soft and sticky; it keeps the print of a thumb. A bit left by the embers went hard.', hint: 'Pinch it into a shape, then think about what fire does to it.' },
-  resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp, melts near the fire and burns bright.', hint: 'It sticks things together. Would it close a cut?' },
+  resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp. It would melt in heat and burn bright.', hint: 'It sticks things together. Would it close a cut?' },
   seeds:  { look: 'a handful of grass heads full of seed', saw: 'Small hard grains. Chewed raw they are tough, but they keep for months.', hint: 'Crushed between stones they might become food. Pushed into the ground, they might grow.' },
   hide:   { look: 'the raw skin of the animal', saw: 'Warm and tough, but it stiffens and stinks as it dries.', hint: 'Scraped clean with an edge it might keep. Wrapped around a body, it is warm.' },
   sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },

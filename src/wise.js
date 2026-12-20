@@ -53,7 +53,7 @@ function wiseGather(R, b) {
   for (const p of b.people) { if (done) break; if (p.age < 16 || !p.xp) continue;
     for (const d in p.xp) { if (enl(p, d) || p.xp[d] < WISE_XP) continue;
       if (R.rnd() < .06 * m * (1 + musicLevel(b)) * (1 + .5 * (typeof monumentPower === 'function' ? monumentPower(R, b) : 0)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
-        const text = `At the fire, ${nm} spoke for a long time: they ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
+        const text = `At the evening gathering, ${nm} spoke for a long time. ${nm} ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
         (b.wiseLog = b.wiseLog || []).unshift({ day: R.day, who: nm, d, text }); b.wiseLog.length = Math.min(b.wiseLog.length, 10);
         msg(R, text, 'good'); break; } }
   }

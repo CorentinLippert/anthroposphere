@@ -69,6 +69,18 @@ function drawScene(g, W, H, t, k) {
     for (let i = 0; i < n; i++) { const x = 40 + i * 52, y = 70 + (i % 2) * 40; g.fillStyle = 'rgba(179,64,42,.85)';
       if (i % 3 === 0) { blobHand(g, x, y); } else { g.beginPath(); g.ellipse(x, y, 16, 8, 0, 0, 7); g.fill(); g.fillRect(x - 12, y + 4, 3, 12); g.fillRect(x + 9, y + 4, 3, 12); g.fillRect(x + 12, y - 14, 3, 10); g.fillRect(x + 14, y - 16, 8, 3); } }
   }
+  // with no fire yet the band sits by a cold hearth under the moon
+  let lit = true; try { lit = k === 'fire' || k === 'firemade' || !R || !R.band || !!R.band.fire.lit; } catch (e) { lit = true; }
+  if (!lit && !['pottery', 'copper', 'cave'].includes(k)) {
+    g.fillStyle = 'rgba(240,236,214,.95)'; g.beginPath(); g.arc(W * .82, H * .16, 18, 0, 7); g.fill();
+    const mg = g.createRadialGradient(fx, fy, 5, fx, fy, 300); mg.addColorStop(0, 'rgba(150,170,210,.22)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = mg; g.fillRect(0, 0, W, H);
+    const cast = SCENES[k] || SCENES.fire, ring = cast.map((pose, i) => { const a = Math.PI * 2 * i / cast.length + .3, c = Math.cos(a); const front = Math.sin(a) > 0; return { pose, i, x: fx + c * 210 + (front && Math.abs(c) < .45 ? (c < 0 ? -1 : 1) * 110 : 0), y: fy + Math.sin(a) * 40, back: !front }; });
+    for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t * .3, f.i);
+    g.fillStyle = '#4a4640'; for (let i = 0; i < 7; i++) { const a = Math.PI * 2 * i / 7; g.beginPath(); g.ellipse(fx + Math.cos(a) * 26, fy + Math.sin(a) * 8, 8, 5, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#2a2622'; g.beginPath(); g.ellipse(fx, fy, 18, 5, 0, 0, 7); g.fill();
+    for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t * .3, f.i);
+    return;
+  }
   // the ground lit by the fire
   const glow = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 13.7) * .04;
   const lg = g.createRadialGradient(fx, fy, 5, fx, fy, 260 * glow); lg.addColorStop(0, 'rgba(255,160,60,.55)'); lg.addColorStop(.4, 'rgba(200,90,30,.18)'); lg.addColorStop(1, 'rgba(0,0,0,0)');

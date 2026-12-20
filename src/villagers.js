@@ -269,7 +269,7 @@ function moodStep(R, b) {
   }
 }
 const WISH_TEXT = {
-  job: (R, b, p, w) => ({ hunt: 'wants to join the hunters', fish: 'would like to fish', forage: 'would rather forage', gather: 'wants to gather wood and stone', craft: 'wants to make things by the fire', fire: 'wants to keep the fire' })[w.job],
+  job: (R, b, p, w) => ({ hunt: 'wants to join the hunters', fish: 'would like to fish', forage: 'would rather forage', gather: 'wants to gather wood and stone', craft: 'wants to make things at camp', fire: 'wants to keep the fire' })[w.job],
   learn: (R, b, p, w) => { const m = personById(b, w.master); return `wants to learn ${DISC[w.disc].name.toLowerCase()} from ${m ? nameOf(R, m) : 'a master'}`; },
   scout: () => 'wants to see what lies beyond the camp',
   rest: () => 'needs rest to heal',

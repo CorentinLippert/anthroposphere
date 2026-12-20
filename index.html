@@ -224,6 +224,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .ctxh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fire);padding:6px 10px 2px}
 .folk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px}.folk button{min-height:30px;padding:2px 10px;text-align:left}.folk small{color:var(--mute)}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
+@media(max-width:900px){.dusk{position:fixed;top:auto;bottom:12px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
 #inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -3409,7 +3410,9 @@ function newYear(R, planet) {
   if (cl.drought) msg(R, 'Drought year: the westerlies are dry. Rivers and harvests will suffer.', 'warn');
   planet.year = y;
 }
-function msg(R, t, k = 'info') { R.msgs.unshift({ day: R.day, t, k }); if (R.msgs.length > 60) R.msgs.pop(); }
+function msg(R, t, k = 'info') { // the same note again within the last few is counted, not repeated
+  const same = R.msgs.slice(0, 6).find(m => m.t === t); if (same) { R.msgs.splice(R.msgs.indexOf(same), 1); same.n = (same.n || 1) + 1; same.day = R.day; R.msgs.unshift(same); return; }
+  R.msgs.unshift({ day: R.day, t, k }); if (R.msgs.length > 60) R.msgs.pop(); }
 
 function reachForest(R) { let f = 0; for (let i = 0; i < R.N; i++) if (R.reach[i]) f += R.bioC[i]; return f; }
 function record(R, planet) {
@@ -3890,7 +3893,7 @@ const SAMPLE = {
   bark:   { look: 'strips of peeling bark', saw: 'It peels in long, tough strips that do not snap.', hint: 'It could be rolled into cord, or wrapped around a wound or a handle.' },
   reed:   { look: 'a bundle of tall hollow stems from the river', saw: 'Long, light and bendy. They float.', hint: 'Passed over and under each other they might make something flat that holds things.' },
   clay:   { look: 'a lump of sticky grey earth from the river bank', saw: 'Soft and sticky; it keeps the print of a thumb. A bit left by the embers went hard.', hint: 'Pinch it into a shape, then think about what fire does to it.' },
-  resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp, melts near the fire and burns bright.', hint: 'It sticks things together. Would it close a cut?' },
+  resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp. It would melt in heat and burn bright.', hint: 'It sticks things together. Would it close a cut?' },
   seeds:  { look: 'a handful of grass heads full of seed', saw: 'Small hard grains. Chewed raw they are tough, but they keep for months.', hint: 'Crushed between stones they might become food. Pushed into the ground, they might grow.' },
   hide:   { look: 'the raw skin of the animal', saw: 'Warm and tough, but it stiffens and stinks as it dries.', hint: 'Scraped clean with an edge it might keep. Wrapped around a body, it is warm.' },
   sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },
@@ -4401,7 +4404,7 @@ function insightStep(R, b, caps) {
       if (ins.t === 'op') b.know.ops[ins.k] = 1; else if (ins.t === 'joint') b.know.joints[ins.k] = 1; else if (ins.t === 'food') b.know.food[ins.k] = 1; else b.know.cross = true;
       b.know.from[ins.k] = inspiredBy(b, ins.k, caps);
       b.know.who[ins.k] = who;
-      msg(R, ins.s.replace('{n}', who) + ' Everyone heard about it at the fire.', 'good');
+      msg(R, ins.s.replace('{n}', who) + (b.fire && b.fire.lit ? ' Everyone heard about it at the fire.' : ' Everyone heard about it that evening.'), 'good');
     }
   }
 }
@@ -4835,7 +4838,7 @@ function suggestUse0(R, b, k, cap) {
   if (val >= 8) {
     talkLine(R, b, D, USE_YES[cap] + (val >= 30 ? ' It is good at it.' : ' Not great, but it works.'), 'yes');
     learnUse(R, b, k);
-    if (!known) { (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day }; const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); D.lines.push({ who, t: text, kind: 'found', day: R.day }); D.tried[cap] = 'new';
+    if (!known) { (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day }; const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); D.lines.push({ who, t: text.startsWith(who + ' ') ? 'I ' + text.slice(who.length + 1) : text, kind: 'found', day: R.day }); D.tried[cap] = 'new';
       b.tried = b.tried || []; b.tried.unshift({ who, v: u.verb, a: k, k: 'use:' + cap, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12); msg(R, text, 'good'); return { ok: true, text, k: 'use:' + cap }; }
     D.tried[cap] = 'yes'; const text = `The ${m} works for ${u.name.toLowerCase()} too.`; talkLine(R, b, D, `Then it is one more ${u.short}.`, 'yes'); return { ok: true, text };
   }
@@ -5144,7 +5147,7 @@ function wiseGather(R, b) {
   for (const p of b.people) { if (done) break; if (p.age < 16 || !p.xp) continue;
     for (const d in p.xp) { if (enl(p, d) || p.xp[d] < WISE_XP) continue;
       if (R.rnd() < .06 * m * (1 + musicLevel(b)) * (1 + .5 * (typeof monumentPower === 'function' ? monumentPower(R, b) : 0)) * Math.min(3, 1 + (p.xp[d] - WISE_XP) / WISE_XP) * (hasWise(b, d) ? .04 : 1)) { done = true; (p.enl = p.enl || {})[d] = R.day; const D = DISC[d], nm = nameOf(R, p);
-        const text = `At the fire, ${nm} spoke for a long time: they ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
+        const text = `At the evening gathering, ${nm} spoke for a long time. ${nm} ${D.idea}. The band now listens to ${nm} as its ${D.who}. ${D.opens ? `Through ${nm} (People window) you can now ${D.opens === 'bench' ? 'design tools and objects at the workbench' : 'design fire pits and kilns'}.` : D.fx}`;
         (b.wiseLog = b.wiseLog || []).unshift({ day: R.day, who: nm, d, text }); b.wiseLog.length = Math.min(b.wiseLog.length, 10);
         msg(R, text, 'good'); break; } }
   }
@@ -5606,7 +5609,7 @@ function moodStep(R, b) {
   }
 }
 const WISH_TEXT = {
-  job: (R, b, p, w) => ({ hunt: 'wants to join the hunters', fish: 'would like to fish', forage: 'would rather forage', gather: 'wants to gather wood and stone', craft: 'wants to make things by the fire', fire: 'wants to keep the fire' })[w.job],
+  job: (R, b, p, w) => ({ hunt: 'wants to join the hunters', fish: 'would like to fish', forage: 'would rather forage', gather: 'wants to gather wood and stone', craft: 'wants to make things at camp', fire: 'wants to keep the fire' })[w.job],
   learn: (R, b, p, w) => { const m = personById(b, w.master); return `wants to learn ${DISC[w.disc].name.toLowerCase()} from ${m ? nameOf(R, m) : 'a master'}`; },
   scout: () => 'wants to see what lies beyond the camp',
   rest: () => 'needs rest to heal',
@@ -7641,7 +7644,7 @@ function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
   $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
-  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${Math.floor((b.daysHere || 0) / TICKS_PER_DAY)} days at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
+  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
   $('hWeather').textContent = `${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`;
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
   if (on('pBand') || on('pStores')) refreshBand(force);
@@ -7650,7 +7653,7 @@ function refreshPanels(force) {
   if (on('pTile')) refreshTile();
   if (on('pTalk')) refreshTalk(force);
   if (on('pLedger')) refreshLedger();
-  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}</div>`).join('')}</div>`;
+  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}${m.n > 1 ? ` <b>(×${m.n})</b>` : ''}</div>`).join('')}</div>`;
 }
 function refreshBand(force) {
   const b = R.band, el = $('pBand');
@@ -7760,9 +7763,9 @@ function refreshLedger() {
 function refreshTalk(force) {
   const b = R.band, el = $('pTalk'); if (!b) return;
   const pw = councilPower(b);
-  const sig = JSON.stringify([b.camp, (b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join("")]);
+  const sig = JSON.stringify([b.camp, (b.questions || []).map(q => q.need + (q.answered ? 1 : 0)).join(), (b.samples || []).length, b.tries, b.nextMeet, b.needs && Math.round(b.needs.all * 20), b.pending && b.pending.k, (b.tried || []).length && b.tried[0].day + b.tried[0].v, b.talks.map(t => Math.ceil(t.left * 4)), Object.keys(b.know.who), b.fire.lit, adults(b), expMaterials(b), (b.kilns || []).map(k => k.built), b.people.map(p => p.enl ? Object.keys(p.enl).length : 0).join(""), R.day - (b.metDay ?? -1e9) < TICKS_PER_DAY / 2]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
-  let h = `<button class="cxminib" id="cMiniB" title="Join the council around the fire"><canvas id="cMini"></canvas><span>${(b.tries || 0) > 0 ? 'The band is gathered: join the council' : 'Next council ' + meetWhen(R, b)}</span></button>`;
+  let h = `<button class="cxminib" id="cMiniB" title="Join the council around the fire"><canvas id="cMini"></canvas><span>${(b.tries || 0) > 0 ? (R.day - (b.metDay ?? -1e9) < TICKS_PER_DAY / 2 ? 'The band is gathered: join the council' : `${b.tries} ${b.tries === 1 ? 'topic is' : 'topics are'} still waiting: gather the council`) : 'Next council ' + meetWhen(R, b)}</span></button>`;
   h += `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
   if (typeof proposableConcepts === 'function') h += fireBoxHtml(b);
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
@@ -9052,6 +9055,18 @@ function drawScene(g, W, H, t, k) {
     const n = Math.min(6, Math.floor(t / .8) + 1);
     for (let i = 0; i < n; i++) { const x = 40 + i * 52, y = 70 + (i % 2) * 40; g.fillStyle = 'rgba(179,64,42,.85)';
       if (i % 3 === 0) { blobHand(g, x, y); } else { g.beginPath(); g.ellipse(x, y, 16, 8, 0, 0, 7); g.fill(); g.fillRect(x - 12, y + 4, 3, 12); g.fillRect(x + 9, y + 4, 3, 12); g.fillRect(x + 12, y - 14, 3, 10); g.fillRect(x + 14, y - 16, 8, 3); } }
+  }
+  // with no fire yet the band sits by a cold hearth under the moon
+  let lit = true; try { lit = k === 'fire' || k === 'firemade' || !R || !R.band || !!R.band.fire.lit; } catch (e) { lit = true; }
+  if (!lit && !['pottery', 'copper', 'cave'].includes(k)) {
+    g.fillStyle = 'rgba(240,236,214,.95)'; g.beginPath(); g.arc(W * .82, H * .16, 18, 0, 7); g.fill();
+    const mg = g.createRadialGradient(fx, fy, 5, fx, fy, 300); mg.addColorStop(0, 'rgba(150,170,210,.22)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = mg; g.fillRect(0, 0, W, H);
+    const cast = SCENES[k] || SCENES.fire, ring = cast.map((pose, i) => { const a = Math.PI * 2 * i / cast.length + .3, c = Math.cos(a); const front = Math.sin(a) > 0; return { pose, i, x: fx + c * 210 + (front && Math.abs(c) < .45 ? (c < 0 ? -1 : 1) * 110 : 0), y: fy + Math.sin(a) * 40, back: !front }; });
+    for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t * .3, f.i);
+    g.fillStyle = '#4a4640'; for (let i = 0; i < 7; i++) { const a = Math.PI * 2 * i / 7; g.beginPath(); g.ellipse(fx + Math.cos(a) * 26, fy + Math.sin(a) * 8, 8, 5, 0, 0, 7); g.fill(); }
+    g.fillStyle = '#2a2622'; g.beginPath(); g.ellipse(fx, fy, 18, 5, 0, 0, 7); g.fill();
+    for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t * .3, f.i);
+    return;
   }
   // the ground lit by the fire
   const glow = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 13.7) * .04;
@@ -10613,6 +10628,7 @@ function renderCircle() {
   if (!R || !$('lab').classList.contains('on')) return; const b = R.band, S = cxState(), tk = cTalk(b), T = cxTopicObj(R, b), topics = cTopics(R, b);
   const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter');
   $('lTries').innerHTML = (b.tries || 0) > 0 ? `<b>${b.tries}</b> of ${b.triesMax || b.tries} topics left tonight${b.fire.lit ? '' : ' (a fire keeps them talking longer)'}` : `The council is over for tonight. Next council ${meetWhen(R, b)}.`;
+  $('cxSub').textContent = b.fire.lit ? 'Night falls. The band sits around the fire and talks over what the day brought.' : 'Night falls. The band sits close together by the cold hearth and talks over what the day brought.';
   $('cxMoons').innerHTML = Array.from({ length: Math.min(8, b.triesMax || 0) }, (_, i) => `<i class="${i < (b.tries || 0) ? 'on' : ''}"></i>`).join('');
   // who sits where, and which side they take
   const st = T && judged ? cStances(R, b, T) : {}, spoke = new Map(); if (tk) tk.beats.slice(0, tk.shown).forEach(x => x.pid != null && spoke.set(x.pid, x.s));

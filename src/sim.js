@@ -418,7 +418,9 @@ function newYear(R, planet) {
   if (cl.drought) msg(R, 'Drought year: the westerlies are dry. Rivers and harvests will suffer.', 'warn');
   planet.year = y;
 }
-function msg(R, t, k = 'info') { R.msgs.unshift({ day: R.day, t, k }); if (R.msgs.length > 60) R.msgs.pop(); }
+function msg(R, t, k = 'info') { // the same note again within the last few is counted, not repeated
+  const same = R.msgs.slice(0, 6).find(m => m.t === t); if (same) { R.msgs.splice(R.msgs.indexOf(same), 1); same.n = (same.n || 1) + 1; same.day = R.day; R.msgs.unshift(same); return; }
+  R.msgs.unshift({ day: R.day, t, k }); if (R.msgs.length > 60) R.msgs.pop(); }
 
 function reachForest(R) { let f = 0; for (let i = 0; i < R.N; i++) if (R.reach[i]) f += R.bioC[i]; return f; }
 function record(R, planet) {

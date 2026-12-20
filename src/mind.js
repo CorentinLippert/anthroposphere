@@ -103,7 +103,7 @@ function insightStep(R, b, caps) {
       if (ins.t === 'op') b.know.ops[ins.k] = 1; else if (ins.t === 'joint') b.know.joints[ins.k] = 1; else if (ins.t === 'food') b.know.food[ins.k] = 1; else b.know.cross = true;
       b.know.from[ins.k] = inspiredBy(b, ins.k, caps);
       b.know.who[ins.k] = who;
-      msg(R, ins.s.replace('{n}', who) + ' Everyone heard about it at the fire.', 'good');
+      msg(R, ins.s.replace('{n}', who) + (b.fire && b.fire.lit ? ' Everyone heard about it at the fire.' : ' Everyone heard about it that evening.'), 'good');
     }
   }
 }
@@ -537,7 +537,7 @@ function suggestUse0(R, b, k, cap) {
   if (val >= 8) {
     talkLine(R, b, D, USE_YES[cap] + (val >= 30 ? ' It is good at it.' : ' Not great, but it works.'), 'yes');
     learnUse(R, b, k);
-    if (!known) { (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day }; const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); D.lines.push({ who, t: text, kind: 'found', day: R.day }); D.tried[cap] = 'new';
+    if (!known) { (b.uses = b.uses || {})[cap] = { who, from: k, day: R.day }; const text = u.s.replace('{n}', who).replace('{m}', /^[aeiou]/.test(m) ? 'an ' + m : 'a ' + m); D.lines.push({ who, t: text.startsWith(who + ' ') ? 'I ' + text.slice(who.length + 1) : text, kind: 'found', day: R.day }); D.tried[cap] = 'new';
       b.tried = b.tried || []; b.tried.unshift({ who, v: u.verb, a: k, k: 'use:' + cap, day: R.day, text }); b.tried.length = Math.min(b.tried.length, 12); msg(R, text, 'good'); return { ok: true, text, k: 'use:' + cap }; }
     D.tried[cap] = 'yes'; const text = `The ${m} works for ${u.name.toLowerCase()} too.`; talkLine(R, b, D, `Then it is one more ${u.short}.`, 'yes'); return { ok: true, text };
   }
