@@ -117,6 +117,7 @@ function tqTwistQ(pts, ux, uy, iv, turns) { const along = pts.map(q => q[0] * ux
   const even = clamp(1 - (cv(gaps.filter(g => g > 1)) + cv(amps.filter(v => v > 1))) / 1.1, 0, 1), dens = clamp(turns / (L / 18), .2, 1);
   return clamp(.25 + .75 * cover * (.4 + .6 * even) * dens, .1, 1); }
 // let a thing fall until it rests on something (things that are held, with a motion drawn on them, stay where they are)
+function tqTwirls(p) { return !!p && (p.mat === 'stick' || p.mat === 'pole' || p.mat === 'reed'); } // long thin things turn about their length (a drill), not like a windmill
 function tqSettle(o, poly0, others) { if (o.ref === 'air' || o.mv || o.tn || o.pr || o.hold) return o; let y = o.y; const hit = yy => { const P = tqRot(poly0, o.a, o.x, yy); return others.some(B => tqSAT(P, B)); };
   for (let k = 0; k < 80 && hit(y); k++) y -= 2; for (let k = 0; k < 400 && !hit(y + 1); k++) y += 1; o.y = y; return o; }
 function tqFresh(ref, ideal, dice) { const k = tqBase(ref), m = k === 'air' ? 'air' : tqMatOf(k), j = ideal ? 1 : .9 + .2 * dice();
@@ -151,7 +152,7 @@ function tqSim(b, t, ctx) {
       for (const B of solid) { if (B.stop || B.fixed) continue;
         if (B.pr) { // held down: turning and moving slide against whatever it is pressed on
           const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L, da = B.tn ? B.tn * 6.283 / TQ_N : 0, dx = B.mv ? B.mv.dx / TQ_N : 0, dy = B.mv ? B.mv.dy / TQ_N : 0;
-          B.a += da; B.x += dx; B.y += dy;
+          if (!tqTwirls(B.p)) B.a += da; B.x += dx; B.y += dy; // a stick turned between the palms spins on its own length: it stays upright
           for (let k = 0; k < 40 && touching(B, polyOf(B)); k++) { B.x -= ux; B.y -= uy; }
           for (let k = 0; k < 8; k++) { const P = tqRot(B.shape, B.a, B.x + ux, B.y + uy); if (touching(B, P)) break; B.x += ux; B.y += uy; }
           const P1 = tqRot(B.shape, B.a, B.x + ux * 1.5, B.y + uy * 1.5), T = touching(B, P1);
@@ -159,7 +160,7 @@ function tqSim(b, t, ctx) {
             B.slide[T.O.id] = (B.slide[T.O.id] || 0) + Math.hypot(dx, dy) + Math.abs(da) * rr * 6; B.cp = cp; B.on = T.O; }
           continue; }
         if (B.tn) { const da = B.tn * 6.283 / TQ_N, P = tqRot(B.shape, B.a + da, B.x, B.y), T = touching(B, P);
-          if (T && !B.pr) { /* blocked */ } else { B.a += da; if (T) { const cp = tqContactPt(P, T.O.P), rr = Math.max(2, Math.hypot(cp[0] - B.x, cp[1] - B.y) * (B.p.mat === 'stick' || B.p.mat === 'pole' ? .06 : 1)); B.slide[T.O.id] = (B.slide[T.O.id] || 0) + Math.abs(da) * rr * 6; B.cp = cp; B.on = T.O; } } }
+          if (T && !B.pr && !tqTwirls(B.p)) { /* blocked */ } else { if (!tqTwirls(B.p)) B.a += da; if (T) { const cp = tqContactPt(P, T.O.P), rr = Math.max(2, Math.hypot(cp[0] - B.x, cp[1] - B.y) * (B.p.mat === 'stick' || B.p.mat === 'pole' ? .06 : 1)); B.slide[T.O.id] = (B.slide[T.O.id] || 0) + Math.abs(da) * rr * 6; B.cp = cp; B.on = T.O; } } }
         if (B.mv) { const dx = B.mv.dx / TQ_N, dy = B.mv.dy / TQ_N, P = tqRot(B.shape, B.a, B.x + dx, B.y + dy), T = touching(B, P);
           if (!T) { B.x += dx; B.y += dy; if (B.pr) { const L = Math.hypot(B.pr.dx, B.pr.dy) || 1; for (let k = 0; k < 4; k++) { const P2 = tqRot(B.shape, B.a, B.x + B.pr.dx / L, B.y + B.pr.dy / L); if (touching(B, P2)) break; B.x += B.pr.dx / L; B.y += B.pr.dy / L; } } }
           else if (B.pr) { const n = T.c.n, d = dx * n[0] + dy * n[1], tx = dx - d * n[0], ty = dy - d * n[1], P2 = tqRot(B.shape, B.a, B.x + tx, B.y + ty);

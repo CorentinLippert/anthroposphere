@@ -162,6 +162,7 @@ function tqPanel(cv, t, i, r, view) {
       let p = p0; if (frame && r) { const b0 = pre[o.ref] || {}, hs = r.ev.filter(e => e.k === 'heat' && e.on === o.ref && e.f <= view.f), fl = r.ev.some(e => e.k === 'flame' && e.on === o.ref && e.f <= view.f), h = hs.length ? hs[hs.length - 1].h : b0.heat || 0; // warmth, glow and flame come when their own moment comes
         p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0];
       if (p.mat === 'water') { (late0 = late0 || []).push([p, pos]); return; } tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
+      if (frame && o.tn && tqTwirls(p)) tqTwirlMarks(g, p, pos, view.f * o.tn);
       if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) tqLoops(g, o.x, o.y, o.tn); } });
     for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
     for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N) tqStroke(g, gs, view.f / TQ_N); }
@@ -409,3 +410,9 @@ function fireBoxHtml(b) {
   if (made && out) h += `<p class="note">Someone knows how to make fire: they will light it again at dusk.</p>`;
   return h + '</div>';
 }
+// a stick twirled between the palms: bands run round it, so it reads as spinning on its length
+function tqTwirlMarks(g, p, pos, ph) { const P = tqShape(p); let L = 0; for (const q of P) L = Math.max(L, Math.abs(q[0])); const c = Math.cos(pos[2]), s = Math.sin(pos[2]);
+  g.save(); g.strokeStyle = 'rgba(255,240,200,.75)'; g.lineWidth = 2; g.lineCap = 'round';
+  for (let j = 0; j < 5; j++) { const u = ((j / 5 + ph * .02) % 1 + 1) % 1, x = -L * .8 + u * L * 1.6, w = 3.5 * Math.sin(u * Math.PI * 2 + ph * .4);
+    const ax = pos[0] + x * c, ay = pos[1] + x * s; g.beginPath(); g.moveTo(ax - s * w - c * 2, ay + c * w - s * 2); g.lineTo(ax + s * w + c * 2, ay - c * w + s * 2); g.stroke(); }
+  tqLoops(g, pos[0], pos[1], ph > 0 ? 1 : -1); g.restore(); }
