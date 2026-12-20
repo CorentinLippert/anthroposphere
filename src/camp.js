@@ -1,0 +1,149 @@
+// The camp as a lived-in place: a trampled clearing that grows the longer the band stays, a hearth with ash and
+// seats around it, sleeping beds, a woodpile, a knapping corner, a drying rack and a worn path down to the water.
+// When the band moves on, the old camp stays as a fading scar: a black ring, a few stones, a patch of bare earth.
+const OLD_CAMP_T = 720; // ticks (two years) until an abandoned camp is grass again
+function campLife(b) { return clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, 0, 1); } // 0 = just arrived, 1 = settled in (about 12 days)
+function campTileOf(ux, uy) { const S = R.S; return clamp(Math.floor(uy), 0, S - 1) * S + clamp(Math.floor(ux), 0, S - 1); }
+// trees step back from the hearth: the clearings (hearth position and radius, in tiles) that reach this tile
+function campClear(i) {
+  const b = R.band; if (!b) return null; const S = R.S, x = i % S, y = (i / S) | 0, out = [];
+  const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
+  near(b.camp, 1 + .45 * campLife(b));
+  if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
+  return out.length ? out : null;
+}
+// pass 1b (static, after the ground): bare earth, the path to water, the scars of old camps
+function campGround(g, z) {
+  const b = R.band; if (!b || z < 9) return; const S = R.S;
+  const spots = [[b.camp, .2 + .8 * campLife(b), null]];
+  for (const o of b.oldCamps || []) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < 1 && o.i !== b.camp) spots.push([o.i, o.life * (1 - a), o]); }
+  for (const [i, life, old] of spots) {
+    const x = i % S, y = (i / S) | 0, fx = x + .55, fy = y + .45, rad = .3 + .5 * life;
+    // trampled earth: soft blobs scattered around the hearth, more and wider the longer people stayed
+    const nb = 6 + Math.round(life * 10);
+    for (let k = 0; k < nb; k++) {
+      const a = hash2(x, y, k + 900) * 6.283, d = Math.sqrt(hash2(y, x, k + 901)) * rad * .75, ux = fx + Math.cos(a) * d, uy = fy + Math.sin(a) * d, j = campTileOf(ux, uy);
+      if (R.type[j] !== 0) continue; const [px, py] = iso(ux, uy, j), r = z * (.2 + hash2(x, k, 902) * .18) * (.6 + .5 * life);
+      softPatch(g, px, py, r, r * .5, old ? '120,100,72' : '138,110,76', (old ? .3 : .38) * (.4 + .6 * life), x * 31 + y + k);
+    }
+    { const [px, py] = iso(fx, fy, i); softPatch(g, px, py, z * .34, z * .17, '112,88,60', .35 * life + .1, x + y * 7); } // the most worn: round the fire
+    if (old) { // a cold hearth: a black ring of charcoal, and the stones that ringed it, kicked about
+      const [px, py] = iso(fx, fy, i), al = clamp(life * 1.4, 0, 1);
+      g.fillStyle = `rgba(30,24,20,${.55 * al})`; g.beginPath(); g.ellipse(px, py, z * .15, z * .07, 0, 0, 7); g.fill();
+      g.fillStyle = `rgba(90,86,80,${.5 * al})`; g.beginPath(); g.ellipse(px, py, z * .08, z * .035, 0, 0, 7); g.fill();
+      const ns = old.pebble >= 6 ? 7 : 2;
+      for (let k = 0; k < ns; k++) { const a = k / ns * 6.283 + hash2(x, k, 910), d = .2 + hash2(y, k, 911) * .12 * (1 - life), [sx, sy] = iso(fx + Math.cos(a) * d, fy + Math.sin(a) * d, i);
+        g.fillStyle = `rgba(120,116,106,${al})`; g.beginPath(); g.ellipse(sx, sy, z * .045, z * .03, 0, 0, 7); g.fill(); g.fillStyle = `rgba(160,156,146,${al})`; g.beginPath(); g.ellipse(sx - z * .008, sy - z * .008, z * .03, z * .018, 0, 0, 7); g.fill(); }
+      continue;
+    }
+    // the path people wear going for water, once they have stayed a few days
+    if (life > .12) { const w = campWater(b.camp); if (w) {
+      const [wx, wy] = w, L = Math.hypot(wx - fx, wy - fy), n = Math.max(4, Math.round(L * 6)), nx = -(wy - fy) / L, ny = (wx - fx) / L;
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      for (const [lw, col] of [[.16, `rgba(140,112,78,${.3 * life})`], [.07, `rgba(120,96,64,${.35 * life})`]]) {
+        g.strokeStyle = col; g.lineWidth = z * lw; g.beginPath();
+        for (let k = 0; k <= n; k++) { const s = k / n, wob = Math.sin(s * 6.283 * 1.3 + x) * .12 * Math.sin(s * Math.PI), ux = fx + (wx - fx) * s + nx * wob, uy = fy + (wy - fy) * s + ny * wob, j = campTileOf(ux, uy), [px, py] = iso(ux, uy, j); if (k) g.lineTo(px, py); else g.moveTo(px, py); }
+        g.stroke(); }
+    } }
+  }
+}
+// the nearest water the band walks to: a brook, river, lake or the shore (within five tiles), as tile coords on its edge
+function campWater(i) {
+  const S = R.S, x = i % S, y = (i / S) | 0; let best = null, bd = 26;
+  for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const xx = x + dx, yy = y + dy; if (xx < 0 || yy < 0 || xx >= S || yy >= S) continue; const j = yy * S + xx;
+    const wet = R.type[j] === 2 || R.type[j] === 1 || (typeof isBrook === 'function' && isBrook(j)); if (!wet || !(dx || dy)) continue; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = [xx + .5 - dx / Math.hypot(dx, dy) * .35, yy + .5 - dy / Math.hypot(dx, dy) * .35]; } }
+  return best;
+}
+// the camp itself, drawn every frame (the fire flickers, the woodpile shrinks): everything sorted back to front
+function drawCamp(g, cx, cy, z, t) {
+  const b = R.band, site = b.tiles[b.camp] || {}, life = campLife(b), n = b.people.length, it = b.items, x = b.camp % R.S, y = (b.camp / R.S) | 0;
+  const P = (u, v) => tp(cx, cy, z, u, v), FU = .55, FV = .45, list = [];
+  const add = (u, v, f) => list.push([u + v, f]);
+  const dry1 = (u, v) => { const j = campTileOf(x + u, y + v); return R.type[j] === 0 && !(typeof isBrook === 'function' && isBrook(j)); };
+  const land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3); // shores are drawn rounded: keep clear of them
+  const spot = (...c) => c.find(([u, v]) => land(u, v)); // the first of these places that is dry ground
+  // hearth: ash bed, charred wood, a stone ring if there are stones, the flame
+  add(FU, FV - .2, () => {
+    const [fx, fy] = P(FU, FV);
+    if (b.fire.lit) { const gl = g.createRadialGradient(fx, fy, 0, fx, fy, z * .7); gl.addColorStop(0, 'rgba(255,170,80,.28)'); gl.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gl; g.beginPath(); g.ellipse(fx, fy, z * .7, z * .35, 0, 0, 7); g.fill(); }
+    const ash = .14 + .05 * life;
+    g.fillStyle = '#5a554e'; g.beginPath(); g.ellipse(fx, fy, z * ash, z * ash * .48, 0, 0, 7); g.fill();
+    g.fillStyle = '#8c877e'; g.beginPath(); g.ellipse(fx - z * .02, fy - z * .01, z * ash * .7, z * ash * .3, 0, 0, 7); g.fill();
+    g.fillStyle = '#231a14'; g.beginPath(); g.ellipse(fx, fy, z * .08, z * .035, 0, 0, 7); g.fill();
+    g.strokeStyle = '#2e2018'; g.lineWidth = Math.max(1.5, z * .03); g.lineCap = 'round'; // charred sticks laid in a star
+    for (let k = 0; k < 4; k++) { const a = k * 1.57 + .4; g.beginPath(); g.moveTo(fx + Math.cos(a) * z * .13, fy + Math.sin(a) * z * .06); g.lineTo(fx + Math.cos(a) * z * .02, fy + Math.sin(a) * z * .01 - z * .02); g.stroke(); }
+    if (b.fire.lit) for (let k = 0; k < 5; k++) { const a = k * 1.3, f = .5 + .5 * Math.sin(t * 5 + k * 2); g.fillStyle = `rgba(255,${120 + 60 * f | 0},40,${.6 + .4 * f})`; g.beginPath(); g.arc(fx + Math.cos(a) * z * .05, fy + Math.sin(a) * z * .022, Math.max(1, z * .012), 0, 7); g.fill(); }
+    if ((site.pebble || 0) >= 6) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, sx = fx + Math.cos(a) * z * .2, sy = fy + Math.sin(a) * z * .095, r = z * (.04 + hash2(x, k, 920) * .015);
+      g.fillStyle = '#6f6a60'; g.beginPath(); g.ellipse(sx, sy + r * .25, r * 1.15, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#a7a194'; g.beginPath(); g.ellipse(sx - r * .15, sy, r, r * .6, 0, 0, 7); g.fill(); }
+    if (b.fire.lit) flame(g, fx, fy - z * .02, z * .26, t);
+  });
+  // seats round the fire: logs if they have logs, else flat stones; one per person sitting, more as the camp settles
+  const nSeat = Math.min(n, 2 + Math.floor(life * 6));
+  for (let k = 0; k < nSeat; k++) { const a = k / Math.max(1, n) * 6.283 + .4, u = FU + Math.cos(a) * .34, v = FV + Math.sin(a) * .34; if (!land(u, v)) continue; const isLog = (it.log || 0) >= 1 ? k % 2 === 0 : (it.stick || 0) > 20 && k % 3 === 0;
+    add(u, v - .05, () => { const [px, py] = P(u, v);
+      if (isLog) { const ta = a + 1.57, [ex, ey] = [Math.cos(ta) - Math.sin(ta), (Math.cos(ta) + Math.sin(ta)) * .5], L = z * .1, ll = Math.hypot(ex, ey) || 1, dx = ex / ll * L, dy = ey / ll * L, r = z * .035;
+        g.strokeStyle = '#5b3e24'; g.lineWidth = r * 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(px - dx, py - dy + r * .3); g.lineTo(px + dx, py + dy + r * .3); g.stroke();
+        g.strokeStyle = '#7a5532'; g.lineWidth = r * 1.6; g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke();
+        g.fillStyle = '#c9a56e'; g.beginPath(); g.ellipse(px + dx, py + dy, r * .75, r * .6, 0, 0, 7); g.fill(); }
+      else { const r = z * .05; g.fillStyle = '#716c62'; g.beginPath(); g.ellipse(px, py + r * .2, r * 1.3, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#9d978a'; g.beginPath(); g.ellipse(px, py - r * .05, r * 1.15, r * .5, 0, 0, 7); g.fill(); } }); }
+  // sleeping places at the back, away from the smoke: hides if the band has them, else heaped grass and leaves
+  if (life > .03) { const inside = typeof shPlacesAt === 'function' ? shPlacesAt(b, b.camp) : 0, nb = Math.ceil(Math.max(0, n - inside) / 2.2), hides = Math.min(nb, Math.floor((it.hide || 0) / 1.5)), dry = R.day % 360 > 230 || R.T < 0;
+    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (land(u, v)) cand.push([a, u, v]); if (cand.length >= nb) break; }
+    for (let k = 0; k < cand.length; k++) { const [a, u, v] = cand[k], hide = k < hides;
+      add(u, v, () => { const ta = a + 1.57, tu = Math.cos(ta), tv = Math.sin(ta), ru = Math.cos(a), rv = Math.sin(a), L = .19, W = .1, pts = [];
+        for (let q = 0; q < 14; q++) { const s = q / 14 * 6.283, w = W * (1 + .12 * Math.sin(s * 3 + k)); pts.push(P(u + Math.cos(s) * L * tu + Math.sin(s) * w * ru, v + Math.cos(s) * L * tv + Math.sin(s) * w * rv)); }
+        const shape = dy => { g.beginPath(); pts.forEach(([px, py], q) => q ? g.lineTo(px, py + dy) : g.moveTo(px, py + dy)); g.closePath(); };
+        g.fillStyle = 'rgba(40,30,20,.25)'; shape(z * .02); g.fill();
+        g.fillStyle = hide ? '#8a5e3a' : dry ? '#b8a462' : '#9cab5a'; shape(0); g.fill();
+        const [mx, my] = P(u, v); g.strokeStyle = hide ? '#b7895c' : dry ? '#d6c486' : '#c3c97a'; g.lineWidth = Math.max(1, z / 80);
+        g.beginPath(); for (let q = 0; q < 7; q++) { const [px, py] = pts[(q * 2 + k) % 14]; g.moveTo(px * .55 + mx * .45, py * .55 + my * .45); g.lineTo(px * .3 + mx * .7 + z * .01, py * .3 + my * .7 - z * .02); } g.stroke();
+        const [hx, hy] = P(u + tu * L * .7, v + tv * L * .7); g.fillStyle = hide ? '#a77b52' : dry ? '#a08e50' : '#87964c'; g.beginPath(); g.ellipse(hx, hy - z * .015, z * .05, z * .03, 0, 0, 7); g.fill(); }); } } // a rolled-up bundle for a pillow
+  // the woodpile: logs stacked with their cut ends showing, a heap of dead branches beside
+  const wp = spot([.9, .18], [.15, .9], [.95, .95], [.1, .1]); if (wp && (it.log || 0) + (it.stick || 0) > 0) add(wp[0], wp[1], () => {
+    const [px, py] = P(wp[0], wp[1]), nl = Math.min(6, Math.ceil((it.log || 0) / 2)), ns = Math.min(10, Math.ceil((it.stick || 0) / 4)), r = z * .04;
+    g.strokeStyle = '#6b4a2c'; g.lineWidth = Math.max(1.2, z * .018); g.lineCap = 'round';
+    for (let k = 0; k < ns; k++) { const ox = (hash2(x, k, 930) - .5) * z * .22 - z * .12, oy = (hash2(y, k, 931) - .5) * z * .07 + z * .04, a = (hash2(k, x, 932) - .5) * .9; g.beginPath(); g.moveTo(px + ox - Math.cos(a) * z * .1, py + oy - Math.sin(a) * z * .05 - k * z * .004); g.lineTo(px + ox + Math.cos(a) * z * .1, py + oy + Math.sin(a) * z * .05 - k * z * .004); g.stroke(); }
+    let k = 0; for (let row = 0; k < nl; row++) for (let c = 0; c < 3 - row && k < nl; c++, k++) { const lx = px + (c - (2 - row) / 2) * r * 2.1, ly = py - row * r * 1.8;
+      g.fillStyle = '#5b3e24'; g.beginPath(); g.moveTo(lx, ly - r); g.lineTo(lx + z * .14, ly - r - z * .07); g.lineTo(lx + z * .14, ly + r - z * .07); g.lineTo(lx, ly + r); g.fill();
+      g.fillStyle = '#c9a56e'; g.beginPath(); g.arc(lx, ly, r, 0, 7); g.fill(); g.strokeStyle = '#9a7748'; g.lineWidth = 1; g.beginPath(); g.arc(lx, ly, r * .5, 0, 7); g.stroke(); }
+  });
+  // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
+  const knap = (it.flint || 0) + (it.pebble || 0) > 0 || (b.techs && b.techs.length) || (b.caps.cut || 0) > 0;
+  const kp = spot([.2, .82], [.85, .15], [.1, .3], [.9, .9]); if (knap && kp) add(kp[0], kp[1], () => {
+    const [px, py] = P(kp[0], kp[1]), r = z * .07;
+    const nf = 3 + Math.round(life * 14); for (let k = 0; k < nf; k++) { const a = hash2(x, k, 940) * 6.283, d = (.3 + hash2(y, k, 941)) * z * .14, fx = px + Math.cos(a) * d, fy = py + Math.sin(a) * d * .5, s = z * (.012 + hash2(k, y, 942) * .014), ra = hash2(k, x, 943) * 6.283;
+      g.fillStyle = (it.flint || 0) > 0 && k % 2 ? '#4f565c' : '#d3d5d2'; g.beginPath(); g.moveTo(fx + Math.cos(ra) * s * 1.6, fy + Math.sin(ra) * s * .8); g.lineTo(fx + Math.cos(ra + 2.2) * s, fy + Math.sin(ra + 2.2) * s * .5); g.lineTo(fx + Math.cos(ra + 4) * s, fy + Math.sin(ra + 4) * s * .5); g.fill(); }
+    g.fillStyle = '#625d54'; g.beginPath(); g.ellipse(px, py + r * .25, r * 1.4, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#948e82'; g.beginPath(); g.ellipse(px, py, r * 1.25, r * .55, -.1, 0, 7); g.fill();
+    g.fillStyle = '#b5ab96'; g.beginPath(); g.ellipse(px + r * 1.5, py + r * .3, r * .45, r * .35, 0, 0, 7); g.fill(); // the hammerstone
+  });
+  // a drying rack: two forked sticks and a crossbar, with a hide stretched on it, or strips of meat and fish
+  const meat = (b.food.meat || 0) + (b.food.fish || 0) > .02, hideUp = (it.hide || 0) > 0;
+  const rk = spot([.92, .57, .86, .72, .98, .42], [.3, .95, .15, .9, .45, 1], [.1, .45, .05, .3, .15, .6]); if (rk && (meat || hideUp) && life > .2) add(rk[0], rk[1], () => {
+    const [ax, ay] = P(rk[2], rk[3]), [bx, by] = P(rk[4], rk[5]), h = z * .32; g.strokeStyle = '#6b4a2c'; g.lineWidth = Math.max(1.5, z * .02); g.lineCap = 'round';
+    g.beginPath(); for (const [qx, qy] of [[ax, ay], [bx, by]]) { g.moveTo(qx, qy); g.lineTo(qx, qy - h); g.moveTo(qx, qy - h * .92); g.lineTo(qx - z * .03, qy - h * 1.05); g.moveTo(qx, qy - h * .92); g.lineTo(qx + z * .03, qy - h * 1.05); } g.stroke();
+    g.lineWidth = Math.max(1.2, z * .016); g.beginPath(); g.moveTo(ax, ay - h * .95); g.lineTo(bx, by - h * .95); g.stroke();
+    if (hideUp) { g.fillStyle = '#a77b52'; g.beginPath(); g.moveTo(ax + (bx - ax) * .12, ay + (by - ay) * .12 - h * .95); g.lineTo(ax + (bx - ax) * .88, ay + (by - ay) * .88 - h * .95); g.lineTo(ax + (bx - ax) * .82, ay + (by - ay) * .82 - h * .3); g.quadraticCurveTo((ax + bx) / 2, (ay + by) / 2 - h * .2, ax + (bx - ax) * .18, ay + (by - ay) * .18 - h * .35); g.closePath(); g.fill(); g.strokeStyle = 'rgba(60,40,20,.4)'; g.lineWidth = 1; g.stroke(); }
+    if (meat) { g.strokeStyle = '#8e3b2a'; g.lineWidth = Math.max(1.5, z * .02); g.beginPath(); for (let k = 0; k < 4; k++) { const s = .2 + k * .2, qx = ax + (bx - ax) * s, qy = ay + (by - ay) * s - h * .95; g.moveTo(qx, qy); g.lineTo(qx + z * .005, qy + h * (.3 + .1 * (k % 2))); } g.stroke(); }
+  });
+  list.sort((a, c) => a[0] - c[0]); for (const [, f] of list) f();
+}
+// shelters the band built, drawn from their own parts (same scale as people: 1.6 m is a person's height)
+function drawShelterMap(g, s, cx, cy, z, k0, part) {
+  if (typeof shFrame !== 'function') return; const d = { parts: s.parts, cov: s.cov }, F = shFrame(d, R.band.caps), k = z * .23, slot = shSlot(s.tile, k0), [ox, oy] = tp(cx, cy, z, slot[0], slot[1]); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
+  const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]];
+  const nParts = part == null ? 1e9 : Math.floor(part * 1.6 * s.parts.length), covOn = part == null ? 1 : clamp(part * 1.6 - 1, 0, 1) / .6, fallen = s.frame < .5 ? 1 - s.frame * 2 : 0, items = [];
+  g.fillStyle = 'rgba(40,30,20,.18)'; { const J = F.faces.length ? F.faces.flatMap(f => f.pts) : s.parts.filter(p => p.x != null).map(p => [p.x, p.y, 0]); if (J.length) { const xs = J.map(q => q[0]), ys = J.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2, r = Math.max(1, (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)) / 3.2), [px, py] = P([mx, my, 0]); g.beginPath(); g.ellipse(px, py, r * k * 1.3, r * k * .65, 0, 0, 7); g.fill(); } }
+  F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || hash2(n, s.sid, 31) > covOn || hash2(n, s.day, 32) > .25 + .75 * s.cond / .6) return; const pts = f.pts.map(P);
+    items.push([pts.reduce((a, q) => a + q[2], 0) / pts.length, () => { const c = SH_COL[L[L.length - 1]] || SH_COL.stick; g.fillStyle = c[0]; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); if (z >= 40) shTexture(g, pts, L[L.length - 1], L.length); const sh = shShade(f); if (sh) { g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); } g.strokeStyle = 'rgba(40,25,10,.35)'; g.lineWidth = 1; g.stroke(); }]); });
+  s.parts.forEach((p, n) => { if (n >= nParts) return; const down = fallen && hash2(n, s.sid, 33) < fallen, w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013));
+    let a, c; if (p.k === 'pole' || p.k === 'log') { a = [p.x, p.y, 0]; c = down ? [p.x + (shTip(p)[0] - p.x), p.y + (shTip(p)[1] - p.y), .02] : shTip(p); }
+    else if (p.k === 'ridge') { a = down ? [p.a[0], p.a[1], 0] : p.a; c = down ? [p.b[0], p.b[1], 0] : p.b; } else if (p.k === 'hoop') { for (let q = 0; q < 6; q++) { const A = P(shHoopPt(p, q / 6)), C = P(shHoopPt(p, (q + 1) / 6)); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = '#7d8a4e'; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); } return; } else return;
+    const A = P(a), C = P(c); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); });
+  items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
+}
+// where the k-th shelter stands, around the hearth and away from it (tile coords), on dry ground
+function shSlot(i, k) { const S = R.S, x = i % S, y = (i / S) | 0, c = [[-.1, -.15], [.95, -.25], [-.3, .75], [1.05, .6], [.4, -.6], [-.6, .3]], ok = c.filter(([u, v]) => R.type[campTileOf(x + u, y + v)] === 0); return (ok.length ? ok : c)[k % (ok.length || c.length)]; }
+// faces turned away from the light (it comes from the upper left of the screen) are darker
+function shShade(f) { const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
+  let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l); if (n[2] < 0) n = n.map(x => -x);
+  const L = [-.55, -.25, .8], d = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; return clamp((.75 - d) * .35, 0, .3); }

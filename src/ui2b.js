@@ -311,6 +311,7 @@ function drawStatic(g, r, t) {
       if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
+  if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
   drawWaters(g, r, z);
@@ -418,7 +419,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }
   // trees, drawn back to front inside the tile
   const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
-  if (bio > 3) drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i)); // species, ages and layers: see forest.js
+  if (bio > 3) drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i), typeof campClear === 'function' ? campClear(i) : null); // species, ages and layers: see forest.js
   if (R.srcs) drawSource(g, i, x, y, cx, cy, z); // the spot things come from: a gravel bar, a berry patch, an ochre scar (after the trees: it stands in their clearing)
   if (R.flat && R.flat[i] === 2) { const [px, py] = tp(cx, cy, z, .55, .6); g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }
   if (R.cave && R.cave[i]) { const [px, py] = tp(cx, cy, z, .45, .45); g.fillStyle = '#7d786c'; g.beginPath(); g.moveTo(px - z * .7, py + z * .1); g.quadraticCurveTo(px - z * .5, py - z * 1.1, px + z * .1, py - z * 1.0); g.quadraticCurveTo(px + z * .7, py - z * .8, px + z * .75, py + z * .15); g.closePath(); g.fill(); g.fillStyle = '#9a9488'; g.beginPath(); g.moveTo(px - z * .45, py - z * .55); g.quadraticCurveTo(px - z * .1, py - z * 1.0, px + z * .35, py - z * .75); g.lineTo(px + z * .1, py - z * .6); g.closePath(); g.fill(); g.fillStyle = '#17110c'; g.beginPath(); g.moveTo(px - z * .25, py + z * .08); g.quadraticCurveTo(px - z * .2, py - z * .55, px + z * .08, py - z * .5); g.quadraticCurveTo(px + z * .3, py - z * .45, px + z * .32, py + z * .1); g.closePath(); g.fill(); }
@@ -434,6 +435,8 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
+  if (b && b.shelters && typeof drawShelterMap === 'function') { let k = 0; for (const s of b.shelters) if (s.tile === i) drawShelterMap(g, s, cx, cy, z, k++); }
+  if (b && b.shBuild && b.shBuild.tile === i && typeof drawShelterMap === 'function') { const B = b.shBuild, d = shDesigns(b).find(x => x.id === B.sid); if (d) drawShelterMap(g, { sid: d.id, parts: d.parts, cov: d.cov, cond: 1, frame: 1, day: 0 }, cx, cy, z, (b.shelters || []).filter(s => s.tile === i).length, B.done / B.work); }
   if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
@@ -475,15 +478,6 @@ function drawPlaced(g, t, cx, cy, z, i) {
     if (cover > 0) { const [a1, a2] = tp(cx, cy, z, .2, .7), [b1, b2] = tp(cx, cy, z, .75, .75); g.fillStyle = t.hide ? '#a77b52' : '#9b8a4e'; g.beginPath(); g.moveTo(a1, a2); g.lineTo(top[0], top[1]); g.lineTo(b1, b2); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.25)'; g.stroke(); }
   } else if (poles > 0) { g.strokeStyle = '#7a5532'; g.lineWidth = 2; for (let k = 0; k < poles; k++) { const [px, py] = tp(cx, cy, z, .2 + k * .2, .8); g.beginPath(); g.moveTo(px, py); g.lineTo(px + z * .5, py - z * .2); g.stroke(); } }
   if (t.log) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < Math.min(t.log, 4); k++) { const [px, py] = tp(cx, cy, z, .7, .3 + k * .1); g.fillRect(px - z * .3, py - 4 - k * 3, z * .6, 4); } }
-}
-function drawCamp(g, cx, cy, z, t) {
-  const b = R.band, site = b.tiles[b.camp] || {};
-  const [fx, fy] = tp(cx, cy, z, .55, .45);
-  if ((site.pebble || 0) >= 6) { g.fillStyle = '#9d988c'; for (let k = 0; k < 9; k++) { const a = k / 9 * 6.28; g.beginPath(); g.ellipse(fx + Math.cos(a) * z * .22, fy + Math.sin(a) * z * .11, z * .06, z * .04, 0, 0, 7); g.fill(); } }
-  g.fillStyle = '#3a2a1c'; g.beginPath(); g.ellipse(fx, fy, z * .16, z * .07, 0, 0, 7); g.fill();
-  if (b.fire.lit) flame(g, fx, fy, z * .55, t);
-  // stick pile and bundles
-  const [sx, sy] = tp(cx, cy, z, .2, .25); g.strokeStyle = '#7b5a36'; g.lineWidth = 2; for (let k = 0; k < Math.min(6, Math.ceil((b.items.stick || 0) / 5)); k++) { g.beginPath(); g.moveTo(sx - 6, sy - k * 2); g.lineTo(sx + 8, sy - 3 - k * 2); g.stroke(); }
 }
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 function ramp(t, kind) { t = clamp(t, 0, 1); if (kind === 'water') return mix([150, 110, 60], [40, 120, 200], t); if (kind === 'n') return mix([120, 70, 50], [110, 210, 90], t); return mix([170, 150, 90], [20, 110, 40], t); }
@@ -535,7 +529,7 @@ function setLegend() {
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('tq').classList.contains('on')) closeTech(); else setTool('inspect'); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 4200); }
 
 // ------------------------------------------------------------- panels
@@ -640,7 +634,7 @@ function refreshTile() {
     if (R.bioC[i] > 8 && typeof woodsHere === 'function') h += `<p class="note"><b>Trees:</b> ${woodsHere(R, i).join(', ')}</p>`;
     if (R.srcs) h += srcTileHtml(i); else h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
     h += `<h3>Stores on this tile</h3><table>${row('Trees and shrubs (carbon)', fmt(R.bioC[i], 1), 'tC')}${row('Grasses and herbs', fmt(R.herbC[i], 2), 'tC')}${row('Dead wood and litter', fmt(R.litC[i], 2), 'tC')}${row('Soil organic carbon', fmt(R.somC[i], 1), 'tC')}${row('Plant-available nitrogen', fmt(R.minN[i], 1), 'kg')}${row('Soil water', fmt(R.soilW[i]), 'mm')}${row('Groundwater', fmt(R.gw[i]), 'mm')}${row('Rain today', fmt(R.fRain[i], 1), 'mm')}</table>`;
-    const t = b.tiles[i]; if (t) h += `<h3>Put here by your people</h3><p>${Object.entries(t).filter(([k]) => k !== 'C' && t[k] > 0).map(([k, v]) => `${fmt(v)} ${esc(k === 'mat' ? 'woven or hide covers' : itemName(k))}`).join(', ') || 'nothing'}</p>${i === b.camp ? `<p class="note">Shelter here: ${b.shelter || 0} places. Three or more poles make a frame; hides, mats or bark cover it. Six or more stones around a fire keep it from wind and rain.</p>` : ''}`;
+    const t = b.tiles[i]; if (t) h += `<h3>Put here by your people</h3><p>${Object.entries(t).filter(([k]) => k !== 'C' && t[k] > 0).map(([k, v]) => `${fmt(v)} ${esc(k === 'mat' ? 'woven or hide covers' : itemName(k))}`).join(', ') || 'nothing'}</p>${i === b.camp ? `<p class="note">Shelter here: ${b.shelter || 0} sleeping places. Shelters are designed at the workbench (big work), accepted by the council and then built here. Six or more stones around a fire keep it from wind and rain.</p>` : ''}`;
     // actions
     const placeable = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && k !== 'seeds');
     h += `<h3>Do something here</h3><div class="acts">`;

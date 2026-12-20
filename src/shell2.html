@@ -252,6 +252,11 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   .tqstrip{flex:none;flex-direction:column;align-items:stretch;padding:8px;gap:8px;overflow:visible}.tqp{order:-3;width:auto}.tqstrip .tqshelf{order:-2;flex:none}.tqadd{order:-1;width:100%;height:44px;margin:0;font-size:28px}.tqdraw{width:auto}
   .tqdraw canvas,.tqp canvas{width:100%!important;height:auto!important}.tqdraw canvas{touch-action:pan-y}
   .tqtools button{min-height:36px;padding:2px 12px;font-size:15px}.tqbot{flex-wrap:wrap;padding:6px;gap:8px}.tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;max-height:none}.tqi{flex:none;width:52px;min-height:52px}.tqmid{flex:1;min-width:0}.tqwho{flex-wrap:wrap}}
+#sh .shbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:auto;color:#efe6d0}
+.shviews{display:flex;gap:12px;padding:10px 12px;flex-wrap:wrap;align-items:flex-start}.shv{flex:1 1 360px;min-width:0;max-width:520px}.shv canvas{display:block;border-radius:10px;touch-action:none}#shTopV{cursor:crosshair}#shSideV{cursor:ew-resize}
+.shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
+#sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
+@media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 11%;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}}
 </style>
 </head>
 <body>
@@ -323,9 +328,14 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 </div>
 
 <div class="modal" id="tq"><div class="tqbox">
-  <div class="tqtop"><div id="tqList" class="tqlist"></div><span class="spacer"></span><div id="tqModes" class="tqmodes"></div><span class="spacer"></span><button id="tqDirt" class="tqpl" title="scratched in the dirt">〰</button><button id="tqWall" class="tqpl" title="painted on a cave wall">✋</button><span style="width:10px"></span><button id="tqGround" class="tqpl" title="on the bare ground">▁</button><button id="tqStone" class="tqpl" title="on a big flat stone">⬬</button><button id="tqClose" title="close">✕</button></div>
+  <div class="tqtop"><div id="tqList" class="tqlist"></div><span class="spacer"></span><div id="tqModes" class="tqmodes"></div><span class="spacer"></span><button id="tqDirt" class="tqpl" title="scratched in the dirt">〰</button><button id="tqWall" class="tqpl" title="painted on a cave wall">✋</button><span style="width:10px"></span><button id="tqGround" class="tqpl" title="on the bare ground">▁</button><button id="tqStone" class="tqpl" title="on a big flat stone">⬬</button><button id="tqShel" class="tqpl" title="Big work: shelters">⛺</button><button id="tqClose" title="close">✕</button></div>
   <div id="tqStrip" class="tqstrip"></div>
   <div class="tqbot"><div id="tqShelf" class="tqshelf"></div><div class="tqmid"><div id="tqWho" class="tqwho"></div><div class="tqgo"><button id="tqPlay" title="watch it done well">▶</button><button id="tqTry" class="primary" title="try it for real">✋</button></div></div><div id="tqProd" class="tqprod"></div></div>
+</div></div>
+<div class="modal" id="sh"><div class="shbox">
+  <div class="tqtop"><div id="shList" class="tqlist"></div><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
+  <div class="shviews"><div class="shv"><canvas id="shTopV" aria-label="The shelter from above: place poles, bent saplings, ridges, lashing and covers"></canvas></div><div class="shv"><canvas id="shSideV" aria-label="The shelter from the side: drag to turn it"></canvas><div class="shjr"><canvas id="shJudge"></canvas><button id="shRain" title="pour rain on it">☔</button></div></div></div>
+  <div class="tqbot"><div id="shShelf" class="tqshelf"></div><div class="shmid"><div id="shNeed" class="shneed"></div><div id="shWho" class="tqwho"></div></div></div>
 </div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">

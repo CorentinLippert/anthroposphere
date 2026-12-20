@@ -48,6 +48,9 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); if (!R || !R.band
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
     else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
+    if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter());
+      for (const d of shDesigns(b).filter(d => shState(d) === 'yes')) { const miss = shMissing(b, d); add(`Build ${d.name || 'the shelter ' + d.who + ' designed'}`, () => { toast(shStartBuild(R, b, d) || 'They start building.'); refreshPanels(true); }, b.shBuild ? 'already building one' : Object.keys(miss).length ? 'not enough material' : ''); }
+      for (const s of (b.shelters || []).filter(s => s.tile === t && s.cond < .8)) add('Mend the shelter with new covers', () => toast(shMend(R, b, s) || 'They lay new covers on it.')); }
     if (R.type[t] === 0 && t !== b.camp) add('Move camp here', () => { toast(moveCamp(R, b, t) || 'Camp moved.'); ui.dirty = true; refreshPanels(true); });
     if (R.type[t] === 0) add('Dig a pit here', () => { b.orders.push({ kind: 'dig', idx: t }); toast('Gatherers will dig here.'); }, (b.caps && b.caps.dig >= 15) ? '' : 'needs something that digs (15+)');
     if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });
