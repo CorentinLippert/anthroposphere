@@ -578,7 +578,7 @@ function refreshPanels(force) {
   const b = R.band, doy = R.day % 360;
   $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
   if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
-  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays();
+  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar();
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
   if (on('pBand') || on('pStores')) refreshBand(force);
   if (on('pFinds')) refreshFinds(force);
@@ -597,13 +597,14 @@ function refreshBand(force) {
     el.dataset.built = 1;
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
       <h3>Your people</h3><p class="note">Click a name to open their card.</p><div class="folk" id="bFolk"></div><h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
-    $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
+    $('pStores').innerHTML = `<div id="bRes"></div><h3>How food keeps</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the council, and are gathered once a use is found.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div>
       <h3>Making queue</h3><div id="bQueue"></div>
       <h3>What you can do best</h3><div id="bCaps"></div>`;
   }
   const keep = b.keep || { r: .5, m: [] };
+  if (typeof refreshResPage === 'function') refreshResPage(b);
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(foodDaysWords(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .5)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');

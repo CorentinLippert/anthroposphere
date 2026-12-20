@@ -13,7 +13,7 @@ const FOODS = {
   grain:    { name: 'Wild grain', rot: .15, col: '#d8b45a', from: 'harvesting a planted spot' },
   seedmeal: { name: 'Seed meal', rot: .1, col: '#c8b48a', from: 'grinding stored seed' },
 };
-function addFood(b, k, c) { if (!(c > 0)) return; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
+function addFood(b, k, c) { if (!(c > 0)) return; if (typeof flowT === 'function' && k !== 'seedmeal') flowT(b).found += c; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
 // take food out (eaten, spoiled or turned into something else); what rots fastest goes first when eating
 function takeFood(b, c, rotFirst) {
   c = Math.min(c, b.foodC); if (!(c > 0)) return 0; let left = c;
@@ -367,6 +367,7 @@ function bandStep(R, planet) {
     const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 6 : 3) * ring;
     const logs = useItem(b, 'log', Math.min(b.items.log || 0, need / 20)); let fuelC = logs * RAW.log.C;
     const sticks = useItem(b, 'stick', Math.max(0, need - logs * 20)); fuelC += sticks * RAW.stick.C;
+    if (typeof flowT === 'function') flowT(b).fuel += logs * 20 + sticks;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
     if (logs * 20 + sticks < need * .5) { b.fire.lit = false; msg(R, 'The fire went out: nobody fed it enough wood.', 'bad'); }
     if (!fireSite.stones && !R.cave[b.camp] && R.rainToday > 12 && R.rnd() < .3) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire.', 'bad'); }
@@ -387,9 +388,9 @@ function bandStep(R, planet) {
   const eff = b.fire.lit ? 1 : .8; // cooking makes food more digestible
   if (b.foodC < need / eff && b.know.food.seedmeal && (b.items.seeds || 0) >= 1) { // ground seed meal: food that keeps
     const n = useItem(b, 'seeds', Math.min(b.items.seeds, (need / eff - b.foodC) / RAW.seeds.C + 1)); addFood(b, 'seedmeal', n * RAW.seeds.C); }
-  const eat = takeFood(b, need / eff, true); R.co2[a] += eat;
+  const eat = takeFood(b, need / eff, true); R.co2[a] += eat; if (typeof flowT === 'function') flowT(b).eaten += eat;
   b.fed = need > 0 ? eat * eff / need : 1;
-  const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
+  const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } if (typeof flowT === 'function') flowT(b).spoil += spoil; // without ways to keep food, it is gone in a day or two
   if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil; b.spoiled = spoil;
   // --- warmth: fire and shelter
   if (typeof shStep === 'function') shStep(R, b); // building, wear and decay of shelters (shelter.js)
@@ -417,6 +418,7 @@ function bandStep(R, planet) {
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
+  if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
   if (b.fed < .85 && !b.warnFood) { b.warnFood = true; msg(R, 'People are hungry. The land around camp may be picked clean: forage, hunt, or move camp.', 'warn'); }

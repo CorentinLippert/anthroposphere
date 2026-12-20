@@ -267,6 +267,12 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 .pyr{display:flex;flex-direction:column;gap:2px;margin-top:6px}.pyr div{display:flex;align-items:center;gap:6px;font-size:12px}.pyr span{width:44px;color:#a9b8b0;text-align:right}.pyr i{height:10px;background:#8fd07a;border-radius:2px;min-width:2px}.pyr b{font-size:11px;color:#a9b8b0}
 .hstat{display:flex;align-items:center;gap:10px;margin:6px 0}.hstat span{width:170px;color:#bff5e0}.hstat b{flex:1;font-size:20px;color:#7fe0bf;letter-spacing:3px;position:relative;min-height:10px}.hstat b .sus{display:block;height:10px;background:linear-gradient(90deg,#7fe0bf,#e8a33a,#d04a4a);border-radius:5px}.hstat small{color:#8a9a92}
 .nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.nudges button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:8px 10px;border-color:#3d6b5a}.nudges button span{font-size:24px}.nudges button small{color:#a9b8b0;font-size:12px}.nudges button small.why{color:#7fe0bf}.nudges button:disabled{opacity:.45}
+#resBar{display:flex;gap:6px;flex-basis:100%;order:9;flex-wrap:wrap}#resBar:empty{display:none}
+.rb{display:flex;align-items:center;gap:6px;flex:1 1 170px;min-height:32px;padding:3px 10px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer;text-align:left}
+.rb .ri{font-size:16px}.rb .rn{color:var(--mute);white-space:nowrap}.rb .rbar{flex:1;min-width:36px;height:7px;background:#26302a;border-radius:4px;overflow:hidden}.rb .rbar i{display:block;height:100%;border-radius:4px}.rb b{white-space:nowrap;font-variant-numeric:tabular-nums}
+#bRes section{margin-bottom:6px}.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{padding:3px 6px;border-bottom:1px dotted var(--line);vertical-align:middle}.rtab td:first-child{width:26px}.rtab small{display:block;color:var(--mute);font-size:12px}.rtab.fix{table-layout:fixed}.rtab .c1{width:30px}.rtab .c3{width:56px}.rtab .c4{width:120px}.rtab .c5{width:64px}.rtab .c7{width:30px}.rtab td.n small{display:inline}.rtab th{color:var(--mute);font-weight:normal;text-align:left}
+.rin{color:var(--good)}.rout{color:#e0a070}.rup{color:var(--good)}.rdn{color:var(--bad)}.rst{color:var(--mute)}.tier{letter-spacing:1px;font-size:11px;color:#c9a56e;white-space:nowrap}.rkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:4px 0 8px}
+@media(max-width:900px){.rb{flex:1 1 45%}.rb .rn{display:none}.rtab{font-size:13px}.rtab td,.rtab th{padding:3px 3px}.rtab .c1{width:26px}.rtab .c3{width:36px}.rtab .c4{width:58px}.rtab .c5{width:40px}.rtab .c7{width:16px}.tier{font-size:8px;letter-spacing:0}}
 </style>
 </head>
 <body>
@@ -277,7 +283,8 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
   <span class="chip" id="hDate">Year 1</span>
   <span class="chip" id="hWeather">—</span>
   <span class="chip" id="hLife" title="How your people live">—</span>
-  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world">🛸 Observatory</button><button data-w="wNotes">Notebook</button></nav>
+  <div id="resBar" class="resbar" aria-label="Day-to-day resources"></div>
+  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Resources</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world">🛸 Observatory</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
   <button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button><button id="skipMeet" title="Skip to the next council">🌙</button></div>
@@ -298,7 +305,7 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
     <div class="win" id="wPeople" style="left:10px;top:60px"><div class="wh"><b>People</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pBand"></div></div>
-    <div class="win" id="wStores" style="left:60px;top:80px"><div class="wh"><b>Stores</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
+    <div class="win wide" id="wStores" style="left:60px;top:80px"><div class="wh"><b>Resources</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
     <div class="win wide" id="wTree" style="left:10px;top:60px"><div class="wh"><b>Tech tree</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTree"></div></div>
     <div class="win" id="wFinds" style="left:110px;top:100px"><div class="wh"><b>Finds</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFinds"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
@@ -3931,7 +3938,7 @@ const FOODS = {
   grain:    { name: 'Wild grain', rot: .15, col: '#d8b45a', from: 'harvesting a planted spot' },
   seedmeal: { name: 'Seed meal', rot: .1, col: '#c8b48a', from: 'grinding stored seed' },
 };
-function addFood(b, k, c) { if (!(c > 0)) return; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
+function addFood(b, k, c) { if (!(c > 0)) return; if (typeof flowT === 'function' && k !== 'seedmeal') flowT(b).found += c; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
 // take food out (eaten, spoiled or turned into something else); what rots fastest goes first when eating
 function takeFood(b, c, rotFirst) {
   c = Math.min(c, b.foodC); if (!(c > 0)) return 0; let left = c;
@@ -4285,6 +4292,7 @@ function bandStep(R, planet) {
     const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 6 : 3) * ring;
     const logs = useItem(b, 'log', Math.min(b.items.log || 0, need / 20)); let fuelC = logs * RAW.log.C;
     const sticks = useItem(b, 'stick', Math.max(0, need - logs * 20)); fuelC += sticks * RAW.stick.C;
+    if (typeof flowT === 'function') flowT(b).fuel += logs * 20 + sticks;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
     if (logs * 20 + sticks < need * .5) { b.fire.lit = false; msg(R, 'The fire went out: nobody fed it enough wood.', 'bad'); }
     if (!fireSite.stones && !R.cave[b.camp] && R.rainToday > 12 && R.rnd() < .3) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire.', 'bad'); }
@@ -4305,9 +4313,9 @@ function bandStep(R, planet) {
   const eff = b.fire.lit ? 1 : .8; // cooking makes food more digestible
   if (b.foodC < need / eff && b.know.food.seedmeal && (b.items.seeds || 0) >= 1) { // ground seed meal: food that keeps
     const n = useItem(b, 'seeds', Math.min(b.items.seeds, (need / eff - b.foodC) / RAW.seeds.C + 1)); addFood(b, 'seedmeal', n * RAW.seeds.C); }
-  const eat = takeFood(b, need / eff, true); R.co2[a] += eat;
+  const eat = takeFood(b, need / eff, true); R.co2[a] += eat; if (typeof flowT === 'function') flowT(b).eaten += eat;
   b.fed = need > 0 ? eat * eff / need : 1;
-  const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } // without ways to keep food, it is gone in a day or two
+  const keep = foodKeeping(R, b); b.keep = keep; let spoil = 0; for (const k in b.food) { const sp = b.food[k] * Math.min(1, keep.r * FOODS[k].rot); b.food[k] -= sp; b.foodC -= sp; b.C -= sp; spoil += sp; } if (typeof flowT === 'function') flowT(b).spoil += spoil; // without ways to keep food, it is gone in a day or two
   if (knownFind(b, 'salt') && R.rnd() < .03) useFind(R, b, 'salt', 1); R.litC[b.camp] += spoil; b.spoiled = spoil;
   // --- warmth: fire and shelter
   if (typeof shStep === 'function') shStep(R, b); // building, wear and decay of shelters (shelter.js)
@@ -4335,6 +4343,7 @@ function bandStep(R, planet) {
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
+  if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
   if (b.fed < .85 && !b.warnFood) { b.warnFood = true; msg(R, 'People are hungry. The land around camp may be picked clean: forage, hunt, or move camp.', 'warn'); }
@@ -7246,6 +7255,60 @@ function pitStep(R, b) { if (!huntKnows(b, 'pit') || R.day % TICKS_PER_DAY !== 1
   if (R.rnd() > .08 * pits) return; const h = (R.herds || []).filter(x => x.kind !== 'mammoth' && x.C > .03).sort((x, y) => dist(R, x.idx, b.camp) - dist(R, y.idx, b.camp))[0]; if (!h || dist(R, h.idx, b.camp) > 18) return;
   const kill = .006; h.C -= kill; addItem(b, 'hide', 1); addItem(b, 'bone', 2); const by = RAW.hide.C + RAW.bone.C * 2, meat = (kill - by) * .8; addFood(b, 'meat', meat); R.litC[h.idx] += kill - by - meat;
   if (!b.know.pitCaught) { b.know.pitCaught = 1; msg(R, `A ${h.kind} fell into one of the pits. Food, with nobody hunting.`, 'good'); } }
+// ---------------------------------------------------------------- what the band has, and how fast it comes and goes
+// Day-to-day needs (food, clean water, firewood) and what is kept for building and making. Every item falls in a
+// category and a tier: 1 = as found in nature, 2 = prepared by hand (cord, scraped hide, charcoal...), 3 = made things.
+const RES_CATS = [
+  { k: 'food',   name: 'Food',                icon: 'meat',   daily: true },
+  { k: 'fuel',   name: 'Firewood and tinder', icon: 'stick',  daily: true },
+  { k: 'build',  name: 'Building materials',  icon: 'pole' },
+  { k: 'stone',  name: 'Stone, clay and earth', icon: 'flint' },
+  { k: 'fibre',  name: 'Fibres and binding',  icon: 'grass' },
+  { k: 'animal', name: 'From animals',        icon: 'hide' },
+  { k: 'metal',  name: 'Metals and ores',     icon: 'copper' },
+  { k: 'made',   name: 'Things made',         icon: null },
+  { k: 'other',  name: 'Other finds',         icon: null },
+];
+// where a stored item belongs [category, tier]; anything not listed is sorted by its material class
+const RES_OF = {
+  stick: ['fuel', 1], log: ['fuel', 1], charcoal: ['fuel', 2], resin: ['fuel', 1],
+  pole: ['build', 1], bark: ['build', 1], reed: ['build', 1], cattail: ['build', 1], willow: ['build', 1], mat: ['build', 2],
+  pebble: ['stone', 1], flint: ['stone', 1], clay: ['stone', 1], ochre: ['stone', 1], salt: ['stone', 1], gravel: ['stone', 1], sandstone: ['stone', 1],
+  grass: ['fibre', 1], nettle: ['fibre', 1], sinew: ['fibre', 1], cord: ['fibre', 2],
+  hide: ['animal', 1], bone: ['animal', 1], antler: ['animal', 1], fur: ['animal', 1],
+  copper: ['metal', 2], malachite: ['metal', 1], pyrite: ['metal', 1],
+  seeds: ['food', 1],
+};
+const CLS_CAT = { wood: 'build', stone: 'stone', clay: 'stone', fiber: 'fibre', reed: 'build', hide: 'animal', bone: 'animal', metal: 'metal', charcoal: 'fuel', resin: 'fuel', seed: 'food' };
+function resOf(b, k) {
+  if (b.designs && b.designs[k]) { const d = b.designs[k]; return [d.isCord || (d.props && d.props.isCord) ? 'fibre' : 'made', d.isCord || (d.props && d.props.isCord) ? 2 : 3]; }
+  if (RES_OF[k]) return RES_OF[k];
+  const r = typeof RAW !== 'undefined' && RAW[k]; return [r && CLS_CAT[r.cls] || 'other', 1]; }
+// the units the fire eats: one dead branch = 1, a log = 20
+const FUEL_UNITS = { stick: 1, log: 20, charcoal: 3 };
+function fuelHeld(b) { let n = 0; for (const k in FUEL_UNITS) n += (b.items[k] || 0) * FUEL_UNITS[k]; return n; }
+function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 6 : 3) * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1); }
+// counters filled by bandStep during a day, then folded into running averages (about one play-day of memory)
+function flowT(b) { return b.flowT || (b.flowT = { found: 0, eaten: 0, spoil: 0, fuel: 0 }); }
+function stockStep(R, b) {
+  const T = flowT(b), A = b.flow || (b.flow = { found: 0, eaten: 0, spoil: 0, fuel: 0, need: 0, inn: {}, out: {}, prev: null }), a = 1 / (typeof TICKS_PER_DAY !== 'undefined' ? TICKS_PER_DAY : 18);
+  const ema = (o, k, v) => { o[k] = (o[k] || 0) * (1 - a) + v * a; };
+  for (const k of ['found', 'eaten', 'spoil', 'fuel']) ema(A, k, T[k]);
+  ema(A, 'need', b.people.length * FOOD_PER_DAY);
+  const prev = A.prev || {}; const now = {};
+  for (const k in b.items) { const v = b.items[k] || 0; if (v > 0 || prev[k]) now[k] = v; }
+  for (const k of new Set([...Object.keys(prev), ...Object.keys(now)])) { const d = (now[k] || 0) - (prev[k] || 0); ema(A.inn, k, Math.max(0, d)); ema(A.out, k, Math.max(0, -d)); if (A.inn[k] < 1e-4 && A.out[k] < 1e-4 && !now[k]) { delete A.inn[k]; delete A.out[k]; } }
+  A.prev = now; b.flowT = { found: 0, eaten: 0, spoil: 0, fuel: 0 };
+}
+// clean water: running water (river, brook, spring, lake) is clean; bog pools only are muddy and make people ill more often
+function waterState(R, b) {
+  const d = typeof waterWalk === 'function' ? waterWalk(R, b) : 0, w = typeof waterNear === 'function' ? waterNear(R, b.camp, 10) : -1;
+  const muddy = w >= 0 && R.type[w] === 0 && R.marsh && R.marsh[w] && !(R.acc[w] >= CFG.BROOK_ACC);
+  const v = w < 0 ? Math.max(0, .3 - (b.thirst || 0)) : Math.max(0, (d <= 3 ? 1 : d <= 6 ? .8 : d <= 10 ? .55 : .3) * (muddy ? .7 : 1) - (b.thirst || 0) * .5);
+  const what = w < 0 ? 'none within a day\'s walk' : (R.type[w] === 2 ? (typeof isLakeR === 'function' && isLakeR(R, w) ? 'a lake' : 'the river') : muddy ? 'bog pools (muddy)' : 'a brook') + (d < 1.5 ? ' right by camp' : `, about ${Math.max(1, Math.round(d)) * 100} m away`);
+  return { v, d, muddy, what, thirst: b.thirst || 0 };
+}
+function isLakeR(R, i) { return !!(R.lake && R.lake[i]); }
 // ---------------------------------------------------------------- what the people know of the land, and the watchers above
 // The simulation stays exact. The band only sees the land through its own eyes, feet and techniques, so every reading
 // is turned into words (and later into their own measures) by what they know. The player is an observer from another
@@ -8104,7 +8167,7 @@ function refreshPanels(force) {
   const b = R.band, doy = R.day % 360;
   $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
   if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
-  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays();
+  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar();
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
   if (on('pBand') || on('pStores')) refreshBand(force);
   if (on('pFinds')) refreshFinds(force);
@@ -8123,13 +8186,14 @@ function refreshBand(force) {
     el.dataset.built = 1;
     el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
       <h3>Your people</h3><p class="note">Click a name to open their card.</p><div class="folk" id="bFolk"></div><h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
-    $('pStores').innerHTML = `<h3>Food</h3><div id="bFood"></div>
+    $('pStores').innerHTML = `<div id="bRes"></div><h3>How food keeps</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the council, and are gathered once a use is found.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div>
       <h3>Making queue</h3><div id="bQueue"></div>
       <h3>What you can do best</h3><div id="bCaps"></div>`;
   }
   const keep = b.keep || { r: .5, m: [] };
+  if (typeof refreshResPage === 'function') refreshResPage(b);
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(foodDaysWords(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .5)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
@@ -11065,6 +11129,65 @@ function shThumb(cv, d, s) { const dpr = devicePixelRatio || 1; cv.width = cv.he
 if (window.__game) Object.assign(window.__game, { openShelter, shRainLoop, shCur, shJudge, shDesigns, shStartBuild, cDecideShelter: typeof cDecideShelter === 'function' ? cDecideShelter : null }); // for tests
 // on a phone the views leave a strip free on each side, so a thumb there scrolls the page instead of drawing
 function shViewW(el, max, dflt) { const cw = el.parentElement.clientWidth; if (!cw) return dflt; return Math.min(max, innerWidth <= 900 ? cw - 76 : cw); }
+// ---------------------------------------------------------------- resources at a glance (top bar) and the Resources page
+const TIER_NAME = ['', 'as found', 'prepared', 'made'];
+function resNums(b) {
+  const A = b.flow || {}, P = FOOD_PER_DAY, pop = Math.max(1, b.people.length), need = b.people.length * P * (R.T < 5 && !b.fire.lit ? 1.25 : 1), foodDays = b.foodC / (pop * P);
+  const W = waterState(R, b), fh = fuelHeld(b), fn = fuelNeed(R, b), fuelDays = fh / fn;
+  const bk = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0]));
+  const bHeld = bk.reduce((a, k) => a + Math.floor(b.items[k]), 0), bWant = Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).reduce((a, k) => a + (b.wish[k] || 0), 0);
+  const health = b.people.reduce((a, p) => a + Math.max(0, Math.min(1, p.health)), 0) / pop;
+  return { A, P, pop, need, foodDays, W, fh, fn, fuelDays, bk, bHeld, bWant, health };
+}
+const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100);
+const barCol = v => v > .66 ? 'var(--good)' : v > .33 ? 'var(--fire)' : 'var(--bad)';
+function refreshResBar() {
+  const el = $('resBar'), b = R && R.band; if (!el) return; if (!b || b.gone) { el.innerHTML = ''; return; }
+  const N = resNums(b), A = N.A, por = v => fmt(v / N.P, 1);
+  const items = [
+    ['food', '🍖', 'Food', Math.min(1, N.foodDays / 6) * (b.fed < 1 ? b.fed : 1), N.foodDays < 1 ? (b.fed < 1 ? 'hungry' : 'today only') : dur(N.foodDays).replace('about ', ''),
+      `Food: enough for ${dur(N.foodDays)} (${fmt(b.fed * 100)}% fed today).\nEach day the band needs ${por(N.need)} portions (one portion feeds one person a day).\nFound: ${por(A.found || 0)} · eaten: ${por(A.eaten || 0)} · rotted: ${por(A.spoil || 0)} a day.`],
+    ['water', '💧', 'Clean water', N.W.v, N.W.d > 10 ? 'none near' : N.W.muddy ? 'muddy' : N.W.d <= 3 ? 'close' : 'a walk',
+      `Water: ${N.W.what}.${N.W.muddy ? '\nBog water is muddy: running water is cleaner.' : ''}${N.W.d > 3 ? '\nFetching it eats into the working day.' : ''}${N.W.thirst > .05 ? `\nThe band is thirsty (${fmt(N.W.thirst * 100)}%).` : ''}`],
+    ['fuel', '🔥', 'Firewood', b.fire.lit ? Math.min(1, N.fuelDays / 10) : Math.min(1, N.fh / 60), b.fire.lit ? (N.fuelDays < 1 ? 'running out' : dur(N.fuelDays).replace('about ', '')) : `no fire · ${fmt(N.fh)}`,
+      b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn, 1)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt(A.fuel || 0, 1)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.`
+        : `No fire burns. ${fmt(N.fh)} branches' worth of wood is kept at camp.`],
+    ['build', '🪵', 'Materials', N.bWant ? N.bHeld / N.bWant : Math.min(1, N.bHeld / 40), `${fmt(N.bHeld)}${N.bWant ? ' / ' + fmt(N.bWant) : ''}`,
+      `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
+    ['people', '👥', 'People', N.health, `${N.pop} · ${pct(N.health)}%`, `${N.pop} people, ${b.people.filter(p => p.age >= 12).length} adults. Average health ${pct(N.health)}%.`],
+  ];
+  const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5]).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = items.map(([k, ic, name, v, txt, tip]) => `<button class="rb" data-r="${k}" title="${esc(tip)}"><span class="ri">${ic}</span><span class="rn">${name}</span><span class="rbar"><i style="width:${pct(v)}%;background:${barCol(v)}"></i></span><b>${esc(txt)}</b></button>`).join('');
+  el.querySelectorAll('.rb').forEach(x => x.onclick = () => { openWin('wStores', true); const s = document.querySelector(`#bRes [data-c="${x.dataset.r === 'water' || x.dataset.r === 'people' ? 'daily' : x.dataset.r}"]`); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+}
+// the Resources page: daily needs first, then every stored thing by category and tier
+function resPageHtml(b) {
+  const N = resNums(b), A = N.A, rate = (v) => v >= .05 ? fmt(v, v < 1 ? 1 : 0) : v > 0 ? '<0.1' : '0';
+  const flowCell = k => { const i = (A.inn || {})[k] || 0, o = (A.out || {})[k] || 0, d = i - o; return `<td class="n rin">${i > .004 ? '+' + rate(i) : ''}</td><td class="n rout">${o > .004 ? '−' + rate(o) : ''}</td><td class="n">${Math.abs(d) < .01 ? '<span class="rst">=</span>' : d > 0 ? '<span class="rup">▲</span>' : '<span class="rdn">▼</span>'}</td>`; };
+  const tier = t => `<span class="tier t${t}" title="${TIER_NAME[t]}">${'●'.repeat(t)}${'○'.repeat(3 - t)}</span>`;
+  let h = `<div class="rkey"><span>${tier(1)} as found in nature</span><span>${tier(2)} prepared by hand</span><span>${tier(3)} made things</span><span class="note">+ comes in, − goes out, per day (lately)</span></div>`;
+  // daily needs
+  const por = v => fmt(v / N.P, 1);
+  h += `<section data-c="daily"><h3>Every day</h3><table class="rtab"><tr><th></th><th>Need</th><th class="n">Have</th><th class="n">Lasts</th><th class="n">In</th><th class="n">Out</th></tr>`;
+  h += `<tr><td>🍖</td><td><b>Food</b><small>${N.pop} people need ${por(N.need)} portions a day${N.need > N.pop * N.P * 1.01 ? ' (more in the cold without a fire)' : ''}</small></td><td class="n">${fmt(b.foodC / N.P)} portions</td><td class="n">${esc(dur(N.foodDays))}</td><td class="n rin">+${por(A.found || 0)}</td><td class="n rout">−${por((A.eaten || 0) + (A.spoil || 0))}</td></tr>`;
+  h += `<tr><td>💧</td><td><b>Clean water</b><small>${esc(N.W.what)}</small></td><td class="n">${N.W.d > 10 ? 'none' : N.W.muddy ? 'muddy' : 'clean'}</td><td class="n">${N.W.d > 10 ? 'thirst' : 'always'}</td><td></td><td></td></tr>`;
+  h += `<tr><td>🔥</td><td><b>Firewood</b><small>${b.fire.lit ? `the fire eats ${fmt(N.fn, 1)} branches' worth a day` : 'no fire burns'}</small></td><td class="n">${fmt(N.fh)}</td><td class="n">${b.fire.lit ? esc(dur(N.fuelDays)) : '–'}</td><td class="n rin">+${rate(((A.inn || {}).stick || 0) + 20 * ((A.inn || {}).log || 0))}</td><td class="n rout">−${rate(A.fuel || 0)}</td></tr></table></section>`;
+  // everything kept, by category
+  const keys = new Set([...Object.keys(b.items).filter(k => (b.items[k] || 0) >= .5), ...Object.keys(A.inn || {})]);
+  for (const C of RES_CATS) {
+    let rows = [];
+    if (C.k === 'food') rows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i></td><td>${esc(FOODS[k].name)}</td><td>${tier(k === 'seedmeal' ? 2 : 1)}</td><td class="n">${fmt(b.food[k] / N.P)} portions</td><td colspan="3" class="note">keeps ${esc(dur(1 / Math.max(.01, ((b.keep && b.keep.r) || .5) * FOODS[k].rot)))}</td></tr>`);
+    for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
+      rows.push(`<tr><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}</td><td>${tier(resOf(b, k)[1])}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${b.wish && b.wish[k] ? `<small> / ${b.wish[k]}</small>` : ''}</td>${flowCell(k)}</tr>`);
+    if (!rows.length) continue;
+    h += `<section data-c="${C.k}"><h3>${C.name}</h3><table class="rtab fix"><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"><col class="c5"><col class="c7"></colgroup>${rows.join('')}</table></section>`;
+  }
+  return h;
+}
+function refreshResPage(b) {
+  const el = $('bRes'); if (!el) return; const h = resPageHtml(b); if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h;
+  el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22)));
+}
 // ------------------------------------------------------------- the council around the fire (UI)
 // The scene: your own people sitting in a circle at night, each with their side on the topic. Below: what lies by the
 // fire to be talked over, what is being said, and what the band decides. council.js holds the rules.
