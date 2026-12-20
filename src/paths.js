@@ -5,8 +5,7 @@
 // Both start knowing what every ape knows: hitting things with a stone, digging with a stick.
 const DROUGHT_YEARS = 3, DROUGHT_MAX = .6, DROUGHT_RAD = 13;
 function siteScore(R, i) { // the same taste bandInit has for a camp: water close by, food on open ground, not too high
-  let river = 0; for (const j of nbrs8(R, i)) if (R.type[j] === 2) river = 1;
-  return river * 10 + R.herbC[i] * 4 + (R.bioC[i] > 20 ? -3 : 0) - R.elev[i] * 10;
+  return campScore(R, i);
 }
 function bestSite(R, ok) {
   const S = R.S; let best = -1, bs = -1e9;
@@ -49,7 +48,7 @@ function pathInit(R) {
     const left = b.people.length - keep.length; b.people = keep;
     const seer = keep[0]; seer.visionary = true; seer.age = 27; seer.sex = 'm';
     const old = far >= 0 ? far : bestSite(R, i => dist(R, i, valley) >= 18); R.drought.c = old >= 0 ? old : valley;
-    for (const k in b.items) { const n = Math.max(0, b.items[k] - ({ stick: 3, pebble: 1, grass: 2 }[k] || 0)); b.items[k] -= n; b.C -= RAW[k].C * n; R.litC[valley] += RAW[k].C * n; }
+    for (const k in b.items) { const n = Math.max(0, b.items[k] - ({ stick: 1, pebble: 1 }[k] || 0)); b.items[k] -= n; b.C -= RAW[k].C * n; R.litC[valley] += RAW[k].C * n; }
     const fk = b.foodC * .6; for (const k in b.food) { const f = b.food[k] * .6; b.food[k] -= f; } b.foodC -= fk; b.C -= fk; R.litC[valley] += fk;
     if (typeof FINDS !== 'undefined' && FINDS.fungus) { const e = b.finds.fungus || (b.finds.fungus = { n: 0, tests: {}, known: false, day: 0 }); e.n += 1; e.known = true; e.C = (e.C || 0) + FINDS.fungus.C; b.C += FINDS.fungus.C; R.litC[valley] -= FINDS.fungus.C; } // the soaked fungus from the fire horn
     b.jobs = { forage: 5, hunt: 0, fish: 0, gather: 1, craft: 0, fire: 0 };

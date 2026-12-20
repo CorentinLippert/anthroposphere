@@ -32,9 +32,9 @@ const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; }
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
-function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return 9; if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
+function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 function tqShelf(b) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || k === 'pebble' || k === 'stick') out.push(k);
-  for (const f in b.finds) if (b.finds[f].n >= 1) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); return out; }
+  for (const f in b.finds) if (b.finds[f].n >= 1) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); if (b.water !== false) out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); return out; }
 const tqPlaceOk = (R, b, place) => place !== 'stone' || (typeof flatNear === 'function' && flatNear(R, b.camp, 3) >= 0);
 // where people can work: a flat stone in a cave or among rocks, or the bare ground
 function flatNear(R, t, d) { if (!R.flat) return -1; let best = -1, bd = 1e9; const S = R.S, x0 = t % S, y0 = (t / S) | 0;

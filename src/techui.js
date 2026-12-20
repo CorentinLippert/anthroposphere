@@ -206,7 +206,7 @@ function tqTouchDrag(el, k) { el.addEventListener('pointerdown', e => { if (e.po
 // how many pieces of a kind the method already uses (each new piece in any picture is one more from the heap)
 function tqUsed(t, k) { const s = new Set(); for (const st of t.steps) for (const o of st.objs) if (tqBase(o.ref) === k) s.add(o.ref); return s.size; }
 // a piece can only be laid out if the band holds one more than the method already uses
-function tqCanAdd(b, t, k) { if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) return k !== 'fire' || tqHave(b, k) > 0; if (tqHave(b, k) - tqUsed(t, k) >= 1) return true;
+function tqCanAdd(b, t, k) { if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) return (k !== 'fire' && k !== 'water') || tqHave(b, k) > 0; if (tqHave(b, k) - tqUsed(t, k) >= 1) return true;
   if (typeof toast === 'function') toast(`Not enough ${itemName(k).toLowerCase()}: the band holds ${tqHave(b, k)}, and this method already uses them all. Gather more first.`); return false; }
 function tqNewRef(t, i, k) { if (k === 'air' || k.startsWith('o:')) return k; const st = t.steps[i], used = st.objs.map(o => o.ref); if (!used.includes(k)) return k; let n = 2; while (used.includes(k + '#' + n)) n++; return k + '#' + n; }
 // ---------------------------------------------------------------- the drawing: the method as one picture, sketched from what was tried

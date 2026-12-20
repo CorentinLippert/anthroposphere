@@ -81,12 +81,20 @@ function noticeSample(R, b, k, who) { // a first piece of something nobody has l
 }
 function learnUse(R, b, k) { if (!RAW[k] || matState(b, k) >= 3) return; b.mats[k] = 3; if (GATHER[k]) msg(R, `Now that they know what ${RAW[k].name.toLowerCase()} is good for, gatherers can fetch more of it.`, 'good'); }
 const SRC_NAME = { forest: 'woodland', stony: 'stony ground or a riverbed', flint: 'a flint outcrop', open: 'open grassland', wet: 'a riverbank or shore', clay: 'a clay bank', conifer: 'pine woods on the hills' };
+// how much wild food lies within a forager's reach of each tile, over a whole year (from the real food spots)
+function foodAround(R) { if (R._foodAround) return R._foodAround; const S = R.S, F = new Float32Array(R.N);
+  if (R.srcs) for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (!K.food) continue; let f = 0; for (let q = 0; q < 4; q++) f += foodSeason(K, q) + (q === 3 ? foodSeason(K, q) : 0); // winter counts twice: it is the hungry time
+    const x0 = s.idx % S, y0 = (s.idx / S) | 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x >= 0 && y >= 0 && x < S && y < S) F[y * S + x] += f; } }
+  else for (let i = 0; i < R.N; i++) F[i] = R.herbC[i] * 20;
+  return (R._foodAround = F); }
+// what people look for in a camp: water they can fetch by hand, wild food within a day's foraging, dry ground, not too high
+function campScore(R, i) { if (R.type[i] !== 0 || (R.marsh && R.marsh[i]) || R.acc[i] >= CFG.BROOK_ACC) return -1e9;
+  const w = waterNear(R, i, 3); return (w < 0 ? -20 : 10 - dist(R, i, w) * 2) + foodAround(R)[i] * .25 + (R.bioC[i] > 20 ? -3 : 0) - R.elev[i] * 10; }
 function bandInit(R, planet) {
   const S = R.S; let best = -1, bs = -1e9;
   for (let i = 0; i < R.N; i++) {
     if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0; if (x < 8 || y < 8 || x > S - 8 || y > S - 8) continue;
-    let river = 0; for (const j of nbrs8(R, i)) if (R.type[j] === 2) river = 1;
-    const sc = river * 10 + R.herbC[i] * 4 + (R.bioC[i] > 20 ? -3 : 0) - R.elev[i] * 10 + hash2(i, 5, R.seed) * 3;
+    const sc = campScore(R, i) + hash2(i, 5, R.seed) * 3;
     if (sc > bs) { bs = sc; best = i; }
   }
   const people = [];
@@ -116,9 +124,15 @@ function tileTags(R, i) {
   if (R.stone[i] || R.elev[i] > .7) t.push('stony');
   if (R.flint[i]) t.push('flint');
   if (R.clay[i]) t.push('clay');
-  for (const j of nbrs8(R, i)) if (R.type[j] === 1 || R.type[j] === 2) { t.push('wet'); if (!t.includes('stony')) t.push('stony'); break; }
+  if ((R.marsh && R.marsh[i]) || R.acc[i] >= CFG.BROOK_ACC) t.push('wet'); // a bog, or a brook running through
+  else for (const j of nbrs8(R, i)) if (R.type[j] === 1 || R.type[j] === 2) { t.push('wet'); if (!t.includes('stony')) t.push('stony'); break; }
   return t;
 }
+// the nearest drinkable water (river, lake, brook, bog pool; not the salt sea) within d tiles, or -1
+function waterNear(R, from, d) { const S = R.S, x0 = from % S, y0 = (from / S) | 0; let best = -1, bd = 1e9;
+  for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, h = Math.hypot(dx, dy);
+    if (h < bd && (R.type[i] === 2 || (R.type[i] === 0 && (R.acc[i] >= CFG.BROOK_ACC || (R.marsh && R.marsh[i]))))) { bd = h; best = i; } }
+  return best; }
 function nearestSrc(R, from, src, maxD = 14) {
   const S = R.S, x0 = from % S, y0 = (from / S) | 0; let best = -1, bd = 1e9;
   for (let dy = -maxD; dy <= maxD; dy++) for (let dx = -maxD; dx <= maxD; dx++) {
@@ -171,6 +185,7 @@ function bandStep(R, planet) {
   const caps = bestCaps(b), s = seasonOf(R), a = airOf(R, b.camp), T = R.T;
   // pyrite no longer lights fire by itself: the band agrees the idea at the council and builds a striking kit on the making bench (make.js)
   b.caps = caps;
+  if (R.day % TICKS_PER_DAY === 0 || b.water == null) b.water = waterNear(R, b.camp, 3) >= 0; // can they fetch water by hand from here
   if (!b.know.sawFire) for (let i = 0; i < R.N; i++) if (R.burn[i] && dist(R, i, b.camp) < 25) { b.know.sawFire = true; break; }
   // the whole band gathers every few days (more often with a fire to sit around); then there is time for a few new tries
   b.needs = needsOf(R, b); b.harm = (b.harm || 0) * .97;
@@ -259,7 +274,7 @@ function bandStep(R, planet) {
     if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
     const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why) continue;
     let rate = g.rate; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 8);
+    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 4); // the further the nearest spot, the more of the day goes on walking and searching
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from

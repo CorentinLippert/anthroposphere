@@ -11,7 +11,10 @@ const CFG = {
   PLANET_W: 32, PLANET_H: 16,
   SOIL_CAP: 200,     // mm of plant-available water a soil holds
   FOREST_K: 40,      // tC per tile in a mature forest (game-compressed)
-  RIVER_ACC: 45,     // upstream tiles needed to form a river
+  RIVER_ACC: 900,    // upstream tiles (ha) a side stream needs to count as a river: most valleys keep one main river
+  MAIN_ACC: 30,      // the main river is followed upstream until it drains less than this
+  BROOK_ACC: 110,     // upstream tiles a brook needs (a brook is walked through, but people drink from it)
+  WIDTH_ACC: 45,     // reference catchment for how wide a river is drawn
   REACH: 14,         // tiles a woodcutter will walk
   CN_BIO: 60, CN_CROP: 30, CN_SOM: 15,
   AIR_CO2: 742,      // tC of CO2-carbon above one 8x8 air cell at 280 ppm
@@ -123,17 +126,32 @@ function makeRegion(planet, ci, opts = {}) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (seen[j]) continue; seen[j] = 1; filled[j] = Math.max(R.elev[j], e + 1e-5); R.down[j] = i; push(j, filled[j]); } }
   // hollows the flood had to fill hold standing water: lakes (river water that lies still)
   R.lake = U8();
-  { const deep = U8(); for (let i = 0; i < N; i++) if (R.type[i] === 0 && filled[i] - R.elev[i] > .02) deep[i] = 1;
+  { const deep = U8(); for (let i = 0; i < N; i++) if (R.type[i] === 0 && filled[i] - R.elev[i] > .035) deep[i] = 1;
     const done = U8(), lakes = [];
     for (let i = 0; i < N; i++) { if (!deep[i] || done[i]) continue; const grp = [i], st = [i]; done[i] = 1;
       while (st.length) { const k = st.pop(), x = k % S, y = (k / S) | 0;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (deep[j] && !done[j]) { done[j] = 1; grp.push(j); st.push(j); } } }
-      if (grp.length >= 5) lakes.push(grp); }
-    lakes.sort((a, b) => b.length - a.length); for (const grp of lakes.slice(0, 3)) for (const k of grp) R.lake[k] = 1; }
+      if (grp.length >= 6) lakes.push(grp); }
+    // most hollows hold no open lake: at most one, the deepest and widest; the others are bogs (see marsh below)
+    lakes.sort((a, b) => b.length - a.length); for (const grp of lakes.slice(0, 1)) for (const k of grp) R.lake[k] = 1; }
+  R.marsh = U8(); const pit = Float64Array.from(filled, (f, i) => f - R.elev[i]);
   for (let i = 0; i < N; i++) R.elev[i] = filled[i];
   for (let i = 0; i < N; i++) R.acc[i] = 1;
   for (let k = order.length - 1; k >= 0; k--) { const i = order[k]; const d = R.down[i]; if (d >= 0) R.acc[d] += R.acc[i]; }
+  // Rivers: one main river drains the valley; side streams become rivers only with a big catchment. Smaller ones
+  // are brooks (drawn, walkable) or nothing at all: on 6 km of land you rarely meet more than one river.
+  { let out = -1; for (let i = 0; i < N; i++) { if (R.type[i] !== 0) continue; const d = R.down[i]; if ((d === -1 || (d >= 0 && R.type[d] === 1)) && (out < 0 || R.acc[i] > R.acc[out])) out = i; }
+    for (let j = out, n = 0; j >= 0 && R.acc[j] >= CFG.MAIN_ACC && n < N; n++) { R.type[j] = 2; let up = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && R.type[k] === 0 && (up < 0 || R.acc[k] > R.acc[up])) up = k; j = up; }
+    R.mainOut = out; }
   for (let i = 0; i < N; i++) if (R.type[i] === 0 && (R.acc[i] > CFG.RIVER_ACC || R.lake[i])) R.type[i] = 2;
+  // Swamps: shallow hollows and the flat low ground beside the river and the coast stay waterlogged. Only wet
+  // climates make many of them; there water lies everywhere, in pools and channels between reeds and alders.
+  { const wetK = clamp((cell.wet - .55) * 1.6, 0, 1);
+    for (let i = 0; i < N; i++) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0;
+      if (pit[i] > .005 && hash2(x, y, seed + 71) < .08 + .87 * wetK) { R.marsh[i] = 1; continue; }
+      if (R.elev[i] > .3 || wetK <= 0) continue; let water = 9;
+      for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (R.type[j]) water = Math.min(water, Math.max(Math.abs(dx), Math.abs(dy))); }
+      if (water <= 2 && fbm(x / 6, y / 6, seed + 72, 3) > 1.02 - .5 * wetK - (water === 1 ? .08 : 0)) R.marsh[i] = 1; } }
   R.order = order;
   // deposits and initial stores
   const forestFrac = clamp(cell.forest + .15, .25, 1);
@@ -143,9 +161,9 @@ function makeRegion(planet, ci, opts = {}) {
     if (R.type[i] === 1) continue;
     const hill = clamp((e - .62) * 3, 0, 1);
     R.stone[i] = e > .72 ? 1 : 0;
-    R.soilW[i] = CFG.SOIL_CAP * .55; R.gw[i] = 260 + 200 * (1 - hill);
+    R.soilW[i] = CFG.SOIL_CAP * (R.marsh[i] ? 1 : .55); R.gw[i] = 260 + 200 * (1 - hill) + (R.marsh[i] ? 300 : 0);
     const meadow = fbm(x / 9, y / 9, seed + 99, 3);
-    const f = R.type[i] === 2 ? 0 : clamp((meadow - .28) * 2.2, 0, 1) * forestFrac * (1 - hill * .6) * treeLine(e);
+    const f = R.type[i] === 2 ? 0 : clamp((meadow - .28) * 2.2, 0, 1) * forestFrac * (1 - hill * .6) * treeLine(e) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
     R.bioC[i] = CFG.FOREST_K * f * (.75 + .25 * hash2(x, y, seed));
     R.bioN[i] = R.bioC[i] * 1000 / CFG.CN_BIO;
     R.litC[i] = 1 + R.bioC[i] * .06; R.litN[i] = R.litC[i] * 1000 / 50;
@@ -580,11 +598,16 @@ function prehistoryInit(R) {
   const S = R.S;
   for (let i = 0; i < R.N; i++) if (R.type[i] === 0) { const open = 1 - clamp(R.bioC[i] / CFG.FOREST_K, 0, 1); R.herbC[i] = .7 * open + .05; R.herbN[i] = R.herbC[i] * 40; }
   // flint nodules weather out of a few chalky hillsides
+  // in two or three places (an outcrop), each a handful of tiles together, often far from the river
   const cand = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 0 && R.elev[i] > .5) cand.push([hash2(i, 11, R.seed), i]);
-  cand.sort((a, b) => a[0] - b[0]); for (const [, i] of cand.slice(0, 14)) R.flint[i] = 1;
+  cand.sort((a, b) => a[0] - b[0]); const outc = [], nOut = 2 + (hash2(3, 11, R.seed) < .4 ? 1 : 0);
+  for (const [, i] of cand) { if (outc.length >= nOut) break; if (outc.some(j => dist(R, i, j) < 16)) continue; outc.push(i); }
+  for (const c of outc) { const x0 = c % S, y0 = (c / S) | 0; let n = 0;
+    for (let r = 0; r <= 2 && n < 4; r++) for (let dy = -r; dy <= r && n < 4; dy++) for (let dx = -r; dx <= r && n < 4; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const j = y * S + x;
+      if (R.type[j] === 0 && !R.flint[j] && R.elev[j] > .45 && hash2(j, 12, R.seed) < .7) { R.flint[j] = 1; n++; } } }
   R.herds = [];
   for (let k = 0; k < 4; k++) { let i; for (let t = 0; t < 500; t++) { i = Math.floor(R.rnd() * R.N); if (R.type[i] === 0 && R.herbC[i] > .3) break; } R.herds.push({ idx: i, C: .12 + R.rnd() * .06, kind: k < 3 ? 'deer' : 'boar' }); }
-  let rv = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) rv++;
+  let rv = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) rv++; else if (R.marsh && R.marsh[i]) rv += .25; // pike and eels in the bog pools too
   R.fishC = rv * .0012; R.fish0 = R.fishC; R.rivers = rv;
   R.fires = []; // burning tiles
   // predators and snakes, by climate

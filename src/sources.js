@@ -10,15 +10,24 @@ const SRC_WHERE = { // what ground each kind of spot needs
   edge: (R, i) => R.bioC[i] > 3 && R.bioC[i] < 18,
   forest: (R, i, t) => t.includes('forest'),
   oldforest: (R, i) => R.bioC[i] > 20,
+  oldwood: (R, i) => R.bioC[i] > Math.min(16, oldWoodC(R)), // dead branches and fallen trunks lie under the oldest woods, not in young scrub
+  waterside: (R, i) => (R.marsh && R.marsh[i]) || nbrs8(R, i).some(j => R.type[j] === 2),
   conifer: (R, i, t) => t.includes('conifer'),
   bank: (R, i, t) => t.includes('wet'),
   river: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2),
-  gravel: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2) || (R.stone[i] && R.elev[i] > .6),
+  // round cobbles lie only where running water rolled them: bars on the river's bends, brook beds on a slope, a shingle beach
+  gravel: (R, i) => { const S = R.S, x = i % S, y = (i / S) | 0; let riv = 0, sea = 0; for (const j of nbrs8(R, i)) { if (R.type[j] === 2 && !(R.lake && R.lake[j])) riv++; if (R.type[j] === 1) sea++; }
+    if (riv) return riv >= 3 || hash2(x, y, R.seed + 5) < .35; // the inside of a bend, where the river slows
+    if (R.acc[i] >= CFG.BROOK_ACC) { const d = R.down[i]; return d >= 0 && R.elev[i] - R.elev[d] > .012; } // a fast brook
+    return sea > 0 && R.elev[i] > .15 && hash2(x, y, R.seed + 6) < .3; },
+  deeprock: (R, i, t) => t.includes('stony') && R.elev[i] > .66 && R.bioC[i] < 12 && !nbrs8(R, i).some(j => R.type[j] === 2), // veins in the bare hills, a long walk from camp
   flint: (R, i) => !!R.flint[i],
   clay: (R, i) => !!R.clay[i],
   rock: (R, i, t) => t.includes('stony') && R.bioC[i] < 12 && !nbrs8(R, i).some(j => R.type[j] === 2),
   salt: (R, i, t) => (t.includes('stony') && R.bioC[i] < 12) || (R.elev[i] < .3 && nbrs8(R, i).some(j => R.type[j] === 1)),
 };
+// how much wood the oldest tenth of this valley's wooded land holds (in a dry land the old trees are few and small)
+function oldWoodC(R) { if (R._oldWood == null) { const v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 0 && R.bioC[i] > 2) v.push(R.bioC[i]); v.sort((a, b) => b - a); R._oldWood = v.length ? Math.max(4, v[Math.floor(v.length * .1)]) : 4; } return R._oldWood; }
 const srcGives = K => Object.keys(K.gives || {});
 // does this kind of spot belong in this valley's climate at all (fibre plants, limes, palms)
 function srcGrows(R, K) { const g = srcGives(K).filter(k => !k.startsWith('f:')); return !g.length || g.some(k => growsHere(R, k)); }
