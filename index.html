@@ -3637,10 +3637,10 @@ function prehistoryStep(R, T, doy) {
       const v = R.herbC[j] + R.rnd() * .2; if (v > bv && !(R.band && dist(R, j, R.band.camp) < 3)) { bv = v; best = j; }
       if (eaten < want) { const e = Math.min(R.herbC[j] * .05, want - eaten); const dN = R.herbC[j] > 0 ? R.herbN[j] * e / R.herbC[j] : 0; R.herbC[j] -= e; R.herbN[j] -= dN; R.minN[j] += dN; eaten += e; } // dung returns the nitrogen
     }
-    const K = .2, grow = eaten * .1 * (1 - h.C / (2 * K)), resp = eaten - Math.max(0, grow);
+    const K = h.kind === 'mammoth' ? .6 : .2, grow = eaten * .1 * (1 - h.C / (2 * K)), resp = eaten - Math.max(0, grow);
     h.C += Math.max(0, grow); R.co2[airOf(R, h.idx)] += resp;
     const m = h.C * .0005 * (h.C / K); h.C -= m; R.litC[h.idx] += m;
-    if (R.rnd() < .35) h.idx = best;
+    if (R.rnd() < (h.kind === 'mammoth' ? .12 : .35)) h.idx = best; // the giants wander slowly
   }
   // predators follow the herds, keep away from fire, and grow hungry between kills
   for (const p of R.preds) {
@@ -4168,6 +4168,7 @@ function bandStep(R, planet) {
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
+  if (typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
   if (b.jobs.hunt) { wearOut('throw', b.jobs.hunt); wearOut('pierce', b.jobs.hunt); wearOut('launch', b.jobs.hunt); }
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
@@ -6794,6 +6795,7 @@ function cTopics(R, b) {
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqName(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
+  for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: `A way to hunt, thought up by ${x.who}` });
   for (const x of b.samples || []) if (matState(b, x.k) === 1) out.push({ id: 'f' + x.k, kind: 'find', k: x.k, who: x.who || 'Someone', title: SAMPLE[x.k].look, sub: `Brought back by ${x.who || 'someone'}` });
   for (const q of b.questions || []) if (!q.answered && !q.dropped && !(q.talked != null && R.day - q.talked < WONDER_COOLDOWN / 3)) out.push({ id: 'w' + q.need, kind: 'worry', q, who: q.who, title: needQuestion(q.need), sub: `${q.who} keeps asking` });
   return out;
@@ -6828,6 +6830,7 @@ function cStances(R, b, T) {
       s = knows ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'shelter') { const J = T.J || (T.J = shJudge(T.d, b.caps)), pop = b.people.length, q = (J.stands ? .3 : 0) + .22 * J.rain + .25 * Math.min(1, J.places / Math.max(1, pop / 2)) + .18 * J.warm + (J.wob ? -.05 : 0) + (J.windIn > .3 ? -.06 : 0);
       const v = q + cLean(R, b, p, T) + (cWiseIn(p, 'build') ? .15 * Math.sign(q - .45) : 0); s = nameOf(R, p) === T.d.who ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
+    else if (T.kind === 'plan') { const hx = ((p.xp || {}).hunt || 0), v = .4 + Math.min(.25, hx / 40) + cLean(R, b, p, T) + ((p.traits || []).includes('bold') ? .1 : 0) - ((p.traits || []).includes('cautious') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'worry') { const felt = (feltNeeds(R, b)[T.q.need] || 0); s = p.id === T.q.pid ? 'yes' : felt + cLean(R, b, p, T) > .45 ? 'yes' : 'calm'; }
     else s = 'calm';
     if (won.has(p.id)) s = 'yes';
@@ -6858,6 +6861,10 @@ function cRaise(R, b, T) {
     const why = []; if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
     if (J.windIn > .3) why.push('It opens to the west. The wind comes from there.'); if (J.wob) why.push('The tops are not lashed. One storm and it is down.'); why.push('We move on so often. Is it worth the work?');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, why[i] || why[why.length - 1], 'doubt'));
+  } else if (T.kind === 'plan') {
+    b.tries--; const H = HUNT_WAYS[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
+    say(me, H.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, cWiseIn(fan, 'hunt') ? 'I have seen it in the tracks. It can work.' : 'Together we are stronger than any beast.', 'yes');
+    ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, H.doubt[i] || H.doubt[0], 'doubt'));
   } else if (T.kind === 'worry') {
     b.tries--; const q = T.q, me = b.people.find(p => p.id === q.pid) || cByName(R, b, q.who); q.talked = R.day;
     say(me, `${needQuestion(q.need)} ${C_NEED_SAY[q.need] ? C_NEED_SAY[q.need][0] : ''}`.trim(), 'yes');
@@ -6897,6 +6904,12 @@ function cDecideShelter(R, b, T, v) {
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'the shelter';
   const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Build it at camp (right-click the camp).` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
+  cEnd(R, b, T, v); return { ok: true };
+}
+function cDecidePlan(R, b, T, v) {
+  const A = cAgree(R, b, T), H = HUNT_WAYS[T.x.w]; if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
+  if (v === 'yes') { (b.huntWays = b.huntWays || {})[T.x.w] = { who: T.x.who, day: R.day }; const text = `The council took up ${T.x.who}'s plan: ${H.short.toLowerCase()}. ${H.fx}`; msg(R, text, 'good'); (b.wiseLog = b.wiseLog || []).unshift({ who: T.x.who, text, day: R.day }); }
+  else { T.x.aside = R.day; msg(R, `The council set aside ${T.x.who}'s plan for the hunt.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecideWorry(R, b, T, v) {
@@ -7090,6 +7103,66 @@ function shMend(R, b, s) { const d = shDesigns(b).find(x => x.id === s.sid); if 
   if (miss.length) return 'Not enough for new covers: ' + miss.join(', ') + '.';
   for (const m in SH_COVER) if (need[m]) { const n = Math.ceil(need[m] * (1 - s.cond) * .6); const c = itemC(b, m) * useItem(b, m, n); R.litC[s.tile] += c; } // the new covers go on, the worn ones rot into the ground (the shelter's matter stays the same)
   s.cond = 1; return ''; }
+// ---------------------------------------------------------------- big game and the ways of the hunt
+// Mammoths walk the cold valleys in small herds: a mountain of meat, hide, sinew and bone, but a single hunter who
+// goes near one is trampled. Only many hunters together, with a plan, bring one down. Plans are ideas: a hunter who
+// has watched the herds long enough thinks of one, brings it to the council, and once agreed the band hunts that way.
+const HUNT_WAYS = {
+  ambush: { name: 'Wait for them at the water', short: 'Ambush at the water',
+    pitch: 'Every evening they come down to drink at the same place. We hide downwind in the reeds and wait, and strike all together when they lower their heads.',
+    doubt: ['Waiting all day while the children go hungry?', 'If the wind turns, they smell us and we have wasted the day.'],
+    fx: 'Hunters bring down game more often, and three or more can take on a mammoth together.', min: 2 },
+  drive: { name: 'Drive the herd over the edge', short: 'Drive hunt',
+    pitch: 'We do not have to fight them. We spread out wide, shout and wave fire and branches, and drive the whole herd into the bog or over the drop. Then they cannot run.',
+    doubt: ['Everyone must be there, even the young ones. Who keeps the camp?', 'We would kill more than we can eat. The rest rots.'],
+    fx: 'With five or more hunters, a whole herd can be driven into a bog or over a steep edge: a huge kill, most of it lost unless the band can keep meat.', min: 5, needLand: 1 },
+  pit: { name: 'Dig a pit with stakes in it', short: 'Pit traps',
+    pitch: 'We dig a deep pit on their path, put sharp stakes in the bottom and hide it under branches. It hunts for us while we sleep.',
+    doubt: ['Days of digging for an animal that walks around it?', 'And if one of our children falls in?'],
+    fx: 'Pits on the game trails catch an animal now and then with nobody there. Needs something good to dig with.', min: 0, needDig: 15 },
+};
+function huntKnows(b, w) { return !!(b.huntWays && b.huntWays[w]); }
+// the herds that live in this valley: mammoths only where the winters are long
+function mammothInit(R) { if (R._mammothInit) return; R._mammothInit = 1; if (!R.herds || !R.climate || R.climate.baseT > 13) return;
+  let i = -1; for (let t = 0; t < 600; t++) { const j = Math.floor(hash2(t, 77, R.seed) * R.N); if (R.type[j] === 0 && R.herbC[j] > .1 && R.bioC[j] < 15 && (!R.band || dist(R, j, R.band.camp) > 12)) { i = j; break; } }
+  if (i >= 0) { const C = .45; R.herds.push({ idx: i, C, kind: 'mammoth' }); R.litC[i] -= C; if (R.litC[i] < 0) { R.somC[i] += R.litC[i]; R.litC[i] = 0; } } } // the herd's carbon was already in the valley's soil
+// can the land around this herd trap it (a bog, a steep drop)?
+function trapLand(R, i) { for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) { const x = i % R.S + dx, y = ((i / R.S) | 0) + dy; if (x < 0 || y < 0 || x >= R.S || y >= R.S) continue; const j = y * R.S + x;
+  if (R.marsh && R.marsh[j]) return 'bog'; for (const k of nbrs8(R, j)) if (R.elev[j] - R.elev[k] > .07) return 'edge'; } return ''; }
+// hunters who have watched the game long enough think of a better way; it waits for the council
+function huntIdeaStep(R, b) {
+  if (R.day % TICKS_PER_DAY !== 9) return; b.huntIdeas = b.huntIdeas || [];
+  const hunters = b.people.filter(p => p.age >= 14 && ((p.xp || {}).hunt || 0) >= 6); if (!hunters.length) return;
+  const sawBig = (R.herds || []).some(h => h.kind === 'mammoth' && b.seen && b.seen[h.idx]);
+  if (sawBig && !b.know.sawMammoth) { b.know.sawMammoth = 1; msg(R, 'Far off, a herd of mammoths: huge, shaggy, with long curved tusks. Nobody goes near them alone.', 'warn'); }
+  for (const w in HUNT_WAYS) { if (huntKnows(b, w) || b.huntIdeas.some(x => x.w === w && !x.aside)) continue; const H = HUNT_WAYS[w];
+    if (w === 'drive' && !(huntKnows(b, 'ambush') && sawBig)) continue; if (w === 'pit' && ((b.caps || {}).dig || 0) < H.needDig) continue;
+    if (R.rnd() > .12) continue; const p = hunters.sort((x, y) => (y.xp.hunt || 0) - (x.xp.hunt || 0))[0];
+    b.huntIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day }); msg(R, `${nameOf(R, p)} has an idea for the hunt: "${H.name}". Talk it over at the council.`, 'good'); return; }
+}
+// the hunt for the giants: only many hunters together, with a plan and weapons that reach
+function bigHuntStep(R, b, hunters, reach, hurt) {
+  const n = hunters.length; if (!n) return; const mam = (R.herds || []).find(h => h.kind === 'mammoth' && h.C > .08 && b.seen && b.seen[h.idx]); if (!mam) return;
+  const d = dist(R, mam.idx, b.camp); if (d > 22 || (typeof reachable === 'function' && !reachable(R, mam.idx, 60))) return;
+  const need = huntKnows(b, 'drive') ? 3 : huntKnows(b, 'ambush') ? 3 : 4; if (n < need || reach < 15) return; // too few: they keep away from the herd
+  if (R.day % TICKS_PER_DAY !== 4) return; // one try a day
+  const land = huntKnows(b, 'drive') && n >= HUNT_WAYS.drive.min ? trapLand(R, mam.idx) : '';
+  let p = .06 + .04 * (n - need) + reach / 400; if (huntKnows(b, 'ambush')) p *= 1.5; if (land) p *= 2.2;
+  p *= hunters.reduce((s, q) => s + (q ? workerSkill(q, 'hunt') : 1), 0) / n;
+  if (R.rnd() < .25 / (land ? 3 : 1)) { const q = hunters.filter(Boolean)[Math.floor(R.rnd() * hunters.filter(Boolean).length)]; if (q) hurt(q, .35 + R.rnd() * .4, 'a mammoth that turned on the hunters'); }
+  if (R.rnd() > p) { if (!b.know.mamTried) { b.know.mamTried = 1; msg(R, 'The hunters circled the mammoths all day, but could not bring one down.', 'info'); } return; }
+  const kill = Math.min(mam.C - .02, land ? .2 : .09); mam.C -= kill;
+  const by = RAW.hide.C * 4 + RAW.sinew.C * 6 + RAW.bone.C * 12; addItem(b, 'hide', 4); addItem(b, 'sinew', 6); addItem(b, 'bone', 12);
+  const carry = Math.min(kill - by, .03 + .004 * n), meat = Math.max(0, carry); addFood(b, 'meat', meat); R.litC[mam.idx] += kill - by - meat; b.lastKill = { day: R.day, meat };
+  b.stats.hunted++; b.stats.mammoths = (b.stats.mammoths || 0) + 1;
+  for (const q of hunters) if (q) { xp(q, 'hunt', 3 * xpMult(q, 'hunt')); lifeLog(R, q, 'Helped bring down a mammoth.'); moodFx(R, q, .3, TICKS_PER_DAY * 5, 'a great hunt'); }
+  msg(R, land ? `The hunters drove the mammoths into the ${land === 'bog' ? 'bog' : 'drop'}. More meat than the band can eat, hides, sinew and great bones. Much of it will rot unless they find a way to keep meat.` : `${n} hunters brought down a mammoth together! Meat for many days, four hides, sinew and great bones.`, 'good');
+}
+// pits on the game trails catch something now and then, with nobody there
+function pitStep(R, b) { if (!huntKnows(b, 'pit') || R.day % TICKS_PER_DAY !== 11) return; let pits = 0; for (let i = 0; i < R.N; i++) if (R.dug[i] && i !== b.camp && dist(R, i, b.camp) <= 18 && !R.clay[i]) pits++; b.pits = pits; if (!pits) return; // every pit dug away from camp is a trap
+  if (R.rnd() > .08 * pits) return; const h = (R.herds || []).filter(x => x.kind !== 'mammoth' && x.C > .03).sort((x, y) => dist(R, x.idx, b.camp) - dist(R, y.idx, b.camp))[0]; if (!h || dist(R, h.idx, b.camp) > 18) return;
+  const kill = .006; h.C -= kill; addItem(b, 'hide', 1); addItem(b, 'bone', 2); const by = RAW.hide.C + RAW.bone.C * 2, meat = (kill - by) * .8; addFood(b, 'meat', meat); R.litC[h.idx] += kill - by - meat;
+  if (!b.know.pitCaught) { b.know.pitCaught = 1; msg(R, `A ${h.kind} fell into one of the pits. Food, with nobody hunting.`, 'good'); } }
 
 </script>
 <script>
@@ -7627,7 +7700,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
-  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
+  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
   if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; for (let k = 0; k < Math.min(K.n, 5); k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55); predator(g, px, py, z, p.kind, k, t); } }
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
@@ -7650,7 +7723,12 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
-function animal(g, px, py, z, kind, k) { const s = z * .16; g.fillStyle = kind === 'boar' ? '#4a3a30' : '#9a6a3c'; g.beginPath(); g.ellipse(px, py - s, s * 1.2, s * .6, 0, 0, 7); g.fill(); g.fillRect(px - s, py - s, 2, s); g.fillRect(px + s * .8, py - s, 2, s); g.beginPath(); g.arc(px + s * 1.2, py - s * 1.6, s * .45, 0, 7); g.fill(); if (kind === 'deer') { g.strokeStyle = '#d8c7a0'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + s * 1.2, py - s * 2); g.lineTo(px + s * 1.5, py - s * 2.6); g.moveTo(px + s * 1.1, py - s * 2); g.lineTo(px + s * .9, py - s * 2.6); g.stroke(); } }
+function animal(g, px, py, z, kind, k) { const s = z * .16;
+  if (kind === 'mammoth') { const m = s * 2.3; g.fillStyle = '#5a3a24'; g.beginPath(); g.ellipse(px, py - m, m * 1.15, m * .75, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(px - m * .2, py - m * 1.55, m * .7, m * .35, -.2, 0, 7); g.fill(); // shaggy body and the high hump
+    for (const lx of [-.7, -.3, .35, .7]) g.fillRect(px + lx * m - m * .12, py - m * .6, m * .24, m * .6); g.beginPath(); g.ellipse(px + m * 1.05, py - m * 1.25, m * .45, m * .42, 0, 0, 7); g.fill(); // legs, head
+    g.strokeStyle = '#5a3a24'; g.lineWidth = Math.max(1.5, m * .18); g.beginPath(); g.moveTo(px + m * 1.35, py - m * 1.1); g.quadraticCurveTo(px + m * 1.5, py - m * .5, px + m * 1.35, py - m * .2); g.stroke(); // trunk
+    g.strokeStyle = '#efe6cf'; g.lineWidth = Math.max(1.2, m * .1); g.beginPath(); g.moveTo(px + m * 1.2, py - m * .95); g.quadraticCurveTo(px + m * 1.9, py - m * .7, px + m * 1.75, py - m * 1.3); g.stroke(); // a curved tusk
+    g.strokeStyle = 'rgba(40,24,14,.6)'; g.lineWidth = 1; for (let q = 0; q < 6; q++) { const hx = px - m * .8 + q * m * .3; g.beginPath(); g.moveTo(hx, py - m * .5); g.lineTo(hx + m * .05, py - m * .25); g.stroke(); } return; } g.fillStyle = kind === 'boar' ? '#4a3a30' : '#9a6a3c'; g.beginPath(); g.ellipse(px, py - s, s * 1.2, s * .6, 0, 0, 7); g.fill(); g.fillRect(px - s, py - s, 2, s); g.fillRect(px + s * .8, py - s, 2, s); g.beginPath(); g.arc(px + s * 1.2, py - s * 1.6, s * .45, 0, 7); g.fill(); if (kind === 'deer') { g.strokeStyle = '#d8c7a0'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + s * 1.2, py - s * 2); g.lineTo(px + s * 1.5, py - s * 2.6); g.moveTo(px + s * 1.1, py - s * 2); g.lineTo(px + s * .9, py - s * 2.6); g.stroke(); } }
 // predators: low, long bodies with a tail; bears big and round; sabre cats with fangs
 function predator(g, px, py, z, kind, k, t) {
   const K = PREDS[kind], big = kind === 'bear' ? 1.5 : kind === 'wolf' || kind === 'hyena' ? .9 : 1.15, s = z * .15 * big, step = Math.sin((t || 0) / 180 + k * 1.7) * s * .25;
@@ -10760,7 +10838,7 @@ function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return
 // ---- the whole screen
 function renderCircle() {
   if (!R || !$('lab').classList.contains('on')) return; const b = R.band, S = cxState(), tk = cTalk(b), T = cxTopicObj(R, b), topics = cTopics(R, b);
-  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter');
+  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter' || T.kind === 'plan');
   $('lTries').innerHTML = (b.tries || 0) > 0 ? `<b>${b.tries}</b> of ${b.triesMax || b.tries} topics left tonight${b.fire.lit ? '' : ' (a fire keeps them talking longer)'}` : `The council is over for tonight. Next council ${meetWhen(R, b)}.`;
   $('cxSub').textContent = b.fire.lit ? 'Night falls. The band sits around the fire and talks over what the day brought.' : 'Night falls. The band sits close together by the cold hearth and talks over what the day brought.';
   $('cxMoons').innerHTML = Array.from({ length: Math.min(8, b.triesMax || 0) }, (_, i) => `<i class="${i < (b.tries || 0) ? 'on' : ''}"></i>`).join('');
@@ -10794,7 +10872,7 @@ function renderCircle() {
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
   $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
-  const A = T && (T.kind === 'method' || T.kind === 'shelter') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
+  const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
   const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
   const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
@@ -10809,6 +10887,9 @@ function renderCircle() {
     add('Accept it', `${T.d.who}'s shelter can be built at camp, with what the band holds.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a better one', 'Back to the workbench. Change it and bring it again.', () => { cDecideShelter(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody builds it.', () => { cDecideShelter(R, b, T, 'aside'); after(); }); }
+  else if (T && T.kind === 'plan') { const need = Math.ceil(A.n / 2);
+    add('Hunt this way', HUNT_WAYS[T.x.w].fx, () => { const r = cDecidePlan(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Set it aside', 'The hunters keep to the old ways.', () => { cDecidePlan(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'worry') {
     add('We will look for a way', `${T.who} feels heard. An open question makes the band think harder at each gathering.`, () => { cDecideWorry(R, b, T, 'look'); after(); });
     add('Bear it for now', 'They stop talking about it. Spirits sink a little.', () => { cDecideWorry(R, b, T, 'bear'); after(); }); }
@@ -10826,6 +10907,7 @@ function renderCircle() {
 }
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
   if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Build it at camp: right-click the camp, or the build button at the workbench.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
+  if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
 

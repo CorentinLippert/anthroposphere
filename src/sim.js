@@ -645,10 +645,10 @@ function prehistoryStep(R, T, doy) {
       const v = R.herbC[j] + R.rnd() * .2; if (v > bv && !(R.band && dist(R, j, R.band.camp) < 3)) { bv = v; best = j; }
       if (eaten < want) { const e = Math.min(R.herbC[j] * .05, want - eaten); const dN = R.herbC[j] > 0 ? R.herbN[j] * e / R.herbC[j] : 0; R.herbC[j] -= e; R.herbN[j] -= dN; R.minN[j] += dN; eaten += e; } // dung returns the nitrogen
     }
-    const K = .2, grow = eaten * .1 * (1 - h.C / (2 * K)), resp = eaten - Math.max(0, grow);
+    const K = h.kind === 'mammoth' ? .6 : .2, grow = eaten * .1 * (1 - h.C / (2 * K)), resp = eaten - Math.max(0, grow);
     h.C += Math.max(0, grow); R.co2[airOf(R, h.idx)] += resp;
     const m = h.C * .0005 * (h.C / K); h.C -= m; R.litC[h.idx] += m;
-    if (R.rnd() < .35) h.idx = best;
+    if (R.rnd() < (h.kind === 'mammoth' ? .12 : .35)) h.idx = best; // the giants wander slowly
   }
   // predators follow the herds, keep away from fire, and grow hungry between kills
   for (const p of R.preds) {
