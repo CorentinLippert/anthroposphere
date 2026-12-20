@@ -1,0 +1,40 @@
+{
+  "_about": "How each reading of the land is shown to the player through what the band knows. The simulation underneath stays exact; only the observer's instruments (the alien hub) show numbers. Shared with the Godot port. Levels: look (seen from afar), feel (walked on), memory (lived on, or a watcher in the band), measure (a technique that counts it). 'need' says which place-knowledge a reading needs before it shows at all. 'words' run from least to most, picked by the reading's place among all land tiles today ('rank') or by a fixed scale ('scale').",
+  "readings": {
+    "trees":  { "icon": "🌳", "need": "look", "by": "scale", "cuts": [1, 6, 16, 28],
+                "words": ["bare ground", "a few bushes", "scattered trees", "open woodland", "thick forest"],
+                "memory": { "less": "less wood than when we first came", "more": "the wood has grown back since we first came" },
+                "measure": { "tech": "bundle", "unit": "loads of firewood", "per": 0.04 } },
+    "herbs":  { "icon": "🌾", "need": "look", "by": "rank",
+                "words": ["hardly anything green", "thin grass", "grass and herbs", "tall grass and herbs", "a sea of grass"] },
+    "plants": { "icon": "🌿", "need": "look", "by": "rank",
+                "words": ["plants look starved and yellow", "plants look pale", "plants look green", "plants are deep green", "plants are lush and dark green"] },
+    "litter": { "icon": "🍂", "need": "feel", "by": "rank",
+                "words": ["nothing to burn lying about", "a few dry twigs", "fallen branches here and there", "plenty of fallen wood", "fallen wood everywhere"] },
+    "soil":   { "icon": "🟫", "need": "feel", "by": "rank",
+                "words": ["pale sandy earth", "light brown earth", "brown earth", "dark crumbly earth", "black earth that smells of rot"],
+                "memory": { "field": "seed grew tall here", "poor": "seed grew poorly here", "less": "the earth looks paler than it used to" } },
+    "wet":    { "icon": "💧", "need": "feel", "by": "scale", "cuts": [0.2, 0.4, 0.7, 0.9],
+                "words": ["cracked and dusty", "dry", "damp underfoot", "wet underfoot", "muddy, water stands in pools"],
+                "memory": { "dries": "dries out in the hot season", "floods": "floods after heavy rain" } },
+    "under":  { "icon": "🕳️", "need": "dig", "by": "depth",
+                "words": ["no water, however deep they dig", "water far down, deeper than two men", "water about two men deep", "water about a man deep", "water just under the surface"],
+                "spring": "water seeps out of the ground here" },
+    "rain":   { "icon": "🌧️", "need": "look", "by": "scale", "cuts": [0.3, 2, 6, 15],
+                "words": ["dry today", "a few drops", "drizzle", "steady rain", "pouring rain"],
+                "measure": { "tech": "pot", "unit": "a pot left out fills" } }
+  },
+  "weather": {
+    "cold": { "cuts": [-5, 3, 10, 18, 26], "words": ["bitter frost", "freezing", "cold", "cool", "mild", "warm", "hot"] }
+  },
+  "river": { "cuts": [0.15, 0.35, 0.6, 0.85], "words": ["a trickle you can step over", "a shallow stream", "knee deep", "waist deep and fast", "too deep to wade"] },
+  "plenty": { "cuts": [0.25, 0.5, 0.8, 1.1], "words": ["almost none left", "few", "some", "plenty", "more than ever"] },
+  "fingers": { "cuts": [1, 5, 20, 50], "words": ["nothing", "a fingernail deep", "a finger deep", "a hand deep", "a forearm deep"] },
+  "foodDays": { "cuts": [0.5, 3, 8, 25, 60], "words": ["nothing left", "a day or two", "a few days", "about a week", "about a moon", "a season or more"] },
+  "places": {
+    "look": "seen from afar",
+    "feel": "walked on",
+    "lived": "lived on",
+    "dug": "dug into"
+  }
+}

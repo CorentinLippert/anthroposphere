@@ -258,6 +258,15 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
 #sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
 @media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 11%;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}#shSideV{touch-action:pan-y}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
+.lens{display:flex;flex-direction:column;gap:3px}.lr{display:flex;align-items:flex-start;gap:8px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.03)}.lr .li{font-size:18px;width:24px;text-align:center}.lr .lw{flex:1}.lr .lw small{display:block;color:#c9b98a;font-style:italic}.lr .lm{color:#f2a43a;letter-spacing:1px;font-size:12px;white-space:nowrap}.lr.hid{opacity:.5}.lr.hid .lw{font-style:italic;font-size:13px}
+details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:4px 8px;background:rgba(80,200,160,.05)}details.obs summary{cursor:pointer;color:#7fe0bf;font-size:13px}details.obs table{margin-top:4px}
+#menu button.alien{color:#7fe0bf;border-color:#3d6b5a}.win.alienwin{width:min(900px,calc(100% - 20px))}.alienwin .wh{background:linear-gradient(90deg,#16302a,#1d2a24)}.alienwin .wh b{color:#7fe0bf}
+.htabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.htabs button{font-size:13px;padding:3px 10px}.htabs button.on{background:#1f4a3c;color:#bff5e0;border-color:#3d6b5a}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.hcard{border:1px solid #2c4a40;border-radius:8px;padding:6px 8px;background:rgba(80,200,160,.04)}.hcard>b{font-size:13px;color:#bff5e0}.hcard svg{width:100%;height:96px;display:block;margin-top:4px}.hcard svg text{fill:#6f8f84;font-size:9px}
+.hkey{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#a9b8b0}.hkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.pyr{display:flex;flex-direction:column;gap:2px;margin-top:6px}.pyr div{display:flex;align-items:center;gap:6px;font-size:12px}.pyr span{width:44px;color:#a9b8b0;text-align:right}.pyr i{height:10px;background:#8fd07a;border-radius:2px;min-width:2px}.pyr b{font-size:11px;color:#a9b8b0}
+.hstat{display:flex;align-items:center;gap:10px;margin:6px 0}.hstat span{width:170px;color:#bff5e0}.hstat b{flex:1;font-size:20px;color:#7fe0bf;letter-spacing:3px;position:relative;min-height:10px}.hstat b .sus{display:block;height:10px;background:linear-gradient(90deg,#7fe0bf,#e8a33a,#d04a4a);border-radius:5px}.hstat small{color:#8a9a92}
+.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.nudges button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:8px 10px;border-color:#3d6b5a}.nudges button span{font-size:24px}.nudges button small{color:#a9b8b0;font-size:12px}.nudges button small.why{color:#7fe0bf}.nudges button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -268,7 +277,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <span class="chip" id="hDate">Year 1</span>
   <span class="chip" id="hWeather">—</span>
   <span class="chip" id="hLife" title="How your people live">—</span>
-  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
+  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world">🛸 Observatory</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
   <button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button><button id="skipMeet" title="Skip to the next council">🌙</button></div>
@@ -293,7 +302,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="win wide" id="wTree" style="left:10px;top:60px"><div class="wh"><b>Tech tree</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTree"></div></div>
     <div class="win" id="wFinds" style="left:110px;top:100px"><div class="wh"><b>Finds</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFinds"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
-    <div class="win" id="wLedger" style="left:210px;top:90px"><div class="wh"><b>Ledger</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win wide alienwin" id="wLedger" style="left:10px;top:60px"><div class="wh"><b>🛸 Observatory · mission log of the watchers</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
     <div class="win vwin" id="wVill" style="left:10px;top:56px"><div class="wh"><b>Villager</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pVill"></div></div>
     <div class="win" id="wNotes" style="left:260px;top:110px"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
   </section>

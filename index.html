@@ -258,6 +258,15 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
 #sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
 @media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 11%;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}#shSideV{touch-action:pan-y}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
+.lens{display:flex;flex-direction:column;gap:3px}.lr{display:flex;align-items:flex-start;gap:8px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.03)}.lr .li{font-size:18px;width:24px;text-align:center}.lr .lw{flex:1}.lr .lw small{display:block;color:#c9b98a;font-style:italic}.lr .lm{color:#f2a43a;letter-spacing:1px;font-size:12px;white-space:nowrap}.lr.hid{opacity:.5}.lr.hid .lw{font-style:italic;font-size:13px}
+details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:4px 8px;background:rgba(80,200,160,.05)}details.obs summary{cursor:pointer;color:#7fe0bf;font-size:13px}details.obs table{margin-top:4px}
+#menu button.alien{color:#7fe0bf;border-color:#3d6b5a}.win.alienwin{width:min(900px,calc(100% - 20px))}.alienwin .wh{background:linear-gradient(90deg,#16302a,#1d2a24)}.alienwin .wh b{color:#7fe0bf}
+.htabs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:8px}.htabs button{font-size:13px;padding:3px 10px}.htabs button.on{background:#1f4a3c;color:#bff5e0;border-color:#3d6b5a}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:8px}.hcard{border:1px solid #2c4a40;border-radius:8px;padding:6px 8px;background:rgba(80,200,160,.04)}.hcard>b{font-size:13px;color:#bff5e0}.hcard svg{width:100%;height:96px;display:block;margin-top:4px}.hcard svg text{fill:#6f8f84;font-size:9px}
+.hkey{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px;color:#a9b8b0}.hkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin-right:4px}
+.pyr{display:flex;flex-direction:column;gap:2px;margin-top:6px}.pyr div{display:flex;align-items:center;gap:6px;font-size:12px}.pyr span{width:44px;color:#a9b8b0;text-align:right}.pyr i{height:10px;background:#8fd07a;border-radius:2px;min-width:2px}.pyr b{font-size:11px;color:#a9b8b0}
+.hstat{display:flex;align-items:center;gap:10px;margin:6px 0}.hstat span{width:170px;color:#bff5e0}.hstat b{flex:1;font-size:20px;color:#7fe0bf;letter-spacing:3px;position:relative;min-height:10px}.hstat b .sus{display:block;height:10px;background:linear-gradient(90deg,#7fe0bf,#e8a33a,#d04a4a);border-radius:5px}.hstat small{color:#8a9a92}
+.nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.nudges button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:8px 10px;border-color:#3d6b5a}.nudges button span{font-size:24px}.nudges button small{color:#a9b8b0;font-size:12px}.nudges button small.why{color:#7fe0bf}.nudges button:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -268,7 +277,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
   <span class="chip" id="hDate">Year 1</span>
   <span class="chip" id="hWeather">—</span>
   <span class="chip" id="hLife" title="How your people live">—</span>
-  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger">Ledger</button><button data-w="wNotes">Notebook</button></nav>
+  <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Stores</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world">🛸 Observatory</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
   <button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button><button id="skipMeet" title="Skip to the next council">🌙</button></div>
@@ -293,7 +302,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
     <div class="win wide" id="wTree" style="left:10px;top:60px"><div class="wh"><b>Tech tree</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTree"></div></div>
     <div class="win" id="wFinds" style="left:110px;top:100px"><div class="wh"><b>Finds</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFinds"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
-    <div class="win" id="wLedger" style="left:210px;top:90px"><div class="wh"><b>Ledger</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win wide alienwin" id="wLedger" style="left:10px;top:60px"><div class="wh"><b>🛸 Observatory · mission log of the watchers</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
     <div class="win vwin" id="wVill" style="left:10px;top:56px"><div class="wh"><b>Villager</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pVill"></div></div>
     <div class="win" id="wNotes" style="left:260px;top:110px"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
   </section>
@@ -2929,6 +2938,47 @@ const TECHS = {
   }
  ]
 };
+const KNOW = {
+  "_about": "How each reading of the land is shown to the player through what the band knows. The simulation underneath stays exact; only the observer's instruments (the alien hub) show numbers. Shared with the Godot port. Levels: look (seen from afar), feel (walked on), memory (lived on, or a watcher in the band), measure (a technique that counts it). 'need' says which place-knowledge a reading needs before it shows at all. 'words' run from least to most, picked by the reading's place among all land tiles today ('rank') or by a fixed scale ('scale').",
+  "readings": {
+    "trees":  { "icon": "🌳", "need": "look", "by": "scale", "cuts": [1, 6, 16, 28],
+                "words": ["bare ground", "a few bushes", "scattered trees", "open woodland", "thick forest"],
+                "memory": { "less": "less wood than when we first came", "more": "the wood has grown back since we first came" },
+                "measure": { "tech": "bundle", "unit": "loads of firewood", "per": 0.04 } },
+    "herbs":  { "icon": "🌾", "need": "look", "by": "rank",
+                "words": ["hardly anything green", "thin grass", "grass and herbs", "tall grass and herbs", "a sea of grass"] },
+    "plants": { "icon": "🌿", "need": "look", "by": "rank",
+                "words": ["plants look starved and yellow", "plants look pale", "plants look green", "plants are deep green", "plants are lush and dark green"] },
+    "litter": { "icon": "🍂", "need": "feel", "by": "rank",
+                "words": ["nothing to burn lying about", "a few dry twigs", "fallen branches here and there", "plenty of fallen wood", "fallen wood everywhere"] },
+    "soil":   { "icon": "🟫", "need": "feel", "by": "rank",
+                "words": ["pale sandy earth", "light brown earth", "brown earth", "dark crumbly earth", "black earth that smells of rot"],
+                "memory": { "field": "seed grew tall here", "poor": "seed grew poorly here", "less": "the earth looks paler than it used to" } },
+    "wet":    { "icon": "💧", "need": "feel", "by": "scale", "cuts": [0.2, 0.4, 0.7, 0.9],
+                "words": ["cracked and dusty", "dry", "damp underfoot", "wet underfoot", "muddy, water stands in pools"],
+                "memory": { "dries": "dries out in the hot season", "floods": "floods after heavy rain" } },
+    "under":  { "icon": "🕳️", "need": "dig", "by": "depth",
+                "words": ["no water, however deep they dig", "water far down, deeper than two men", "water about two men deep", "water about a man deep", "water just under the surface"],
+                "spring": "water seeps out of the ground here" },
+    "rain":   { "icon": "🌧️", "need": "look", "by": "scale", "cuts": [0.3, 2, 6, 15],
+                "words": ["dry today", "a few drops", "drizzle", "steady rain", "pouring rain"],
+                "measure": { "tech": "pot", "unit": "a pot left out fills" } }
+  },
+  "weather": {
+    "cold": { "cuts": [-5, 3, 10, 18, 26], "words": ["bitter frost", "freezing", "cold", "cool", "mild", "warm", "hot"] }
+  },
+  "river": { "cuts": [0.15, 0.35, 0.6, 0.85], "words": ["a trickle you can step over", "a shallow stream", "knee deep", "waist deep and fast", "too deep to wade"] },
+  "plenty": { "cuts": [0.25, 0.5, 0.8, 1.1], "words": ["almost none left", "few", "some", "plenty", "more than ever"] },
+  "fingers": { "cuts": [1, 5, 20, 50], "words": ["nothing", "a fingernail deep", "a finger deep", "a hand deep", "a forearm deep"] },
+  "foodDays": { "cuts": [0.5, 3, 8, 25, 60], "words": ["nothing left", "a day or two", "a few days", "about a week", "about a moon", "a season or more"] },
+  "places": {
+    "look": "seen from afar",
+    "feel": "walked on",
+    "lived": "lived on",
+    "dug": "dug into"
+  }
+}
+;
 const SRC_KINDS = {
   "_about": "Kept scarce on purpose: things are where they really are and the band must search for them. bare: open ground, at most one tree drawn on it. Where each thing that can be taken really is. Placed once per valley (hash-based, the world's dice stay untouched). gives: material -> units of stock one piece uses up (f:x = a find). food: share of each food type by season [spring, summer, autumn, winter]. max: stock when full; regen: stock that comes back per year. where: the kind of ground (see SRC_WHERE in sources.js). dens: share of fitting tiles that get one; gap: tiles between two of the same; cap: most in a valley. known: people know it on sight. Shared with the Godot port.",
   "flintbed":  { "name": "Flint in the chalk", "look": "white chalky ground with dark glassy lumps", "bare": 1, "cat": "stone", "gives": { "flint": 1 }, "max": 60, "regen": 8, "where": "flint", "dens": 1, "gap": 0, "cap": 12},
@@ -4235,7 +4285,7 @@ function bandStep(R, planet) {
     const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 6 : 3) * ring;
     const logs = useItem(b, 'log', Math.min(b.items.log || 0, need / 20)); let fuelC = logs * RAW.log.C;
     const sticks = useItem(b, 'stick', Math.max(0, need - logs * 20)); fuelC += sticks * RAW.stick.C;
-    R.co2[a] += fuelC;
+    R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
     if (logs * 20 + sticks < need * .5) { b.fire.lit = false; msg(R, 'The fire went out: nobody fed it enough wood.', 'bad'); }
     if (!fireSite.stones && !R.cave[b.camp] && R.rainToday > 12 && R.rnd() < .3) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire.', 'bad'); }
   } else if (b.makeFire && (caps.fire || 0) > 0 && b.jobs.fire + idle > 0 && !b.known.fireLost) { // the old way; in the fire quest fire comes only from the three ways and the making bench (make.js)
@@ -4285,6 +4335,7 @@ function bandStep(R, planet) {
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
+  if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
   if (b.fed < .85 && !b.warnFood) { b.warnFood = true; msg(R, 'People are hungry. The land around camp may be picked clean: forage, hunt, or move camp.', 'warn'); }
   if (b.fed > .97) b.warnFood = false;
@@ -7195,6 +7246,191 @@ function pitStep(R, b) { if (!huntKnows(b, 'pit') || R.day % TICKS_PER_DAY !== 1
   if (R.rnd() > .08 * pits) return; const h = (R.herds || []).filter(x => x.kind !== 'mammoth' && x.C > .03).sort((x, y) => dist(R, x.idx, b.camp) - dist(R, y.idx, b.camp))[0]; if (!h || dist(R, h.idx, b.camp) > 18) return;
   const kill = .006; h.C -= kill; addItem(b, 'hide', 1); addItem(b, 'bone', 2); const by = RAW.hide.C + RAW.bone.C * 2, meat = (kill - by) * .8; addFood(b, 'meat', meat); R.litC[h.idx] += kill - by - meat;
   if (!b.know.pitCaught) { b.know.pitCaught = 1; msg(R, `A ${h.kind} fell into one of the pits. Food, with nobody hunting.`, 'good'); } }
+// ---------------------------------------------------------------- what the people know of the land, and the watchers above
+// The simulation stays exact. The band only sees the land through its own eyes, feet and techniques, so every reading
+// is turned into words (and later into their own measures) by what they know. The player is an observer from another
+// world: the observation hub shows the true numbers, and the observers may now and then arrange a "chance" event.
+// Data: data/knowledge.json (KNOW), shared with the Godot port.
+
+// ---- place knowledge: seen from afar (fog), walked on, lived on, dug into
+function landInit(R, b) {
+  if (b.land) return b.land;
+  b.land = { walk: new Uint8Array(R.N), days: new Uint16Array(R.N), bio0: new Float32Array(R.N), som0: new Float32Array(R.N) };
+  return b.land;
+}
+function landStep(R, b) {
+  const L = landInit(R, b), S = R.S, cx = b.camp % S, cy = (b.camp / S) | 0;
+  // foragers and gatherers range about four tiles out; the camp itself and its neighbours are lived on
+  for (let dy = -4; dy <= 4; dy++) for (let dx = -4; dx <= 4; dx++) {
+    if (dx * dx + dy * dy > 18) continue; const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue;
+    const i = y * S + x; if (!L.walk[i]) { L.walk[i] = 1; L.bio0[i] = R.bioC[i]; L.som0[i] = R.somC[i]; }
+    if (dx * dx + dy * dy <= 2 && L.days[i] < 65000) L.days[i]++;
+  }
+}
+const LIVED_DAYS = 45; // half a season spent close by makes a place familiar
+function placeKnow(R, b, i) {
+  const L = b.land; const walked = L && L.walk[i], days = L ? L.days[i] : 0;
+  return { look: true, feel: !!walked, lived: days >= LIVED_DAYS, dug: R.dug[i] > 0 || !!R.cave[i], days };
+}
+// someone in the band whose eyes are trained on nature remembers how places change
+function hasWatcher(b) { return b.people.some(p => p.enl && (p.enl.nature || p.enl.gather || p.enl.wood)); }
+// the band's own ways of measuring things, earned by techniques
+function measureKnown(b, tech) {
+  const c = b.caps || {};
+  if (tech === 'pot') return (c.contain || 0) >= 30;
+  if (tech === 'bundle') return typeof knowsFlag === 'function' && knowsFlag(b, 'lash') && (typeof hasCord !== 'function' || !!hasCord(b));
+  return false;
+}
+function scienceKnown(b) { return !!(b.know && b.know.misc && b.know.misc.science); }
+
+// ---- turning a value into words
+function kRank(R, key) { // where a value sits among all land tiles today, 0..1 (cached per day)
+  const C = R._rank || (R._rank = {}); if (C.day !== R.day) { for (const k in C) delete C[k]; C.day = R.day; }
+  if (!C[key]) { const v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 0) v.push(R[key][i]); v.sort((x, y) => x - y); C[key] = v; }
+  return C[key];
+}
+function rankOf(R, key, val) { const v = kRank(R, key); let lo = 0, hi = v.length; while (lo < hi) { const m = (lo + hi) >> 1; if (v[m] < val) lo = m + 1; else hi = m; } return v.length ? lo / v.length : .5; }
+function step5(cuts, x) { let k = 0; while (k < cuts.length && x >= cuts[k]) k++; return k; }
+function wordsAt(spec, x) { const k = step5(spec.cuts, x); return spec.words[Math.min(k, spec.words.length - 1)]; }
+const marksOf = (k, n) => '●'.repeat(k) + '○'.repeat(Math.max(0, n - k));
+
+// one reading of one tile, as the band would say it: { icon, words, marks (0..4), extra[], hidden }
+function readTile(R, b, i, key) {
+  const D = KNOW.readings[key], P = placeKnow(R, b, i); if (!D) return null;
+  if (D.need === 'feel' && !P.feel) return { icon: D.icon, hidden: 'nobody has walked here yet' };
+  let lvl = 0;
+  if (key === 'trees') lvl = step5(D.cuts, R.bioC[i]);
+  else if (key === 'herbs') lvl = step5([.2, .4, .6, .8], rankOf(R, 'herbC', R.herbC[i]));
+  else if (key === 'plants') lvl = step5([.2, .4, .6, .8], .5 * rankOf(R, 'minN', R.minN[i]) + .5 * rankOf(R, 'herbC', R.herbC[i]));
+  else if (key === 'litter') lvl = step5([.2, .4, .6, .8], rankOf(R, 'litC', R.litC[i]));
+  else if (key === 'soil') lvl = step5([.2, .4, .6, .8], rankOf(R, 'somC', R.somC[i]));
+  else if (key === 'wet') lvl = step5(D.cuts, R.soilW[i] / CFG.SOIL_CAP);
+  else if (key === 'rain') lvl = step5(D.cuts, R.fRain[i]);
+  else if (key === 'under') {
+    const spring = R.gw[i] > 1400 && rankOf(R, 'gw', R.gw[i]) > .93;
+    if (!P.dug) return spring && P.feel ? { icon: D.icon, words: D.spring, marks: 4 } : { icon: D.icon, hidden: 'nobody knows what lies under the ground until they dig' };
+    lvl = step5([150, 400, 800, 1500], R.gw[i]);
+  }
+  const out = { icon: D.icon, words: D.words[lvl], marks: lvl, extra: [] };
+  // memory: lived on, or a watcher in the band who noticed
+  if (D.memory && P.feel && (P.lived || hasWatcher(b)) && b.land) {
+    const M = D.memory;
+    if (key === 'trees' && b.land.bio0[i] > 2) { const r = R.bioC[i] / b.land.bio0[i]; if (r < .75) out.extra.push(M.less); else if (r > 1.3) out.extra.push(M.more); }
+    if (key === 'soil') { if (R.field[i]) out.extra.push(R.cropC[i] > .35 ? M.field : M.poor); else if (b.land.som0[i] > 1 && R.somC[i] / b.land.som0[i] < .85) out.extra.push(M.less); }
+    if (key === 'wet' && P.lived) { if (rankOf(R, 'soilW', R.soilW[i]) > .85 && R.fRain[i] > 6) out.extra.push(M.floods); else if (seasonOf(R) === 1 && R.soilW[i] / CFG.SOIL_CAP < .3) out.extra.push(M.dries); }
+  }
+  // the band's own measures
+  if (D.measure && measureKnown(b, D.measure.tech)) {
+    if (key === 'trees' && P.feel) out.extra.push(`about ${Math.max(0, Math.round(R.litC[i] / D.measure.per))} ${D.measure.unit} lying about`);
+    if (key === 'rain') out.extra.push(`${D.measure.unit} ${wordsAt(KNOW.fingers, R.fRain[i])}`);
+  }
+  return out;
+}
+const TILE_READINGS = ['trees', 'herbs', 'plants', 'litter', 'soil', 'wet', 'under', 'rain'];
+function weatherWords(R) {
+  const t = wordsAt(KNOW.weather.cold, R.T), r = wordsAt(KNOW.readings.rain, R.rainToday);
+  return `${t}, ${r}${R.climate.drought ? ', the land is parched' : ''}`;
+}
+function riverWords(R, i) { return wordsAt(KNOW.river, riverRank(R, R.sw[i])); }
+function riverRank(R, v) { const C = R._rank || (R._rank = {}); if (C.day !== R.day) { for (const k in C) delete C[k]; C.day = R.day; } if (!C.river) { const a = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2) a.push(R.sw[i]); C.river = a.sort((x, y) => x - y); } const a = C.river; let n = 0; while (n < a.length && a[n] < v) n++; return a.length ? n / a.length : .5; }
+function plentyWords(now, start) { return wordsAt(KNOW.plenty, start > 0 ? now / start : 1); }
+function foodDaysWords(days) { return wordsAt(KNOW.foodDays, days); }
+
+// ---- the observers: history for their instruments, and arranged "chance" events
+const NUDGE_RECHARGE = 360 * 4, NUDGE_MAX = 3;
+function alienInit(R) {
+  if (R.alien) return R.alien;
+  R.alien = { E: 1, notice: 0, belief: 0, used: [], reports: [], hist: [], every: TICKS_PER_DAY, seen: {} };
+  return R.alien;
+}
+function histSample(R, b, planet) {
+  let bio = 0, herb = 0, lit = 0, som = 0, minN = 0, soilW = 0, gw = 0, sw = 0, land = 0, forest = 0, cleared = 0, fires = 0;
+  for (let i = 0; i < R.N; i++) { sw += R.sw[i]; if (R.type[i] !== 0) continue; land++; bio += R.bioC[i]; herb += R.herbC[i]; lit += R.litC[i]; som += R.somC[i]; minN += R.minN[i]; soilW += R.soilW[i]; gw += R.gw[i]; if (R.bioC[i] > 15) forest++; if (R.stump[i] || R.field[i]) cleared++; if (R.burn[i]) fires++; }
+  let air = 0; for (let a = 0; a < R.co2.length; a++) air += R.co2[a];
+  const pop = b.people.length, ages = b.people.map(p => p.age), techs = techList().filter(t => t.game && techKnown(b, t.game)).length;
+  const skills = b.people.reduce((a, p) => a + Object.values(p.skills || {}).filter(v => v >= .15).length, 0);
+  const ppm = planetPPM(planet);
+  return { d: R.day, pop, kids: ages.filter(a => a < 12).length, elders: ages.filter(a => a >= 45).length, births: b.births, deaths: b.deaths,
+    foodDays: b.foodC / Math.max(pop * FOOD_PER_DAY, 1e-9), fed: b.fed, warm: b.warm, needs: (b.needs && b.needs.all) || 0,
+    eatC: pop * FOOD_PER_DAY * Math.min(1, b.fed), fuelC: (b.stats && b.stats.fuelC) || 0, techs, skills, wise: b.people.filter(p => p.enl && Object.keys(p.enl).length).length,
+    feasts: b.feasts || 0, burials: b.burials || 0, fields: (b.fields || []).length, others: (R.others || []).reduce((a, o) => a + Math.max(0, o.pop || 0), 0),
+    bio, herb, lit, som, air, minN, soilW: soilW / land, gw: gw / land, sw, rain: R.rainToday, T: R.T, ppm, globalT: 14 + 3 * Math.log2(ppm / 280),
+    forest: forest / land, cleared: cleared / land, fires, herds: R.herds.reduce((a, h) => a + h.C, 0), fish: R.fishC, preds: (R.preds || []).length };
+}
+function alienStep(R, planet) {
+  const A = alienInit(R), b = R.band; if (!b || b.gone) return;
+  landStep(R, b);
+  // energy for arranging events refills slowly; being noticed fades slowly
+  A.E = Math.min(NUDGE_MAX, A.E + 1 / NUDGE_RECHARGE);
+  A.notice = Math.max(0, A.notice - .1 / 360);
+  if (R.day % A.every === 0) {
+    A.hist.push(histSample(R, b, planet));
+    if (A.hist.length > 1600) { A.hist = A.hist.filter((_, k) => k % 2 === 0); A.every *= 2; } // keep the record light: halve its detail as it grows
+    alienReports(R, b, A);
+  }
+}
+// dry notes from the observers, written when something worth reporting happens
+function report(R, A, t) { A.reports.unshift({ d: R.day, t }); if (A.reports.length > 80) A.reports.pop(); }
+function alienReports(R, b, A) {
+  const s = A.seen, pop = b.people.length;
+  if (!s.start) { s.start = 1; report(R, A, `Observation begins. ${pop} specimens of the upright species are camped in the valley. They have no fire and no idea we are here. Good.`); }
+  if (b.fire.lit && !s.fire) { s.fire = 1; report(R, A, b.known.fireMade ? 'The specimens have made fire themselves. Note for the archive: they burnt their fingers first.' : 'The specimens carried fire home and now stare at it all night. We consider this progress.'); }
+  const tk = techList().filter(t => t.game && techKnown(b, t.game)).length; if (tk > (s.techs || 0)) { if (s.techs != null && tk % 3 === 0) report(R, A, `${tk} techniques now live in their heads. None of them is written down, so they are one bad winter from forgetting them.`); s.techs = tk; }
+  if (b.deaths > (s.deaths || 0) && s.deaths != null) report(R, A, b.deaths - s.deaths > 1 ? `${b.deaths - s.deaths} specimens lost. The band grieves in a way our instruments cannot measure.` : 'A specimen has died. The others sat by the body for a long time.');
+  s.deaths = b.deaths;
+  if (b.births > (s.births || 0) && s.births != null && b.births % 3 === 0) report(R, A, `Births so far: ${b.births}. The species is stubborn.`);
+  s.births = b.births;
+  if ((b.feasts || 0) > (s.feasts || 0)) { report(R, A, 'A feast. They ate everything at once, then danced. Food storage remains a theory.'); s.feasts = b.feasts; }
+  if (b.settled && !s.settled) { s.settled = 1; report(R, A, 'They have stopped walking. Settling down: the soil will feel it before they do.'); }
+  if (b.epoch && b.epoch.age !== s.age) { if (s.age) report(R, A, `Their elders speak of a new age: ${b.epoch.age}. Our archive agrees, more or less.`); s.age = b.epoch.age; }
+}
+// ---- arranged events: they never hand over a technique, they only put something in front of curious eyes
+const NUDGES = {
+  lightning: { icon: '⚡', name: 'A lightning strike', what: 'Lightning sets a tree alight near the camp, in plain sight.', why: 'Fire to look at, and maybe to carry home.' },
+  flood:     { icon: '🌊', name: 'A river flood', what: 'The river floods and strips a bank bare near the camp, showing sticky grey earth.', why: 'Clay for curious hands.' },
+  shiny:     { icon: '✨', name: 'A shiny stone', what: 'A brassy stone rolls out of a crumbling bank where the foragers pass.', why: 'Something strange to test.' },
+  dream:     { icon: '🌙', name: 'A strange dream', what: 'Someone dreams of the hardship the band feels most, over and over.', why: 'The question comes to the council sooner.' },
+  stars:     { icon: '🌠', name: 'Falling stars', what: 'A night of shooting stars that nobody will forget.', why: 'Watchers and dreamers think harder for a while.' },
+  herd:      { icon: '🦌', name: 'A wandering herd', what: 'A herd drifts close to the camp and lingers.', why: 'Hunters see their prey up close.' },
+};
+function nudgeBlock(R, k) {
+  const A = alienInit(R), b = R.band; if (!b || b.gone) return 'Nobody left to watch.';
+  if (A.E < 1) return 'Not enough energy yet.';
+  const near = (test, r) => { for (let i = 0; i < R.N; i++) if (dist(R, i, b.camp) <= r && test(i)) return true; return false; };
+  if (k === 'lightning' && !near(i => R.type[i] === 0 && R.bioC[i] > 10 && i !== b.camp, 8)) return 'No tree near the camp to strike.';
+  if (k === 'flood' && !near(i => R.type[i] === 2, 8)) return 'No river near the camp.';
+  if (k === 'shiny' && b.finds.pyrite && b.finds.pyrite.seen) return 'They already have shiny stones.';
+  return '';
+}
+function nudge(R, k) {
+  const A = alienInit(R), b = R.band, why = nudgeBlock(R, k); if (why) return why;
+  const S = R.S, near = (test, r) => { let best = -1, bd = 1e9; for (let i = 0; i < R.N; i++) { const d = dist(R, i, b.camp); if (d <= r && d >= 1 && test(i) && d + R.rnd() * 2 < bd) { bd = d + R.rnd() * 2; best = i; } } return best; };
+  if (k === 'lightning') { const i = near(i => R.type[i] === 0 && R.bioC[i] > 10, 8); R.fires.push({ idx: i, days: 4 }); R.burn[i] = 1; R.lastStrike = i; b.know.sawFire = true; msg(R, 'Out of a clear sky, lightning struck a tree close to camp. It is burning.', 'warn'); }
+  if (k === 'flood') { const i = near(i => R.type[i] === 0 && [i - 1, i + 1, i - S, i + S].some(j => j >= 0 && j < R.N && R.type[j] === 2), 8); if (i >= 0) R.clay[i] = 1; if (typeof noticeSample === 'function') { const p = someAdult(R, b); noticeSample(R, b, 'clay', p ? nameOf(R, p) : null); } msg(R, 'The river rose in the night and tore a bank open. Grey sticky earth shows where it was.', 'info'); }
+  if (k === 'shiny') { const e = b.finds.pyrite || (b.finds.pyrite = { n: 0, tests: {}, known: false, day: R.day }); e.n += 2; if (!e.seen) { e.seen = true; } const p = someAdult(R, b); msg(R, `${p ? nameOf(R, p) : 'A forager'} picked up two heavy brassy stones that were lying on the path, as if someone had left them there.`, 'info'); }
+  if (k === 'dream') { const f = b.felt || feltNeeds(R, b); const need = Object.keys(f).sort((x, y) => f[y] - f[x])[0]; const p = someAdult(R, b); b.wonder = b.wonder || {}; b.wonder[need] = Math.max(b.wonder[need] || 0, WONDER_AT); if (p) xp(p, NEED_DISC[need] || 'thought', 25); msg(R, `${p ? nameOf(R, p) : 'Someone'} woke up shaking from a dream about ${({ hunger: 'empty bellies', cold: 'the cold', spoil: 'rotting food', dark: 'long dark nights', sick: 'the sick', danger: 'beasts in the dark', hunt: 'prey that gets away', carry: 'things too heavy to carry', grief: 'the dead', wet: 'rain on sleeping faces', snow: 'deep snow', river: 'the river', thirst: 'thirst', neighbours: 'strangers' })[need] || 'something strange'}.`, 'info'); }
+  if (k === 'stars') { for (const p of b.people) if (p.age >= 12) { xp(p, 'nature', 8); xp(p, 'thought', 5); xp(p, 'spirit', 5); } msg(R, 'A night of falling stars. Nobody slept; everyone talked about what it could mean.', 'good'); }
+  if (k === 'herd') { const h = R.herds.filter(h => h.C > .01).sort((x, y) => dist(R, x.idx, b.camp) - dist(R, y.idx, b.camp))[0]; const i = near(i => R.type[i] === 0 && R.herbC[i] > .2, 4); if (h && i >= 0) h.idx = i; msg(R, 'A herd wandered right up to the camp and grazed there, unafraid.', 'info'); }
+  // being noticed: too many coincidences close together and the band starts to wonder who is behind them
+  const recent = A.used.filter(u => R.day - u.d < 720).length;
+  A.E -= 1; A.notice += .3 + .25 * recent; A.used.push({ d: R.day, k });
+  beliefStep(R, b, A);
+  report(R, A, `Event arranged: ${NUDGES[k].name.toLowerCase()}. ${A.notice > 1 ? 'Some of them now look up at the sky a lot.' : 'Nobody suspects a thing.'}`);
+  return '';
+}
+const BELIEFS = [
+  { at: .8, t: 'Stories start to go round the fire about watchers in the sky who leave gifts.', fx: 'stories' },
+  { at: 1.4, t: 'The band now holds that sky spirits watch over them. They leave food out at night for them.', fx: 'spirits' },
+  { at: 2.2, t: 'Fear of the sky: some refuse to walk out under the open sky at night, and the council argues about angering the watchers.', fx: 'fear' },
+];
+function beliefStep(R, b, A) {
+  while (A.belief < BELIEFS.length && A.notice >= BELIEFS[A.belief].at) {
+    const B = BELIEFS[A.belief++]; msg(R, B.t, B.fx === 'fear' ? 'warn' : 'info'); report(R, A, `Belief shift detected: ${B.fx}. Note to self: be subtler.`);
+    for (const p of b.people) if (p.age >= 12) xp(p, 'spirit', B.fx === 'stories' ? 6 : 12);
+    if (B.fx === 'fear') b.harm = (b.harm || 0) + .15;
+  }
+}
+const BELIEF_NAME = ['none yet', 'stories of sky watchers', 'sky spirits', 'fear of the sky'];
 
 </script>
 <script>
@@ -7789,7 +8025,9 @@ function drawPlaced(g, t, cx, cy, z, i) {
 const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 function ramp(t, kind) { t = clamp(t, 0, 1); if (kind === 'water') return mix([150, 110, 60], [40, 120, 200], t); if (kind === 'n') return mix([120, 70, 50], [110, 210, 90], t); return mix([170, 150, 90], [20, 110, 40], t); }
 function overlayVal(i) {
-  switch (ui.overlay) {
+  const obs = ui.overlay.startsWith('x:'), key = obs ? ui.overlay.slice(2) : ui.overlay;
+  if (!obs && (key === 'soilW' || key === 'minN') && !(R.band && R.band.land && R.band.land.walk[i])) return null; // only ground they have walked on
+  switch (key) {
     case 'soilW': return [R.soilW[i] / CFG.SOIL_CAP, 'water']; case 'gw': return [R.gw[i] / 1600, 'water'];
     case 'bioC': return [R.bioC[i] / CFG.FOREST_K, 'f']; case 'herbC': return [R.herbC[i] / 1.2, 'f'];
     case 'picked': return [(1 - R.picked[i]) * Math.min(1, R.herbC[i] / .6 + R.bioC[i] / 20), 'f'];
@@ -7866,14 +8104,14 @@ function refreshPanels(force) {
   const b = R.band, doy = R.day % 360;
   $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
   if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
-  $('hWeather').textContent = `${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`;
+  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays();
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
   if (on('pBand') || on('pStores')) refreshBand(force);
   if (on('pFinds')) refreshFinds(force);
   if (on('pTree')) refreshTree(force);
   if (on('pTile')) refreshTile();
   if (on('pTalk')) refreshTalk(force);
-  if (on('pLedger')) refreshLedger();
+  if (on('pLedger')) refreshLedger(force);
   if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}${m.n > 1 ? ` <b>(×${m.n})</b>` : ''}</div>`).join('')}</div>`;
 }
 function refreshBand(force) {
@@ -7892,8 +8130,8 @@ function refreshBand(force) {
       <h3>What you can do best</h3><div id="bCaps"></div>`;
   }
   const keep = b.keep || { r: .5, m: [] };
-  const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n">${fmt(b.food[k] * 1000, 1)} kgC</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
-  $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">At camp</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
+  const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(foodDaysWords(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
+  $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .5)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
   { const fk = b.people.map(p => p.id + (p.mode || '') + (p.role || '') + Math.floor(p.age) + (p.wish ? 'w' : '')).join(',');
     if (force || $('bFolk').dataset.k !== fk) { $('bFolk').dataset.k = fk; const fe = $('bFolk'); fe.innerHTML = '';
@@ -7928,19 +8166,20 @@ function refreshTile() {
   if (!fog().explored[i]) { $('pTile').innerHTML = `<h3>Unexplored</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp. Nobody in the band has been here yet. Move camp toward it to find out what lies there.</p>`; return; }
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : isLake(i) ? 'Lake' : R.type[i] === 2 ? 'River' : isBrook(i) ? (waterChains().some(c => c.spring && c.tiles[0] === i) ? 'A spring' : 'A brook') : R.marsh && R.marsh[i] ? 'A bog: sodden ground and dark pools' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
-  let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · elevation ${fmt(R.elev[i] * 400)} m${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
+  let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · ${R.elev[i] < .2 ? 'low ground' : R.elev[i] < .45 ? 'rolling ground' : R.elev[i] < .7 ? 'up on the hills' : 'high up in the rocks'}${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0) h += `<p><b>${esc(o.name)}</b> camp here: ${o.pop} people${o.fire ? ', with a fire' : ''}. ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
   if (R.type[i] === 2 || isBrook(i)) h += `<p class="note" style="color:var(--ink)">${waterStory(i)}</p>`;
-  if (R.type[i] === 0 && !R.field[i]) h += `<p class="note">Wild food left for foragers: ${fmt((1 - R.picked[i]) * 100)}%.</p>`;
+  if (R.type[i] === 0 && !R.field[i]) h += `<p class="note" title="Observer instruments: ${fmt((1 - R.picked[i]) * 100)}% of wild food left">Wild food for foragers: ${esc(plentyWords(1 - R.picked[i], 1))}.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
     if (R.bioC[i] > 8 && typeof woodsHere === 'function') h += `<p class="note"><b>Trees:</b> ${woodsHere(R, i).join(', ')}</p>`;
     if (R.srcs) h += srcTileHtml(i); else h += `<h3>What could be taken here</h3>` + (can.length ? `<ul class="takes">${can.map(k => { const g = GATHER[k], need = g.need ? Object.entries(g.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : ''; return `<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g.slow ? ' (slow by hand)' : ''}</small>` : ''}</li>`; }).join('')}${R.herbC[i] > .2 ? '<li><b>Food plants</b> <small>roots, leaves, seeds in season</small></li>' : ''}${R.bioC[i] > 15 ? '<li><b>Nuts and berries</b> <small>in late summer and autumn</small></li>' : ''}</ul>` : '<p class="note">Nothing much.</p>');
-    h += `<h3>Stores on this tile</h3><table>${row('Trees and shrubs (carbon)', fmt(R.bioC[i], 1), 'tC')}${row('Grasses and herbs', fmt(R.herbC[i], 2), 'tC')}${row('Dead wood and litter', fmt(R.litC[i], 2), 'tC')}${row('Soil organic carbon', fmt(R.somC[i], 1), 'tC')}${row('Plant-available nitrogen', fmt(R.minN[i], 1), 'kg')}${row('Soil water', fmt(R.soilW[i]), 'mm')}${row('Groundwater', fmt(R.gw[i]), 'mm')}${row('Rain today', fmt(R.fRain[i], 1), 'mm')}</table>`;
+    h += lensTileHtml(R, b, i);
+    h += `<details class="obs"><summary>🛸 Observer instruments</summary><p class="note">Your people know nothing of this.</p><table>${row('Trees and shrubs (carbon)', fmt(R.bioC[i], 1), 'tC')}${row('Grasses and herbs', fmt(R.herbC[i], 2), 'tC')}${row('Dead wood and litter', fmt(R.litC[i], 2), 'tC')}${row('Soil organic carbon', fmt(R.somC[i], 1), 'tC')}${row('Plant-available nitrogen', fmt(R.minN[i], 1), 'kg')}${row('Soil water', fmt(R.soilW[i]), 'mm')}${row('Groundwater', fmt(R.gw[i]), 'mm')}${row('Rain today', fmt(R.fRain[i], 1), 'mm')}</table></details>`;
     const t = b.tiles[i]; if (t) h += `<h3>Put here by your people</h3><p>${Object.entries(t).filter(([k]) => k !== 'C' && t[k] > 0).map(([k, v]) => `${fmt(v)} ${esc(k === 'mat' ? 'woven or hide covers' : itemName(k))}`).join(', ') || 'nothing'}</p>${i === b.camp ? `<p class="note">Shelter here: ${b.shelter || 0} sleeping places. Shelters are designed at the workbench (big work), accepted by the council and then built here. Six or more stones around a fire keep it from wind and rain.</p>` : ''}`;
     // actions
     const placeable = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && k !== 'seeds');
@@ -7952,7 +8191,7 @@ function refreshTile() {
     h += `</div>`;
     if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. At the council, talk a stone or a branch over and suggest piling it up to build.</p>`;
     else if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
-  } else if (R.type[i] === 2) h += `<p>${isLake(i) ? 'Water resting here' : 'Water flowing'}: ${fmt(R.sw[i])} mm. Fish live in the rivers and lakes (whole valley: ${fmt(R.fishC * 1000)} kgC).</p>`;
+  } else if (R.type[i] === 2) h += `<p>🌊 ${isLake(i) ? 'Still water here' : 'The river here: ' + esc(riverWords(R, i))}. 🐟 Fish: ${esc(plentyWords(R.fishC, R.fish0))}.</p><details class="obs"><summary>🛸 Observer instruments</summary><table>${row('Water flowing', fmt(R.sw[i]), 'mm')}${row('Fish in the whole valley', fmt(R.fishC * 1000), 'kgC')}</table></details>`;
   // only rebuild when something changed, so buttons and choices stay usable between game ticks
   const sig = i + '|' + h; if ($('pTile').dataset.sig === sig) return; $('pTile').dataset.sig = sig;
   $('pTile').innerHTML = h;
@@ -7968,7 +8207,8 @@ function refreshTile() {
   on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
 }
-function refreshLedger() {
+function refreshLedger(force) { refreshHub(force); }
+function ledgerHtml() {
   const d = drift(R, planet), L = R.log, o = R.total0;
   const ok = (v, tol) => Math.abs(v) < tol ? '<span style="color:var(--good)">balanced</span>' : `<span style="color:var(--bad)">${v.toExponential(1)}</span>`;
   const row = (n, a, b2, c, e, f) => `<tr><td>${n}</td><td class="n">${a}</td><td class="n">${b2}</td><td class="n">${c}</td><td class="n">${e}</td><td class="n">${f}</td></tr>`;
@@ -7977,7 +8217,7 @@ function refreshLedger() {
   h += row('Carbon', fmt(o.C / 1e3) + 'k', fmt(L.C.in, 1), fmt(L.C.out, 1), fmt(d.t.C / 1e3) + 'k', ok(d.C, .01));
   h += row('Nitrogen', fmt(o.N / 1e6, 2) + 'M', fmt(L.N.in / 1e3, 1) + 'k', fmt(L.N.out / 1e3, 1) + 'k', fmt(d.t.N / 1e6, 2) + 'M', ok(d.N, 1));
   const b = R.band; h += `</table></div><h3>The band's carbon</h3><table><tr><td>Held in food, materials and things made</td><td class="n">${fmt(b.C * 1000, 1)} kgC</td></tr><tr><td>Game animals in the valley</td><td class="n">${fmt(R.herds.reduce((a, h2) => a + h2.C, 0) * 1000)} kgC</td></tr><tr><td>Fish in the rivers</td><td class="n">${fmt(R.fishC * 1000)} kgC</td></tr></table>`;
-  $('pLedger').innerHTML = h;
+  return h;
 }
 
 // ------------------------------------------------------------- fireside: ideas, know-how, unknown finds
@@ -10958,6 +11198,105 @@ function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') 
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
+// ---------------------------------------------------------------- the land as your people see it, and the watchers' observatory
+// lens.js decides what the band can know; this draws it. The observatory is the player's own console: they are an
+// observer from another world, so it alone shows the true numbers, the records over time and the arranged events.
+
+function lensTileHtml(R, b, i) {
+  const P = placeKnow(R, b, i), Kp = KNOW.places;
+  const how = P.dug ? Kp.dug : P.lived ? Kp.lived : P.feel ? Kp.feel : Kp.look;
+  let h = `<h3>What your people see</h3><p class="note">This place is ${esc(how)}${P.lived ? ` (${dur(P.days).replace('about ', 'about ')} close by)` : ''}.${P.feel && !P.lived && !hasWatcher(b) ? ' Live here a while, or have a watcher among you, and they will notice how it changes.' : ''}</p><div class="lens">`;
+  for (const k of TILE_READINGS) {
+    const r = readTile(R, b, i, k); if (!r) continue;
+    if (r.hidden) { h += `<div class="lr hid"><span class="li">${r.icon}</span><span class="lw">${esc(r.hidden)}</span><span class="lm">?</span></div>`; continue; }
+    h += `<div class="lr"><span class="li">${r.icon}</span><span class="lw">${esc(r.words)}${(r.extra || []).map(e => `<small>${esc(e)}</small>`).join('')}</span><span class="lm">${marksOf(r.marks, 4)}</span></div>`;
+  }
+  return h + '</div>';
+}
+
+// the overlay menu: the band's own ways of looking at the land, plus the observers' instruments
+function syncOverlays() {
+  const b = R.band, el = $('overlay'); if (!b || !el) return;
+  const mine = [['picked', 'Where food is'], ['herbC', 'Green places'], ['bioC', 'Trees'], ['soilW', 'Wet ground']];
+  if ((b.fields || []).length) mine.push(['minN', 'Rich earth']); // once they have sown, they start to see which earth is rich
+  const obs = [['picked', 'Food left for foragers'], ['herbC', 'Grass and herb carbon'], ['bioC', 'Tree carbon'], ['soilW', 'Soil water'], ['gw', 'Groundwater'], ['minN', 'Soil nitrogen'], ['rain', 'Rain today']];
+  const sig = mine.map(m => m[0]).join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = `<option value="none">None</option><optgroup label="Your people">${mine.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup><optgroup label="🛸 Observer instruments">${obs.map(([k, n]) => `<option value="x:${k}">${n}</option>`).join('')}</optgroup>`;
+  el.value = [...el.options].some(o => o.value === ui.overlay) ? ui.overlay : 'none'; ui.overlay = el.value;
+}
+
+// ---------------------------------------------------------------- charts
+const HUB_COL = ['#8fd07a', '#f2a43a', '#6fb7e8', '#d77a9a', '#c9c06a', '#a98be0'];
+function chartSvg(H, series, opt = {}) {
+  const W = 300, Ht = 96, pad = 4; if (H.length < 2) return '<p class="note">Not enough observations yet.</p>';
+  let lo = opt.zero === false ? Infinity : 0, hi = -Infinity;
+  for (const s of series) for (const r of H) { const v = s.f(r); if (isFinite(v)) { lo = Math.min(lo, v); hi = Math.max(hi, v); } }
+  const span = opt.minSpan || 1e-9; if (hi - lo < span) { const m = (hi + lo) / 2; lo = opt.zero === false ? m - span / 2 : lo; hi = lo + Math.max(span, hi - lo); } if (!(hi > lo)) hi = lo + 1;
+  const x = k => pad + (W - 2 * pad) * k / (H.length - 1), y = v => Ht - pad - (Ht - 2 * pad) * (v - lo) / (hi - lo);
+  const lines = series.map((s, n) => `<polyline fill="none" stroke="${s.col || HUB_COL[n]}" stroke-width="1.6" points="${H.map((r, k) => `${x(k).toFixed(1)},${y(s.f(r)).toFixed(1)}`).join(' ')}"/>`).join('');
+  const u = opt.unit || '', last = series.map((s, n) => `<span><i style="background:${s.col || HUB_COL[n]}"></i>${esc(s.n)} <b>${fmt(s.f(H[H.length - 1]), opt.d || 0)}${u}</b></span>`).join('');
+  return `<svg viewBox="0 0 ${W} ${Ht}" preserveAspectRatio="none"><text x="${W - 2}" y="10" text-anchor="end">${fmt(hi, opt.d || 0)}${u}</text><text x="${W - 2}" y="${Ht - 3}" text-anchor="end">${fmt(lo, opt.d || 0)}${u}</text>${lines}</svg><div class="hkey">${last}</div>`;
+}
+function hubCard(title, H, series, opt) { return `<div class="hcard"><b>${esc(title)}</b>${chartSvg(H, series, opt)}</div>`; }
+function rate(H, key, scale = 1) { // change of a running total per year, between neighbouring records
+  return H.map((r, k) => { const p = H[Math.max(0, k - 1)], dd = Math.max(1, r.d - p.d); return (r[key] - p[key]) / dd * 360 * scale; });
+}
+function pyramidSvg(b) {
+  const bins = [0, 0, 0, 0, 0, 0], nm = ['0–5', '6–11', '12–19', '20–34', '35–49', '50+'], cuts = [6, 12, 20, 35, 50];
+  for (const p of b.people) bins[step5(cuts, p.age)]++;
+  const mx = Math.max(1, ...bins);
+  return `<div class="pyr">${bins.map((n, k) => `<div><span>${nm[k]}</span><i style="width:${n / mx * 100}%"></i><b>${n}</b></div>`).reverse().join('')}</div>`;
+}
+
+let hubTab = 'civ';
+function refreshHub(force) {
+  const el = $('pLedger'), A = alienInit(R), b = R.band, H = A.hist; if (!b) return;
+  const tick = R.day + '|' + hubTab; if (!force && el.dataset.tick === tick) return; el.dataset.tick = tick; // redraw at most once a game day
+  const tabs = [['civ', 'The species'], ['planet', 'The planet'], ['arrange', 'Arrange an event'], ['cons', 'Conservation'], ['log', 'Mission log']];
+  let h = `<div class="htabs">${tabs.map(([k, n]) => `<button data-h="${k}" class="${hubTab === k ? 'on' : ''}">${n}</button>`).join('')}</div>`;
+  if (hubTab === 'civ') {
+    const fr = rate(H, 'fuelC', 1000), br = rate(H, 'births'), dr = rate(H, 'deaths');
+    const H2 = H.map((r, k) => Object.assign({}, r, { _fuel: fr[k], _b: br[k], _d: dr[k] }));
+    h += `<p class="note">Specimens of the upright species in your valley. They do not know you are watching.</p><div class="hgrid">`;
+    h += `<div class="hcard"><b>Age pyramid now</b>${pyramidSvg(b)}</div>`;
+    h += hubCard('Population', H, [{ n: 'all', f: r => r.pop }, { n: 'children', f: r => r.kids }, { n: 'elders', f: r => r.elders }, { n: 'neighbours', f: r => r.others }]);
+    h += hubCard('Births and deaths (per year)', H2, [{ n: 'births', f: r => r._b }, { n: 'deaths', f: r => r._d }], { d: 1 });
+    h += hubCard('Food stocks (days for everyone)', H, [{ n: 'stored', f: r => r.foodDays }], { d: 1 });
+    h += hubCard('Energy use (kgC per day)', H2, [{ n: 'food eaten', f: r => r.eatC * 1000 }, { n: 'firewood', f: r => r._fuel / 360 }], { d: 2 });
+    h += hubCard('Basic needs met', H, [{ n: 'all needs', f: r => r.needs * 100 }, { n: 'fed', f: r => r.fed * 100 }, { n: 'warm', f: r => r.warm * 100 }], { unit: '%' });
+    h += hubCard('Knowledge held', H, [{ n: 'techniques', f: r => r.techs }, { n: 'skills in heads', f: r => r.skills }, { n: 'the wise', f: r => r.wise }]);
+    h += hubCard('Culture', H, [{ n: 'feasts', f: r => r.feasts }, { n: 'burials', f: r => r.burials }]);
+    h += hubCard('Land they have changed', H, [{ n: 'cleared or sown', f: r => r.cleared * 100 }, { n: 'fields', f: r => r.fields }], { unit: '', d: 1 });
+    h += '</div>';
+  } else if (hubTab === 'planet') {
+    const ppm = planetPPM(planet);
+    h += `<p class="note">The valley's stores and flows, and the whole planet's air. Global CO₂ is ${fmt(ppm, 1)} ppm; the specimens have not touched it yet.</p><div class="hgrid">`;
+    h += hubCard('Carbon in living plants (tC)', H, [{ n: 'trees', f: r => r.bio }, { n: 'grass and herbs', f: r => r.herb }], { zero: false, minSpan: 100 });
+    h += hubCard('Carbon in dead wood and soil (tC)', H, [{ n: 'dead wood', f: r => r.lit }, { n: 'soil', f: r => r.som }]);
+    h += hubCard('Carbon in the air above the valley (tC)', H, [{ n: 'air', f: r => r.air }], { zero: false, minSpan: 100 });
+    h += hubCard('Water cycle: soil and groundwater (mm)', H, [{ n: 'soil water', f: r => r.soilW }, { n: 'groundwater', f: r => r.gw }]);
+    h += hubCard('Rain (mm per day)', H, [{ n: 'rain', f: r => r.rain }], { d: 1 });
+    h += hubCard('Nitrogen ready for plants (kg)', H, [{ n: 'soil nitrogen', f: r => r.minN }]);
+    h += hubCard('Climate', H, [{ n: 'valley °C', f: r => r.T }, { n: 'planet mean °C', f: r => r.globalT }], { zero: false, d: 1, minSpan: 4 });
+    h += hubCard('Air CO₂ (ppm)', H, [{ n: 'planet', f: r => r.ppm }], { zero: false, d: 1, minSpan: 10 });
+    h += hubCard('Forest cover', H, [{ n: 'forest', f: r => r.forest * 100 }], { unit: '%' });
+    h += hubCard('Animals (kgC)', H, [{ n: 'game herds', f: r => r.herds * 1000 }, { n: 'fish', f: r => r.fish * 1000 }]);
+    h += hubCard('Wildfires burning', H, [{ n: 'tiles on fire', f: r => r.fires }]);
+    h += '</div>';
+  } else if (hubTab === 'arrange') {
+    const full = Math.floor(A.E), part = A.E - full;
+    h += `<p class="note">Our rules: we watch, we do not teach. Now and then we may arrange something that looks like chance, to put a thing in front of curious eyes. The specimens still have to work it out themselves. Each event costs a charge, and too many coincidences get noticed.</p>`;
+    h += `<div class="hstat"><span>Energy</span><b>${'◆'.repeat(full)}${part > .02 ? `<i style="opacity:${.25 + part * .6}">◆</i>` : ''}${'◇'.repeat(Math.max(0, NUDGE_MAX - full - (part > .02 ? 1 : 0)))}</b><small>${A.E >= NUDGE_MAX ? 'full' : `next charge in ${dur((1 - part) * NUDGE_RECHARGE)}`}</small></div>`;
+    h += `<div class="hstat"><span>How much they suspect</span><b><i class="sus" style="width:${Math.min(100, A.notice / 2.4 * 100)}%"></i></b><small>beliefs so far: ${BELIEF_NAME[A.belief]}</small></div>`;
+    h += `<div class="nudges">${Object.entries(NUDGES).map(([k, N]) => { const why = nudgeBlock(R, k); return `<button data-n="${k}" ${why ? 'disabled' : ''} title="${esc(why || N.why)}"><span>${N.icon}</span><b>${esc(N.name)}</b><small>${esc(N.what)}</small><small class="why">${esc(why || N.why)}</small></button>`; }).join('')}</div>`;
+    if (A.used.length) h += `<p class="note">Arranged so far: ${A.used.map(u => `${NUDGES[u.k].icon} year ${Math.floor(u.d / 360) + 1}`).join(', ')}.</p>`;
+  } else if (hubTab === 'cons') h += ledgerHtml();
+  else h += `<div class="log">${A.reports.map(r => `<div>Y${Math.floor(r.d / 360) + 1}: ${esc(r.t)}</div>`).join('') || '<div>Nothing to report yet.</div>'}</div>`;
+  const sig = h + (hubTab === 'arrange' ? A.E.toFixed(2) : ''); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = h;
+  el.querySelectorAll('[data-h]').forEach(x => x.onclick = () => { hubTab = x.dataset.h; refreshHub(true); });
+  el.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { const m = nudge(R, x.dataset.n); toast(m || 'Arranged. Now we watch.'); ui.dirty = true; refreshPanels(true); });
+}
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
