@@ -256,7 +256,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .shviews{display:flex;gap:12px;padding:10px 12px;flex-wrap:wrap;align-items:flex-start}.shv{flex:1 1 360px;min-width:0;max-width:520px}.shv canvas{display:block;border-radius:10px;touch-action:none}#shTopV{cursor:crosshair}#shSideV{cursor:ew-resize}
 .shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
 #sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
-@media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 11%;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}}
+@media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 11%;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}#shSideV{touch-action:pan-y}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
 </style>
 </head>
 <body>
@@ -10400,7 +10400,7 @@ function renderShelter() {
 // ------------------------------------------------------------------ top view
 function shTopXY(cvW) { const s = cvW / SHV.m; return [s, x => cvW / 2 + x * s, y => cvW / 2 + y * s]; }
 function drawShTop() {
-  const b = R.band, d = shCur(), S = ui.sh, J = S.J, el = $('shTopV'), W = el.parentElement.clientWidth ? Math.min(420, el.parentElement.clientWidth) : 380, g = shCv(el, W, W), [s, X, Y] = shTopXY(W);
+  const b = R.band, d = shCur(), S = ui.sh, J = S.J, el = $('shTopV'), W = shViewW(el, 420, 380), g = shCv(el, W, W), [s, X, Y] = shTopXY(W);
   g.fillStyle = '#5c6e3e'; g.fillRect(0, 0, W, W); for (let k = 0; k < 140; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,200,.06)'; g.fillRect(hash2(k, 1, 3) * W, hash2(k, 2, 3) * W, 6, 2); }
   g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; for (let m = -3; m <= 3; m++) { g.beginPath(); g.moveTo(X(m), 0); g.lineTo(X(m), W); g.moveTo(0, Y(m)); g.lineTo(W, Y(m)); g.stroke(); }
   // a person lying down, for scale (1.6 m), and the west wind
@@ -10471,7 +10471,7 @@ function shTopInput() {
 function shProj(W, H, rot) { const s = Math.min(W / 7, H / 3.6), c = Math.cos(rot), sn = Math.sin(rot), gy = H * .8;
   return (q) => { const x = q[0] * c - q[1] * sn, dpt = q[0] * sn + q[1] * c; return [W / 2 + x * s, gy - q[2] * s + dpt * s * .3, dpt]; }; }
 function drawShSide(rainT) {
-  const d = shCur(), S = ui.sh, J = S.J, el = $('shSideV'), W = el.parentElement.clientWidth ? Math.min(520, el.parentElement.clientWidth) : 460, H = Math.round(W * .62), g = shCv(el, W, H), P = shProj(W, H, S.rot);
+  const d = shCur(), S = ui.sh, J = S.J, el = $('shSideV'), W = shViewW(el, 520, 460), H = Math.round(W * .62), g = shCv(el, W, H), P = shProj(W, H, S.rot);
   const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, rainT ? '#56636a' : '#9cc4d8'); sky.addColorStop(1, rainT ? '#7d8a84' : '#d8e6d4'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   g.fillStyle = '#6a7a46'; g.beginPath(); const gr = []; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283; gr.push(P([Math.cos(a) * 3.3, Math.sin(a) * 3.3, 0])); } gr.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
   // everything as depth-sorted pieces
@@ -10511,6 +10511,8 @@ function shThumb(cv, d, s) { const dpr = devicePixelRatio || 1; cv.width = cv.he
   g.strokeStyle = '#c9a56e'; g.lineWidth = 1.2; for (const p of d.parts) if (p.k === 'pole' || p.k === 'log') { const a = P([p.x, p.y, 0]), c = P(shTip(p)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); }
   if (!d.parts.length) shIcon(g, 'stand', s / 2, s / 2, s / 36); }
 if (window.__game) Object.assign(window.__game, { openShelter, shRainLoop, shCur, shJudge, shDesigns, shStartBuild, cDecideShelter: typeof cDecideShelter === 'function' ? cDecideShelter : null }); // for tests
+// on a phone the views leave a strip free on each side, so a thumb there scrolls the page instead of drawing
+function shViewW(el, max, dflt) { const cw = el.parentElement.clientWidth; if (!cw) return dflt; return Math.min(max, innerWidth <= 900 ? cw - 76 : cw); }
 // ------------------------------------------------------------- the council around the fire (UI)
 // The scene: your own people sitting in a circle at night, each with their side on the topic. Below: what lies by the
 // fire to be talked over, what is being said, and what the band decides. council.js holds the rules.

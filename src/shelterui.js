@@ -74,7 +74,7 @@ function renderShelter() {
 // ------------------------------------------------------------------ top view
 function shTopXY(cvW) { const s = cvW / SHV.m; return [s, x => cvW / 2 + x * s, y => cvW / 2 + y * s]; }
 function drawShTop() {
-  const b = R.band, d = shCur(), S = ui.sh, J = S.J, el = $('shTopV'), W = el.parentElement.clientWidth ? Math.min(420, el.parentElement.clientWidth) : 380, g = shCv(el, W, W), [s, X, Y] = shTopXY(W);
+  const b = R.band, d = shCur(), S = ui.sh, J = S.J, el = $('shTopV'), W = shViewW(el, 420, 380), g = shCv(el, W, W), [s, X, Y] = shTopXY(W);
   g.fillStyle = '#5c6e3e'; g.fillRect(0, 0, W, W); for (let k = 0; k < 140; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,200,.06)'; g.fillRect(hash2(k, 1, 3) * W, hash2(k, 2, 3) * W, 6, 2); }
   g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; for (let m = -3; m <= 3; m++) { g.beginPath(); g.moveTo(X(m), 0); g.lineTo(X(m), W); g.moveTo(0, Y(m)); g.lineTo(W, Y(m)); g.stroke(); }
   // a person lying down, for scale (1.6 m), and the west wind
@@ -145,7 +145,7 @@ function shTopInput() {
 function shProj(W, H, rot) { const s = Math.min(W / 7, H / 3.6), c = Math.cos(rot), sn = Math.sin(rot), gy = H * .8;
   return (q) => { const x = q[0] * c - q[1] * sn, dpt = q[0] * sn + q[1] * c; return [W / 2 + x * s, gy - q[2] * s + dpt * s * .3, dpt]; }; }
 function drawShSide(rainT) {
-  const d = shCur(), S = ui.sh, J = S.J, el = $('shSideV'), W = el.parentElement.clientWidth ? Math.min(520, el.parentElement.clientWidth) : 460, H = Math.round(W * .62), g = shCv(el, W, H), P = shProj(W, H, S.rot);
+  const d = shCur(), S = ui.sh, J = S.J, el = $('shSideV'), W = shViewW(el, 520, 460), H = Math.round(W * .62), g = shCv(el, W, H), P = shProj(W, H, S.rot);
   const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, rainT ? '#56636a' : '#9cc4d8'); sky.addColorStop(1, rainT ? '#7d8a84' : '#d8e6d4'); g.fillStyle = sky; g.fillRect(0, 0, W, H);
   g.fillStyle = '#6a7a46'; g.beginPath(); const gr = []; for (let k = 0; k < 32; k++) { const a = k / 32 * 6.283; gr.push(P([Math.cos(a) * 3.3, Math.sin(a) * 3.3, 0])); } gr.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill();
   // everything as depth-sorted pieces
@@ -185,3 +185,5 @@ function shThumb(cv, d, s) { const dpr = devicePixelRatio || 1; cv.width = cv.he
   g.strokeStyle = '#c9a56e'; g.lineWidth = 1.2; for (const p of d.parts) if (p.k === 'pole' || p.k === 'log') { const a = P([p.x, p.y, 0]), c = P(shTip(p)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); }
   if (!d.parts.length) shIcon(g, 'stand', s / 2, s / 2, s / 36); }
 if (window.__game) Object.assign(window.__game, { openShelter, shRainLoop, shCur, shJudge, shDesigns, shStartBuild, cDecideShelter: typeof cDecideShelter === 'function' ? cDecideShelter : null }); // for tests
+// on a phone the views leave a strip free on each side, so a thumb there scrolls the page instead of drawing
+function shViewW(el, max, dflt) { const cw = el.parentElement.clientWidth; if (!cw) return dflt; return Math.min(max, innerWidth <= 900 ? cw - 76 : cw); }
