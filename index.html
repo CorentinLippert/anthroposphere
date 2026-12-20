@@ -9968,7 +9968,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'spin', 'hold', 'move', 'turn', 'press', 'blow', 'twist', 'wrap', 'weave', 'dig', 'erase'];
+const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'dig', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
@@ -10037,6 +10037,9 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   if (m === 'place') { g.beginPath(); g.moveTo(-6, 10); g.lineTo(-6, -4); g.lineTo(-3, -10); g.lineTo(0, -4); g.lineTo(3, -10); g.lineTo(6, -4); g.lineTo(6, 10); g.closePath(); g.stroke(); }
   else if (m === 'move') tqArrow(g, -11, 6, 22, -12, 2.5, '#f2a43a');
   else if (m === 'turn') tqLoops(g, 0, 0, 1.5);
+  else if (m === 'rub') { g.strokeStyle = '#c9a56e'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke(); // a stick between two flat palms, sliding past each other
+    g.fillStyle = '#e9c9a0'; g.strokeStyle = '#7a5a3a'; g.lineWidth = 1; for (const [sx, dy] of [[-1, -2], [1, 2]]) { g.beginPath(); g.ellipse(sx * 5.5, dy, 4, 8, sx * .15, 0, 7); g.fill(); g.stroke(); }
+    g.strokeStyle = '#8fd07a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-12, -9); g.lineTo(-12, 1); g.moveTo(-14, -6); g.lineTo(-12, -9); g.lineTo(-10, -6); g.moveTo(12, 9); g.lineTo(12, -1); g.moveTo(14, 6); g.lineTo(12, 9); g.lineTo(10, 6); g.stroke(); }
   else if (m === 'press') { tqArrow(g, 0, -11, 0, 16, 5, '#e07a3a'); g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(-10, 10); g.lineTo(10, 10); g.stroke(); }
   else if (m === 'spin') { g.beginPath(); g.arc(0, 0, 9, -2.6, 1.9); g.stroke(); g.beginPath(); g.moveTo(-4, 9); g.lineTo(-10, 6); g.lineTo(-4, 2); g.stroke(); }
   else if (m === 'hold') tqHand(g, 0, 0, 1.1, '#efe6d0');
@@ -10181,7 +10184,7 @@ function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr =
   if (tqFar(R, b, t)) { g.fillStyle = 'rgba(20,18,16,.45)'; g.fillRect(0, 0, TQ_DW, TQ_DH); } }
 // ---------------------------------------------------------------- the screen
 function renderTech() {
-  const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; Q.mode = Q.mode || 'place';
+  const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; Q.mode = Q.mode === 'turn' || Q.mode === 'twist' ? 'rub' : Q.mode || 'place';
   const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const seen = tqSeen(t); const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + (m.draft && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
@@ -10190,7 +10193,7 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
     const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
@@ -10215,6 +10218,11 @@ function renderTech() {
     let drag = null; const preR = ideal.log[i];
     const redraw = () => { tqPanel(cv, t, i, preR, { fresh: !tqAllSeenBefore(seen, i) }); tqDrawing(cvD, t, ideal, i); };
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e);
+      if (Q.mode === 'rub') { const pc = o => o && o.ref !== 'air' ? ((preR && preR.pre[o.ref]) || tqFresh(o.ref, true, () => .5)) : null, hard = o => { const q = pc(o), M = q && TQ_MAT[q.mat] || {}; return q && !M.soft && !M.fibre; };
+        let o0 = tqHitObj(t, i, preR, p.x, p.y); if (!hard(o0)) { const nb = st.objs.filter(hard).map(o => [o, Math.hypot(o.x - p.x, o.y - p.y)]).filter(([, d]) => d < 40).sort((a, c) => a[1] - c[1])[0]; if (nb && !(o0 && pc(o0))) o0 = nb[0]; } // starting the circle just beside a stick still twirls it
+        const p0 = o0 && o0.ref !== 'air' ? ((preR && preR.pre[o0.ref]) || tqFresh(o0.ref, true, () => .5)) : null, M0 = p0 && TQ_MAT[p0.mat] || {};
+        if (!p0 || M0.soft || M0.fibre) { st.g = st.g || []; const gs = { k: 'twist', pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // on fibres: twist them into cord
+        tqCap(cv, e); if (Q.run) Q.run = null; drag = { o: o0, x0: p.x, y0: p.y, ox: o0.x, oy: o0.y, ang: Math.atan2(p.y - o0.y, p.x - o0.x), sweep: 0 }; return; } // on a stick: twirl it
       if (TQ_GCOL[Q.mode]) { st.g = st.g || []; const gs = { k: Q.mode, pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // a stroke of the hand: twist, wrap, weave, dig
       if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
       let o = tqHitObj(t, i, preR, p.x, p.y);
@@ -10229,7 +10237,7 @@ function renderTech() {
       else if (Q.mode === 'move' || Q.mode === 'blow') { let dx = p.x - o.x, dy = p.y - o.y; const L = Math.hypot(dx, dy); if (L > 160) { dx *= 160 / L; dy *= 160 / L; } o.mv = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'press') { let dx = (p.x - o.x) / .6, dy = (p.y - o.y) / .6; const L = Math.hypot(dx, dy); if (L > 90) { dx *= 90 / L; dy *= 90 / L; } o.pr = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'spin') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.ang = a; o.a = ((o.a || 0) + d) % 6.283; }
-      else if (Q.mode === 'turn') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
+      else if (Q.mode === 'turn' || Q.mode === 'rub') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
       redraw(); });
     cv.addEventListener('pointerup', () => { if (!drag) return; if (drag.gs) { const gs = drag.gs; drag = null; if (gs.pts.length < 3 || tqStrokeLen(gs.pts) < 14) st.g.splice(st.g.indexOf(gs), 1); return tqEdited(t); } const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'place') tqPut(t, i, preR, o);
