@@ -399,7 +399,7 @@ function stepDay(R, planet, spinup) {
     for (const m of R.machines) { m.firedToday = 0; if (m.repeat && !m.cracked && R.set && !R.set.dead) autoRun(R, m); }
     if (doy % 30 === 0) neighbourStep(R, planet);
     if (doy % 30 === 15) record(R, planet);
-    if (!R.prehistory) checkGoals(R); else if (typeof bandStep === 'function') bandStep(R, planet);
+    if (!R.prehistory) checkGoals(R); else if (typeof bandStep === 'function') { try { bandStep(R, planet); } catch (e) { R.lastErr = e; if (typeof console !== 'undefined') console.error(e); } } // one broken part of the day must not stop the clock
   }
   R.day++;
 }

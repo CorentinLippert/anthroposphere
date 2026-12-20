@@ -857,17 +857,19 @@ function frame(now) {
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
   const busy = $('planet').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
-  if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) {
+  const guard = (k, f) => { try { f(); } catch (e) { showErr(k, e); } }; // if one part fails, the rest of the game keeps running and the error is shown
+  if (R && R.lastErr) { showErr('day', R.lastErr); R.lastErr = null; }
+  if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) guard('time', () => {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0; if (ui.skip && R.band) { if (R.day >= (R.band.nextMeet || 0) || R.band.metDay === R.day) ui.skip = false; else ui.acc = Math.max(ui.acc, Math.min(48, R.band.nextMeet - R.day)); } // skipping to the council: whole hours pass each frame
-    while (ui.acc >= 1 && n < 64) { stepDay(R, planet); ui.acc -= 1; n++; }
+    while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; if ((b.tries || 0) > 0 && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${b.tries} ${b.tries === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
-  }
-  if (R && R.band && !busy) stepPeople(dt);
-  if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; drawCircleScene($('lHero'), R.band); } }
-  if (R && !busy && now - (ui.drawn || 0) > 40) { drawIso(now); ui.drawn = now; }
-  if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; refreshPanels(); }
+  });
+  if (R && R.band && !busy) guard('people', () => stepPeople(dt));
+  if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
+  if (R && !busy && now - (ui.drawn || 0) > 40) { ui.drawn = now; guard('map', () => drawIso(now)); }
+  if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; guard('panels', () => refreshPanels()); }
 }
 addEventListener('resize', () => { if ($('planet').classList.contains('on')) drawPlanet(); });
 new ResizeObserver(() => { if ($('planet').classList.contains('on')) drawPlanet(); }).observe(pcan);
@@ -944,4 +946,8 @@ function drawOtherCamp(g, o, cx, cy, z, t) {
   if (o.fire) { const [fx, fy] = tp(cx, cy, z, .6, .6); flame(g, fx, fy, z * .4, t); }
   if (z >= 16) { const l = `${o.name} · ${o.pop}`; g.font = `600 ${Math.max(11, Math.min(15, z * .3))}px Inter, system-ui, sans-serif`; const w = g.measureText(l).width; g.fillStyle = 'rgba(10,14,12,.7)'; g.fillRect(cx - w / 2 - 6, cy - z * .95, w + 12, 20); g.fillStyle = '#f3ecd9'; g.textAlign = 'center'; g.fillText(l, cx, cy - z * .95 + 14); g.textAlign = 'start'; }
 }
+// a small red note at the bottom when something breaks, so it can be reported (each different error once)
+function showErr(k, e) { const m = `${k}: ${e && e.message || e} ${(e && e.stack || '').split('\n')[1] || ''}`.trim(); ui.errs = ui.errs || new Set(); if (ui.errs.has(m)) return; ui.errs.add(m); console.error(e);
+  let el = $('errBar'); if (!el) { el = document.createElement('div'); el.id = 'errBar'; el.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99;background:#5a1e16;color:#ffd9cc;border:1px solid #c0563c;border-radius:8px;padding:6px 10px;font:12px/1.35 monospace;max-height:30vh;overflow:auto'; el.onclick = () => el.remove(); document.body.appendChild(el); }
+  el.insertAdjacentHTML('beforeend', `<div>⚠ ${esc(m.slice(0, 300))}</div>`); }
 }
