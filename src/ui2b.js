@@ -501,7 +501,7 @@ function tileAt(e) {
   return -1;
 }
 let drag = null;
-map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false }; map.setPointerCapture(e.pointerId); });
+map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch: e.pointerType !== 'mouse' }; map.setPointerCapture(e.pointerId); });
 map.addEventListener('pointermove', e => {
   if (!R) return;
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
@@ -509,7 +509,7 @@ map.addEventListener('pointermove', e => {
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => srcTipAt(e, -1));
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
