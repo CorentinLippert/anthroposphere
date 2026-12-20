@@ -18,6 +18,7 @@ function fog() {
   F.seen.fill(0); F.t = now; const S = R.S;
   const look = (cx, cy, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const x = Math.floor(cx) + dx, y = Math.floor(cy) + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; F.seen[i] = 1; F.explored[i] = 1; } };
   const b = R.band; if (b && !b.gone) { look(b.camp % S + .5, ((b.camp / S) | 0) + .5, 8); for (const p of b.people) if (p.v) look(p.v.x, p.v.y, p.age >= 12 ? 3 : 2); }
+  if (b && b.seen && b.seen.length === R.N) for (let i = 0; i < R.N; i++) { if (b.seen[i]) F.explored[i] = 1; else if (F.explored[i]) b.seen[i] = 1; } // what the band knows and what the player has seen are one map
   R._fog = F; return F;
 }
 // ------------------------------------------------------------- isometric view
@@ -386,6 +387,7 @@ function drawIso(now) {
       if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
+  if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
@@ -603,7 +605,7 @@ function refreshBand(force) {
       for (const p of b.people.slice().sort((x, y) => (y.age >= 12) - (x.age >= 12) || x.id - y.id)) { if (typeof initVillager === 'function') initVillager(R, b, p);
         const bt = document.createElement('button'); bt.textContent = nameOf(R, p); bt.onclick = () => selectVillager(p);
         const a1 = document.createElement('small'); a1.textContent = `${Math.floor(p.age)} · ${p.age < 12 ? 'child' : p.role === 'order' ? 'on an order' : p.role === 'idle' ? 'no job' : (JOB_NAME[p.role] || p.role || '').toLowerCase()}${p.wish ? ' · has a wish' : ''}`;
-        const a2 = document.createElement('small'); a2.textContent = p.age < 12 ? '' : { auto: 'autopilot', pin: 'assigned', order: 'ordered' }[p.mode || 'auto']; fe.append(bt, a1, a2); } } }
+        const a2 = document.createElement('small'); a2.textContent = p.age < 12 ? '' : { auto: 'own will', pin: p.area ? 'own area' : 'assigned', order: 'ordered' }[p.mode || 'auto']; fe.append(bt, a1, a2); } } }
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
   const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
   if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
@@ -884,7 +886,7 @@ function frame(now) {
 addEventListener('resize', () => { if ($('planet').classList.contains('on')) drawPlanet(); });
 new ResizeObserver(() => { if ($('planet').classList.contains('on')) drawPlanet(); }).observe(pcan);
 drawPlanet(); setLegend();
-window.__game = { get R() { return R; }, get planet() { return planet; }, get ui() { return ui; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay };
+window.__game = { get R() { return R; }, get planet() { return planet; }, get ui() { return ui; }, cam, centerOn, openTech, closeTech, renderTech, tqPlay, setArea, selectVillager };
 requestAnimationFrame(frame);
 // the wise: who has become enlightened, and who is getting close; design work is reached through them
 function renderWise(b) {

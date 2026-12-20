@@ -43,6 +43,7 @@ function aptScore(p, d) { const A = DISC_APT[d] || []; if (!A.length || !p.apt) 
 function xpMult(p, d) {
   if (!p.apt) return 1; let m = .4 + .2 * aptScore(p, d); // 1 star .6, 3 stars 1.0, 5 stars 1.4
   for (const t of p.traits || []) m *= (TRAIT_XP[t] || {})[d] || 1;
+  if (p.mode === 'pin') m *= 1.5; // work the player chose for them, day after day, teaches more than odd jobs
   return m * (.75 + .4 * (p.mood == null ? .7 : p.mood)); // a happy person learns faster
 }
 function moment(R, b, p, kind, title, text) { (b.moments = b.moments || []).push({ day: R.day, kind, title, text, id: p.id, snap: { id: p.id, sex: p.sex, age: p.age, name: p.name, health: p.health, apt: p.apt, traits: p.traits } }); if (b.moments.length > 6) b.moments.shift(); }
@@ -94,7 +95,8 @@ function assignRoles(b) {
 }
 function pinPerson(R, b, p, job) { // the player keeps this person on one job
   initVillager(R, b, p); endOrder(R, b, p, true);
-  if (!job) { p.mode = 'auto'; p.pin = null; b._roleSig = null; return; }
+  if (!job) { p.mode = 'auto'; p.pin = null; p.area = null; b._roleSig = null; return; }
+  if (p.area) p.area.job = job;
   if (p.role !== job) { // move one place in the job counts so the band's totals still add up
     const n = adults(b); let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
     if (sum >= n) { const from = p.role in b.jobs && b.jobs[p.role] > 0 ? p.role : JOB_ORDER.filter(j => j !== job && b.jobs[j] > 0).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; if (from) b.jobs[from]--; }
@@ -153,6 +155,7 @@ function deliverOrder(R, b, p) {
       got = takeFromWorld(R, o.mat, o.idx, Math.round(got * 10) / 10); if (got > 0) { addItem(b, o.mat, got); text = `${nm} brought back ${Math.round(got * 10) / 10} ${typeof itemName === 'function' ? itemName(o.mat).toLowerCase() : o.mat}.`; xp(p, 'gather', .5 * xpMult(p, 'gather')); }
       else text = `${nm} found nothing left to take there.`; }
   }
+  if ((o.kind === 'scout' || o.kind === 'go') && typeof reveal === 'function') { const n = o.idx >= 0 ? reveal(R, b, o.idx, o.kind === 'scout' ? 9 : 4) : scoutOut(R, b, null, 8) >= 0 ? 1 : 0; if (o.kind === 'scout' && n > 0) text = `${nm} is back from scouting and tells of new land.`; }
   if (o.kind === 'scout') { xp(p, 'nature', (o.kind === 'scout' ? 1.5 : .5) * xpMult(p, 'nature'));
     const curious = (p.traits || []).includes('curious') ? 2 : 1;
     if (R.rnd() < (o.kind === 'scout' ? .35 : .12) * curious) { const ks = Object.keys(GATHER).filter(m => !matState(b, m) && growsHere(R, m) && matNear(R, o.idx >= 0 ? o.idx : b.camp, m, 6)[0] >= 0);

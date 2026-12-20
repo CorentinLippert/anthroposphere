@@ -128,6 +128,40 @@ function tileTags(R, i) {
   else for (const j of nbrs8(R, i)) if (R.type[j] === 1 || R.type[j] === 2) { t.push('wet'); if (!t.includes('stony')) t.push('stony'); break; }
   return t;
 }
+// ---- who works where. People keep their own will (they choose their spot round camp), but the player can give
+// someone a job and a work area of their own (Banished-style). Skill in the discipline makes the work go better.
+function workArea(b, p) { return p && p.mode === 'pin' && p.area ? p.area : null; }
+function workerSkill(p, d) { if (!p) return 1; const x = (p.xp || {})[d] || 0; return .8 + .4 * Math.min(1, x / (typeof WISE_XP !== 'undefined' ? WISE_XP : 110)) + (p.enl && p.enl[d] ? .15 : 0); }
+// the people on a job (people with no person yet, in a fresh world, count as plain hands)
+function workersOf(b, job) { const l = b.people.filter(p => p.age >= 12 && p.role === job); while (l.length < (b.jobs[job] || 0)) l.push(null); return l; }
+// a long walk out and back eats into the day
+function walkShare(R, b, c) { return 1 / (1 + Math.max(0, dist(R, c, b.camp) - 4) / 8); }
+// ---- what the band has seen with its own eyes: only there do they know where to find things
+function seenInit(R, b) { if (!b.seen || b.seen.length !== R.N) { b.seen = new Uint8Array(R.N); reveal(R, b, b.camp, 7); } return b.seen; }
+function reveal(R, b, c, r) { if (!b.seen) b.seen = new Uint8Array(R.N); const S = R.S, x0 = c % S, y0 = (c / S) | 0; let n = 0;
+  for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (!b.seen[i]) { b.seen[i] = 1; n++; } } return n; }
+const seenBy = (R, i) => !R.band || !R.band.seen || !!R.band.seen[i];
+// someone of their own will walks out to look for what the band lacks (or the player sent a scout)
+function scoutStep(R, b) {
+  if (R.day % TICKS_PER_DAY !== 5) return; const caps = b.caps || {};
+  const lack = Object.keys(b.wish).filter(k => (b.items[k] || 0) < b.wish[k] * .5 && GATHER[k] && matState(b, k) >= 3 && /within a day/.test(gatherBlock(R, b, k, caps)));
+  const hungry = b.landLeft != null && b.landLeft < .45;
+  if (!lack.length && !hungry) return; if (R.rnd() > .35) return;
+  const who = b.people.filter(p => p.age >= 14 && p.mode !== 'order' && p.health > .6); if (!who.length) return;
+  const p = who[Math.floor(R.rnd() * who.length)], i = scoutOut(R, b, p); if (i < 0) return;
+  const what = lack.length ? (RAW[lack[0]] ? RAW[lack[0]].name : lack[0]).toLowerCase() : 'fresh food';
+  msg(R, `${nameOf(R, p)} went looking for ${what} beyond the known land, and came back knowing ${dirName0(R, b.camp, i)} a little better.`, 'info');
+}
+// walk out to land nobody has seen yet, 8 to 17 tiles from camp, and see it; returns the tile, or -1
+function scoutOut(R, b, p, r) { const S = R.S; seenInit(R, b);
+  for (let t = 0; t < 14; t++) { const a = R.rnd() * 6.283, d = 8 + R.rnd() * 9, x = Math.round(b.camp % S + Math.cos(a) * d), y = Math.round(((b.camp / S) | 0) + Math.sin(a) * d);
+    if (x < 1 || y < 1 || x >= S - 1 || y >= S - 1) continue; const i = y * S + x; if (b.seen[i] || R.type[i] === 1 || (typeof reachable === 'function' && !reachable(R, i))) continue;
+    if (reveal(R, b, i, r || 5) < 8) continue; if (p && typeof xp === 'function') xp(p, 'nature', .6); return i; }
+  return -1; }
+const dirName0 = (R, a, c) => typeof dirName === 'function' ? 'the ' + dirName(R, a, c) : 'the land';
+// ---- water: people drink every day. With no pots, they walk to it.
+function waterWalk(R, b) { if (b._wd && b._wd.camp === b.camp && b._wd.day === Math.floor(R.day / TICKS_PER_DAY)) return b._wd.d;
+  const w = waterNear(R, b.camp, 10), d = w < 0 ? 99 : dist(R, w, b.camp); b._wd = { camp: b.camp, day: Math.floor(R.day / TICKS_PER_DAY), d }; return d; }
 // the nearest drinkable water (river, lake, brook, bog pool; not the salt sea) within d tiles, or -1
 function waterNear(R, from, d) { const S = R.S, x0 = from % S, y0 = (from / S) | 0; let best = -1, bd = 1e9;
   for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, h = Math.hypot(dx, dy);
@@ -203,6 +237,11 @@ function bandStep(R, planet) {
   const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
     d.wear = (d.wear || 0) + u / usesOf(d.props); while (d.wear >= 1 && (b.items[k] || 0) > 0) { d.wear -= 1; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) { d.wear = 0; msg(R, `Your last ${d.name} broke after ${Math.round(d.used)} uses.`, 'warn'); } } };
+  // --- water: fetched by hand from the nearest stream, bog pool or lake; a long walk for it costs the day's work
+  const wd = waterWalk(R, b), waterF = wd <= 3 ? 1 : wd <= 6 ? .88 : wd <= 10 ? .75 : .6; b.waterF = waterF;
+  b.thirst = wd > 10 && R.rainToday < 1 ? Math.min(1, (b.thirst || 0) + .02) : Math.max(0, (b.thirst || 0) - .05);
+  seenInit(R, b); if (R.day % TICKS_PER_DAY === 0) { reveal(R, b, b.camp, 6); for (const p of b.people) if (workArea(b, p)) reveal(R, b, p.area.c, p.area.r + 1); }
+  scoutStep(R, b);
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
@@ -211,12 +250,13 @@ function bandStep(R, planet) {
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
   const spots = typeof foodSpots === 'function' ? foodSpots(R, b.camp, 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
-  for (let k = 0; k < b.jobs.forage; k++) {
-    let got = 0, want = .0013 * seasonF * contain * digB * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1);
-    if (spots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp
-      for (let t = 0; t < 12 && got < want && spots.length; t++) {
-        const sp = spots[Math.floor(R.rnd() * spots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
-        if (typeof reachable === 'function' && !reachable(R, i, 12)) continue;
+  for (const fp of workersOf(b, 'forage')) {
+    const A = workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
+    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1);
+    if (mySpots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp (or in their own area)
+      for (let t = 0; t < 12 && got < want && mySpots.length; t++) {
+        const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
+        if (typeof reachable === 'function' && !reachable(R, i, A ? 60 : 12)) continue;
         if (K.gives && srcGives(K).some(g => g.startsWith('f:') && FINDS[g.slice(2)].poison && b.finds[g.slice(2)] && b.finds[g.slice(2)].known)) continue; // they leave the poison patches alone once they know
         const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, tot = (hp + tp) * fresh * sf * 2;
         const take = Math.min(tot, want - got); if (!(take > 0)) continue;
@@ -246,10 +286,12 @@ function bandStep(R, planet) {
   if (b.landLeft < .5 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
-  for (let k = 0; k < b.jobs.hunt; k++) {
-    let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, b.camp); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
-    if (!hb || hd > 30) continue;
-    const p = (.01 + reach / 100 * .35) * (hd < 10 ? 1 : hd < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1);
+  for (const hp of workersOf(b, 'hunt')) {
+    const A = workArea(b, hp), from = A ? A.c : b.camp;
+    let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
+    if (!hb || hd > (A ? A.r + 6 : 30)) continue;
+    const hd2 = A ? Math.max(hd, 0) + dist(R, from, b.camp) * .3 : hd; // a hunter sent to known grounds wastes less time looking
+    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF;
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
@@ -270,11 +312,17 @@ function bandStep(R, planet) {
   let gl = b.jobs.gather + idle * .3;
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
+  for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
+    for (const k in b.wish) { const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue; const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why && !/within a day/.test(why)) continue;
+      const [src] = matNear(R, A.c, k, A.r); if (src < 0) continue; let rate = g.rate; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
+      rate *= walkShare(R, b, src) * workerSkill(gp, k === 'log' || k === 'pole' ? 'wood' : 'gather') * waterF; if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
+      const labour = Math.min(gl, 1); gl -= labour; let got = takeFromWorld(R, k, src, Math.min(want, rate * labour * contain));
+      if (got > 0) { addItem(b, k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); b.known[k] = 1; } if (g.need) for (const c2 in g.need) wearOut(c2); break; } }
   for (const k in b.wish) {
     if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
     const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why) continue;
     let rate = g.rate; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 4); // the further the nearest spot, the more of the day goes on walking and searching
+    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 4); rate *= waterF; // the further the nearest spot, the more of the day goes on walking and searching
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
     const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
     // take the carbon from the world store it really comes from
@@ -353,6 +401,7 @@ function bandStep(R, planet) {
   for (const p of b.people) {
     const frail = p.age < 6 || p.age > 50 ? 1.6 : 1, luck = .6 + hash2(p.id * 7 | 0, R.day, 3) * .8;
     if (b.fed < .95) p.health += (b.fed - .95) * .012 * frail * luck;
+    if (b.thirst > .3) p.health -= (b.thirst - .3) * .02 * frail; // no water within reach: thirst kills faster than hunger
     p.health += Math.min(0, (b.warm - .8) * .012) + (b.fed > .95 && b.warm > .8 ? .004 : 0) + (p.health < .9 && b.fed > .8 && knownFind(b, 'willow') ? .004 : 0) + (p.health < .9 && b.fed > .7 ? .002 * medCount(b) : 0); p.health = clamp(p.health, -0.1, 1);
     if (R.day % 360 === 0) p.age++;
   }
@@ -360,7 +409,7 @@ function bandStep(R, planet) {
   for (const p of dead) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); }
   for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
   if (dead.length) b.griefUntil = R.day + 120;
-  if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
+  if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.thirst > .3 ? 'thirst' : b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
   if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
   skillStep(R, b);
@@ -370,6 +419,7 @@ function bandStep(R, planet) {
   // --- warnings
   if (b.fed < .85 && !b.warnFood) { b.warnFood = true; msg(R, 'People are hungry. The land around camp may be picked clean: forage, hunt, or move camp.', 'warn'); }
   if (b.fed > .97) b.warnFood = false;
+  if (b.thirst > .2 && !b.warnWater) { b.warnWater = true; msg(R, 'There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.', 'bad'); } if (!b.thirst) b.warnWater = false;
   // people wander between camp and work for the picture
   for (const p of b.people) { if (R.rnd() < .3) { const r = p.age < 12 ? 1.2 : 4; p.tx = b.camp % R.S + .5 + (R.rnd() - .5) * r * 2; p.ty = ((b.camp / R.S) | 0) + .5 + (R.rnd() - .5) * r * 2; } }
 }

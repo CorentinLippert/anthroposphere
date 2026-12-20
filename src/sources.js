@@ -56,7 +56,7 @@ function srcNear(R, from, k, maxD = 14) {
   if (!R.srcs) { const tag = k.startsWith('f:') ? FINDS[k.slice(2)].src : GATHER[k].src; return nearestSrc(R, from, tag, maxD); }
   let best = -1, bd = 1e9; const S = R.S, x0 = from % S, y0 = (from / S) | 0;
   for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (!K.gives || !K.gives[k]) continue; const dx = s.idx % S - x0, dy = ((s.idx / S) | 0) - y0; if (Math.abs(dx) > maxD || Math.abs(dy) > maxD) continue;
-    const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue; if (K.max && s.n < K.gives[k]) continue;
+    const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue; if (K.max && s.n < K.gives[k]) continue; if (!seenBy(R, s.idx)) continue; // nobody knows it is there yet
     if (typeof reachable === 'function' && !reachable(R, s.idx, maxD * 1.6)) continue; bd = d; best = s.idx; }
   return [best, bd];
 }
@@ -65,7 +65,7 @@ function srcWord(R, k) { for (const n in SRC_KINDS) { const K = SRC_KINDS[n]; if
 // food spots around a tile that foragers can reach (the forage loop and the walkers use the same list)
 function foodSpots(R, c, rad = 6) {
   if (!R.srcs) return null; const S = R.S, x0 = c % S, y0 = (c / S) | 0, out = [];
-  for (const s of R.srcs) { if (!SRC_KINDS[s.k].food) continue; const x = s.idx % S, y = (s.idx / S) | 0; if (Math.abs(x - x0) <= rad && Math.abs(y - y0) <= rad) out.push(s); }
+  for (const s of R.srcs) { if (!SRC_KINDS[s.k].food) continue; const x = s.idx % S, y = (s.idx / S) | 0; if (Math.abs(x - x0) <= rad && Math.abs(y - y0) <= rad && seenBy(R, s.idx)) out.push(s); }
   return out;
 }
 // how much a food spot gives in this season (sum of its food shares)

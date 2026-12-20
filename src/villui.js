@@ -44,6 +44,8 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
   if (t >= 0 && !q) {
     if (p && p.age >= 12) { const nm = nameOf(R, p); head(nm);
       add(`Go here`, () => orderTo(p, { kind: 'go', idx: t }));
+      for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => setArea(p, j, t), areaWhy(p, j, t));
+      if (p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); });
       for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderTo(p, { kind: 'gather', idx: t, mat: o.k }), o.why); }
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
@@ -137,7 +139,24 @@ function carryText(b, p) { const v = p.v || {}; if (!v.carry) return p.role === 
   const way = carryWay(b), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
   return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : `${what}, in a ${way}`; }
 // ---- the card
-const MODE_HELP = { auto: 'The band chooses: {n} takes the open job {they} suits best.', pin: 'Kept on one job, day after day. Hunger, cold and danger still send {them} home.', order: 'Following your order. When it is done, {they} goes back to {their} job.' };
+// ---- work areas (Banished-style): the player gives one person a job and a stretch of land of their own
+const AREA_VERB = { forage: 'Forage', gather: 'Gather materials', hunt: 'Hunt', fish: 'Fish' }, AREA_R = 4;
+function areaWhy(p, j, t) { if (R.type[t] === 1) return 'the sea'; if (typeof reachable === 'function' && !reachable(R, t)) return 'a river is in the way';
+  if (dist(R, t, R.band.camp) > 22) return 'more than a day out and back'; if (j === 'fish' && !(typeof waterNear === 'function' && waterNear(R, t, 2) >= 0)) return 'no water here'; return ''; }
+function setArea(p, j, t) { const b = R.band; pinPerson(R, b, p, j); p.area = { c: t, r: AREA_R, job: j }; if (typeof reveal === 'function') reveal(R, b, t, AREA_R + 1);
+  toast(`${nameOf(R, p)} will ${AREA_VERB[j].toLowerCase()} here every day, and get better at it.`); ui._vSig = null; renderVill(true); refreshPanels(true); ui.dirty = true; }
+// the areas drawn on the ground: dashed for everyone, bright for the person whose card is open
+const gpt = (x, y) => [(x - y) * cam.z - cam.x, (x + y) * cam.z * .5 - hAt(Math.min(x, R.S - .01), Math.min(y, R.S - .01)) - cam.y]; // any point on the ground
+function drawWorkAreas(g, t) { const b = R.band; if (!b) return; const z = cam.z;
+  for (const p of b.people) { const A = p.mode === 'pin' && p.area; if (!A) continue; const sel = p.id === ui.vsel; if (!sel && z > 70) continue;
+    const cx = A.c % R.S + .5, cy = ((A.c / R.S) | 0) + .5, pts = []; for (let k = 0; k <= 36; k++) { const a = k / 36 * 6.283, x = clamp(cx + Math.cos(a) * A.r, 0, R.S), y = clamp(cy + Math.sin(a) * A.r, 0, R.S); pts.push(gpt(x, y)); }
+    g.save(); g.setLineDash(sel ? [z * .25, z * .15] : [z * .12, z * .18]); g.lineWidth = sel ? Math.max(2.5, z / 18) : Math.max(1.5, z / 30);
+    g.strokeStyle = sel ? 'rgba(255,228,170,1)' : 'rgba(243,217,164,.7)'; g.fillStyle = sel ? 'rgba(255,228,170,.14)' : 'rgba(243,217,164,.06)';
+    g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.stroke(); g.setLineDash([]);
+    if (sel || z < 40) { const [lx, ly] = gpt(cx, Math.max(0, cy - A.r)); g.font = `600 ${Math.max(11, Math.min(15, z / 3.5))}px sans-serif`; g.textAlign = 'center'; const txt = `${nameOf(R, p)}: ${JOB_NAME[A.job || p.pin].toLowerCase()}`;
+      g.fillStyle = 'rgba(20,24,18,.7)'; const w = g.measureText(txt).width + 10; g.fillRect(lx - w / 2, ly - 16, w, 18); g.fillStyle = '#f3d9a4'; g.fillText(txt, lx, ly - 3); }
+    g.restore(); } }
+const MODE_HELP = { auto: '{n} follows {their} own will: {they} takes the open job {they} suits best and works round camp. Right-click the map with this card open to give {them} a work area of {their} own.', pin: 'Kept on one job, day after day, so {they} learns it faster. Hunger, cold and danger still send {them} home. Right-click the map to give {them} a work area.', order: 'Following your order. When it is done, {they} goes back to {their} job.' };
 function bar(v, col) { return `<span class="vbar"><i style="width:${Math.round(clamp(v, 0, 1) * 100)}%;background:${col}"></i></span>`; }
 function needCol(v) { return v > .7 ? 'var(--good)' : v > .4 ? 'var(--fire)' : 'var(--bad)'; }
 function renderVill(force) {
@@ -157,9 +176,9 @@ function renderVill(force) {
   $('pVill').innerHTML = `
   <div class="vtop"><span id="vFace"></span><div><div class="vname">${nm}</div><div class="vwho">${Math.floor(p.age)} years · ${p.sex === 'f' ? 'woman' : 'man'}${kid ? ' (child)' : ''} · ${p.role === 'order' ? 'on an order' : p.role === 'child' ? 'too young to work' : p.role === 'idle' ? 'no job' : JOB_NAME[p.role] || ''}</div><div class="vwho">${familyLine(R, b, p) || ''}</div>
   <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
-  ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Autopilot</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
-  ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>` : ''}
-  <p class="note">${MODE_HELP[m].replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace('{them}', pr('them')).replace('{their}', pr('their'))}</p>`}
+  ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Own will</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
+  ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>${p.area ? `<p class="note">Works ${pr('their')} own area, ${Math.round(dist(R, p.area.c, b.camp) * 100)} m ${typeof dirName === 'function' && p.area.c !== b.camp ? dirName(R, b.camp, p.area.c) + ' ' : ''}of camp. <a href="#" id="vArea">Stop</a></p>` : ''}` : ''}
+  <p class="note">${MODE_HELP[m].replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
   ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>
@@ -181,6 +200,7 @@ function renderVill(force) {
   $('vFace').appendChild(faceCanvas(p, 84));
   updVill(b, p);
   $('pVill').querySelectorAll('[data-vm]').forEach(x => x.onclick = () => { if (x.dataset.vm === 'auto') pinPerson(R, b, p, null); else if (x.dataset.vm === 'pin') pinPerson(R, b, p, p.role in b.jobs ? p.role : (p.pin || 'forage')); ui._vSig = null; renderVill(true); refreshPanels(true); });
+  if ($('vArea')) $('vArea').onclick = e => { e.preventDefault(); p.area = null; ui._vSig = null; renderVill(true); ui.dirty = true; };
   if ($('vJob')) $('vJob').onchange = e => { pinPerson(R, b, p, e.target.value); ui._vSig = null; renderVill(true); refreshPanels(true); };
   $('pVill').querySelectorAll('[data-gm]').forEach(x => x.onclick = () => { const k = x.dataset.gm, t = ui.vGather; ui.vGather = null; if (k) orderTo(p, { kind: 'gather', idx: t, mat: k }); else { ui._vSig = null; renderVill(true); } });
   $('pVill').querySelectorAll('[data-vo]').forEach(x => x.onclick = () => { const k = x.dataset.vo;
