@@ -858,7 +858,7 @@ function frame(now) {
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
   const busy = $('planet').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) {
-    ui.acc += dt * SPEEDS[ui.speed]; let n = 0;
+    ui.acc += dt * SPEEDS[ui.speed]; let n = 0; if (ui.skip && R.band) { if (R.day >= (R.band.nextMeet || 0) || R.band.metDay === R.day) ui.skip = false; else ui.acc = Math.max(ui.acc, Math.min(48, R.band.nextMeet - R.day)); } // skipping to the council: whole hours pass each frame
     while (ui.acc >= 1 && n < 64) { stepDay(R, planet); ui.acc -= 1; n++; }
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
