@@ -12,7 +12,7 @@ function cxBase(H) { return Math.max(13, Math.min(26, H / 19)); }
 function cxTopicObj(R, b) { const S = cxState(), tk = cTalk(b); if (!tk) return null; if (S.T && S.T.id === tk.id) return S.T;
   const T = cTopics(R, b).find(t => t.id === tk.id) || (tk.k ? { id: tk.id, kind: 'thing', k: tk.k, title: itemName(tk.k) } : null);
   if (!T && tk.id[0] === 's' && typeof shDesigns === 'function') { const d = shDesigns(b).find(x => 's' + x.id === tk.id); if (d) return S.T = { id: tk.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in' }; }
-  if (!T && tk.id[0] === 'm') { const t = (b.techs || []).find(x => 'm' + x.id === tk.id); if (t) return S.T = { id: tk.id, kind: 'method', t, who: t.who, title: tqName(b, t) }; }
+  if (!T && tk.id[0] === 'm') { const t = (b.techs || []).find(x => 'm' + x.id === tk.id); if (t) return S.T = { id: tk.id, kind: 'method', t, who: t.who, title: tqTitle(b, t) }; }
   return S.T = T; }
 // ---- drawing the circle
 function drawCircleScene(cv, b) {

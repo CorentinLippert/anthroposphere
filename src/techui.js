@@ -402,11 +402,10 @@ function tqPlay(t, out, only) { if (tqAnim) tqAnim.stop = 1; const cv = document
     requestAnimationFrame(step); })(performance.now()); }
 // ---------------------------------------------------------------- the fire box Around the fire
 function fireBoxHtml(b) {
-  const o = typeof oldClan === 'function' ? oldClan(R) : null, out = !b.fire.lit, made = !!b.known.fireMadeBy, drafts = (b.techs || []).filter(t => t.draft && !t.who);
+  const out = !b.fire.lit, made = !!b.known.fireMadeBy, drafts = (b.techs || []).filter(t => t.draft && !t.who);
   if (made && !out) return '';
   let h = `<div class="council cFire"><div class="clab"><span>${out ? 'Get fire back' : 'Fire is burning'}</span><b>${out ? 'no fire' : 'keep it alive'}</b></div>`;
   if (out) {
-    if (o) { const why = errandBlock(R, b); h += `<p class="try"><b>Ask the old clan.</b> ${o.fire ? `${errandDays(R, b, o)} days there and back, with food as a gift. ${o.fed < .6 ? 'The drought makes them stingy.' : ''}` : 'They have no fire either.'} ${b.errand ? `<i>On the way: back ${dur(Math.max(0, b.errand.back - R.day))} from now.</i>` : why ? `<small>(${esc(why)})</small>` : `<a href="#" id="cErrand">Send two people</a>`}</p>`; }
     const lit = R.fires && R.fires.length ? R.fires.map(f => f.idx).sort((x, y) => dist(R, b.camp, x) - dist(R, b.camp, y))[0] : -1;
     h += `<p class="try"><b>Fire from the sky.</b> ${lit >= 0 ? `Something is burning ${Math.round(dist(R, b.camp, lit))} tiles to the ${dirName(R, b.camp, lit)}. Right-click it to carry fire home.` : 'Lightning sometimes sets the woods alight on hot summer days. Watch for smoke.'}</p>`;
   } else h += `<p class="note">Keep it fed, and keep it out of the rain: if it dies, you are back to wet ashes. Nobody knows yet how to make fire.</p>`;

@@ -55,7 +55,7 @@ function pathInit(R) {
     b.fire.lit = false; b.know.sawFire = true; b.known.fireLost = 1; b.goal = -1; b.foundPlace = true;
     R.others = [{ kind: 'clan', name: 'The old clan', camp: old, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
     R.msgs = [];
-    msg(R, `${b.people.length} people followed ${nameOf(R, seer)} to the valley of his vision. On the first night the rain drowned the fire they had carried all the way. Nobody here knows how to make fire: it was always kept, never made. Get it back: ask the old clan far away, find fire after a storm, or keep your eyes open while you work.`, 'warn');
+    msg(R, `${b.people.length} people followed ${nameOf(R, seer)} to the valley of his vision. On the first night the rain drowned the fire they had carried all the way. Nobody here knows how to make fire: it was always kept, never made. There is no going back to the old clan. Find fire after a storm, or keep your eyes open while you work.`, 'warn');
   }
 }
 // rain falls less over the drying valley; the vapour that does not fall there drifts on and rains elsewhere

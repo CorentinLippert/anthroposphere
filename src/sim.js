@@ -670,8 +670,8 @@ function prehistoryStep(R, T, doy) {
   // fish grow in the rivers (their carbon comes from the air via river plants)
   const fg = R.fishC * (.3 / 360) * (1 - R.fishC / (R.fish0 * 1.2)) + R.fish0 * .00002;
   R.fishC += fg; R.co2[0] -= fg;
-  // lightning: on hot dry summer days a strike may set a forest alight
-  if (T > 17 && R.rainToday < .6 && R.rnd() < .006) {
+  // lightning: on hot summer days a strike may set a forest alight, unless it is too wet to burn (the same limit puts wildfires out below)
+  if (T > 17 && R.rainToday < 3 && R.rnd() < .006) {
     for (let t = 0; t < 50; t++) { const i = Math.floor(R.rnd() * R.N); if (R.type[i] === 0 && R.bioC[i] > 15) { R.fires.push({ idx: i, days: 3 + Math.floor(R.rnd() * 4) }); R.burn[i] = 1; msg(R, 'Lightning set a forest alight. Fire can be carried home from a wildfire.', 'warn'); R.lastStrike = i; break; } }
   }
   const next = [];

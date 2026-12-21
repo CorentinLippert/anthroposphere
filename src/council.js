@@ -15,14 +15,14 @@ function cTalk(b) { return b.cTalk && b.cTalk.met === b.metDay ? b.cTalk : null;
 function cTopics(R, b) {
   const out = [];
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
-    out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqName(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
+    out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
   for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: `A way to hunt, thought up by ${x.who}` });
   for (const x of b.samples || []) if (matState(b, x.k) === 1) out.push({ id: 'f' + x.k, kind: 'find', k: x.k, who: x.who || 'Someone', title: SAMPLE[x.k].look, sub: `Brought back by ${x.who || 'someone'}` });
   for (const q of b.questions || []) if (!q.answered && !q.dropped && !(q.talked != null && R.day - q.talked < WONDER_COOLDOWN / 3)) out.push({ id: 'w' + q.need, kind: 'worry', q, who: q.who, title: needQuestion(q.need), sub: `${q.who} keeps asking` });
   return out;
 }
-function tqName(b, t) { const n = t.name || (typeof tqLabel === 'function' ? tqLabel(b, t) : 'a way of doing things'); return n[0].toUpperCase() + n.slice(1); }
+function tqTitle(b, t) { const n = t.name || (typeof tqLabel === 'function' ? tqLabel(b, t) : 'a way of doing things'); return n[0].toUpperCase() + n.slice(1); }
 // ---------------------------------------------------------------- what the facts say about a method
 function cMethodFacts(b, t) {
   const ideal = tqSim(b, t, { ideal: true }), pr = ideal.prods[ideal.prods.length - 1], val = ideal.fire ? 100 : pr ? Math.max(0, ...Object.values(tqGood(pr))) : 0;
@@ -114,10 +114,10 @@ function cSuggest(R, b, k, cap) {
 function cDecideMethod(R, b, T, v) {
   const t = T.t, A = cAgree(R, b, T), first = cTalk(b) && cTalk(b).beats[0], who = first ? first.who : 'An elder';
   if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree before the band takes it up.` };
-  if (v === 'aside') { tqSetAside(b, t); msg(R, `The council set aside the way to ${tqName(b, t).toLowerCase()}.`, 'info'); }
+  if (v === 'aside') { tqSetAside(b, t); msg(R, `The council set aside the way to ${tqTitle(b, t).toLowerCase()}.`, 'info'); }
   else { t.council = v; t.councilV = JSON.stringify(t.steps); t.councilDay = R.day; t.agree = A.yes / Math.max(1, A.n);
     if (v === 'yes') for (const p of cAdults(b)) if (A.st[p.id] === 'yes' && skillOf(p, 'tq:' + t.id) < .05) giveSkill(p, 'tq:' + t.id, .05); // those who agreed listened closely
-    const text = v === 'yes' ? `The council accepted ${t.who}'s way to ${tqName(b, t).toLowerCase()}: ${A.yes} of ${A.n} agreed. The makers take it up, and those who know it will show the others.` : `The council asked ${t.who} for a surer or better way to ${tqName(b, t).toLowerCase()}.`;
+    const text = v === 'yes' ? `The council accepted ${t.who}'s way to ${tqTitle(b, t).toLowerCase()}: ${A.yes} of ${A.n} agreed. The makers take it up, and those who know it will show the others.` : `The council asked ${t.who} for a surer or better way to ${tqTitle(b, t).toLowerCase()}.`;
     msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day }); }
   cEnd(R, b, T, v); return { ok: true };
 }
