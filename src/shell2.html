@@ -286,6 +286,7 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
   <div id="resBar" class="resbar" aria-label="Day-to-day resources"></div>
   <nav class="menu" id="menu" aria-label="Windows"><button data-w="wPeople">People</button><button data-w="wStores">Resources</button><button data-w="wTree">Tech tree</button><button data-w="wFinds">Finds</button><button data-w="wTile">Land</button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world">🛸 Observatory</button><button data-w="wNotes">Notebook</button></nav>
   <span class="spacer"></span>
+  <select class="langSel" aria-label="Language" title="Language / Langue / Taal"></select>
   <button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume" style="width:80px">
   <div class="speed" id="speed"><button data-s="0" title="Pause (space)">Pause</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button><button id="skipMeet" title="Skip to the next council">🌙</button></div>
   <button id="toPlanet">Planet</button>
@@ -323,7 +324,7 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 <div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">
   <canvas id="inCanvas" aria-hidden="true"></canvas><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
   <button id="inSkip" hidden>Skip intro</button>
-  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><div class="row"><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button></div></div>
+  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><p><select class="langSel" aria-label="Language" style="font-size:14px"></select></p><div class="row"><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button></div></div>
   <div id="inChoice" hidden><div class="inBox">
     <h2>A few stand up. The rest look away.</h2><p class="inQ">Who do you follow?</p>
     <div class="inCards">
