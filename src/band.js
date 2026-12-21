@@ -242,21 +242,25 @@ function bandStep(R, planet) {
   b.thirst = wd > 10 && R.rainToday < 1 ? Math.min(1, (b.thirst || 0) + .02) : Math.max(0, (b.thirst || 0) - .05);
   seenInit(R, b); if (R.day % TICKS_PER_DAY === 0) { reveal(R, b, b.camp, 6); for (const p of b.people) if (workArea(b, p)) reveal(R, b, p.area.c, p.area.r + 1); }
   scoutStep(R, b);
+  if (typeof trekStep === 'function') trekStep(R, b); // the band on the move to a new camp
+  const onWay = !!b.trek, base = onWay ? trekTile(R, b) : b.camp; // on the way they only pick what grows beside the path
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
   for (const f of ['blueberry', 'browncap']) if (b.finds[f] && b.finds[f].known && FINDS[f].seasons.includes(s)) seasonF *= 1 + FINDS[f].bonus; // known good foods
   let forage = 0; const fk = {};
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
-  const spots = typeof foodSpots === 'function' ? foodSpots(R, b.camp, 6) : null;
+  const spots = typeof foodSpots === 'function' ? foodSpots(R, base, onWay ? 3 : 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
+  const enough = b.people.length * FOOD_PER_DAY * Math.max(3, 1.5 / Math.max(.02, (b.keep && b.keep.r) || .5)); // the better food keeps, the more they lay by
   for (const fp of workersOf(b, 'forage')) {
-    const A = workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
-    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1);
+    const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
+    if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
+    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
     if (mySpots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp (or in their own area)
-      for (let t = 0; t < 12 && got < want && mySpots.length; t++) {
+      for (let t = 0; t < 6 && got < want && mySpots.length; t++) {
         const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
-        if (typeof reachable === 'function' && !reachable(R, i, A ? 60 : 12)) continue;
+        if (typeof reachable === 'function' && !onWay && !reachable(R, i, A ? 60 : 12)) continue;
         if (K.gives && srcGives(K).some(g => g.startsWith('f:') && FINDS[g.slice(2)].poison && b.finds[g.slice(2)] && b.finds[g.slice(2)].known)) continue; // they leave the poison patches alone once they know
         const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, tot = (hp + tp) * fresh * sf * 2;
         const take = Math.min(tot, want - got); if (!(take > 0)) continue;
@@ -281,12 +285,13 @@ function bandStep(R, planet) {
   }
   if (b.jobs.forage) { wearOut('dig', b.jobs.forage); wearOut('contain', b.jobs.forage); }
   for (const k in fk) addFood(b, k, fk[k]); b.stats.food += forage;
-  for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= .99; // the wild food grows back
+  regrowPatches(R); // the wild food grows back with the seasons (roam.js)
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
-  if (b.landLeft < .5 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
+  roamStep(R, b); // when the land is empty the band moves on
+  if (b.stayPut && b.landLeft < .4 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
-  for (const hp of workersOf(b, 'hunt')) {
+  for (const hp of onWay ? [] : workersOf(b, 'hunt')) {
     const A = workArea(b, hp), from = A ? A.c : b.camp;
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > (A ? A.r + 6 : 30)) continue;
@@ -300,17 +305,17 @@ function bandStep(R, planet) {
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
-  if (typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
-  if (b.jobs.hunt) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
+  if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
+  if (b.jobs.hunt && !onWay) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
   for (let k = 0; k < b.jobs.fish; k++) {
-    if (riv < 0) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
+    if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
   }
-  if (b.jobs.fish) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
+  if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   // --- gathering: work through the wish list, nearest sources first
-  let gl = b.jobs.gather + idle * .3;
+  let gl = onWay ? 0 : b.jobs.gather + idle * .3;
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
   for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
@@ -341,7 +346,7 @@ function bandStep(R, planet) {
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
-  let cl = b.jobs.craft + idle * .3;
+  let cl = onWay ? 0 : b.jobs.craft + idle * .3;
   // kilns and fire pits under construction take the makers' time first
   if (typeof kilnBuildStep === 'function') cl = kilnBuildStep(R, b, cl);
   let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
@@ -448,8 +453,10 @@ function placeOnTile(R, b, i, k, n) {
 }
 function moveCamp(R, b, i) {
   if (R.type[i] !== 0) return 'Pick dry land.';
+  if (b.trek) return 'They are still walking. Wait until they have made camp.';
+  if (i === b.camp) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
-  const carryFire = b.fire.lit && ((b.caps.contain || 0) >= 50 || knownFind(b, 'fungus'));
+  const from = b.camp, hadFire = b.fire.lit, carryFire = carriesFire(b);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
   if (b.fire.lit && !carryFire) b.fire.lit = false;
@@ -457,7 +464,8 @@ function moveCamp(R, b, i) {
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0; b.warnLand = false;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
-  return carryFire ? 'Camp moved. Embers were carried along.' : b.fire.lit ? '' : 'Camp moved. Any fire was left behind.';
+  trekStart(R, b, from, i);
+  return carryFire ? 'Your people pack up and set off, carrying the embers.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
 }
 function harvestField(R, i) {
   const b = R.band; if (!b || !b.fields.includes(i)) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; return; }
@@ -518,8 +526,8 @@ function dangerStep(R, b, caps, s) {
 }
 if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, plantField, shelterAt, capLine, addItem, useItem };
 
-// share of wild food left within a forager's walk of a tile (1 = untouched)
-function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) return sp.length ? sp.reduce((a, q) => a + 1 - R.picked[q.idx], 0) / sp.length : 0;
+// share of this season's wild food left within a forager's walk of a tile (1 = untouched)
+function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) { const s = seasonOf(R); let a = 0, n = 0; for (const q of sp) if (foodSeason(SRC_KINDS[q.k], s)) { a += 1 - R.picked[q.idx]; n++; } return n ? a / n : 0; }
   const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
 function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; if (d < 720) { const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } return `about ${Math.round(d / 36) / 10} years`; } // one tick is one calendar day; a play day stands for 18 of them

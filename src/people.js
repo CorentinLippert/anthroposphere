@@ -37,6 +37,7 @@ function stepPeople(dt) {
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     v.t -= moving ? dt : 0;
     const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
       const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y); if (ti === cur || typeof routeTiles !== 'function') return goRaw(tx, ty, sp);

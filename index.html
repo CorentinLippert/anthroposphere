@@ -180,6 +180,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .dusk{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,18,30,.94);border:1px solid var(--fire);border-radius:14px;padding:12px 16px;display:none;z-index:12;max-width:460px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.dusk.on{display:block}.dusk .acts{margin:10px 0 6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
+.roam{position:absolute;left:10px;top:58px;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:14px;padding:10px 14px;display:none;z-index:5;width:270px;box-sizing:border-box;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.roam.on{display:block}.roam .note{margin:4px 0}.roam .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
 .portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
@@ -224,7 +225,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .ctxh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fire);padding:6px 10px 2px}
 .folk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px}.folk button{min-height:30px;padding:2px 10px;text-align:left}.folk small{color:var(--mute)}
 @media(max-width:900px){.win{left:5px!important;width:calc(100% - 10px)!important}body{overflow:auto}.app{height:auto}.game{grid-template-columns:1fr}.mapwrap{height:62vh}aside{border-left:0;border-top:1px solid var(--line);max-height:none}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.ovl{top:auto;bottom:10px}.legend{display:none}}
-@media(max-width:900px){.dusk{position:fixed;top:auto;bottom:12px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
+@media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:12px;width:auto;z-index:30}.vmoment.on~.roam.on,.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:12px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
 #inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -305,6 +306,7 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
+    <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div class="acts"><button class="primary" id="roamGo">Leave now</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay a few more days</button><button id="roamSee">Show me</button></div><a href="#" class="note" id="roamOff">Only move when I say so</a></div>
     <div class="win" id="wPeople" style="left:10px;top:60px"><div class="wh"><b>People</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pBand"></div></div>
     <div class="win wide" id="wStores" style="left:60px;top:80px"><div class="wh"><b>Resources</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
     <div class="win wide" id="wTree" style="left:10px;top:60px"><div class="wh"><b>Tech tree</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTree"></div></div>
@@ -827,6 +829,7 @@ const I18N = {"fr":{
 "Chimpanzees crack nuts with stones": "Les chimpanzés cassent des noix avec des pierres",
 "Chips fly off, as expected.": "Des éclats volent, comme prévu.",
 "Choga Mami, 8,000 years ago": "Choga Mami, il y a 8 000 ans",
+"Choose another place": "Choisir un autre endroit",
 "Chop with it": "Hacher avec",
 "Chopping": "Hacher",
 "Chopping with things": "Hacher avec des choses",
@@ -869,6 +872,7 @@ const I18N = {"fr":{
 "Click dry land to move camp there. A fire is left behind unless you can carry embers.": "Cliquez sur une terre sèche pour y déplacer le camp. Le feu reste derrière, sauf si vous pouvez porter des braises.",
 "Click open land near camp to plant seed.": "Cliquez sur une terre dégagée près du camp pour semer.",
 "Click someone who doubts or has no side.": "Cliquez sur quelqu'un qui doute ou n'a pas d'avis.",
+"Click the place where the band should make camp.": "Cliquez sur l'endroit où la bande doit installer son camp.",
 "Click where {} should {}.": "Cliquez là où {} doit {}.",
 "Climate": "Climat",
 "Close": "Fermer",
@@ -977,6 +981,7 @@ const I18N = {"fr":{
 "Ditch and bank": "Fossé et talus",
 "Ditches, gatherings": "Fossés, rassemblements",
 "Division of labour": "Division du travail",
+"Do nothing and they will go by themselves.": "Ne faites rien et ils partiront d'eux-mêmes.",
 "Do something here": "Faire quelque chose ici",
 "Do they want what we have?": "Veulent-ils ce que nous avons ?",
 "Dog": "Chien",
@@ -1199,6 +1204,7 @@ const I18N = {"fr":{
 "Fresh tracks!": "Des traces fraîches !",
 "From animals": "Des animaux",
 "From game. Rots unless scraped.": "Du gibier. Pourrit si elle n'est pas raclée.",
+"From now on the band moves only when you say so. You can change this in the People window.": "Désormais, la bande ne se déplace que si vous le dites. Vous pouvez changer cela dans la fenêtre Gens.",
 "Fuel": "Combustible",
 "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood.": "Plein de résine : brûle vite et chaud, donne de la colle et des têtes de torche. Les souches imprégnées de résine font du bois gras.",
 "Furnace heat": "Chaleur de fourneau",
@@ -1643,6 +1649,7 @@ const I18N = {"fr":{
 "Learns slow crafts and healing faster": "Apprend plus vite les savoir-faire lents et la guérison",
 "Learns storytelling much faster": "Apprend le conte bien plus vite",
 "Leather, cord": "Cuir, corde",
+"Leave now": "Partir maintenant",
 "Left a long time in water, the stems might give up their threads.": "Laissées longtemps dans l'eau, les tiges pourraient livrer leurs fils.",
 "Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.": "Clic gauche sur une personne pour ouvrir sa fiche, ou sur un lieu pour voir ce qu'il contient. Clic droit sur une personne ou un lieu pour ce que vous pouvez y faire. Glissez pour vous déplacer, molette pour zoomer.",
 "Less bleeding": "Moins de saignements",
@@ -1836,6 +1843,7 @@ const I18N = {"fr":{
 "Nobody uses it. A drawing in the dirt fades if nobody remembers it.": "Personne ne l'utilise. Un dessin dans la terre s'efface si personne ne s'en souvient.",
 "Nobody yet. Experience in a kind of work may make someone see further one day.": "Personne encore. L'expérience d'un type de travail peut un jour faire voir plus loin à quelqu'un.",
 "Nobody yet. People who do the same work for a long time, and talk about it at the gatherings, may one day see further than the rest: in crafting, weapons, building, hunting, gathering, fishing, wood cutting, music, stories, questions, nature, the spirits or healing.": "Personne encore. Ceux qui font longtemps le même travail, et en parlent aux rassemblements, finissent parfois par voir plus loin que les autres : en artisanat, armes, construction, chasse, cueillette, pêche, coupe du bois, musique, récits, questions, nature, esprits ou guérison.",
+"Nomads · walking to a new camp": "Nomades · en marche vers un nouveau camp",
 "Nomads · {} at this camp · {}% of the food around is left": "Nomades · {} à ce camp · il reste {} % de la nourriture alentour",
 "None": "Aucun",
 "Not as it is. Maybe once it is worked into a different shape.": "Pas tel quel. Peut-être une fois travaillé dans une autre forme.",
@@ -1915,6 +1923,7 @@ const I18N = {"fr":{
 "One more try at each gathering.": "Un essai de plus à chaque rassemblement.",
 "One night's cover": "Un abri pour une nuit",
 "One person": "Une personne",
+"Only move when I say so": "Ne bouger que si je le dis",
 "Only someone who has become a maker can work out new ways alone.": "Seul quelqu'un devenu artisan peut mettre au point de nouvelles façons tout seul.",
 "Only what fits in their arms, and no fire": "Seulement ce qui tient dans leurs bras, et pas de feu",
 "Only {} fit in it. What about the rest of us?": "Seulement {} y tiennent. Et nous autres ?",
@@ -2198,7 +2207,7 @@ const I18N = {"fr":{
 "Short of {}. Ask gatherers for more in the Stores window.": "Il manque {}. Demandez-en plus aux récolteurs dans la fenêtre Réserves.",
 "Should we talk to them, or keep away?": "Faut-il leur parler, ou se tenir à l'écart ?",
 "Shoulder pole": "Palanche",
-"Show me": "Montre-moi",
+"Show me": "Montrer",
 "Show me again?": "Me le remontrer ?",
 "Show your people a way to work stone, wood and finds, step by step. Whoever tries it and succeeds keeps it in their head; makers repeat it, and teach it at gatherings. {}": "Montrez à vos gens une façon de travailler la pierre, le bois et les trouvailles, étape par étape. Celui qui l'essaie et réussit la garde en tête ; les artisans la répètent et l'enseignent aux rassemblements. {}",
 "Shred into a fluffy nest": "Effilocher en un nid duveteux",
@@ -2263,6 +2272,7 @@ const I18N = {"fr":{
 "Some say a spirit was listening.": "Certains disent qu'un esprit écoutait.",
 "Someone": "Quelqu'un",
 "Someone dreams of the hardship the band feels most, over and over.": "Quelqu'un rêve encore et encore de la difficulté que la bande ressent le plus.",
+"Someone goes out to look.": "Quelqu'un part chercher.",
 "Someone knows how to make fire: they will light it again at dusk.": "Quelqu'un sait faire du feu : il le rallumera au crépuscule.",
 "Someone must do it for real before the council can talk it over": "Quelqu'un doit le faire pour de vrai avant que le conseil puisse en discuter",
 "Someone sees further": "Quelqu'un voit plus loin",
@@ -2319,6 +2329,7 @@ const I18N = {"fr":{
 "Start": "Commencer",
 "Started making {} version {}.": "A commencé à fabriquer {} version {}.",
 "Starting point": "Point de départ",
+"Stay a few more days": "Rester encore quelques jours",
 "Stay with the clan": "Rester avec le clan",
 "Steadier fire, stronger council": "Feu plus stable, conseil plus fort",
 "Steady fish at one place": "Du poisson régulier au même endroit",
@@ -2429,12 +2440,15 @@ const I18N = {"fr":{
 "The band is gone": "La bande a disparu",
 "The band is gone.": "La bande a disparu.",
 "The band is thirsty ({}%).": "La bande a soif ({} %).",
+"The band is walking to a new camp.": "La bande marche vers un nouveau camp.",
 "The band laid {} in the earth with red ochre{}. Around the fire they told what {} had done{}.": "La bande a mis {} en terre avec de l'ocre rouge{}. Autour du feu, ils ont raconté ce que {} avait fait{}.",
+"The band made camp on new ground. {}": "La bande a installé son camp sur une terre nouvelle. {}",
 "The band mourns.": "La bande est en deuil.",
 "The band now holds that sky spirits watch over them. They leave food out at night for them.": "La bande croit désormais que des esprits du ciel veillent sur elle. Ils leur laissent de la nourriture la nuit.",
 "The band now listens to {} as its {}.": "La bande écoute désormais {} comme son {}.",
 "The band promised {} to look for a way: \"{}\"": "La bande a promis à {} de chercher une façon : « {} »",
 "The band started building \"{}\". {}": "La bande a commencé à construire « {} ». {}",
+"The band stays a few more days. {}": "La bande reste encore quelques jours. {}",
 "The band talked over {}. It can now be used in the council.": "La bande a discuté de {}. On peut maintenant l'utiliser au conseil.",
 "The band's carbon": "Le carbone de la bande",
 "The best places are on the other side.": "Les meilleurs endroits sont de l'autre côté.",
@@ -2484,6 +2498,8 @@ const I18N = {"fr":{
 "The fish are rising.": "Les poissons montent.",
 "The flames bend. His eyes open wide, and inside them the stars begin to turn.": "Les flammes se courbent. Ses yeux s'ouvrent grand, et dedans les étoiles se mettent à tourner.",
 "The flies get it before we do.": "Les mouches l'ont avant nous.",
+"The food around camp is running out, and nobody knows of a better place yet. {}": "La nourriture s'épuise autour du camp, et personne ne connaît encore de meilleur endroit. {}",
+"The food here is running out. {} wants to lead the band {} at dawn.": "La nourriture s'épuise ici. À l'aube, {} veut mener la bande direction {}.",
 "The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.": "L'amadouvier est encore dur et brut. Son cœur tendre, séché et pilé, prend bien mieux les étincelles.",
 "The great work": "La grande œuvre",
 "The green stone gave up its metal: {} lump{} of copper ran together in the charcoal.": "La pierre verte a livré son métal : {} morceau{} de cuivre se sont rassemblés dans le charbon de bois.",
@@ -2570,32 +2586,43 @@ const I18N = {"fr":{
 "There are not enough adults to blow.": "Il n'y a pas assez d'adultes pour souffler.",
 "There is a big flat stone near camp to work on.": "Il y a une grande pierre plate près du camp pour travailler.",
 "There is already a crossing here.": "Il y a déjà une traversée ici.",
+"There is enough to pick for a while.": "Il y a de quoi cueillir pour un moment.",
+"There is little left to pick.": "Il reste peu à cueillir.",
+"There is little to pick here.": "Il y a peu à cueillir ici.",
 "There is no tinder to blow the ember into flame.": "Il n'y a pas d'amadou pour transformer la braise en flamme.",
 "There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.": "Il n'y a pas d'eau à portée du camp et les gens ont soif. Déplacez le camp près d'un ruisseau, d'un lac ou d'une tourbière.",
 "There is no way to make it stay. Something to tie with first.": "Impossible de le faire tenir. Il faut d'abord de quoi attacher.",
 "There is none left to test.": "Il n'en reste plus à tester.",
 "There is nothing to push it into.": "Il n'y a rien dans quoi l'enfoncer.",
 "There is nothing to thread it onto. A cord would do.": "Il n'y a rien sur quoi l'enfiler. Une corde ferait l'affaire.",
+"There is plenty to pick here.": "Il y a beaucoup à cueillir ici.",
 "There must be a way across.": "Il doit y avoir un moyen de traverser.",
 "There! Under the stone.": "Là ! Sous la pierre.",
 "These berries are ripe.": "Ces baies sont mûres.",
 "They already have shiny stones.": "Ils ont déjà des pierres brillantes.",
 "They already know {}. {}": "Ils savent déjà {}. {}",
 "They are already building one.": "Ils en construisent déjà un.",
+"They are already hungry.": "Ils ont déjà faim.",
+"They are already there.": "Ils y sont déjà.",
 "They are building another one": "Ils en construisent un autre",
+"They are still walking. Wait until they have made camp.": "Ils marchent encore. Attendez qu'ils aient installé leur camp.",
 "They asked {} for a better shelter.": "Ils ont demandé à {} un meilleur abri.",
 "They asked {} for a surer way. Change it at the bench and bring it again.": "Ils ont demandé à {} une façon plus sûre. Modifiez-la à l'établi et rapportez-la.",
 "They bend round a finger without breaking.": "Elles s'enroulent autour d'un doigt sans casser.",
 "They burst and hiss.": "Elles éclatent et sifflent.",
+"They cannot carry embers: the fire will stay behind.": "Ils ne peuvent pas transporter de braises : le feu restera derrière.",
 "They dry into threads stronger than any grass.": "Elles sèchent en fils plus solides que n'importe quelle herbe.",
 "They float.": "Ils flottent.",
+"They have no way to carry embers, so the fire will stay behind.": "Ils n'ont aucun moyen de transporter des braises : le feu restera derrière.",
 "They have nothing sticky. Tree resin, perhaps?": "Ils n'ont rien de collant. De la résine d'arbre, peut-être ?",
 "They have stopped walking. Settling down: the soil will feel it before they do.": "Ils ont cessé de marcher. Ils s'installent : le sol le sentira avant eux.",
+"They have to look further away.": "Il faut chercher plus loin.",
 "They lay new covers on it.": "Ils y posent de nouvelles couvertures.",
 "They look hungry.": "Ils ont l'air affamés.",
 "They look well fed.": "Ils ont l'air bien nourris.",
 "They nod, but it is work for the hands, not for talk: ways of making things show themselves at work and are worked out on the making bench.": "Ils acquiescent, mais c'est un travail pour les mains, pas pour la parole : les façons de faire se révèlent au travail et se mettent au point sur l'établi de fabrication.",
 "They passed {} around the circle. {}{}": "Ils ont fait passer {} dans le cercle. {}{}",
+"They pick what grows along the way.": "Ils cueillent ce qui pousse en chemin.",
 "They promised to look for a way.": "Ils ont promis de chercher une façon.",
 "They put it back in the basket.": "Ils le remettent dans le panier.",
 "They see us, hear us, smell us.": "Ils nous voient, nous entendent, nous sentent.",
@@ -2811,6 +2838,7 @@ const I18N = {"fr":{
 "What your people see": "Ce que voient vos gens",
 "Wheel and cart": "Roue et chariot",
 "When it cracks, the edge is sharper than any cobble: it cuts the skin of a finger.": "Quand elle se fend, le bord est plus tranchant que n'importe quel galet : il entaille la peau d'un doigt.",
+"When the food around camp runs out, they move on by themselves": "Quand la nourriture s'épuise autour du camp, ils repartent d'eux-mêmes",
 "When the stem dries, its skin cracks into fine strong strands.": "Quand la tige sèche, sa peau se fend en brins fins et solides.",
 "When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.": "Quand la discussion est finie, les choix apparaissent ici. Plus les gens sont d'accord, plus vite une nouvelle façon se répand dans la bande.",
 "Where did the old clan live?": "Où vivait l'ancien clan ?",
@@ -2924,6 +2952,9 @@ const I18N = {"fr":{
 "Your people carried fire home from the wildfire.": "Vos gens ont rapporté le feu de l'incendie.",
 "Your people know nothing of this.": "Vos gens ne savent rien de cela.",
 "Your people made fire with their own hands.": "Vos gens ont fait du feu de leurs propres mains.",
+"Your people pack up and set off, carrying the embers.": "Vos gens lèvent le camp et se mettent en route avec les braises.",
+"Your people pack up and set off.": "Vos gens lèvent le camp et se mettent en route.",
+"Your people pack up and set off. The fire stays behind.": "Vos gens lèvent le camp et se mettent en route. Le feu reste derrière.",
 "Your people start raising {} at camp. It takes about {} person-days.": "Vos gens commencent à élever {} au camp. Il faut environ {} jours-personne.",
 "Your people: {} of {}{}.": "Vos gens : {} sur {}{}.",
 "Your quiet nudge turns one person. It comes back slowly, and someone might feel it.": "Votre petit coup de pouce discret influence une personne. Il se recharge lentement, et quelqu'un pourrait le sentir.",
@@ -3574,6 +3605,8 @@ const I18N = {"fr":{
 "none yet": "aucun encore",
 "nope": "non",
 "north": "nord",
+"north-east": "nord-est",
+"north-west": "nord-ouest",
 "not agreed yet": "pas encore d'accord",
 "not enough": "pas assez",
 "not enough material": "pas assez de matériaux",
@@ -3828,6 +3861,8 @@ const I18N = {"fr":{
 "sound": "son",
 "sources": "sources",
 "south": "sud",
+"south-east": "sud-est",
+"south-west": "sud-ouest",
 "spark": "étincelle",
 "sparks": "étincelles",
 "speaks for the spirits of the land": "parle au nom des esprits de la terre",
@@ -3893,12 +3928,16 @@ const I18N = {"fr":{
 "the copper age": "l'âge du cuivre",
 "the dead": "les morts",
 "the earth looks paler than it used to": "la terre semble plus pâle qu'avant",
+"the east": "l'est",
 "the fire eats {} branches' worth a day": "le feu mange l'équivalent de {} branches par jour",
 "the glowing charcoal eats the air: metal can be pulled out of stone": "le charbon de bois rougeoyant mange l'air : on peut tirer le métal de la pierre",
 "the land": "la terre",
 "the makers keep this many": "les artisans en gardent autant",
 "the master": "le maître",
 "the new stone age": "le néolithique",
+"the north": "le nord",
+"the north-east": "le nord-est",
+"the north-west": "le nord-ouest",
 "the old stone age": "le paléolithique",
 "the rain": "la pluie",
 "the raw skin of the animal": "la peau brute de l'animal",
@@ -3908,6 +3947,10 @@ const I18N = {"fr":{
 "the shelter {}": "l'abri {}",
 "the shelter {} designed": "l'abri conçu par {}",
 "the sick": "les malades",
+"the south": "le sud",
+"the south-east": "le sud-est",
+"the south-west": "le sud-ouest",
+"the west": "l'ouest",
 "the wise": "les sages",
 "the wood has grown back since we first came": "le bois a repoussé depuis notre arrivée",
 "the {}": "le/la {}",
@@ -4199,6 +4242,7 @@ const I18N = {"fr":{
 "{} rubs a stick between their palms against a dead branch. \"Feel how hot it gets. If we spin it long enough on soft wood, maybe it smokes like the sky fire.\"": "{} fait tourner un bâton entre ses paumes contre une branche morte. « Sens comme ça chauffe. Si on le fait tourner assez longtemps sur du bois tendre, peut-être qu'il fumera comme le feu du ciel. »",
 "{} saw something strange.": "{} a vu quelque chose d'étrange.",
 "{} saw this happen at work": "{} a vu cela se produire au travail",
+"{} says the land around camp is empty. Tomorrow at dawn the band walks {}, to fresh ground.": "{} dit que la terre autour du camp est épuisée. Demain à l'aube, la bande part direction {}, vers une terre nouvelle.",
 "{} says: first talk over what the foragers brought back. New things bring new ideas.": "{} dit : discutez d'abord de ce que les cueilleurs ont rapporté. Les choses nouvelles apportent des idées nouvelles.",
 "{} scraped a stick with a sharp edge until it came to a point.": "{} a raclé un bâton avec un tranchant jusqu'à le rendre pointu.",
 "{} scraped the fat off a hide and dried it. It stays soft and does not rot.": "{} a raclé la graisse d'une peau et l'a séchée. Elle reste souple et ne pourrit pas.",
@@ -4740,6 +4784,7 @@ const I18N = {"fr":{
 "Chimpanzees crack nuts with stones": "Chimpansees kraken noten met stenen",
 "Chips fly off, as expected.": "Er vliegen schilfers af, zoals verwacht.",
 "Choga Mami, 8,000 years ago": "Choga Mami, 8.000 jaar geleden",
+"Choose another place": "Een andere plek kiezen",
 "Chop with it": "Ermee hakken",
 "Chopping": "Hakken",
 "Chopping with things": "Hakken met dingen",
@@ -4782,6 +4827,7 @@ const I18N = {"fr":{
 "Click dry land to move camp there. A fire is left behind unless you can carry embers.": "Klik op droog land om het kamp daarheen te verplaatsen. Het vuur blijft achter, tenzij je gloeiende kolen kunt dragen.",
 "Click open land near camp to plant seed.": "Klik op open land bij het kamp om te zaaien.",
 "Click someone who doubts or has no side.": "Klik op iemand die twijfelt of geen kant kiest.",
+"Click the place where the band should make camp.": "Klik op de plek waar de groep haar kamp moet opslaan.",
 "Click where {} should {}.": "Klik waar {} moet {}.",
 "Climate": "Klimaat",
 "Close": "Sluiten",
@@ -4890,6 +4936,7 @@ const I18N = {"fr":{
 "Ditch and bank": "Gracht en wal",
 "Ditches, gatherings": "Grachten, samenkomsten",
 "Division of labour": "Arbeidsverdeling",
+"Do nothing and they will go by themselves.": "Doe niets en ze vertrekken vanzelf.",
 "Do something here": "Hier iets doen",
 "Do they want what we have?": "Willen ze wat wij hebben?",
 "Dog": "Hond",
@@ -5112,6 +5159,7 @@ const I18N = {"fr":{
 "Fresh tracks!": "Verse sporen!",
 "From animals": "Van dieren",
 "From game. Rots unless scraped.": "Van wild. Rot als ze niet geschraapt wordt.",
+"From now on the band moves only when you say so. You can change this in the People window.": "Vanaf nu trekt de groep alleen verder als jij het zegt. Je kunt dit wijzigen in het venster Mensen.",
 "Fuel": "Brandstof",
 "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood.": "Vol hars: brandt snel en heet, levert lijm en fakkelkoppen. Met hars doordrenkte stronken geven vetkernhout.",
 "Furnace heat": "Smeltoven-hitte",
@@ -5556,6 +5604,7 @@ const I18N = {"fr":{
 "Learns slow crafts and healing faster": "Leert sneller trage ambachten en genezen",
 "Learns storytelling much faster": "Leert veel sneller vertellen",
 "Leather, cord": "Leer, touw",
+"Leave now": "Nu vertrekken",
 "Left a long time in water, the stems might give up their threads.": "Lang in water gelaten, zouden de stengels hun draden kunnen loslaten.",
 "Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.": "Linksklik op een persoon om de kaart te openen, of op een plek om te zien wat ze bevat. Rechtsklik op een persoon of plek voor wat je er kunt doen. Sleep om te verschuiven, scroll om te zoomen.",
 "Less bleeding": "Minder bloedverlies",
@@ -5749,6 +5798,7 @@ const I18N = {"fr":{
 "Nobody uses it. A drawing in the dirt fades if nobody remembers it.": "Niemand gebruikt het. Een tekening in het zand vervaagt als niemand het zich herinnert.",
 "Nobody yet. Experience in a kind of work may make someone see further one day.": "Nog niemand. Ervaring in een soort werk kan iemand ooit verder laten kijken.",
 "Nobody yet. People who do the same work for a long time, and talk about it at the gatherings, may one day see further than the rest: in crafting, weapons, building, hunting, gathering, fishing, wood cutting, music, stories, questions, nature, the spirits or healing.": "Nog niemand. Wie lang hetzelfde werk doet en erover praat op de samenkomsten, kan ooit verder kijken dan de rest: in ambacht, wapens, bouwen, jagen, verzamelen, vissen, houthakken, muziek, verhalen, vragen, natuur, geesten of genezen.",
+"Nomads · walking to a new camp": "Nomaden · onderweg naar een nieuw kamp",
 "Nomads · {} at this camp · {}% of the food around is left": "Nomaden · {} in dit kamp · {}% van het voedsel in de buurt is over",
 "None": "Geen",
 "Not as it is. Maybe once it is worked into a different shape.": "Niet zoals het is. Misschien als het in een andere vorm bewerkt is.",
@@ -5828,6 +5878,7 @@ const I18N = {"fr":{
 "One more try at each gathering.": "Eén poging meer bij elke samenkomst.",
 "One night's cover": "Beschutting voor één nacht",
 "One person": "Eén persoon",
+"Only move when I say so": "Alleen verder trekken als ik het zeg",
 "Only someone who has become a maker can work out new ways alone.": "Alleen wie maker geworden is, kan alleen nieuwe manieren bedenken.",
 "Only what fits in their arms, and no fire": "Alleen wat in hun armen past, en geen vuur",
 "Only {} fit in it. What about the rest of us?": "Er passen maar {} in. En de rest van ons?",
@@ -6111,7 +6162,7 @@ const I18N = {"fr":{
 "Short of {}. Ask gatherers for more in the Stores window.": "Tekort aan {}. Vraag verzamelaars om meer in het venster Voorraden.",
 "Should we talk to them, or keep away?": "Moeten we met hen praten, of wegblijven?",
 "Shoulder pole": "Draagjuk",
-"Show me": "Toon het me",
+"Show me": "Laat zien",
 "Show me again?": "Nog eens tonen?",
 "Show your people a way to work stone, wood and finds, step by step. Whoever tries it and succeeds keeps it in their head; makers repeat it, and teach it at gatherings. {}": "Toon je mensen stap voor stap een manier om steen, hout en vondsten te bewerken. Wie het probeert en slaagt, onthoudt het; makers herhalen het en leren het aan op samenkomsten. {}",
 "Shred into a fluffy nest": "Uitpluizen tot een donzig nestje",
@@ -6176,6 +6227,7 @@ const I18N = {"fr":{
 "Some say a spirit was listening.": "Sommigen zeggen dat er een geest luisterde.",
 "Someone": "Iemand",
 "Someone dreams of the hardship the band feels most, over and over.": "Iemand droomt keer op keer over de nood die de groep het meest voelt.",
+"Someone goes out to look.": "Iemand gaat op zoek.",
 "Someone knows how to make fire: they will light it again at dusk.": "Iemand weet hoe je vuur maakt: het wordt bij valavond opnieuw aangestoken.",
 "Someone must do it for real before the council can talk it over": "Iemand moet het echt doen voor de raad het kan bespreken",
 "Someone sees further": "Iemand kijkt verder",
@@ -6232,6 +6284,7 @@ const I18N = {"fr":{
 "Start": "Start",
 "Started making {} version {}.": "Begon {} versie {} te maken.",
 "Starting point": "Vertrekpunt",
+"Stay a few more days": "Nog een paar dagen blijven",
 "Stay with the clan": "Bij de clan blijven",
 "Steadier fire, stronger council": "Stabieler vuur, sterkere raad",
 "Steady fish at one place": "Vaste vis op één plek",
@@ -6342,12 +6395,15 @@ const I18N = {"fr":{
 "The band is gone": "De groep is er niet meer",
 "The band is gone.": "De groep is er niet meer.",
 "The band is thirsty ({}%).": "De groep heeft dorst ({}%).",
+"The band is walking to a new camp.": "De groep loopt naar een nieuw kamp.",
 "The band laid {} in the earth with red ochre{}. Around the fire they told what {} had done{}.": "De groep legde {} in de aarde met rode oker{}. Rond het vuur vertelden ze wat {} gedaan had{}.",
+"The band made camp on new ground. {}": "De groep heeft haar kamp opgeslagen op nieuwe grond. {}",
 "The band mourns.": "De groep rouwt.",
 "The band now holds that sky spirits watch over them. They leave food out at night for them.": "De groep gelooft nu dat hemelgeesten over hen waken. 's Nachts zetten ze voedsel voor hen buiten.",
 "The band now listens to {} as its {}.": "De groep luistert nu naar {} als haar {}.",
 "The band promised {} to look for a way: \"{}\"": "De groep beloofde {} een manier te zoeken: \"{}\"",
 "The band started building \"{}\". {}": "De groep begon \"{}\" te bouwen. {}",
+"The band stays a few more days. {}": "De groep blijft nog een paar dagen. {}",
 "The band talked over {}. It can now be used in the council.": "De groep besprak {}. Het kan nu in de raad gebruikt worden.",
 "The band's carbon": "De koolstof van de groep",
 "The best places are on the other side.": "De beste plekken liggen aan de overkant.",
@@ -6397,6 +6453,8 @@ const I18N = {"fr":{
 "The fish are rising.": "De vissen komen boven.",
 "The flames bend. His eyes open wide, and inside them the stars begin to turn.": "De vlammen buigen. Zijn ogen gaan wijd open, en daarin beginnen de sterren te draaien.",
 "The flies get it before we do.": "De vliegen zijn er eerder bij dan wij.",
+"The food around camp is running out, and nobody knows of a better place yet. {}": "Het voedsel rond het kamp raakt op, en niemand kent al een betere plek. {}",
+"The food here is running out. {} wants to lead the band {} at dawn.": "Het voedsel raakt hier op. {} wil de groep bij zonsopgang naar het {} leiden.",
 "The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.": "De zwam is nog taai en rauw. Het zachte hart, gedroogd en fijngestampt, vangt vonken veel beter.",
 "The great work": "Het grote werk",
 "The green stone gave up its metal: {} lump{} of copper ran together in the charcoal.": "De groene steen gaf zijn metaal prijs: {} klomp{} koper vloeide samen in de houtskool.",
@@ -6483,32 +6541,43 @@ const I18N = {"fr":{
 "There are not enough adults to blow.": "Er zijn niet genoeg volwassenen om te blazen.",
 "There is a big flat stone near camp to work on.": "Er ligt een grote platte steen bij het kamp om op te werken.",
 "There is already a crossing here.": "Hier is al een oversteek.",
+"There is enough to pick for a while.": "Er is genoeg te plukken voor een tijdje.",
+"There is little left to pick.": "Er is weinig meer te plukken.",
+"There is little to pick here.": "Er is hier weinig te plukken.",
 "There is no tinder to blow the ember into flame.": "Er is geen tondel om het kooltje tot een vlam aan te blazen.",
 "There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.": "Er is geen water binnen bereik van het kamp en de mensen hebben dorst. Verplaats het kamp naar een beek, een meer of een veen.",
 "There is no way to make it stay. Something to tie with first.": "Er is geen manier om het te laten blijven zitten. Eerst iets om mee te binden.",
 "There is none left to test.": "Er is niets meer over om te testen.",
 "There is nothing to push it into.": "Er is niets om het in te duwen.",
 "There is nothing to thread it onto. A cord would do.": "Er is niets om het aan te rijgen. Een touw zou volstaan.",
+"There is plenty to pick here.": "Er is hier volop te plukken.",
 "There must be a way across.": "Er moet een manier zijn om over te steken.",
 "There! Under the stone.": "Daar! Onder de steen.",
 "These berries are ripe.": "Deze bessen zijn rijp.",
 "They already have shiny stones.": "Ze hebben al glanzende stenen.",
 "They already know {}. {}": "Ze kennen {} al. {}",
 "They are already building one.": "Ze bouwen er al een.",
+"They are already hungry.": "Ze hebben al honger.",
+"They are already there.": "Ze zijn daar al.",
 "They are building another one": "Ze bouwen er nog een",
+"They are still walking. Wait until they have made camp.": "Ze zijn nog onderweg. Wacht tot ze hun kamp hebben opgeslagen.",
 "They asked {} for a better shelter.": "Ze vroegen {} om een betere schuilplaats.",
 "They asked {} for a surer way. Change it at the bench and bring it again.": "Ze vroegen {} om een zekerdere manier. Pas ze aan aan de werkbank en breng ze opnieuw.",
 "They bend round a finger without breaking.": "Ze buigen rond een vinger zonder te breken.",
 "They burst and hiss.": "Ze barsten en sissen.",
+"They cannot carry embers: the fire will stay behind.": "Ze kunnen geen gloeiende kolen meenemen: het vuur blijft achter.",
 "They dry into threads stronger than any grass.": "Ze drogen tot draden die sterker zijn dan eender welk gras.",
 "They float.": "Ze drijven.",
+"They have no way to carry embers, so the fire will stay behind.": "Ze kunnen geen gloeiende kolen meenemen, dus het vuur blijft achter.",
 "They have nothing sticky. Tree resin, perhaps?": "Ze hebben niets kleverigs. Boomhars, misschien?",
 "They have stopped walking. Settling down: the soil will feel it before they do.": "Ze zijn gestopt met trekken. Ze vestigen zich: de bodem zal het eerder voelen dan zij.",
+"They have to look further away.": "Ze moeten verder weg zoeken.",
 "They lay new covers on it.": "Ze leggen er nieuwe bedekking op.",
 "They look hungry.": "Ze zien er hongerig uit.",
 "They look well fed.": "Ze zien er goed gevoed uit.",
 "They nod, but it is work for the hands, not for talk: ways of making things show themselves at work and are worked out on the making bench.": "Ze knikken, maar het is werk voor de handen, niet voor praten: manieren om dingen te maken tonen zich tijdens het werk en worden uitgewerkt op de maakbank.",
 "They passed {} around the circle. {}{}": "Ze gaven {} door in de kring. {}{}",
+"They pick what grows along the way.": "Ze plukken wat er onderweg groeit.",
 "They promised to look for a way.": "Ze beloofden een manier te zoeken.",
 "They put it back in the basket.": "Ze leggen het terug in de mand.",
 "They see us, hear us, smell us.": "Ze zien ons, horen ons, ruiken ons.",
@@ -6724,6 +6793,7 @@ const I18N = {"fr":{
 "What your people see": "Wat je mensen zien",
 "Wheel and cart": "Wiel en kar",
 "When it cracks, the edge is sharper than any cobble: it cuts the skin of a finger.": "Als hij barst, is de rand scherper dan elke kei: hij snijdt in de huid van een vinger.",
+"When the food around camp runs out, they move on by themselves": "Als het voedsel rond het kamp opraakt, trekken ze vanzelf verder",
 "When the stem dries, its skin cracks into fine strong strands.": "Als de stengel droogt, barst de schil in fijne sterke vezels.",
 "When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.": "Als het gesprek voorbij is, verschijnen de keuzes hier. Hoe meer mensen akkoord gaan, hoe sneller een nieuwe manier zich door de groep verspreidt.",
 "Where did the old clan live?": "Waar woonde de oude clan?",
@@ -6837,6 +6907,9 @@ const I18N = {"fr":{
 "Your people carried fire home from the wildfire.": "Je mensen namen vuur mee van de bosbrand.",
 "Your people know nothing of this.": "Je mensen weten hier niets van.",
 "Your people made fire with their own hands.": "Je mensen maakten vuur met hun eigen handen.",
+"Your people pack up and set off, carrying the embers.": "Je mensen breken op en gaan op weg, met de gloeiende kolen.",
+"Your people pack up and set off.": "Je mensen breken op en gaan op weg.",
+"Your people pack up and set off. The fire stays behind.": "Je mensen breken op en gaan op weg. Het vuur blijft achter.",
 "Your people start raising {} at camp. It takes about {} person-days.": "Je mensen beginnen {} op te richten in het kamp. Het vraagt ongeveer {} mensdagen.",
 "Your people: {} of {}{}.": "Je mensen: {} van {}{}.",
 "Your quiet nudge turns one person. It comes back slowly, and someone might feel it.": "Je stille duwtje beïnvloedt één persoon. Het komt traag terug, en iemand zou het kunnen voelen.",
@@ -7154,7 +7227,7 @@ const I18N = {"fr":{
 "dug into": "gegraven in",
 "dusk": "valavond",
 "dust": "stof",
-"east": "oost",
+"east": "oosten",
 "eat": "eten",
 "eaten": "gegeten",
 "edge": "rand",
@@ -7487,6 +7560,8 @@ const I18N = {"fr":{
 "none yet": "nog geen",
 "nope": "nee",
 "north": "noorden",
+"north-east": "noordoosten",
+"north-west": "noordwesten",
 "not agreed yet": "nog niet akkoord",
 "not enough": "niet genoeg",
 "not enough material": "niet genoeg materiaal",
@@ -7741,6 +7816,8 @@ const I18N = {"fr":{
 "sound": "geluid",
 "sources": "bronnen",
 "south": "zuiden",
+"south-east": "zuidoosten",
+"south-west": "zuidwesten",
 "spark": "vonk",
 "sparks": "vonken",
 "speaks for the spirits of the land": "spreekt voor de geesten van het land",
@@ -7806,12 +7883,16 @@ const I18N = {"fr":{
 "the copper age": "de kopertijd",
 "the dead": "de doden",
 "the earth looks paler than it used to": "de aarde ziet er bleker uit dan vroeger",
+"the east": "het oosten",
 "the fire eats {} branches' worth a day": "het vuur verbruikt {} takken per dag",
 "the glowing charcoal eats the air: metal can be pulled out of stone": "de gloeiende houtskool eet de lucht op: metaal kan uit steen gehaald worden",
 "the land": "het land",
 "the makers keep this many": "de makers houden er zoveel bij",
 "the master": "de meester",
 "the new stone age": "de nieuwe steentijd",
+"the north": "het noorden",
+"the north-east": "het noordoosten",
+"the north-west": "het noordwesten",
 "the old stone age": "de oude steentijd",
 "the rain": "de regen",
 "the raw skin of the animal": "de ruwe huid van het dier",
@@ -7821,6 +7902,10 @@ const I18N = {"fr":{
 "the shelter {}": "de schuilplaats {}",
 "the shelter {} designed": "de schuilplaats die {} ontwierp",
 "the sick": "de zieken",
+"the south": "het zuiden",
+"the south-east": "het zuidoosten",
+"the south-west": "het zuidwesten",
+"the west": "het westen",
 "the wise": "de wijzen",
 "the wood has grown back since we first came": "het hout is teruggegroeid sinds we hier kwamen",
 "the {}": "de {}",
@@ -8112,6 +8197,7 @@ const I18N = {"fr":{
 "{} rubs a stick between their palms against a dead branch. \"Feel how hot it gets. If we spin it long enough on soft wood, maybe it smokes like the sky fire.\"": "{} draait een stok tussen de handpalmen tegen een dode tak. \"Voel hoe heet het wordt. Als we hem lang genoeg op zacht hout draaien, rookt het misschien zoals het hemelvuur.\"",
 "{} saw something strange.": "{} zag iets vreemds.",
 "{} saw this happen at work": "{} zag dit gebeuren tijdens het werk",
+"{} says the land around camp is empty. Tomorrow at dawn the band walks {}, to fresh ground.": "{} zegt dat het land rond het kamp leeg is. Morgen bij zonsopgang trekt de groep naar het {}, naar verse grond.",
 "{} says: first talk over what the foragers brought back. New things bring new ideas.": "{} zegt: bespreek eerst wat de verzamelaars meebrachten. Nieuwe dingen brengen nieuwe ideeën.",
 "{} scraped a stick with a sharp edge until it came to a point.": "{} schraapte een stok met een scherpe rand tot hij puntig was.",
 "{} scraped the fat off a hide and dried it. It stays soft and does not rot.": "{} schraapte het vet van een huid en droogde ze. Ze blijft zacht en rot niet.",
@@ -12142,21 +12228,25 @@ function bandStep(R, planet) {
   b.thirst = wd > 10 && R.rainToday < 1 ? Math.min(1, (b.thirst || 0) + .02) : Math.max(0, (b.thirst || 0) - .05);
   seenInit(R, b); if (R.day % TICKS_PER_DAY === 0) { reveal(R, b, b.camp, 6); for (const p of b.people) if (workArea(b, p)) reveal(R, b, p.area.c, p.area.r + 1); }
   scoutStep(R, b);
+  if (typeof trekStep === 'function') trekStep(R, b); // the band on the move to a new camp
+  const onWay = !!b.trek, base = onWay ? trekTile(R, b) : b.camp; // on the way they only pick what grows beside the path
   // --- foraging: roots, berries, nuts and greens from the land around camp
   const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
   for (const f of ['blueberry', 'browncap']) if (b.finds[f] && b.finds[f].known && FINDS[f].seasons.includes(s)) seasonF *= 1 + FINDS[f].bonus; // known good foods
   let forage = 0; const fk = {};
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
-  const spots = typeof foodSpots === 'function' ? foodSpots(R, b.camp, 6) : null;
+  const spots = typeof foodSpots === 'function' ? foodSpots(R, base, onWay ? 3 : 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
+  const enough = b.people.length * FOOD_PER_DAY * Math.max(3, 1.5 / Math.max(.02, (b.keep && b.keep.r) || .5)); // the better food keeps, the more they lay by
   for (const fp of workersOf(b, 'forage')) {
-    const A = workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
-    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1);
+    const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
+    if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
+    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
     if (mySpots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp (or in their own area)
-      for (let t = 0; t < 12 && got < want && mySpots.length; t++) {
+      for (let t = 0; t < 6 && got < want && mySpots.length; t++) {
         const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
-        if (typeof reachable === 'function' && !reachable(R, i, A ? 60 : 12)) continue;
+        if (typeof reachable === 'function' && !onWay && !reachable(R, i, A ? 60 : 12)) continue;
         if (K.gives && srcGives(K).some(g => g.startsWith('f:') && FINDS[g.slice(2)].poison && b.finds[g.slice(2)] && b.finds[g.slice(2)].known)) continue; // they leave the poison patches alone once they know
         const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, tot = (hp + tp) * fresh * sf * 2;
         const take = Math.min(tot, want - got); if (!(take > 0)) continue;
@@ -12181,12 +12271,13 @@ function bandStep(R, planet) {
   }
   if (b.jobs.forage) { wearOut('dig', b.jobs.forage); wearOut('contain', b.jobs.forage); }
   for (const k in fk) addFood(b, k, fk[k]); b.stats.food += forage;
-  for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= .99; // the wild food grows back
+  regrowPatches(R); // the wild food grows back with the seasons (roam.js)
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
-  if (b.landLeft < .5 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
+  roamStep(R, b); // when the land is empty the band moves on
+  if (b.stayPut && b.landLeft < .4 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
-  for (const hp of workersOf(b, 'hunt')) {
+  for (const hp of onWay ? [] : workersOf(b, 'hunt')) {
     const A = workArea(b, hp), from = A ? A.c : b.camp;
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > (A ? A.r + 6 : 30)) continue;
@@ -12200,17 +12291,17 @@ function bandStep(R, planet) {
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
     }
   }
-  if (typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
-  if (b.jobs.hunt) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
+  if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
+  if (b.jobs.hunt && !onWay) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
   for (let k = 0; k < b.jobs.fish; k++) {
-    if (riv < 0) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
+    if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); b.stats.fished += c;
   }
-  if (b.jobs.fish) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
+  if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   // --- gathering: work through the wish list, nearest sources first
-  let gl = b.jobs.gather + idle * .3;
+  let gl = onWay ? 0 : b.jobs.gather + idle * .3;
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
   for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
@@ -12241,7 +12332,7 @@ function bandStep(R, planet) {
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
-  let cl = b.jobs.craft + idle * .3;
+  let cl = onWay ? 0 : b.jobs.craft + idle * .3;
   // kilns and fire pits under construction take the makers' time first
   if (typeof kilnBuildStep === 'function') cl = kilnBuildStep(R, b, cl);
   let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
@@ -12348,8 +12439,10 @@ function placeOnTile(R, b, i, k, n) {
 }
 function moveCamp(R, b, i) {
   if (R.type[i] !== 0) return 'Pick dry land.';
+  if (b.trek) return 'They are still walking. Wait until they have made camp.';
+  if (i === b.camp) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
-  const carryFire = b.fire.lit && ((b.caps.contain || 0) >= 50 || knownFind(b, 'fungus'));
+  const from = b.camp, hadFire = b.fire.lit, carryFire = carriesFire(b);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
   if (b.fire.lit && !carryFire) b.fire.lit = false;
@@ -12357,7 +12450,8 @@ function moveCamp(R, b, i) {
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0; b.warnLand = false;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
-  return carryFire ? 'Camp moved. Embers were carried along.' : b.fire.lit ? '' : 'Camp moved. Any fire was left behind.';
+  trekStart(R, b, from, i);
+  return carryFire ? 'Your people pack up and set off, carrying the embers.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
 }
 function harvestField(R, i) {
   const b = R.band; if (!b || !b.fields.includes(i)) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; return; }
@@ -12418,8 +12512,8 @@ function dangerStep(R, b, caps, s) {
 }
 if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, plantField, shelterAt, capLine, addItem, useItem };
 
-// share of wild food left within a forager's walk of a tile (1 = untouched)
-function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) return sp.length ? sp.reduce((a, q) => a + 1 - R.picked[q.idx], 0) / sp.length : 0;
+// share of this season's wild food left within a forager's walk of a tile (1 = untouched)
+function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) { const s = seasonOf(R); let a = 0, n = 0; for (const q of sp) if (foodSeason(SRC_KINDS[q.k], s)) { a += 1 - R.picked[q.idx]; n++; } return n ? a / n : 0; }
   const S = R.S, x0 = c % S, y0 = (c / S) | 0; let s = 0, n = 0; for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] !== 0) continue; s += 1 - R.picked[i]; n++; } return n ? s / n : 1; }
 // a duration in world ticks, in the words of the play calendar (a day is 18 ticks)
 function dur(t) { if (!(t > 0)) return 'no time'; if (t < 1) return 'less than a day'; const d = Math.round(t); if (d < 14) return `about ${d} ${d === 1 ? 'day' : 'days'}`; if (d < 60) return `about ${Math.round(d / 7)} weeks`; if (d < 720) { const m = Math.round(d / 30); return `about ${m} ${m === 1 ? 'month' : 'months'}`; } return `about ${Math.round(d / 36) / 10} years`; } // one tick is one calendar day; a play day stands for 18 of them
@@ -15253,6 +15347,61 @@ function waterState(R, b) {
   return { v, d, muddy, what, thirst: b.thirst || 0 };
 }
 function isLakeR(R, i) { return !!(R.lake && R.lake[i]); }
+// ---------------------------------------------------------------- moving on
+// Wild food is finite. A picked patch comes back with the seasons, not in a few days, so a camp feeds the band for a
+// while and then runs out. When it does, the band decides by itself to pack up and walks to better land it knows of.
+// The player can hurry them, pick another place, ask them to stay a little longer, or take the decision over for good.
+// Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
+const PATCH_FOOD = .004; // tC of food in an untouched patch
+const REGROW = [.008, .006, .004, .0015]; // how much of what was picked comes back each tick: spring, summer, autumn, winter
+const ROAM = { rad: 6, low: 2.2, lowFire: 1, minStay: 2, notice: 22, walkMax: 45, better: 1.5, stay: 3 };
+function regrowPatches(R) { const k = 1 - REGROW[seasonOf(R)]; if (k < 1) for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= k; }
+// wild food within a forager's reach of a tile in season q, from the patches the band knows (tC)
+function foodLeftAt(R, c, q, rad = ROAM.rad) { let f = 0; for (const s of foodSpots(R, c, rad) || []) if (foodSeason(SRC_KINDS[s.k], q)) f += Math.max(0, .95 - R.picked[s.idx]) * PATCH_FOOD; return f; }
+// how many days that food feeds the whole band
+function campDays(R, b, c, q) { return foodLeftAt(R, c, q == null ? seasonOf(R) : q) / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY); }
+function carriesFire(b) { return !!b.fire.lit && ((b.caps && b.caps.contain || 0) >= 50 || !!knownFind(b, 'fungus')); }
+// the best camp the band knows of: food now and next season, water close by, not too long a walk
+function roamBest(R, b, desperate) {
+  const S = R.S, q = seasonOf(R), late = R.day % 90 > 45 ? .5 : .25, here = campDays(R, b, b.camp); let best = -1, bs = -1e9, bd = 0;
+  for (let y = 3; y < S - 3; y++) for (let x = 3; x < S - 3; x++) { if ((x + y) & 1) continue; const i = y * S + x;
+    if (!b.seen[i] || campScore(R, i) < -1e8 || dist(R, i, b.camp) < 7) continue; const w = walkDist(R, i); if (w > ROAM.walkMax) continue;
+    if (waterNear(R, i, 3) < 0) continue; if ((R.others || []).some(o => o.pop > 0 && dist(R, o.camp, i) < 8)) continue;
+    const d = campDays(R, b, i, q), v = Math.min(9, d * (1 - late) + campDays(R, b, i, (q + 1) % 4) * late) - w * .05 + (R.cave[i] ? .8 : 0) + (b.shelters || []).filter(s => s.tile === i).length * .8 + b.fields.filter(f => dist(R, f, i) <= 6).length * .4 + hash2(i, 61, R.seed) * .3;
+    if (v > bs) { bs = v; best = i; bd = d; } }
+  return best >= 0 && (desperate || (bd > 2 && bd > here * ROAM.better)) ? best : -1;
+}
+// once a day, after dusk: is there still enough here, or is it time to go?
+function roamStep(R, b) {
+  b.fedAvg = (b.fedAvg == null ? 1 : b.fedAvg) * .92 + b.fed * .08;
+  if (b.trek) return;
+  if (b.leave) { if (R.day >= b.leave.at) { const to = b.leave.to; b.leave = null; const m = moveCamp(R, b, to); if (!b.trek) msg(R, m, 'warn'); } return; }
+  if (b.stayPut || b.settled || R.day % TICKS_PER_DAY !== 14 || (b.daysHere || 0) < ROAM.minStay * TICKS_PER_DAY || R.day < (b.stayUntil || 0)) return;
+  seenInit(R, b); const hungry = b.fedAvg < .9, days = campDays(R, b, b.camp), stored = b.foodC / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY);
+  const loseFire = b.fire.lit && !carriesFire(b); // they cling to a fire they cannot carry
+  if (!hungry && (days > (loseFire ? ROAM.lowFire : ROAM.low) || stored > 3)) return;
+  const to = roamBest(R, b, b.fedAvg < .75), who = b.people.slice().sort((x, y) => y.age - x.age)[0]; if (!who) return;
+  if (to < 0) { const i = scoutOut(R, b, who); if (!b.warnRoam) { b.warnRoam = true; msg(R, `The food around camp is running out, and nobody knows of a better place yet. ${i >= 0 ? 'Someone goes out to look.' : 'They have to look further away.'}`, 'warn'); } return; }
+  b.leave = { to, at: R.day + ROAM.notice, day: R.day, who: nameOf(R, who), pid: who.id, dir: dirName(R, b.camp, to), days: campDays(R, b, to), loseFire };
+  msg(R, `${b.leave.who} says the land around camp is empty. Tomorrow at dawn the band walks ${b.leave.dir}, to fresh ground.`, 'warn');
+  if (loseFire) msg(R, 'They have no way to carry embers, so the fire will stay behind.', 'warn');
+}
+// the player asks them to hold on a little longer
+function roamStay(R, b) { b.leave = null; b.stayUntil = R.day + ROAM.stay * TICKS_PER_DAY; msg(R, `The band stays a few more days. ${b.fedAvg < .9 ? 'They are already hungry.' : 'There is little left to pick.'}`, 'info'); }
+// ---- the walk itself: the whole band on the move, picking what grows along the way
+function trekStart(R, b, from, to) {
+  const path = routeTiles(R, from, to) || [to], L = path.length; b.leave = null;
+  b.trek = { from, to, path, k: 0, v: Math.max(1, Math.min(1.5, L / 16)), day: R.day }; b._roleSig = null;
+}
+function trekTile(R, b) { const T = b.trek; return T ? T.path[Math.min(T.path.length - 1, Math.floor(T.k))] : b.camp; }
+function trekStep(R, b) {
+  const T = b.trek; if (!T) return; seenInit(R, b); T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
+  b.trek = null; b.daysHere = 0; b.warnRoam = false; b.warnLand = false; reveal(R, b, b.camp, 7);
+  for (const p of b.people) if (p.area && dist(R, p.area.c, b.camp) > 12) p.area = null; // their old work area is too far now: they keep the job, around the new camp
+  const d = campDays(R, b, b.camp);
+  msg(R, `The band made camp on new ground. ${d > 5 ? 'There is plenty to pick here.' : d > 2 ? 'There is enough to pick for a while.' : 'There is little to pick here.'}`, d > 2 ? 'good' : 'warn');
+}
+if (typeof module !== 'undefined') module.exports = { regrowPatches, roamStep, roamStay, trekStart, trekStep, campDays };
 // ---------------------------------------------------------------- what the people know of the land, and the watchers above
 // The simulation stays exact. The band only sees the land through its own eyes, feet and techniques, so every reading
 // is turned into words (and later into their own measures) by what they know. The player is an observer from another
@@ -15550,7 +15699,7 @@ function fog() {
   const F = R._fog && R._fog.band === R.band ? R._fog : { explored: new Uint8Array(R.N), seen: new Uint8Array(R.N), band: R.band };
   F.seen.fill(0); F.t = now; const S = R.S;
   const look = (cx, cy, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const x = Math.floor(cx) + dx, y = Math.floor(cy) + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; F.seen[i] = 1; F.explored[i] = 1; } };
-  const b = R.band; if (b && !b.gone) { look(b.camp % S + .5, ((b.camp / S) | 0) + .5, 8); for (const p of b.people) if (p.v) look(p.v.x, p.v.y, p.age >= 12 ? 3 : 2); }
+  const b = R.band; if (b && !b.gone) { const c = trekTile(R, b); look(c % S + .5, ((c / S) | 0) + .5, b.trek ? 5 : 8); for (const p of b.people) if (p.v) look(p.v.x, p.v.y, p.age >= 12 ? 3 : 2); }
   if (b && b.seen && b.seen.length === R.N) for (let i = 0; i < R.N; i++) { if (b.seen[i]) F.explored[i] = 1; else if (F.explored[i]) b.seen[i] = 1; } // what the band knows and what the player has seen are one map
   R._fog = F; return F;
 }
@@ -15921,6 +16070,7 @@ function drawIso(now) {
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
+  drawRoam(g, z, t);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
@@ -15982,7 +16132,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && b.shelters && typeof drawShelterMap === 'function') { let k = 0; for (const s of b.shelters) if (s.tile === i) drawShelterMap(g, s, cx, cy, z, k++); }
   if (b && b.shBuild && b.shBuild.tile === i && typeof drawShelterMap === 'function') { const B = b.shBuild, d = shDesigns(b).find(x => x.id === B.sid); if (d) drawShelterMap(g, { sid: d.id, parts: d.parts, cov: d.cov, cond: 1, frame: 1, day: 0 }, cx, cy, z, (b.shelters || []).filter(s => s.tile === i).length, B.done / B.work); }
-  if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
+  if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
@@ -16110,8 +16260,8 @@ function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
   $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
-  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
-  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar();
+  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : b.trek ? 'Nomads · walking to a new camp' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
+  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar(); roamBox();
   const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
   if (on('pBand') || on('pStores')) refreshBand(force);
   if (on('pFinds')) refreshFinds(force);
@@ -16128,8 +16278,9 @@ function refreshBand(force) {
   const foodDays = b.foodC / Math.max(b.people.length * FOOD_PER_DAY, 1e-9);
   if (force || !el.dataset.built) {
     el.dataset.built = 1;
-    el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
+    el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div><label class="note"><input type="checkbox" id="bRoam"> When the food around camp runs out, they move on by themselves</label>
       <h3>Your people</h3><p class="note">Click a name to open their card.</p><div class="folk" id="bFolk"></div><h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
+    $('bRoam').onchange = e => { b.stayPut = !e.target.checked; if (b.stayPut) b.leave = null; roamBox(); };
     $('pStores').innerHTML = `<div id="bRes"></div><h3>How food keeps</h3><div id="bFood"></div>
       <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the council, and are gathered once a use is found.</p><div id="bWish"></div>
       <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div>
@@ -16140,7 +16291,7 @@ function refreshBand(force) {
   if (typeof refreshResPage === 'function') refreshResPage(b);
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(foodDaysWords(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
-  $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .5)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('bRoam').checked = !b.stayPut; $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .5)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
   { const fk = b.people.map(p => p.id + (p.mode || '') + (p.role || '') + Math.floor(p.age) + (p.wish ? 'w' : '')).join(',');
     if (force || $('bFolk').dataset.k !== fk) { $('bFolk').dataset.k = fk; const fe = $('bFolk'); fe.innerHTML = '';
       for (const p of b.people.slice().sort((x, y) => (y.age >= 12) - (x.age >= 12) || x.id - y.id)) { if (typeof initVillager === 'function') initVillager(R, b, p);
@@ -16483,7 +16634,7 @@ function drawNight(g, W, H, z, t) {
   g.save(); g.fillStyle = `rgba(8,12,38,${.62 * d})`; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'lighter'; const S = R.S, b = R.band;
   const glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, `rgba(255,150,60,${a * d})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  if (b && b.fire.lit) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
+  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
@@ -16543,6 +16694,7 @@ function stepPeople(dt) {
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     v.t -= moving ? dt : 0;
     const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
       const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y); if (ti === cur || typeof routeTiles !== 'function') return goRaw(tx, ty, sp);
@@ -19129,6 +19281,36 @@ function resPageHtml(b) {
 function refreshResPage(b) {
   const el = $('bRes'); if (!el) return; const h = resPageHtml(b); if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h;
   el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22)));
+}
+// ------------------------------------------------------------- moving on: the notice, the walk and the marker on the map
+function roamBox() {
+  const b = R && R.band, el = $('roam'); if (!el) return; const L = b && !b.gone && b.leave, T = b && !b.gone && b.trek;
+  const sig = L ? 'L' + L.day + ':' + L.to : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
+  if (L) {
+    $('roamT').textContent = `The food here is running out. ${L.who} wants to lead the band ${L.dir} at dawn.`;
+    $('roamN').textContent = L.loseFire ? 'They cannot carry embers: the fire will stay behind.' : 'Do nothing and they will go by themselves.';
+  } else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; }
+  for (const k of ['roamGo', 'roamPick', 'roamStay', 'roamOff']) $(k).style.display = L ? '' : 'none';
+}
+$('roamGo').onclick = () => { const b = R.band; if (!b.leave) return; toast(moveCamp(R, b, b.leave.to)); ui.dirty = true; roamBox(); };
+$('roamPick').onclick = () => { setTool('move'); toast('Click the place where the band should make camp.'); };
+$('roamStay').onclick = () => { if (R.band.leave) roamStay(R, R.band); roamBox(); };
+$('roamOff').onclick = e => { e.preventDefault(); R.band.leave = null; R.band.stayPut = true; toast('From now on the band moves only when you say so. You can change this in the People window.'); roamBox(); refreshPanels(true); };
+$('roamSee').onclick = () => { const b = R.band; centerOn(b.leave ? b.leave.to : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
+// where they are going: a ring and a dotted line, drawn over the land
+function drawRoam(g, z, t) {
+  const b = R.band; if (!b || b.gone) return; const S = R.S, L = b.leave, T = b.trek; if (!L && !T) return;
+  const at = i => iso(i % S + .5, ((i / S) | 0) + .5, i), to = L ? L.to : T.to;
+  if (L && (L.pathFrom !== b.camp || !L.path)) { L.path = routeTiles(R, b.camp, to) || [b.camp, to]; L.pathFrom = b.camp; }
+  const P = L ? L.path : T.path.slice(Math.floor(T.k));
+  g.save(); g.setLineDash([z * .14, z * .16]); g.lineDashOffset = -t * z * .15; g.lineWidth = Math.max(1.5, z * .05); g.strokeStyle = 'rgba(255,226,150,.75)'; g.beginPath(); P.forEach((i, k) => { const [x, y] = at(i); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
+  const [x, y] = at(to), r = z * (.55 + .06 * Math.sin(t * 3)); g.strokeStyle = '#ffd98a'; g.beginPath(); g.ellipse(x, y, r, r * .5, 0, 0, 7); g.stroke(); g.restore();
+}
+// the walkers in a long line along the route, the oldest who knows the way in front
+function trekWalk(b, p, k, dt, goRaw) {
+  const T = b.trek, S = R.S, f = clamp(T.k + (ui.acc % 1) * T.v - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i;
+  const tx = (a % S) * (1 - u) + (c % S) * u + .5 + (hash2(p.id, 71, 1) - .5) * .2, ty = ((a / S) | 0) * (1 - u) + ((c / S) | 0) * u + .5 + (hash2(p.id, 72, 1) - .5) * .2;
+  p.v.st = 'go'; p.v.carry = null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
 }
 // ------------------------------------------------------------- the council around the fire (UI)
 // The scene: your own people sitting in a circle at night, each with their side on the topic. Below: what lies by the
