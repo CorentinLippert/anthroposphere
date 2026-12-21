@@ -237,6 +237,13 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 #inChoice .inBox{max-width:1000px;width:100%;display:flex;flex-direction:column;gap:18px}#inChoice h2{margin:0;font-size:clamp(22px,3vw,34px);text-align:center;color:#f3ecd9}
 #inChoice .inQ{margin:0;text-align:center;color:#d6d0bf;font-size:17px}.inCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .inCard{background:rgba(34,49,42,.94);border:1px solid #577463;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;color:#e8e2d0}.inCard h3{margin:0;color:var(--fire);font-size:22px}.inCard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}.inCard p{margin:0;font-size:15px;line-height:1.4}.inCard button{margin-top:auto;min-height:48px;font-size:16px}
+#mf .mfbox{max-width:900px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0;padding:14px 16px}
+.mftop{display:flex;align-items:center;gap:8px}.mftop h2{flex:1;margin:0;font-size:20px}#mfClose{font-size:20px;min-width:44px;min-height:40px}#mf p{margin:8px 0 0;color:#c9c3b0;max-width:68ch}#mf p:empty{display:none}#mfBad{color:#f2b24a!important}
+.mflist{flex:1;min-height:120px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:14px 2px;align-content:start}
+.mfcard{position:relative;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;padding:8px;border-radius:10px;background:#1d2620;border:2px solid #34433a;color:#efe6d0;opacity:.6}.mfcard.on{border-color:#f2a43a;opacity:1}.mfcard.on::after{content:'✓';position:absolute;right:14px;top:14px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#f2a43a;color:#1a1408;font-weight:bold}
+.mfcard>canvas{width:100%!important;height:auto!important;object-fit:cover;object-position:0 0;border-radius:6px}.mfcard small{color:#a9a48f}.mfcard small:empty{display:none}.mfmats{display:flex;flex-wrap:wrap;gap:8px}.mfmats>span{display:inline-flex;align-items:center;gap:2px}.mfmats i{font-style:normal;font-size:13px}.mfmats .lack{opacity:.45}
+.mfbot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #2a352e}.mfbot .spacer{flex:1}.mfbot button{min-height:42px}
+@media(max-width:900px){#mf{padding:0}#mf .mfbox{height:100%;border-radius:0;border:0;padding:10px}.mflist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 #tq .tqbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0}
 .tqtop{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2a352e}.tqlist{display:flex;gap:6px;flex-wrap:wrap}.tqm{position:relative;padding:3px;border-radius:10px;background:#1d2620;border:1px solid #34433a;min-width:52px;min-height:52px;font-size:24px;color:#a9a48f}.tqm.on{border-color:#f2a43a;background:#2b2416}.tqm.seen{box-shadow:0 0 0 2px #8fd07a inset}.tqm i{position:absolute;left:4px;bottom:1px;font-style:normal;font-size:9px;color:#f2a43a;letter-spacing:-1px}
 .tqmodes{display:flex;gap:4px}.tqmodes button{padding:3px 5px;min-height:42px}.tqmodes button.on{border-color:#f2a43a;background:#3a2c14}.tqp canvas.m-place{cursor:grab}.tqp canvas.m-erase{cursor:not-allowed}
@@ -248,7 +255,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .tqbot{display:flex;gap:14px;padding:10px 12px;border-top:1px solid #2a352e;align-items:flex-start}.tqshelf{flex:1;display:flex;flex-wrap:wrap;gap:6px;max-height:150px;overflow:auto}.tqi{position:relative;width:58px;min-height:58px;padding:4px}.tqi b{position:absolute;right:4px;bottom:2px;font-size:12px;color:#f2a43a}
 .tqmid{display:flex;flex-direction:column;gap:8px;align-items:center}.tqwho{display:flex;gap:4px;flex-wrap:wrap;max-width:420px;justify-content:center}.tqf{position:relative;padding:2px;border-radius:50%;background:transparent;border:2px solid transparent}.tqf.on{border-color:#fff}.tqf i{position:absolute;left:0;right:0;bottom:-6px;font-style:normal;color:#8fd07a;font-size:14px;letter-spacing:1px}
 .tqgo{display:flex;gap:8px}.tqgo button{font-size:24px;min-width:64px;min-height:48px}.tqprod{width:200px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tqprod .q{font-size:38px;color:#6d6a5c}.tqbar{display:flex;align-items:center;gap:6px;width:100%}.tqbar span{flex:1;height:7px;background:#2a2a24;border-radius:4px;overflow:hidden}.tqbar i{display:block;height:100%;background:#f2a43a}.tqkeep{display:flex;align-items:center;gap:6px;margin-top:4px}.tqkeep output{min-width:44px;text-align:center}.tqi.none{opacity:.45}.tqcouncil{padding:2px 6px;margin-top:4px;border-radius:10px}.tqcouncil.new,.tqcouncil.better{border-color:#f2a43a;animation:tqpulse 1.6s infinite}@keyframes tqpulse{50%{box-shadow:0 0 0 3px rgba(242,164,58,.35)}}.tqcbox .st{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.tqcbox .st span{flex:1;min-width:140px}.tqcbox .st small{display:block;color:#a9a48f}
-@media(max-width:900px){#tq .tqbox *{box-sizing:border-box}#tq .tqbox{inset:0;border-radius:0;border:0;overflow:auto}.tqtop{flex-wrap:wrap;padding:6px;gap:4px}.tqtop .spacer{display:none}.tqlist{flex-wrap:nowrap;overflow-x:auto;flex:1;min-width:0}.tqm{min-width:44px;min-height:44px;flex:none}
+@media(max-width:900px){#tq .tqbox *{box-sizing:border-box}#tq .tqbox{inset:0;border-radius:0;border:0;overflow:auto}.tqtop{flex-wrap:wrap;padding:6px;gap:4px}.tqtop .spacer{display:none}.tqlist{flex-wrap:nowrap;overflow-x:auto;flex:1 0 100%;min-width:0}.tqm{min-width:44px;min-height:44px;flex:none}
   .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}.tqmodes button{flex:1 0 14%;min-height:44px}.tqpl,#tqClose{min-width:40px}
   .tqstrip{flex:none;flex-direction:column;align-items:stretch;padding:8px;gap:8px;overflow:visible}.tqp{order:-3;width:auto}.tqstrip .tqshelf{order:-2;flex:none}.tqadd{order:-1;width:100%;height:44px;margin:0;font-size:28px}.tqdraw{width:auto}
   .tqdraw canvas,.tqp canvas{width:100%!important;height:auto!important}.tqdraw canvas{touch-action:pan-y}
@@ -346,9 +353,15 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 </div>
 
 <div class="modal" id="tq"><div class="tqbox">
-  <div class="tqtop"><div id="tqList" class="tqlist"></div><span class="spacer"></span><div id="tqModes" class="tqmodes"></div><span class="spacer"></span><button id="tqDirt" class="tqpl" title="scratched in the dirt">〰</button><button id="tqWall" class="tqpl" title="painted on a cave wall">✋</button><span style="width:10px"></span><button id="tqGround" class="tqpl" title="on the bare ground">▁</button><button id="tqStone" class="tqpl" title="on a big flat stone">⬬</button><button id="tqShel" class="tqpl" title="Big work: shelters">⛺</button><button id="tqClose" title="close">✕</button></div>
+  <div class="tqtop"><div id="tqList" class="tqlist"></div><button id="tqOut" class="tqpl" title="Save methods to a file" aria-label="Save methods to a file"></button><button id="tqIn" class="tqpl" title="Bring in methods from a file" aria-label="Bring in methods from a file"></button><input type="file" id="mfFile" accept=".json,application/json" hidden><span class="spacer"></span><div id="tqModes" class="tqmodes"></div><span class="spacer"></span><button id="tqDirt" class="tqpl" title="scratched in the dirt">〰</button><button id="tqWall" class="tqpl" title="painted on a cave wall">✋</button><span style="width:10px"></span><button id="tqGround" class="tqpl" title="on the bare ground">▁</button><button id="tqStone" class="tqpl" title="on a big flat stone">⬬</button><button id="tqShel" class="tqpl" title="Big work: shelters">⛺</button><button id="tqClose" title="close">✕</button></div>
   <div id="tqStrip" class="tqstrip"></div>
   <div class="tqbot"><div id="tqShelf" class="tqshelf"></div><div class="tqmid"><div id="tqWho" class="tqwho"></div><div class="tqgo"><button id="tqPlay" title="watch it done well">▶</button><button id="tqTry" class="primary" title="try it for real">✋</button></div></div><div id="tqProd" class="tqprod"></div></div>
+</div></div>
+<div class="modal" id="mf" role="dialog" aria-modal="true" aria-labelledby="mfTitle"><div class="mfbox">
+  <div class="mftop"><h2 id="mfTitle"></h2><button id="mfClose" title="close">✕</button></div>
+  <p id="mfNote"></p><p id="mfBad"></p>
+  <div id="mfList" class="mflist"></div>
+  <div class="mfbot"><button id="mfAll"></button><span id="mfN"></span><span class="spacer"></span><button id="mfCancel">Cancel</button><button id="mfGo" class="primary"></button></div>
 </div></div>
 <div class="modal" id="sh"><div class="shbox">
   <div class="tqtop"><div id="shList" class="tqlist"></div><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
@@ -590,6 +603,7 @@ const I18N = {"fr":{
 "Almost. Again.": "Presque. Encore.",
 "Along one side it has a sharp edge. Careful with fingers.": "Sur un côté, il a un bord tranchant. Attention aux doigts.",
 "Alpine pile dwellings": "Habitats palafittiques alpins",
+"Already in this game": "Déjà dans cette partie",
 "Amberfield": "Champambre",
 "Ambush at the water": "Embuscade au point d'eau",
 "Ambush hunting": "Chasse à l'affût",
@@ -742,8 +756,10 @@ const I18N = {"fr":{
 "Brine, pots, fire or sun": "Saumure, pots, feu ou soleil",
 "Bring a sample of": "Rapporter un échantillon de",
 "Bring a sample of {}": "Rapporter un échantillon de {}",
+"Bring in methods from a file": "Importer des méthodes depuis un fichier",
 "Bring it to the council": "L'apporter au conseil",
 "Bring it to the council first.": "Apportez-le d'abord au conseil.",
+"Bring them in": "Importer",
 "Bringing back the kill": "Rapporte le gibier",
 "Bringing fish home": "Rapporte le poisson",
 "Bringing food home": "Rapporte de la nourriture",
@@ -827,6 +843,8 @@ const I18N = {"fr":{
 "Chimpanzees crack nuts with stones": "Les chimpanzés cassent des noix avec des pierres",
 "Chips fly off, as expected.": "Des éclats volent, comme prévu.",
 "Choga Mami, 8,000 years ago": "Choga Mami, il y a 8 000 ans",
+"Choose all": "Tout choisir",
+"Choose none": "Ne rien choisir",
 "Chop with it": "Hacher avec",
 "Chopping": "Hacher",
 "Chopping with things": "Hacher avec des choses",
@@ -1198,6 +1216,7 @@ const I18N = {"fr":{
 "Fresh grass draws game": "L'herbe fraîche attire le gibier",
 "Fresh tracks!": "Des traces fraîches !",
 "From animals": "Des animaux",
+"From another game: nobody here has done it yet": "D'une autre partie : personne ici ne l'a encore réussie",
 "From game. Rots unless scraped.": "Du gibier. Pourrit si elle n'est pas raclée.",
 "Fuel": "Combustible",
 "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood.": "Plein de résine : brûle vite et chaud, donne de la colle et des têtes de torche. Les souches imprégnées de résine font du bois gras.",
@@ -1686,8 +1705,38 @@ const I18N = {"fr":{
 "Loom weaving": "Tissage au métier",
 "Lunar tally bones": "Os à encoches lunaires",
 "Made fire.": "A fait du feu.",
+"Make baskets": "Faire des paniers",
 "Make charcoal (wood heated with little air)": "Faire du charbon de bois (bois chauffé avec peu d'air)",
+"Make clay pots": "Faire des pots d'argile",
+"Make cobble choppers": "Faire des choppers en galet",
+"Make cobble chunks": "Faire des morceaux de galet tranchants",
+"Make cobble flakes": "Faire des éclats de galet",
+"Make cords": "Faire des cordes",
+"Make fire-hardened points": "Faire des pointes durcies au feu",
+"Make fire-hardened spears": "Faire des lances durcies au feu",
+"Make fired pots": "Faire des pots cuits",
+"Make flint chunks": "Faire des morceaux de silex tranchants",
+"Make flint cores": "Faire des nucléus de silex",
+"Make flint flakes": "Faire des éclats de silex",
+"Make hafted axes": "Faire des haches emmanchées",
+"Make hafted hammers": "Faire des marteaux emmanchés",
+"Make hardened sticks": "Faire des bâtons durcis",
+"Make melted resins": "Faire de la résine fondue",
+"Make nets": "Faire des filets",
+"Make pointed poles": "Faire des perches pointues",
+"Make pointed sticks": "Faire des bâtons pointus",
+"Make smoked hides": "Faire des peaux fumées",
+"Make stone chunks": "Faire des morceaux de pierre tranchants",
+"Make stone flakes": "Faire des éclats de pierre",
+"Make strong cords": "Faire des cordes solides",
 "Make things": "Fabriquer des choses",
+"Make three-ply ropes": "Faire des cordes à trois brins",
+"Make tied bundles": "Faire des fagots liés",
+"Make tied frames": "Faire des cadres liés",
+"Make tipped spears": "Faire des lances à pointe",
+"Make two-ply cords": "Faire des cordes à deux brins",
+"Make weak cords": "Faire des cordes fragiles",
+"Make woven mats": "Faire des nattes tressées",
 "Maker": "Artisan",
 "Makers' workshop": "Atelier des artisans",
 "Making a proposition": "Faire une proposition",
@@ -1779,6 +1828,7 @@ const I18N = {"fr":{
 "Nets": "Filets",
 "Nettle patch": "Massif d'orties",
 "Nettle stems": "Tiges d'ortie",
+"Never done for real yet": "Jamais réussie pour de vrai",
 "New design · peak about": "Nouvelle conception · pic vers",
 "Newgrange": "Newgrange",
 "Next council": "Prochain conseil",
@@ -1838,6 +1888,7 @@ const I18N = {"fr":{
 "Nobody yet. People who do the same work for a long time, and talk about it at the gatherings, may one day see further than the rest: in crafting, weapons, building, hunting, gathering, fishing, wood cutting, music, stories, questions, nature, the spirits or healing.": "Personne encore. Ceux qui font longtemps le même travail, et en parlent aux rassemblements, finissent parfois par voir plus loin que les autres : en artisanat, armes, construction, chasse, cueillette, pêche, coupe du bois, musique, récits, questions, nature, esprits ou guérison.",
 "Nomads · {} at this camp · {}% of the food around is left": "Nomades · {} à ce camp · il reste {} % de la nourriture alentour",
 "None": "Aucun",
+"None of the methods in this file could be read by this version of the game.": "Cette version du jeu n'a pu lire aucune des méthodes de ce fichier.",
 "Not as it is. Maybe once it is worked into a different shape.": "Pas tel quel. Peut-être une fois travaillé dans une autre forme.",
 "Not done yet": "Pas encore fait",
 "Not enough energy yet.": "Pas encore assez d'énergie.",
@@ -1858,6 +1909,7 @@ const I18N = {"fr":{
 "Not hurt or ill": "Ni blessé ni malade",
 "Not talked over yet: only those who tried it know it. Bring it to the council": "Pas encore discuté : seuls ceux qui l'ont essayé le connaissent. Apportez-le au conseil",
 "Not too much wood.": "Pas trop de bois.",
+"Not watched to the end yet": "Pas encore regardée jusqu'au bout",
 "Not yet:": "Pas encore :",
 "Not yet: {}": "Pas encore : {}",
 "Notebook": "Carnet",
@@ -1911,6 +1963,7 @@ const I18N = {"fr":{
 "Old people, fire": "Personnes âgées, feu",
 "Oldowan tools, 2.6 million years ago": "Outils oldowayens, il y a 2,6 millions d'années",
 "On people's minds": "Dans les esprits",
+"One method in this file could not be read and was left out.": "Une méthode de ce fichier n'a pas pu être lue et a été laissée de côté.",
 "One more armful.": "Encore une brassée.",
 "One more try at each gathering.": "Un essai de plus à chaque rassemblement.",
 "One night's cover": "Un abri pour une nuit",
@@ -1923,6 +1976,7 @@ const I18N = {"fr":{
 "Open ground": "Terrain découvert",
 "Open ocean": "Haute mer",
 "Open the tech tree": "Ouvrir l'arbre des techniques",
+"Open this file in another game to use the same methods there, or send it to a friend.": "Ouvrez ce fichier dans une autre partie pour y retrouver les mêmes méthodes, ou envoyez-le à un ami.",
 "Open top": "Dessus ouvert",
 "Open {}'s card": "Ouvrir la fiche de {}",
 "Opens the fire pit and kiln designer.": "Ouvre le concepteur de foyers et de fours.",
@@ -2140,6 +2194,8 @@ const I18N = {"fr":{
 "San practice": "Pratique des San",
 "Sand and ash melt into glass": "Le sable et la cendre fondent en verre",
 "Sapling pole": "Perche de jeune arbre",
+"Save methods to a file": "Enregistrer des méthodes dans un fichier",
+"Save the file": "Enregistrer le fichier",
 "Saw something strange at work:": "A vu quelque chose d'étrange au travail :",
 "Saw something strange at work: {}": "A vu quelque chose d'étrange au travail : {}",
 "Scavengers that raid camps for meat at night when no fire burns.": "Des charognards qui pillent la viande des camps la nuit quand aucun feu ne brûle.",
@@ -2470,6 +2526,7 @@ const I18N = {"fr":{
 "The elders hold on to old ways, so the council is slower to agree on new ideas": "Les anciens s'accrochent aux vieilles façons, donc le conseil met plus de temps à s'accorder sur les idées nouvelles",
 "The embers glow brighter, then fade. A hollow stem would aim the breath.": "Les braises rougeoient plus fort, puis faiblissent. Une tige creuse dirigerait le souffle.",
 "The evening is over. The band will talk again at the next gathering.": "La soirée est terminée. La bande reparlera au prochain rassemblement.",
+"The file is in your downloads.": "Le fichier est dans vos téléchargements.",
 "The fire builders put {}'s idea to work. The band is ready to talk about something new.": "Les bâtisseurs de feu ont mis en œuvre l'idée de {}. La bande est prête à parler d'autre chose.",
 "The fire burns low.": "Le feu baisse.",
 "The fire burns low. They have talked well and will sleep on it. The next council is {}.": "Le feu baisse. Ils ont bien parlé et vont y réfléchir la nuit. Le prochain conseil est {}.",
@@ -2508,6 +2565,7 @@ const I18N = {"fr":{
 "The makers will take": "Les artisans prendront",
 "The makers will take {}": "Les artisans prendront {}",
 "The makers will take {}.": "Les artisans prendront {}.",
+"The method is on the bench. Nobody in the band knows it yet: let someone try it.": "La méthode est sur l'établi. Personne dans la bande ne la connaît encore : faites-la essayer par quelqu'un.",
 "The mountain is opened. Green stone becomes red metal, and nothing is lost: everything is transformed.": "La montagne est ouverte. La pierre verte devient métal rouge, et rien ne se perd : tout se transforme.",
 "The night is long and full of noises.": "La nuit est longue et pleine de bruits.",
 "The old clan": "L'ancien clan",
@@ -2567,9 +2625,11 @@ const I18N = {"fr":{
 "Then it is one more {}.": "Alors c'est un(e) {} de plus.",
 "There are no embers to blow on. First have a fire.": "Il n'y a pas de braises sur lesquelles souffler. Ayez d'abord un feu.",
 "There are no embers to bury it in.": "Il n'y a pas de braises où l'enfouir.",
+"There are no methods in this file.": "Il n'y a aucune méthode dans ce fichier.",
 "There are not enough adults to blow.": "Il n'y a pas assez d'adultes pour souffler.",
 "There is a big flat stone near camp to work on.": "Il y a une grande pierre plate près du camp pour travailler.",
 "There is already a crossing here.": "Il y a déjà une traversée ici.",
+"There is no method to save yet: lay something on the bench first.": "Il n'y a pas encore de méthode à enregistrer : posez d'abord quelque chose sur l'établi.",
 "There is no tinder to blow the ember into flame.": "Il n'y a pas d'amadou pour transformer la braise en flamme.",
 "There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.": "Il n'y a pas d'eau à portée du camp et les gens ont soif. Déplacez le camp près d'un ruisseau, d'un lac ou d'une tourbière.",
 "There is no way to make it stay. Something to tie with first.": "Impossible de le faire tenir. Il faut d'abord de quoi attacher.",
@@ -2615,6 +2675,8 @@ const I18N = {"fr":{
 "Things you made": "Ce que vous avez fabriqué",
 "Things your people made": "Ce que vos gens ont fabriqué",
 "Thinking about {} question (\"{}\"),": "Réfléchit à la question de {} (« {} »),",
+"This file holds no methods from this game.": "Ce fichier ne contient pas de méthodes de ce jeu.",
+"This file is too big to be a methods file.": "Ce fichier est trop gros pour être un fichier de méthodes.",
 "This one is heavy.": "Celui-ci est lourd.",
 "This one is poor at it.": "Celui-ci s'y prend mal.",
 "This one works too.": "Celui-ci marche aussi.",
@@ -2899,6 +2961,7 @@ const I18N = {"fr":{
 "Year 1": "Année 1",
 "Year {} · {}, days {}–{} · {}": "Année {} · {}, jours {}–{} · {}",
 "Year {}. Global air CO₂ {} ppm.": "Année {}. CO₂ mondial dans l'air : {} ppm.",
+"You can change these methods here like any other. The band still has to gather the materials, and someone has to do a method for real before anyone knows it.": "Vous pouvez modifier ces méthodes ici comme les autres. La bande doit encore rassembler les matériaux, et quelqu'un doit réussir une méthode pour de vrai avant que qui que ce soit ne la connaisse.",
 "You do not have that much of it.": "Vous n'en avez pas autant.",
 "You do not have that.": "Vous n'avez pas ça.",
 "You follow the visionary. Pick the region where the old clan lived. Your small group sets out from the edge of their valley, carrying only what fits in their arms, to find the place from the vision.": "Vous suivez le visionnaire. Choisissez la région où vivait l'ancien clan. Votre petit groupe part du bord de leur vallée, ne portant que ce qui tient dans leurs bras, pour trouver l'endroit de la vision.",
@@ -3475,7 +3538,37 @@ const I18N = {"fr":{
 "made by your people": "fait par vos gens",
 "made in picture {}": "fait sur l'image {}",
 "make": "fabriquer",
+"make baskets": "faire des paniers",
+"make clay pots": "faire des pots d'argile",
+"make cobble choppers": "faire des choppers en galet",
+"make cobble chunks": "faire des morceaux de galet tranchants",
+"make cobble flakes": "faire des éclats de galet",
+"make cords": "faire des cordes",
 "make fire": "faire du feu",
+"make fire-hardened points": "faire des pointes durcies au feu",
+"make fire-hardened spears": "faire des lances durcies au feu",
+"make fired pots": "faire des pots cuits",
+"make flint chunks": "faire des morceaux de silex tranchants",
+"make flint cores": "faire des nucléus de silex",
+"make flint flakes": "faire des éclats de silex",
+"make hafted axes": "faire des haches emmanchées",
+"make hafted hammers": "faire des marteaux emmanchés",
+"make hardened sticks": "faire des bâtons durcis",
+"make melted resins": "faire de la résine fondue",
+"make nets": "faire des filets",
+"make pointed poles": "faire des perches pointues",
+"make pointed sticks": "faire des bâtons pointus",
+"make smoked hides": "faire des peaux fumées",
+"make stone chunks": "faire des morceaux de pierre tranchants",
+"make stone flakes": "faire des éclats de pierre",
+"make strong cords": "faire des cordes solides",
+"make three-ply ropes": "faire des cordes à trois brins",
+"make tied bundles": "faire des fagots liés",
+"make tied frames": "faire des cadres liés",
+"make tipped spears": "faire des lances à pointe",
+"make two-ply cords": "faire des cordes à deux brins",
+"make weak cords": "faire des cordes fragiles",
+"make woven mats": "faire des nattes tressées",
 "make {}": "fabriquer {}",
 "make {}s": "fabriquer des {}",
 "maker": "artisan",
@@ -3888,6 +3981,7 @@ const I18N = {"fr":{
 "techniques": "techniques",
 "tending the fire": "entretient le feu",
 "the ancestors": "les ancêtres",
+"the camp fire": "le feu de camp",
 "the camp fire: put things in it or hold them over it": "le feu de camp : mettez-y des choses ou tenez-les au-dessus",
 "the cold": "le froid",
 "the copper age": "l'âge du cuivre",
@@ -4162,6 +4256,8 @@ const I18N = {"fr":{
 "{} m higher up": "{} m plus haut",
 "{} made things": "{} a fabriqué des choses",
 "{} makes a poor spindle. Straight hazel, elder or ash spin better.": "{} fait un mauvais fuseau. Le noisetier droit, le sureau ou le frêne tournent mieux.",
+"{} methods are on the bench. Nobody in the band knows them yet: let someone try them.": "{} méthodes sont sur l'établi. Personne dans la bande ne les connaît encore : faites-les essayer par quelqu'un.",
+"{} methods in this file could not be read and were left out.": "{} méthodes de ce fichier n'ont pas pu être lues et ont été laissées de côté.",
 "{} more {}": "{} {} de plus",
 "{} of talk left": "reste {} de discussion",
 "{} of us can sleep in it": "{} d'entre nous peuvent y dormir",
@@ -4503,6 +4599,7 @@ const I18N = {"fr":{
 "Almost. Again.": "Bijna. Nog eens.",
 "Along one side it has a sharp edge. Careful with fingers.": "Aan één kant heeft het een scherpe rand. Pas op je vingers.",
 "Alpine pile dwellings": "Alpiene paalwoningen",
+"Already in this game": "Al in dit spel",
 "Amberfield": "Amberveld",
 "Ambush at the water": "Hinderlaag bij het water",
 "Ambush hunting": "Jacht vanuit een hinderlaag",
@@ -4655,8 +4752,10 @@ const I18N = {"fr":{
 "Brine, pots, fire or sun": "Pekel, potten, vuur of zon",
 "Bring a sample of": "Een staal meebrengen van",
 "Bring a sample of {}": "Een staal meebrengen van {}",
+"Bring in methods from a file": "Methodes uit een bestand halen",
 "Bring it to the council": "Naar de raad brengen",
 "Bring it to the council first.": "Breng het eerst naar de raad.",
+"Bring them in": "Importeren",
 "Bringing back the kill": "Brengt de buit terug",
 "Bringing fish home": "Brengt vis naar huis",
 "Bringing food home": "Brengt voedsel naar huis",
@@ -4740,6 +4839,8 @@ const I18N = {"fr":{
 "Chimpanzees crack nuts with stones": "Chimpansees kraken noten met stenen",
 "Chips fly off, as expected.": "Er vliegen schilfers af, zoals verwacht.",
 "Choga Mami, 8,000 years ago": "Choga Mami, 8.000 jaar geleden",
+"Choose all": "Alles kiezen",
+"Choose none": "Niets kiezen",
 "Chop with it": "Ermee hakken",
 "Chopping": "Hakken",
 "Chopping with things": "Hakken met dingen",
@@ -5111,6 +5212,7 @@ const I18N = {"fr":{
 "Fresh grass draws game": "Vers gras trekt wild aan",
 "Fresh tracks!": "Verse sporen!",
 "From animals": "Van dieren",
+"From another game: nobody here has done it yet": "Uit een ander spel: hier heeft nog niemand het gedaan",
 "From game. Rots unless scraped.": "Van wild. Rot als ze niet geschraapt wordt.",
 "Fuel": "Brandstof",
 "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood.": "Vol hars: brandt snel en heet, levert lijm en fakkelkoppen. Met hars doordrenkte stronken geven vetkernhout.",
@@ -5599,8 +5701,38 @@ const I18N = {"fr":{
 "Loom weaving": "Weven op een weefgetouw",
 "Lunar tally bones": "Botten met maankerven",
 "Made fire.": "Maakte vuur.",
+"Make baskets": "Manden maken",
 "Make charcoal (wood heated with little air)": "Houtskool maken (hout verhit met weinig lucht)",
+"Make clay pots": "Kleipotten maken",
+"Make cobble choppers": "Keihakkers maken",
+"Make cobble chunks": "Scherpe stukken kei maken",
+"Make cobble flakes": "Keischilfers maken",
+"Make cords": "Touw maken",
+"Make fire-hardened points": "In vuur geharde punten maken",
+"Make fire-hardened spears": "In vuur geharde speren maken",
+"Make fired pots": "Gebakken potten maken",
+"Make flint chunks": "Scherpe stukken vuursteen maken",
+"Make flint cores": "Vuursteenkernen maken",
+"Make flint flakes": "Vuursteenschilfers maken",
+"Make hafted axes": "Gestelde bijlen maken",
+"Make hafted hammers": "Gestelde hamers maken",
+"Make hardened sticks": "Geharde stokken maken",
+"Make melted resins": "Gesmolten hars maken",
+"Make nets": "Netten maken",
+"Make pointed poles": "Puntige palen maken",
+"Make pointed sticks": "Puntige stokken maken",
+"Make smoked hides": "Gerookte huiden maken",
+"Make stone chunks": "Scherpe stukken steen maken",
+"Make stone flakes": "Steenschilfers maken",
+"Make strong cords": "Sterk touw maken",
 "Make things": "Dingen maken",
+"Make three-ply ropes": "Driestrengs touw maken",
+"Make tied bundles": "Gebonden bundels maken",
+"Make tied frames": "Gebonden frames maken",
+"Make tipped spears": "Speren met punt maken",
+"Make two-ply cords": "Tweestrengs touw maken",
+"Make weak cords": "Zwak touw maken",
+"Make woven mats": "Gevlochten matten maken",
 "Maker": "Maker",
 "Makers' workshop": "Werkplaats van de makers",
 "Making a proposition": "Een voorstel doen",
@@ -5692,6 +5824,7 @@ const I18N = {"fr":{
 "Nets": "Netten",
 "Nettle patch": "Brandnetelveld",
 "Nettle stems": "Brandnetelstengels",
+"Never done for real yet": "Nog nooit echt gedaan",
 "New design · peak about": "Nieuw ontwerp · piek rond",
 "Newgrange": "Newgrange",
 "Next council": "Volgende raad",
@@ -5751,6 +5884,7 @@ const I18N = {"fr":{
 "Nobody yet. People who do the same work for a long time, and talk about it at the gatherings, may one day see further than the rest: in crafting, weapons, building, hunting, gathering, fishing, wood cutting, music, stories, questions, nature, the spirits or healing.": "Nog niemand. Wie lang hetzelfde werk doet en erover praat op de samenkomsten, kan ooit verder kijken dan de rest: in ambacht, wapens, bouwen, jagen, verzamelen, vissen, houthakken, muziek, verhalen, vragen, natuur, geesten of genezen.",
 "Nomads · {} at this camp · {}% of the food around is left": "Nomaden · {} in dit kamp · {}% van het voedsel in de buurt is over",
 "None": "Geen",
+"None of the methods in this file could be read by this version of the game.": "Deze versie van het spel kan geen enkele methode in dit bestand lezen.",
 "Not as it is. Maybe once it is worked into a different shape.": "Niet zoals het is. Misschien als het in een andere vorm bewerkt is.",
 "Not done yet": "Nog niet klaar",
 "Not enough energy yet.": "Nog niet genoeg energie.",
@@ -5771,6 +5905,7 @@ const I18N = {"fr":{
 "Not hurt or ill": "Niet gewond of ziek",
 "Not talked over yet: only those who tried it know it. Bring it to the council": "Nog niet besproken: alleen wie het probeerde kent het. Breng het naar de raad",
 "Not too much wood.": "Niet te veel hout.",
+"Not watched to the end yet": "Nog niet tot het einde bekeken",
 "Not yet:": "Nog niet:",
 "Not yet: {}": "Nog niet: {}",
 "Notebook": "Notitieboek",
@@ -5824,6 +5959,7 @@ const I18N = {"fr":{
 "Old people, fire": "Ouderen, vuur",
 "Oldowan tools, 2.6 million years ago": "Oldowan-werktuigen, 2,6 miljoen jaar geleden",
 "On people's minds": "Waar men aan denkt",
+"One method in this file could not be read and was left out.": "Eén methode in dit bestand kon niet worden gelezen en is weggelaten.",
 "One more armful.": "Nog één armvol.",
 "One more try at each gathering.": "Eén poging meer bij elke samenkomst.",
 "One night's cover": "Beschutting voor één nacht",
@@ -5836,6 +5972,7 @@ const I18N = {"fr":{
 "Open ground": "Open terrein",
 "Open ocean": "Open oceaan",
 "Open the tech tree": "De technologieboom openen",
+"Open this file in another game to use the same methods there, or send it to a friend.": "Open dit bestand in een ander spel om daar dezelfde methodes te gebruiken, of stuur het naar een vriend.",
 "Open top": "Open bovenkant",
 "Open {}'s card": "Kaart van {} openen",
 "Opens the fire pit and kiln designer.": "Opent de ontwerper voor vuurputten en ovens.",
@@ -6053,6 +6190,8 @@ const I18N = {"fr":{
 "San practice": "Werkwijze van de San",
 "Sand and ash melt into glass": "Zand en as smelten tot glas",
 "Sapling pole": "Paal van een jong boompje",
+"Save methods to a file": "Methodes in een bestand bewaren",
+"Save the file": "Bestand bewaren",
 "Saw something strange at work:": "Zag iets vreemds tijdens het werk:",
 "Saw something strange at work: {}": "Zag iets vreemds tijdens het werk: {}",
 "Scavengers that raid camps for meat at night when no fire burns.": "Aaseters die 's nachts kampen plunderen voor vlees als er geen vuur brandt.",
@@ -6383,6 +6522,7 @@ const I18N = {"fr":{
 "The elders hold on to old ways, so the council is slower to agree on new ideas": "De ouderen houden vast aan oude gewoonten, dus de raad is trager om akkoord te gaan met nieuwe ideeën",
 "The embers glow brighter, then fade. A hollow stem would aim the breath.": "De gloeiende kolen gloeien feller en doven dan. Een holle stengel zou de adem richten.",
 "The evening is over. The band will talk again at the next gathering.": "De avond is voorbij. De groep praat weer bij de volgende samenkomst.",
+"The file is in your downloads.": "Het bestand staat bij je downloads.",
 "The fire builders put {}'s idea to work. The band is ready to talk about something new.": "De vuurbouwers zetten het idee van {} in praktijk. De groep is klaar om over iets nieuws te praten.",
 "The fire burns low.": "Het vuur brandt laag.",
 "The fire burns low. They have talked well and will sleep on it. The next council is {}.": "Het vuur brandt laag. Ze hebben goed gepraat en slapen er een nachtje over. De volgende raad is {}.",
@@ -6421,6 +6561,7 @@ const I18N = {"fr":{
 "The makers will take": "De makers nemen",
 "The makers will take {}": "De makers nemen {}",
 "The makers will take {}.": "De makers nemen {}.",
+"The method is on the bench. Nobody in the band knows it yet: let someone try it.": "De methode ligt op de werkbank. Niemand in de groep kent ze nog: laat iemand het proberen.",
 "The mountain is opened. Green stone becomes red metal, and nothing is lost: everything is transformed.": "De berg is geopend. Groene steen wordt rood metaal, en niets gaat verloren: alles verandert.",
 "The night is long and full of noises.": "De nacht is lang en vol geluiden.",
 "The old clan": "De oude clan",
@@ -6480,9 +6621,11 @@ const I18N = {"fr":{
 "Then it is one more {}.": "Dan is het nog een {}.",
 "There are no embers to blow on. First have a fire.": "Er zijn geen gloeiende kolen om op te blazen. Zorg eerst voor een vuur.",
 "There are no embers to bury it in.": "Er zijn geen gloeiende kolen om het in te begraven.",
+"There are no methods in this file.": "Er staan geen methodes in dit bestand.",
 "There are not enough adults to blow.": "Er zijn niet genoeg volwassenen om te blazen.",
 "There is a big flat stone near camp to work on.": "Er ligt een grote platte steen bij het kamp om op te werken.",
 "There is already a crossing here.": "Hier is al een oversteek.",
+"There is no method to save yet: lay something on the bench first.": "Er is nog geen methode om te bewaren: leg eerst iets op de werkbank.",
 "There is no tinder to blow the ember into flame.": "Er is geen tondel om het kooltje tot een vlam aan te blazen.",
 "There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.": "Er is geen water binnen bereik van het kamp en de mensen hebben dorst. Verplaats het kamp naar een beek, een meer of een veen.",
 "There is no way to make it stay. Something to tie with first.": "Er is geen manier om het te laten blijven zitten. Eerst iets om mee te binden.",
@@ -6528,6 +6671,8 @@ const I18N = {"fr":{
 "Things you made": "Dingen die je maakte",
 "Things your people made": "Dingen die je mensen maakten",
 "Thinking about {} question (\"{}\"),": "Denkt na over de vraag van {} (\"{}\"),",
+"This file holds no methods from this game.": "Dit bestand bevat geen methodes van dit spel.",
+"This file is too big to be a methods file.": "Dit bestand is te groot om een methodebestand te zijn.",
 "This one is heavy.": "Deze is zwaar.",
 "This one is poor at it.": "Deze is er slecht in.",
 "This one works too.": "Deze werkt ook.",
@@ -6812,6 +6957,7 @@ const I18N = {"fr":{
 "Year 1": "Jaar 1",
 "Year {} · {}, days {}–{} · {}": "Jaar {} · {}, dagen {}–{} · {}",
 "Year {}. Global air CO₂ {} ppm.": "Jaar {}. Wereldwijd CO₂ in de lucht {} ppm.",
+"You can change these methods here like any other. The band still has to gather the materials, and someone has to do a method for real before anyone knows it.": "Je kunt deze methodes hier aanpassen zoals alle andere. De groep moet de materialen nog verzamelen, en iemand moet een methode echt uitvoeren voordat iemand ze kent.",
 "You do not have that much of it.": "Zoveel heb je er niet van.",
 "You do not have that.": "Dat heb je niet.",
 "You follow the visionary. Pick the region where the old clan lived. Your small group sets out from the edge of their valley, carrying only what fits in their arms, to find the place from the vision.": "Je volgt de ziener. Kies de streek waar de oude clan woonde. Je kleine groep vertrekt vanaf de rand van hun vallei, met alleen wat in hun armen past, om de plek uit het visioen te vinden.",
@@ -7388,7 +7534,37 @@ const I18N = {"fr":{
 "made by your people": "gemaakt door je mensen",
 "made in picture {}": "gemaakt in beeld {}",
 "make": "maken",
+"make baskets": "manden maken",
+"make clay pots": "kleipotten maken",
+"make cobble choppers": "keihakkers maken",
+"make cobble chunks": "scherpe stukken kei maken",
+"make cobble flakes": "keischilfers maken",
+"make cords": "touw maken",
 "make fire": "vuur maken",
+"make fire-hardened points": "in vuur geharde punten maken",
+"make fire-hardened spears": "in vuur geharde speren maken",
+"make fired pots": "gebakken potten maken",
+"make flint chunks": "scherpe stukken vuursteen maken",
+"make flint cores": "vuursteenkernen maken",
+"make flint flakes": "vuursteenschilfers maken",
+"make hafted axes": "gestelde bijlen maken",
+"make hafted hammers": "gestelde hamers maken",
+"make hardened sticks": "geharde stokken maken",
+"make melted resins": "gesmolten hars maken",
+"make nets": "netten maken",
+"make pointed poles": "puntige palen maken",
+"make pointed sticks": "puntige stokken maken",
+"make smoked hides": "gerookte huiden maken",
+"make stone chunks": "scherpe stukken steen maken",
+"make stone flakes": "steenschilfers maken",
+"make strong cords": "sterk touw maken",
+"make three-ply ropes": "driestrengs touw maken",
+"make tied bundles": "gebonden bundels maken",
+"make tied frames": "gebonden frames maken",
+"make tipped spears": "speren met punt maken",
+"make two-ply cords": "tweestrengs touw maken",
+"make weak cords": "zwak touw maken",
+"make woven mats": "gevlochten matten maken",
 "make {}": "{} maken",
 "make {}s": "{} maken",
 "maker": "maker",
@@ -7801,6 +7977,7 @@ const I18N = {"fr":{
 "techniques": "technieken",
 "tending the fire": "houdt het vuur bij",
 "the ancestors": "de voorouders",
+"the camp fire": "het kampvuur",
 "the camp fire: put things in it or hold them over it": "het kampvuur: leg er dingen in of hou ze erboven",
 "the cold": "de kou",
 "the copper age": "de kopertijd",
@@ -8075,6 +8252,8 @@ const I18N = {"fr":{
 "{} m higher up": "{} m hoger",
 "{} made things": "{} maakte dingen",
 "{} makes a poor spindle. Straight hazel, elder or ash spin better.": "{} geeft een slechte spil. Rechte hazelaar, vlier of es draaien beter.",
+"{} methods are on the bench. Nobody in the band knows them yet: let someone try them.": "{} methodes liggen op de werkbank. Niemand in de groep kent ze nog: laat iemand ze proberen.",
+"{} methods in this file could not be read and were left out.": "{} methodes in dit bestand konden niet worden gelezen en zijn weggelaten.",
 "{} more {}": "nog {} {}",
 "{} of talk left": "nog {} gesprek over",
 "{} of us can sleep in it": "{} van ons kunnen erin slapen",
@@ -14753,7 +14932,7 @@ function tqCouncilTalk(R, b, t) {
   const text = `The council talked over how to ${name}. ${who}: ${say}`; msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text: text, day: R.day }); return { v, text }; }
 function tqSetAside(b, t) { t.council = 'aside'; t.councilV = JSON.stringify(t.steps); t.keep = 0; }
 function tqSurface(t) { return t.medium === 'wall' ? 'wall' : 'ground'; }
-function tqFade(R, b, t) { if (tqSurface(t) === 'wall') return 0; if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
+function tqFade(R, b, t) { if (tqSurface(t) === 'wall' || (t.from === 'file' && !t.who)) return 0; /* brought from another game: it waits until someone does it */ if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
 function tqWallOk(R, b) { return !!(R.cave && R.cave[b.camp]) && knows(b, 'paint'); }
 function tqFar(R, b, t) { return tqSurface(t) === 'wall' && t.wall != null && dist(R, b.camp, t.wall) > 3; }
 // pictures last as long as their surface: scratched in the dirt they fade, and a method nobody holds in their head is gone with them;
@@ -16081,7 +16260,7 @@ function setLegend() {
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else setTool('inspect'); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 4200); }
 
 // ------------------------------------------------------------- panels
@@ -17200,6 +17379,7 @@ function rr(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w
 function blob(g, x, y, rx, ry, col, rot) { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, rx, ry, rot || 0, 0, 7); g.fill(); }
 function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
 // draw the icon for any key into a box of size s at (0,0)
+const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
 function drawIcon(g, k, s) {
   const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
@@ -18702,7 +18882,7 @@ function renderTech() {
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + (m.draft && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
     const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); g.scale(.5, .5); tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); }
-    const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.seenBy ? `${m.seenBy} saw this happen at work` : 'Not done yet';
+    const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.seenBy ? `${m.seenBy} saw this happen at work` : m.from === 'file' ? 'From another game: nobody here has done it yet' : 'Not done yet';
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
@@ -18867,6 +19047,72 @@ function tqRubTwirl(t, i, preR, st, gs) {
 function tqZig(g, p, pos, n) { const P = tqShape(p); let L = 6; for (const q of P) L = Math.max(L, Math.abs(q[0])); const c = Math.cos(pos[2]), s = Math.sin(pos[2]), k = Math.max(2, Math.round(Math.abs(n) * 2));
   g.save(); g.strokeStyle = TQ_GCOL.twist; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   for (let j = 0; j <= k; j++) { const al = -L * .75 + 1.5 * L * j / k, pe = j % 2 ? 11 : -11, x = pos[0] + al * c - pe * s, y = pos[1] + al * s + pe * c; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
+// ------------------------------------------------------------- methods kept in a file: carried from one game to another
+// A method in a file is only its drawing: the pictures, the place, and which results the player has already watched.
+// Nobody in the new band knows it. Someone has to do it for real first, with materials the band has gathered,
+// and the council decides as for any other method. Everything read from a file is checked, since it may come from anyone.
+const MF_KIND = 'anthroposphere-methods', MF_MAX = { bytes: 2e6, methods: 200, steps: 24, objs: 30, strokes: 30, pts: 80 };
+const mfNum = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : null;
+const mfDrawn = t => t.steps.some(s => s.objs.length);
+function mfRefOk(ref) { if (typeof ref !== 'string') return false; if (ref === 'air' || /^o:\d{1,2}(\.\d{1,2})?$/.test(ref)) return true;
+  const m = /^([a-z:]+?)(#\d{1,3})?$/i.exec(ref); if (!m) return false; const k = m[1];
+  return k === 'fire' || k === 'water' || k === 'food:roots' || TQ_HEAPS.includes(k) || (k.startsWith('f:') && Object.prototype.hasOwnProperty.call(FINDS, k.slice(2))); }
+// one picture, rebuilt field by field; null when something in it does not exist in this version of the game
+function mfStep(s) {
+  if (!s || !Array.isArray(s.objs) || s.objs.length > MF_MAX.objs) return null; const st = { objs: [] };
+  const vec = (v, m) => { if (!v) return null; const dx = mfNum(v.dx, -m, m), dy = mfNum(v.dy, -m, m); return dx === null || dy === null ? null : { dx, dy }; };
+  for (const o of s.objs) { if (!o || !mfRefOk(o.ref)) return null; const x = mfNum(o.x, 0, TQ_PW), y = mfNum(o.y, 0, TQ_PH); if (x === null || y === null) return null;
+    const c = { ref: o.ref, x, y, a: mfNum(o.a, -7, 7) || 0 }, mv = vec(o.mv, 400), pr = vec(o.pr, 90), tn = mfNum(o.tn, -12, 12); if (mv) c.mv = mv; if (tn) c.tn = tn; if (pr) c.pr = pr; if (o.hold) c.hold = 1; st.objs.push(c); }
+  if (Array.isArray(s.g)) { if (s.g.length > MF_MAX.strokes) return null; const gs = [];
+    for (const q of s.g) { if (!q || !['twist', 'wrap', 'weave', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
+      const pts = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -50, TQ_PW + 50), mfNum(p[1], -50, TQ_PH + 50)] : [null, null]); if (pts.some(p => p[0] === null || p[1] === null)) return null; gs.push({ k: q.k, pts }); }
+    if (gs.length) st.g = gs; }
+  if (s.dur === 2 || s.dur === 3) st.dur = s.dur;
+  if (Array.isArray(s.at)) { const x = mfNum(s.at[0], TQ_VW / 2, TQ_DW - TQ_VW / 2), y = mfNum(s.at[1], TQ_VH / 2, TQ_DH - TQ_VH / 2); if (x !== null && y !== null) st.at = [x, y]; }
+  return st; }
+function mfMethod(m) { if (!m || !Array.isArray(m.steps) || !m.steps.length || m.steps.length > MF_MAX.steps) return null; const steps = m.steps.map(mfStep); if (steps.includes(null) || !mfDrawn({ steps })) return null;
+  const t = { steps, place: m.place === 'stone' ? 'stone' : 'ground', seen: Array.isArray(m.seen) ? [...new Set(m.seen.filter(i => Number.isInteger(i) && i >= 0 && i < steps.length))] : [], done: !!m.done };
+  try { tqSim(null, t, { ideal: true }); } catch (e) { return null; } return t; }
+const mfKey = t => JSON.stringify([t.place, t.steps.map(s => { const c = mfStep(s); if (c) delete c.at; return c; })]); // the same method, wherever its sketches sit on the drawing
+// the text of a file holding these methods. The name is only there for people who open the file; the game works it out again
+function mfWrite(b, ts) { return JSON.stringify({ kind: MF_KIND, version: 1, methods: ts.map(t => ({ name: tqTitle(b, t), place: t.place, done: !!t.who || !!t.fromDone, seen: [...tqSeen(t)], steps: t.steps })) }, null, 1); }
+// { list, bad } or { why }
+function mfRead(text) { let d; try { d = JSON.parse(text); } catch (e) { return { why: 'file' }; } if (!d || d.kind !== MF_KIND || !Array.isArray(d.methods)) return { why: 'file' };
+  const all = d.methods.slice(0, MF_MAX.methods), list = all.map(mfMethod).filter(Boolean); return list.length ? { list, bad: d.methods.length - list.length } : { why: d.methods.length ? 'version' : 'empty' }; }
+function mfTake(R, b, m) { const t = newTech(b, JSON.parse(JSON.stringify(m.steps)), { place: m.place, touch: tqDay(R), from: 'file', fromDone: m.done }); if (m.seen.length) { t.seenV = JSON.stringify(t.steps); t.seenS = m.seen.slice(); } return t; }
+// ---------------------------------------------------------------- the picker: the same cards for saving and for bringing in
+const MF = { mode: null, list: [], on: new Set(), bad: 0 };
+function mfIcon(g, into) { g.strokeStyle = '#efe6d0'; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(5, 16); g.lineTo(5, 23); g.lineTo(23, 23); g.lineTo(23, 16); g.stroke();
+  g.strokeStyle = '#f2a43a'; g.beginPath(); g.moveTo(14, 4); g.lineTo(14, 17); if (into) { g.moveTo(9, 12); g.lineTo(14, 17); g.lineTo(19, 12); } else { g.moveTo(9, 9); g.lineTo(14, 4); g.lineTo(19, 9); } g.stroke(); }
+function mfOpen(mode, list, bad) { const b = R.band; if (tqAnim) tqAnim.stop = 1; MF.mode = mode; MF.list = list; MF.bad = bad || 0; const have = new Set(b.techs.map(mfKey));
+  MF.here = list.map(t => mode === 'in' && have.has(mfKey(t))); MF.on = new Set(list.map((t, i) => i).filter(i => !MF.here[i])); $('mf').classList.add('on'); mfRender(); }
+function mfClose() { $('mf').classList.remove('on'); MF.mode = null; MF.list = []; renderTech(); }
+function mfRender() { const b = R.band, into = MF.mode === 'in';
+  $('mfTitle').textContent = into ? 'Bring in methods from a file' : 'Save methods to a file';
+  $('mfNote').textContent = into ? 'You can change these methods here like any other. The band still has to gather the materials, and someone has to do a method for real before anyone knows it.' : 'Open this file in another game to use the same methods there, or send it to a friend.';
+  $('mfBad').textContent = !MF.bad ? '' : MF.bad === 1 ? 'One method in this file could not be read and was left out.' : `${MF.bad} methods in this file could not be read and were left out.`;
+  const el = $('mfList'); el.innerHTML = '';
+  MF.list.forEach((t, i) => { const out = tqSim(b, t, { ideal: true }), seen = into ? new Set(t.seen) : tqSeen(t), known = tqAllSeenBefore(seen, t.steps.length), done = into ? t.done : !!t.who || !!t.fromDone;
+    const card = document.createElement('button'); card.className = 'mfcard' + (MF.on.has(i) ? ' on' : ''); card.setAttribute('aria-pressed', MF.on.has(i));
+    const cv = document.createElement('canvas'); card.appendChild(cv); tqDrawing(cv, t, out, -1, seen); cv.style.aspectRatio = `${TQ_DW} / ${Math.min(TQ_DH, Math.max(...t.steps.map((s, k) => tqSpot(t, k)[1])) + TQ_VH / 2 + 16)}`; // only the part that is drawn on
+    const name = document.createElement('b'); name.textContent = known ? tqTitle(b, { name: t.who ? t.name : null, steps: t.steps, place: t.place }) : 'Not watched to the end yet'; card.appendChild(name);
+    const mats = document.createElement('span'); mats.className = 'mfmats'; for (const k in out.uses) { const n = out.uses[k], lack = tqHave(b, k) < n, m = document.createElement('span'); m.className = into && lack ? 'lack' : ''; m.title = k === 'fire' ? 'the camp fire' : k === 'water' ? 'water' : itemName(k);
+      if (k === 'fire' || k === 'water') { const c = document.createElement('canvas'); c.width = c.height = 52; c.style.width = c.style.height = '26px'; const g = c.getContext('2d'); g.translate(26, k === 'fire' ? 32 : 28); g.scale(.6, .6); tqBody(g, { mat: k, shape: 'whole', id: k, mass: 1 }, 0, 0, 0); m.appendChild(c); } else { m.appendChild(iconCanvas(k, 26)); const x = document.createElement('i'); x.textContent = n; m.appendChild(x); } mats.appendChild(m); } card.appendChild(mats);
+    const tag = document.createElement('small'); tag.textContent = MF.here[i] ? 'Already in this game' : done ? '' : 'Never done for real yet'; card.appendChild(tag);
+    card.onclick = () => { MF.on.has(i) ? MF.on.delete(i) : MF.on.add(i); card.classList.toggle('on', MF.on.has(i)); card.setAttribute('aria-pressed', MF.on.has(i)); mfCount(); }; el.appendChild(card); });
+  mfCount(); }
+function mfCount() { const n = MF.on.size, go = $('mfGo'); go.disabled = !n; go.textContent = MF.mode === 'in' ? 'Bring them in' : 'Save the file'; $('mfAll').textContent = n === MF.list.length ? 'Choose none' : 'Choose all'; $('mfN').textContent = `${n} / ${MF.list.length}`; }
+function mfGo() { const b = R.band, ts = [...MF.on].sort((x, y) => x - y).map(i => MF.list[i]); if (!ts.length) return;
+  if (MF.mode === 'out') { const a = document.createElement('a'), d = new Date(), two = v => String(v).padStart(2, '0'); a.href = URL.createObjectURL(new Blob([mfWrite(b, ts)], { type: 'application/json' })); a.download = `anthroposphere-methods-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); mfClose(); return toast('The file is in your downloads.'); }
+  const made = ts.map(m => mfTake(R, b, m)); ui.tq.id = made[0].id; ui.tq.sel = 0; ui.tq.run = null; mfClose(); toast(made.length === 1 ? 'The method is on the bench. Nobody in the band knows it yet: let someone try it.' : `${made.length} methods are on the bench. Nobody in the band knows them yet: let someone try them.`); }
+function mfPicked(file) { if (!file) return; const bad = why => toast({ file: 'This file holds no methods from this game.', empty: 'There are no methods in this file.', version: 'None of the methods in this file could be read by this version of the game.', big: 'This file is too big to be a methods file.' }[why]);
+  if (file.size > MF_MAX.bytes) return bad('big'); file.text().then(s => { if (!R || !R.band || !$('tq').classList.contains('on')) return; const r = mfRead(s); r.why ? bad(r.why) : mfOpen('in', r.list, r.bad); }, () => bad('file')); }
+function mfInit() { for (const [id, into] of [['tqOut', 0], ['tqIn', 1]]) { const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(2, 2); mfIcon(g, into); $(id).appendChild(c); }
+  $('tqOut').onclick = () => { const ts = R.band.techs.filter(mfDrawn); ts.length ? mfOpen('out', ts) : toast('There is no method to save yet: lay something on the bench first.'); };
+  $('tqIn').onclick = () => { $('mfFile').value = ''; $('mfFile').click(); }; $('mfFile').onchange = e => mfPicked(e.target.files[0]);
+  $('mfClose').onclick = $('mfCancel').onclick = mfClose; $('mfGo').onclick = mfGo; $('mfAll').onclick = () => { MF.on = MF.on.size === MF.list.length ? new Set() : new Set(MF.list.map((t, i) => i)); mfRender(); }; }
+if (window.__game) Object.assign(window.__game, { mfRead, tqMarkSeen }); // for tests
 // The shelter bench: lay out poles, bent saplings, ridges and lashing on the ground (top view), cover the faces they
 // make, and watch it stand, or fall, in the side view. No words needed: icons, numbers and a rain test.
 const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
@@ -19363,7 +19609,7 @@ function refreshHub(force) {
   el.querySelectorAll('[data-n]').forEach(x => x.onclick = () => { const m = nudge(R, x.dataset.n); toast(m || 'Arranged. Now we watch.'); ui.dirty = true; refreshPanels(true); });
 }
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
 }
 

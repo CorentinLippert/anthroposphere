@@ -14,3 +14,7 @@ The game runs in English, French and Dutch. The language follows the browser, an
 `src/i18n.js` translates the text the game writes into the page and onto canvases, using the dictionaries in `data/i18n/fr.json` and `data/i18n/nl.json` (keyed by the English text, `{}` marks a number or name that is filled in). Game code stays in English. New text shows in English until it is added to the dictionaries; to list what is missing:
 
     npm i --no-save acorn acorn-walk && node tools/i18n/extract.js . fr
+
+## Methods in a file
+
+On the bench, one button saves methods to a `.json` file and another brings them into a different game (`src/techfile.js`). A file holds only the drawing of each method. In the new game nobody knows it: the band gathers the materials, someone does it for real, and the council decides as usual. Everything read from a file is checked field by field.
