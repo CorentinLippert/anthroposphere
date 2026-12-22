@@ -550,7 +550,7 @@ function setLegend() {
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
 // ------------------------------------------------------------- panels
@@ -868,7 +868,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
-  const busy = $('planet').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
+  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   const guard = (k, f) => { try { f(); } catch (e) { showErr(k, e); } }; // if one part fails, the rest of the game keeps running and the error is shown
   if (R && R.lastErr) { showErr('day', R.lastErr); R.lastErr = null; }
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) guard('time', () => {

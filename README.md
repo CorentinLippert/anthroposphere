@@ -14,3 +14,7 @@ The game runs in English, French and Dutch. The language follows the browser, an
 `src/i18n.js` translates the text the game writes into the page and onto canvases, using the dictionaries in `data/i18n/fr.json` and `data/i18n/nl.json` (keyed by the English text, `{}` marks a number or name that is filled in). Game code stays in English. New text shows in English until it is added to the dictionaries; to list what is missing:
 
     npm i --no-save acorn acorn-walk && node tools/i18n/extract.js . fr
+
+## Saved methods
+
+The player keeps their own list of bench methods, each with a name and a category, and picks from it in any game (`src/techfile.js`). The list is stored in the browser (localStorage `anthro.methods`), so it belongs to one browser and one web address; a `.json` file moves it elsewhere. Only the drawing of a method is saved. In a new game nobody knows it: the band gathers the materials, someone does it for real, and the council decides as usual. Everything read back is checked field by field.
