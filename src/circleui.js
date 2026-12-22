@@ -14,6 +14,36 @@ function cxTopicObj(R, b) { const S = cxState(), tk = cTalk(b); if (!tk) return 
   if (!T && tk.id[0] === 's' && typeof shDesigns === 'function') { const d = shDesigns(b).find(x => 's' + x.id === tk.id); if (d) return S.T = { id: tk.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in' }; }
   if (!T && tk.id[0] === 'm') { const t = (b.techs || []).find(x => 'm' + x.id === tk.id); if (t) return S.T = { id: tk.id, kind: 'method', t, who: t.who, title: tqTitle(b, t) }; }
   return S.T = T; }
+// Poly Haven CC0 assets, embedded by build.py for offline games.
+const cxTerrain = ['cx-asset:ground','cx-asset:rock0','cx-asset:rock1'].map(src => {
+  const img = new Image();
+  img.src = src;
+  return img;
+});
+function cxLandscape(g,W,H) {
+  const [ground,a,b] = cxTerrain;
+  g.save();
+  if (ground.naturalWidth) {
+    g.save();
+    g.translate(0,H*.44);
+    g.scale(H/400,H/810);
+    g.globalCompositeOperation='soft-light';
+    g.globalAlpha=.42;
+    g.fillStyle=g.createPattern(ground,'repeat');
+    g.fillRect(0,0,W*400/H,460);
+    g.restore();
+  }
+  for(const [rock,x,y,size] of [[a,.05,.57,.29],[b,.14,.53,.105],[b,.96,.58,.32],[a,.86,.54,.11],[b,.02,1.04,.43],[a,.98,1.06,.38]]) {
+    if(!rock.naturalWidth) continue;
+    const w=Math.min(W*.29,H*size), h=w*rock.naturalHeight/rock.naturalWidth;
+    g.fillStyle='#06132099';
+    g.beginPath(); g.ellipse(W*x,H*y-h*.08,w*.59,h*.17,0,0,7); g.fill();
+    g.globalAlpha=.73;
+    g.drawImage(rock,W*x-w/2,H*y-h,w,h);
+    g.globalAlpha=1;
+  }
+  g.restore();
+}
 function cxNight(g,W,H,b,lit,t) {
   const rand = (i,j) => hash2(i,j,731);
   const grad = (y,h,a,z) => {const c=g.createLinearGradient(0,y,0,h); c.addColorStop(0,a); c.addColorStop(1,z); return c;};
@@ -47,6 +77,7 @@ function cxNight(g,W,H,b,lit,t) {
   g.save();g.translate(W*.5,H*.64);g.scale(W/H,1);
   glow(0,0,H*.51,lit?'#e38a41':'#618385');
   g.restore();
+  cxLandscape(g,W,H);
   for(let i=0;i<350;i++){
     const x=W*rand(i,13),y=H*(.46+.54*rand(i,14));
     g.fillStyle=i%3?'#07161f55':'#a6d8d929'; g.fillRect(x,y,2+rand(i,15)*8,1.5);
@@ -67,7 +98,18 @@ function drawCircleScene(cv, b) {
   const t = performance.now() / 1000, lit = b.fire.lit, still = matchMedia('(prefers-reduced-motion: reduce)').matches, fx = W / 2, fy = H * .62;
   cxNight(g,W,H,b,lit,still ? 0 : t);
   if (lit) { const fl = still ? 1 : 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13), gl = g.createRadialGradient(fx, fy, 6, fx, fy, Math.max(W, H) * .5 * fl); gl.addColorStop(0, 'rgba(255,160,60,.55)'); gl.addColorStop(.4, 'rgba(120,70,25,.35)'); gl.addColorStop(1, 'rgba(18,27,23,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
-  g.fillStyle = '#2a1d12'; g.beginPath(); g.ellipse(fx, fy + 4, 46, 12, 0, 0, 7); g.fill(); g.fillStyle = '#7d7a72'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.ellipse(fx + Math.cos(a) * 44, fy + 4 + Math.sin(a) * 11, 9, 5.5, 0, 0, 7); g.fill(); }
+  g.fillStyle = '#2a1d12'; g.beginPath(); g.ellipse(fx, fy + 4, 46, 12, 0, 0, 7); g.fill(); g.fillStyle = '#7d7a72'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283;
+    const x=fx+Math.cos(a)*44, y=fy+4+Math.sin(a)*11, rock=cxTerrain[1+k%2];
+    if(rock.naturalWidth) {
+      g.drawImage(rock,x-12,y-9,24,15);
+      if(lit) {
+        g.fillStyle='#ffae5333';
+        g.beginPath(); g.ellipse(x,y-2,10,5,0,0,7); g.fill();
+      }
+    } else {
+      g.fillStyle='#7d7a72'; g.beginPath(); g.ellipse(x,y,9,5.5,0,0,7); g.fill();
+    }
+  }
   g.strokeStyle = '#5a3a20'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 26, fy + 4); g.lineTo(fx + 24, fy - 6); g.moveTo(fx - 24, fy - 6); g.lineTo(fx + 26, fy + 4); g.stroke();
   if (lit) flame(g, fx, fy - 2, Math.max(48, H * .2), still ? 0 : t); else { g.fillStyle = 'rgba(200,80,30,.35)'; g.beginPath(); g.ellipse(fx, fy, 14, 4, 0, 0, 7); g.fill(); }
   const tk = cTalk(b), S = cxState(), spk = tk && tk.shown ? tk.beats[tk.shown - 1] : null, base = cxBase(H);

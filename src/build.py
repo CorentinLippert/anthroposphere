@@ -1,5 +1,5 @@
 # Bundles the sources into ../index.html. Run from the repo root: python3 src/build.py
-import os
+import os, base64
 d = os.path.dirname(os.path.abspath(__file__)); r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
 s = r('shell2.html')
 u2 = r('ui2b.js').rstrip(); assert u2.endswith('}')
@@ -12,4 +12,7 @@ techs += 'const SRC_KINDS = ' + open(os.path.join(d, '..', 'data', 'sources.json
 techs += 'const MATERIALS = ' + open(os.path.join(d, '..', 'data', 'materials.json'), encoding='utf-8').read() + ';\n'  # tree species, pieces and drying (shared with Godot)  # the shared tech catalogue (Godot reads the same file)
 for k, v in [('/*SIM*/', techs + r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('sources.js') + r('kiln.js') + r('wise.js') + r('proj.js') + r('villagers.js') + r('wonder.js') + r('paths.js') + r('pieces.js') + r('make.js') + r('tech.js') + r('council.js') + r('shelter.js') + r('supply.js') + r('build.js') + r('workshop.js') + r('hunts.js') + r('stock.js') + r('roam.js') + r('haul.js') + r('lens.js')), ('/*UI*/', ui)]:
     s = s.replace(k, v)
+for asset in ('ground', 'rock0', 'rock1'):
+    raw = open(os.path.join(d, 'council', asset + '.webp'), 'rb').read()
+    s = s.replace('cx-asset:' + asset, 'data:image/webp;base64,' + base64.b64encode(raw).decode('ascii'))
 open(os.path.join(d, '..', 'index.html'), 'w', encoding='utf-8').write(s)
