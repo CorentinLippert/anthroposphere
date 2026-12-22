@@ -257,7 +257,7 @@ function drawThoughts(g) {
   const b = villB(); if (!b || cam.z < 34) return; const now = performance.now(), r = map.getBoundingClientRect(); let shown = 0;
   for (const p of b.people) { if (p.thought && now < p.thought.until) shown++; }
   for (const p of b.people) { if (!p.v) continue; const [px, py, s] = screenOf(p); if (px < 0 || px > r.width || py < 0 || py > r.height + 40) continue;
-    if ((!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 4800, next: now + 9000 + Math.random() * 22000 }; shown++; }
+    if ((!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
     if (!p.thought || now > p.thought.until || !p.thought.t) continue;
     const fade = clamp((p.thought.until - now) / 600, 0, 1); g.globalAlpha = fade;
     g.font = `${clamp(cam.z / 8, 11, 14)}px Rubik, sans-serif`; const w = g.measureText(p.thought.t).width + 14, h = clamp(cam.z / 8, 11, 14) + 10, bx = px - w / 2, by = py - s * 3.5 - h - (p.id === ui.vsel ? 26 : 8);
@@ -266,15 +266,15 @@ function drawThoughts(g) {
     g.fillStyle = '#2a1e12'; g.textBaseline = 'middle'; g.fillText(p.thought.t, bx + 7, by + h / 2 + 1); g.textBaseline = 'alphabetic'; g.globalAlpha = 1; }
 }
 // ---- big moments, with a face
+function momMore(b) { const n = b.moments.length, t = n ? `${n} more to read` : '', el = $('vmMore'); if (el && el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }
 function showMoments() {
-  const b = villB(); if (!b || !b.moments || !b.moments.length) return; const el = $('vMoment'); if (el.classList.contains('on') && performance.now() < (ui.momT || 0)) return;
+  const b = villB(); if (!b || !b.moments || !b.moments.length) return; const el = $('vMoment'); if (el.classList.contains('on')) { momMore(b); return; } // it stays until the player closes it
   const m = b.moments.shift(); const live = b.people.find(q => q.id === m.id), p = live || Object.assign({ v: null, mood: 0 }, m.snap);
-  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button></div></div>`;
+  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button><small id="vmMore"></small></div></div><button id="vmX" aria-label="Close" title="Close">×</button>`; momMore(b);
   const cv = faceCanvas(p, 72); if (m.dead) cv.style.filter = 'grayscale(1) brightness(.8)'; el.querySelector('.vmface').appendChild(cv);
   if (typeof sndMoment === 'function') sndMoment(m.kind);
-  el.classList.add('on'); el.dataset.kind = m.kind; ui.momT = performance.now() + 9000;
-  $('vmOk').onclick = () => { el.classList.remove('on'); ui.momT = 0; };
-  if (live) $('vmShow').onclick = () => { el.classList.remove('on'); ui.momT = 0; selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
-  clearTimeout(ui.momTO); ui.momTO = setTimeout(() => el.classList.remove('on'), 9000);
+  el.classList.add('on'); el.dataset.kind = m.kind;
+  $('vmOk').onclick = $('vmX').onclick = () => { el.classList.remove('on'); showMoments(); };
+  if (live) $('vmShow').onclick = () => { el.classList.remove('on'); selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
 }
 setInterval(() => { if (R) showMoments(); }, 700);

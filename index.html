@@ -229,7 +229,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 #shCard{display:block;width:100%!important;height:auto!important;border-radius:10px;cursor:pointer}.sbst{display:flex;gap:14px;margin:8px 0;font-weight:600}.sbst span{display:flex;align-items:center;gap:4px}.sbst i{line-height:0}.sbtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sbtabs .on{border-color:var(--fire)}
 .sbteam>div,.sbl{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:8px;padding:6px 8px;margin:5px 0}.sbteam span:nth-child(2),.sbl span{flex:1}.sbteam small,.sbl small{display:block;color:var(--mute);font-size:12.5px}.sbface{line-height:0;cursor:pointer}.sbface canvas{border-radius:50%}.sbw{color:#ead9a0}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
-@media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.vmoment.on~.roam.on,.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
+@media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
 #inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -294,6 +294,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 .nds{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:8px}.nd span{font-size:12px;white-space:nowrap}.nd .bar{height:7px;margin-top:3px}.ji{font-style:normal;font-size:20px;width:26px}.job small.now{color:#cfe6b4}
 #bFolk{display:block}.prow{display:flex;width:100%;align-items:center;gap:10px;text-align:left;margin:4px 0;padding:4px 8px;min-height:46px}.prow span{flex:1}.prow em{font-style:normal;color:var(--mute);font-size:13px}.prow small{display:block;color:#cfe6b4;font-size:13px}.prow canvas{flex:none}
 .win details{border-top:1px solid var(--line);margin-top:10px;padding-top:8px}.win details>summary{cursor:pointer;min-height:32px;color:var(--fire);font-weight:600}.win details.obs{border:1px dashed #3d6b5a}
+.toast{align-items:center;gap:8px}.toast button,#vmX{flex:none;min-width:36px;min-height:36px;padding:0;font-size:19px;background:transparent;border-color:transparent}#vmX{align-self:flex-start;margin:-4px -8px 0 0}.vmoment>div{flex:1}.vmoment .acts{align-items:center}#vmMore{color:var(--mute)}@media(max-width:900px){.vmoment{width:calc(100% - 12px);max-width:none;bottom:60px}.mapwrap:has(.roam.on,.dusk.on) .vmoment{bottom:auto;top:6px}}
 .wish .wi{line-height:0}.toast{top:auto;bottom:14px;z-index:6}.legend{display:none}.vstrip{max-width:calc(100% - 480px)}
 @media(max-width:900px){header{flex-wrap:wrap;gap:4px 6px;padding:4px 6px}.hd{flex:1;font-size:12px;max-width:none}#resBar{order:9;flex-basis:100%;gap:4px}.speed{gap:3px}.speed button{min-width:36px;padding:4px;font-size:13px}.speed button,#gearBtn{min-height:38px}.tabbar{gap:3px;padding:3px 4px calc(3px + env(safe-area-inset-bottom))}.tabbar button{flex:1 1 0;min-width:0;padding:4px 0;font-size:10px;min-height:48px}.tabbar i{font-size:19px}.win.dock,.win.dock.mid,.win.dock.alienwin{left:4px;right:4px;top:auto;bottom:4px;width:auto;max-height:64%}.focus{left:6px;right:6px;top:6px;width:auto;padding:6px 8px;gap:7px}.focus b{font-size:13.5px}.focus small{font-size:12px}.tools{top:auto!important;bottom:8px}.toast{width:max-content}.vstrip{top:84px;max-width:calc(100% - 20px)}.win .pane{padding:10px}.nds{gap:6px}.nd span{font-size:10.5px}.themes button{font-size:10px}.win .wh{padding:2px 4px 2px 12px}}
 </style>
@@ -1882,6 +1883,7 @@ const I18N = {"fr":{
 "Nettle stems": "Tiges d'ortie",
 "New design · peak about": "Nouvelle conception · pic vers",
 "Newgrange": "Newgrange",
+"News from {}": "Des nouvelles de {}",
 "Next council": "Prochain conseil",
 "Next council {}": "Prochain conseil {}",
 "Nice and warm here.": "Il fait bon et chaud ici.",
@@ -4495,6 +4497,7 @@ const I18N = {"fr":{
 "{} hide": "{} peau",
 "{} hung food above the fire. Days later it was still good: smoke keeps food.": "{} a suspendu de la nourriture au-dessus du feu. Des jours plus tard, elle était encore bonne : la fumée conserve la nourriture.",
 "{} hunters brought down a mammoth together! Meat for many days, four hides, sinew and great bones.": "{} chasseurs ont abattu un mammouth ensemble ! De la viande pour de nombreux jours, quatre peaux, des tendons et de grands os.",
+"{} is back": "{} est de retour",
 "{} is back from scouting and tells of new land.": "{} revient d'exploration et parle de nouvelles terres.",
 "{} is back from scouting.": "{} revient d'exploration.",
 "{} is badly hurt": "{} est gravement blessé(e)",
@@ -4521,6 +4524,7 @@ const I18N = {"fr":{
 "{} makes it from {}": "{} en fabrique avec : {}",
 "{} makes {} for {}.": "{0} fabrique ce qu'il faut pour {2} : {1}.",
 "{} mended {}.": "Réparation finie, grâce à {0} : {1}.",
+"{} more to read": "encore {} à lire",
 "{} more {}": "{} {} de plus",
 "{} of talk left": "reste {} de discussion",
 "{} of the {} wanted": "{} sur {} voulus",
@@ -6149,6 +6153,7 @@ const I18N = {"fr":{
 "Nettle stems": "Brandnetelstengels",
 "New design · peak about": "Nieuw ontwerp · piek rond",
 "Newgrange": "Newgrange",
+"News from {}": "Nieuws van {}",
 "Next council": "Volgende raad",
 "Next council {}": "Volgende raad {}",
 "Nice and warm here.": "Lekker warm hier.",
@@ -8762,6 +8767,7 @@ const I18N = {"fr":{
 "{} hide": "{} huid",
 "{} hung food above the fire. Days later it was still good: smoke keeps food.": "{} hing voedsel boven het vuur. Dagen later was het nog goed: rook bewaart voedsel.",
 "{} hunters brought down a mammoth together! Meat for many days, four hides, sinew and great bones.": "{} jagers haalden samen een mammoet neer! Vlees voor vele dagen, vier huiden, pezen en grote botten.",
+"{} is back": "{} is terug",
 "{} is back from scouting and tells of new land.": "{} is terug van verkennen en vertelt over nieuw land.",
 "{} is back from scouting.": "{} is terug van verkennen.",
 "{} is badly hurt": "{} is zwaargewond",
@@ -8788,6 +8794,7 @@ const I18N = {"fr":{
 "{} makes it from {}": "{} maakt het van: {}",
 "{} makes {} for {}.": "{0} maakt wat nodig is voor {2}: {1}.",
 "{} mended {}.": "Hersteld door {0}: {1}.",
+"{} more to read": "nog {} te lezen",
 "{} more {}": "nog {} {}",
 "{} of talk left": "nog {} gesprek over",
 "{} of the {} wanted": "{} van de {} gewenst",
@@ -14270,7 +14277,7 @@ function xpMult(p, d) {
   if (p.mode === 'pin') m *= 1.5; // work the player chose for them, day after day, teaches more than odd jobs
   return m * (.75 + .4 * (p.mood == null ? .7 : p.mood)); // a happy person learns faster
 }
-function moment(R, b, p, kind, title, text) { (b.moments = b.moments || []).push({ day: R.day, kind, title, text, id: p.id, snap: { id: p.id, sex: p.sex, age: p.age, name: p.name, health: p.health, apt: p.apt, traits: p.traits } }); if (b.moments.length > 6) b.moments.shift(); }
+function moment(R, b, p, kind, title, text) { (b.moments = b.moments || []).push({ day: R.day, kind, title, text, id: p.id, snap: { id: p.id, sex: p.sex, age: p.age, name: p.name, health: p.health, apt: p.apt, traits: p.traits } }); if (b.moments.length > 12) b.moments.shift(); }
 function moodFx(R, p, v, ticks, why) { (p.moodFx = p.moodFx || []).push({ v, until: R.day + ticks, why }); }
 function lifeLog(R, p, text) { (p.life = p.life || []).unshift({ day: R.day, text }); if (p.life.length > 12) p.life.length = 12; }
 function pronoun(p, k) { const f = p.sex === 'f'; return { they: f ? 'she' : 'he', them: f ? 'her' : 'him', their: f ? 'her' : 'his' }[k]; }
@@ -16611,7 +16618,7 @@ function startRegion(ci) {
   setTimeout(() => {
     R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
-    cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true;
+    cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
     toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
   }, 30);
 }
@@ -17157,7 +17164,7 @@ function setLegend() {
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
-let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 4200); }
+let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
 // ------------------------------------------------------------- panels
 // OpenTTD-style windows: several can be open, dragged around, brought to front
@@ -17746,12 +17753,12 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
   if (o.kind === 'build') { stepBuilder(b, p, v, seat, goTo, walk * (p.age >= 55 ? .85 : 1)); return; }
   const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
   const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
-  const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.mat ? 'gather' : null; p.fetch = o.mat; if (goTo(seat[0], seat[1], sp * .9)) { const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); if (typeof toast === 'function') toast(t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };
+  const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.mat ? 'gather' : null; p.fetch = o.mat; if (goTo(seat[0], seat[1], sp * .9)) { const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); moment(R, b, p, 'news', `${nameOf(R, p)} is back`, t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };
   if (o.kind === 'go' || o.kind === 'gather') {
     if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : 3 + 6 / (1 + aptScore(p, 'gather')); } return; }
     if (o.st === 'work') { o.t -= dt; const forest = o.mat && GATHER[o.mat] && (GATHER[o.mat].src === 'forest' || GATHER[o.mat].src === 'conifer');
       v.opose = o.kind === 'go' ? 'stand' : forest && o.mat !== 'stick' ? 'chop' : 'bend'; v.st = 'work';
-      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) toast(t); } else o.st = 'home'; } return; }
+      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else o.st = 'home'; } return; }
     if (o.st === 'stay') { v.opose = 'stand'; if (R.day - o.day > TICKS_PER_DAY * 2) o.st = 'home'; return; } // they wait there until you call them back or give a new order
     if (o.st === 'home') { v.st = 'oret'; home(); }
     return;
@@ -19107,7 +19114,7 @@ function drawThoughts(g) {
   const b = villB(); if (!b || cam.z < 34) return; const now = performance.now(), r = map.getBoundingClientRect(); let shown = 0;
   for (const p of b.people) { if (p.thought && now < p.thought.until) shown++; }
   for (const p of b.people) { if (!p.v) continue; const [px, py, s] = screenOf(p); if (px < 0 || px > r.width || py < 0 || py > r.height + 40) continue;
-    if ((!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 4800, next: now + 9000 + Math.random() * 22000 }; shown++; }
+    if ((!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
     if (!p.thought || now > p.thought.until || !p.thought.t) continue;
     const fade = clamp((p.thought.until - now) / 600, 0, 1); g.globalAlpha = fade;
     g.font = `${clamp(cam.z / 8, 11, 14)}px Rubik, sans-serif`; const w = g.measureText(p.thought.t).width + 14, h = clamp(cam.z / 8, 11, 14) + 10, bx = px - w / 2, by = py - s * 3.5 - h - (p.id === ui.vsel ? 26 : 8);
@@ -19116,16 +19123,16 @@ function drawThoughts(g) {
     g.fillStyle = '#2a1e12'; g.textBaseline = 'middle'; g.fillText(p.thought.t, bx + 7, by + h / 2 + 1); g.textBaseline = 'alphabetic'; g.globalAlpha = 1; }
 }
 // ---- big moments, with a face
+function momMore(b) { const n = b.moments.length, t = n ? `${n} more to read` : '', el = $('vmMore'); if (el && el.dataset.t !== t) { el.dataset.t = t; el.textContent = t; } }
 function showMoments() {
-  const b = villB(); if (!b || !b.moments || !b.moments.length) return; const el = $('vMoment'); if (el.classList.contains('on') && performance.now() < (ui.momT || 0)) return;
+  const b = villB(); if (!b || !b.moments || !b.moments.length) return; const el = $('vMoment'); if (el.classList.contains('on')) { momMore(b); return; } // it stays until the player closes it
   const m = b.moments.shift(); const live = b.people.find(q => q.id === m.id), p = live || Object.assign({ v: null, mood: 0 }, m.snap);
-  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button></div></div>`;
+  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button><small id="vmMore"></small></div></div><button id="vmX" aria-label="Close" title="Close">×</button>`; momMore(b);
   const cv = faceCanvas(p, 72); if (m.dead) cv.style.filter = 'grayscale(1) brightness(.8)'; el.querySelector('.vmface').appendChild(cv);
   if (typeof sndMoment === 'function') sndMoment(m.kind);
-  el.classList.add('on'); el.dataset.kind = m.kind; ui.momT = performance.now() + 9000;
-  $('vmOk').onclick = () => { el.classList.remove('on'); ui.momT = 0; };
-  if (live) $('vmShow').onclick = () => { el.classList.remove('on'); ui.momT = 0; selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
-  clearTimeout(ui.momTO); ui.momTO = setTimeout(() => el.classList.remove('on'), 9000);
+  el.classList.add('on'); el.dataset.kind = m.kind;
+  $('vmOk').onclick = $('vmX').onclick = () => { el.classList.remove('on'); showMoments(); };
+  if (live) $('vmShow').onclick = () => { el.classList.remove('on'); selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
 }
 setInterval(() => { if (R) showMoments(); }, 700);
 // ------------------------------------------------------------- sound, made by code (Web Audio, no files)

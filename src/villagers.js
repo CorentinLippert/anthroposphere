@@ -46,7 +46,7 @@ function xpMult(p, d) {
   if (p.mode === 'pin') m *= 1.5; // work the player chose for them, day after day, teaches more than odd jobs
   return m * (.75 + .4 * (p.mood == null ? .7 : p.mood)); // a happy person learns faster
 }
-function moment(R, b, p, kind, title, text) { (b.moments = b.moments || []).push({ day: R.day, kind, title, text, id: p.id, snap: { id: p.id, sex: p.sex, age: p.age, name: p.name, health: p.health, apt: p.apt, traits: p.traits } }); if (b.moments.length > 6) b.moments.shift(); }
+function moment(R, b, p, kind, title, text) { (b.moments = b.moments || []).push({ day: R.day, kind, title, text, id: p.id, snap: { id: p.id, sex: p.sex, age: p.age, name: p.name, health: p.health, apt: p.apt, traits: p.traits } }); if (b.moments.length > 12) b.moments.shift(); }
 function moodFx(R, p, v, ticks, why) { (p.moodFx = p.moodFx || []).push({ v, until: R.day + ticks, why }); }
 function lifeLog(R, p, text) { (p.life = p.life || []).unshift({ day: R.day, text }); if (p.life.length > 12) p.life.length = 12; }
 function pronoun(p, k) { const f = p.sex === 'f'; return { they: f ? 'she' : 'he', them: f ? 'her' : 'him', their: f ? 'her' : 'his' }[k]; }
