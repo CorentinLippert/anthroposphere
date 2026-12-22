@@ -39,6 +39,9 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
   else if (k === 'warm') { g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(-6, 9); g.quadraticCurveTo(-8, -2, 0, -11); g.quadraticCurveTo(8, -2, 6, 9); g.closePath(); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(-3, 9); g.quadraticCurveTo(-3, 1, 0, -4); g.quadraticCurveTo(3, 1, 3, 9); g.fill(); }
   else if (k === 'wind') { g.strokeStyle = '#bfe0f0'; for (const yy of [-6, 0, 6]) { g.beginPath(); g.moveTo(-11, yy); g.quadraticCurveTo(0, yy - 3, 8, yy); g.stroke(); } g.fillStyle = '#bfe0f0'; g.beginPath(); g.moveTo(11, 0); g.lineTo(5, -4); g.lineTo(5, 4); g.fill(); }
   else if (k === 'build') { g.fillStyle = '#9a9488'; g.fillRect(-2, -10, 12, 7); L(4, -4, -8, 10, 3, '#c9a56e'); }
+  else if (k === 'slope') { g.fillStyle = '#a98a5a'; g.beginPath(); g.moveTo(-11, 9); g.lineTo(11, -5); g.lineTo(11, 9); g.closePath(); g.fill(); }
+  else if (k === 'sun') { g.fillStyle = '#f2c84a'; g.strokeStyle = '#f2c84a'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill(); for (let a = 0; a < 8; a++) L(Math.cos(a * .785) * 7.5, Math.sin(a * .785) * 7.5, Math.cos(a * .785) * 11, Math.sin(a * .785) * 11, 2); }
+  else if (k === 'turn') { g.beginPath(); g.arc(0, 1, 7.5, -2.2, 2.6); g.stroke(); g.beginPath(); g.moveTo(-9, -8); g.lineTo(-1, -8); g.lineTo(-6, -1); g.fill(); }
   else if (k === 'new') { L(0, -9, 0, 9, 3); L(-9, 0, 9, 0, 3); }
   g.restore(); }
 function shIconCv(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); shIcon(g, k, s / 2, s / 2, s / 28); return cv; }
@@ -48,7 +51,7 @@ function renderShelter() {
   // designs
   const list = $('shList'); list.innerHTML = '';
   for (const x of shDesigns(b).filter(x => shState(x) !== 'aside' || x.id === d.id)) { const bt = document.createElement('button'); bt.className = 'tqm' + (x.id === d.id ? ' on' : ''); const cv = document.createElement('canvas'); shThumb(cv, x, 44); bt.appendChild(cv);
-    const st = shState(x); if (st === 'yes') bt.insertAdjacentHTML('beforeend', '<i>●</i>'); bt.title = (x.name || 'A shelter') + (x.who ? ', by ' + x.who : '') + (st === 'yes' ? ' (accepted)' : '');
+    const st = shState(x); if (x.ext) bt.insertAdjacentHTML('beforeend', '<i>+</i>'); else if (st === 'yes') bt.insertAdjacentHTML('beforeend', '<i>●</i>'); bt.title = (x.name || 'A shelter') + (x.who ? ', by ' + x.who : '') + (st === 'yes' ? ' (accepted)' : '');
     bt.onclick = () => { S.id = x.id; S.sel = null; renderShelter(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.appendChild(shIconCv('new', 28)); nb.title = 'A new shelter'; nb.onclick = () => { S.id = shNew(b, shMaker(b), R.day).id; renderShelter(); }; list.appendChild(nb);
   // tools
@@ -66,8 +69,8 @@ function renderShelter() {
   if (S.mode !== 'fit') for (const m of Object.keys(SH_COVER)) { const bt = document.createElement('button'); bt.className = 'tqi' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40)); bt.insertAdjacentHTML('beforeend', `<b>${fmt(b.items[m] || 0)}</b>`);
     bt.title = `${m === 'stick' ? 'Leafy boughs' : itemName(m)}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out`; bt.onclick = () => { S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
   // what it takes
-  const { need, work } = shCost(d, b.caps), miss = shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
-  for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
+  const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
+  for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' && !add ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
   if (work > 0) nd.insertAdjacentHTML('beforeend', `<span class="shn" title="person-days of work">✋<b>${fmt(work)}</b></span>`);
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
@@ -76,10 +79,10 @@ function renderShelter() {
   const name = document.createElement('input'); name.placeholder = 'name it'; name.value = d.name || ''; name.onchange = () => { d.name = name.value.trim().slice(0, 30); renderShelter(); }; who.appendChild(name);
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
-  cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; who.appendChild(cb);
-  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); const B = b.shBuild;
-  if (B && B.sid === d.id) { bb.insertAdjacentHTML('beforeend', ` ${Math.round(B.done / B.work * 100)}%`); bb.disabled = true; bb.title = 'Being built at camp'; }
-  else { bb.title = st !== 'yes' ? 'The council has to accept it first' : Object.keys(miss).length ? 'Not enough material yet' : B ? 'They are building another one' : 'Build it at camp'; bb.disabled = st !== 'yes' || !!Object.keys(miss).length || !!B; bb.onclick = () => { const m = shStartBuild(R, b, d); toast(m || 'They start building at camp.'); renderShelter(); }; }
+  cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; if (!d.ext) who.appendChild(cb);
+  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); 
+  bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
+  bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
   who.appendChild(bb);
   drawShTop(); drawShSide(); drawShJudge(J);
 }
@@ -135,6 +138,8 @@ function shTopInput() {
   const el = $('shTopV'); const mxy = e => { const r = el.getBoundingClientRect(), [s] = shTopXY(r.width); const q = v => Math.round(v * 10) / 10; return [q((e.clientX - r.left - r.width / 2) / s), q((e.clientY - r.top - r.height / 2) / s)]; };
   el.addEventListener('pointerdown', e => { const S = ui.sh, d = shCur(); if (!d) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const [x, y] = mxy(e), J = S.J;
     if (S.mode === 'fit') { if (!J.hull || J.hull.length < 3 || !shInPoly([x, y], J.hull)) return toast('Fittings go inside the shelter, under its frame.'); if ((d.fits || []).length >= 6) return toast('Six things inside are enough.'); shPush(d); (d.fits = d.fits || []).push({ f: S.fit, x, y }); clackSound && clackSound(); renderShelter(); return; }
+    if (S.mode === 'erase' && d.base) { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4), f = shFaceAt(J, x, y), p = shPick(d, J, x, y), onFace = f && (d.cov[f.key] || []).length && !(p && p.k === 'tie'); // what already stands stays
+      if (fi >= 0 ? fi < d.base.fits : onFace ? d.cov[f.key].length <= (d.base.cov[f.key] || 0) : p && d.base.parts.includes(p.id)) return toast('That already stands. You can only add to it.'); }
     if (S.mode === 'erase') { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4); if (fi >= 0) { shPush(d); d.fits.splice(fi, 1); renderShelter(); return; } const f = shFaceAt(J, x, y), p = shPick(d, J, x, y); if (p && (p.k === 'tie' || !f || !(d.cov[f.key] || []).length)) { shPush(d); d.parts = d.parts.filter(q => q !== p); } else if (f && (d.cov[f.key] || []).length) { shPush(d); d.cov[f.key].pop(); } renderShelter(); return; }
     if (S.mode === 'cover') { const f = shFaceAt(J, x, y); if (!f) return toast('Cover goes on a face between poles, rafters or hoops.'); const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); L.push(S.mat); clackSound && clackSound(); renderShelter(); return; }
     if (S.mode === 'tie') { const t = shSnapTop(d, x, y); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && Math.hypot(p.x - t[0], p.y - t[1]) < .3); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); renderShelter(); return; }

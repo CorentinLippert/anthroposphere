@@ -47,7 +47,7 @@ function stepPeople(dt) {
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       const n = P[v._pk]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt); return; }
-    if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
+    if (v.carry === 'build') v.carry = null; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
       if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 1 + Math.random() * 3; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
@@ -99,6 +99,9 @@ function drawPerson(g, p, t) {
   if (pose === 'walk' || pose === 'run') { const w = Math.sin(ph); fA = w * s * .45; fB = -w * s * .45; armF = -w * .6; armB = w * .6; lean = pose === 'run' ? .25 : .06; if (v.carry) { armF = .9; if (carryWay(b) === 'hands') armB = 1; } }
   if (pose === 'bend') { const c = (Math.sin(tt * 2) + 1) / 2; lean = .5 + c * .7; armF = .3 + c * .5; armB = .1; fA = s * .2; fB = -s * .2; }
   if (pose === 'chop') { const c = Math.sin(tt * 5); lean = .15 + Math.max(0, c) * .3; armF = 2.6 - (c + 1) * 1.1; armB = armF - .2; fA = s * .3; fB = -s * .2; }
+  if (pose === 'heave') { const c = (Math.sin(tt * 2.2) + 1) / 2; lean = .1 + c * .25; armF = 2.1 + c * .5; armB = 1.8 + c * .5; fA = s * .35; fB = -s * .3; } // pushing a pole up
+  if (pose === 'reach') { const c = Math.sin(tt * 4); lean = .12; armF = 2.2 + c * .35; armB = 2 - c * .35; fA = s * .15; fB = -s * .15; }
+  if (v.carry === 'build') { armF = v.cway === 'long' ? 2.5 : 1; armB = v.cway === 'long' ? .3 : 1.1; }
   if (pose === 'throw') { const c = (tt * .7) % 1; lean = c < .7 ? -.1 : .35; armF = c < .7 ? 2.7 : 1.2; armB = .6; fA = s * .4; fB = -s * .35; }
   if (pose === 'spear') { const c = (tt * .8) % 1; lean = .3; armF = c < .8 ? 2.3 : 1.0; armB = armF - .3; fA = s * .3; fB = -s * .3; }
   if (pose === 'sit' || pose === 'knap' || pose === 'drill') { sit = true; hipY = py - s * .3; lean = pose === 'knap' ? .25 : .05; if (pose === 'knap') { armF = 1.0 + Math.abs(Math.sin(tt * 7)) * .9; armB = .9; } else if (pose === 'drill') { const c = Math.sin(tt * 12); armF = .9 + c * .25; armB = .9 - c * .25; lean = .3; } else { armF = .5 + Math.sin(tt * .8) * .1; armB = .4; } }
@@ -119,7 +122,7 @@ function drawPerson(g, p, t) {
   if (L.wear === 'cloak') { g.fillStyle = '#b88c5c'; g.beginPath(); g.moveTo(shX - s * .45 * d, shY - s * .05); g.lineTo(shX + s * .35 * d, shY - s * .05); g.lineTo(px + s * .3 * d, hipY + s * (sit ? .2 : .6)); g.lineTo(px - s * .6 * d, hipY + s * (sit ? .25 : .7)); g.closePath(); g.fill(); }
   // bundle on the back when bringing things home
   // what they bring home: in their arms at first; a tied bundle once there is cord; a basket or bag once something holds things
-  const way = v.carry && (v.st === 'back' || v.st === 'oret') ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
+  const way = v.carry && v.carry !== 'build' && (v.st === 'back' || v.st === 'oret') ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
   if (way === 'basket' || way === 'bag') { g.fillStyle = way === 'basket' ? '#b89a5a' : '#8a6040'; g.beginPath(); g.moveTo(shX - s * .2 * d, shY - s * .05); g.lineTo(shX - s * .85 * d, shY - s * .05); g.lineTo(shX - s * .75 * d, shY + s * .8); g.lineTo(shX - s * .3 * d, shY + s * .8); g.closePath(); g.fill();
     if (way === 'basket') { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .8; for (let q = 1; q < 4; q++) { g.beginPath(); g.moveTo(shX - s * .22 * d, shY + q * s * .2); g.lineTo(shX - s * .82 * d, shY + q * s * .2); g.stroke(); } }
     g.fillStyle = ccol; g.beginPath(); g.ellipse(shX - s * .52 * d, shY - s * .05, s * .3, s * .14, 0, 0, 7); g.fill(); }
@@ -149,6 +152,7 @@ function drawPerson(g, p, t) {
   // front arm and what the hand holds
   const [fx2, fy2] = arm(armF);
   limb(shX, shY, fx2, fy2, s * .26, skin);
+  if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
   if (way === 'hands') { g.fillStyle = ccol; g.beginPath(); g.ellipse((fx2 + bx2) / 2, (fy2 + by2) / 2 - s * .05, s * .3, s * .22, 0, 0, 7); g.fill(); } // an armful held against the chest
   const toolK = p.role === 'hunt' ? (src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
   if (toolK && p.age >= 12 && !sit) {
@@ -166,6 +170,7 @@ function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, 
 function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
   const o = p.ord, S = R.S; if (!moving) return;
   if (v.wait > 0) { v.wait -= dt; v.opose = 'stand'; return; } // stubborn: a moment's grumbling first
+  if (o.kind === 'build') { stepBuilder(b, p, v, seat, goTo, walk * (p.age >= 55 ? .85 : 1)); return; }
   const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
   const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
   const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.mat ? 'gather' : null; p.fetch = o.mat; if (goTo(seat[0], seat[1], sp * .9)) { const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); if (typeof toast === 'function') toast(t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };

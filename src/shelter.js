@@ -83,23 +83,23 @@ function shFrame(d, caps) {
 }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
 function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / ((SH_COVER[m] || SH_COVER.stick).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
-function shJudge(d, caps) {
+function shJudge(d, caps, site) { // d.fc: how whole each covered face still is (1 when new); site: the ground it stands on
   const F = shFrame(d, caps), standing = d.parts.filter(p => p.k !== 'tie' && F.stand.get(p)), frameN = d.parts.filter(p => p.k !== 'tie').length;
   const pts = []; for (const p of standing) { if (p.k === 'hoop') pts.push([p.x, p.y], [p.x2, p.y2]); else if (p.k === 'ridge') { for (const e of [p.a, p.b]) if (e[2] < .25) pts.push([e[0], e[1]]); } else pts.push([p.x, p.y]); }
   for (const f of F.faces) for (const q of f.pts) pts.push([q[0], q[1]]);
   const hull = shHull(pts), foot = hull.length >= 3 ? shArea(hull) : 0, perim = shPerim(hull);
   let roof = 0, wall = 0, ins = 0, insW = 0, H = 0; const cov = d.cov || {};
-  for (const f of F.faces) { const L = cov[f.key] || [], t = shTight(L, f.slope); roof += f.proj * t; H = Math.max(H, f.hmax);
-    const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += bl * Math.min(1, L.length);
-    if (L.length) { ins += Math.min(1, L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).ins, 0)) * f.area; insW += f.area; } }
+  for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); roof += f.proj * t; H = Math.max(H, f.hmax);
+    const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
+    if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).ins, 0)) * f.area; insW += f.area; } }
   const rain = foot > .3 ? clamp(roof / foot, 0, 1) : 0, encl = perim > 0 ? clamp(wall / perim, 0, 1) : 0;
   const head = clamp((H - .5) / 1.1, 0, 1), sleepers = Math.floor(foot * head * (.35 + .65 * rain) / 1.5 + 1e-6);
   // the west wind: open sides facing west let it straight in
   const c = hull.length ? [hull.reduce((a, p) => a + p[0], 0) / hull.length, hull.reduce((a, p) => a + p[1], 0) / hull.length] : [0, 0];
   let openW = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
-    const covered = F.faces.some(f => (cov[f.key] || []).length && f.base.length >= 2 && Math.hypot((f.base[0][0] + f.base[1][0]) / 2 - m[0], (f.base[0][1] + f.base[1][1]) / 2 - m[1]) < .5); if (covered) continue;
+    const covered = F.faces.some(f => (cov[f.key] || []).length && !(d.fc && d.fc[f.key] <= .05) && f.base.length >= 2 && Math.hypot((f.base[0][0] + f.base[1][0]) / 2 - m[0], (f.base[0][1] + f.base[1][1]) / 2 - m[1]) < .5); if (covered) continue;
     const out = [m[0] - c[0], m[1] - c[1]], ol = Math.hypot(...out) || 1; openW += len * Math.max(0, (out[0] * SH_WEST[0] + out[1] * SH_WEST[1]) / ol); }
-  const windIn = perim > 0 ? clamp(openW / perim * 2, 0, 1) : 0, wob = standing.some(p => p._wob);
+  const windIn = perim > 0 ? clamp(openW / perim * 2, 0, 1) * (1 - .8 * (site ? site.shield : 0)) : 0, wob = standing.some(p => p._wob);
   const roomy = sleepers > 0 ? clamp(1.2 - (foot / sleepers - 2) * .15, .5, 1) : 0;
   const warm = clamp((insW ? ins / insW : 0) * (.3 + .7 * encl) * roomy * (1 - .5 * windIn) * (wob ? .9 : 1), 0, 1);
   const stands = frameN > 0 && standing.length === frameN, places = stands && rain >= .3 ? Math.max(0, Math.round(sleepers * Math.min(1, rain / .8))) : 0;
@@ -118,38 +118,6 @@ function shMissing(b, d) { const { need } = shCost(d, b.caps), out = {};
   for (const k in need) { if (k === 'tie') { const t = shTieItem(b), have = t ? b.items[t] || 0 : 0, n = Math.ceil(need.tie / 3) + (t === 'bark' ? need.bark || 0 : 0); if (have < n) out.tie = n - have; continue; } const have = b.items[k] || 0; if (have < need[k]) out[k] = need[k] - have; }
   return out; }
 function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stringify([d.parts, d.cov]) !== d.councilV; } // fittings can be changed any time
-function shState(d) { if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
-// ------------------------------------------------------------------ building at camp, and living in it
-function shStartBuild(R, b, d) {
-  if (shState(d) !== 'yes') return 'The council has to accept this shelter first.';
-  if (b.shBuild) return 'They are already building one.';
-  const miss = shMissing(b, d); if (Object.keys(miss).length) return 'Not enough: ' + Object.entries(miss).map(([k, n]) => `${Math.ceil(n)} more ${k === 'tie' ? 'lashing' : itemName0(b, k).toLowerCase()}`).join(', ') + '.';
-  const { need, work } = shCost(d, b.caps); let C = 0;
-  for (const k in need) { if (k === 'tie') { const t = shTieItem(b), n = Math.ceil(need.tie / 3); C += itemC(b, t) * useItem(b, t, n); continue; } C += itemC(b, k) * useItem(b, k, need[k]); }
-  b.C += C; // still the band's matter, now standing on the ground
-  b.shBuild = { sid: d.id, tile: b.camp, work, done: 0, C, day: R.day }; msg(R, `Your people start raising ${d.name || 'the shelter'} at camp. It takes about ${Math.ceil(work)} person-days.`, 'info'); return '';
-}
-function shStep(R, b) {
-  if (b.shBuild) { const B = b.shBuild; if (B.tile !== b.camp) { const d0 = shDesigns(b).find(x => x.id === B.sid); b.shelters = b.shelters || []; // left half-built: what was carried there stays and rots
-      R.litC[B.tile] += B.C; b.C -= B.C; b.shBuild = null; msg(R, `The half-built ${d0 && d0.name || 'shelter'} was left behind.`, 'warn'); }
-    else { const ad = b.people.filter(p => p.age >= 12), idle = ad.filter(p => p.role === 'idle' || p.role === 'craft').length; B.done += Math.max(1, idle) / TICKS_PER_DAY;
-      if (typeof workXp === 'function') workXp(R, b, 'build', Math.max(1, idle), .05);
-      if (B.done >= B.work) { const d = shDesigns(b).find(x => x.id === B.sid); b.shBuild = null; if (d) { const J = shJudge(d, b.caps);
-        (b.shelters = b.shelters || []).push({ sid: d.id, tile: B.tile, day: R.day, cond: 1, frame: 1, C: B.C, parts: JSON.parse(JSON.stringify(d.parts)), cov: JSON.parse(JSON.stringify(d.cov)), places: Math.max(0, J.places - (d.fits || []).length), warm: J.warm, rain: J.rain, dur: shDur(d), fits: JSON.parse(JSON.stringify(d.fits || [])) });
-        const shop = typeof shopName === 'function' ? shopName(d.fits) : ''; msg(R, `${d.name || 'The shelter'} stands at camp${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${J.places} to sleep dry`}.`, 'good'); } } } }
-  // covers wear with every night slept under them; shelters left behind fall apart and return to the soil
-  if (!b.shelters) return; const night = R.day % TICKS_PER_DAY === DUSK_TICK;
-  if (night && typeof shopEvening === 'function') shopEvening(R, b);
-  for (const s of b.shelters) { if (s.tile === b.camp) { if (night) { const sl = Math.min(b.people.length, s.places); s.cond = Math.max(0, s.cond - sl / (s.places * 90 * s.dur + 1)); } }
-    else { s.cond = Math.max(0, s.cond - 1 / 400); s.frame -= 1 / 1500; } }
-  for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }
-  b.shelters = b.shelters.filter(s => s.frame > 0);
-}
+function shState(d) { if (d.ext) return 'yes'; /* adding on to what already stands needs no new council */ if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
+// building it, piece by piece, and living in it: see build.js
 function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).dur, 0) / L.length : .3; }
-function shPlacesAt(b, i) { let n = 0; for (const s of b.shelters || []) if (s.tile === i) n += Math.round(s.places * (s.cond >= .6 ? 1 : s.cond / .6)); return n; }
-// mending: new covers over the worn ones (about half of what it took)
-function shMend(R, b, s) { const d = shDesigns(b).find(x => x.id === s.sid); if (!d) return 'Nobody remembers how it was made.'; const { need } = shCost(d, b.caps), miss = [];
-  for (const m in SH_COVER) if (need[m]) { const n = Math.ceil(need[m] * (1 - s.cond) * .6); if ((b.items[m] || 0) < n) miss.push(`${Math.ceil(n - (b.items[m] || 0))} ${itemName0(b, m).toLowerCase()}`); }
-  if (miss.length) return 'Not enough for new covers: ' + miss.join(', ') + '.';
-  for (const m in SH_COVER) if (need[m]) { const n = Math.ceil(need[m] * (1 - s.cond) * .6); const c = itemC(b, m) * useItem(b, m, n); R.litC[s.tile] += c; } // the new covers go on, the worn ones rot into the ground (the shelter's matter stays the same)
-  s.cond = 1; return ''; }

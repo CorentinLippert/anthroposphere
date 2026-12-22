@@ -9,6 +9,7 @@ function campClear(i) {
   const b = R.band; if (!b) return null; const S = R.S, x = i % S, y = (i / S) | 0, out = [];
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
   near(b.camp, 1 + .45 * campLife(b));
+  for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   return out.length ? out : null;
 }
@@ -87,7 +88,7 @@ function drawCamp(g, cx, cy, z, t) {
         g.fillStyle = '#c9a56e'; g.beginPath(); g.ellipse(px + dx, py + dy, r * .75, r * .6, 0, 0, 7); g.fill(); }
       else { const r = z * .05; g.fillStyle = '#716c62'; g.beginPath(); g.ellipse(px, py + r * .2, r * 1.3, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#9d978a'; g.beginPath(); g.ellipse(px, py - r * .05, r * 1.15, r * .5, 0, 0, 7); g.fill(); } }); }
   // sleeping places at the back, away from the smoke: hides if the band has them, else heaped grass and leaves
-  if (life > .03) { const inside = typeof shPlacesAt === 'function' ? shPlacesAt(b, b.camp) : 0, nb = Math.ceil(Math.max(0, n - inside) / 2.2), hides = Math.min(nb, Math.floor((it.hide || 0) / 1.5)), dry = R.day % 360 > 230 || R.T < 0;
+  if (life > .03) { const inside = typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0, nb = Math.ceil(Math.max(0, n - inside) / 2.2), hides = Math.min(nb, Math.floor((it.hide || 0) / 1.5)), dry = R.day % 360 > 230 || R.T < 0;
     const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (land(u, v)) cand.push([a, u, v]); if (cand.length >= nb) break; }
     for (let k = 0; k < cand.length; k++) { const [a, u, v] = cand[k], hide = k < hides;
       add(u, v, () => { const ta = a + 1.57, tu = Math.cos(ta), tv = Math.sin(ta), ru = Math.cos(a), rv = Math.sin(a), L = .19, W = .1, pts = [];
@@ -128,22 +129,41 @@ function drawCamp(g, cx, cy, z, t) {
   list.sort((a, c) => a[0] - c[0]); for (const [, f] of list) f();
 }
 // shelters the band built, drawn from their own parts (same scale as people: 1.6 m is a person's height)
-function drawShelterMap(g, s, cx, cy, z, k0, part) {
-  if (typeof shFrame !== 'function') return; const d = { parts: s.parts, cov: s.cov }, F = shFrame(d, R.band.caps), k = z * .23, slot = shSlot(s.tile, k0), [ox, oy] = tp(cx, cy, z, slot[0], slot[1]); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
-  const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]];
-  const nParts = part == null ? 1e9 : Math.floor(part * 1.6 * s.parts.length), covOn = part == null ? 1 : clamp(part * 1.6 - 1, 0, 1) / .6, fallen = s.frame < .5 ? 1 - s.frame * 2 : 0, items = [];
-  g.fillStyle = 'rgba(40,30,20,.18)'; { const J = F.faces.length ? F.faces.flatMap(f => f.pts) : s.parts.filter(p => p.x != null).map(p => [p.x, p.y, 0]); if (J.length) { const xs = J.map(q => q[0]), ys = J.map(q => q[1]), mx = (Math.min(...xs) + Math.max(...xs)) / 2, my = (Math.min(...ys) + Math.max(...ys)) / 2, r = Math.max(1, (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys)) / 3.2), [px, py] = P([mx, my, 0]); g.beginPath(); g.ellipse(px, py, r * k * 1.3, r * k * .65, 0, 0, 7); g.fill(); } }
-  F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || hash2(n, s.sid, 31) > covOn || hash2(n, s.day, 32) > .25 + .75 * s.cond / .6) return; const pts = f.pts.map(P);
-    items.push([pts.reduce((a, q) => a + q[2], 0) / pts.length, () => { const c = SH_COL[L[L.length - 1]] || SH_COL.stick; g.fillStyle = c[0]; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); if (z >= 40) shTexture(g, pts, L[L.length - 1], L.length); const sh = shShade(f); if (sh) { g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); } g.strokeStyle = 'rgba(40,25,10,.35)'; g.lineWidth = 1; g.stroke(); }]); });
-  s.parts.forEach((p, n) => { if (n >= nParts) return; const down = fallen && hash2(n, s.sid, 33) < fallen, w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013));
-    let a, c; if (p.k === 'pole' || p.k === 'log') { a = [p.x, p.y, 0]; c = down ? [p.x + (shTip(p)[0] - p.x), p.y + (shTip(p)[1] - p.y), .02] : shTip(p); }
-    else if (p.k === 'ridge') { a = down ? [p.a[0], p.a[1], 0] : p.a; c = down ? [p.b[0], p.b[1], 0] : p.b; } else if (p.k === 'hoop') { for (let q = 0; q < 6; q++) { const A = P(shHoopPt(p, q / 6)), C = P(shHoopPt(p, (q + 1) / 6)); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = '#7d8a4e'; g.lineWidth = w; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); } return; } else return;
-    const A = P(a), C = P(c); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); });
-  if (part == null && z >= 30 && typeof shIcon === 'function') for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => shIcon(g, 'f_' + x.f, A[0], A[1] - k * .25, k * .3 / 12)]); } // what is inside, seen through the open side
+function drawShelterMap(g, s, cx, cy, z) { const S = R.S, i = sbTile(R, s.x, s.y), [ox, oy] = tp(cx, cy, z, s.x - i % S, s.y - ((i / S) | 0)); drawShelterAt(g, s, ox, oy, z); }
+function shFrameOf(s) { const k = (s.v || 0) + '|' + s.parts.length; if (s._fk !== k) { s._fk = k; s._F = shFrame({ parts: s.parts, cov: s.cov }, R.band.caps); } return s._F; } // worked out again only when something changed
+function drawShelterAt(g, s, ox, oy, z, ghost) {
+  const F = shFrameOf(s), k = z * SB.m, down = s.down || {}, items = [], hands = (s.todo || []).filter(t => t.st === 1); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
+  const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]], fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
+  const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
+  const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
+  const part = (p, up) => { // up: 0 lies on the ground .. 1 stands in its place
+    const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
+    if (p.k === 'pole' || p.k === 'log') { const t = shTip(p), L = SH_LEN[p.k], h = Math.hypot(t[0] - p.x, t[1] - p.y), a = h > .05 ? Math.atan2(t[1] - p.y, t[0] - p.x) : .6, e = Math.atan2(t[2], h) * up; line([p.x, p.y, 0], [p.x + Math.cos(a) * Math.cos(e) * L, p.y + Math.sin(a) * Math.cos(e) * L, Math.sin(e) * L + .02], w, col); }
+    else if (p.k === 'ridge') line([p.a[0], p.a[1], p.a[2] * up], [p.b[0], p.b[1], p.b[2] * up], w, col);
+    else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, '#7d8a4e'); }
+    else if (p.k === 'tie' && z >= 40) { const A = P([p.x, p.y, p.z]); items.push([A[2] + .02, () => { g.strokeStyle = '#e6c27a'; g.lineWidth = Math.max(1, z * .016); g.beginPath(); g.ellipse(A[0], A[1], z * .03, z * .016, 0, 0, 7); g.stroke(); }]); } };
+  { const r = sbRadius({ parts: s.plan || s.parts }); g.fillStyle = s.todo && s.todo.length ? 'rgba(120,92,60,.35)' : 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(ox, oy, r * k * 1.35, r * k * .68, 0, 0, 7); g.fill(); }
+  // what is still to come, as thin dashes on the ground and in the air
+  if (s.todo && s.todo.length && z >= 26) { g.save(); g.setLineDash([z * .04, z * .05]); g.strokeStyle = 'rgba(255,240,205,.42)'; g.lineWidth = Math.max(1, z * .008); g.beginPath();
+    for (const t of s.todo) if (t.st === 0 && t.t === 'part' && t.p.k !== 'tie') { const p = t.p; if (p.k === 'hoop') { for (let q = 0; q <= 8; q++) { const A = P(shHoopPt(p, q / 8)); q ? g.lineTo(A[0], A[1]) : g.moveTo(A[0], A[1]); } continue; } const A = P(p.k === 'ridge' ? p.a : [p.x, p.y, 0]), C = P(p.k === 'ridge' ? p.b : shTip(p)); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); }
+    g.stroke(); g.restore(); }
+  const holes = (f, pts, c) => { poly(pts); g.save(); g.clip(); const n = Math.round((.8 - c) * 9), salt = f.key.length + f.key.charCodeAt(f.key.length - 1); // worn through
+    for (let q = 0; q < n; q++) { const u = hash2(q, s.uid || 0, 41 + salt), v = hash2(s.uid || 0, q, 43 + salt), i = q % (pts.length - 1), at = j => pts[0][j] + (pts[i + 1][j] - pts[0][j]) * u * .9 + (pts[(i + 2) % pts.length][j] - pts[0][j]) * v * .4; g.fillStyle = 'rgba(22,14,8,.72)'; g.beginPath(); g.ellipse(at(0), at(1), k * (.1 + .16 * u), k * (.08 + .12 * v), u * 3, 0, 7); g.fill(); } g.restore(); };
+  const cover = (f, L, c, grow) => { const pts = f.pts.map(P), m = L[L.length - 1];
+    items.push([pts.reduce((a, q) => a + q[2], 0) / pts.length, () => { g.save(); if (grow < 1) { const y1 = Math.max(...pts.map(q => q[1])), y0 = Math.min(...pts.map(q => q[1])), x0 = Math.min(...pts.map(q => q[0])); g.beginPath(); g.rect(x0 - 2, y1 - (y1 - y0) * grow, 1e4, 1e4); g.clip(); } // a new cover goes on from the bottom up
+      g.fillStyle = (SH_COL[m] || SH_COL.stick)[0]; poly(pts); g.fill(); if (z >= 40) shTexture(g, pts, m, L.length); const sh = shShade(f); if (sh) { poly(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); }
+      if (c < .75) holes(f, pts, c); poly(pts); g.strokeStyle = 'rgba(40,25,10,.35)'; g.lineWidth = 1; g.stroke(); g.restore(); }]); };
+  const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
+    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost) leaks.push(f); });
+  for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
+  for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
+  if (z >= 30) for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => shIcon(g, 'f_' + x.f, A[0], A[1] - k * .25, k * .3 / 12)]); } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
+  if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
+    g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }
 }
-// where the k-th shelter stands, around the hearth and away from it (tile coords), on dry ground
-function shSlot(i, k) { const S = R.S, x = i % S, y = (i / S) | 0, c = [[-.1, -.15], [.95, -.25], [-.3, .75], [1.05, .6], [.4, -.6], [-.6, .3]], ok = c.filter(([u, v]) => R.type[campTileOf(x + u, y + v)] === 0); return (ok.length ? ok : c)[k % (ok.length || c.length)]; }
+// how far along a step in someone's hands is, 0..1
+function sbDoneShare(s, t) { const B = R.band.shBuild; if (!B || B.uid !== s.uid) return 0; const i = s.todo.indexOf(t); for (const id in B.hand) if (B.hand[id].i === i) return clamp(1 - B.hand[id].left / t.w, 0, 1); return 0; }
 // faces turned away from the light (it comes from the upper left of the screen) are darker
 function shShade(f) { const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
   let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l); if (n[2] < 0) n = n.map(x => -x);

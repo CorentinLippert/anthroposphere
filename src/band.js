@@ -231,7 +231,7 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
-  const idle = n - sum - projHands;
+  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && p.ord.kind === 'build').length); // builders are at the shelter
   if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
@@ -315,7 +315,7 @@ function bandStep(R, planet) {
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   // --- gathering: work through the wish list, nearest sources first
-  let gl = onWay ? 0 : b.jobs.gather + idle * .3;
+  let gl = onWay ? 0 : b.jobs.gather + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b) : 0);
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
   for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
@@ -402,7 +402,7 @@ function bandStep(R, planet) {
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
-  b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * .6) * (1 - wear.clothed * .45);
+  b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45);
   dangerStep(R, b, caps, s);
   // --- health, births, deaths
   for (const p of b.people) {
@@ -443,7 +443,7 @@ function shelterWear(R, b, i, sleepers) { const t = b.tiles[i]; if (!t || sleepe
   if (t.wear >= 1) { t.wear -= 1; const c = weak === 'mat' ? (t.C || 0) / Math.max(1, n) : RAW[weak].C; t[weak]--; t.C = Math.max(0, (t.C || 0) - c); b.C -= c; R.litC[i] += c;
     msg(R, `${weak === 'mat' ? 'A woven mat' : RAW[weak].name} on the shelter wore through after many nights. ${shelterAt(R, b, i) < b.people.length ? 'Put more covers on it.' : ''}`, 'warn'); } }
 function shelterAt(R, b, i) { // a cave, and the shelters the band built here from a design the council accepted (shelter.js)
-  const cave = R.cave && R.cave[i] ? 40 : 0; return cave + (typeof shPlacesAt === 'function' ? shPlacesAt(b, i) : 0);
+  const cave = R.cave && R.cave[i] ? 40 : 0; return cave + (typeof shPlacesAt === 'function' ? shPlacesAt(R, b, i) : 0);
 }
 function placeOnTile(R, b, i, k, n) {
   n = useItem(b, k, n); if (n <= 0) return 0; const t = b.tiles[i] || (b.tiles[i] = {}); if (typeof workXp === 'function') workXp(R, b, 'build', 1, Math.min(4, n * .5));

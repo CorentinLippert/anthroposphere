@@ -4,7 +4,7 @@ function roamBox() {
   const sig = L ? 'L' + L.day + ':' + L.to : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
   if (L) {
     $('roamT').textContent = `The food here is running out. ${L.who} wants to lead the band ${L.dir} at dawn.`;
-    $('roamN').textContent = L.loseFire ? 'They cannot carry embers: the fire will stay behind.' : 'Do nothing and they will go by themselves.';
+    const half = (b.shelters || []).some(s => s.here && s.isNew); $('roamN').textContent = half ? 'The unfinished shelter will stay behind.' : L.loseFire ? 'They cannot carry embers: the fire will stay behind.' : 'Do nothing and they will go by themselves.';
   } else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; }
   for (const k of ['roamGo', 'roamPick', 'roamStay', 'roamOff']) $(k).style.display = L ? '' : 'none';
 }

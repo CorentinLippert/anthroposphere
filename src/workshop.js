@@ -21,10 +21,10 @@ function shopName(fits) { const D = fitDiscs(fits), ks = Object.keys(D).sort((a,
 // the bonus a worker of discipline d gets from the workshops standing at camp (0 .. .5); only as many as there is room for
 function shopBonus(b, p, d) {
   if (!b || !b.shelters || !p) return 0; let best = 0;
-  for (const s of b.shelters) { if (s.tile !== b.camp || !s.fits || !s.fits.length) continue; const v = Math.min(.5, fitDiscs(s.fits)[d] || 0) * (s.cond >= .5 ? 1 : s.cond * 2); if (!v) continue;
+  for (const s of b.shelters) { if (!s.here || !s.fits || !s.fits.length) continue; const v = Math.min(.5, fitDiscs(s.fits)[d] || 0) * (s.cond >= .5 ? 1 : s.cond * 2); if (!v) continue;
     const room = Math.max(2, s.places + s.fits.length), who = b.people.filter(q => q.age >= 12 && ROLE_DISC_OF(q) === d).slice(0, room); if (who.includes(p)) best = Math.max(best, v); }
   return best; }
 const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', fish: 'hunt', craft: 'craft', fire: 'fire' })[q.role] || null;
 // evenings at a song house or spirit house: drumming, telling and rites there train those who take part
 function shopEvening(R, b) { if (typeof workXp !== 'function') return; if (hasFit(b, 'drum')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (hasFit(b, 'post')) workXp(R, b, 'spirit', 1, .6); }
-function hasFit(b, f) { return (b.shelters || []).some(s => s.tile === b.camp && s.cond > .2 && (s.fits || []).some(x => x.f === f)); }
+function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => x.f === f)); }
