@@ -11,7 +11,7 @@ function roamBox() {
 $('roamGo').onclick = () => { const b = R.band; if (!b.leave) return; toast(moveCamp(R, b, b.leave.to)); ui.dirty = true; roamBox(); };
 $('roamPick').onclick = () => { setTool('move'); toast('Click the place where the band should make camp.'); };
 $('roamStay').onclick = () => { if (R.band.leave) roamStay(R, R.band); roamBox(); };
-$('roamOff').onclick = e => { e.preventDefault(); R.band.leave = null; R.band.stayPut = true; toast('From now on the band moves only when you say so. You can change this in the People window.'); roamBox(); refreshPanels(true); };
+$('roamOff').onclick = e => { e.preventDefault(); R.band.leave = null; R.band.stayPut = true; toast('From now on the band moves only when you say so. You can change this in the Population tab.'); roamBox(); refreshPanels(true); };
 $('roamSee').onclick = () => { const b = R.band; centerOn(b.leave ? b.leave.to : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
 // where they are going: a ring and a dotted line, drawn over the land
 function drawRoam(g, z, t) {

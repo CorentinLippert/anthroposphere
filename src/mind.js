@@ -490,7 +490,7 @@ const USE_MISS = { pound: 'It is too soft or light to hit anything with.', throw
 const USE_ASK = { pound: 'could we hit things with it, crack nuts, pound roots?', throw: 'could we throw it at game?', dig: 'could we dig with it?', cut: 'could it cut meat or bark?', pierce: 'could we stab with it?', chop: 'could we chop branches with it?', contain: 'could we carry things in it?', cover: 'could we wrap ourselves in it?', bind: 'could we tie things with it?', build: 'could we pile it up and build with it?' };
 const USE_YES = { pound: 'It is heavy and hard. Nuts crack under it.', throw: 'It is compact and flies true.', dig: 'It is stiff enough to push into the soil.', cut: 'The edge bites.', pierce: 'The point goes in.', chop: 'It is heavy and bites when swung.', contain: 'It holds what you put in it.', cover: 'It is wide and soft enough to wrap around a body.', bind: 'It is long and pliant and holds a knot.', build: 'It stacks, and stays where it is put.' };
 function aspectsOf(b, k) { // what the band notices by looking, weighing, bending and sniffing
-  if (k.startsWith('f:')) { const F = FINDS[k.slice(2)]; return [`It is ${F.look.toLowerCase()}.`, 'Nobody has seen anything like it. Testing it might tell more (Finds window).']; }
+  if (k.startsWith('f:')) { const F = FINDS[k.slice(2)]; return [`It is ${F.look.toLowerCase()}.`, 'Nobody has seen anything like it. Testing it might tell more (Research, Discoveries).']; }
   if (k.startsWith('food:')) return ['It is food. The question is how to keep it or prepare it.'];
   const p = expProps(b, k); if (!p) return []; const o = [];
   if (RAW[k] && SAMPLE[k]) o.push(SAMPLE[k].saw);

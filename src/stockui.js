@@ -27,7 +27,7 @@ function refreshResBar() {
   ];
   const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5]).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
   el.innerHTML = items.map(([k, ic, name, v, txt, tip]) => `<button class="rb" data-r="${k}" title="${esc(tip)}"><span class="ri">${ic}</span><span class="rn">${name}</span><span class="rbar"><i style="width:${pct(v)}%;background:${barCol(v)}"></i></span><b>${esc(txt)}</b></button>`).join('');
-  el.querySelectorAll('.rb').forEach(x => x.onclick = () => { openWin('wStores', true); const s = document.querySelector(`#bRes [data-c="${x.dataset.r === 'water' || x.dataset.r === 'people' ? 'daily' : x.dataset.r}"]`); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  el.querySelectorAll('.rb').forEach(x => x.onclick = () => { if (x.dataset.r === 'people') return openWin('wPeople'); openWin('wStores', true); const s = document.querySelector(`#bRes [data-c="${x.dataset.r === 'water' || x.dataset.r === 'people' ? 'daily' : x.dataset.r}"]`); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 }
 // the Resources page: daily needs first, then every stored thing by category and tier
 function resPageHtml(b) {

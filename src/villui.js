@@ -18,7 +18,7 @@ function selectVillager(p) {
   const b = villB(); if (!b) return; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); renderStrip(); return; }
   initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
   const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
-  w.classList.add('on'); w.style.zIndex = ++winZ; renderVill(true); renderStrip(); ui.dirty = true;
+  soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); renderStrip(); ui.dirty = true;
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {

@@ -87,7 +87,7 @@ function propositionStep(R, b) {
   if (projOn(b) || typeof hasWise !== 'function') return;
   const t = b.people.filter(p => enlLevel(p, 'thought') > 0)[0]; if (!t) return;
   if (R.rnd() < .3 * ((b.needs || { m: 1 }).m)) { (b.know.misc = b.know.misc || {}).proposition = 1; const nm = nameOf(R, t); b.know.who.proposition = nm; b.know.from.proposition = [];
-    const text = `${nm} stood up at the council and said: "What if we did not each make our own small things, but planned one great thing together, each of us doing what they know best?" The band can now take on shared works (Around the fire, or the People window).`;
+    const text = `${nm} stood up at the council and said: "What if we did not each make our own small things, but planned one great thing together, each of us doing what they know best?" The band can now take on shared works (Buildings, Culture).`;
     b.tried = b.tried || []; b.tried.unshift({ who: nm, v: 'share', a: null, c: null, k: 'proposition', day: R.day, text }); msg(R, text, 'good'); }
 }
 function projGiveUp(R, b, P) {
