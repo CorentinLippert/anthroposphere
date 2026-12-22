@@ -5,8 +5,8 @@ function startRegion(ci) {
   setTimeout(() => {
     R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
-    cam.z = 46; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; openWin('wPeople', true);
-    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. The box "Get fire back" in Around the fire shows the ways open to you.');
+    cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
+    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
   }, 30);
 }
 
@@ -17,7 +17,7 @@ function fog() {
   const F = R._fog && R._fog.band === R.band ? R._fog : { explored: new Uint8Array(R.N), seen: new Uint8Array(R.N), band: R.band };
   F.seen.fill(0); F.t = now; const S = R.S;
   const look = (cx, cy, r) => { for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { if (dx * dx + dy * dy > r * r) continue; const x = Math.floor(cx) + dx, y = Math.floor(cy) + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; F.seen[i] = 1; F.explored[i] = 1; } };
-  const b = R.band; if (b && !b.gone) { look(b.camp % S + .5, ((b.camp / S) | 0) + .5, 8); for (const p of b.people) if (p.v) look(p.v.x, p.v.y, p.age >= 12 ? 3 : 2); }
+  const b = R.band; if (b && !b.gone) { const c = trekTile(R, b); look(c % S + .5, ((c / S) | 0) + .5, b.trek ? 5 : 8); for (const p of b.people) if (p.v) look(p.v.x, p.v.y, p.age >= 12 ? 3 : 2); }
   if (b && b.seen && b.seen.length === R.N) for (let i = 0; i < R.N; i++) { if (b.seen[i]) F.explored[i] = 1; else if (F.explored[i]) b.seen[i] = 1; } // what the band knows and what the player has seen are one map
   R._fog = F; return F;
 }
@@ -388,10 +388,13 @@ function drawIso(now) {
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
+  drawRoam(g, z, t);
+  drawStorm(g, W, H, t); drawPlacing(g, z, t);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
-  if (ui.hoverTile >= 0 && ui.tool !== 'inspect') outline(ui.hoverTile, '#f2a43a');
+  drawFloats(g, now);
+  if (ui.hoverTile >= 0 && ui.tool !== 'inspect' && ui.tool !== 'place') outline(ui.hoverTile, '#f2a43a');
 }
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
@@ -447,9 +450,8 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
-  if (b && b.shelters && typeof drawShelterMap === 'function') { let k = 0; for (const s of b.shelters) if (s.tile === i) drawShelterMap(g, s, cx, cy, z, k++); }
-  if (b && b.shBuild && b.shBuild.tile === i && typeof drawShelterMap === 'function') { const B = b.shBuild, d = shDesigns(b).find(x => x.id === B.sid); if (d) drawShelterMap(g, { sid: d.id, parts: d.parts, cov: d.cov, cond: 1, frame: 1, day: 0 }, cx, cy, z, (b.shelters || []).filter(s => s.tile === i).length, B.done / B.work); }
-  if (b && i === b.camp) drawCamp(g, cx, cy, z, t);
+  if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) drawShelterMap(g, s, cx, cy, z);
+  if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
@@ -523,12 +525,12 @@ let drag = null;
 map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch: e.pointerType !== 'mouse' }; map.setPointerCapture(e.pointerId); });
 map.addEventListener('pointermove', e => {
   if (!R) return;
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > (drag.touch ? 12 : 4)) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => srcTipAt(e, -1));
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -543,25 +545,28 @@ function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.' };
+  const tl = { inspect: 'Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else setTool('inspect'); } });
-let toastT = 0; function toast(t) { const el = $('toast'); el.textContent = t; el.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', 4200); }
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
+let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
 // ------------------------------------------------------------- panels
 // OpenTTD-style windows: several can be open, dragged around, brought to front
 let winZ = 6;
-function openWin(id, keep) { const w = $(id); const show = keep || !w.classList.contains('on'); w.classList.toggle('on', show); if (show) w.style.zIndex = ++winZ; syncMenu(); refreshPanels(true); }
+const WIN_ALIAS = { wTree: ['wRes', 'found'], wFinds: ['wRes', 'found'] };
+function closeWins(but) { document.querySelectorAll('.win.on').forEach(w => { if (w.id !== but) w.classList.remove('on'); }); syncMenu(); }
+function soloWin(id) { if (innerWidth <= 900) return closeWins(id); if ($(id).classList.contains('dock')) document.querySelectorAll('.win.dock.on').forEach(w => { if (w.id !== id) w.classList.remove('on'); }); } // one tab at a time; on a phone one window at a time
+function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) w.style.zIndex = ++winZ; syncMenu(); refreshPanels(true); }
 function syncMenu() { document.querySelectorAll('#menu [data-w]').forEach(b => b.classList.toggle('on', $(b.dataset.w).classList.contains('on'))); }
 document.querySelectorAll('#menu [data-w]').forEach(b => b.onclick = () => openWin(b.dataset.w));
 document.querySelectorAll('.win').forEach(w => {
   w.querySelector('.wx').onclick = () => { w.classList.remove('on'); syncMenu(); };
   w.addEventListener('pointerdown', () => { w.style.zIndex = ++winZ; });
   const h = w.querySelector('.wh'); let d = null;
-  h.addEventListener('pointerdown', e => { if (e.target.closest('button')) return; d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; h.setPointerCapture(e.pointerId); });
+  h.addEventListener('pointerdown', e => { if (e.target.closest('button') || w.classList.contains('dock') || innerWidth <= 900) return; d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove', e => { if (!d) return; const p = w.parentElement; w.style.left = clamp(e.clientX - d[0], -w.offsetWidth + 80, p.clientWidth - 80) + 'px'; w.style.top = clamp(e.clientY - d[1], 0, p.clientHeight - 40) + 'px'; });
   h.addEventListener('pointerup', () => d = null);
 });
@@ -576,14 +581,15 @@ function itemName(k) {
 function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
-  $('hDate').title = 'Each day you play stands for about 18 days of the calendar: what you see is an average of that stretch of the season.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, days ${Math.floor((doy % 90) / TICKS_PER_DAY) * TICKS_PER_DAY + 1}–${(Math.floor((doy % 90) / TICKS_PER_DAY) + 1) * TICKS_PER_DAY} · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
-  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
-  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar();
-  const on = id => { const w = $(id).closest('.win'); return w ? w.classList.contains('on') : true; };
+  $('hDate').title = 'A season lasts five days, a year twenty.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, day ${Math.floor((doy % 90) / TICKS_PER_DAY) + 1} of 5 · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
+  if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : b.trek ? 'Nomads · walking to a new camp' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
+  $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar(); roamBox(); refreshBuild();
+  const on = id => { const w = $(id).closest('.win'); const s = $(id).closest('.sub'); return (!w || w.classList.contains('on')) && (!s || s.classList.contains('on')); };
   if (on('pBand') || on('pStores')) refreshBand(force);
   if (on('pFinds')) refreshFinds(force);
   if (on('pTree')) refreshTree(force);
   if (on('pTile')) refreshTile();
+  if (b && on('pBuild')) refreshBuildTab(); if (b && on('pMeth')) refreshMethods(); refreshFocus();
   if (on('pTalk')) refreshTalk(force);
   if (on('pLedger')) refreshLedger(force);
   if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}${m.n > 1 ? ` <b>(×${m.n})</b>` : ''}</div>`).join('')}</div>`;
@@ -595,25 +601,21 @@ function refreshBand(force) {
   const foodDays = b.foodC / Math.max(b.people.length * FOOD_PER_DAY, 1e-9);
   if (force || !el.dataset.built) {
     el.dataset.built = 1;
-    el.innerHTML = `<h3>What your people look like</h3><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div>
-      <h3>Your people</h3><p class="note">Click a name to open their card.</p><div class="folk" id="bFolk"></div><h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div><h3>Dangers in this valley</h3><div id="bDanger"></div>`;
-    $('pStores').innerHTML = `<div id="bRes"></div><h3>How food keeps</h3><div id="bFood"></div>
-      <h3>Gathering wish list</h3><p class="note">Set how much of each material you want kept at camp. Gatherers fetch it from the nearest place it grows or lies. Only things the band has found a use for are listed: new materials come from curious people, are talked over in the council, and are gathered once a use is found.</p><div id="bWish"></div>
-      <h3>Things your people made</h3><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div>
-      <h3>Making queue</h3><div id="bQueue"></div>
-      <h3>What you can do best</h3><div id="bCaps"></div>`;
+    el.innerHTML = `<div class="nds" id="bNow"></div><h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Your people</h3><p class="note">Tap someone to follow them, or to give them a place of their own to work.</p><div class="folk" id="bFolk"></div>
+      <details><summary>The wise, and who knows what</summary><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div></details>
+      <details><summary>How they live</summary><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div><label class="note"><input type="checkbox" id="bRoam"> When the food around camp runs out, they move on by themselves</label></details>
+      <details><summary>Dangers in this valley</summary><div id="bDanger"></div></details>`;
+    $('bRoam').onchange = e => { b.stayPut = !e.target.checked; if (b.stayPut) b.leave = null; roamBox(); };
+    $('pStores').innerHTML = `<div id="bHay"></div><h3>What they keep at camp</h3><p class="note">Set how much of each you want. Gatherers fetch it from the nearest place they know, without being told where. New materials join the list once the council has found a use for them.</p><div id="bWish"></div><div id="bRes"></div>
+      <details><summary>How food keeps</summary><div id="bFood"></div></details>
+      <details><summary>Things your people made</summary><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><h3>Making queue</h3><div id="bQueue"></div><h3>What you can do best</h3><div id="bCaps"></div></details>`;
   }
   const keep = b.keep || { r: .5, m: [] };
   if (typeof refreshResPage === 'function') refreshResPage(b);
-  const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(foodDaysWords(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
+  const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(dur(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
-  $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .5)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
-  { const fk = b.people.map(p => p.id + (p.mode || '') + (p.role || '') + Math.floor(p.age) + (p.wish ? 'w' : '')).join(',');
-    if (force || $('bFolk').dataset.k !== fk) { $('bFolk').dataset.k = fk; const fe = $('bFolk'); fe.innerHTML = '';
-      for (const p of b.people.slice().sort((x, y) => (y.age >= 12) - (x.age >= 12) || x.id - y.id)) { if (typeof initVillager === 'function') initVillager(R, b, p);
-        const bt = document.createElement('button'); bt.textContent = nameOf(R, p); bt.onclick = () => selectVillager(p);
-        const a1 = document.createElement('small'); a1.textContent = `${Math.floor(p.age)} · ${p.age < 12 ? 'child' : p.role === 'order' ? 'on an order' : p.role === 'idle' ? 'no job' : (JOB_NAME[p.role] || p.role || '').toLowerCase()}${p.wish ? ' · has a wish' : ''}`;
-        const a2 = document.createElement('small'); a2.textContent = p.age < 12 ? '' : { auto: 'own will', pin: p.area ? 'own area' : 'assigned', order: 'ordered' }[p.mode || 'auto']; fe.append(bt, a1, a2); } } }
+  $('bRoam').checked = !b.stayPut; $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .1)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+  refreshPeople(); htmlIf($('bHay'), (b.hayOut || 0) >= 1 ? `<p class="try">🌾 <b>${Math.floor(b.hayOut)} bundles of dry straw lie in the open.</b> Rain makes them rot. A shelter that keeps the rain out, a storage corner or a cave keeps them dry.</p>` : '');
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
   const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
   if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
@@ -623,11 +625,7 @@ function refreshBand(force) {
       return `<div class="skr"><b>${esc(nm)}</b>${ppl.length ? ppl.slice(0, 6).map(p => `<span title="${fmt(skillOf(p, k) * 100)}%">${esc(nameOf(R, p))} <i>${'●'.repeat(Math.max(1, Math.round(skillOf(p, k) * 3)))}${'○'.repeat(3 - Math.max(1, Math.round(skillOf(p, k) * 3)))}</i></span>`).join('') + (ppl.length > 6 ? `<span>+${ppl.length - 6}</span>` : '') : '<span style="color:var(--bad)">nobody left: find it again</span>'}</div>`; }).join('');
     renderWise(b);
     const sk = rows || '<p class="note">Nobody has found a technique yet.</p>'; if ($('bSkills').dataset.k !== sk) { $('bSkills').dataset.k = sk; $('bSkills').innerHTML = sk; } }
-  $('bIdle').textContent = `${n - used} adults are free: they help gather and make things at a slower pace.`;
-  $('bJobs').innerHTML = JOBS.map(([k, name, hint]) => `<div class="job"><span><b>${name}</b><small>${hint}</small></span><button data-j="${k}" data-d="-1" aria-label="fewer">−</button><output>${b.jobs[k]}</output><button data-j="${k}" data-d="1" aria-label="more">+</button></div>`).join('');
-  $('bJobs').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.j, d = +x.dataset.d; if (d > 0 && used >= n) return toast('Everyone already has a job.'); b.jobs[k] = Math.max(0, b.jobs[k] + d); refreshBand(); });
-  $('bWish').innerHTML = Object.keys(GATHER).filter(k => matState(b, k) >= 3 && growsHere(R, k)).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small class="${why ? 'blk' : ''}">${why || slow || RAW[k].note}</small>${typeof lotsText === 'function' && lotsText(b, k) ? `<small class="lots">${lotsText(b, k)}</small>` : ''}</span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join('');
-  $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); });
+  if (htmlIf($('bWish'), Object.keys(GATHER).filter(k => matState(b, k) >= 3 && growsHere(R, k)).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><i class="wi" data-ic="${k}" data-s="34"></i><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(Math.floor(b.items[k] || 0))}</span><small class="${why && !(b.items[k] >= b.wish[k]) ? 'blk' : ''}" title="${typeof lotsText === 'function' ? esc(lotsText(b, k) || '') : ''}">${wishNow(b, k, why, slow)}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join(''))) { icons($('bWish')); $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); }); }
   const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
   $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${` · each survives about ${usesOf(d.props)} uses${d.props.weak ? ' (the ' + esc(d.props.weak) + ' gives way first)' : ''}${b.items[k] > 0 ? `; ${Math.round(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)))} uses left in what you hold${d.rate > .05 ? `, at today's work about ${esc(dur(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)) / d.rate))}` : ''}` : ''}`}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
   $('bMade').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d)); if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design), repeat: 0 }); refreshBand(true); });
@@ -703,25 +701,18 @@ function refreshTalk(force) {
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
   let h = `<button class="cxminib" id="cMiniB" title="Join the council around the fire"><canvas id="cMini"></canvas><span>${(b.tries || 0) > 0 ? (R.day - (b.metDay ?? -1e9) < TICKS_PER_DAY / 2 ? 'The band is gathered: join the council' : `${b.tries} ${b.tries === 1 ? 'topic is' : 'topics are'} still waiting: gather the council`) : 'Next council ' + meetWhen(R, b)}</span></button>`;
   h += `<div class="council"><div class="clab"><span>Strength of the council</span><b>${pw > 1.6 ? 'strong' : pw > 1 ? 'lively' : pw > .6 ? 'quiet' : 'weak'}</b></div><div class="bar"><i style="width:${Math.min(100, pw / 2.25 * 100)}%;background:var(--fire)"></i></div><p>${adults(b)} adults sit together ${b.fire.lit ? 'around the fire. The fire keeps them talking late, so ideas come and are agreed faster.' : 'in the dark. A fire would keep them talking longer, so ideas would come and be agreed faster.'}</p></div>`;
-  if (typeof proposableConcepts === 'function') h += fireBoxHtml(b);
   const sm = (b.samples || []).filter(x => matState(b, x.k) === 1);
-  const nd = b.needs || needsOf(R, b), nb = (l, v) => `<div class="cap"><span>${l}</span><div class="bar"><i style="width:${fmt(v * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div><output>${fmt(v * 100)}%</output></div>`;
-  h += `<div class="council"><div class="clab"><span>Basic needs</span><b>${nd.m >= 1 ? 'well met' : nd.m >= .6 ? 'partly met' : nd.m >= .3 ? 'poorly met' : 'in danger'}</b></div>${nb('Food', nd.food)}${nb('Warmth', nd.warmth)}${nb('Shelter', nd.shelter)}${nb('Safety', nd.safety)}${nb('Health', nd.health)}${knows(b, 'rhythm') ? nb('Music and song', nd.music || 0) : ''}<p>${nd.m >= 1 ? 'Fed, warm and safe, people have room to think: ideas come and skills spread quickly.' : nd.m >= .6 ? 'Some needs are unmet, so new ideas and learning come more slowly.' : nd.m >= .3 ? 'Hunger, cold or fear take all their thoughts. Little is learned; the band is at risk.' : 'Nobody can think of anything but surviving. No new ideas until things get better.'}</p></div>`;
   const oq = (b.questions || []).filter(q => !q.answered);
   if (oq.length) h += `<div class="council"><div class="clab"><span>On people's minds</span><b>${oq.length === 1 ? 'one question' : oq.length + ' questions'}</b></div>${oq.map(q => `<p class="try"><b>${esc(q.who)}</b> keeps asking: "${esc(needQuestion(q.need))}"</p>`).join('')}<p class="note">An open question makes the band think harder at each gathering.</p></div>`;
-  h += `<button class="primary" id="cBench3" style="width:100%;min-height:48px;font-size:16.5px">Ways of doing things</button><p class="note" style="margin:6px 0 10px">Show your people a way to work stone, wood and finds, step by step. Whoever tries it and succeeds keeps it in their head; makers repeat it, and teach it at gatherings. ${tqPlaceOk(R, b, 'stone') ? 'There is a big flat stone near camp to work on.' : 'At camp there is only bare ground: flat stones lie near rocks and in caves.'}</p>`;
-  h += `<button id="cLab" style="width:100%">Gather the council</button>${projOn(b) ? `<button id="cProj" style="width:100%;margin-top:6px">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>` : ''}<p class="note" style="margin:6px 0 0">${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. At the council the band talks over what was brought back and decides what to keep and who makes it.</p>`;
+  h += `<button id="cLab" class="primary wide">Gather the council</button><p class="note" style="margin:6px 0 0">${(b.tries || 0) > 0 ? `<b style="color:var(--ink)">${b.tries} of ${b.triesMax || b.tries} topics left</b> for this council.` : '<b style="color:var(--ink)">The council has ended: they talked well and will sleep on it.</b>'} Next council ${meetWhen(R, b)}. At the council the band talks over what was brought back and decides what to keep and who makes it.</p>`;
   if (sm.length) h += `<h3 style="margin-top:14px">Brought back to show</h3>` + sm.map(x => `<p class="try"><b>${esc(x.who || 'Someone')}</b> brought back ${esc(SAMPLE[x.k].look)}. <a href="#" data-sm="${x.k}">Talk it over</a></p>`).join('');
   const lt = (b.tried || [])[0]; if (lt) h += `<p class="try ${lt.k ? 'hit' : ''}" style="margin-top:10px">${lt.k ? '<b>Discovery!</b> ' : `<b>${esc(lt.who)}</b>: `}${esc(lt.text || '')}</p>`;
   h += `<h3>Being talked over</h3>` + (b.talks.length ? b.talks.map((t, k) => `<div class="mach"><span>${esc(b.designs[t.key].name)}<br><small class="note">${k ? 'waiting its turn' : `${dur(Math.max(0, t.left / Math.max(.1, pw * .8)))} of talk left`}</small></span><button data-dt="${k}">Drop</button></div>`).join('') : '<p class="note">Nothing.</p>');
-  const kn = Object.keys(b.know.who).slice(-3).reverse();
-  const wz = b.people.filter(p => p.enl && Object.keys(p.enl).length); h += `<h3>The wise</h3>` + (wz.length ? wz.map(p => `<p class="knowl"><b>${esc(nameOf(R, p))}</b> <span class="note">${Object.keys(p.enl).map(d => DISC[d].who).join(', ')}</span></p>`).join('') + '<p class="note">Their design work opens from the People window.</p>' : '<p class="note">Nobody yet. Experience in a kind of work may make someone see further one day.</p>');
-  h += `<h3>Latest discoveries</h3>` + (kn.length ? kn.map(k => `<p class="knowl"><b>${esc(techName(k))}</b> <span class="note">noticed by ${esc(b.know.who[k])}</span></p>`).join('') : '<p class="note">Nothing yet beyond holding things side by side.</p>') + `<button id="cTree" style="margin-top:6px">Open the tech tree</button>`;
   el.innerHTML = h;
   if ($('cMake')) $('cMake').onclick = () => openMake();
   el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
   $('cMiniB').onclick = () => openLab(); requestAnimationFrame(() => $('cMini') && drawCircleScene($('cMini'), b));
-  $('cLab').onclick = () => openLab(); $('cBench3').onclick = () => openTech(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); }); if ($('cProj')) $('cProj').onclick = () => openProj(); $('cTree').onclick = () => openWin('wTree', true);
+  $('cLab').onclick = () => openLab(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); }); if ($('cProj')) $('cProj').onclick = () => openProj();
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
@@ -885,7 +876,7 @@ function frame(now) {
     while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
-    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; if ((b.tries || 0) > 0 && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${b.tries} ${b.tries === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
+    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
   });
   if (R && R.band && !busy) guard('people', () => stepPeople(dt));
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
@@ -950,7 +941,7 @@ function drawNight(g, W, H, z, t) {
   g.save(); g.fillStyle = `rgba(8,12,38,${.62 * d})`; g.fillRect(0, 0, W, H);
   g.globalCompositeOperation = 'lighter'; const S = R.S, b = R.band;
   const glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, `rgba(255,150,60,${a * d})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  if (b && b.fire.lit) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
+  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();

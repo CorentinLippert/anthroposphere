@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- resources at a glance (top bar) and the Resources page
 const TIER_NAME = ['', 'as found', 'prepared', 'made'];
 function resNums(b) {
-  const A = b.flow || {}, P = FOOD_PER_DAY, pop = Math.max(1, b.people.length), need = b.people.length * P * (R.T < 5 && !b.fire.lit ? 1.25 : 1), foodDays = b.foodC / (pop * P);
+  const A = b.flow || {}, P = FOOD_PER_DAY * TICKS_PER_DAY, pop = Math.max(1, b.people.length), need = b.people.length * FOOD_PER_DAY * (R.T < 5 && !b.fire.lit ? 1.25 : 1), foodDays = b.foodC / (pop * FOOD_PER_DAY); // in ticks, like every duration (see dur)
   const W = waterState(R, b), fh = fuelHeld(b), fn = fuelNeed(R, b), fuelDays = fh / fn;
   const bk = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0]));
   const bHeld = bk.reduce((a, k) => a + Math.floor(b.items[k]), 0), bWant = Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).reduce((a, k) => a + (b.wish[k] || 0), 0);
@@ -12,14 +12,14 @@ const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100);
 const barCol = v => v > .66 ? 'var(--good)' : v > .33 ? 'var(--fire)' : 'var(--bad)';
 function refreshResBar() {
   const el = $('resBar'), b = R && R.band; if (!el) return; if (!b || b.gone) { el.innerHTML = ''; return; }
-  const N = resNums(b), A = N.A, por = v => fmt(v / N.P, 1);
+  const N = resNums(b), A = N.A, por = v => fmt(v / FOOD_PER_DAY, 1);
   const items = [
-    ['food', '🍖', 'Food', Math.min(1, N.foodDays / 6) * (b.fed < 1 ? b.fed : 1), N.foodDays < 1 ? (b.fed < 1 ? 'hungry' : 'today only') : dur(N.foodDays).replace('about ', ''),
+    ['food', '🍖', 'Food', Math.min(1, N.foodDays / 16) * (b.fed < 1 ? b.fed : 1), N.foodDays < 9 ? (b.fed < 1 ? 'hungry' : 'today only') : dur(N.foodDays).replace('about ', ''),
       `Food: enough for ${dur(N.foodDays)} (${fmt(b.fed * 100)}% fed today).\nEach day the band needs ${por(N.need)} portions (one portion feeds one person a day).\nFound: ${por(A.found || 0)} · eaten: ${por(A.eaten || 0)} · rotted: ${por(A.spoil || 0)} a day.`],
     ['water', '💧', 'Clean water', N.W.v, N.W.d > 10 ? 'none near' : N.W.muddy ? 'muddy' : N.W.d <= 3 ? 'close' : 'a walk',
       `Water: ${N.W.what}.${N.W.muddy ? '\nBog water is muddy: running water is cleaner.' : ''}${N.W.d > 3 ? '\nFetching it eats into the working day.' : ''}${N.W.thirst > .05 ? `\nThe band is thirsty (${fmt(N.W.thirst * 100)}%).` : ''}`],
-    ['fuel', '🔥', 'Firewood', b.fire.lit ? Math.min(1, N.fuelDays / 10) : Math.min(1, N.fh / 60), b.fire.lit ? (N.fuelDays < 1 ? 'running out' : dur(N.fuelDays).replace('about ', '')) : `no fire · ${fmt(N.fh)}`,
-      b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn, 1)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt(A.fuel || 0, 1)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.`
+    ['fuel', '🔥', 'Firewood', b.fire.lit ? Math.min(1, N.fuelDays / 54) : Math.min(1, N.fh / 30), b.fire.lit ? (N.fuelDays < 6 ? 'running out' : dur(N.fuelDays).replace('about ', '')) : `no fire · ${fmt(N.fh)}`,
+      b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn * TICKS_PER_DAY)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt((A.fuel || 0) * TICKS_PER_DAY)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.`
         : `No fire burns. ${fmt(N.fh)} branches' worth of wood is kept at camp.`],
     ['build', '🪵', 'Materials', N.bWant ? N.bHeld / N.bWant : Math.min(1, N.bHeld / 40), `${fmt(N.bHeld)}${N.bWant ? ' / ' + fmt(N.bWant) : ''}`,
       `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
@@ -27,25 +27,25 @@ function refreshResBar() {
   ];
   const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5]).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
   el.innerHTML = items.map(([k, ic, name, v, txt, tip]) => `<button class="rb" data-r="${k}" title="${esc(tip)}"><span class="ri">${ic}</span><span class="rn">${name}</span><span class="rbar"><i style="width:${pct(v)}%;background:${barCol(v)}"></i></span><b>${esc(txt)}</b></button>`).join('');
-  el.querySelectorAll('.rb').forEach(x => x.onclick = () => { openWin('wStores', true); const s = document.querySelector(`#bRes [data-c="${x.dataset.r === 'water' || x.dataset.r === 'people' ? 'daily' : x.dataset.r}"]`); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
+  el.querySelectorAll('.rb').forEach(x => x.onclick = () => { if (x.dataset.r === 'people') return openWin('wPeople'); openWin('wStores', true); const s = document.querySelector(`#bRes [data-c="${x.dataset.r === 'water' || x.dataset.r === 'people' ? 'daily' : x.dataset.r}"]`); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 }
 // the Resources page: daily needs first, then every stored thing by category and tier
 function resPageHtml(b) {
-  const N = resNums(b), A = N.A, rate = (v) => v >= .05 ? fmt(v, v < 1 ? 1 : 0) : v > 0 ? '<0.1' : '0';
+  const N = resNums(b), A = N.A, rate = (v0) => (v => v >= .05 ? fmt(v, v < 1 ? 1 : 0) : v > 0 ? '<0.1' : '0')(v0 * TICKS_PER_DAY);
   const flowCell = k => { const i = (A.inn || {})[k] || 0, o = (A.out || {})[k] || 0, d = i - o; return `<td class="n rin">${i > .004 ? '+' + rate(i) : ''}</td><td class="n rout">${o > .004 ? '−' + rate(o) : ''}</td><td class="n">${Math.abs(d) < .01 ? '<span class="rst">=</span>' : d > 0 ? '<span class="rup">▲</span>' : '<span class="rdn">▼</span>'}</td>`; };
   const tier = t => `<span class="tier t${t}" title="${TIER_NAME[t]}">${'●'.repeat(t)}${'○'.repeat(3 - t)}</span>`;
   let h = `<div class="rkey"><span>${tier(1)} as found in nature</span><span>${tier(2)} prepared by hand</span><span>${tier(3)} made things</span><span class="note">+ comes in, − goes out, per day (lately)</span></div>`;
   // daily needs
-  const por = v => fmt(v / N.P, 1);
+  const por = v => fmt(v / FOOD_PER_DAY, 1);
   h += `<section data-c="daily"><h3>Every day</h3><table class="rtab"><tr><th></th><th>Need</th><th class="n">Have</th><th class="n">Lasts</th><th class="n">In</th><th class="n">Out</th></tr>`;
-  h += `<tr><td>🍖</td><td><b>Food</b><small>${N.pop} people need ${por(N.need)} portions a day${N.need > N.pop * N.P * 1.01 ? ' (more in the cold without a fire)' : ''}</small></td><td class="n">${fmt(b.foodC / N.P)} portions</td><td class="n">${esc(dur(N.foodDays))}</td><td class="n rin">+${por(A.found || 0)}</td><td class="n rout">−${por((A.eaten || 0) + (A.spoil || 0))}</td></tr>`;
+  h += `<tr><td>🍖</td><td><b>Food</b><small>${N.pop} people need ${por(N.need)} portions a day${N.need > N.pop * FOOD_PER_DAY * 1.01 ? ' (more in the cold without a fire)' : ''}</small></td><td class="n">${fmt(b.foodC / N.P)} portions</td><td class="n">${esc(dur(N.foodDays))}</td><td class="n rin">+${por(A.found || 0)}</td><td class="n rout">−${por((A.eaten || 0) + (A.spoil || 0))}</td></tr>`;
   h += `<tr><td>💧</td><td><b>Clean water</b><small>${esc(N.W.what)}</small></td><td class="n">${N.W.d > 10 ? 'none' : N.W.muddy ? 'muddy' : 'clean'}</td><td class="n">${N.W.d > 10 ? 'thirst' : 'always'}</td><td></td><td></td></tr>`;
-  h += `<tr><td>🔥</td><td><b>Firewood</b><small>${b.fire.lit ? `the fire eats ${fmt(N.fn, 1)} branches' worth a day` : 'no fire burns'}</small></td><td class="n">${fmt(N.fh)}</td><td class="n">${b.fire.lit ? esc(dur(N.fuelDays)) : '–'}</td><td class="n rin">+${rate(((A.inn || {}).stick || 0) + 20 * ((A.inn || {}).log || 0))}</td><td class="n rout">−${rate(A.fuel || 0)}</td></tr></table></section>`;
+  h += `<tr><td>🔥</td><td><b>Firewood</b><small>${b.fire.lit ? `the fire eats ${fmt(N.fn * TICKS_PER_DAY)} branches' worth a day` : 'no fire burns'}</small></td><td class="n">${fmt(N.fh)}</td><td class="n">${b.fire.lit ? esc(dur(N.fuelDays)) : '–'}</td><td class="n rin">+${rate(((A.inn || {}).stick || 0) + 20 * ((A.inn || {}).log || 0))}</td><td class="n rout">−${rate(A.fuel || 0)}</td></tr></table></section>`;
   // everything kept, by category
   const keys = new Set([...Object.keys(b.items).filter(k => (b.items[k] || 0) >= .5), ...Object.keys(A.inn || {})]);
   for (const C of RES_CATS) {
     let rows = [];
-    if (C.k === 'food') rows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i></td><td>${esc(FOODS[k].name)}</td><td>${tier(k === 'seedmeal' ? 2 : 1)}</td><td class="n">${fmt(b.food[k] / N.P)} portions</td><td colspan="3" class="note">keeps ${esc(dur(1 / Math.max(.01, ((b.keep && b.keep.r) || .5) * FOODS[k].rot)))}</td></tr>`);
+    if (C.k === 'food') rows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i></td><td>${esc(FOODS[k].name)}</td><td>${tier(k === 'seedmeal' ? 2 : 1)}</td><td class="n">${fmt(b.food[k] / N.P)} portions</td><td colspan="3" class="note">keeps ${esc(dur(1 / Math.max(.01, ((b.keep && b.keep.r) || .1) * FOODS[k].rot)))}</td></tr>`);
     for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
       rows.push(`<tr><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}</td><td>${tier(resOf(b, k)[1])}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${b.wish && b.wish[k] ? `<small> / ${b.wish[k]}</small>` : ''}</td>${flowCell(k)}</tr>`);
     if (!rows.length) continue;

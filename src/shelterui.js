@@ -4,9 +4,9 @@ const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
 const SH_COL = { hide: ['#9a6a42', '#c4935e'], bark: ['#5e4330', '#7d5c40'], grass: ['#b8a95a', '#d9cb7a'], reed: ['#9da95a', '#c3cd7a'], stick: ['#4f7d3a', '#6f9e4c'] };
 const SH_TOOLS = ['pole', 'log', 'hoop', 'ridge', 'tie', 'cover', 'fit', 'erase'];
 function openShelter(id) {
-  if (!R || !R.band) return; const b = R.band; ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 };
+  if (!R || !R.band) return; const b = R.band; b.caps = b.caps || bestCaps(b); ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 };
   const ds = shDesigns(b); let d = ds.find(x => x.id === (id || ui.sh.id)); if (!d) d = ds.filter(x => shState(x) !== 'aside').slice(-1)[0] || shNew(b, shMaker(b), R.day); ui.sh.id = d.id;
-  ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); renderShelter();
+  ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); if (matchMedia('(max-width:900px)').matches) document.querySelector('#sh .shviews').before($('shShelf')); renderShelter(); // on a phone the materials sit right above the drawing
 }
 function closeShelter() { $('sh').classList.remove('on'); setSpeed(ui.wasSpeedS || 1); refreshPanels(true); }
 function shMaker(b) { const ad = b.people.filter(p => p.age >= 12); ad.sort((p, q) => ((q.xp || {}).build || 0) - ((p.xp || {}).build || 0)); return ad[0] ? nameOf(R, ad[0]) : null; }
@@ -39,6 +39,9 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
   else if (k === 'warm') { g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(-6, 9); g.quadraticCurveTo(-8, -2, 0, -11); g.quadraticCurveTo(8, -2, 6, 9); g.closePath(); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(-3, 9); g.quadraticCurveTo(-3, 1, 0, -4); g.quadraticCurveTo(3, 1, 3, 9); g.fill(); }
   else if (k === 'wind') { g.strokeStyle = '#bfe0f0'; for (const yy of [-6, 0, 6]) { g.beginPath(); g.moveTo(-11, yy); g.quadraticCurveTo(0, yy - 3, 8, yy); g.stroke(); } g.fillStyle = '#bfe0f0'; g.beginPath(); g.moveTo(11, 0); g.lineTo(5, -4); g.lineTo(5, 4); g.fill(); }
   else if (k === 'build') { g.fillStyle = '#9a9488'; g.fillRect(-2, -10, 12, 7); L(4, -4, -8, 10, 3, '#c9a56e'); }
+  else if (k === 'slope') { g.fillStyle = '#a98a5a'; g.beginPath(); g.moveTo(-11, 9); g.lineTo(11, -5); g.lineTo(11, 9); g.closePath(); g.fill(); }
+  else if (k === 'sun') { g.fillStyle = '#f2c84a'; g.strokeStyle = '#f2c84a'; g.beginPath(); g.arc(0, 0, 5, 0, 7); g.fill(); for (let a = 0; a < 8; a++) L(Math.cos(a * .785) * 7.5, Math.sin(a * .785) * 7.5, Math.cos(a * .785) * 11, Math.sin(a * .785) * 11, 2); }
+  else if (k === 'turn') { g.beginPath(); g.arc(0, 1, 7.5, -2.2, 2.6); g.stroke(); g.beginPath(); g.moveTo(-9, -8); g.lineTo(-1, -8); g.lineTo(-6, -1); g.fill(); }
   else if (k === 'new') { L(0, -9, 0, 9, 3); L(-9, 0, 9, 0, 3); }
   g.restore(); }
 function shIconCv(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); shIcon(g, k, s / 2, s / 2, s / 28); return cv; }
@@ -48,27 +51,30 @@ function renderShelter() {
   // designs
   const list = $('shList'); list.innerHTML = '';
   for (const x of shDesigns(b).filter(x => shState(x) !== 'aside' || x.id === d.id)) { const bt = document.createElement('button'); bt.className = 'tqm' + (x.id === d.id ? ' on' : ''); const cv = document.createElement('canvas'); shThumb(cv, x, 44); bt.appendChild(cv);
-    const st = shState(x); if (st === 'yes') bt.insertAdjacentHTML('beforeend', '<i>●</i>'); bt.title = (x.name || 'A shelter') + (x.who ? ', by ' + x.who : '') + (st === 'yes' ? ' (accepted)' : '');
+    const st = shState(x); if (x.ext) bt.insertAdjacentHTML('beforeend', '<i>+</i>'); else if (st === 'yes') bt.insertAdjacentHTML('beforeend', '<i>●</i>'); bt.title = (x.name || 'A shelter') + (x.who ? ', by ' + x.who : '') + (st === 'yes' ? ' (accepted)' : '');
     bt.onclick = () => { S.id = x.id; S.sel = null; renderShelter(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.appendChild(shIconCv('new', 28)); nb.title = 'A new shelter'; nb.onclick = () => { S.id = shNew(b, shMaker(b), R.day).id; renderShelter(); }; list.appendChild(nb);
   // tools
   const tl = $('shTools'); tl.innerHTML = '';
   for (const m of SH_TOOLS) { const x = document.createElement('button'); x.className = S.mode === m ? 'on' : ''; x.appendChild(shIconCv(m, 30));
     x.title = { pole: 'a pole: press where its foot goes, drag to where it leans', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', ridge: 'a ridge pole: drag from top to top, or down to the ground', tie: 'lash where tops meet', cover: 'cover a face (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
-    if ((m === 'log' && !(b.caps.chop >= 30) && !(b.items.log >= 1))) { x.disabled = true; x.title += ' (needs logs, or something that chops)'; }
-    if (m === 'tie' && !shTieItem(b)) { x.disabled = true; x.title += ' (needs cord, sinew or bark strips)'; }
-    x.onclick = () => { S.mode = m; renderShelter(); }; tl.appendChild(x); }
+    if ((m === 'log' && !(b.caps.chop >= 30) && !(b.items.log >= 1) && !(b.mats.log >= 1))) { x.disabled = true; x.title += ' (needs logs, or something that chops)'; }
+    const noTie = m === 'tie' && !supTieKnown(b); if (noTie) { x.classList.add('unk'); x.title += ' (needs cord, sinew or bark strips)'; }
+    x.onclick = () => { if (noTie) return toast('They know nothing yet that ties: cord, sinew or bark. Five poles that lean together stand without it.'); S.mode = m; renderShelter(); }; tl.appendChild(x); }
   const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { const o = JSON.parse(h); d.parts = o.parts; d.cov = o.cov; d.nid = o.nid; d.fits = o.fits || []; } renderShelter(); }; tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
   if (S.mode === 'fit') for (const f in FITS) { const T = FITS[f], bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(shIconCv('f_' + f, 40));
     bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { S.fit = f; renderShelter(); }; sh.appendChild(bt); }
-  if (S.mode !== 'fit') for (const m of Object.keys(SH_COVER)) { const bt = document.createElement('button'); bt.className = 'tqi' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40)); bt.insertAdjacentHTML('beforeend', `<b>${fmt(b.items[m] || 0)}</b>`);
-    bt.title = `${m === 'stick' ? 'Leafy boughs' : itemName(m)}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out`; bt.onclick = () => { S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
+  if (S.mode !== 'fit') { for (const m of Object.keys(SH_COVER)) { const known = matFound(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
+      const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out` : 'nobody has seen this yet'; bt.onclick = () => { if (!known) return toast(m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
+    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
+  const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt;
   // what it takes
-  const { need, work } = shCost(d, b.caps), miss = shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
-  for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
+  const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
+  for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' && !add ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
   if (work > 0) nd.insertAdjacentHTML('beforeend', `<span class="shn" title="person-days of work">✋<b>${fmt(work)}</b></span>`);
+  const how = $('shHow'), wants = Object.assign({}, need); if (wants.tie && !add) wants.tie = Math.ceil(wants.tie / 3); how.innerHTML = supHtml(b, supLines(R, b, wants)); { const g = how.querySelector('.supb'); if (g) g.onclick = () => { closeShelter(); openTech(null, workPlace(R, b)); }; }
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
@@ -76,13 +82,31 @@ function renderShelter() {
   const name = document.createElement('input'); name.placeholder = 'name it'; name.value = d.name || ''; name.onchange = () => { d.name = name.value.trim().slice(0, 30); renderShelter(); }; who.appendChild(name);
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
-  cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; who.appendChild(cb);
-  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); const B = b.shBuild;
-  if (B && B.sid === d.id) { bb.insertAdjacentHTML('beforeend', ` ${Math.round(B.done / B.work * 100)}%`); bb.disabled = true; bb.title = 'Being built at camp'; }
-  else { bb.title = st !== 'yes' ? 'The council has to accept it first' : Object.keys(miss).length ? 'Not enough material yet' : B ? 'They are building another one' : 'Build it at camp'; bb.disabled = st !== 'yes' || !!Object.keys(miss).length || !!B; bb.onclick = () => { const m = shStartBuild(R, b, d); toast(m || 'They start building at camp.'); renderShelter(); }; }
+  cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; if (!d.ext) who.appendChild(cb);
+  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); 
+  bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
+  bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
   who.appendChild(bb);
   drawShTop(); drawShSide(); drawShJudge(J);
 }
+// one line that says what to do next, for whoever has never built one (and for phones, where nothing shows a hover text)
+function shNextTip(b, d, J, S) { const poles = d.parts.filter(p => p.k !== 'tie').length, cov = Object.values(d.cov || {}).some(L => L.length), st = shState(d);
+  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'fit') return 'Pick a thing below, then tap inside the frame.';
+  if (!poles) return 'Press where the foot of a pole goes and drag towards the middle. Three poles that meet there make a frame.';
+  if (!J.stands && J.F.cl.some(c => c.m.length >= 3 && J.F.stand.get(c.m[0]))) return 'The part drawn in red rests on nothing: take it away with the cross, or lean it against the frame.';
+  if (!J.stands) return S.mode === 'tie' && supTieKnown(b) ? 'Tap the point where the tops meet to lash them.' : J.F.cl.some(c => c.m.length >= 3 && !c.tied) ? !supTieKnown(b) ? 'The frame still falls over. With nothing to tie it, it takes five poles leaning together.' : 'The frame still falls over: take the lashing and tap where the tops meet.' : 'The frame still falls over. Lean at least three poles against the same point, from different sides.';
+  if (S.mode === 'cover' && (!cov || J.rain < .6)) return J.F.faces.length ? 'Tap a side to cover it, in either picture. Tap again for another layer.' : 'There is no side to cover yet: it takes at least two poles next to each other.';
+  if (!cov) return 'It stands. Now pick a cover, dry grass or hide for instance, and tap the sides.';
+  if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: add layers or cover more sides.';
+  if (st === 'yes') return d.ext ? 'Press the hammer to add this on.' : 'The council agreed. Press the hammer to choose where it goes.';
+  if (st === 'better') return 'The council wants a better one: change something, then bring it again.';
+  return d.ready ? 'It will be talked over at the next council, by the fire.' : 'Bring it to the council: press the button with the people round the fire.'; }
+// a cover goes on the side under the finger, or the nearest one when it lands just beside
+function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'Cover goes on a side between two poles, rafters or hoops.' : 'The frame has to stand before it can be covered. Lash the tops where they meet.');
+  if (!matFound(b, S.mat)) return toast('nobody has seen this yet'); const L = d.cov[f.key] || []; if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); (d.cov[f.key] = L).push(S.mat); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
+const shCurFaces = () => ui.sh.J.F.faces;
+function shNearFace(x, y) { const J = ui.sh.J, f = shFaceAt(J, x, y); if (f) return f; let best = null, bd = .5; for (const f of J.F.faces) for (let i = 0; i < f.pts.length; i++) { const a = f.pts[i], c = f.pts[(i + 1) % f.pts.length], dd = shSegDist([x, y, 0], [a[0], a[1], 0], [c[0], c[1], 0])[0]; if (dd < bd) { bd = dd; best = f; } } return best; }
+function shSideFace(cx, cy) { const el = $('shSideV'), r = el.getBoundingClientRect(), P = shProj(r.width, r.height, ui.sh.rot); let best = null, bz = -1e9; for (const f of shCurFaces()) { const q = f.pts.map(P), z = q.reduce((a, c) => a + c[2], 0) / q.length; if (z > bz && shInPoly([cx - r.left, cy - r.top], q)) { bz = z; best = f; } } return best; }
 // ------------------------------------------------------------------ top view
 function shTopXY(cvW) { const s = cvW / SHV.m; return [s, x => cvW / 2 + x * s, y => cvW / 2 + y * s]; }
 function drawShTop() {
@@ -135,23 +159,26 @@ function shTopInput() {
   const el = $('shTopV'); const mxy = e => { const r = el.getBoundingClientRect(), [s] = shTopXY(r.width); const q = v => Math.round(v * 10) / 10; return [q((e.clientX - r.left - r.width / 2) / s), q((e.clientY - r.top - r.height / 2) / s)]; };
   el.addEventListener('pointerdown', e => { const S = ui.sh, d = shCur(); if (!d) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const [x, y] = mxy(e), J = S.J;
     if (S.mode === 'fit') { if (!J.hull || J.hull.length < 3 || !shInPoly([x, y], J.hull)) return toast('Fittings go inside the shelter, under its frame.'); if ((d.fits || []).length >= 6) return toast('Six things inside are enough.'); shPush(d); (d.fits = d.fits || []).push({ f: S.fit, x, y }); clackSound && clackSound(); renderShelter(); return; }
+    if (S.mode === 'erase' && d.base) { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4), f = shFaceAt(J, x, y), p = shPick(d, J, x, y), onFace = f && (d.cov[f.key] || []).length && !(p && p.k === 'tie'); // what already stands stays
+      if (fi >= 0 ? fi < d.base.fits : onFace ? d.cov[f.key].length <= (d.base.cov[f.key] || 0) : p && d.base.parts.includes(p.id)) return toast('That already stands. You can only add to it.'); }
     if (S.mode === 'erase') { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4); if (fi >= 0) { shPush(d); d.fits.splice(fi, 1); renderShelter(); return; } const f = shFaceAt(J, x, y), p = shPick(d, J, x, y); if (p && (p.k === 'tie' || !f || !(d.cov[f.key] || []).length)) { shPush(d); d.parts = d.parts.filter(q => q !== p); } else if (f && (d.cov[f.key] || []).length) { shPush(d); d.cov[f.key].pop(); } renderShelter(); return; }
-    if (S.mode === 'cover') { const f = shFaceAt(J, x, y); if (!f) return toast('Cover goes on a face between poles, rafters or hoops.'); const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); L.push(S.mat); clackSound && clackSound(); renderShelter(); return; }
+    if (S.mode === 'cover') { shCoverFace(shNearFace(x, y)); return; }
     if (S.mode === 'tie') { const t = shSnapTop(d, x, y); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && Math.hypot(p.x - t[0], p.y - t[1]) < .3); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); renderShelter(); return; }
     S.drag = { x0: x, y0: y, cur: [x, y] }; });
   el.addEventListener('pointermove', e => { const S = ui.sh; if (!S.drag) return; S.drag.cur = mxy(e); drawShTop(); });
   const up = e => { const S = ui.sh, d = shCur(), D = S.drag; S.drag = null; if (!D || !d) return; const [x, y] = mxy(e), len = Math.hypot(x - D.x0, y - D.y0);
     if (Math.abs(D.x0) > 3.2 || Math.abs(D.y0) > 3.2) return renderShelter();
+    if ((S.mode === 'pole' || S.mode === 'log') && len < .15 && !((R.band.caps.dig || 0) >= 15)) { toast('Drag from the foot of the pole to where it leans.'); return renderShelter(); } // without a digging tool nothing stands upright by itself
     shPush(d);
     if (S.mode === 'pole' || S.mode === 'log') { const ap = len > .15 ? shSnapTop(d, x, y) : null, p = { id: ++d.nid, k: S.mode, x: D.x0, y: D.y0, tx: len < .15 ? D.x0 : x, ty: len < .15 ? D.y0 : y }; if (ap) p.ap = ap; d.parts.push(p); }
     else if (S.mode === 'hoop') { if (len < .5) { d.hist.pop(); toast('Drag from one end of the bent sapling to the other.'); } else d.parts.push({ id: ++d.nid, k: 'hoop', x: D.x0, y: D.y0, x2: x, y2: y }); }
-    else if (S.mode === 'ridge') { const a = shSnapTop(d, D.x0, D.y0) || [D.x0, D.y0, 0], c = shSnapTop(d, x, y) || [x, y, 0], L = shD3(a, c), m = L <= SH_LEN.pole + .05 ? 'pole' : L <= SH_LEN.log + .05 && (b0 => b0.caps.chop >= 30 || b0.items.log >= 1)(R.band) ? 'log' : null;
+    else if (S.mode === 'ridge') { const a = shSnapTop(d, D.x0, D.y0) || [D.x0, D.y0, 0], c = shSnapTop(d, x, y) || [x, y, 0], L = shD3(a, c), m = L <= SH_LEN.pole + .05 ? 'pole' : L <= SH_LEN.log + .05 && (b0 => b0.caps.chop >= 30 || b0.items.log >= 1 || b0.mats.log >= 1)(R.band) ? 'log' : null;
       if (!m || L < .4) { d.hist.pop(); toast(L < .4 ? 'Drag from one support to another.' : 'Too long: no pole or log reaches that far.'); } else d.parts.push({ id: ++d.nid, k: 'ridge', a, b: c, m }); }
     if (!d.who) d.who = shMaker(R.band); renderShelter(); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { ui.sh.drag = null; drawShTop(); });
   // the side view turns when dragged
-  const sv = $('shSideV'); let rx = null; sv.addEventListener('pointerdown', e => { rx = e.clientX; try { sv.setPointerCapture(e.pointerId); } catch (x) {} });
-  sv.addEventListener('pointermove', e => { if (rx == null) return; ui.sh.rot += (e.clientX - rx) / 120; rx = e.clientX; drawShSide(); }); sv.addEventListener('pointerup', () => rx = null);
+  const sv = $('shSideV'); let rx = null, sx = 0; sv.addEventListener('pointerdown', e => { sx = 0; rx = e.clientX; try { sv.setPointerCapture(e.pointerId); } catch (x) {} });
+  sv.addEventListener('pointermove', e => { if (rx == null) return; sx += Math.abs(e.clientX - rx); if (sx < 8) { rx = e.clientX; return; } ui.sh.rot += (e.clientX - rx) / 120; rx = e.clientX; drawShSide(); }); sv.addEventListener('pointerup', e => { rx = null; if (sx < 8 && ui.sh.mode === 'cover') { const f = shSideFace(e.clientX, e.clientY); if (f || !shCurFaces().length) shCoverFace(f); } }); // a tap covers the side in front, a drag turns it
   $('shRain').onclick = () => { ui.sh.rain = performance.now(); shRainLoop(); };
   $('shClose').onclick = closeShelter;
 }

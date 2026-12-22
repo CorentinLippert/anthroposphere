@@ -32,7 +32,7 @@ function renderProj() {
   $('pjNeeds').innerHTML = h;
   // team
   const ad = b.people.filter(p => p.age >= 12).sort((x, y) => Object.keys(y.enl || {}).length - Object.keys(x.enl || {}).length || y.age - x.age);
-  $('pjTeam').innerHTML = `<p class="note">${free} adult${free === 1 ? ' is' : 's are'} free of daily jobs. Team members leave their daily work to others${team.length > free && !A ? '; lower some jobs in the People window' : ''}.</p>` + ad.map(p => { const on = proj.team.includes(p.id), ds = Object.keys(p.enl || {});
+  $('pjTeam').innerHTML = `<p class="note">${free} adult${free === 1 ? ' is' : 's are'} free of daily jobs. Team members leave their daily work to others${team.length > free && !A ? '; lower some jobs in the Population tab' : ''}.</p>` + ad.map(p => { const on = proj.team.includes(p.id), ds = Object.keys(p.enl || {});
     return `<button class="pjp ${on ? 'on' : ''}" data-pid="${p.id}"><b>${esc(nameOf(R, p))}</b> <small>${p.age} years${ds.length ? ' · ' + ds.map(d => `${MASTERY[enlLevel(p, d)]} ${DISC[d].who}`).join(', ') : ''}</small></button>`; }).join('');
   $('pjTeam').querySelectorAll('[data-pid]').forEach(x => x.onclick = () => { const id = +x.dataset.pid; proj.team = proj.team.includes(id) ? proj.team.filter(q => q !== id) : [...proj.team, id]; if (A) A.team = proj.team.slice(); renderProj(); });
   $('pjName').value = proj.name; $('pjName').disabled = !!A; $('pjName').oninput = e => proj.name = e.target.value;

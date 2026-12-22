@@ -30,7 +30,7 @@ function resOf(b, k) {
 // the units the fire eats: one dead branch = 1, a log = 20
 const FUEL_UNITS = { stick: 1, log: 20, charcoal: 3 };
 function fuelHeld(b) { let n = 0; for (const k in FUEL_UNITS) n += (b.items[k] || 0) * FUEL_UNITS[k]; return n; }
-function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 6 : 3) * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1); }
+function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1); }
 // counters filled by bandStep during a day, then folded into running averages (about one play-day of memory)
 function flowT(b) { return b.flowT || (b.flowT = { found: 0, eaten: 0, spoil: 0, fuel: 0 }); }
 function stockStep(R, b) {

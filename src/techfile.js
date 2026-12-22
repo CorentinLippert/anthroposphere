@@ -36,7 +36,7 @@ const MF = { mode: null, list: [], on: new Set(), bad: 0 };
 function mfIcon(g, into) { g.strokeStyle = '#efe6d0'; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(5, 16); g.lineTo(5, 23); g.lineTo(23, 23); g.lineTo(23, 16); g.stroke();
   g.strokeStyle = '#f2a43a'; g.beginPath(); g.moveTo(14, 4); g.lineTo(14, 17); if (into) { g.moveTo(9, 12); g.lineTo(14, 17); g.lineTo(19, 12); } else { g.moveTo(9, 9); g.lineTo(14, 4); g.lineTo(19, 9); } g.stroke(); }
 function mfOpen(mode, list, bad) { const b = R.band; if (tqAnim) tqAnim.stop = 1; MF.mode = mode; MF.list = list; MF.bad = bad || 0; const have = new Set(b.techs.map(mfKey));
-  MF.here = list.map(t => mode === 'in' && have.has(mfKey(t))); MF.on = new Set(list.map((t, i) => i).filter(i => !MF.here[i])); $('mf').classList.add('on'); mfRender(); }
+  MF.here = list.map(t => mode === 'in' && have.has(mfKey(t))); MF.on = new Set(list.map((t, i) => i).filter(i => !MF.here[i])); $('toast').style.display = 'none'; $('mf').classList.add('on'); mfRender(); }
 function mfClose() { $('mf').classList.remove('on'); MF.mode = null; MF.list = []; renderTech(); }
 function mfRender() { const b = R.band, into = MF.mode === 'in';
   $('mfTitle').textContent = into ? 'Bring in methods from a file' : 'Save methods to a file';

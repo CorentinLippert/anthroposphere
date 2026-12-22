@@ -120,7 +120,7 @@ function inspiredBy(b, k, caps) {
 }
 // how long food keeps: day by day at first, longer with each way of keeping it
 function foodKeeping(R, b) {
-  let r = .5; const m = [];
+  let r = .1; const m = []; // per tick: fresh food is gone in a day or so of play
   if (b.fire.lit && typeof hasFit === 'function' && hasFit(b, 'smoke')) { r *= b.know.food.smoke ? .12 : .3; m.push('smoked on the rack'); } else if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
   if (b.know.food.dry && R.rainToday < 2 && R.T > 8) { r *= .45; m.push('dried in sun and wind'); }
   if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
@@ -490,7 +490,7 @@ const USE_MISS = { pound: 'It is too soft or light to hit anything with.', throw
 const USE_ASK = { pound: 'could we hit things with it, crack nuts, pound roots?', throw: 'could we throw it at game?', dig: 'could we dig with it?', cut: 'could it cut meat or bark?', pierce: 'could we stab with it?', chop: 'could we chop branches with it?', contain: 'could we carry things in it?', cover: 'could we wrap ourselves in it?', bind: 'could we tie things with it?', build: 'could we pile it up and build with it?' };
 const USE_YES = { pound: 'It is heavy and hard. Nuts crack under it.', throw: 'It is compact and flies true.', dig: 'It is stiff enough to push into the soil.', cut: 'The edge bites.', pierce: 'The point goes in.', chop: 'It is heavy and bites when swung.', contain: 'It holds what you put in it.', cover: 'It is wide and soft enough to wrap around a body.', bind: 'It is long and pliant and holds a knot.', build: 'It stacks, and stays where it is put.' };
 function aspectsOf(b, k) { // what the band notices by looking, weighing, bending and sniffing
-  if (k.startsWith('f:')) { const F = FINDS[k.slice(2)]; return [`It is ${F.look.toLowerCase()}.`, 'Nobody has seen anything like it. Testing it might tell more (Finds window).']; }
+  if (k.startsWith('f:')) { const F = FINDS[k.slice(2)]; return [`It is ${F.look.toLowerCase()}.`, 'Nobody has seen anything like it. Testing it might tell more (Research, Discoveries).']; }
   if (k.startsWith('food:')) return ['It is food. The question is how to keep it or prepare it.'];
   const p = expProps(b, k); if (!p) return []; const o = [];
   if (RAW[k] && SAMPLE[k]) o.push(SAMPLE[k].saw);
