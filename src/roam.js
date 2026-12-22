@@ -31,6 +31,7 @@ function roamStep(R, b) {
   seenInit(R, b); const hungry = b.fedAvg < .9, days = campDays(R, b, b.camp), stored = b.foodC / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY);
   const loseFire = b.fire.lit && !carriesFire(b); // they cling to a fire they cannot carry
   if (!hungry && (days > (loseFire ? ROAM.lowFire : ROAM.low) || stored > 3)) return;
+  if (typeof sbHolds === 'function' && sbHolds(R, b)) return; // they finish the shelter first, as long as nobody goes hungry
   const to = roamBest(R, b, b.fedAvg < .75), who = b.people.slice().sort((x, y) => y.age - x.age)[0]; if (!who) return;
   if (to < 0) { const i = scoutOut(R, b, who); if (!b.warnRoam) { b.warnRoam = true; msg(R, `The food around camp is running out, and nobody knows of a better place yet. ${i >= 0 ? 'Someone goes out to look.' : 'They have to look further away.'}`, 'warn'); } return; }
   b.leave = { to, at: R.day + ROAM.notice, day: R.day, who: nameOf(R, who), pid: who.id, dir: dirName(R, b.camp, to), days: campDays(R, b, to), loseFire };

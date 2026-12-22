@@ -262,8 +262,9 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 #sh .shbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:auto;color:#efe6d0}
 .shviews{display:flex;gap:12px;padding:10px 12px;flex-wrap:wrap;align-items:flex-start}.shv{flex:1 1 360px;min-width:0;max-width:520px}.shv canvas{display:block;border-radius:10px;touch-action:none}#shTopV{cursor:crosshair}#shSideV{cursor:ew-resize}
 .shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
+.shtip{flex:none;padding:8px 14px;font-size:15px;color:#f2d9a0;background:#1d2620;border-bottom:1px solid #2a352e;min-height:20px}#sh .shm{width:76px;display:inline-flex;flex-direction:column;align-items:center}#sh .shm small{font-size:11px;line-height:1.1;color:#cfc6b0}#sh .shm b{bottom:auto;top:2px}#sh .unk{opacity:.4}#sh .shall{flex:none;min-height:52px;padding:4px 12px;max-width:110px}.supl{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0}.supl b{white-space:nowrap}.supl span{opacity:.85}.supl.no b{color:#f0a08a}.supl.make b{color:#a8e08a}.supb{margin-top:6px;min-height:40px}#tqTry.miss{opacity:.6}
 #sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
-@media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 11%;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}#shSideV{touch-action:pan-y}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
+@media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 9%;min-width:0;padding:2px;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex:none;padding:6px;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}#shSideV{touch-action:pan-y}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
 .lens{display:flex;flex-direction:column;gap:3px}.lr{display:flex;align-items:flex-start;gap:8px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.03)}.lr .li{font-size:18px;width:24px;text-align:center}.lr .lw{flex:1}.lr .lw small{display:block;color:#c9b98a;font-style:italic}.lr .lm{color:#f2a43a;letter-spacing:1px;font-size:12px;white-space:nowrap}.lr.hid{opacity:.5}.lr.hid .lw{font-style:italic;font-size:13px}
 details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:4px 8px;background:rgba(80,200,160,.05)}details.obs summary{cursor:pointer;color:#7fe0bf;font-size:13px}details.obs table{margin-top:4px}
 #menu button.alien{color:#7fe0bf;border-color:#3d6b5a}.win.alienwin{width:min(900px,calc(100% - 20px))}.alienwin .wh{background:linear-gradient(90deg,#16302a,#1d2a24)}.alienwin .wh b{color:#7fe0bf}
@@ -362,8 +363,9 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 </div></div>
 <div class="modal" id="sh"><div class="shbox">
   <div class="tqtop"><div id="shList" class="tqlist"></div><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
+  <div id="shTip" class="shtip"></div>
   <div class="shviews"><div class="shv"><canvas id="shTopV" aria-label="The shelter from above: place poles, bent saplings, ridges, lashing and covers"></canvas></div><div class="shv"><canvas id="shSideV" aria-label="The shelter from the side: drag to turn it"></canvas><div class="shjr"><canvas id="shJudge"></canvas><button id="shRain" title="pour rain on it">☔</button></div></div></div>
-  <div class="tqbot"><div id="shShelf" class="tqshelf"></div><div class="shmid"><div id="shNeed" class="shneed"></div><div id="shWho" class="tqwho"></div></div></div>
+  <div class="tqbot"><div id="shShelf" class="tqshelf"></div><div class="shmid"><div id="shNeed" class="shneed"></div><div id="shHow"></div><div id="shWho" class="tqwho"></div></div></div>
 </div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">
@@ -581,6 +583,7 @@ const I18N = {"fr":{
 "Accept it": "L'accepter",
 "Accepted. Build it at camp: right-click the camp, or the build button at the workbench.": "Accepté. Construisez-le au camp : clic droit sur le camp, ou le bouton construire à l'établi.",
 "Accepted. Choose where to build it: right-click the ground near the camp, or the build button at the workbench.": "Accepté. Choisissez où le construire : clic droit sur le sol près du camp, ou le bouton de construction à l'établi.",
+"Accepted. Press “Choose where to build the shelter” on the map to pick the spot.": "Accepté. Appuyez sur « Choisir où construire l'abri » sur la carte.",
 "Accepted. {}'s way is now the band's.": "Accepté. La façon de {} est maintenant celle de la bande.",
 "Acheulean, 1.7 million years ago": "Acheuléen, il y a 1,7 million d'années",
 "Add a builder": "Ajouter un bâtisseur",
@@ -764,6 +767,7 @@ const I18N = {"fr":{
 "Bring a sample of {}": "Rapporter un échantillon de {}",
 "Bring it to the council": "L'apporter au conseil",
 "Bring it to the council first.": "Apportez-le d'abord au conseil.",
+"Bring it to the council: press the button with the people round the fire.": "Apportez-le au conseil : appuyez sur le bouton avec les gens autour du feu.",
 "Bringing back the kill": "Rapporte le gibier",
 "Bringing fish home": "Rapporte le poisson",
 "Bringing food home": "Rapporte de la nourriture",
@@ -851,6 +855,7 @@ const I18N = {"fr":{
 "Choga Mami, 8,000 years ago": "Choga Mami, il y a 8 000 ans",
 "Choose another place": "Choisir un autre endroit",
 "Choose where it goes": "Choisissez où il ira",
+"Choose where to build the shelter": "Choisir où construire l'abri",
 "Choose…": "Choisir…",
 "Chop with it": "Hacher avec",
 "Chopping": "Hacher",
@@ -939,7 +944,9 @@ const I18N = {"fr":{
 "Could rubbing wood hard enough make it burn?": "Frotter du bois assez fort pourrait-il le faire brûler ?",
 "Could the sparks of the yellow stone feed a fire?": "Les étincelles de la pierre jaune pourraient-elles nourrir un feu ?",
 "Counting days and stores": "Compter les jours et les réserves",
+"Cover every side": "Couvrir tous les côtés",
 "Cover goes on a face between poles, rafters or hoops.": "La couverture se pose sur une face entre perches, chevrons ou arceaux.",
+"Cover goes on a side between two poles, rafters or hoops.": "La couverture se pose sur un côté, entre deux perches, chevrons ou arceaux.",
 "Cover the fire with earth so it smoulders without air: wood chars into charcoal.": "Couvrez le feu de terre pour qu'il couve sans air : le bois charbonne en charbon de bois.",
 "Cover with earth": "Recouvrir de terre",
 "Cover yourself with it": "S'en couvrir",
@@ -1025,6 +1032,7 @@ const I18N = {"fr":{
 "Draft": "Ébauche",
 "Drag from one end of the bent sapling to the other.": "Glissez d'un bout du jeune arbre courbé à l'autre.",
 "Drag from one support to another.": "Glissez d'un support à un autre.",
+"Drag from the foot of the pole to where it leans.": "Glissez du pied de la perche jusqu'à l'endroit où elle s'appuie.",
 "Drag to pan, scroll to zoom. Click a tile to inspect its stores.": "Glissez pour vous déplacer, molette pour zoomer. Cliquez sur une case pour voir ses réserves.",
 "Draped hide": "Peau drapée",
 "Dried. You know this.": "Séché. Vous connaissez.",
@@ -1262,6 +1270,7 @@ const I18N = {"fr":{
 "Glue with melted resin": "Coller avec de la résine fondue",
 "Glued hafts": "Manches collés",
 "Glued stone": "Pierre collée",
+"Go and invent it at the workbench": "Aller l'inventer à l'établi",
 "Go here": "Aller ici",
 "Go there": "Y aller",
 "Goal reached:": "Objectif atteint :",
@@ -1589,6 +1598,7 @@ const I18N = {"fr":{
 "It stains skin a deep red that does not wash off easily.": "Ça teint la peau d'un rouge profond qui ne part pas facilement.",
 "It stands": "Ça tient",
 "It stands at another camp. The band can only use and mend it from there.": "Il se trouve à un autre camp. La bande ne peut l'utiliser et le réparer que de là.",
+"It stands. Now pick a cover, dry grass or hide for instance, and tap the sides.": "Ça tient debout. Choisissez une couverture, de l'herbe sèche ou des peaux par exemple, et touchez les côtés.",
 "It stands{}": "Ça tient{}",
 "It stays where you build it. If the band moves on, it is left behind.": "Ça reste là où vous le construisez. Si la bande s'en va, il est laissé derrière.",
 "It sticks things together. Would it close a cut?": "Ça colle les choses ensemble. Est-ce que ça fermerait une coupure ?",
@@ -1601,6 +1611,7 @@ const I18N = {"fr":{
 "It twangs. You know this.": "Ça vibre. Vous connaissez.",
 "It vanishes into the water.": "Ça disparaît dans l'eau.",
 "It weighs almost nothing.": "Ça ne pèse presque rien.",
+"It will be talked over at the next council, by the fire.": "On en parlera au prochain conseil, autour du feu.",
 "It will be: {}.{}": "Ce sera : {}.{}",
 "It will not go in. If only the end were open.": "Ça n'entre pas. Si seulement le bout était ouvert.",
 "It will not go in. It needs a sharp edge.": "Ça n'entre pas. Il faut un bord tranchant.",
@@ -1870,7 +1881,9 @@ const I18N = {"fr":{
 "Nobody can settle here. Pick a land cell.": "Personne ne peut s'installer ici. Choisissez une case de terre.",
 "Nobody can think of anything but surviving. No new ideas until things get better.": "Personne ne pense à autre chose qu'à survivre. Pas de nouvelles idées tant que ça ne va pas mieux.",
 "Nobody fits in it yet": "Personne n'y tient encore",
+"Nobody has brought this back yet. The foragers find new things on their way.": "Personne n'en a encore rapporté. Les cueilleurs trouvent de nouvelles choses en chemin.",
 "Nobody has found a technique yet.": "Personne n'a encore trouvé de technique.",
+"Nobody has held a hide yet. Send someone hunting first.": "Personne n'a encore eu de peau en main. Envoyez d'abord quelqu'un chasser.",
 "Nobody has managed to use {}'s idea yet. The band sets it aside for now and is ready to talk about other things.": "Personne n'a encore réussi à utiliser l'idée de {}. La bande la met de côté pour l'instant et est prête à parler d'autre chose.",
 "Nobody has seen anything like it. Testing it might tell more (Finds window).": "Personne n'a jamais rien vu de tel. Le tester pourrait en dire plus (fenêtre Trouvailles).",
 "Nobody has the energy for it until the band gathers again.": "Personne n'a l'énergie pour ça avant que la bande se réunisse à nouveau.",
@@ -2050,6 +2063,7 @@ const I18N = {"fr":{
 "Pick a kind of thing on the left and click the ground to place it.": "Choisissez un type d'objet à gauche et cliquez au sol pour le placer.",
 "Pick a region": "Choisissez une région",
 "Pick a stretch of river.": "Choisissez un tronçon de rivière.",
+"Pick a thing below, then tap inside the frame.": "Choisissez un objet dans la liste, puis touchez l'intérieur de la charpente.",
 "Pick dry land.": "Choisissez une terre sèche.",
 "Pick open dry land.": "Choisissez une terre sèche et dégagée.",
 "Pick someone…": "Choisissez quelqu'un…",
@@ -2099,6 +2113,8 @@ const I18N = {"fr":{
 "Pots, storage, cooking, beer": "Pots, stockage, cuisine, bière",
 "Pottery": "Poterie",
 "Pounding": "Pilonnage",
+"Press the hammer to add this on.": "Appuyez sur le marteau pour ajouter ceci.",
+"Press where the foot of a pole goes and drag towards the middle. Three poles that meet there make a frame.": "Appuyez là où va le pied d'une perche et glissez vers le milieu. Trois perches qui s'y rejoignent font une charpente.",
 "Progress": "Progrès",
 "Property and inheritance": "Propriété et héritage",
 "Proud of the shelter": "Fierté pour l'abri",
@@ -2332,6 +2348,7 @@ const I18N = {"fr":{
 "Solitary": "Solitaire",
 "Solstice alignment": "Alignement sur le solstice",
 "Some believe him. Eight of them leave with him, carrying the clan’s fire in a horn packed with smouldering fungus.": "Certains le croient. Huit d'entre eux partent avec lui, emportant le feu du clan dans une corne bourrée d'amadou qui couve.",
+"Some foragers go hunting: hides and sinew are needed for the building.": "Des cueilleurs partent à la chasse : il faut des peaux et des tendons pour la construction.",
 "Some needs are unmet, so new ideas and learning come more slowly.": "Certains besoins ne sont pas satisfaits : les idées nouvelles et l'apprentissage viennent plus lentement.",
 "Some of them now look up at the sky a lot.": "Certains d'entre eux regardent maintenant beaucoup le ciel.",
 "Some parts need {} people working at once.": "Certaines pièces demandent {} personnes à la fois.",
@@ -2405,6 +2422,8 @@ const I18N = {"fr":{
 "Sticks, cord": "Bâtons, corde",
 "Sticky, smells sharp. It would melt in heat and burn bright.": "Collant, odeur piquante. Ça fondrait à la chaleur et brûlerait vivement.",
 "Sticky. Melts in fire into glue.": "Collant. Fond au feu en colle.",
+"Still missing: {}. The gatherers will look for it.": "Il manque encore : {}. Les récolteurs vont en chercher.",
+"Still to be found:": "Reste à trouver :",
 "Still to be found: {}.": "Encore à trouver : {}.",
 "Still unknown": "Encore inconnu",
 "Still water here": "De l'eau dormante ici",
@@ -2475,6 +2494,10 @@ const I18N = {"fr":{
 "Tall grass": "Hautes herbes",
 "Tally marks": "Encoches de comptage",
 "Tanning": "Tannage",
+"Tap a part or a layer to take it away.": "Touchez une pièce ou une couche pour l'enlever.",
+"Tap a side to cover it, in either picture. Tap again for another layer.": "Touchez un côté pour le couvrir, sur l'un ou l'autre dessin. Touchez encore pour ajouter une couche.",
+"Tap one of the sides.": "Touchez l'un des côtés.",
+"Tap the point where the tops meet to lash them.": "Touchez le point où les sommets se rejoignent pour les lier.",
 "Taste it": "Le goûter",
 "Taste tests of finds": "Tests de goût des trouvailles",
 "Tasting, observation": "Goûter, observer",
@@ -2536,6 +2559,8 @@ const I18N = {"fr":{
 "The council accepted {}'s way to {}: {} of {} agreed. The makers take it up, and those who know it will show the others.": "Le conseil a accepté la façon de {} pour {} : {} sur {} étaient d'accord. Les artisans s'y mettent, et ceux qui la connaissent la montreront aux autres.",
 "The council accepted {}'s {}: {} of {} agreed. Build it at camp (right-click the camp).": "Le conseil a accepté le/la {} de {} : {} sur {} étaient d'accord. Construisez-le au camp (clic droit sur le camp).",
 "The council accepted {}'s {}: {} of {} agreed. Choose where to build it: right-click the ground near the camp.": "Le conseil a accepté le projet de {0} ({1}) : {2} sur {3} étaient d'accord. Choisissez où construire : clic droit sur le sol près du camp.",
+"The council accepted {}'s {}: {} of {} agreed. Press “Choose where to build the shelter” on the map to pick the spot.": "Le conseil a accepté la proposition de {0} ({1}) : {2} sur {3} étaient d'accord. Appuyez sur « Choisir où construire l'abri » sur la carte.",
+"The council agreed. Press the hammer to choose where it goes.": "Le conseil est d'accord. Appuyez sur le marteau pour choisir l'emplacement.",
 "The council asked for a better one: change it, then bring it again": "Le conseil en a demandé un meilleur : modifiez-le, puis rapportez-le",
 "The council asked for a better way: change it or show it works, then bring it again": "Le conseil a demandé une meilleure façon : modifiez-la ou montrez qu'elle marche, puis rapportez-la",
 "The council asked {} for a better {}.": "Le conseil a demandé à {} un(e) meilleur(e) {}.",
@@ -2552,6 +2577,7 @@ const I18N = {"fr":{
 "The council set it aside": "Le conseil l'a mis de côté",
 "The council talked over how to {}. {}: {}": "Le conseil a discuté de comment {}. {} : {}",
 "The council took up {}'s plan: {}. {}": "Le conseil a adopté le plan de {} : {}. {}",
+"The council wants a better one: change something, then bring it again.": "Le conseil en veut un meilleur : changez quelque chose, puis rapportez-le.",
 "The covers of {} are wearing thin. Click it on the map to see where it leaks.": "Les couvertures s'usent : {}. Cliquez dessus sur la carte pour voir où ça fuit.",
 "The dark makes the children afraid.": "Le noir fait peur aux enfants.",
 "The drinker feels sick. Careful.": "Celui qui a bu se sent mal. Attention.",
@@ -2575,6 +2601,10 @@ const I18N = {"fr":{
 "The flies get it before we do.": "Les mouches l'ont avant nous.",
 "The food around camp is running out, and nobody knows of a better place yet. {}": "La nourriture s'épuise autour du camp, et personne ne connaît encore de meilleur endroit. {}",
 "The food here is running out. {} wants to lead the band {} at dawn.": "La nourriture s'épuise ici. À l'aube, {} veut mener la bande direction {}.",
+"The frame has to stand before it can be covered. Lash the tops where they meet.": "La charpente doit tenir debout avant d'être couverte. Liez les sommets là où ils se rejoignent.",
+"The frame still falls over. Lean at least three poles against the same point, from different sides.": "La charpente tombe encore. Appuyez au moins trois perches sur le même point, depuis des côtés différents.",
+"The frame still falls over. With nothing to tie it, it takes five poles leaning together.": "La charpente tombe encore. Sans rien pour lier, il faut cinq perches appuyées ensemble.",
+"The frame still falls over: take the lashing and tap where the tops meet.": "La charpente tombe encore : prenez la ligature et touchez l'endroit où les sommets se rejoignent.",
 "The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.": "L'amadouvier est encore dur et brut. Son cœur tendre, séché et pilé, prend bien mieux les étincelles.",
 "The gatherers fetch what is missing.": "Les cueilleurs vont chercher ce qui manque.",
 "The great work": "La grande œuvre",
@@ -2607,11 +2637,13 @@ const I18N = {"fr":{
 "The night is long and full of noises.": "La nuit est longue et pleine de bruits.",
 "The old clan": "L'ancien clan",
 "The open side is out of the wind": "Le côté ouvert est à l'abri du vent",
+"The part drawn in red rests on nothing: take it away with the cross, or lean it against the frame.": "La pièce en rouge ne repose sur rien : enlevez-la avec la croix, ou appuyez-la contre la charpente.",
 "The plan": "Le plan",
 "The planet": "La planète",
 "The point goes in.": "La pointe entre.",
 "The question comes to the council sooner.": "La question arrive plus tôt au conseil.",
 "The rain gets into our bones.": "La pluie nous entre dans les os.",
+"The rain still comes in: add layers or cover more sides.": "La pluie entre encore : ajoutez des couches ou couvrez d'autres côtés.",
 "The rain will come straight through.": "La pluie passera tout droit.",
 "The rains are failing over the old valley. Springs dry up, the grass is thin and the herds are leaving. The elders say the clan may have to move.": "Les pluies manquent sur la vieille vallée. Les sources tarissent, l'herbe est maigre et les troupeaux s'en vont. Les anciens disent que le clan devra peut-être partir.",
 "The reed glows at the tip. You know this.": "Le roseau rougeoie au bout. Vous connaissez.",
@@ -2676,7 +2708,9 @@ const I18N = {"fr":{
 "There is enough to pick for a while.": "Il y a de quoi cueillir pour un moment.",
 "There is little left to pick.": "Il reste peu à cueillir.",
 "There is little to pick here.": "Il y a peu à cueillir ici.",
+"There is no cord to lash the tops of {}. It stands, but it will sway in a storm.": "Il n'y a pas de corde pour lier les sommets de la charpente ({}). Ça tient, mais ça bougera dans la tempête.",
 "There is no good ground for it near the fire.": "Il n'y a pas de bon terrain près du feu.",
+"There is no side to cover yet: it takes at least two poles next to each other.": "Il n'y a pas encore de côté à couvrir : il faut au moins deux perches voisines.",
 "There is no tinder to blow the ember into flame.": "Il n'y a pas d'amadou pour transformer la braise en flamme.",
 "There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.": "Il n'y a pas d'eau à portée du camp et les gens ont soif. Déplacez le camp près d'un ruisseau, d'un lac ou d'une tourbière.",
 "There is no way to make it stay. Something to tie with first.": "Impossible de le faire tenir. Il faut d'abord de quoi attacher.",
@@ -2709,6 +2743,7 @@ const I18N = {"fr":{
 "They have stopped walking. Settling down: the soil will feel it before they do.": "Ils ont cessé de marcher. Ils s'installent : le sol le sentira avant eux.",
 "They have to finish the work on it first.": "Ils doivent d'abord finir les travaux en cours.",
 "They have to look further away.": "Il faut chercher plus loin.",
+"They know nothing yet that ties: cord, sinew or bark. Five poles that lean together stand without it.": "Ils ne connaissent encore rien pour lier : corde, tendon ou écorce. Cinq perches appuyées ensemble tiennent sans cela.",
 "They lay new covers on it.": "Ils y posent de nouvelles couvertures.",
 "They look hungry.": "Ils ont l'air affamés.",
 "They look well fed.": "Ils ont l'air bien nourris.",
@@ -2848,6 +2883,7 @@ const I18N = {"fr":{
 "Wait for them at the water": "Les attendre au point d'eau",
 "Waiting all day while the children go hungry?": "Attendre toute la journée pendant que les enfants ont faim ?",
 "Waiting at the shelter for the next piece": "Attend la prochaine pièce près de l'abri",
+"Waiting for material.": "En attente de matériaux.",
 "Waiting for material: {}.": "En attente de matériaux : {}.",
 "Waiting where you sent": "Attend là où vous l'avez envoyé",
 "Waiting where you sent {}": "Attend là où vous avez envoyé {}",
@@ -3145,6 +3181,7 @@ const I18N = {"fr":{
 "a viper hidden in the grass": "une vipère cachée dans l'herbe",
 "a walk": "une marche",
 "a wandering band": "une bande errante",
+"a way is known, but the council has not accepted it yet": "une méthode existe, mais le conseil ne l'a pas encore acceptée",
 "a way of doing things": "une façon de faire",
 "a woven cape or skirt": "une cape ou une jupe tressée",
 "a {} needs {} people at once": "un(e) {} demande {} personnes à la fois",
@@ -3555,6 +3592,9 @@ const I18N = {"fr":{
 "inspect": "examiner",
 "into the clay bank": "dans la berge d'argile",
 "it does not grow in this valley": "ça ne pousse pas dans cette vallée",
+"it needs a flat stone near camp": "il faut une pierre plate près du camp",
+"it takes a fire": "il faut un feu",
+"it takes too many steps": "il faut trop d'étapes",
 "job": "tâche",
 "join": "rejoindre",
 "joint": "assemblage",
@@ -3713,14 +3753,18 @@ const I18N = {"fr":{
 "nobody has done it yet": "personne ne l'a encore fait",
 "nobody has found a use for it yet": "personne n'y a encore trouvé d'usage",
 "nobody has seen clay turn to stone in a kiln yet (test a pot in one)": "personne n'a encore vu l'argile devenir pierre dans un four (testez-y un pot)",
+"nobody has seen this yet": "personne n'en a encore vu",
 "nobody has thought of painting on rock yet": "personne n'a encore pensé à peindre sur la roche",
 "nobody has walked here yet": "personne n'est encore venu ici",
 "nobody in the band is one yet": "personne dans la bande ne l'est encore",
 "nobody in the team is a {}": "personne dans l'équipe n'est {}",
 "nobody knows how to make charcoal yet": "personne ne sait encore faire du charbon de bois",
+"nobody knows how to make cord yet": "personne ne sait encore faire de la corde",
+"nobody knows how to make it yet": "personne ne sait encore le fabriquer",
 "nobody knows it yet": "personne ne le connaît encore",
 "nobody knows what lies under the ground until they dig": "personne ne sait ce qu'il y a sous terre avant de creuser",
 "nobody knows {} yet": "personne ne connaît encore {}",
+"nobody left knows how": "plus personne ne sait le faire",
 "nobody left: find it again": "plus personne : redécouvrez-le",
 "none near": "aucun à proximité",
 "none within a day's walk": "aucun à moins d'un jour de marche",
@@ -3763,6 +3807,7 @@ const I18N = {"fr":{
 "on an order": "sur ordre",
 "on fire": "en feu",
 "on the bare ground": "à même le sol",
+"one more layer on every side": "une couche de plus sur chaque côté",
 "one person": "une personne",
 "one question": "une question",
 "only dry in summer and autumn": "sec seulement en été et en automne",
@@ -4014,6 +4059,7 @@ const I18N = {"fr":{
 "stiff sword-shaped leaves with a sharp tip": "feuilles raides en forme d'épée à pointe acérée",
 "stiff, smelly raw hides over the shoulders": "peaux brutes raides et malodorantes sur les épaules",
 "still being talked over": "encore en discussion",
+"still to be fetched: {}": "reste à rapporter : {}",
 "stone": "pierre",
 "stones": "pierres",
 "stony": "caillouteux",
@@ -4053,7 +4099,9 @@ const I18N = {"fr":{
 "the earth looks paler than it used to": "la terre semble plus pâle qu'avant",
 "the east": "l'est",
 "the fire eats {} branches' worth a day": "le feu mange l'équivalent de {} branches par jour",
+"the gatherers fetch it": "les récolteurs vont en chercher",
 "the glowing charcoal eats the air: metal can be pulled out of stone": "le charbon de bois rougeoyant mange l'air : on peut tirer le métal de la pierre",
+"the hunters bring it back": "les chasseurs en rapporteront",
 "the land": "la terre",
 "the makers keep this many": "les artisans en gardent autant",
 "the master": "le maître",
@@ -4082,6 +4130,7 @@ const I18N = {"fr":{
 "their own": "les leurs",
 "they": "ils",
 "they asked for a surer or better way": "ils ont demandé une façon plus sûre ou meilleure",
+"they come across it now and then, out foraging": "on en trouve de temps en temps, en cueillant",
 "thick forest": "forêt épaisse",
 "thin and hungry-eyed": "maigres, le regard affamé",
 "thin grass": "herbe rare",
@@ -4347,6 +4396,10 @@ const I18N = {"fr":{
 "{} m higher up": "{} m plus haut",
 "{} made things": "{} a fabriqué des choses",
 "{} makes a poor spindle. Straight hazel, elder or ash spin better.": "{} fait un mauvais fuseau. Le noisetier droit, le sureau ou le frêne tournent mieux.",
+"{} makes a tool for it first": "{} fabrique d'abord un outil pour ça",
+"{} makes it": "{} s'en occupe",
+"{} makes it from {}": "{} en fabrique avec : {}",
+"{} makes {} for {}.": "{0} fabrique ce qu'il faut pour {2} : {1}.",
 "{} mended {}.": "Réparation finie, grâce à {0} : {1}.",
 "{} more {}": "{} {} de plus",
 "{} of talk left": "reste {} de discussion",
@@ -4676,6 +4729,7 @@ const I18N = {"fr":{
 "Accept it": "Aanvaarden",
 "Accepted. Build it at camp: right-click the camp, or the build button at the workbench.": "Aanvaard. Bouw het in het kamp: rechtsklik op het kamp, of de bouwknop aan de werkbank.",
 "Accepted. Choose where to build it: right-click the ground near the camp, or the build button at the workbench.": "Aanvaard. Kies waar het komt te staan: klik met rechts op de grond bij het kamp, of gebruik de bouwknop aan de werkbank.",
+"Accepted. Press “Choose where to build the shelter” on the map to pick the spot.": "Aangenomen. Druk op de kaart op “Kies waar de schuilplaats komt”.",
 "Accepted. {}'s way is now the band's.": "Aanvaard. De manier van {} is nu die van de groep.",
 "Acheulean, 1.7 million years ago": "Acheuléen, 1,7 miljoen jaar geleden",
 "Add a builder": "Bouwer toevoegen",
@@ -4859,6 +4913,7 @@ const I18N = {"fr":{
 "Bring a sample of {}": "Een staal meebrengen van {}",
 "Bring it to the council": "Naar de raad brengen",
 "Bring it to the council first.": "Breng het eerst naar de raad.",
+"Bring it to the council: press the button with the people round the fire.": "Breng het naar de raad: druk op de knop met de mensen rond het vuur.",
 "Bringing back the kill": "Brengt de buit terug",
 "Bringing fish home": "Brengt vis naar huis",
 "Bringing food home": "Brengt voedsel naar huis",
@@ -4946,6 +5001,7 @@ const I18N = {"fr":{
 "Choga Mami, 8,000 years ago": "Choga Mami, 8.000 jaar geleden",
 "Choose another place": "Een andere plek kiezen",
 "Choose where it goes": "Kies waar het komt",
+"Choose where to build the shelter": "Kies waar de schuilplaats komt",
 "Choose…": "Kies…",
 "Chop with it": "Ermee hakken",
 "Chopping": "Hakken",
@@ -5034,7 +5090,9 @@ const I18N = {"fr":{
 "Could rubbing wood hard enough make it burn?": "Zou hout hard genoeg wrijven het kunnen laten branden?",
 "Could the sparks of the yellow stone feed a fire?": "Zouden de vonken van de gele steen een vuur kunnen voeden?",
 "Counting days and stores": "Dagen en voorraden tellen",
+"Cover every side": "Alle kanten bedekken",
 "Cover goes on a face between poles, rafters or hoops.": "Bedekking gaat op een vlak tussen palen, spanten of bogen.",
+"Cover goes on a side between two poles, rafters or hoops.": "Bedekking komt op een kant tussen twee palen, sparren of bogen.",
 "Cover the fire with earth so it smoulders without air: wood chars into charcoal.": "Bedek het vuur met aarde zodat het zonder lucht smeult: het hout verkoolt tot houtskool.",
 "Cover with earth": "Met aarde bedekken",
 "Cover yourself with it": "Je ermee bedekken",
@@ -5120,6 +5178,7 @@ const I18N = {"fr":{
 "Draft": "Ontwerp",
 "Drag from one end of the bent sapling to the other.": "Sleep van het ene uiteinde van het gebogen boompje naar het andere.",
 "Drag from one support to another.": "Sleep van de ene steun naar de andere.",
+"Drag from the foot of the pole to where it leans.": "Sleep van de voet van de paal naar waar hij tegen leunt.",
 "Drag to pan, scroll to zoom. Click a tile to inspect its stores.": "Sleep om te verschuiven, scroll om te zoomen. Klik op een vakje om de voorraden te bekijken.",
 "Draped hide": "Omgeslagen huid",
 "Dried. You know this.": "Gedroogd. Dit ken je.",
@@ -5357,6 +5416,7 @@ const I18N = {"fr":{
 "Glue with melted resin": "Lijmen met gesmolten hars",
 "Glued hafts": "Gelijmde hechten",
 "Glued stone": "Gelijmde steen",
+"Go and invent it at the workbench": "Ga het uitvinden aan de werkbank",
 "Go here": "Hierheen gaan",
 "Go there": "Daarheen gaan",
 "Goal reached:": "Doel bereikt:",
@@ -5684,6 +5744,7 @@ const I18N = {"fr":{
 "It stains skin a deep red that does not wash off easily.": "Het kleurt de huid diep rood, en dat gaat er niet makkelijk af.",
 "It stands": "Het staat",
 "It stands at another camp. The band can only use and mend it from there.": "Hij staat bij een ander kamp. De groep kan hem alleen van daaruit gebruiken en herstellen.",
+"It stands. Now pick a cover, dry grass or hide for instance, and tap the sides.": "Het staat. Kies nu een bedekking, droog gras of huiden bijvoorbeeld, en tik op de kanten.",
 "It stands{}": "Het staat{}",
 "It stays where you build it. If the band moves on, it is left behind.": "Het blijft waar je het bouwt. Als de groep verder trekt, blijft het achter.",
 "It sticks things together. Would it close a cut?": "Het plakt dingen samen. Zou het een snijwonde sluiten?",
@@ -5696,6 +5757,7 @@ const I18N = {"fr":{
 "It twangs. You know this.": "Het tokkelt. Dit ken je.",
 "It vanishes into the water.": "Het verdwijnt in het water.",
 "It weighs almost nothing.": "Het weegt bijna niets.",
+"It will be talked over at the next council, by the fire.": "Het wordt besproken op de volgende raad, bij het vuur.",
 "It will be: {}.{}": "Het wordt: {}.{}",
 "It will not go in. If only the end were open.": "Het gaat er niet in. Was het uiteinde maar open.",
 "It will not go in. It needs a sharp edge.": "Het gaat er niet in. Er is een scherpe rand nodig.",
@@ -5965,7 +6027,9 @@ const I18N = {"fr":{
 "Nobody can settle here. Pick a land cell.": "Niemand kan zich hier vestigen. Kies een vakje land.",
 "Nobody can think of anything but surviving. No new ideas until things get better.": "Niemand kan aan iets anders denken dan overleven. Geen nieuwe ideeën tot het beter gaat.",
 "Nobody fits in it yet": "Er past nog niemand in",
+"Nobody has brought this back yet. The foragers find new things on their way.": "Niemand heeft dit al meegebracht. De plukkers vinden onderweg nieuwe dingen.",
 "Nobody has found a technique yet.": "Niemand heeft al een techniek gevonden.",
+"Nobody has held a hide yet. Send someone hunting first.": "Niemand heeft al een huid in handen gehad. Stuur eerst iemand op jacht.",
 "Nobody has managed to use {}'s idea yet. The band sets it aside for now and is ready to talk about other things.": "Niemand is er al in geslaagd het idee van {} te gebruiken. De groep legt het voorlopig opzij en is klaar om over andere dingen te praten.",
 "Nobody has seen anything like it. Testing it might tell more (Finds window).": "Niemand heeft zoiets ooit gezien. Testen kan meer vertellen (venster Vondsten).",
 "Nobody has the energy for it until the band gathers again.": "Niemand heeft er de energie voor tot de groep weer samenkomt.",
@@ -6145,6 +6209,7 @@ const I18N = {"fr":{
 "Pick a kind of thing on the left and click the ground to place it.": "Kies links een soort ding en klik op de grond om het te plaatsen.",
 "Pick a region": "Kies een streek",
 "Pick a stretch of river.": "Kies een stuk rivier.",
+"Pick a thing below, then tap inside the frame.": "Kies een ding uit de lijst en tik dan binnen het geraamte.",
 "Pick dry land.": "Kies droog land.",
 "Pick open dry land.": "Kies open, droog land.",
 "Pick someone…": "Kies iemand…",
@@ -6194,6 +6259,8 @@ const I18N = {"fr":{
 "Pots, storage, cooking, beer": "Potten, opslag, koken, bier",
 "Pottery": "Pottenbakken",
 "Pounding": "Stampen",
+"Press the hammer to add this on.": "Druk op de hamer om dit eraan te bouwen.",
+"Press where the foot of a pole goes and drag towards the middle. Three poles that meet there make a frame.": "Druk waar de voet van een paal komt en sleep naar het midden. Drie palen die daar samenkomen vormen een geraamte.",
 "Progress": "Vooruitgang",
 "Property and inheritance": "Eigendom en erfenis",
 "Proud of the shelter": "Trots op de schuilplaats",
@@ -6427,6 +6494,7 @@ const I18N = {"fr":{
 "Solitary": "Eenzaat",
 "Solstice alignment": "Uitlijning op de zonnewende",
 "Some believe him. Eight of them leave with him, carrying the clan’s fire in a horn packed with smouldering fungus.": "Sommigen geloven hem. Acht van hen vertrekken met hem en nemen het vuur van de clan mee in een hoorn vol smeulende zwam.",
+"Some foragers go hunting: hides and sinew are needed for the building.": "Een paar plukkers gaan op jacht: er zijn huiden en pezen nodig voor de bouw.",
 "Some needs are unmet, so new ideas and learning come more slowly.": "Sommige behoeften zijn niet vervuld, dus komen nieuwe ideeën en leren trager.",
 "Some of them now look up at the sky a lot.": "Sommigen kijken nu vaak naar de hemel.",
 "Some parts need {} people working at once.": "Sommige onderdelen vragen {} mensen tegelijk.",
@@ -6500,6 +6568,8 @@ const I18N = {"fr":{
 "Sticks, cord": "Stokken, touw",
 "Sticky, smells sharp. It would melt in heat and burn bright.": "Kleverig, ruikt scherp. Het zou smelten in de hitte en fel branden.",
 "Sticky. Melts in fire into glue.": "Kleverig. Smelt in het vuur tot lijm.",
+"Still missing: {}. The gatherers will look for it.": "Ontbreekt nog: {}. De verzamelaars gaan ernaar zoeken.",
+"Still to be found:": "Nog te vinden:",
 "Still to be found: {}.": "Nog te vinden: {}.",
 "Still unknown": "Nog onbekend",
 "Still water here": "Stilstaand water hier",
@@ -6570,6 +6640,10 @@ const I18N = {"fr":{
 "Tall grass": "Hoog gras",
 "Tally marks": "Turfstreepjes",
 "Tanning": "Looien",
+"Tap a part or a layer to take it away.": "Tik op een onderdeel of een laag om het weg te halen.",
+"Tap a side to cover it, in either picture. Tap again for another layer.": "Tik op een kant om die te bedekken, in een van beide tekeningen. Tik nog eens voor een extra laag.",
+"Tap one of the sides.": "Tik op een van de kanten.",
+"Tap the point where the tops meet to lash them.": "Tik op het punt waar de toppen samenkomen om ze vast te binden.",
 "Taste it": "Proeven",
 "Taste tests of finds": "Smaaktests van vondsten",
 "Tasting, observation": "Proeven, observeren",
@@ -6631,6 +6705,8 @@ const I18N = {"fr":{
 "The council accepted {}'s way to {}: {} of {} agreed. The makers take it up, and those who know it will show the others.": "De raad aanvaardde de manier van {} om {}: {} van de {} waren akkoord. De makers nemen het op, en wie het kent zal het de anderen tonen.",
 "The council accepted {}'s {}: {} of {} agreed. Build it at camp (right-click the camp).": "De raad aanvaardde {} van {}: {} van de {} waren akkoord. Bouw het in het kamp (rechtsklik op het kamp).",
 "The council accepted {}'s {}: {} of {} agreed. Choose where to build it: right-click the ground near the camp.": "De raad aanvaardde het voorstel van {0} ({1}): {2} van de {3} waren akkoord. Kies waar het komt te staan: klik met rechts op de grond bij het kamp.",
+"The council accepted {}'s {}: {} of {} agreed. Press “Choose where to build the shelter” on the map to pick the spot.": "De raad nam het voorstel van {0} aan ({1}): {2} van de {3} waren het eens. Druk op de kaart op “Kies waar de schuilplaats komt”.",
+"The council agreed. Press the hammer to choose where it goes.": "De raad is akkoord. Druk op de hamer om te kiezen waar het komt.",
 "The council asked for a better one: change it, then bring it again": "De raad vroeg om een betere: pas het aan en breng het opnieuw",
 "The council asked for a better way: change it or show it works, then bring it again": "De raad vroeg om een betere manier: pas ze aan of toon dat ze werkt, en breng ze dan opnieuw",
 "The council asked {} for a better {}.": "De raad vroeg {} om een betere {}.",
@@ -6647,6 +6723,7 @@ const I18N = {"fr":{
 "The council set it aside": "De raad legde het opzij",
 "The council talked over how to {}. {}: {}": "De raad besprak hoe je {}. {}: {}",
 "The council took up {}'s plan: {}. {}": "De raad nam het plan van {} aan: {}. {}",
+"The council wants a better one: change something, then bring it again.": "De raad wil een betere: verander iets en breng het dan opnieuw.",
 "The covers of {} are wearing thin. Click it on the map to see where it leaks.": "De bedekking van {} raakt versleten. Klik erop op de kaart om te zien waar het lekt.",
 "The dark makes the children afraid.": "Het donker maakt de kinderen bang.",
 "The drinker feels sick. Careful.": "Wie dronk, voelt zich ziek. Opgepast.",
@@ -6670,6 +6747,10 @@ const I18N = {"fr":{
 "The flies get it before we do.": "De vliegen zijn er eerder bij dan wij.",
 "The food around camp is running out, and nobody knows of a better place yet. {}": "Het voedsel rond het kamp raakt op, en niemand kent al een betere plek. {}",
 "The food here is running out. {} wants to lead the band {} at dawn.": "Het voedsel raakt hier op. {} wil de groep bij zonsopgang naar het {} leiden.",
+"The frame has to stand before it can be covered. Lash the tops where they meet.": "Het geraamte moet staan voor het bedekt kan worden. Bind de toppen vast waar ze samenkomen.",
+"The frame still falls over. Lean at least three poles against the same point, from different sides.": "Het geraamte valt nog om. Laat minstens drie palen tegen hetzelfde punt leunen, van verschillende kanten.",
+"The frame still falls over. With nothing to tie it, it takes five poles leaning together.": "Het geraamte valt nog om. Zonder iets om te binden zijn er vijf palen nodig die tegen elkaar leunen.",
+"The frame still falls over: take the lashing and tap where the tops meet.": "Het geraamte valt nog om: neem het touw en tik waar de toppen samenkomen.",
 "The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.": "De zwam is nog taai en rauw. Het zachte hart, gedroogd en fijngestampt, vangt vonken veel beter.",
 "The gatherers fetch what is missing.": "De verzamelaars halen wat ontbreekt.",
 "The great work": "Het grote werk",
@@ -6702,11 +6783,13 @@ const I18N = {"fr":{
 "The night is long and full of noises.": "De nacht is lang en vol geluiden.",
 "The old clan": "De oude clan",
 "The open side is out of the wind": "De open kant ligt uit de wind",
+"The part drawn in red rests on nothing: take it away with the cross, or lean it against the frame.": "Het rode onderdeel rust nergens op: haal het weg met het kruis, of laat het tegen het geraamte leunen.",
 "The plan": "Het plan",
 "The planet": "De planeet",
 "The point goes in.": "De punt dringt in.",
 "The question comes to the council sooner.": "De vraag komt sneller bij de raad.",
 "The rain gets into our bones.": "De regen kruipt in onze botten.",
+"The rain still comes in: add layers or cover more sides.": "De regen komt nog binnen: voeg lagen toe of bedek meer kanten.",
 "The rain will come straight through.": "De regen komt er zo door.",
 "The rains are failing over the old valley. Springs dry up, the grass is thin and the herds are leaving. The elders say the clan may have to move.": "De regen blijft weg boven de oude vallei. Bronnen drogen op, het gras is schraal en de kuddes trekken weg. De ouderen zeggen dat de clan misschien moet verhuizen.",
 "The reed glows at the tip. You know this.": "Het riet gloeit aan de punt. Dit ken je.",
@@ -6771,7 +6854,9 @@ const I18N = {"fr":{
 "There is enough to pick for a while.": "Er is genoeg te plukken voor een tijdje.",
 "There is little left to pick.": "Er is weinig meer te plukken.",
 "There is little to pick here.": "Er is hier weinig te plukken.",
+"There is no cord to lash the tops of {}. It stands, but it will sway in a storm.": "Er is geen touw om de toppen vast te binden ({}). Het staat, maar het zal wiebelen in een storm.",
 "There is no good ground for it near the fire.": "Er is geen goede grond voor bij het vuur.",
+"There is no side to cover yet: it takes at least two poles next to each other.": "Er is nog geen kant om te bedekken: daarvoor zijn minstens twee palen naast elkaar nodig.",
 "There is no tinder to blow the ember into flame.": "Er is geen tondel om het kooltje tot een vlam aan te blazen.",
 "There is no water within reach of camp and people are thirsty. Move camp near a stream, a lake or a bog.": "Er is geen water binnen bereik van het kamp en de mensen hebben dorst. Verplaats het kamp naar een beek, een meer of een veen.",
 "There is no way to make it stay. Something to tie with first.": "Er is geen manier om het te laten blijven zitten. Eerst iets om mee te binden.",
@@ -6804,6 +6889,7 @@ const I18N = {"fr":{
 "They have stopped walking. Settling down: the soil will feel it before they do.": "Ze zijn gestopt met trekken. Ze vestigen zich: de bodem zal het eerder voelen dan zij.",
 "They have to finish the work on it first.": "Ze moeten het werk eraan eerst afmaken.",
 "They have to look further away.": "Ze moeten verder weg zoeken.",
+"They know nothing yet that ties: cord, sinew or bark. Five poles that lean together stand without it.": "Ze kennen nog niets om mee te binden: touw, pees of schors. Vijf palen die tegen elkaar leunen staan zonder.",
 "They lay new covers on it.": "Ze leggen er nieuwe bedekking op.",
 "They look hungry.": "Ze zien er hongerig uit.",
 "They look well fed.": "Ze zien er goed gevoed uit.",
@@ -6943,6 +7029,7 @@ const I18N = {"fr":{
 "Wait for them at the water": "Ze opwachten bij het water",
 "Waiting all day while the children go hungry?": "De hele dag wachten terwijl de kinderen honger hebben?",
 "Waiting at the shelter for the next piece": "Wacht bij de schuilplaats op het volgende stuk",
+"Waiting for material.": "Wacht op materiaal.",
 "Waiting for material: {}.": "Wacht op materiaal: {}.",
 "Waiting where you sent": "Wacht waar je het heen stuurde",
 "Waiting where you sent {}": "Wacht waar je {} heen stuurde",
@@ -7240,6 +7327,7 @@ const I18N = {"fr":{
 "a viper hidden in the grass": "een adder verstopt in het gras",
 "a walk": "een wandeling",
 "a wandering band": "een rondzwervende groep",
+"a way is known, but the council has not accepted it yet": "er is een manier bekend, maar de raad heeft die nog niet aangenomen",
 "a way of doing things": "een werkwijze",
 "a woven cape or skirt": "een gevlochten mantel of rok",
 "a {} needs {} people at once": "een {} vraagt {} mensen tegelijk",
@@ -7650,6 +7738,9 @@ const I18N = {"fr":{
 "inspect": "bekijken",
 "into the clay bank": "in de kleioever",
 "it does not grow in this valley": "het groeit niet in deze vallei",
+"it needs a flat stone near camp": "er is een platte steen bij het kamp nodig",
+"it takes a fire": "er is een vuur nodig",
+"it takes too many steps": "het kost te veel stappen",
 "job": "taak",
 "join": "meedoen",
 "joint": "verbinding",
@@ -7808,14 +7899,18 @@ const I18N = {"fr":{
 "nobody has done it yet": "niemand heeft het al gedaan",
 "nobody has found a use for it yet": "niemand heeft er al een gebruik voor gevonden",
 "nobody has seen clay turn to stone in a kiln yet (test a pot in one)": "niemand heeft al klei in een oven tot steen zien worden (test er een pot in)",
+"nobody has seen this yet": "niemand heeft dit al gezien",
 "nobody has thought of painting on rock yet": "niemand heeft er al aan gedacht om op rots te schilderen",
 "nobody has walked here yet": "hier is nog niemand geweest",
 "nobody in the band is one yet": "niemand in de groep is er al een",
 "nobody in the team is a {}": "niemand in het team is {}",
 "nobody knows how to make charcoal yet": "niemand weet al hoe je houtskool maakt",
+"nobody knows how to make cord yet": "niemand weet al hoe je touw maakt",
+"nobody knows how to make it yet": "niemand weet al hoe je dit maakt",
 "nobody knows it yet": "niemand kent het al",
 "nobody knows what lies under the ground until they dig": "niemand weet wat er onder de grond zit tot ze graven",
 "nobody knows {} yet": "niemand kent {} al",
+"nobody left knows how": "niemand weet nog hoe het moet",
 "nobody left: find it again": "niemand meer: vind het opnieuw",
 "none near": "geen in de buurt",
 "none within a day's walk": "geen binnen een dag lopen",
@@ -7858,6 +7953,7 @@ const I18N = {"fr":{
 "on an order": "op bevel",
 "on fire": "in brand",
 "on the bare ground": "op de blote grond",
+"one more layer on every side": "een extra laag op elke kant",
 "one person": "één persoon",
 "one question": "één vraag",
 "only dry in summer and autumn": "alleen droog in zomer en herfst",
@@ -8109,6 +8205,7 @@ const I18N = {"fr":{
 "stiff sword-shaped leaves with a sharp tip": "stijve zwaardvormige bladeren met een scherpe punt",
 "stiff, smelly raw hides over the shoulders": "stijve, stinkende ruwe huiden over de schouders",
 "still being talked over": "wordt nog besproken",
+"still to be fetched: {}": "nog te halen: {}",
 "stone": "steen",
 "stones": "stenen",
 "stony": "stenig",
@@ -8148,7 +8245,9 @@ const I18N = {"fr":{
 "the earth looks paler than it used to": "de aarde ziet er bleker uit dan vroeger",
 "the east": "het oosten",
 "the fire eats {} branches' worth a day": "het vuur verbruikt {} takken per dag",
+"the gatherers fetch it": "de verzamelaars halen het",
 "the glowing charcoal eats the air: metal can be pulled out of stone": "de gloeiende houtskool eet de lucht op: metaal kan uit steen gehaald worden",
+"the hunters bring it back": "de jagers brengen het mee",
 "the land": "het land",
 "the makers keep this many": "de makers houden er zoveel bij",
 "the master": "de meester",
@@ -8177,6 +8276,7 @@ const I18N = {"fr":{
 "their own": "hun eigen",
 "they": "ze",
 "they asked for a surer or better way": "ze vroegen om een zekerdere of betere manier",
+"they come across it now and then, out foraging": "ze komen het af en toe tegen tijdens het plukken",
 "thick forest": "dicht bos",
 "thin and hungry-eyed": "mager en met hongerige ogen",
 "thin grass": "schraal gras",
@@ -8442,6 +8542,10 @@ const I18N = {"fr":{
 "{} m higher up": "{} m hoger",
 "{} made things": "{} maakte dingen",
 "{} makes a poor spindle. Straight hazel, elder or ash spin better.": "{} geeft een slechte spil. Rechte hazelaar, vlier of es draaien beter.",
+"{} makes a tool for it first": "{} maakt er eerst een werktuig voor",
+"{} makes it": "{} maakt het",
+"{} makes it from {}": "{} maakt het van: {}",
+"{} makes {} for {}.": "{0} maakt wat nodig is voor {2}: {1}.",
 "{} mended {}.": "Hersteld door {0}: {1}.",
 "{} more {}": "nog {} {}",
 "{} of talk left": "nog {} gesprek over",
@@ -12620,7 +12724,7 @@ function bandStep(R, planet) {
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
-  let cl = onWay ? 0 : b.jobs.craft + idle * .3;
+  let cl = onWay ? 0 : b.jobs.craft + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b, true) : 0);
   // kilns and fire pits under construction take the makers' time first
   if (typeof kilnBuildStep === 'function') cl = kilnBuildStep(R, b, cl);
   let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
@@ -14739,8 +14843,8 @@ const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; }
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
-function tqShelf(b) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || k === 'pebble' || k === 'stick') out.push(k);
-  for (const f in b.finds) if (b.finds[f].n >= 1) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); if (b.water !== false) out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); return out; }
+function tqShelf(b) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || matState(b, k) >= 1 || k === 'pebble' || k === 'stick') out.push(k); // seen once is enough to think with
+  for (const f in b.finds) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); if (b.water !== false) out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); return out; }
 const tqPlaceOk = (R, b, place) => place !== 'stone' || (typeof flatNear === 'function' && flatNear(R, b.camp, 3) >= 0);
 // where people can work: a flat stone in a cave or among rocks, or the bare ground
 function flatNear(R, t, d) { if (!R.flat) return -1; let best = -1, bd = 1e9; const S = R.S, x0 = t % S, y0 = (t / S) | 0;
@@ -15289,7 +15393,7 @@ function cDecideMethod(R, b, T, v) {
 function cDecideShelter(R, b, T, v) {
   const d = T.d, A = cAgree(R, b, T); if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
-  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Choose where to build it: right-click the ground near the camp.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
+  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
   cEnd(R, b, T, v); return { ok: true };
 }
@@ -15399,7 +15503,7 @@ function shFrame(d, caps) {
   // faces: between neighbouring poles of a cone, between rafters along a ridge, between neighbouring hoops
   const faces = [];
   for (const c of cl) { const m = c.m.filter(p => stand.get(p)); if (m.length < 2) continue; const ang = p => Math.atan2(p.y - c.at[1], p.x - c.at[0]); m.sort((a, b) => ang(a) - ang(b));
-    for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (m.length === 2 && i === 1) break; let gap = ang(b) - ang(a); if (gap <= 0) gap += 6.283; if (gap > 2) continue;
+    for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (m.length === 2 && i === 1) break; let gap = ang(b) - ang(a); if (gap <= 0) gap += 6.283; if (gap > 2.7) continue; // three poles make three sides
       faces.push({ key: 'c' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id), pts: [[a.x, a.y, 0], [b.x, b.y, 0], c.at.slice()] }); } }
   for (const r of ridges) { if (!stand.get(r)) continue; const raf = poles.filter(p => stand.get(p) && shSegDist(top.get(p), r.a, r.b)[0] < .4);
     const side = p => Math.sign((r.b[0] - r.a[0]) * (p.y - r.a[1]) - (r.b[1] - r.a[1]) * (p.x - r.a[0])) || 1;
@@ -15460,6 +15564,91 @@ function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stri
 function shState(d) { if (d.ext) return 'yes'; /* adding on to what already stands needs no new council */ if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
 // building it, piece by piece, and living in it: see build.js
 function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).dur, 0) / L.length : .3; }
+// ---------------------------------------------------------------- what is missing gets made
+// When a building (or a method the makers keep going) needs something, the band works out by itself how to get it:
+// gather it, or make it by a method they already know, down to the raw materials and the tools that takes. They make
+// just the amount that is missing. What nobody knows how to make is never made up: that still has to be invented,
+// tried and accepted at the council first.
+//
+// supPlan(R, b, wants) -> { gather {item: how many to hold}, make [{ t|d, n, key }] (first things first), top {want: how it will come} }
+const SUP_HUNT = ['hide', 'sinew', 'bone'];
+// once the band has seen a material it can be planned with, whether or not any of it lies in the pile
+const matFound = (b, k) => !RAW[k] || matState(b, k) >= 1 || (b.items[k] || 0) >= 1;
+const supTieKnown = b => !!shTieItem(b) || ['bark', 'sinew'].some(k => matFound(b, k)) || Object.keys(FIBRE_PLANTS).some(k => (RAW[k].cord || 0) >= .5 && matFound(b, k)) || supWays(b, p => p.cord > 0).length > 0;
+const SUP = { depth: 5, tries: 3, every: 3 }; // tries: how many a maker can make in a day
+function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
+// every accepted way of making something that passes the test, and who can do it: bench methods and older designs alike
+function supWays(b, test) {
+  const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
+  for (const k in b.designs) { const d = b.designs[k]; if (d.bench || d.tq || !d.design || !d.props) continue; if (test({ key: k, cord: d.props.isCord ? d.props.cordS || .3 : 0, caps: d.props.caps || {} })) out.push({ d, key: k, name: d.name, uses: evaluate(b, d.design).uses, per: 1, ok: !!d.agreed }); }
+  return out.sort((x, y) => y.ok - x.ok); }
+// why the gatherers cannot bring it, when they know what it is for
+const supBlock = (R, b, k) => matFound(b, k) || k === 'pole' || k === 'log' ? gatherBlock(R, Object.assign({}, b, { mats: Object.assign({}, b.mats, { [k]: 3 }) }), k, b.caps || {}) : 'nobody has seen this yet';
+const supHeld = (b, k) => k === 'tie' ? supCords(b).reduce((a, c) => a + Math.floor(b.items[c] || 0), 0) : k.startsWith('f:') || k.startsWith('food:') ? tqHave(b, k) : b.items[k] || 0;
+function supCords(b) { return Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && (cordOf(b, k) > 0 || k === 'sinew' || k === 'bark')); } // whatever they can tie with
+const supRawCords = R => Object.keys(GATHER).filter(k => k === 'bark' || (RAW[k] && RAW[k].cls === 'fiber' && (RAW[k].cord || 0) >= .5)).filter(k => growsHere(R, k));
+function supCopy(P) { return { gather: Object.assign({}, P.gather), hunt: P.hunt, res: Object.assign({}, P.res), make: P.make.slice(), top: P.top }; }
+// n more of k, counted against what lies in the pile and is not spoken for yet. Returns how it comes, or why it cannot
+function supNeed(R, b, k, n, P, path) {
+  if (k === 'air' || k === 'water') return { how: 'have' }; if (k === 'fire') return b.fire.lit ? { how: 'have' } : { how: 'no', why: 'it takes a fire' };
+  const short = Math.ceil(n - Math.max(0, supHeld(b, k) - (P.res[k] || 0)) - 1e-9); P.res[k] = (P.res[k] || 0) + n; if (short <= 0) return { how: 'have' };
+  if (path.length > SUP.depth) return { how: 'no', why: 'it takes too many steps' };
+  const make = test => { let why = null; for (const w of supWays(b, test)) { if (!w.ok) { why = why || { how: 'no', why: 'a way is known, but the council has not accepted it yet', name: w.name }; continue; }
+      const Q = supCopy(P), r = supMake(R, b, w, short, Q, path); if (r.how === 'make') { Object.assign(P, Q); return r; } why = r; } return why; };
+  if (k === 'tie') { const r = make(p => p.cord > 0); if (r && r.how === 'make') return Object.assign(r, { short }); // proper cord first; else whatever strands can be picked
+    for (const c of supRawCords(R)) { if (!matFound(b, c) || supBlock(R, b, c)) continue; P.gather[c] = Math.max(P.gather[c] || 0, Math.floor(b.items[c] || 0) + short); return { how: 'gather', short, k: c }; }
+    if (matFound(b, 'sinew')) { P.hunt.sinew = short; return { how: 'hunt', short, k: 'sinew' }; }
+    return Object.assign({ short }, r || { how: 'no', why: 'nobody knows how to make cord yet', bench: true }); }
+  if (GATHER[k]) { const why = supBlock(R, b, k); P.gather[k] = Math.max(P.gather[k] || 0, P.res[k]);
+    if (!why) return { how: 'gather', short, k };
+    const c = GATHER[k].need && !GATHER[k].slow ? Object.keys(GATHER[k].need).find(c => ((b.caps || {})[c] || 0) < GATHER[k].need[c]) : null; // a tool is missing: make the tool first
+    if (c) { const want = GATHER[k].need[c]; for (const w of supWays(b, p => (p.caps[c] || 0) >= want)) { if (!w.ok) continue; const Q = supCopy(P), r = supMake(R, b, w, 1, Q, path); if (r.how === 'make') { Object.assign(P, Q); return Object.assign(r, { short, tool: true }); } } }
+    return { how: 'no', short, why, bench: !!c }; }
+  const r = make(p => p.key === k); if (r) return Object.assign(r, { short });
+  if (k.includes(':')) return { how: 'no', short, why: 'they come across it now and then, out foraging' };
+  if (SUP_HUNT.includes(k)) { P.hunt[k] = short; return { how: 'hunt', short, k }; }
+  return { how: 'no', short, why: 'nobody knows how to make it yet', bench: true }; }
+function supMake(R, b, w, n, P, path) {
+  if (path.includes(w.key)) return { how: 'no', why: 'it takes too many steps' }; const p = supMaker(b, w); if (!p) return { how: 'no', why: 'nobody left knows how', name: w.name };
+  if (w.t && !tqPlaceOk(R, b, w.t.place)) return { how: 'no', why: 'it needs a flat stone near camp', name: w.name };
+  const runs = Math.ceil(n / Math.max(1, w.per)), from = []; for (const u in w.uses) { if (RAW[u] && matState(b, u) < 3 && growsHere(R, u)) supKnow(R, b, u); const r = supNeed(R, b, u, w.uses[u] * runs, P, path.concat(w.key)); if (r.how === 'no') return Object.assign({ name: w.name }, r, { of: u }); if (RAW[u]) from.push(u); }
+  P.make.push({ w, n: runs, key: w.key, pid: p.id }); return { how: 'make', name: w.name, pid: p.id, from }; }
+function supMaker(b, w) { const ps = (w.t ? tqKnowers(b, w.t) : b.people.filter(p => p.age >= 12)).filter(p => p.health > .35 && !(p.ord && p.ord.kind !== 'build')); return ps[0] || null; }
+// an accepted plan or method says what a thing is good for, so they know what to look for
+function supKnow(R, b, k) { if (!RAW[k] || matState(b, k) >= 3) return; if (!matState(b, k)) b.mats[k] = 1; learnUse(R, b, k); }
+function supPlan(R, b, wants) { const P = { gather: {}, res: {}, make: [], hunt: {}, top: {} }; for (const k of Object.keys(wants).sort((x, y) => (x === 'tie') - (y === 'tie'))) P.top[k] = supNeed(R, b, k, wants[k], P, []); return P; }
+// what is wanted right now: the shelter in hand, and what goes into the things the makers keep in stock
+function supWants(R, b) { const B = b.shBuild, s = B && sbById(b, B.uid); return s ? sbNeed(s.todo) : {}; }
+function supKept(R, b) { return (b.techs || []).filter(t => t.keep > 0 && tqAccepted(t) && tqHas(b, t) < t.keep); }
+function supStep(R, b) {
+  if (b.trek) { supWish(b, {}); supHunters(R, b, false); b.sup = null; return; } const tick = R.day % TICKS_PER_DAY; if (R.day % SUP.every && b.sup) { supWork(R, b, tick); return; }
+  const wants = supWants(R, b); for (const k in wants) if (k !== 'tie') supKnow(R, b, k);
+  const P = supPlan(R, b, wants), Q = { gather: {}, res: Object.assign({}, P.res), make: [], hunt: P.hunt, top: {} };
+  for (const t of b.techs || []) if (t.want > R.day) { const I = supTech(b, t); for (const u in I.uses) if (matFound(b, u)) { supKnow(R, b, u); supNeed(R, b, u, I.uses[u], Q, [t.id]); } } // someone wants to try a method: what it takes is fetched
+  if (b.jobs.craft) for (const t of supKept(R, b)) { const I = supTech(b, t), n = t.keep - tqHas(b, t); for (const u in I.uses) supNeed(R, b, u, I.uses[u] * n, Q, [t.id]); } // the makers' own stock: only fetch what goes into it, they do the rest in the morning
+  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { top: P.top, make: P.make, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
+  supWork(R, b, tick); }
+// the gatherers' list goes up while something is missing, and back to what the player set afterwards
+function supWish(b, want) { const W = b.supW = b.supW || {}; for (const k in W) if (!(want[k] > 0)) { if (b.wish[k] === W[k][1]) b.wish[k] = W[k][0]; delete W[k]; }
+  for (const k in want) { const n = Math.ceil(want[k]), base = W[k] && b.wish[k] === W[k][1] ? W[k][0] : b.wish[k] || 0; if (n > base) { W[k] = [base, n]; b.wish[k] = n; } else if (W[k]) { b.wish[k] = base; delete W[k]; } } }
+// hides and sinew come from hunting: while they are needed, and nobody goes hungry, a forager or two go after the herds
+function supHunters(R, b, on) { const J = b.jobs, n = b.supHunt || 0;
+  if (on && !n && !J.hunt && b.fed > .85 && J.forage > 2 && R.herds.some(h => h.kind !== 'mammoth' && h.C > .02 && dist(R, h.idx, b.camp) <= 30)) { b.supHunt = J.forage > 4 ? 2 : 1; J.hunt += b.supHunt; J.forage -= b.supHunt; b._roleSig = null; msg(R, 'Some foragers go hunting: hides and sinew are needed for the building.', 'info'); }
+  else if (n && (!on || b.fed < .6)) { const k = Math.min(n, J.hunt); J.hunt -= k; J.forage += k; b.supHunt = 0; b._roleSig = null; } }
+// in plain words, how each thing that is still missing will come: [{ k, n, text, bench (it still has to be invented) }]
+function supLines(R, b, need) { const P = supPlan(R, b, need), out = []; for (const k in P.top) { const r = P.top[k]; if (r.how === 'have' || !r.short) continue; const p = b.people.find(p => p.id === r.pid), nm = p ? nameOf(R, p) : '';
+    const from = (r.from || []).map(f => itemName0(b, f).toLowerCase()).join(', ');
+    out.push({ k, n: r.short, how: r.how, bench: !!r.bench, text: r.how === 'gather' ? 'the gatherers fetch it' : r.how === 'hunt' ? 'the hunters bring it back' : r.how === 'make' ? r.tool ? `${nm} makes a tool for it first` : from ? `${nm} makes it from ${from}` : `${nm} makes it` : r.of ? `${itemName0(b, r.of)}: ${r.why}` : r.why }); } return out; }
+const supHtml = (b, L) => L.map(l => `<div class="supl ${l.how}"><b>${l.n} ${sbItemWord(b, l.k)}</b><span>${l.text}</span></div>`).join('') + (L.some(l => l.bench) ? '<button class="supb">Go and invent it at the workbench</button>' : '');
+// can the next thing be made with what lies there
+function supReady(b) { const S = b.sup; if (!S) return null; return S.make.find(m => m.n > 0 && Object.keys(m.w.uses).every(u => ['air', 'water'].includes(u) || (u === 'fire' ? b.fire.lit : supHeld(b, u) >= m.w.uses[u]))) || null; }
+function supWork(R, b, tick) {
+  const m = supReady(b), B = b.shBuild; if (!m || !B || tick < 2 || tick >= DUSK_TICK) return; const p = b.people.find(p => p.id === m.pid) || supMaker(b, m.w); if (!p) return;
+  if (!(p.ord && p.ord.kind === 'build') && !B.own) sbAdd(R, b, p, true); B.maker = p.id; // it costs them their day, like any other work on the shelter
+  if (m.w.d) { if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); return; } // older designs go through the makers' queue (sbFetchers lends the hands)
+  if (tick % Math.max(1, Math.floor((DUSK_TICK - 2) / SUP.tries)) !== 0) return;
+  const had = supHeld(b, m.key), out = tqRun(R, b, m.w.t, p), got = supHeld(b, m.key) - had; if (got > 0) { m.n--; const D = b.sup.done; if (!D[m.key]) { D[m.key] = 1; msg(R, `${nameOf(R, p)} makes ${m.w.name.toLowerCase()} for ${sbName(sbById(b, B.uid) || {})}.`, 'good'); } } }
+if (typeof module !== 'undefined') module.exports = { supPlan, supStep };
 // ---------------------------------------------------------------- building, piece by piece
 // A shelter is raised at a spot the player picks, by people with a name. Every pole, ridge, lashing and cover is one
 // step: a builder takes the material from the pile, carries it over and puts it in place. What is missing is waited for
@@ -15470,8 +15659,8 @@ function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length
 //
 // b.shelters: { uid, sid, name, x, y (where it stands, in tiles), tile, rot, parts, cov, fits, fc {face: how whole 0..1},
 //   down {part id: fell over}, q (how well it was made), site, todo [steps still to do], tot, C, frame, places, warm, rain, cond }
-// b.shBuild: { uid, own (the player chose the builders), hand {person id: {i, left}}, wish0 }: the shelter being worked on now
-const SB = { worn: .7, m: .23, reach: 2.6, hearth: .5, near: 3.4, auto: 4, pace: 1.6, storm: [.07, .04, .15, .13], stormT: 9 }; // worn: below this a cover is shown as worn and can be mended; m: a metre in tiles; storm: chance per day by season; pace: how fast a pair of hands works
+// b.shBuild: { uid, own (the player chose the builders), hand {person id: {i, left}}, maker (who makes the missing parts) }: the shelter being worked on now
+const SB = { worn: .7, m: .23, reach: 2.6, hearth: .5, near: 3.4, auto: 4, pace: 2.4, storm: [.07, .04, .15, .13], stormT: 9 }; // worn: below this a cover is shown as worn and can be mended; m: a metre in tiles; storm: chance per day by season; pace: how fast a pair of hands works
 const sbTile = (R, x, y) => clamp(Math.floor(y), 0, R.S - 1) * R.S + clamp(Math.floor(x), 0, R.S - 1);
 const sbById = (b, uid) => (b.shelters || []).find(s => s.uid === uid) || null;
 function shNear(R, s, i) { return Math.hypot(s.x - i % R.S - .5, s.y - ((i / R.S) | 0) - .5) <= SB.near; } // close enough to a camp to be used from it
@@ -15528,7 +15717,7 @@ function sbMendSteps(s, caps, keys) {
   return out; }
 const sbHeld = (s, k) => s.fc && s.fc[k] != null ? s.fc[k] : 1;
 function sbNeed(todo) { const n = {}; for (const t of todo || []) if (t.st !== 2 && !t.have) for (const k in t.need) n[k] = (n[k] || 0) + t.need[k]; return n; }
-function sbHave(b, k) { if (k === 'tie') { const t = shTieItem(b); return t ? b.items[t] || 0 : 0; } return b.items[k] || 0; }
+function sbHave(b, k) { if (k === 'tie') { return supHeld(b, k); } return b.items[k] || 0; }
 function sbLack(b, todo) { const n = sbNeed(todo), out = {}; for (const k in n) if (sbHave(b, k) < n[k]) out[k] = Math.ceil(n[k] - sbHave(b, k)); return out; }
 const sbItemWord = (b, k) => k === 'tie' ? 'lashing' : itemName0(b, k).toLowerCase();
 const sbName = s => s.name || 'the shelter';
@@ -15541,7 +15730,8 @@ function shStartBuild(R, b, d, at) {
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
   const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
   const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, plan: plan.parts, C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
-  (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
+  if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
+  (b.shelters = b.shelters || []).push(s); b.leave = b.leave && b.fedAvg >= .9 ? null : b.leave; sbQueue(R, b, s);
   const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
 function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That shelter is gone.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.todo && s.todo.length) return 'They have to finish the work on it first.';
   if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
@@ -15552,10 +15742,10 @@ function sbExtendDesign(R, b, s, who) { const old = shDesigns(b).find(x => x.ext
 function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
   const going = s.todo && s.todo.length; s.todo = (s.todo || []).concat(st); s.tot = going ? s.tot + st.length : st.length; if (!going) { s.isNew = false; s.ext = false; } sbQueue(R, b, s); return ''; }
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
-function sbTake(R, b, s) { sbStop(R, b); b.shBuild = { uid: s.uid, own: false, hand: {}, wish0: {}, day: R.day }; }
+function sbTake(R, b, s) { sbStop(R, b); b.shBuild = { uid: s.uid, own: false, hand: {}, day: R.day }; }
 // the work stops for now: hands are freed, what was brought stays there, the wish list goes back to what it was
 function sbStop(R, b) { const B = b.shBuild; if (!B) return; const s = sbById(b, B.uid); if (s) for (const t of s.todo || []) if (t.st === 1) t.st = 0; b.shBuild = null;
-  for (const k in B.wish0) if (b.wish[k] === B.wish0[k][1]) b.wish[k] = B.wish0[k][0];
+  supWish(b, {}); b.sup = null;
   for (const p of b.people) if (p.ord && p.ord.kind === 'build') endOrder(R, b, p, true); }
 // ------------------------------------------------------------------ the builders
 const sbBuilders = b => b.people.filter(p => p.ord && p.ord.kind === 'build');
@@ -15568,17 +15758,17 @@ function sbDrop(R, b, p) { const B = b.shBuild; if (B) { B.own = true; sbLetGo(b
 function sbLetGo(b, p) { const B = b.shBuild, h = B && B.hand[p.id]; if (!h) return; const s = sbById(b, B.uid), t = s && s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[p.id]; }
 // left to themselves, whoever has nothing else to do comes to help; if nobody is free, the best builder among the gatherers does it
 function sbAutoCrew(R, b, s) {
-  const B = b.shBuild; if (B.own) return; const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, want = !sbCanWork(b, s) ? 0 : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up yet: they go back to their day
-  while (team.length > want) { const p = team.pop(); sbLetGo(b, p); endOrder(R, b, p, true); }
+  const B = b.shBuild; if (B.own) return; const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, want = !sbCanWork(b, s) ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up yet: they go back to their day
+  if (making) team.sort((x, y) => (y.id === B.maker) - (x.id === B.maker)); while (team.length > want) { const p = team.pop(); sbLetGo(b, p); endOrder(R, b, p, true); }
   if (team.length >= want) return; assignRoles(b); const fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
   for (const p of b.people.filter(p => fit(p) && p.role === 'idle').sort(by).slice(0, want - team.length)) { sbAdd(R, b, p, true); team.push(p); }
   while (team.length < Math.min(2, want)) { assignRoles(b); const spare = b.jobs.gather > 1 || !team.length, p = b.people.filter(p => fit(p) && ((p.role === 'gather' && spare) || (p.role === 'craft' && !b.queue.length))).sort(by)[0] || (b.jobs.forage > 2 && b.fed > .85 ? b.people.filter(p => fit(p) && p.role === 'forage').sort(by)[0] : null); if (!p) break; sbAdd(R, b, p, true); team.push(p); } }
 // is there a step that can be done with what lies in the pile (or one already in hand)
-function sbCanWork(b, s) { if (s.todo.some(t => t.st === 1)) return true; const open = s.todo.filter(t => t.st !== 2), ph = Math.min(...open.map(t => t.ph)); return open.some(t => t.ph === ph && sbReady(b, t)); }
+function sbCanWork(b, s) { if (s.todo.some(t => t.st === 1)) return true; const open = s.todo.filter(t => t.st !== 2), ph = Math.min(...open.map(t => sbPh(b, s, t))); return open.some(t => sbPh(b, s, t) === ph && sbReady(b, t)); }
 // builders the player chose, with nothing to put up: they fetch along with the gatherers
-function sbFetchers(b) { const B = b.shBuild; return B && B.wait === 'stuff' ? sbBuilders(b).length : 0; }
-// a shelter the council agreed on is itself a use for what goes into it, once they have seen the stuff
-function sbLearn(R, b, need) { for (const k in need) if (k !== 'tie' && matState(b, k) >= 1) learnUse(R, b, k); }
+function sbFetchers(b, make) { const B = b.shBuild; if (!B || B.wait !== 'stuff') return 0; const n = sbBuilders(b).filter(p => p.id === B.maker).length, m = supReady(b); return make ? (m && m.w.d ? Math.max(1, n) : 0) : sbBuilders(b).length - (m ? n : 0); }
+// a frame of many poles holds itself up: with no cord to be had it is covered first, and lashed when there is some
+const sbPh = (b, s, t) => s.loose && t.t === 'part' && t.p.k === 'tie' && !sbReady(b, t) ? 99 : t.ph;
 function sbReady(b, t) { if (t.have) return true; for (const k in t.need) if (sbHave(b, k) < t.need[k]) return false; return true; }
 // one tick of work on the shelter in hand
 function sbWork(R, b) {
@@ -15586,19 +15776,19 @@ function sbWork(R, b) {
   if (b.trek) { if (B) { const left = s && s.todo.length && s.isNew; sbStop(R, b); if (left) msg(R, `The half-built ${s.name || 'shelter'} was left behind. If the band comes back in time, they can finish it.`, 'warn'); } return; }
   if (B && (!s || !shNear(R, s, b.camp))) { sbStop(R, b); B = null; }
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
-  if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); const lack = sbNeed(s.todo); sbLearn(R, b, lack); // what is missing goes on the gatherers' list
-    for (const k in lack) { const it = k === 'tie' ? null : k; if (!it || !GATHER[it]) continue; const w = Math.ceil(lack[k]); if ((b.wish[it] || 0) < w) { B.wish0[it] = [B.wish0[it] ? B.wish0[it][0] : b.wish[it] || 0, w]; b.wish[it] = w; } } }
+  if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
   const team = sbBuilders(b); for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
   B.wait = ''; let busy = 0;
   for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace / TICKS_PER_DAY; const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
-      if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => t.ph)), i = s.todo.findIndex(t => t.st === 0 && t.ph === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
+      if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
         if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
         h = B.hand[p.id] = { i, left: t.left != null ? t.left : t.w }; }
       const d = Math.min(left, h.left); h.left -= d; left -= d; busy++;
       xp(p, 'build', d * 1.1 * xpMult(p, 'build') * (B.own ? 1.4 : 1) * (m ? 1.8 : 1)); // learning beside someone who knows goes much faster
-      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; t.st = 2; sbDone(R, b, s, t, sbQuality(p, team), p); } } }
+      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; t.st = 2; B.last = R.day; sbDone(R, b, s, t, sbQuality(p, team), p); } } }
   if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !team.length ? 'hands' : ''; }
+  const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
   if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, team); }
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
@@ -15606,6 +15796,7 @@ function sbDone(R, b, s, t, q, p) {
   if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') s.fits.push(t.f);
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
+const sbHolds = (R, b) => { const B = b.shBuild, s = B && sbById(b, B.uid); return !!s && s.isNew && !(b.sup && Object.values(b.sup.top).some(r => r.how === 'no' && /within a day/.test(r.why))) && R.day < Math.min(B.day + 20 * TICKS_PER_DAY, Math.max(B.day + 9 * TICKS_PER_DAY, (B.last || 0) + 4 * TICKS_PER_DAY)) && (b.fedAvg >= .9 || (b.fedAvg > .6 && s.todo.filter(t => t.st !== 2).length <= 5)); }; // a new shelter keeps the band from moving on for a while
 function sbFinish(R, b, s, team) {
   const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
   const shop = shopName(s.fits); if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
@@ -15634,7 +15825,7 @@ function sbStorm(R, b, W) {
     msg(R, torn.length ? `The storm tore ${sbName(s)} open on ${sbSideName(Math.max(...torn))}. The rain comes in there until someone mends it.` : fell ? `The storm knocked down part of the frame of ${sbName(s)}.` : `The storm pulled at the covers of ${sbName(s)}. It still holds, but it is worn.`, 'warn'); } }
 function shStep(R, b) {
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
-  sbWork(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
+  supStep(R, b); sbWork(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
@@ -15824,6 +16015,7 @@ function roamStep(R, b) {
   seenInit(R, b); const hungry = b.fedAvg < .9, days = campDays(R, b, b.camp), stored = b.foodC / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY);
   const loseFire = b.fire.lit && !carriesFire(b); // they cling to a fire they cannot carry
   if (!hungry && (days > (loseFire ? ROAM.lowFire : ROAM.low) || stored > 3)) return;
+  if (typeof sbHolds === 'function' && sbHolds(R, b)) return; // they finish the shelter first, as long as nobody goes hungry
   const to = roamBest(R, b, b.fedAvg < .75), who = b.people.slice().sort((x, y) => y.age - x.age)[0]; if (!who) return;
   if (to < 0) { const i = scoutOut(R, b, who); if (!b.warnRoam) { b.warnRoam = true; msg(R, `The food around camp is running out, and nobody knows of a better place yet. ${i >= 0 ? 'Someone goes out to look.' : 'They have to look further away.'}`, 'warn'); } return; }
   b.leave = { to, at: R.day + ROAM.notice, day: R.day, who: nameOf(R, who), pid: who.id, dir: dirName(R, b.camp, to), days: campDays(R, b, to), loseFire };
@@ -16650,12 +16842,12 @@ let drag = null;
 map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch: e.pointerType !== 'mouse' }; map.setPointerCapture(e.pointerId); });
 map.addEventListener('pointermove', e => {
   if (!R) return;
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 4) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
+  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > (drag.touch ? 12 : 4)) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
   else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => srcTipAt(e, -1));
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -18366,7 +18558,7 @@ function villClick(e, t) {
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
+map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
@@ -19259,9 +19451,8 @@ function tqTouchDrag(el, k) { el.addEventListener('pointerdown', e => { if (e.po
   window.addEventListener('pointermove', mv, { passive: false }); window.addEventListener('pointerup', up); window.addEventListener('pointercancel', up); }); el.style.touchAction = 'pan-x'; }
 // how many pieces of a kind the method already uses (each new piece in any picture is one more from the heap)
 function tqUsed(t, k) { const s = new Set(); for (const st of t.steps) for (const o of st.objs) if (tqBase(o.ref) === k) s.add(o.ref); return s.size; }
-// a piece can only be laid out if the band holds one more than the method already uses
-function tqCanAdd(b, t, k) { if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) return (k !== 'fire' && k !== 'water') || tqHave(b, k) > 0; if (tqHave(b, k) - tqUsed(t, k) >= 1) return true;
-  if (typeof toast === 'function') toast(`Not enough ${itemName(k).toLowerCase()}: the band holds ${tqHave(b, k)}, and this method already uses them all. Gather more first.`); return false; }
+// a method can be drawn with anything the band has seen; doing it for real takes the material
+function tqCanAdd(b, t, k) { if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) return (k !== 'fire' && k !== 'water') || tqHave(b, k) > 0; return true; }
 function tqNewRef(t, i, k) { if (k === 'air' || k.startsWith('o:')) return k; const st = t.steps[i], used = st.objs.map(o => o.ref); if (!used.includes(k)) return k; let n = 2; while (used.includes(k + '#' + n)) n++; return k + '#' + n; }
 // ---------------------------------------------------------------- the drawing: the method as one picture, sketched from what was tried
 // The surface follows what the band knows: scratched in the dirt (it fades, so the method lives only in heads),
@@ -19390,7 +19581,7 @@ function renderTech() {
   for (const k of tqShelf(b).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); el.appendChild(c);
       el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : k === 'fire' ? 'the camp fire: put things in it or hold them over it' : k === 'water' ? 'water: things put in it soak' : `made in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k.startsWith('o:')) el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
-    else { const n = tqHave(b, k), left = k === 'fire' || k === 'water' ? n : n - tqUsed(t, k); el.appendChild(iconCanvas(k, 42, left < 1)); el.insertAdjacentHTML('beforeend', `<b>${Math.max(0, left)}</b>`); if (left < 1) el.classList.add('none'); el.title = itemName(k); }
+    else { const n = tqHave(b, k), left = k === 'fire' || k === 'water' ? n : n - tqUsed(t, k); el.appendChild(iconCanvas(k, 42)); if (left >= 1) el.insertAdjacentHTML('beforeend', `<b>${left}</b>`); el.title = itemName(k); }
     makeDraggable(el, k); tqTouchDrag(el, k); el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } if (!tqCanAdd(b, t, k)) return; const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
   const who = $('tqWho'); who.innerHTML = ''; const ad = b.people.filter(p => p.age >= 12); if (!ad.some(p => p.id === Q.pid)) Q.pid = (tqKnowers(b, t)[0] || ad.slice().sort((x, y) => (y.apt ? y.apt.hands : 0) - (x.apt ? x.apt.hands : 0))[0] || {}).id;
   for (const p of ad) { const sk = skillOf(p, 'tq:' + t.id), el = document.createElement('button'); el.className = 'tqf' + (p.id === Q.pid ? ' on' : ''); const c = document.createElement('canvas'); c.width = c.height = 88; c.style.width = c.style.height = '44px'; drawFace(c, p);
@@ -19408,8 +19599,8 @@ function renderTech() {
   $('tqGround').onclick = () => { t.place = 'ground'; tqEdited(t); }; $('tqStone').onclick = () => { t.place = 'stone'; tqEdited(t); };
   const P = b.people.find(p => p.id === Q.pid), miss = tqMissing(b, t), tired = P && !tqTriesLeft(R, b, P), placeBad = !tqPlaceOk(R, b, t.place), empty = !t.steps.some(s => s.objs.length);
   $('tqPlay').onclick = () => tqPlay(t, ideal); $('tqPlay').disabled = empty;
-  $('tqTry').disabled = !P || !!miss.length || tired || placeBad || empty; $('tqTry').title = miss.length ? 'not enough ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
-  $('tqTry').onclick = () => { const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out); };
+  $('tqTry').disabled = !P || tired || placeBad || empty; $('tqTry').title = miss.length ? 'still to be fetched: ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
+  $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. The gatherers will look for it.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out); };
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); g.scale(.6, .6); tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
@@ -19498,9 +19689,9 @@ const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
 const SH_COL = { hide: ['#9a6a42', '#c4935e'], bark: ['#5e4330', '#7d5c40'], grass: ['#b8a95a', '#d9cb7a'], reed: ['#9da95a', '#c3cd7a'], stick: ['#4f7d3a', '#6f9e4c'] };
 const SH_TOOLS = ['pole', 'log', 'hoop', 'ridge', 'tie', 'cover', 'fit', 'erase'];
 function openShelter(id) {
-  if (!R || !R.band) return; const b = R.band; ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 };
+  if (!R || !R.band) return; const b = R.band; b.caps = b.caps || bestCaps(b); ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 };
   const ds = shDesigns(b); let d = ds.find(x => x.id === (id || ui.sh.id)); if (!d) d = ds.filter(x => shState(x) !== 'aside').slice(-1)[0] || shNew(b, shMaker(b), R.day); ui.sh.id = d.id;
-  ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); renderShelter();
+  ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); if (matchMedia('(max-width:900px)').matches) document.querySelector('#sh .shviews').before($('shShelf')); renderShelter(); // on a phone the materials sit right above the drawing
 }
 function closeShelter() { $('sh').classList.remove('on'); setSpeed(ui.wasSpeedS || 1); refreshPanels(true); }
 function shMaker(b) { const ad = b.people.filter(p => p.age >= 12); ad.sort((p, q) => ((q.xp || {}).build || 0) - ((p.xp || {}).build || 0)); return ad[0] ? nameOf(R, ad[0]) : null; }
@@ -19552,20 +19743,23 @@ function renderShelter() {
   const tl = $('shTools'); tl.innerHTML = '';
   for (const m of SH_TOOLS) { const x = document.createElement('button'); x.className = S.mode === m ? 'on' : ''; x.appendChild(shIconCv(m, 30));
     x.title = { pole: 'a pole: press where its foot goes, drag to where it leans', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', ridge: 'a ridge pole: drag from top to top, or down to the ground', tie: 'lash where tops meet', cover: 'cover a face (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
-    if ((m === 'log' && !(b.caps.chop >= 30) && !(b.items.log >= 1))) { x.disabled = true; x.title += ' (needs logs, or something that chops)'; }
-    if (m === 'tie' && !shTieItem(b)) { x.disabled = true; x.title += ' (needs cord, sinew or bark strips)'; }
-    x.onclick = () => { S.mode = m; renderShelter(); }; tl.appendChild(x); }
+    if ((m === 'log' && !(b.caps.chop >= 30) && !(b.items.log >= 1) && !(b.mats.log >= 1))) { x.disabled = true; x.title += ' (needs logs, or something that chops)'; }
+    const noTie = m === 'tie' && !supTieKnown(b); if (noTie) { x.classList.add('unk'); x.title += ' (needs cord, sinew or bark strips)'; }
+    x.onclick = () => { if (noTie) return toast('They know nothing yet that ties: cord, sinew or bark. Five poles that lean together stand without it.'); S.mode = m; renderShelter(); }; tl.appendChild(x); }
   const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { const o = JSON.parse(h); d.parts = o.parts; d.cov = o.cov; d.nid = o.nid; d.fits = o.fits || []; } renderShelter(); }; tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
   if (S.mode === 'fit') for (const f in FITS) { const T = FITS[f], bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(shIconCv('f_' + f, 40));
     bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { S.fit = f; renderShelter(); }; sh.appendChild(bt); }
-  if (S.mode !== 'fit') for (const m of Object.keys(SH_COVER)) { const bt = document.createElement('button'); bt.className = 'tqi' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40)); bt.insertAdjacentHTML('beforeend', `<b>${fmt(b.items[m] || 0)}</b>`);
-    bt.title = `${m === 'stick' ? 'Leafy boughs' : itemName(m)}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out`; bt.onclick = () => { S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
+  if (S.mode !== 'fit') { for (const m of Object.keys(SH_COVER)) { const known = matFound(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
+      const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out` : 'nobody has seen this yet'; bt.onclick = () => { if (!known) return toast(m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
+    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
+  const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt;
   // what it takes
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
   for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' && !add ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
   if (work > 0) nd.insertAdjacentHTML('beforeend', `<span class="shn" title="person-days of work">✋<b>${fmt(work)}</b></span>`);
+  const how = $('shHow'), wants = Object.assign({}, need); if (wants.tie && !add) wants.tie = Math.ceil(wants.tie / 3); how.innerHTML = supHtml(b, supLines(R, b, wants)); { const g = how.querySelector('.supb'); if (g) g.onclick = () => { closeShelter(); openTech(null, workPlace(R, b)); }; }
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
@@ -19580,6 +19774,24 @@ function renderShelter() {
   who.appendChild(bb);
   drawShTop(); drawShSide(); drawShJudge(J);
 }
+// one line that says what to do next, for whoever has never built one (and for phones, where nothing shows a hover text)
+function shNextTip(b, d, J, S) { const poles = d.parts.filter(p => p.k !== 'tie').length, cov = Object.values(d.cov || {}).some(L => L.length), st = shState(d);
+  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'fit') return 'Pick a thing below, then tap inside the frame.';
+  if (!poles) return 'Press where the foot of a pole goes and drag towards the middle. Three poles that meet there make a frame.';
+  if (!J.stands && J.F.cl.some(c => c.m.length >= 3 && J.F.stand.get(c.m[0]))) return 'The part drawn in red rests on nothing: take it away with the cross, or lean it against the frame.';
+  if (!J.stands) return S.mode === 'tie' && supTieKnown(b) ? 'Tap the point where the tops meet to lash them.' : J.F.cl.some(c => c.m.length >= 3 && !c.tied) ? !supTieKnown(b) ? 'The frame still falls over. With nothing to tie it, it takes five poles leaning together.' : 'The frame still falls over: take the lashing and tap where the tops meet.' : 'The frame still falls over. Lean at least three poles against the same point, from different sides.';
+  if (S.mode === 'cover' && (!cov || J.rain < .6)) return J.F.faces.length ? 'Tap a side to cover it, in either picture. Tap again for another layer.' : 'There is no side to cover yet: it takes at least two poles next to each other.';
+  if (!cov) return 'It stands. Now pick a cover, dry grass or hide for instance, and tap the sides.';
+  if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: add layers or cover more sides.';
+  if (st === 'yes') return d.ext ? 'Press the hammer to add this on.' : 'The council agreed. Press the hammer to choose where it goes.';
+  if (st === 'better') return 'The council wants a better one: change something, then bring it again.';
+  return d.ready ? 'It will be talked over at the next council, by the fire.' : 'Bring it to the council: press the button with the people round the fire.'; }
+// a cover goes on the side under the finger, or the nearest one when it lands just beside
+function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'Cover goes on a side between two poles, rafters or hoops.' : 'The frame has to stand before it can be covered. Lash the tops where they meet.');
+  if (!matFound(b, S.mat)) return toast('nobody has seen this yet'); const L = d.cov[f.key] || []; if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); (d.cov[f.key] = L).push(S.mat); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
+const shCurFaces = () => ui.sh.J.F.faces;
+function shNearFace(x, y) { const J = ui.sh.J, f = shFaceAt(J, x, y); if (f) return f; let best = null, bd = .5; for (const f of J.F.faces) for (let i = 0; i < f.pts.length; i++) { const a = f.pts[i], c = f.pts[(i + 1) % f.pts.length], dd = shSegDist([x, y, 0], [a[0], a[1], 0], [c[0], c[1], 0])[0]; if (dd < bd) { bd = dd; best = f; } } return best; }
+function shSideFace(cx, cy) { const el = $('shSideV'), r = el.getBoundingClientRect(), P = shProj(r.width, r.height, ui.sh.rot); let best = null, bz = -1e9; for (const f of shCurFaces()) { const q = f.pts.map(P), z = q.reduce((a, c) => a + c[2], 0) / q.length; if (z > bz && shInPoly([cx - r.left, cy - r.top], q)) { bz = z; best = f; } } return best; }
 // ------------------------------------------------------------------ top view
 function shTopXY(cvW) { const s = cvW / SHV.m; return [s, x => cvW / 2 + x * s, y => cvW / 2 + y * s]; }
 function drawShTop() {
@@ -19635,22 +19847,23 @@ function shTopInput() {
     if (S.mode === 'erase' && d.base) { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4), f = shFaceAt(J, x, y), p = shPick(d, J, x, y), onFace = f && (d.cov[f.key] || []).length && !(p && p.k === 'tie'); // what already stands stays
       if (fi >= 0 ? fi < d.base.fits : onFace ? d.cov[f.key].length <= (d.base.cov[f.key] || 0) : p && d.base.parts.includes(p.id)) return toast('That already stands. You can only add to it.'); }
     if (S.mode === 'erase') { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4); if (fi >= 0) { shPush(d); d.fits.splice(fi, 1); renderShelter(); return; } const f = shFaceAt(J, x, y), p = shPick(d, J, x, y); if (p && (p.k === 'tie' || !f || !(d.cov[f.key] || []).length)) { shPush(d); d.parts = d.parts.filter(q => q !== p); } else if (f && (d.cov[f.key] || []).length) { shPush(d); d.cov[f.key].pop(); } renderShelter(); return; }
-    if (S.mode === 'cover') { const f = shFaceAt(J, x, y); if (!f) return toast('Cover goes on a face between poles, rafters or hoops.'); const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); L.push(S.mat); clackSound && clackSound(); renderShelter(); return; }
+    if (S.mode === 'cover') { shCoverFace(shNearFace(x, y)); return; }
     if (S.mode === 'tie') { const t = shSnapTop(d, x, y); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && Math.hypot(p.x - t[0], p.y - t[1]) < .3); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); renderShelter(); return; }
     S.drag = { x0: x, y0: y, cur: [x, y] }; });
   el.addEventListener('pointermove', e => { const S = ui.sh; if (!S.drag) return; S.drag.cur = mxy(e); drawShTop(); });
   const up = e => { const S = ui.sh, d = shCur(), D = S.drag; S.drag = null; if (!D || !d) return; const [x, y] = mxy(e), len = Math.hypot(x - D.x0, y - D.y0);
     if (Math.abs(D.x0) > 3.2 || Math.abs(D.y0) > 3.2) return renderShelter();
+    if ((S.mode === 'pole' || S.mode === 'log') && len < .15 && !((R.band.caps.dig || 0) >= 15)) { toast('Drag from the foot of the pole to where it leans.'); return renderShelter(); } // without a digging tool nothing stands upright by itself
     shPush(d);
     if (S.mode === 'pole' || S.mode === 'log') { const ap = len > .15 ? shSnapTop(d, x, y) : null, p = { id: ++d.nid, k: S.mode, x: D.x0, y: D.y0, tx: len < .15 ? D.x0 : x, ty: len < .15 ? D.y0 : y }; if (ap) p.ap = ap; d.parts.push(p); }
     else if (S.mode === 'hoop') { if (len < .5) { d.hist.pop(); toast('Drag from one end of the bent sapling to the other.'); } else d.parts.push({ id: ++d.nid, k: 'hoop', x: D.x0, y: D.y0, x2: x, y2: y }); }
-    else if (S.mode === 'ridge') { const a = shSnapTop(d, D.x0, D.y0) || [D.x0, D.y0, 0], c = shSnapTop(d, x, y) || [x, y, 0], L = shD3(a, c), m = L <= SH_LEN.pole + .05 ? 'pole' : L <= SH_LEN.log + .05 && (b0 => b0.caps.chop >= 30 || b0.items.log >= 1)(R.band) ? 'log' : null;
+    else if (S.mode === 'ridge') { const a = shSnapTop(d, D.x0, D.y0) || [D.x0, D.y0, 0], c = shSnapTop(d, x, y) || [x, y, 0], L = shD3(a, c), m = L <= SH_LEN.pole + .05 ? 'pole' : L <= SH_LEN.log + .05 && (b0 => b0.caps.chop >= 30 || b0.items.log >= 1 || b0.mats.log >= 1)(R.band) ? 'log' : null;
       if (!m || L < .4) { d.hist.pop(); toast(L < .4 ? 'Drag from one support to another.' : 'Too long: no pole or log reaches that far.'); } else d.parts.push({ id: ++d.nid, k: 'ridge', a, b: c, m }); }
     if (!d.who) d.who = shMaker(R.band); renderShelter(); };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { ui.sh.drag = null; drawShTop(); });
   // the side view turns when dragged
-  const sv = $('shSideV'); let rx = null; sv.addEventListener('pointerdown', e => { rx = e.clientX; try { sv.setPointerCapture(e.pointerId); } catch (x) {} });
-  sv.addEventListener('pointermove', e => { if (rx == null) return; ui.sh.rot += (e.clientX - rx) / 120; rx = e.clientX; drawShSide(); }); sv.addEventListener('pointerup', () => rx = null);
+  const sv = $('shSideV'); let rx = null, sx = 0; sv.addEventListener('pointerdown', e => { sx = 0; rx = e.clientX; try { sv.setPointerCapture(e.pointerId); } catch (x) {} });
+  sv.addEventListener('pointermove', e => { if (rx == null) return; sx += Math.abs(e.clientX - rx); if (sx < 8) { rx = e.clientX; return; } ui.sh.rot += (e.clientX - rx) / 120; rx = e.clientX; drawShSide(); }); sv.addEventListener('pointerup', e => { rx = null; if (sx < 8 && ui.sh.mode === 'cover') { const f = shSideFace(e.clientX, e.clientY); if (f || !shCurFaces().length) shCoverFace(f); } }); // a tap covers the side in front, a drag turns it
   $('shRain').onclick = () => { ui.sh.rain = performance.now(); shRainLoop(); };
   $('shClose').onclick = closeShelter;
 }
@@ -19721,7 +19934,7 @@ function startPlacing(d, x, y) {
   if (cam.z < 60) { const r = map.getBoundingClientRect(), f = 80 / cam.z; cam.x = (cam.x + r.width / 2) * f - r.width / 2; cam.y = (cam.y + r.height / 2) * f - r.height / 2; cam.z = 80; ui.zoomT = performance.now(); } centerOn(b.camp); $('toast').style.display = 'none'; $('plc').classList.add('on'); if (innerWidth <= 700) map.scrollIntoView({ block: 'start' }); placeTo(ui.place.x, ui.place.y); }
 function endPlacing() { const p = ui.place; ui.place = null; $('plc').classList.remove('on'); setTool('inspect'); if (p) setSpeed(p.speed); }
 function placeTo(x, y, rot) { const P = ui.place, b = R.band; P.x = x; P.y = y; if (rot != null) P.rot = rot; const t = sbTurn(P.d, P.rot); P.why = sbWhyNot(R, b, P.d, x, y); P.site = sbSite(R, x, y); P.s = { parts: t.parts, cov: t.cov, fits: t.fits, fc: {}, down: {}, frame: 1, uid: 0 }; const J = shJudge(t, b.caps, P.site); P.J = J; ui.dirty = true;
-  $('plcF').innerHTML = P.why ? `<p class="sbno">${P.why}</p>` : sbFactsHtml(P.site) + `<div class="sbf q${J.windIn > .3 ? 0 : 2}"><span data-si="turn"></span>${J.windIn > .3 ? 'The wind blows in at the open side: turn it' : 'The open side is out of the wind'}</div>`; sbIcons($('plcF')); $('plcGo').disabled = !!P.why; }
+  $('plcF').innerHTML = P.why ? `<p class="sbno">${P.why}</p>` : sbFactsHtml(P.site) + `<div class="sbf q${J.windIn > .3 ? 0 : 2}"><span data-si="turn"></span>${J.windIn > .3 ? 'The wind blows in at the open side: turn it' : 'The open side is out of the wind'}</div>` + supHtml(b, supLines(R, b, sbNeed(sbSteps({}, t, b.caps, P.site))).filter(l => l.how === 'no').map(l => Object.assign(l, { bench: false }))); sbIcons($('plcF')); $('plcGo').disabled = !!P.why; }
 $('plcL').onclick = () => placeTo(ui.place.x, ui.place.y, ui.place.rot - Math.PI / 4); $('plcR').onclick = () => placeTo(ui.place.x, ui.place.y, ui.place.rot + Math.PI / 4);
 $('plcBest').onclick = () => { const a = sbBest(R, R.band, ui.place.d); if (!a) return toast('There is no good ground for it near the fire.'); ui.place.pin = true; placeTo(a.x, a.y, a.rot); };
 $('plcNo').onclick = endPlacing;
@@ -19748,11 +19961,13 @@ function sbDrawCard(cv, s) { const W = 340, H = 210, g = shCv(cv, W, H), sky = g
 function sbFaceAt(s, e, cv) { const r = cv.getBoundingClientRect(), V = ui._shV, k = V.z * SB.m, x = (e.clientX - r.left) * 340 / r.width, y = (e.clientY - r.top) * 210 / r.height; let best = null, bd = -1e9; for (const f of shFrameOf(s).faces) { if (!(s.cov[f.key] || []).length) continue; const pts = f.pts.map(q => [V.ox + (q[0] - q[1]) * k, V.oy + (q[0] + q[1]) * k * .5 - q[2] * k]), d = f.mid[0] + f.mid[1]; if (shInPoly([x, y], pts) && d - (sbHeld(s, f.key) < SB.worn ? 0 : 20) > bd) { bd = d - (sbHeld(s, f.key) < SB.worn ? 0 : 20); best = f; } } return best; }
 function refreshBuild(force) {
   const b = villB(), chip = $('bldChip'); if (!b) { chip.classList.remove('on'); return; } const B = b.shBuild, js = B && sbById(b, B.uid);
-  chip.classList.toggle('on', !!js && !ui.place); if (js) { const n = js.todo.filter(t => t.st === 2).length, t = `${sbCap(sbName(js))}: ${n} of ${js.tot} pieces${B.wait === 'stuff' ? ', waiting for material' : B.wait === 'hands' ? ', nobody works on it' : ''}`; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.toggle('wait', !!B.wait); } }
+  const plan = !js && !b.trek && !(b.shelters || []).some(s => s.here) ? shDesigns(b).filter(d => !d.ext && shState(d) === 'yes').pop() : null; ui.chipD = plan; // an accepted shelter that stands nowhere yet: the way back to choosing its place
+  chip.classList.toggle('on', (!!js || !!plan) && !ui.place); if (plan) { const t = 'Choose where to build the shelter'; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.remove('wait'); } }
+  if (js) { const n = js.todo.filter(t => t.st === 2).length, t = `${sbCap(sbName(js))}: ${n} of ${js.tot} pieces${B.wait === 'stuff' ? ', waiting for material' : B.wait === 'hands' ? ', nobody works on it' : ''}`; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.toggle('wait', !!B.wait); } }
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
-  const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), wait = open.length ? sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
-  const sig = [s.uid, here.length, s.v, open.length, s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places].join('|');
+  const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
+  const sig = [s.uid, here.length, s.v, open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places].join('|');
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { sbDrawCard(cv0, s); return; } ui._shSig = sig;
   const F = shFrameOf(s), J = shJudge(sbAlive(s), b.caps, s.site), done = s.tot - open.length, busy = open.some(t => t.t === 'raise' || t.t === 'patch');
   const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
@@ -19760,13 +19975,14 @@ function refreshBuild(force) {
   el.innerHTML = `${here.length > 1 ? `<div class="sbtabs">${here.map((x, i) => `<button data-su="${x.uid}" class="${x === s ? 'on' : ''}">${esc(x.name || 'Shelter') + ' ' + (i + 1)}</button>`).join('')}</div>` : ''}
   <h3>${esc(sbCap(s.name || 'The shelter'))}${shop ? ` <small class="note">${shop}</small>` : ''}</h3><canvas id="shCard" title="Click an open or worn side to have it mended"></canvas>
   <div class="sbst"><span title="how many can sleep in it"><i data-si="sleep"></i>${s.places}</span><span title="how much of the rain it keeps out"><i data-si="rain"></i>${Math.round(s.rain * 100)}%</span><span title="how warm it is inside"><i data-si="warm"></i>${Math.round(s.warm * 100)}%</span><span title="how well it was made: practised builders make it hold better in a storm"><i data-si="build"></i>${Math.round(s.q * 100)}%</span></div>
-  ${open.length ? `<h3>The work</h3><div class="vsk"><span>${done} of ${s.tot} pieces</span>${bar(done / Math.max(1, s.tot), 'var(--fire)')}<b></b></div>${wait ? `<p class="note sbw">${wait}</p>` : ''}
+  ${open.length ? `<h3>The work</h3><div class="vsk"><span>${done} of ${s.tot} pieces</span>${bar(done / Math.max(1, s.tot), 'var(--fire)')}<b></b></div>${wait ? `<p class="note sbw">${wait}</p>` : ''}${supHtml(b, how)}
   ${B && B.uid === s.uid ? `<div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${nameOf(R, p)}</b><small>${sbLevel(p)}</small>${masters[p.id] ? `<small>learns from ${nameOf(R, masters[p.id])}</small>` : ''}</span><button data-drop="${p.id}" title="Send ${nameOf(R, p)} back to other work" aria-label="Send ${nameOf(R, p)} back to other work">×</button></div>`).join('')}</div>
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
   ${mend.length ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
   ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
+  { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
   sbIcons(el); const cv = $('shCard'); sbDrawCard(cv, s); el.querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); x.querySelector('.sbface').onclick = () => selectVillager(p); });
   const say = (m, ok) => { toast(m || ok); ui._shSig = null; refreshBuild(true); };
   cv.onclick = e => { if (s.isNew || !s.here) return; const f = sbFaceAt(s, e, cv); if (!f) return; if (sbHeld(s, f.key) >= SB.worn) return toast('That side is still sound.'); say(shMend(R, b, s, [f.key]), 'They will mend that side.'); };
@@ -19779,7 +19995,7 @@ function refreshBuild(force) {
   if ($('sbAddS')) $('sbAddS').onchange = e => { const p = b.people.find(p => p.id === +e.target.value); e.target.blur(); if (p) say(sbAdd(R, b, p), `${nameOf(R, p)} comes to help.`); };
   if ($('sbExt')) $('sbExt').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); }; }
 const sbCap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
-$('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b, b.shBuild.uid); if (s) openShelterCard(s); };
+$('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b, b.shBuild.uid); if (s) openShelterCard(s); else if (ui.chipD) startPlacing(ui.chipD); };
 // ------------------------------------------------------------------ the builders at work, for the eye only
 const SB_CARRY = { part: 'long', raise: '', cov: 'arm', patch: 'arm', fit: 'arm', level: '' };
 function stepBuilder(b, p, v, seat, goTo, sp) {
@@ -19794,9 +20010,9 @@ function stepBuilder(b, p, v, seat, goTo, sp) {
 // what a builder carries: a pole over the shoulder, or an armful of covers
 function drawCarried(g, v, x, y, s, d) { if (v.cway === 'long') { const L = cam.z * SB.m * (v.cm === 'log' ? 1.7 : 1.2), w = Math.max(1.4, s * (v.cm === 'log' ? .32 : .16)); g.strokeStyle = v.cm === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - L * .9, y + L * .12); g.lineTo(x + L * .9, y - L * .12); g.stroke(); return; }
   const c = SH_COL[v.cm] || ['#8a6a3c', '#a88850']; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s * .55 * d, y + s * .5, s * .62, s * .42, 0, 0, 7); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 1; g.beginPath(); for (let q = -2; q <= 2; q++) { g.moveTo(x + s * (.2 + .02 * q) * d, y + s * (.5 + q * .12)); g.lineTo(x + s * 1 * d, y + s * (.45 + q * .12)); } g.stroke(); }
-if (window.__game) Object.assign(window.__game, { startPlacing, placeTo, endPlacing, openShelterCard, refreshBuild, shMend, sbStorm, sbById, sbAdd, sbDrop, shNew, shTop, shFrame, addItem, sbBuilders, sbExtendDesign, stepDay, sbRip, sbRefresh }); // for tests
+if (window.__game) Object.assign(window.__game, { shCur, openTech, renderShelter, startPlacing, placeTo, endPlacing, openShelterCard, refreshBuild, shMend, sbStorm, sbById, sbAdd, sbDrop, shNew, shTop, shFrame, addItem, sbBuilders, sbExtendDesign, stepDay, sbRip, sbRefresh }); // for tests
 // ---------------------------------------------------------------- PREVIEW ONLY, never merge into the game:
-// the band starts with an accepted shelter design and its material, and one storm comes once the shelter stands.
+// the band starts with an accepted shelter design, a known way to twist cord and most covers seen once, but no poles or cord, and one storm comes once the shelter stands.
 { let step = 0;
   const demo = setInterval(() => {
     if (!R || !R.band) return; const b = R.band;
@@ -19807,7 +20023,12 @@ if (window.__game) Object.assign(window.__game, { startPlacing, placeTo, endPlac
       d.parts.push({ id: ++d.nid, k: 'tie', x: 0, y: 0, z: shTop(d.parts[0])[2] });
       shFrame(d, b.caps).faces.forEach(f => { if (f.mid[0] <= 1) d.cov[f.key] = ['grass', 'grass']; });
       d.council = 'yes'; d.councilV = JSON.stringify([d.parts, d.cov]);
-      addItem(b, 'pole', 14); addItem(b, 'grass', 160); addItem(b, 'sinew', 8); setSpeed(3); startPlacing(d); step = 2;
+      addItem(b, 'grass', 60); for (const k of ['hide', 'bark', 'reed', 'sinew', 'pole']) if (!matState(b, k)) b.mats[k] = 1;
+      // the method: three stems twisted together
+      tqInit(b); const f = ['nettle', 'flax', 'hemp'].find(k => growsHere(R, k) && matNear(R, b.camp, k, 14)[0] >= 0) || 'grass'; if (!matState(b, f)) b.mats[f] = 1;
+      const pts = []; for (let i = 0; i <= 120; i++) pts.push([100 + i, 188 + Math.sin(i / 120 * 6.283 * 8) * 9]);
+      const t = newTech(b, [{ objs: ['', '#2', '#3'].map(x => ({ ref: f + x, x: 160, y: 190, a: 0 })), g: [{ k: 'twist', pts }] }], {}); t.who = nameOf(R, b.people[0]); t.council = 'yes'; t.councilV = JSON.stringify(t.steps); for (const p of b.people.filter(p => p.age >= 12).slice(0, 2)) giveSkill(p, 'tq:' + t.id, .6);
+      setSpeed(3); startPlacing(d); step = 2;
     }, 900); }
     const s = (b.shelters || [])[0];
     if (step === 2 && s && !s.isNew && !b.storm) { b.storm = { day: R.day, w: .85 }; msg(R, 'A heavy storm comes in from the west.', 'warn'); step = 3; clearInterval(demo); }
@@ -20030,7 +20251,7 @@ function renderCircle() {
   drawCircleScene($('lHero'), b);
 }
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
-  if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Choose where to build it: right-click the ground near the camp, or the build button at the workbench.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
+  if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
