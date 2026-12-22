@@ -15,6 +15,6 @@ The game runs in English, French and Dutch. The language follows the browser, an
 
     npm i --no-save acorn acorn-walk && node tools/i18n/extract.js . fr
 
-## Methods in a file
+## Saved methods
 
-On the bench, one button saves methods to a `.json` file and another brings them into a different game (`src/techfile.js`). A file holds only the drawing of each method. In the new game nobody knows it: the band gathers the materials, someone does it for real, and the council decides as usual. Everything read from a file is checked field by field.
+The player keeps their own list of bench methods, each with a name and a category, and picks from it in any game (`src/techfile.js`). The list is stored in the browser (localStorage `anthro.methods`), so it belongs to one browser and one web address; a `.json` file moves it elsewhere. Only the drawing of a method is saved. In a new game nobody knows it: the band gathers the materials, someone does it for real, and the council decides as usual. Everything read back is checked field by field.
