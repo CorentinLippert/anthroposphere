@@ -806,6 +806,7 @@
 "Fish hook and gorge": "Vishaak en keelangel",
 "Fish in the rivers": "Vis in de rivieren",
 "Fish in the whole valley": "Vis in de hele vallei",
+"Fish: {}.": "Vis: {}.",
 "Fisher": "Visser",
 "Fishers bring back a fifth more.": "Vissers brengen een vijfde meer mee.",
 "Fishing": "Vissen",
@@ -1610,6 +1611,8 @@
 "Observation": "Observatie",
 "Observation begins. {} specimens of the upright species are camped in the valley. They have no fire and no idea we are here. Good.": "De observatie begint. {} exemplaren van de rechtop lopende soort kamperen in de vallei. Ze hebben geen vuur en geen idee dat wij hier zijn. Goed.",
 "Observatory": "Observatorium",
+"Observatory · mission log of the watchers": "Observatorium · missielogboek van de toeschouwers",
+"Observer instruments": "Instrumenten van de waarnemer",
 "Observer instruments: {} kgC": "Instrumenten van de waarnemer: {} kgC",
 "Observer instruments: {} °C · rain {} mm{}": "Instrumenten van de waarnemer: {} °C · regen {} mm{}",
 "Observer instruments: {}% of wild food left": "Instrumenten van de waarnemer: {}% wild voedsel over",
@@ -4257,14 +4260,5 @@
 "· your camp": "· je kamp",
 "− Out": "− Uit",
 "● agrees": "● akkoord",
-"● doubts": "● twijfelt",
-"❤ Health": "❤ Gezondheid",
-"🌊 {}. 🐟 Fish: {}.": "🌊 {}. 🐟 Vis: {}.",
-"🍖 Food": "🍖 Voedsel",
-"🔥 Warmth": "🔥 Warmte",
-"🛖 Shelter": "🛖 Onderdak",
-"🛡 Safety": "🛡 Veiligheid",
-"🛸 Observatory": "🛸 Observatorium",
-"🛸 Observatory · mission log of the watchers": "🛸 Observatorium · missielogboek van de toeschouwers",
-"🛸 Observer instruments": "🛸 Instrumenten van de waarnemer"
+"● doubts": "● twijfelt"
 }

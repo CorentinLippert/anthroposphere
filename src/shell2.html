@@ -297,6 +297,9 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 .toast{align-items:center;gap:8px}.toast button,#vmX{flex:none;min-width:36px;min-height:36px;padding:0;font-size:19px;background:transparent;border-color:transparent}#vmX{align-self:flex-start;margin:-4px -8px 0 0}.vmoment>div{flex:1}.vmoment .acts{align-items:center}#vmMore{color:var(--mute)}@media(max-width:900px){.vmoment{width:calc(100% - 12px);max-width:none;bottom:60px}.mapwrap:has(.roam.on,.dusk.on) .vmoment{bottom:auto;top:6px}}
 .wish .wi{line-height:0}.toast{top:auto;bottom:14px;z-index:6}.legend{display:none}.vstrip{max-width:calc(100% - 480px)}
 @media(max-width:900px){header{flex-wrap:wrap;gap:4px 6px;padding:4px 6px}.hd{flex:1;font-size:12px;max-width:none}#resBar{order:9;flex-basis:100%;gap:4px}.speed{gap:3px}.speed button{min-width:36px;padding:4px;font-size:13px}.speed button,#gearBtn{min-height:38px}.tabbar{gap:3px;padding:3px 4px calc(3px + env(safe-area-inset-bottom))}.tabbar button{flex:1 1 0;min-width:0;padding:4px 0;font-size:10px;min-height:48px}.tabbar i{font-size:19px}.win.dock,.win.dock.mid,.win.dock.alienwin{left:4px;right:4px;top:auto;bottom:4px;width:auto;max-height:64%}.focus{left:6px;right:6px;top:6px;width:auto;padding:6px 8px;gap:7px}.focus b{font-size:13.5px}.focus small{font-size:12px}.tools{top:auto!important;bottom:8px}.toast{width:max-content}.vstrip{top:84px;max-width:calc(100% - 20px)}.win .pane{padding:10px}.nds{gap:6px}.nd span{font-size:10.5px}.themes button{font-size:10px}.win .wh{padding:2px 4px 2px 12px}}
+/* the game's own icons (bakedres.js, tools/bake-resources) */
+.gi{display:inline-block;width:1.35em;height:1.35em;background:center/contain no-repeat;vertical-align:-.32em;flex:none}.tabbar .gi{width:32px;height:32px}.themes .gi{width:34px;height:34px}.focus .gi{width:44px;height:44px}.ji.gi{width:32px;height:32px}.ri .gi{width:26px;height:26px;vertical-align:middle}@media(min-width:901px){.rb{gap:5px;padding:3px 7px;flex:1 1 auto}.rb .rbar{min-width:14px}.rb b{flex:0 0 auto;font-size:13px}}.nd .gi{width:20px;height:20px;vertical-align:-5px}.speed .gi,#gearBtn .gi{width:22px;height:22px;vertical-align:middle}.rtab .gi{width:24px;height:24px}.nudges .gi{width:34px;height:34px}
+@media(max-width:900px){.tabbar .gi{width:27px;height:27px}.ri .gi{width:20px;height:20px}.focus .gi{width:36px;height:36px}.speed .gi,#gearBtn .gi{width:20px;height:20px}.nd .gi{width:17px;height:17px;vertical-align:-4px}}
 </style>
 </head>
 <body>
@@ -305,8 +308,8 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <h1>Anthroposphere</h1>
   <span class="hd" id="hDate">Year 1</span>
   <div id="resBar" class="resbar" aria-label="Day-to-day resources"></div>
-  <div class="speed" id="speed"><button data-s="0" title="Pause (space)" aria-label="Pause">❚❚</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button><button id="skipMeet" title="Skip to the next council">🌙</button></div>
-  <button id="gearBtn" aria-label="Settings" title="Settings">⚙</button>
+  <div class="speed" id="speed"><button data-s="0" title="Pause (space)" aria-label="Pause">❚❚</button><button data-s="1" class="on">1×</button><button data-s="2">3×</button><button data-s="3">12×</button><button id="skipMeet" title="Skip to the next council"><i class="gi gi-moon"></i></button></div>
+  <button id="gearBtn" aria-label="Settings" title="Settings"><i class="gi gi-gear"></i></button>
   <div class="gear" id="gear">
     <p class="gl" id="hRegion">Pick a region</p><p class="gl" id="hWeather">—</p><p class="gl" id="hLife" title="How your people live">—</p>
     <label>Show on the map <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></label>
@@ -337,12 +340,12 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="win dock " id="wPeople"><div class="wh"><b>Population</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pBand"></div></div>
     <div class="win dock mid" id="wStores"><div class="wh"><b>Stores</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
     <div class="win dock " id="wNotes"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
-    <div class="win dock alienwin" id="wLedger"><div class="wh"><b>🛸 Observatory · mission log of the watchers</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win dock alienwin" id="wLedger"><div class="wh"><b><i class="gi gi-ufo"></i> <span>Observatory · mission log of the watchers</span></b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
     <div class="win vwin" id="wVill" style="left:10px;top:56px"><div class="wh"><b>Villager</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pVill"></div></div>
   </section>
 </div>
-<nav class="tabbar" id="menu" aria-label="Windows"><button data-w="wBuild"><i>🛖</i><span>Build</span></button><button data-w="wRes"><i>💡</i><span>Research</span></button><button data-w="wPeople"><i>👥</i><span>Population</span></button><button data-w="wStores"><i>🧺</i><span>Stores</span></button><button data-w="wNotes"><i>📜</i><span>Notebook</span></button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world"><i>🛸</i><span>Observatory</span></button></nav>
+<nav class="tabbar" id="menu" aria-label="Windows"><button data-w="wBuild"><i class="gi gi-hut"></i><span>Build</span></button><button data-w="wRes"><i class="gi gi-idea"></i><span>Research</span></button><button data-w="wPeople"><i class="gi gi-people"></i><span>Population</span></button><button data-w="wStores"><i class="gi gi-basket"></i><span>Stores</span></button><button data-w="wNotes"><i class="gi gi-scroll"></i><span>Notebook</span></button><button data-w="wLedger" class="alien" title="Your instruments as an observer from another world"><i class="gi gi-ufo"></i><span>Observatory</span></button></nav>
 </div>
 
 <div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">

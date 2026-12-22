@@ -25,6 +25,14 @@ function rimTufts(g, px, py, rx, ry, z, salt) { // grass reaching over the edge,
 // the flat part of a spot (earth, crust, stones), drawn with the ground so trees and people stand on it, not under it
 function srcGround(g, i, x, y, cx, cy, z) {
   const s = srcOf(R, i); if (!s || z < 9) return; const f = clamp(srcFull(R, s), 0, 1), P = (u, v) => tp(cx, cy, z, u, v), Z = z * 1.6, sl = x * 31 + y;
+  const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
+  if (RESIM.ready) { const [px, py] = P(.5, .5); switch (s.k) {
+    case 'flintbed': softPatch(g, px, py, Z * .45, Z * .2, '222,216,198', .7, sl); lie('stone', 3, 60, .7, .2, .8); lie('flint', 2 + Math.round(8 * f), 61, 1.15, .24, .76); rimTufts(g, px, py, Z * .42, Z * .19, z, sl); return;
+    case 'claybank': softPatch(g, px, py, Z * .46, Z * .2, '132,100,70', .6, sl); softPatch(g, px, py, Z * .3 * (.5 + .5 * f), Z * .12 * (.5 + .5 * f), '170,122,88', .7, sl + 7); lie('clod', 2 + Math.round(9 * f), 62, 1.6, .2, .8); rimTufts(g, px, py, Z * .44, Z * .19, z, sl); return;
+    case 'ochre': softPatch(g, px, py, Z * .44, Z * .2, '150,70,42', .65, sl); softPatch(g, px, py, Z * .3 * (.35 + .65 * f), Z * .13 * (.35 + .65 * f), '200,92,52', .8, sl + 3); lie('ochre', 2 + Math.round(8 * f), 63, 1.4, .24, .76); rimTufts(g, px, py, Z * .42, Z * .19, z, sl); return;
+    case 'salt': for (const [u, v, k] of srcPts(x, y, 3, 66, .28, .72)) { const [qx, qy] = P(u, v); softPatch(g, qx, qy, Z * .16, Z * .07, '246,244,236', .8, sl + k); } lie('saltrock', 1 + Math.round(5 * f), 68, 1.3, .28, .72); return;
+    case 'gravel': softPatch(g, px, py, Z * .5, Z * .22, '196,186,160', .6, sl); lie('stone', 5 + Math.round(16 * f), 67, 1.05, .1, .9); return;
+  } }
   switch (s.k) {
     case 'flintbed': { const [px, py] = P(.5, .5); softPatch(g, px, py, Z * .45, Z * .2, '226,222,206', .75, sl); for (const [u, v, k] of srcPts(x, y, 2 + Math.round(6 * f), 61, .28, .72)) { const [qx, qy] = P(u, v), r = Z * (.03 + hash2(k, x, 62) * .03); ell(g, qx + r * .2, qy + r * .3, r * 1.2, r * .6, 'rgba(40,40,35,.25)'); ell(g, qx, qy, r * 1.15, r * .7, '#3c4150', hash2(k, x, 2)); ell(g, qx - r * .3, qy - r * .25, r * .5, r * .25, '#8a93a8'); ell(g, qx + r * .4, qy + r * .1, r * .4, r * .25, '#e8e4d8'); } rimTufts(g, px, py, Z * .42, Z * .19, z, sl); break; }
     case 'claybank': { const [px, py] = P(.5, .55), w = .5 + .5 * f; softPatch(g, px, py, Z * .46, Z * .2, '132,100,70', .6, sl); softPatch(g, px, py - Z * .01, Z * .3 * w, Z * .12 * w, '170,122,88', .7, sl + 7);
@@ -36,9 +44,28 @@ function srcGround(g, i, x, y, cx, cy, z) {
     case 'gravel': { const [px, py] = P(.5, .5); softPatch(g, px, py, Z * .5, Z * .22, '196,186,160', .6, sl); for (const [u, v, k] of srcPts(x, y, 4 + Math.round(14 * f), 67, .12, .88)) { const [qx, qy] = P(u, v), r = Z * (.022 + hash2(k, x, 68) * .03); ell(g, qx + r * .2, qy + r * .35, r * 1.1, r * .55, 'rgba(60,55,45,.35)'); ell(g, qx, qy, r, r * .62, ['#b9b2a2', '#a89f8c', '#c8c0ae', '#9c9688', '#8f8a7e'][k % 5]); ell(g, qx - r * .3, qy - r * .2, r * .4, r * .2, 'rgba(255,255,245,.35)'); } break; }
   }
 }
+// the spots that stand up from the ground, from the 3D models; false = this kind has none and is drawn below
+function drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter }) {
+  const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
+  const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (n > 1 && taken(u, v)) continue; const [qx, qy] = P(u, v); stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc); } return true; };
+  const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stampRes(g, name, px, py, z, sc); return true; };
+  switch (s.k) {
+    case 'pyrite': case 'malachite': return one(s.k, .5, .5, .85 + .4 * f);
+    case 'reeds': return many(winter ? 'reedsdry' : 'reeds', 2, 3 + Math.round(4 * f), 69, .82);
+    case 'nettles': case 'hemp': case 'flax': case 'dogbane': return many(winter ? 'stalksdry' : s.k, 2, 2 + Math.round(4 * f), 71, 1);
+    case 'yucca': return many('yucca', 2, 1 + Math.round(2 * f), 72, 1.05, .25, .75);
+    case 'meadow': return many(winter || (d > 150 && d < 270) ? 'meadowripe' : 'meadow', 2, 4 + Math.round(6 * f), 73, .62);
+    case 'snag': if (f > .2) many('twigs', 2, Math.round(3 * f), 88, .9, .25, .75); return one('snag', .5, .5, .9);
+    case 'deadwood': if (f > .25) one('fallen', .5, .5, 1.1); return many('twigs', 2, 1 + Math.round(3 * f), 74, .95);
+    case 'browncap': case 'palecap': return winter || many(s.k, 2, se === 2 ? 2 + Math.round(4 * f) : 1 + Math.round(f), 85, 1.25, .28, .72);
+    case 'tubers': return many(winter ? 'tubersdry' : 'tubers', 2, 2 + Math.round(3 * f), 86, 1);
+    case 'greens': return winter || many(se === 0 ? 'greens' : 'greenslate', 2, 2 + Math.round(4 * f), 87, 1);
+  } return false;
+}
 function drawSource(g, i, x, y, cx, cy, z) {
   const s = srcOf(R, i); if (!s || z < 9) return; const K = SRC_KINDS[s.k], f = clamp(srcFull(R, s), 0, 1), se = seasonOf(R), d = R.day % 360, autumn = d > 200 && d < 270, winter = se === 3;
   const P = (u, v) => tp(cx, cy, z, u, v), Z = z * 1.6, lw = Math.max(1, Z / 40); // drawn a bit larger than life so they read at the usual zoom
+  if (RESIM.ready && drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter })) return;
   g.lineWidth = lw;
   switch (s.k) {
     case 'flintbed': break; // drawn with the ground (srcGround)

@@ -138,12 +138,12 @@ function alienReports(R, b, A) {
 }
 // ---- arranged events: they never hand over a technique, they only put something in front of curious eyes
 const NUDGES = {
-  lightning: { icon: '⚡', name: 'A lightning strike', what: 'Lightning sets a tree alight near the camp, in plain sight.', why: 'Fire to look at, and maybe to carry home.' },
-  flood:     { icon: '🌊', name: 'A river flood', what: 'The river floods and strips a bank bare near the camp, showing sticky grey earth.', why: 'Clay for curious hands.' },
-  shiny:     { icon: '✨', name: 'A shiny stone', what: 'A brassy stone rolls out of a crumbling bank where the foragers pass.', why: 'Something strange to test.' },
-  dream:     { icon: '🌙', name: 'A strange dream', what: 'Someone dreams of the hardship the band feels most, over and over.', why: 'The question comes to the council sooner.' },
-  stars:     { icon: '🌠', name: 'Falling stars', what: 'A night of shooting stars that nobody will forget.', why: 'Watchers and dreamers think harder for a while.' },
-  herd:      { icon: '🦌', name: 'A wandering herd', what: 'A herd drifts close to the camp and lingers.', why: 'Hunters see their prey up close.' },
+  lightning: { icon: 'bolt', name: 'A lightning strike', what: 'Lightning sets a tree alight near the camp, in plain sight.', why: 'Fire to look at, and maybe to carry home.' },
+  flood:     { icon: 'wave', name: 'A river flood', what: 'The river floods and strips a bank bare near the camp, showing sticky grey earth.', why: 'Clay for curious hands.' },
+  shiny:     { icon: 'gem', name: 'A shiny stone', what: 'A brassy stone rolls out of a crumbling bank where the foragers pass.', why: 'Something strange to test.' },
+  dream:     { icon: 'moon', name: 'A strange dream', what: 'Someone dreams of the hardship the band feels most, over and over.', why: 'The question comes to the council sooner.' },
+  stars:     { icon: 'star', name: 'Falling stars', what: 'A night of shooting stars that nobody will forget.', why: 'Watchers and dreamers think harder for a while.' },
+  herd:      { icon: 'deer', name: 'A wandering herd', what: 'A herd drifts close to the camp and lingers.', why: 'Hunters see their prey up close.' },
 };
 function nudgeBlock(R, k) {
   const A = alienInit(R), b = R.band; if (!b || b.gone) return 'Nobody left to watch.';

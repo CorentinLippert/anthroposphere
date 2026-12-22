@@ -16,7 +16,19 @@ function heapSpots(b) { // which heap lies where, kept for as long as the camp s
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
   let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } const n = Math.round(f / (FOOD_PER_DAY * TICKS_PER_DAY)); if (f > 0) out.push({ k: 'food', n }); return out; }
 function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
-function drawHeap(g, k, n, px, py, z, seed) {
+// which baked heap a material uses; whatever is not listed goes by its kind
+const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
+const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish' };
+function drawHeapBaked(g, k, n, px, py, z, seed) {
+  const lv = n >= 27 ? 3 : n >= 13 ? 2 : n >= 6 ? 1 : 0;
+  if (k !== 'food') { const c = RAW[k] && RAW[k].cls; return stampRes(g, `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`, px, py, z, 1.05); }
+  const b = R.band, ks = Object.keys(b.food).filter(q => b.food[q] > 1e-6), tot = ks.reduce((a, q) => a + b.food[q], 0) || 1, m = Math.min(22, 3 + Math.round(n * 1.2)), L = [], w = z * [.09, .13, .17, .22][lv];
+  stampRes(g, 'h_mat_' + lv, px, py, z, 1.05);
+  for (const q of ks) for (let c = Math.max(1, Math.round(m * b.food[q] / tot)); c > 0; c--) L.push(FOOD_RES[q] || 'other');
+  const at = L.map((q, i) => { const a = i * 2.4 + seed, r = Math.sqrt((i + .4) / L.length); return [q, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, c) => p[2] - c[2]); // spread evenly on the leaves, the nearer ones in front
+  for (const [q, ox, oy] of at) stampRes(g, 'f_' + q, px + ox, py + oy, z, 1.15);
+}
+function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBaked(g, k, n, px, py, z, seed);
   const kind = k === 'food' ? 'food' : HEAP_KIND[k] || (RAW[k] && RAW[k].cls === 'fiber' ? 'sheaf' : RAW[k] && RAW[k].cls === 'stone' ? 'stones' : 'lump'), [lo, hi] = HEAP_COL[k] || (RAW[k] && RAW[k].col ? [shadeRGB(hexRGB(RAW[k].col), .7), RAW[k].col] : FIBRE_PLANTS[k] ? [shadeRGB(hexRGB(FIBRE_PLANTS[k].col), .7), FIBRE_PLANTS[k].col] : ['#6a5a40', '#a8926a']);
   const h = (a, c) => hash2(seed + a, c, 77), big = Math.min(1, Math.sqrt(n / 30)), w = z * (.12 + .2 * big), el = (x, y, a, c, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, c, 0, 0, 7); g.fill(); };
   const ln = (x1, y1, x2, y2, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };

@@ -21,7 +21,7 @@ function syncOverlays() {
   if ((b.fields || []).length) mine.push(['minN', 'Rich earth']); // once they have sown, they start to see which earth is rich
   const obs = [['picked', 'Food left for foragers'], ['herbC', 'Grass and herb carbon'], ['bioC', 'Tree carbon'], ['soilW', 'Soil water'], ['gw', 'Groundwater'], ['minN', 'Soil nitrogen'], ['rain', 'Rain today']];
   const sig = mine.map(m => m[0]).join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-  el.innerHTML = `<option value="none">None</option><optgroup label="Your people">${mine.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup><optgroup label="🛸 Observer instruments">${obs.map(([k, n]) => `<option value="x:${k}">${n}</option>`).join('')}</optgroup>`;
+  el.innerHTML = `<option value="none">None</option><optgroup label="Your people">${mine.map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</optgroup><optgroup label="Observer instruments">${obs.map(([k, n]) => `<option value="x:${k}">${n}</option>`).join('')}</optgroup>`;
   el.value = [...el.options].some(o => o.value === ui.overlay) ? ui.overlay : 'none'; ui.overlay = el.value;
 }
 
@@ -88,8 +88,8 @@ function refreshHub(force) {
     h += `<p class="note">Our rules: we watch, we do not teach. Now and then we may arrange something that looks like chance, to put a thing in front of curious eyes. The specimens still have to work it out themselves. Each event costs a charge, and too many coincidences get noticed.</p>`;
     h += `<div class="hstat"><span>Energy</span><b>${'◆'.repeat(full)}${part > .02 ? `<i style="opacity:${.25 + part * .6}">◆</i>` : ''}${'◇'.repeat(Math.max(0, NUDGE_MAX - full - (part > .02 ? 1 : 0)))}</b><small>${A.E >= NUDGE_MAX ? 'full' : `next charge in ${dur((1 - part) * NUDGE_RECHARGE)}`}</small></div>`;
     h += `<div class="hstat"><span>How much they suspect</span><b><i class="sus" style="width:${Math.min(100, A.notice / 2.4 * 100)}%"></i></b><small>beliefs so far: ${BELIEF_NAME[A.belief]}</small></div>`;
-    h += `<div class="nudges">${Object.entries(NUDGES).map(([k, N]) => { const why = nudgeBlock(R, k); return `<button data-n="${k}" ${why ? 'disabled' : ''} title="${esc(why || N.why)}"><span>${N.icon}</span><b>${esc(N.name)}</b><small>${esc(N.what)}</small><small class="why">${esc(why || N.why)}</small></button>`; }).join('')}</div>`;
-    if (A.used.length) h += `<p class="note">Arranged so far: ${A.used.map(u => `${NUDGES[u.k].icon} year ${Math.floor(u.d / 360) + 1}`).join(', ')}.</p>`;
+    h += `<div class="nudges">${Object.entries(NUDGES).map(([k, N]) => { const why = nudgeBlock(R, k); return `<button data-n="${k}" ${why ? 'disabled' : ''} title="${esc(why || N.why)}"><span>${gi(N.icon)}</span><b>${esc(N.name)}</b><small>${esc(N.what)}</small><small class="why">${esc(why || N.why)}</small></button>`; }).join('')}</div>`;
+    if (A.used.length) h += `<p class="note">Arranged so far: ${A.used.map(u => `${gi(NUDGES[u.k].icon)} year ${Math.floor(u.d / 360) + 1}`).join(', ')}.</p>`;
   } else if (hubTab === 'cons') h += ledgerHtml();
   else h += `<div class="log">${A.reports.map(r => `<div>Y${Math.floor(r.d / 360) + 1}: ${esc(r.t)}</div>`).join('') || '<div>Nothing to report yet.</div>'}</div>`;
   const sig = h + (hubTab === 'arrange' ? A.E.toFixed(2) : ''); if (el.dataset.sig === sig) return; el.dataset.sig = sig;

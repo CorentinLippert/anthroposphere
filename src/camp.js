@@ -8,7 +8,7 @@ function campTileOf(ux, uy) { const S = R.S; return clamp(Math.floor(uy), 0, S -
 function campClear(i) {
   const b = R.band; if (!b) return null; const S = R.S, x = i % S, y = (i / S) | 0, out = [];
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
-  near(b.camp, 1 + .45 * campLife(b));
+  near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   return out.length ? out : null;

@@ -270,7 +270,7 @@ function momMore(b) { const n = b.moments.length, t = n ? `${n} more to read` : 
 function showMoments() {
   const b = villB(); if (!b || !b.moments || !b.moments.length) return; const el = $('vMoment'); if (el.classList.contains('on')) { momMore(b); return; } // it stays until the player closes it
   const m = b.moments.shift(); const live = b.people.find(q => q.id === m.id), p = live || Object.assign({ v: null, mood: 0 }, m.snap);
-  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button><small id="vmMore"></small></div></div><button id="vmX" aria-label="Close" title="Close">×</button>`; momMore(b);
+  el.innerHTML = `<span class="vmface"></span><div><b>${m.title}</b><p>${m.text.replace(/\s*"([^"]+)"$/, ' <q>$1</q>')}</p><div class="acts">${live ? '<button class="primary" id="vmShow">Show me</button>' : ''}<button id="vmOk">OK</button><small id="vmMore"></small></div></div><button id="vmX" aria-label="Close" title="Close">×</button>`; momMore(b);
   const cv = faceCanvas(p, 72); if (m.dead) cv.style.filter = 'grayscale(1) brightness(.8)'; el.querySelector('.vmface').appendChild(cv);
   if (typeof sndMoment === 'function') sndMoment(m.kind);
   el.classList.add('on'); el.dataset.kind = m.kind;

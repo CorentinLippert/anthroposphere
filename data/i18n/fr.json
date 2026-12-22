@@ -806,6 +806,7 @@
 "Fish hook and gorge": "Hameçon et gorge",
 "Fish in the rivers": "Du poisson dans les rivières",
 "Fish in the whole valley": "Du poisson dans toute la vallée",
+"Fish: {}.": "Poisson : {}.",
 "Fisher": "Pêcheur",
 "Fishers bring back a fifth more.": "Les pêcheurs rapportent un cinquième de plus.",
 "Fishing": "Pêche",
@@ -1610,6 +1611,8 @@
 "Observation": "Observation",
 "Observation begins. {} specimens of the upright species are camped in the valley. They have no fire and no idea we are here. Good.": "L'observation commence. {} spécimens de l'espèce debout campent dans la vallée. Ils n'ont pas de feu et ignorent que nous sommes là. Bien.",
 "Observatory": "Observatoire",
+"Observatory · mission log of the watchers": "Observatoire · journal de mission des observateurs",
+"Observer instruments": "Instruments de l'observateur",
 "Observer instruments: {} kgC": "Instruments de l'observateur : {} kgC",
 "Observer instruments: {} °C · rain {} mm{}": "Instruments de l'observateur : {} °C · pluie {} mm{}",
 "Observer instruments: {}% of wild food left": "Instruments de l'observateur : {} % de nourriture sauvage restante",
@@ -4257,14 +4260,5 @@
 "· your camp": "· votre camp",
 "− Out": "− Sortie",
 "● agrees": "● d'accord",
-"● doubts": "● doute",
-"❤ Health": "❤ Santé",
-"🌊 {}. 🐟 Fish: {}.": "🌊 {}. 🐟 Poisson : {}.",
-"🍖 Food": "🍖 Nourriture",
-"🔥 Warmth": "🔥 Chaleur",
-"🛖 Shelter": "🛖 Abri",
-"🛡 Safety": "🛡 Sécurité",
-"🛸 Observatory": "🛸 Observatoire",
-"🛸 Observatory · mission log of the watchers": "🛸 Observatoire · journal de mission des observateurs",
-"🛸 Observer instruments": "🛸 Instruments de l'observateur"
+"● doubts": "● doute"
 }
