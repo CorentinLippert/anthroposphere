@@ -311,6 +311,16 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 /* the game's own icons (bakedres.js, tools/bake-resources) */
 .gi{display:inline-block;width:1.35em;height:1.35em;background:center/contain no-repeat;vertical-align:-.32em;flex:none}.tabbar .gi{width:32px;height:32px}.themes .gi{width:34px;height:34px}.focus .gi{width:44px;height:44px}.ji.gi{width:32px;height:32px}.ri .gi{width:26px;height:26px;vertical-align:middle}@media(min-width:901px){.rb{gap:5px;padding:3px 7px;flex:1 1 auto}.rb .rbar{min-width:14px}.rb b{flex:0 0 auto;font-size:13px}}.nd .gi{width:20px;height:20px;vertical-align:-5px}.speed .gi,#gearBtn .gi{width:22px;height:22px;vertical-align:middle}.rtab .gi{width:24px;height:24px}.nudges .gi{width:34px;height:34px}
 @media(max-width:900px){.tabbar .gi{width:27px;height:27px}.ri .gi{width:20px;height:20px}.focus .gi{width:36px;height:36px}.speed .gi,#gearBtn .gi{width:20px;height:20px}.nd .gi{width:17px;height:17px;vertical-align:-4px}}
+.cxhelp{position:static;transform:none;width:auto;margin:auto;font-size:13px}
+.cxscene{height:clamp(360px,48vh,520px)}
+.cxseat{padding:4px 2px;cursor:pointer}
+.cxseat::before{content:'';position:absolute;bottom:95%;height:16vh;max-height:85px;width:54px}
+.cxseat b{background:#091725e8;border:1px solid #779ba55c;padding:3px 8px;border-radius:20px}
+.cxseat small:empty{display:none}
+.cxseat.speaking b,.cxseat:hover b,.cxseat:focus-visible b{background:#ffcf80;color:#302011}
+.cxbub{top:8px;left:50%;transform:translateX(-50%);width:min(360px,74%);max-height:29%;overflow:auto}
+.cxbub button{padding:3px 9px;margin-left:8px;min-height:26px;font-size:13px;background:#52391f;color:#fff4d8}
+@media(max-width:600px){.cxseat b{padding:2px 4px}.cxseat::before{width:37px;height:53px}.cxbub{font-size:13px}}
 </style>
 </head>
 <body>
@@ -405,7 +415,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 <div class="modal" id="lab">
   <div class="sheet circ">
     <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="lClose">Close</button></div>
-    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div><div id="cxHelp" class="cxhelp"></div></div>
+    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div></div><div id="cxHelp" class="cxhelp"></div>
     <div class="cxgrid">
       <div class="cxcol"><h3>Laid by the fire</h3><div id="cxTopics"></div><h3 style="margin-top:12px">In the basket</h3><p class="note" style="margin:0 0 6px">What the band holds. Pick one to wonder what else it could be good for.</p><div id="cxBasket" class="cxbasket"></div></div>
       <div class="cxcol"><div class="cxsaidh"><h3>What is being said</h3><span class="spacer"></span><span class="note" id="cxAgreeT"></span><span class="cxbar"><i id="cxAgree"></i></span></div><div id="cxLog" class="cxlog"></div><button class="primary" id="cxNext">Let the next one speak</button></div>
