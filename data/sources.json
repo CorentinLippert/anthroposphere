@@ -27,5 +27,6 @@
   "meadow":    { "name": "Tall grass", "look": "a stand of tall grass with seed heads", "cat": "plant", "gives": { "grass": 1, "seeds": 1 }, "max": 60, "regen": 120, "where": "open", "dens": 0.06, "gap": 1, "cap": 45, "known": 1 },
   "deadwood":  { "name": "Fallen wood", "look": "dead branches and a fallen trunk", "cat": "plant", "gives": { "stick": 1, "log": 6 }, "max": 30, "regen": 15, "where": "oldwood", "dens": 0.12, "gap": 1, "cap": 60, "known": 1 },
   "tubers":    { "name": "Wild tubers", "look": "low feathery leaves over fat roots", "cat": "food", "food": { "roots": [0.7, 0.6, 1, 1.3], "greens": [0.4, 0.2, 0, 0] }, "where": "open", "dens": 0.3, "gap": 0, "cap": 400, "known": 1 },
-  "greens":    { "name": "Greens and shoots", "look": "soft young leaves and shoots", "cat": "food", "food": { "greens": [1.2, 0.9, 0.3, 0], "roots": [0.2, 0.3, 0.5, 0.7] }, "where": "greens", "dens": 0.2, "gap": 0, "cap": 300, "known": 1 }
+  "greens":    { "name": "Greens and shoots", "look": "soft young leaves and shoots", "cat": "food", "food": { "greens": [1.2, 0.9, 0.3, 0], "roots": [0.2, 0.3, 0.5, 0.7] }, "where": "greens", "dens": 0.2, "gap": 0, "cap": 300, "known": 1 },
+  "snag":      { "name": "Dead tree", "look": "a bare dead tree with dry branches at its foot", "cat": "plant", "gives": { "stick": 1 }, "max": 12, "regen": 5, "where": "forest", "dens": 0.015, "gap": 6, "cap": 26, "known": 1 }
 }

@@ -99,15 +99,8 @@ function drawCamp(g, cx, cy, z, t) {
         const [mx, my] = P(u, v); g.strokeStyle = hide ? '#b7895c' : dry ? '#d6c486' : '#c3c97a'; g.lineWidth = Math.max(1, z / 80);
         g.beginPath(); for (let q = 0; q < 7; q++) { const [px, py] = pts[(q * 2 + k) % 14]; g.moveTo(px * .55 + mx * .45, py * .55 + my * .45); g.lineTo(px * .3 + mx * .7 + z * .01, py * .3 + my * .7 - z * .02); } g.stroke();
         const [hx, hy] = P(u + tu * L * .7, v + tv * L * .7); g.fillStyle = hide ? '#a77b52' : dry ? '#a08e50' : '#87964c'; g.beginPath(); g.ellipse(hx, hy - z * .015, z * .05, z * .03, 0, 0, 7); g.fill(); }); } } // a rolled-up bundle for a pillow
-  // the woodpile: logs stacked with their cut ends showing, a heap of dead branches beside
-  const wp = spot([.9, .18], [.15, .9], [.95, .95], [.1, .1]); if (wp && (it.log || 0) + (it.stick || 0) > 0) add(wp[0], wp[1], () => {
-    const [px, py] = P(wp[0], wp[1]), nl = Math.min(6, Math.ceil((it.log || 0) / 2)), ns = Math.min(10, Math.ceil((it.stick || 0) / 4)), r = z * .04;
-    g.strokeStyle = '#6b4a2c'; g.lineWidth = Math.max(1.2, z * .018); g.lineCap = 'round';
-    for (let k = 0; k < ns; k++) { const ox = (hash2(x, k, 930) - .5) * z * .22 - z * .12, oy = (hash2(y, k, 931) - .5) * z * .07 + z * .04, a = (hash2(k, x, 932) - .5) * .9; g.beginPath(); g.moveTo(px + ox - Math.cos(a) * z * .1, py + oy - Math.sin(a) * z * .05 - k * z * .004); g.lineTo(px + ox + Math.cos(a) * z * .1, py + oy + Math.sin(a) * z * .05 - k * z * .004); g.stroke(); }
-    let k = 0; for (let row = 0; k < nl; row++) for (let c = 0; c < 3 - row && k < nl; c++, k++) { const lx = px + (c - (2 - row) / 2) * r * 2.1, ly = py - row * r * 1.8;
-      g.fillStyle = '#5b3e24'; g.beginPath(); g.moveTo(lx, ly - r); g.lineTo(lx + z * .14, ly - r - z * .07); g.lineTo(lx + z * .14, ly + r - z * .07); g.lineTo(lx, ly + r); g.fill();
-      g.fillStyle = '#c9a56e'; g.beginPath(); g.arc(lx, ly, r, 0, 7); g.fill(); g.strokeStyle = '#9a7748'; g.lineWidth = 1; g.beginPath(); g.arc(lx, ly, r * .5, 0, 7); g.stroke(); }
-  });
+  // the heaps: branches, stones, straw, food and all the rest (piles.js)
+  campHeaps(b, P, z, (u, v, f) => add(u, v, () => f(g)));
   // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
   const knap = (it.flint || 0) + (it.pebble || 0) > 0 || (b.techs && b.techs.length) || (b.caps.cut || 0) > 0;
   const kp = spot([.2, .82], [.85, .15], [.1, .3], [.9, .9]); if (knap && kp) add(kp[0], kp[1], () => {

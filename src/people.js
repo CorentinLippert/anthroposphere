@@ -61,7 +61,7 @@ function stepPeople(dt) {
     if (v.st === 'rest' || v.st === 'work' && !v.tx) { if (v.t <= 0) { [v.tx, v.ty] = workSpot(b, p); v.st = 'go'; } else goTo(seat[0], seat[1], walk); return; }
     if (v.st === 'go') { if (moving && goTo(v.tx, v.ty, walk)) { v.st = 'work'; v.t = 3 + Math.random() * 5; } return; }
     if (v.st === 'work') { if (v.t <= 0) { v.st = 'back'; v.carry = p.role; } return; }
-    if (v.st === 'back') { if (moving && goTo(seat[0], seat[1], walk * .85)) { v.st = 'rest'; v.carry = null; v.t = 1.5 + Math.random() * 3; } }
+    if (v.st === 'back') { const to = v.carry && dropSpot(b, p) || seat; if (moving && goTo(to[0], to[1], walk * .85)) { if (v.carry) carryHome(b, p); v.st = 'rest'; v.carry = null; v.t = 1.5 + Math.random() * 3; } }
   });
 }
 function personLook(b, p, k) {

@@ -51,7 +51,7 @@ function pathInit(R) {
     for (const k in b.items) { const n = Math.max(0, b.items[k] - ({ stick: 1, pebble: 1 }[k] || 0)); b.items[k] -= n; b.C -= RAW[k].C * n; R.litC[valley] += RAW[k].C * n; }
     const fk = b.foodC * .6; for (const k in b.food) { const f = b.food[k] * .6; b.food[k] -= f; } b.foodC -= fk; b.C -= fk; R.litC[valley] += fk;
     if (typeof FINDS !== 'undefined' && FINDS.fungus) { const e = b.finds.fungus || (b.finds.fungus = { n: 0, tests: {}, known: false, day: 0 }); e.n += 1; e.known = true; e.C = (e.C || 0) + FINDS.fungus.C; b.C += FINDS.fungus.C; R.litC[valley] -= FINDS.fungus.C; } // the soaked fungus from the fire horn
-    b.jobs = { forage: 5, hunt: 0, fish: 0, gather: 1, craft: 0, fire: 0 };
+    b.jobs = { forage: 4, hunt: 0, fish: 0, gather: 2, craft: 0, fire: 0 };
     b.fire.lit = false; b.know.sawFire = true; b.known.fireLost = 1; b.goal = -1; b.foundPlace = true;
     R.others = [{ kind: 'clan', name: 'The old clan', camp: old, pop: 16 + left, fire: true, fed: 1, hungry: 0, born: 0 }];
     R.msgs = [];
