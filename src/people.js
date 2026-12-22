@@ -27,16 +27,19 @@ function workSpot(b, p) {
   }
   return [cx + .5, cy + .5];
 }
+// A calm walk covers a bit less than one body height a second. Faster game speeds hurry it along, and the pauses with it.
+const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
   const b = R.band; if (!b || b.gone) return; assignRoles(b);
-  const moving = ui.speed > 0, walk = 1.1 * (moving ? 1 + (ui.speed - 1) * .5 : 0);
+  const moving = ui.speed > 0, rush = HURRY[ui.speed] || 0;
   if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
   const n = b.people.length;
   b.people.forEach((p, k) => {
     if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
-    v.t -= moving ? dt : 0;
-    const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * 9; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const walk = WALK * rush * (.9 + hash2(p.id, 28, 1) * .2); // everybody has a pace of their own
+    v.t -= dt * rush;
+    const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
     if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
@@ -46,10 +49,10 @@ function stepPeople(dt) {
       const k = P.indexOf(cur); if (k >= v._pk) v._pk = k + 1;
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       const n = P[v._pk]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
-    if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt); return; }
+    if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
     if (v.carry === 'build') v.carry = null; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
-      if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 1 + Math.random() * 3; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
+      if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 4 + Math.random() * 6; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
     }
     if (p.role === 'craft' || p.role === 'fire' || p.role === 'idle') {
@@ -59,9 +62,9 @@ function stepPeople(dt) {
     }
     // workers who go out: go → work → back → rest
     if (v.st === 'rest' || v.st === 'work' && !v.tx) { if (v.t <= 0) { [v.tx, v.ty] = workSpot(b, p); v.st = 'go'; } else goTo(seat[0], seat[1], walk); return; }
-    if (v.st === 'go') { if (moving && goTo(v.tx, v.ty, walk)) { v.st = 'work'; v.t = 3 + Math.random() * 5; } return; }
+    if (v.st === 'go') { if (moving && goTo(v.tx, v.ty, walk)) { v.st = 'work'; v.t = 6 + Math.random() * 8; } return; }
     if (v.st === 'work') { if (v.t <= 0) { v.st = 'back'; v.carry = p.role; } return; }
-    if (v.st === 'back') { const to = v.carry && dropSpot(b, p) || seat; if (moving && goTo(to[0], to[1], walk * .85)) { if (v.carry) carryHome(b, p); v.st = 'rest'; v.carry = null; v.t = 1.5 + Math.random() * 3; } }
+    if (v.st === 'back') { const to = v.carry && dropSpot(b, p) || seat; if (moving && goTo(to[0], to[1], walk * .85)) { if (v.carry) carryHome(b, p); v.st = 'rest'; v.carry = null; v.t = 3 + Math.random() * 5; } }
   });
 }
 function personLook(b, p, k) {

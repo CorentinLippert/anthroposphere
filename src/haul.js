@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- what comes home, and what lies out in the rain
 // The model counts a thing as gathered at once; on the map someone still has to carry it in. b.haul holds what each
 // kind of worker is bringing, until one of them reaches camp: only then does the heap grow and a "+3" show.
-const HAUL_LATE = 12; // ticks: whatever nobody was seen carrying by then is simply there
+const HAUL_LATE = 24; // ticks: whatever nobody was seen carrying by then is simply there
 function haulAdd(R, b, role, k, n) { if (!(n > 0)) return; const h = b.haul || (b.haul = {}), r = h[role] || (h[role] = { t: R.day, it: {} }); r.it[k] = (r.it[k] || 0) + n; }
 function haulTake(b, role) { const r = b.haul && b.haul[role]; if (!r) return null; delete b.haul[role]; return r.it; }
 function haulStep(R, b) { for (const k in b.haul || {}) if (R.day - b.haul[k].t > HAUL_LATE || b.trek) delete b.haul[k]; }
