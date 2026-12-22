@@ -4,9 +4,16 @@
 const CX_DISC_COL = { craft: '#5fb2e3', weapons: '#d07a5a', build: '#c9a46a', hunt: '#e8664f', gather: '#86bb5c', fish: '#6ac0c0', wood: '#a07a48', music: '#e6a0d0', story: '#f2d06a', thought: '#b9a8f0', nature: '#c9a0e0', spirit: '#efe6c8', heal: '#9fd36b' };
 function cxState() { return ui.cx = ui.cx || { T: null, wh: false, seen: 0 }; }
 // where each adult sits, as fractions of the scene (the same numbers place the canvas figures and the name buttons)
-function cxSeats(b) { const ad = cAdults(b).slice(0, 16), n = ad.length, out = [];
-  ad.forEach((p, k) => { const gap = .5, a = Math.PI * 1.5 + gap + (n > 1 ? k / (n - 1) : .5) * (Math.PI * 2 - 2 * gap), c = Math.cos(a), s = Math.sin(a); // nobody sits right behind the flames
-    out.push({ p, x: .5 + c * (.37 - .105 * s), y: .62 + s * .21, front: s > .35, sc: .82 + .42 * (s + 1) / 2 }); });
+// A wide scene with few people keeps an even turn around the fire. On a narrow scene, or with many people, seats are spread
+// at equal distances along a larger ring, so that the names under them stay apart.
+function cxSeats(b, W, H) { const ad = cAdults(b).slice(0, 16), n = ad.length, out = [], tight = W < 600, many = n > 8, gap = .5, a0 = Math.PI * 1.5 + gap, span = Math.PI * 2 - 2 * gap;
+  const at = a => { const c = Math.cos(a), s = Math.sin(a); return tight ? [.5 + c * (many ? .405 : .37 - .06 * s), .62 + s * (many ? .27 : .23)] : many ? [.5 + c * .42, .62 + s * .24] : [.5 + c * (.37 - .105 * s), .62 + s * .21]; };
+  let turn = k => a0 + (n > 1 ? k / (n - 1) : .5) * span;
+  if (tight || many) { const N = 240, len = [0]; let [px, py] = at(a0); for (let i = 1; i <= N; i++) { const [x, y] = at(a0 + i / N * span); len.push(len[i - 1] + Math.hypot((x - px) * W, (y - py) * H)); px = x; py = y; }
+    turn = k => { const d = (n > 1 ? k / (n - 1) : .5) * len[N], i = Math.max(1, len.findIndex(v => v >= d - 1e-6)); return a0 + (i - 1 + (d - len[i - 1]) / (len[i] - len[i - 1])) / N * span; }; }
+  const small = tight && many ? .72 : many ? .85 : 1;
+  ad.forEach((p, k) => { const a = turn(k), s = Math.sin(a), [x, y] = at(a); // nobody sits right behind the flames
+    out.push({ p, x, y, front: s > .35, sc: (.82 + .42 * (s + 1) / 2) * small }); });
   return out; }
 function cxBase(H) { return Math.max(13, Math.min(26, H / 19)); }
 function cxTopicObj(R, b) { const S = cxState(), tk = cTalk(b); if (!tk) return null; if (S.T && S.T.id === tk.id) return S.T;
@@ -71,7 +78,7 @@ function drawCircleScene(cv, b) {
   g.strokeStyle = '#5a3a20'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 26, fy + 4); g.lineTo(fx + 24, fy - 6); g.moveTo(fx - 24, fy - 6); g.lineTo(fx + 26, fy + 4); g.stroke();
   if (lit) flame(g, fx, fy - 2, Math.max(48, H * .2), still ? 0 : t); else { g.fillStyle = 'rgba(200,80,30,.35)'; g.beginPath(); g.ellipse(fx, fy, 14, 4, 0, 0, 7); g.fill(); }
   const tk = cTalk(b), S = cxState(), spk = tk && tk.shown ? tk.beats[tk.shown - 1] : null, base = cxBase(H);
-  const seats = cxSeats(b).sort((x, y) => x.y - y.y);
+  const seats = cxSeats(b, W, H).sort((x, y) => x.y - y.y);
   for (const st of seats) { const p = st.p, x = st.x * W, y = st.y * H, s = base * st.sc, d = x < fx ? 1 : -1, L = personLook(b, p, b.people.indexOf(p)), talking = spk && spk.pid === p.id && !still;
     const active = spk && spk.pid === p.id && !tk.done;
     const bob = still ? 0 : talking ? Math.sin(t * 9) * 1.5 : Math.sin(t*2+x)*.8;
@@ -118,7 +125,7 @@ function renderCircle() {
   // who sits where, and which side they take
   const st = T && judged ? cStances(R, b, T) : {}, spoke = new Map(); if (tk) tk.beats.slice(0, tk.shown).forEach(x => x.pid != null && spoke.set(x.pid, x.s));
   S.hover=null; const seatsEl = $('cxSeats'); seatsEl.innerHTML = '';
-  for (const s of cxSeats(b)) { const p = s.p, en = p.enl ? Object.keys(p.enl) : [];
+  const scn = $('cxScene'); scn.classList.toggle('crowd', cAdults(b).length > 8); scn.classList.toggle('packed', cAdults(b).length > 12); for (const s of cxSeats(b, scn.clientWidth, scn.clientHeight)) { const p = s.p, en = p.enl ? Object.keys(p.enl) : [];
     let side = judged && (tk.done || all) ? st[p.id] : spoke.get(p.id) || ''; if (side === 'calm' && spoke.get(p.id) === 'yes') side = 'yes';
     const can = S.wh && judged && open && all && side !== 'yes', bt = document.createElement('button');
     bt.className = 'cxseat ' + (side || '') + (can ? ' can' : '') + (S.wh && !can ? ' dim' : ''); bt.style.left = s.x*100+'%'; bt.style.top = s.y*100+'%';
@@ -126,6 +133,7 @@ function renderCircle() {
     bt.classList.toggle('speaking',!!current);
     bt.onpointerenter=bt.onfocus=()=>S.hover=p.id;
     bt.onpointerleave=bt.onblur=()=>{if(S.hover===p.id) S.hover=null;};
+    bt.classList.toggle('quiet', !side || side === 'calm');
     const txt = side === 'yes' ? '● agrees' : side === 'doubt' ? '● doubts' : en.length ? 'wise in ' + DISC[en[0]].name.toLowerCase() : '· listens';
     bt.innerHTML = `<b>${esc(nameOf(R, p))}</b><small>${side || en.length ? esc(txt) : current ? '•••' : ''}</small>`; bt.title = can ? 'Whisper to ' + nameOf(R, p) : nameOf(R, p) + (en.length ? ', ' + en.map(d => DISC[d].who).join(', ') : '');
     bt.onclick = () => { if (!can) { if (!S.wh && open) {
@@ -143,14 +151,15 @@ function renderCircle() {
       if (!S.wh && typeof selectVillager === 'function') { closeLab(); selectVillager(p); } return; } const r = cWhisper(R, b, T, p); S.wh = false; if (r.why) toast(r.why); renderCircle(); refreshTalk(true); };
     seatsEl.appendChild(bt); }
   // what lies in the middle, and the speech bubble
-  const mid = $('cxMid'); mid.innerHTML = ''; mid.style.top = 'calc(62% + 22px)'; if (T && open) { mid.appendChild(T.kind === 'find' ? iconCanvas(T.k, 44) : cxTopicIcon(T, 44)); const tt = T.kind === 'find' ? itemName(T.k) : T.title; mid.insertAdjacentHTML('beforeend', `<span>${esc(tt.length > 40 ? tt.slice(0, 38) + '…' : tt[0].toUpperCase() + tt.slice(1))}</span>`); }
-  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null, seat = beat && cxSeats(b).find(s => s.p.id === beat.pid);
+  const mid = $('cxMid'); mid.innerHTML = ''; mid.style.top = 'calc(62% + 22px)'; if (T && open) { mid.appendChild(T.kind === 'find' ? iconCanvas(T.k, 44) : cxTopicIcon(T, 44)); }
+  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null;
   if (beat && open) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
     if(!all){
       const next=document.createElement('button');next.textContent='▶';next.setAttribute('aria-label',$('cxNext').textContent);
       next.onclick=()=>{$('cxNext').click();$('cxBubble').querySelector('button')?.focus();};bub.append(next);
     } } else bub.className = 'cxbub';
-  $('cxHelp').textContent = tk && !tk.done ? '' : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
+  const tt = T && open ? (T.kind === 'find' ? itemName(T.k) : T.title) : ''; // while they talk, the strip under the scene names the topic, clear of the people
+  $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
   for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
