@@ -19795,6 +19795,23 @@ function stepBuilder(b, p, v, seat, goTo, sp) {
 function drawCarried(g, v, x, y, s, d) { if (v.cway === 'long') { const L = cam.z * SB.m * (v.cm === 'log' ? 1.7 : 1.2), w = Math.max(1.4, s * (v.cm === 'log' ? .32 : .16)); g.strokeStyle = v.cm === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - L * .9, y + L * .12); g.lineTo(x + L * .9, y - L * .12); g.stroke(); return; }
   const c = SH_COL[v.cm] || ['#8a6a3c', '#a88850']; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s * .55 * d, y + s * .5, s * .62, s * .42, 0, 0, 7); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 1; g.beginPath(); for (let q = -2; q <= 2; q++) { g.moveTo(x + s * (.2 + .02 * q) * d, y + s * (.5 + q * .12)); g.lineTo(x + s * 1 * d, y + s * (.45 + q * .12)); } g.stroke(); }
 if (window.__game) Object.assign(window.__game, { startPlacing, placeTo, endPlacing, openShelterCard, refreshBuild, shMend, sbStorm, sbById, sbAdd, sbDrop, shNew, shTop, shFrame, addItem, sbBuilders, sbExtendDesign, stepDay, sbRip, sbRefresh }); // for tests
+// ---------------------------------------------------------------- PREVIEW ONLY, never merge into the game:
+// the band starts with an accepted shelter design and its material, and one storm comes once the shelter stands.
+{ let step = 0;
+  const demo = setInterval(() => {
+    if (!R || !R.band) return; const b = R.band;
+    if (step === 0) { step = 1; setTimeout(() => {
+      b.stayPut = true; openWin('wPeople', true); $('wPeople').classList.remove('on'); syncMenu();
+      const d = shNew(b, nameOf(R, b.people[0]), 0), n = 6, r = 1.7;
+      for (let k = 0; k < n; k++) { const a = k / n * Math.PI * 2; d.parts.push({ id: ++d.nid, k: 'pole', x: Math.cos(a) * r, y: Math.sin(a) * r, tx: 0, ty: 0 }); }
+      d.parts.push({ id: ++d.nid, k: 'tie', x: 0, y: 0, z: shTop(d.parts[0])[2] });
+      shFrame(d, b.caps).faces.forEach(f => { if (f.mid[0] <= 1) d.cov[f.key] = ['grass', 'grass']; });
+      d.council = 'yes'; d.councilV = JSON.stringify([d.parts, d.cov]);
+      addItem(b, 'pole', 14); addItem(b, 'grass', 160); addItem(b, 'sinew', 8); setSpeed(3); startPlacing(d); step = 2;
+    }, 900); }
+    const s = (b.shelters || [])[0];
+    if (step === 2 && s && !s.isNew && !b.storm) { b.storm = { day: R.day, w: .85 }; msg(R, 'A heavy storm comes in from the west.', 'warn'); step = 3; clearInterval(demo); }
+  }, 300); }
 // ---------------------------------------------------------------- resources at a glance (top bar) and the Resources page
 const TIER_NAME = ['', 'as found', 'prepared', 'made'];
 function resNums(b) {
