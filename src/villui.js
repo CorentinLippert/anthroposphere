@@ -34,7 +34,7 @@ function villClick(e, t) {
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
+map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
