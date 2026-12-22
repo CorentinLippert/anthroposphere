@@ -1,0 +1,111 @@
+<!doctype html><canvas id="c"></canvas><script id="f" type="x">
+// A person sitting on the ground, as a signed distance field, lit by the fire in front of them and a little moonlight.
+precision highp float; uniform vec2 res; uniform float yaw,gest,beard,hairStyle,build,pose,fur,age,fem; uniform vec3 skinC,hairC,clothC;
+float h3(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(h3(i),h3(i+vec3(1,0,0)),f.x),mix(h3(i+vec3(0,1,0)),h3(i+vec3(1,1,0)),f.x),f.y),mix(mix(h3(i+vec3(0,0,1)),h3(i+vec3(1,0,1)),f.x),mix(h3(i+vec3(0,1,1)),h3(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float sm(float a,float b,float k){float h=max(k-abs(a-b),0.)/k;return min(a,b)-h*h*k*.25;}
+float el(vec3 p,vec3 r){float a=length(p/r),b=length(p/(r*r));return a*(a-1.)/b;}
+float cp(vec3 p,vec3 a,vec3 b,float r,float s){vec3 q=p-a,d=b-a;float h=clamp(dot(q,d)/dot(d,d),0.,1.);return length(q-d*h)-mix(r,s,h);}
+vec3 HD; // head space
+vec2 mn(vec2 a,vec2 b){return a.x<b.x?a:b;}
+vec2 map(vec3 p){
+  float w=build; vec3 q=p; float lean=age*.1+.07; q.z-=lean*q.y*q.y*1.3; q.y+=age*.03*smoothstep(.3,.7,q.y); // the back bends forward
+  vec3 a=vec3(abs(q.x),q.yz);
+  float bulk=length(p-vec3(0,.4,.1))-.75; if(bulk>.3) return vec2(bulk,0.);
+  // torso
+  float to=el(q-vec3(0,.44,0),vec3(.15*w,.175,.1)); to=sm(to,el(q-vec3(0,.26,.01),vec3(.125*w,.15,.095)),.09); to=sm(to,el(q-vec3(0,.11,-.01),vec3(.165,.12,.125)),.09);
+  to=sm(to,cp(a,vec3(.03,.60,-.01),vec3(.165*w,.555,0),.045,.056),.05);
+  float body=sm(to,cp(q,vec3(0,.58,-.01),vec3(0,.69,.015),.052,.046),.045);
+  // legs
+  vec3 kR,aR,kL,aL; float cr=.0;
+  if(pose<.5){kR=vec3(.30,.13,.25);aR=vec3(-.04,.05,.37);kL=vec3(-.30,.13,.25);aL=vec3(.08,.06,.28);}
+  else{kR=vec3(.17,.42,.24);aR=vec3(.13,.05,.33);kL=vec3(-.31,.11,.23);aL=vec3(.02,.05,.31);}
+  vec3 hR=vec3(.09,.11,.03),hL=vec3(-.09,.11,.03);
+  float tR=cp(p,hR,kR,.092,.058),tL=cp(p,hL,kL,.092,.058);
+  float leg=min(sm(tR,cp(p,kR,aR,.054,.033),.03),sm(tL,cp(p,kL,aL,.054,.033),.03));
+  leg=min(leg,sm(cp(p,mix(kR,aR,.3)-vec3(0,.012,.012),mix(kR,aR,.55),.046,.034),leg,.03));
+  vec3 fR=pose<.5?vec3(-.13,.03,.36):vec3(.14,.028,.45),fL=pose<.5?vec3(.17,.035,.25):vec3(.1,.03,.36);
+  leg=sm(leg,cp(p,aR-vec3(0,.012,0),fR,.034,.024),.025); leg=sm(leg,cp(p,aL-vec3(0,.012,0),fL,.034,.024),.025);
+  body=sm(body,leg,.03);
+  // arms
+  vec3 sR=vec3(.185*w,.55,.03),sL=vec3(-.185*w,.55,.03),eR,wR,eL,wL,nR,nL;
+  eL=vec3(-.27,.34,.10);wL=vec3(-.24,.20,.27);nL=vec3(-.2,.17,.33);
+  if(gest>.5){eR=vec3(.27,.36,.2);wR=vec3(.23,.53,.39);nR=vec3(.22,.58,.44);}
+  else if(pose<.5){eR=vec3(.27,.34,.10);wR=vec3(.2,.19,.27);nR=vec3(.13,.17,.32);}
+  else{eR=vec3(.25,.42,.17);wR=vec3(.14,.47,.34);nR=vec3(.08,.45,.4);}
+  float am=mix(1.,.86,fem);
+  float ar=min(sm(cp(p,sR,eR,.05*am,.038*am),cp(p,eR,wR,.039*am,.025*am),.025),sm(cp(p,sL,eL,.05*am,.038*am),cp(p,eL,wL,.039*am,.025*am),.025));
+  ar=sm(ar,el(p-sR,vec3(.057*am)),.03);ar=sm(ar,el(p-sL,vec3(.057*am)),.03);
+  vec3 dr=normalize(nR-wR); float ha=cp(p,wR,nR,.024,.028);
+  if(gest>.5){for(int i=0;i<4;i++){float f=float(i)-1.5;ha=sm(ha,cp(p,nR+vec3(f*.014,0,0),nR+vec3(f*.026,.062-abs(f)*.006,.035),.0095,.007),.01);}ha=sm(ha,cp(p,nR-vec3(.02,.01,0),nR+vec3(-.06,.02,.02),.01,.008),.012);}
+  else ha=sm(ha,cp(p,nR,nR+dr*.05-vec3(0,.02,0),.022,.012),.02);
+  ha=min(ha,sm(cp(p,wL,nL,.024,.028),cp(p,nL,nL+vec3(.02,-.03,.045),.022,.012),.02));
+  ar=sm(ar,ha,.02); body=sm(body,ar,.018);
+  // head: skull, jaw, cheek bones, brow, nose, ears, sockets
+  vec3 h=q-vec3(0,.785,.035); float ti=.12+age*.1; h.yz=mat2(cos(ti),sin(ti),-sin(ti),cos(ti))*h.yz; HD=h; vec3 ah=vec3(abs(h.x),h.yz);
+  float hd=el(h-vec3(0,.025,-.012),vec3(.074,.085,.094)); hd=sm(hd,el(h-vec3(0,-.042,.028),vec3(.051,.062,.056)),.045);
+  hd=sm(hd,el(h-vec3(0,-.088,.058),vec3(.024,.017,.02)),.03); hd=sm(hd,el(ah-vec3(.042,-.018,.055),vec3(.02,.016,.018)),.02);
+  hd=sm(hd,cp(ah,vec3(.012,.026,.078),vec3(.046,.026,.06),.011,.009),.014);
+  hd=max(hd,-el(ah-vec3(.03,.006,.088),vec3(.018,.011,.016))+0.); hd=sm(hd,el(ah-vec3(.03,.005,.068),vec3(.0135)),.006);
+  hd=sm(hd,cp(h,vec3(0,.018,.078),vec3(0,-.022,.099),.0085,.0125),.012); hd=sm(hd,el(ah-vec3(.011,-.026,.088),vec3(.009,.007,.01)),.008);
+  hd=sm(hd,el(h-vec3(0,-.05,.082),vec3(.024,.0065,.011)),.006); hd=sm(hd,el(h-vec3(0,-.062,.078),vec3(.021,.0075,.012)),.006); hd=max(hd,-el(h-vec3(0,-.0555,.094),vec3(.024,.0024,.012)));
+  hd=sm(hd,el(ah-vec3(.075,-.005,-.008),vec3(.009,.027,.016)),.008);
+  body=sm(body,hd,.022); vec2 r=vec2(body,1.);
+  // hair
+  float st=ns(vec3(h.x*90.,h.y*22.,h.z*90.)),lo=ns(h*24.);
+  float line=.066-.09*smoothstep(.02,-.05,h.z)-smoothstep(.0,-.07,h.z)*.03; // where the hair starts, lower toward the neck
+  float hr=el(h-vec3(0,.031,-.016),vec3(.085,.091,.103))-.008*st-.01*lo; hr=max(hr,line-h.y+.012*lo-(ah.x>.05?.03:0.)*step(h.z,.045));
+  if(hairStyle>.5&&hairStyle<1.5){ // long, loose, down the back
+    float l=el(h-vec3(0,-.07,-.062),vec3(.094,.165,.058))-.014*lo-.008*st; l=min(l,cp(ah,vec3(.076,.02,-.01),vec3(.088,-.15,.0),.02,.022)-.01*st); hr=sm(hr,l,.04);}
+  if(hairStyle>1.5&&hairStyle<2.5){ // tied at the neck
+    hr=sm(hr,cp(h,vec3(0,-.02,-.1),vec3(0,-.2,-.1),.03,.016)-.01*st,.03);}
+  if(hairStyle>2.5){float l=cp(ah,vec3(.05,.0,-.06),vec3(.07,-.09,-.04),.04,.028)-.01*lo-.008*st; hr=sm(hr,l,.04);} // to the shoulders
+  if(beard>.01){float b=el(h-vec3(0,-.075-.03*beard,.045),vec3(.056,.045+.04*beard,.05))-.008*st-.008*lo; b=sm(b,cp(ah,vec3(.066,-.01,.01),vec3(.045,-.07,.045),.012,.02)-.004*st,.02); b=sm(b,cp(ah,vec3(.004,-.041,.094),vec3(.028,-.058,.08),.007,.007),.01); b=max(b,-el(h-vec3(0,-.056,.098),vec3(.019,.007,.02))); hr=min(hr,b);}
+  r=mn(r,vec2(hr,2.));
+  // a hide wrapped around the body and over one shoulder
+  float fo=.008*sin(q.y*38.+q.x*24.+4.*ns(q*9.))+.012*ns(q*13.);
+  float cl=to-.017-fo; cl=max(cl,(q.y-.8*q.x-.475)*.78);
+  float sk=min(cp(p,hR,mix(hR,kR,.74),.112,.088),cp(p,hL,mix(hL,kL,.74),.112,.088)); sk=sm(sk,el(p-vec3(0,.10,.14),vec3(.17,.075,.17)),.06)-.6*fo; cl=sm(cl,sk,.05);
+  cl=sm(cl,cp(q,vec3(.13,.60,.0),vec3(.16,.55,.045),.035,.035),.03);
+  r=mn(r,vec2(cl,3.));
+  float be=max(abs(q.y-.235-.02*q.x)-.011,to-.036); r=mn(r,vec2(be*.8,5.)); // a cord at the waist
+  if(fur>.5){ // a fur over the shoulders and down the back
+    float fr=.02*ns(vec3(q.x*85.,q.y*26.,q.z*85.))+.02*ns(vec3(q.x*30.,q.y*16.,q.z*30.));
+    float ck=cp(q,vec3(0,.12,-.05),vec3(0,.5,-.02),.235,.17); ck=sm(ck,cp(a,vec3(.06,.6,-.02),vec3(.2,.53,.0),.055,.07),.06); ck=sm(ck,cp(a,vec3(.2,.52,.02),vec3(.27,.36,.06),.07,.075),.06);
+    ck=max(ck,q.z-.075-.05*smoothstep(.16,.24,a.x)+.25*max(0.,.10-a.x)*step(.3,q.y)); ck=max(ck,-(p.y-.015)); r=mn(r,vec2((ck-fr)*.75,4.));}
+  return r;}
+vec3 nm(vec3 p){vec2 e=vec2(.0012,0);return normalize(vec3(map(p+e.xyy).x-map(p-e.xyy).x,map(p+e.yxy).x-map(p-e.yxy).x,map(p+e.yyx).x-map(p-e.yyx).x));}
+float sh(vec3 p,vec3 l,float mx){float r=1.,t=.02;for(int i=0;i<28;i++){float d=map(p+l*t).x;r=min(r,9.*d/t);t+=clamp(d,.012,.08);if(r<.01||t>mx)break;}return clamp(r,0.,1.);}
+vec4 px(vec2 fc){
+  vec2 uv=(fc/res-vec2(.5,.14))*vec2(1.12,1.12*res.y/res.x); // metres; the ground point sits at 14% from the bottom
+  float pi=.30; vec3 f=vec3(0,-sin(pi),-cos(pi)),u=vec3(0,cos(pi),-sin(pi)); vec3 ro=vec3(uv.x,0,0)+u*uv.y-f*2.; vec3 rd=f;
+  float c=cos(yaw),s=sin(yaw); // turn the camera instead of the person: yaw 0 looks right, + turns toward the viewer
+  mat3 M=mat3(s,0.,c, 0.,1.,0., -c,0.,s); // columns: world x,y,z in person space (person looks along +z)
+  ro=M*ro;rd=M*rd; ro.z+=.13;
+  float t=.8;vec2 m;bool hit=false;for(int i=0;i<170;i++){m=map(ro+rd*t);if(m.x<.0006){hit=true;break;}t+=m.x*.62;if(t>3.3)break;}
+  if(!hit)return vec4(0);
+  vec3 p=ro+rd*t;map(p);vec3 h=HD;vec3 n=nm(p); vec3 al; float sp=.0;
+  float g=ns(p*vec3(130,130,130)),b=ns(p*18.);
+  if(m.y<1.5){al=skinC*(.9+.16*b); sp=.22; float hk=step(length(h-vec3(0,0,.0)),.2);
+    vec3 ah=vec3(abs(h.x),h.yz); if(length(ah-vec3(.03,.005,.0785))<.0088&&h.z>.06&&ah.y>-.002&&ah.y<.0095)al=ah.x>.0265&&ah.x<.0345?vec3(.03,.02,.015):vec3(.52,.46,.4);
+    al=mix(al,hairC*.8,smoothstep(.0055,.002,abs(ah.y-.0315+.12*max(0.,ah.x-.034)))*step(.012,ah.x)*step(ah.x,.049)*step(.05,h.z)*.85);
+    al=mix(al,al*vec3(.92,.62,.55),smoothstep(.028,.018,length((h-vec3(0,-.0555,.085))*vec3(1,1.9,1)))*.6);
+    al*=1.-.25*age*smoothstep(.45,.6,ns(vec3(h.x*30.,h.y*130.,h.z*20.)))*hk;}
+  else if(m.y<2.5){float k=ns(vec3(h.x*150.,h.y*25.,h.z*150.));al=hairC*(.55+.9*k);sp=.15;}
+  else if(m.y<3.5){al=clothC*vec3(.62,.52,.46)*(.72+.38*b+.16*g);al*=1.-.25*smoothstep(.55,.75,ns(p*7.));}
+  else if(m.y<4.5){float k=ns(vec3(p.x*190.,p.y*42.,p.z*190.)),k2=ns(p*9.);al=mix(vec3(.07,.045,.03),vec3(.30,.20,.125),k*.7+k2*.4);al=mix(al,vec3(.5,.4,.29),smoothstep(.62,.8,k2)*.4);}
+  else al=vec3(.34,.25,.15)*(.7+.6*step(.5,fract((p.x+p.y*1.5+p.z)*45.)));
+  float ao=0.;for(int i=1;i<=4;i++){float k=.028*float(i);ao+=(k-map(p+n*k).x)/exp2(float(i)-1.);}ao=clamp(1.-5.*ao,.25,1.);
+  vec3 F=vec3(0,.34,1.75),lf=normalize(F-p); float df=max(0.,dot(n,lf)),wr=max(0.,dot(n,lf)*.6+.4),sf=sh(p+n*.006,lf,.7);
+  vec3 up=vec3(0,1,0),V=-rd; vec3 mo=normalize(M*vec3(-.5,.9,.45)); float dm=max(0.,dot(n,mo));
+  vec3 L=vec3(1.75,.98,.45)*(df*(.18+.82*sf)*1.28+wr*.17)+vec3(.30,.40,.60)*(dm*.40+.20*(n.y*.5+.5))+vec3(.55,.30,.14)*max(0.,-n.y+.35)*.28;
+  float fr=pow(1.-max(0.,dot(n,V)),3.); L+=vec3(1.5,.75,.3)*fr*max(0.,dot(n,lf)+.35)*.6+vec3(.3,.42,.62)*fr*.35;
+  vec3 col=al*L*mix(ao,1.,.15); if(m.y<1.5)col+=vec3(.12,.03,.01)*wr*(1.-df)*sf*skinC; // light through skin
+  vec3 H=normalize(lf+V);col+=vec3(1.3,.8,.45)*sp*pow(max(0.,dot(n,H)),22.)*sf*.55;
+  col=col/(1.+col*.38);col=pow(col*1.22,vec3(1./2.2)); return vec4(col,1.);}
+void main(){vec4 a=vec4(0);for(int i=0;i<3;i++)for(int j=0;j<3;j++){vec4 c=px(gl_FragCoord.xy+vec2(float(i)-1.,float(j)-1.)/3.);a+=vec4(c.rgb*c.a,c.a);}gl_FragColor=a.a>0.?vec4(a.rgb/a.a,a.a/9.):vec4(0);}
+</script><script>
+const cv=document.getElementById('c'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,preserveDrawingBuffer:true,antialias:false});let P;
+function setup(){const mk=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(o));return o};P=gl.createProgram();gl.attachShader(P,mk(gl.VERTEX_SHADER,'attribute vec2 p;void main(){gl_Position=vec4(p,0,1);}'));gl.attachShader(P,mk(gl.FRAGMENT_SHADER,document.getElementById('f').textContent));gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(P));gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const l=gl.getAttribLocation(P,'p');gl.enableVertexAttribArray(l);gl.vertexAttribPointer(l,2,gl.FLOAT,false,0,0);}
+function shot(u,W,H){if(!P)setup();if(cv.width!==W||cv.height!==H){cv.width=W;cv.height=H;}gl.viewport(0,0,W,H);gl.uniform2f(gl.getUniformLocation(P,'res'),W,H);for(const k in u){const l=gl.getUniformLocation(P,k);Array.isArray(u[k])?gl.uniform3fv(l,u[k]):gl.uniform1f(l,u[k]);}gl.drawArrays(gl.TRIANGLES,0,3);return cv.toDataURL('image/png');}
+</script>

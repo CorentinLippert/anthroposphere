@@ -67,6 +67,22 @@ function cxNight(g,W,H,b,lit,t) {
   }
 }
 
+// ---- the fire: many soft tongues of light that rise, thin out and cool
+function cxFlame(g, x, y, h, t) { g.save(); g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < 46; i++) { const sp = .75 + .6 * hash2(i, 3, 41), l = (t * sp + hash2(i, 1, 41)) % 1, side = hash2(i, 2, 41) * 2 - 1, reach = 1 - .55 * Math.abs(side);
+    const px = x + side * h * .3 * (1 - l * .8) + Math.sin(t * 3.1 + i * 1.7 + l * 5) * h * .06 * l, py = y - h * .04 - l * h * reach, w = h * .13 * Math.pow(1 - l, .7) * (.5 + Math.min(1, l * 5) * .5) + .6, a = Math.min(1, l * 8) * (1 - l) * .62;
+    const q = g.createRadialGradient(0, 0, 0, 0, 0, w); q.addColorStop(0, `rgba(255,${Math.round(205 - 120 * l)},${Math.round(110 - 95 * l)},${a})`); q.addColorStop(1, 'rgba(200,40,5,0)');
+    g.save(); g.translate(px, py); g.rotate(Math.sin(t * 2.3 + i) * .18 - side * .22); g.scale(1, 2.3); g.fillStyle = q; g.fillRect(-w, -w, 2 * w, 2 * w); g.restore(); }
+  g.restore(); }
+// ---- the people, baked from small 3D models (bakedpeople.js, tools/bake-people)
+function cxFigure(p, L) { if (typeof initVillager === 'function') initVillager(R, R.band, p); const fem = p.sex === 'f' ? 1 : 0, old = p.age >= 55 ? 1 : 0, c = BAKED_FOLK.types.map((_, k) => k).filter(k => BAKED_FOLK.types[k].fem === fem && BAKED_FOLK.types[k].old === old);
+  return { k: c[Math.floor(hash2(p.id, 27, 5) * c.length)], fur: L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size: p.age < 15 ? .86 : 1 }; }
+const CX_SHEETS = BAKED_FOLK.types.map(() => ({}));
+function cxSheet(k, lit) { const c = CX_SHEETS[k]; if (!c.im) { c.im = new Image(); c.im.onload = () => { c.ok = 1; const m = $('cMini'); if (m && R && R.band) drawCircleScene(m, R.band); }; c.im.src = BAKED_FOLK.types[k].u; }
+  if (!c.ok) return null; if (lit) return c.im;
+  if (!c.dark) { const q = c.dark = document.createElement('canvas'); q.width = c.im.width; q.height = c.im.height; const g = q.getContext('2d'); g.drawImage(c.im, 0, 0); g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(24,40,62,.62)'; g.fillRect(0, 0, q.width, q.height); } // no fire: moonlight only
+  return c.dark; }
+
 // ---- drawing the circle
 function drawCircleScene(cv, b) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height; if (!W || !H) return;
@@ -76,35 +92,19 @@ function drawCircleScene(cv, b) {
   if (lit) { const fl = still ? 1 : 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13), gl = g.createRadialGradient(fx, fy, 6, fx, fy, Math.max(W, H) * .5 * fl); gl.addColorStop(0, 'rgba(255,160,60,.55)'); gl.addColorStop(.4, 'rgba(120,70,25,.35)'); gl.addColorStop(1, 'rgba(18,27,23,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
   g.fillStyle = '#2a1d12'; g.beginPath(); g.ellipse(fx, fy + 4, 46, 12, 0, 0, 7); g.fill(); g.fillStyle = '#7d7a72'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.ellipse(fx + Math.cos(a) * 44, fy + 4 + Math.sin(a) * 11, 9, 5.5, 0, 0, 7); g.fill(); }
   g.strokeStyle = '#5a3a20'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 26, fy + 4); g.lineTo(fx + 24, fy - 6); g.moveTo(fx - 24, fy - 6); g.lineTo(fx + 26, fy + 4); g.stroke();
-  if (lit) flame(g, fx, fy - 2, Math.max(48, H * .2), still ? 0 : t); else { g.fillStyle = 'rgba(200,80,30,.35)'; g.beginPath(); g.ellipse(fx, fy, 14, 4, 0, 0, 7); g.fill(); }
+  if (lit) cxFlame(g, fx, fy, Math.max(48, H * .22), still ? 2 : t); else { g.fillStyle = 'rgba(200,80,30,.35)'; g.beginPath(); g.ellipse(fx, fy, 14, 4, 0, 0, 7); g.fill(); }
   const tk = cTalk(b), S = cxState(), spk = tk && tk.shown ? tk.beats[tk.shown - 1] : null, base = cxBase(H);
   const seats = cxSeats(b, W, H).sort((x, y) => x.y - y.y);
   for (const st of seats) { const p = st.p, x = st.x * W, y = st.y * H, s = base * st.sc, d = x < fx ? 1 : -1, L = personLook(b, p, b.people.indexOf(p)), talking = spk && spk.pid === p.id && !still;
     const active = spk && spk.pid === p.id && !tk.done;
-    const bob = still ? 0 : talking ? Math.sin(t * 9) * 1.5 : Math.sin(t*2+x)*.8;
-    if(active || cv.id === 'lHero' && S.hover === p.id){
-      const halo=g.createRadialGradient(x,y-s*1.6,0,x,y-s*1.6,s*2.6);
-      halo.addColorStop(0,active?'#ffbf57be':'#9edfffaa');halo.addColorStop(1,'transparent');
-      g.fillStyle=halo;g.fillRect(x-s*3,y-s*4.6,s*6,s*6);
-    }
-    g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, s * 1.4, s * .32, 0, 0, 7); g.fill();
-    const wear = { cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear] || '#6a4a30';
-    g.lineCap = 'round'; g.strokeStyle = L.skin; g.lineWidth = s * .5; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * 1.1 * d, y - s * .3); g.lineTo(x + s * 1.2 * d, y); g.stroke();
-    const cloth=g.createLinearGradient(x-d*s*.75,y,x+d*s*.75,y);
-    cloth.addColorStop(0,'#302232');cloth.addColorStop(.64,wear);cloth.addColorStop(1,lit?'#ffc276':'#aec4c2');
-    g.fillStyle = cloth; g.beginPath(); g.moveTo(x - s * .75, y - s * .2); g.quadraticCurveTo(x - s * .8, y - s * 2, x, y - s * 2.15 + bob); g.quadraticCurveTo(x + s * .8, y - s * 2, x + s * .75, y - s * .2); g.fill();
-    g.strokeStyle = ['#da8959','#81b6b0','#d3ac61','#b27d86'][b.people.indexOf(p)%4];
-    g.lineWidth=s*.13;g.beginPath();g.moveTo(x-d*s*.43,y-s*1.83+bob);g.lineTo(x+d*s*.54,y-s*1.37+bob);g.stroke();
-    if (!st.front || active) { g.strokeStyle = L.skin; g.lineWidth = s * .3; g.beginPath(); g.moveTo(x + s * .2 * d, y - s * 1.7 + bob); g.lineTo(x + s * (talking ? 1.15 : .7) * d, y - s * (talking ? 2.3 + Math.sin(t * 5) * .2 : 1.0)); g.stroke(); }
-    const hx = x + s * .12 * d, hy = y - s * 2.65 + bob;
-    const en = p.enl ? Object.keys(p.enl) : []; if (en.length) { g.setLineDash([4, 3]); g.strokeStyle = CX_DISC_COL[en[0]] || '#efe6c8'; g.lineWidth = 2; g.beginPath(); g.arc(hx, hy, s * .95, 0, 7); g.stroke(); g.setLineDash([]); }
-    g.fillStyle = L.skin; g.beginPath(); g.arc(hx, hy, s * .58, 0, 7); g.fill();
-    g.fillStyle = p.age >= 55 ? '#bdb5a8' : L.hair;
-    if (st.front) { g.beginPath(); g.arc(hx, hy - s * .05, s * .62, 0, 7); g.fill(); }
-    else { g.beginPath(); g.arc(hx, hy - s * .1, s * .62, Math.PI * 1.05, Math.PI * 1.95); g.fill(); g.beginPath(); g.arc(hx - s * .32 * d, hy + s * .05, s * .4, 0, 7); g.fill();
-      g.fillStyle = '#1b130c'; g.beginPath(); g.arc(hx + s * .25 * d, hy + s * .02, s * .08, 0, 7); g.fill(); if (talking && Math.sin(t * 14) > 0) { g.fillStyle = '#3a1a10'; g.beginPath(); g.ellipse(hx + s * .3 * d, hy + s * .3, s * .12, s * .08, 0, 0, 7); g.fill(); } }
-    if(b.people.indexOf(p)%3===1){g.fillStyle=p.age>=55?'#bdb5a8':L.hair;g.beginPath();g.arc(hx-d*s*.47,hy-s*.39,s*.33,0,7);g.fill();}
-    if (L.ochre && !st.front) { g.fillStyle = '#b3402a'; g.fillRect(hx + s * .1 * d - 2, hy + s * .1, s * .35, 1.6); }
+    const F = cxFigure(p, L), bob = still ? 0 : talking ? Math.sin(t * 3) * 1.1 : Math.sin(t * 1.3 + x) * .4, en = p.enl ? Object.keys(p.enl) : [];
+    const ring = (rx, col) => { g.save(); g.translate(x, y); g.scale(1, .36); const a = g.createRadialGradient(0, 0, rx * .35, 0, 0, rx); a.addColorStop(0, col); a.addColorStop(1, 'transparent'); g.fillStyle = a; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); };
+    if (active || cv.id === 'lHero' && S.hover === p.id) ring(s * 3, active ? '#ffc766c0' : '#9edfff90'); // light on the ground under whoever speaks
+    ring(s * 1.9, 'rgba(0,0,0,.55)');
+    if (en.length) { g.strokeStyle = CX_DISC_COL[en[0]] || '#efe6c8'; g.globalAlpha = .75; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, s * 1.9, s * .62, 0, 0, 7); g.stroke(); g.globalAlpha = 1; } // the wise sit in a ring of their discipline's colour
+    // which way they face: toward the fire, seen from where the player stands
+    const yaw = Math.atan2((fy - y) / .5, Math.abs(fx - x)) * 180 / Math.PI, col = BAKED_FOLK.yaws.reduce((m, v, k, A) => Math.abs(v - yaw) < Math.abs(A[m] - yaw) ? k : m, 0);
+    const im = cxSheet(F.k, lit); if (im) { const w = BAKED_FOLK.w, h = BAKED_FOLK.h, z = s * (W < 600 ? 4.1 : 4.7) / (.88 * BAKED_FOLK.ppm) * F.size; g.save(); g.translate(x, y - s * .22); g.scale(d * z, z * (1 + bob * .006)); g.drawImage(im, col * w, (F.fur * 2 + (active ? 1 : 0)) * h, w, h, -w / 2, -h * .86, w, h); g.restore(); }
   }
 }
 // ---- icons for the topics

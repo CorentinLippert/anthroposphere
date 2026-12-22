@@ -1,0 +1,9 @@
+{"w":176,"h":184,"yaws":[-76, -42, -8, 24, 54],"types":[
+{"fem": 0, "age": 0, "beard": 0.7, "hairStyle": 3, "build": 1.08, "pose": 1, "skinC": [0.4, 0.225, 0.13], "hairC": [0.045, 0.028, 0.02], "clothC": [0.42, 0.28, 0.17]},
+{"fem": 1, "age": 0, "beard": 0, "hairStyle": 1, "build": 0.88, "pose": 0, "skinC": [0.44, 0.255, 0.155], "hairC": [0.05, 0.03, 0.02], "clothC": [0.46, 0.33, 0.21]},
+{"fem": 0, "age": 0, "beard": 0.12, "hairStyle": 2, "build": 1.0, "pose": 0, "skinC": [0.34, 0.185, 0.105], "hairC": [0.035, 0.022, 0.018], "clothC": [0.36, 0.23, 0.14]},
+{"fem": 1, "age": 0, "beard": 0, "hairStyle": 2, "build": 0.88, "pose": 1, "skinC": [0.37, 0.205, 0.12], "hairC": [0.09, 0.045, 0.025], "clothC": [0.4, 0.29, 0.19]},
+{"fem": 0, "age": 1, "beard": 1, "hairStyle": 3, "build": 0.94, "pose": 0, "skinC": [0.37, 0.21, 0.13], "hairC": [0.42, 0.4, 0.37], "clothC": [0.38, 0.27, 0.18]},
+{"fem": 1, "age": 1, "beard": 0, "hairStyle": 2, "build": 0.86, "pose": 0, "skinC": [0.4, 0.235, 0.145], "hairC": [0.46, 0.44, 0.41], "clothC": [0.42, 0.31, 0.21]},
+{"fem": 0, "age": 0, "beard": 0.35, "hairStyle": 0, "build": 1.12, "pose": 0, "skinC": [0.42, 0.24, 0.145], "hairC": [0.07, 0.04, 0.025], "clothC": [0.36, 0.23, 0.14]},
+{"fem": 1, "age": 0, "beard": 0, "hairStyle": 3, "build": 0.88, "pose": 0, "skinC": [0.33, 0.18, 0.105], "hairC": [0.03, 0.02, 0.016], "clothC": [0.38, 0.26, 0.16]}]}
