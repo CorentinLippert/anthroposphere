@@ -468,9 +468,9 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
-  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
+  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); const big = h.kind === 'mammoth', at = []; for (let k = 0; k < n; k++) at.push([...(big ? tp(cx, cy, z, .1 + k * .75 % 1.1, .5 - k * .55 + (k === 2 ? 1 : 0)) : tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6)), big ? h.idx : k]); for (const [px, py, k] of at.sort((a, b) => a[1] - b[1])) animal(g, px, py, z, h.kind, k); } // the nearest in front; the giants keep their distance and face the same way
   if (seenHere && R.flocks) for (const f of R.flocks) if (f.idx === i) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, f.idx, 14) * .6, .2 + hash2(f.idx, k, 15) * .6); drawWildAni(g, px, py, z, f.kind, k); }
-  if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; for (let k = 0; k < Math.min(K.n, 5); k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55); predator(g, px, py, z, p.kind, k, t); } }
+  if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; const at = []; for (let k = 0; k < Math.min(K.n, 5); k++) at.push([...tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55), k]); for (const [px, py, k] of at.sort((a, b) => a[1] - b[1])) predator(g, px, py, z, p.kind, k); }
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
@@ -493,26 +493,8 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
-function animal(g, px, py, z, kind, k) { if (ANIMALS[kind]) return drawWildAni(g, px, py, z, kind, k); const s = z * .16;
-  if (kind === 'mammoth') { const m = s * 2.3; g.fillStyle = '#5a3a24'; g.beginPath(); g.ellipse(px, py - m, m * 1.15, m * .75, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(px - m * .2, py - m * 1.55, m * .7, m * .35, -.2, 0, 7); g.fill(); // shaggy body and the high hump
-    for (const lx of [-.7, -.3, .35, .7]) g.fillRect(px + lx * m - m * .12, py - m * .6, m * .24, m * .6); g.beginPath(); g.ellipse(px + m * 1.05, py - m * 1.25, m * .45, m * .42, 0, 0, 7); g.fill(); // legs, head
-    g.strokeStyle = '#5a3a24'; g.lineWidth = Math.max(1.5, m * .18); g.beginPath(); g.moveTo(px + m * 1.35, py - m * 1.1); g.quadraticCurveTo(px + m * 1.5, py - m * .5, px + m * 1.35, py - m * .2); g.stroke(); // trunk
-    g.strokeStyle = '#efe6cf'; g.lineWidth = Math.max(1.2, m * .1); g.beginPath(); g.moveTo(px + m * 1.2, py - m * .95); g.quadraticCurveTo(px + m * 1.9, py - m * .7, px + m * 1.75, py - m * 1.3); g.stroke(); // a curved tusk
-    g.strokeStyle = 'rgba(40,24,14,.6)'; g.lineWidth = 1; for (let q = 0; q < 6; q++) { const hx = px - m * .8 + q * m * .3; g.beginPath(); g.moveTo(hx, py - m * .5); g.lineTo(hx + m * .05, py - m * .25); g.stroke(); } return; } g.fillStyle = kind === 'boar' ? '#4a3a30' : '#9a6a3c'; g.beginPath(); g.ellipse(px, py - s, s * 1.2, s * .6, 0, 0, 7); g.fill(); g.fillRect(px - s, py - s, 2, s); g.fillRect(px + s * .8, py - s, 2, s); g.beginPath(); g.arc(px + s * 1.2, py - s * 1.6, s * .45, 0, 7); g.fill(); if (kind === 'deer') { g.strokeStyle = '#d8c7a0'; g.lineWidth = 1; g.beginPath(); g.moveTo(px + s * 1.2, py - s * 2); g.lineTo(px + s * 1.5, py - s * 2.6); g.moveTo(px + s * 1.1, py - s * 2); g.lineTo(px + s * .9, py - s * 2.6); g.stroke(); } }
-// predators: low, long bodies with a tail; bears big and round; sabre cats with fangs
-function predator(g, px, py, z, kind, k, t) {
-  const K = PREDS[kind], big = kind === 'bear' ? 1.5 : kind === 'wolf' || kind === 'hyena' ? .9 : 1.15, s = z * .15 * big, step = Math.sin((t || 0) / 180 + k * 1.7) * s * .25;
-  g.fillStyle = 'rgba(190,40,30,.35)'; g.beginPath(); g.ellipse(px, py, s * 1.8, s * .6, 0, 0, 7); g.fill(); // a red ground mark: danger
-  g.fillStyle = K.col; g.strokeStyle = K.col;
-  g.beginPath(); g.ellipse(px, py - s * 1.1, s * 1.35, s * (kind === 'bear' ? .75 : .5), 0, 0, 7); g.fill();
-  g.fillRect(px - s, py - s, 2, s + step * .3); g.fillRect(px - s * .6, py - s, 2, s - step * .3); g.fillRect(px + s * .6, py - s, 2, s + step * .3); g.fillRect(px + s * .9, py - s, 2, s - step * .3);
-  g.beginPath(); g.ellipse(px + s * 1.4, py - s * 1.5, s * .48, s * .4, 0, 0, 7); g.fill(); // head
-  if (kind !== 'bear') { g.lineWidth = 1.5; g.beginPath(); g.moveTo(px - s * 1.3, py - s * 1.2); g.quadraticCurveTo(px - s * 1.9, py - s * (kind === 'wolf' ? 1.3 : .9), px - s * 2.1, py - s * .7); g.stroke(); }
-  if (kind === 'wolf') { g.beginPath(); g.moveTo(px + s * 1.2, py - s * 1.8); g.lineTo(px + s * 1.3, py - s * 2.25); g.lineTo(px + s * 1.5, py - s * 1.85); g.fill(); }
-  if (kind === 'hyena') { g.fillStyle = '#4a3e2a'; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(px - s * .6 + q * s * .5, py - s * 1.15, s * .12, 0, 7); g.fill(); } }
-  if (kind === 'sabre') { g.strokeStyle = '#f4efe0'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(px + s * 1.55, py - s * 1.3); g.lineTo(px + s * 1.6, py - s * .85); g.stroke(); }
-  if (kind === 'lion') { g.fillStyle = '#8a6430'; g.beginPath(); g.arc(px + s * 1.25, py - s * 1.55, s * .3, 0, 7); g.fill(); }
-}
+function animal(g, px, py, z, kind, k) { drawWildAni(g, px, py, z, kind, k); } // pictures: herdui.js
+function predator(g, px, py, z, kind, k) { const r = z * .3 * (WILD_SIZE[kind] || ANIMALS[kind].size); g.fillStyle = 'rgba(190,40,30,.35)'; g.beginPath(); g.ellipse(px, py, r, r * .36, 0, 0, 7); g.fill(); drawWildAni(g, px, py, z, kind, k); } // a red ground mark: danger
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
   if ((t.stones || t.pebble) && i === R.band.camp) {} // drawn with the camp
