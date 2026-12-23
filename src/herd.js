@@ -57,7 +57,7 @@ function wildTake(R, W, c) { if (W.h) { c = Math.min(c, W.h.C - .02); W.h.C -= c
 function aniGone(R, b, a, wild) { // it leaves the band: back to its herd, or its body to the ground
   b.animals = (b.animals || []).filter(x => x !== a); b.C -= a.C; const W = wild && wildNear(R, a.k, b.camp, 60); if (W && W.h) W.h.C += a.C; else R.litC[b.camp] += a.C; a.C = 0; a.gone = 1; }
 // ---------------------------------------------------------------- a new animal
-function aniName(R, b, id) { const used = new Set((b.animals || []).map(a => a.name).concat(b.people.map(p => p.name))); for (let n = 0; n < H_NAMES.length; n++) { const x = H_NAMES[Math.floor(hash2(id, 830 + n, R.seed) * H_NAMES.length)]; if (!used.has(x)) return x; } return H_NAMES[id % H_NAMES.length]; }
+function aniName(R, b, id) { const used = new Set((b.animals || []).concat(b.stray ? b.stray.a : [], b.prowl && b.prowl.a ? b.prowl.a : []).map(a => a.name).concat(b.people.map(p => p.name))); for (let n = 0; n < H_NAMES.length; n++) { const x = H_NAMES[Math.floor(hash2(id, 830 + n, R.seed) * H_NAMES.length)]; if (!used.has(x)) return x; } return H_NAMES[id % H_NAMES.length]; }
 function aniNew(R, b, k, o) { const id = b.aniId = (b.aniId || 0) + 1, h = n => hash2(id, 840 + n, R.seed);
   return Object.assign({ id, k, sex: h(1) < .5 ? 'f' : 'm', born: R.day, gen: 0, C: 0, t: { gentle: .12 + h(2) * .35, strong: .35 + h(3) * .4, quick: .35 + h(4) * .4, giving: .15 + h(5) * .3 }, trust: .3, thin: 0, name: aniName(R, b, id), look: h(6) }, o); }
 // ---- the orphan somebody brings home
