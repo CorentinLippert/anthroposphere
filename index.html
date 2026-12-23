@@ -12185,9 +12185,16 @@ function makeRegion(planet, ci, opts = {}) {
     for (let i = 0; i < N; i++) { if (!deep[i] || done[i]) continue; const grp = [i], st = [i]; done[i] = 1;
       while (st.length) { const k = st.pop(), x = k % S, y = (k / S) | 0;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (deep[j] && !done[j]) { done[j] = 1; grp.push(j); st.push(j); } } }
-      if (grp.length >= 6) lakes.push(grp); }
-    // most hollows hold no open lake: at most one, the deepest and widest; the others are bogs (see marsh below)
-    lakes.sort((a, b) => b.length - a.length); for (const grp of lakes.slice(0, 1)) for (const k of grp) R.lake[k] = 1; }
+      if (grp.length >= 2) lakes.push(grp); }
+    // Preserve the main basin. A few deep upland hollows become tarns
+    // using the same drainage, crossing and drinking rules as other lakes.
+    lakes.sort((a,b) => b.length-a.length);
+    const main = lakes.find(g => g.length >= 6);
+    if (main) for (const k of main) R.lake[k] = 1;
+    const tarns = lakes.filter(g => g !== main && g.length <= 9 && filled[g[0]] >= .62)
+      .sort((a,b) => filled[b[0]]-filled[a[0]]);
+    for (const grp of tarns.slice(0,2)) for (const k of grp) R.lake[k] = 1;
+  }
   R.marsh = U8(); const pit = Float64Array.from(filled, (f, i) => f - R.elev[i]);
   for (let i = 0; i < N; i++) R.elev[i] = filled[i];
   for (let i = 0; i < N; i++) R.acc[i] = 1;
@@ -17110,6 +17117,113 @@ function drawHiddenOutlines(g, list, t) {
 }
 // the current, drawn every frame over the cached map: light streaks that slide downstream, faster in big rivers.
 // They are left out where trees in front would hide the water, since the trees are part of the cached picture.
+// Pick the steepest exposed reach on each upland watercourse once per region.
+const cascadeSites = new WeakMap();
+function mountainFalls(){
+  if (cascadeSites.has(R)) return cascadeSites.get(R);
+  const sites=[];
+  for(const {tiles} of waterChains()){
+    let best=null, slope=.07;
+    for(let k=0;k<tiles.length-1;k++){
+      const i=tiles[k], d=tiles[k+1], drop=R.elev[i]-R.elev[d];
+      if(R.elev[i]<.62 || drop<=slope || isLake(i) || R.type[d]===1) continue;
+      best={i,d,drop}; slope=drop;
+    }
+    if(best) sites.push(best);
+  }
+  sites.sort((a,b)=>b.drop-a.drop);
+  const list=sites.slice(0,4);
+  cascadeSites.set(R,list);
+  return list;
+}
+const calmWater = matchMedia('(prefers-reduced-motion: reduce)');
+function fallSprite(h,w,ice){
+  const cv=document.createElement('canvas');
+  cv.width=288;cv.height=264;
+  const g=cv.getContext('2d');
+  g.setTransform(120,0,0,120,144,210);
+  const oval=(c,a,b,rx,ry)=>{
+      g.fillStyle=c;g.beginPath();g.ellipse(a,b,rx,ry,0,0,7);g.fill();
+    };
+    const poly=(c,...p)=>{
+      g.fillStyle=c;g.beginPath();g.moveTo(p[0],p[1]);
+      for(let j=2;j<p.length;j+=2)g.lineTo(p[j],p[j+1]);
+      g.fill();
+    };
+    // Broken ledges, lit upper planes and moss along the rim.
+    function crag(a,b,r,l){
+      poly('#434844',a-r,b,a-r*.68,b-l*.93,a+r*.45,b-l,a+r,b-l*.4,a+r*.87,b);
+      poly('#78796a',a-r,b,a-r*.68,b-l*.93,a+.15*r,b-l*.75,a-.23*r,b);
+      poly('#a3a18a',a-r*.68,b-l*.93,a-.22*r,b-l*1.04,a+r*.45,b-l,a+.15*r,b-l*.75);
+      oval(ice?'#dce7ea':'#758449',a-r*.27,b-l,r*.57,r*.14);
+    }
+    oval('#263f384c',0,0,1.08,.38);
+    crag(-.25,0,.62,h);
+    crag(.19,0,.42,h*.87);
+    crag(-.66,0,.38,h*.61);
+    crag(.53,0,.32,h*.46);
+    oval(ice?'#b8d5dc':'#6baea4',.07,.02,.78,.28);
+    oval(ice?'#e1eff0':'#287581',.04,0,.63,.215);
+    oval(ice?'#eef9ff':'#5cb0ae',.12,.03,.49,.156);
+  const veil=g.createLinearGradient(0,-h,0,0);
+  veil.addColorStop(0,ice?'#fff':'#c5f3eb');
+  veil.addColorStop(.38,ice?'#c2dbe4':'#529caf');
+  veil.addColorStop(1,'#e1ffff');
+  const lip=-.16;
+  g.fillStyle=veil;
+  g.beginPath();g.moveTo(lip-w*.5,-h);
+  g.lineTo(lip+w*.5,-h);
+  g.bezierCurveTo(.32,-h,.16,-h*.21,.1+w*.61,0);
+  g.lineTo(.1-w*.64,0);
+  g.bezierCurveTo(-.22,-h*.24,-.12,-h*.98,lip-w*.5,-h);
+  g.fill();
+  for(let j=0;j<16;j++){
+    const u=hash2(j,8,2)-.5;
+    g.strokeStyle=j%3?'#efffff6b':'#ffffffae';g.lineWidth=.009+hash2(j,4,4)*.03;
+    g.beginPath();g.moveTo(lip+w*u,-h);
+    g.bezierCurveTo(w*u+.07,-h*.94,w*u+.01,-h*.24,.1+w*u*1.25,0);g.stroke();
+  }
+  for(let j=0;j<12;j++){
+    const a=hash2(j,2,4)*1.3-.58, r=.035+hash2(j,1,7)*.078;
+    crag(a,.28-Math.pow(a-.07,2)*.34,r,r*.79);
+  }
+  crag(-.64,.13,.19,.24);crag(.69,.09,.16,.17);
+  return cv;
+}
+function drawFalls(g,W,H,t){
+  const z=cam.z;
+  if(z<14) return;
+  const ice=frozen(), time=ice||calmWater.matches ? 0 : t;
+  for(const site of mountainFalls()){
+    const {i,d,drop}=site;
+    if(R.cross && R.cross[i]) continue;
+    const [x,y]=iso(i%R.S+.5,Math.floor(i/R.S)+.5,i);
+    if(x < -2*z || y < -z || x>W+2*z || y>H+3*z) continue;
+    const dir=d%R.S-i%R.S-(Math.floor(d/R.S)-Math.floor(i/R.S))>0?1:-1;
+    const h=Math.min(1.48,.5+drop*6), w=Math.round(clamp(waterWidth(i,z)/z,.25,.58)*16)/16;
+    g.save();g.translate(x,y);g.scale(dir*z,z);
+    if(!site.image || site.ice!==ice || site.width!==w){
+      site.image=fallSprite(h,w,ice); site.ice=ice; site.width=w;
+    }
+    g.drawImage(site.image,-1.2,-1.75,2.4,2.2);
+    if(!ice && z>=26){
+      g.fillStyle='#edffffb0';
+      g.beginPath();
+      for(let j=0;j<10;j++){
+        const u=(hash2(j,8,2)-.5)*w, f=(time*1.23+hash2(i,j,55))%1;
+        const a=u-.16+.26*f, b=-h*(1-f*f);
+        g.moveTo(a,b);g.ellipse(a,b,.011,.01+.06*f,0,0,7);
+        const x=.1+u*1.35, y=.025*Math.sin(j+time*5);
+        g.moveTo(x,y);g.ellipse(x,y,.075,.045+.02*Math.cos(j+time*6),0,0,7);
+      }
+      g.fill();
+      const f=(time*.85)%1;
+      g.strokeStyle='rgba(222,255,255,'+(.82*(1-f))+')';g.lineWidth=.016;
+      g.beginPath();g.ellipse(.1,.04,.22+.3*f,.04+.12*f,0,0,Math.PI);g.stroke();
+    }
+    g.restore();
+  }
+}
 function drawFlow(g, W, H, t) {
   const z = cam.z; if (z < 10 || frozen()) return; const S = R.S, chains = waterChains();
   const pt = i => { const x = i % S, y = (i / S) | 0, j = isLake(i) ? 0 : .34; return iso(x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j, i); };
@@ -17155,10 +17269,47 @@ function drawWaters(g, r, z) {
   g.lineCap = 'round'; g.lineJoin = 'round';
   // lakes: soft rounded shapes laid over the hollow, a pale shore, darker where deep
   const lk = []; for (let i = 0; i < R.N; i++) if (isLake(i)) { const [x, y] = pt(i, false); if (x > -z * 3 && x < r.width + z * 3 && y > -z * 3 && y < r.height + z * 3) lk.push([i, x + (hash2(i, 1, 93) - .5) * z * .3, y + (hash2(i, 2, 93) - .5) * z * .15, lakeDepth(i)]); }
-  const blob = (col, rf, only) => { g.fillStyle = col; g.beginPath(); for (const [i, x, y, d] of lk) { if (only && d < only) continue; const rr = z * rf * (.9 + hash2(i, 3, 93) * .25); g.moveTo(x + rr, y); g.ellipse(x, y, rr, rr * .5, 0, 0, 7); } g.fill(); };
+  // Reuse the same uneven shoreline for sand, shallows and deep water.
+  const shores = lk.map(([i,x,y,d])=>{
+    const edge=[];
+    for(let k=0;k<24;k++){
+      const a=k*Math.PI/12, radius=z*(.91+.2*hash2(i,k,93));
+      edge.push([radius*Math.cos(a),radius*.5*Math.sin(a)]);
+    }
+    return {x,y,d,edge};
+  });
+  const blob=(col,rf,only)=>{
+    g.fillStyle=col; g.beginPath();
+    for(const {x,y,d,edge} of shores){
+      if(only && d<only) continue;
+      for(let k=0;k<edge.length;k++){
+        const [u,v]=edge[k];
+        if(!k) g.moveTo(x+u*rf,y+v*rf);
+        else g.lineTo(x+u*rf,y+v*rf);
+      }
+      g.closePath();
+    }
+    g.fill();
+  };
   if (lk.length) { blob('rgba(150,150,96,.45)', 1.5); blob('rgba(222,210,160,.9)', 1.36); }
-  const lakeWater = () => { if (!lk.length) return; blob(ice ? '#c8dbe4' : 'rgb(98,168,176)', 1.24); blob(ice ? '#d6e6ee' : 'rgb(84,154,172)', 1.3, 2); blob(ice ? '#e2eef3' : 'rgb(70,140,164)', 1.3, 3);
-    if (z > 10 && !ice) { g.strokeStyle = 'rgba(230,245,255,.4)'; g.lineWidth = Math.max(1, z * .03); for (const [i, x, y, d] of lk) if (d >= 3 && hash2(i, 4, 93) > .8) { const L = z * .25; g.beginPath(); g.moveTo(x - L, y); g.quadraticCurveTo(x, y - z * .06, x + L, y); g.stroke(); } } }
+  const lakeWater = () => {
+    if (!lk.length) return;
+    blob(ice ? '#c8dbe4' : '#76b4a6',1.24);
+    blob(ice ? '#d6e6ee' : '#489399',1.04);
+    blob(ice ? '#e2eef3' : '#327585',1.17,2);
+    if(ice || z<14) return;
+    for(const [i,x,y,d] of lk){
+      const depth=g.createRadialGradient(x,y,0,x,y,z*.81);
+      depth.addColorStop(0,d>1?'#1547639c':'#23627e87');
+      depth.addColorStop(1,'#23627e00');
+      g.fillStyle=depth;g.beginPath();g.ellipse(x,y,z*.95,z*.48,0,0,7);g.fill();
+      g.lineWidth=Math.max(.7,z*.013);g.strokeStyle='#c2efe88a';
+      for(let k=0;k<5;k++){
+        const a=x+(hash2(i,k,98)-.5)*z*1.22, b=y+(hash2(i,k,94)-.5)*z*.65;
+        g.beginPath();g.moveTo(a,b);g.lineTo(a+z*(.04+hash2(i,k,92)*.19),b);g.stroke();
+      }
+    }
+  };
   // river mouths: silt on the shore, then the river opens out and its water fades into the sea
   const mouths = lines.filter(L => L.mouth && L.river);
   for (const L of mouths) { const { a, b, w } = L.mouth, x = (a[0] + b[0]) / 2, y = (a[1] + b[1]) / 2, R0 = w * 2 + z * .35;
@@ -17349,6 +17500,7 @@ function drawIso(now) {
   for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   drawFlow(g, W, H, t);
+  drawFalls(g,W,H,t);
   bucketPeople();
   const wildlife = bucketWildlife();
   // trees standing in front of someone are drawn again over them, so people walk behind trunks and under crowns
@@ -18579,7 +18731,7 @@ function stampTree(g, sp, age, vr, px, py, z, sc) {
       g.drawImage(shade,left,top,w,h);
       g.restore();
     }
-    g.transform(1,0,(vr-1.5)*.045,1,0,0);
+    g.transform(1,0,((vr & 3)-1.5)*.045,1,0,0);
     g.drawImage(crown,left,top,w,h);
     g.restore();
     return;

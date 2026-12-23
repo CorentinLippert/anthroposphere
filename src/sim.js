@@ -131,9 +131,16 @@ function makeRegion(planet, ci, opts = {}) {
     for (let i = 0; i < N; i++) { if (!deep[i] || done[i]) continue; const grp = [i], st = [i]; done[i] = 1;
       while (st.length) { const k = st.pop(), x = k % S, y = (k / S) | 0;
         for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (deep[j] && !done[j]) { done[j] = 1; grp.push(j); st.push(j); } } }
-      if (grp.length >= 6) lakes.push(grp); }
-    // most hollows hold no open lake: at most one, the deepest and widest; the others are bogs (see marsh below)
-    lakes.sort((a, b) => b.length - a.length); for (const grp of lakes.slice(0, 1)) for (const k of grp) R.lake[k] = 1; }
+      if (grp.length >= 2) lakes.push(grp); }
+    // Preserve the main basin. A few deep upland hollows become tarns
+    // using the same drainage, crossing and drinking rules as other lakes.
+    lakes.sort((a,b) => b.length-a.length);
+    const main = lakes.find(g => g.length >= 6);
+    if (main) for (const k of main) R.lake[k] = 1;
+    const tarns = lakes.filter(g => g !== main && g.length <= 9 && filled[g[0]] >= .62)
+      .sort((a,b) => filled[b[0]]-filled[a[0]]);
+    for (const grp of tarns.slice(0,2)) for (const k of grp) R.lake[k] = 1;
+  }
   R.marsh = U8(); const pit = Float64Array.from(filled, (f, i) => f - R.elev[i]);
   for (let i = 0; i < N; i++) R.elev[i] = filled[i];
   for (let i = 0; i < N; i++) R.acc[i] = 1;

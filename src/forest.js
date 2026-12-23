@@ -266,7 +266,7 @@ function stampTree(g, sp, age, vr, px, py, z, sc) {
       g.drawImage(shade,left,top,w,h);
       g.restore();
     }
-    g.transform(1,0,(vr-1.5)*.045,1,0,0);
+    g.transform(1,0,((vr & 3)-1.5)*.045,1,0,0);
     g.drawImage(crown,left,top,w,h);
     g.restore();
     return;
