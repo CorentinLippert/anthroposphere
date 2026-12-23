@@ -139,8 +139,24 @@ function cxFlame(g, x, y, h, t) { g.save(); g.globalCompositeOperation = 'lighte
     g.save(); g.translate(px, py); g.rotate(Math.sin(t * 2.3 + i) * .18 - side * .22); g.scale(1, 2.3); g.fillStyle = q; g.fillRect(-w, -w, 2 * w, 2 * w); g.restore(); }
   g.restore(); }
 // ---- the people, baked from small 3D models (bakedpeople.js, tools/bake-people)
-function cxFigure(p, L) { if (typeof initVillager === 'function') initVillager(R, R.band, p); const fem = p.sex === 'f' ? 1 : 0, old = p.age >= 55 ? 1 : 0, c = BAKED_FOLK.types.map((_, k) => k).filter(k => BAKED_FOLK.types[k].fem === fem && BAKED_FOLK.types[k].old === old);
-  return { k: c[Math.floor(hash2(p.id, 27, 5) * c.length)], fur: L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size: p.age < 15 ? .86 : 1 }; }
+function cxFigure(p, L) {
+  initVillager(R, R.band, p);
+  const fem = p.sex === 'f' ? 1 : 0, old = p.age >= 55 ? 1 : 0;
+  const matches = t => t && t.fem === fem && t.old === old;
+  // Keep the same portrait through moves, outfit changes and new arrivals.
+  // Choose again only when a villager enters a different age group.
+  if (!matches(BAKED_FOLK.types[p.councilLook])) {
+    const uses = BAKED_FOLK.types.map(t => matches(t) ? 0 : Infinity);
+    for (const other of R.band.people) {
+      if (other !== p && other.councilLook != null) uses[other.councilLook]++;
+    }
+    const min = Math.min(...uses);
+    const pool = uses.map((_, i) => i).filter(i => uses[i] === min);
+    p.councilLook = pool[Math.floor(hash2(p.id, 27, R.seed) * pool.length)];
+  }
+  const size = (p.age < 15 ? .86 : 1) * (.96 + .08 * hash2(p.id, 28, R.seed));
+  return { k: p.councilLook, fur: L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size };
+}
 const CX_SHEETS = BAKED_FOLK.types.map(() => ({}));
 function cxSheet(k, lit) { const c = CX_SHEETS[k]; if (!c.im) { c.im = new Image(); c.im.onload = () => { c.ok = 1; const m = $('cMini'); if (m && R && R.band) drawCircleScene(m, R.band); }; c.im.src = BAKED_FOLK.types[k].u; }
   if (!c.ok) return null; if (lit) return c.im;
