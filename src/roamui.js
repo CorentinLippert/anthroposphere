@@ -24,11 +24,14 @@ function drawRoam(g, z, t) {
 }
 // the walkers in a long line along the route, the oldest who knows the way in front
 function trekWalk(b, p, k, dt, goRaw) {
-  const T = b.trek, S = R.S, f = clamp(T.k + (ui.acc % 1) * T.v - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i;
+  const T = b.trek; trekLoads(b); if (T.rank) k = T.rank[p.id] == null ? k : T.rank[p.id]; const S = R.S, f = clamp(T.k + (ui.acc % 1) * T.v - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i; { const wx = (c % S - a % S) - (((c / S) | 0) - ((a / S) | 0)), wy = ((c % S - a % S) + (((c / S) | 0) - ((a / S) | 0))) * .5, l = Math.hypot(wx, wy); if (l) { p.v.wx = wx / l; p.v.wy = wy / l; } }
   const tx = (a % S) * (1 - u) + (c % S) * u + .5 + (hash2(p.id, 71, 1) - .5) * .2, ty = ((a / S) | 0) * (1 - u) + ((c / S) | 0) * u + .5 + (hash2(p.id, 72, 1) - .5) * .2;
   p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
 }
 // what each walker has on their back: worked out once, when they set off
-function trekLoad(b, p) { const T = b.trek; if (!T.loads) { T.loads = {}; for (const c of packPlan(R, b).W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way }; } } const l = T.loads[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
+function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads = {}; T.rank = {}; let n = 0; const W = packPlan(R, b).W, put = p => { if (p && T.rank[p.id] == null) { T.rank[p.id] = n; const c = W.find(q => q.p === p); n += c && c.way === 'travois' && T.loads[p.id] ? 1.8 : 1; } }; // a dragged frame needs room behind it
+  for (const c of W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way, mate: c.mate }; }
+  for (const p of b.people) { put(p); const c = W.find(q => q.p === p); if (c && c.mate != null) put(b.people.find(q => q.id === c.mate)); } return T.loads; } // the two under one pole walk one behind the other
+function trekLoad(b, p) { const l = trekLoads(b)[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tmate = l.mate; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
 const LOAD_PIC = {};
 function loadPic(k) { return LOAD_PIC[k] || (RESIM.ready ? (LOAD_PIC[k] = iconCanvas(k, 48)) : iconCanvas(k, 48)); } // the thing itself, held in both arms

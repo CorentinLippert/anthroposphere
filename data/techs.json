@@ -1450,6 +1450,21 @@
    "pillar": "movement"
   },
   {
+   "id": "carrying_pole_for_two",
+   "name": "Carrying pole for two",
+   "branch": "transport",
+   "stage": 1,
+   "needs": "A straight pole, cord, two people",
+   "unlocks": "About 20 kg each, even a log",
+   "basis": "Shoulder poles in many cultures",
+   "status": "in",
+   "wonder": [
+    "carry"
+   ],
+   "pillar": "movement",
+   "game": "carry:pole"
+  },
+  {
    "id": "travois",
    "name": "Travois",
    "branch": "transport",
@@ -1457,11 +1472,12 @@
    "needs": "Two poles, cord",
    "unlocks": "About twice a person's load",
    "basis": "Plains travois",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "carry"
    ],
-   "pillar": "movement"
+   "pillar": "movement",
+   "game": "carry:travois"
   },
   {
    "id": "snowshoes_and_skis",

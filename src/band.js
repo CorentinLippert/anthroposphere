@@ -296,7 +296,7 @@ function bandStep(R, planet) {
   for (const k in fk) { addFood(b, k, fk[k]); haulAdd(R, b, 'forage', 'food:' + k, fk[k]); } b.stats.food += forage;
   regrowPatches(R); // the wild food grows back with the seasons (roam.js)
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
-  if (typeof cacheStep === 'function') cacheStep(R, b);
+  if (typeof cacheStep === 'function') { cacheStep(R, b); carryIdeaStep(R, b); }
   roamStep(R, b); // when the land is empty the band moves on
   if (b.stayPut && b.landLeft < .4 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely

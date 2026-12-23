@@ -111,6 +111,7 @@ function drawCircleScene(cv, b) {
 function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return iconCanvas(T.k, s, T.kind === 'find');
   const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); const u = s / 40;
   if (T.kind === 'shelter' && typeof shThumb === 'function') { shThumb(cv, T.d, s); return cv; }
+  if (T.kind === 'carry') { drawCarryWay(g, T.x.w, u); return cv; }
   if (T.kind === 'method') { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(20 * u, 22 * u, 17 * u, 13 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.6 * u; g.lineCap = 'round';
     g.beginPath(); g.moveTo(9 * u, 26 * u); g.lineTo(15 * u, 18 * u); g.lineTo(19 * u, 24 * u); g.moveTo(22 * u, 16 * u); g.lineTo(31 * u, 20 * u); g.moveTo(24 * u, 26 * u); g.lineTo(29 * u, 29 * u); g.stroke(); g.fillStyle = '#f2a43a'; g.beginPath(); g.arc(20 * u, 14 * u, 2 * u, 0, 7); g.fill(); }
   else { g.fillStyle = '#efe6d0'; g.beginPath(); g.ellipse(20 * u, 17 * u, 16 * u, 12 * u, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(12 * u, 25 * u); g.lineTo(9 * u, 35 * u); g.lineTo(19 * u, 28 * u); g.fill(); g.fillStyle = '#8a5a1c'; g.font = `bold ${17 * u}px Rubik, sans-serif`; g.textAlign = 'center'; g.fillText('?', 20 * u, 23 * u); }
@@ -118,7 +119,7 @@ function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return
 // ---- the whole screen
 function renderCircle() {
   if (!R || !$('lab').classList.contains('on')) return; const b = R.band, S = cxState(), tk = cTalk(b), T = cxTopicObj(R, b), topics = cTopics(R, b);
-  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter' || T.kind === 'plan');
+  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry');
   $('lTries').innerHTML = (b.tries || 0) > 0 ? `<b>${b.tries}</b> of ${b.triesMax || b.tries} topics left tonight${b.fire.lit ? '' : ' (a fire keeps them talking longer)'}` : `The council is over for tonight. Next council ${meetWhen(R, b)}.`;
   $('cxSub').textContent = b.fire.lit ? 'Night falls. The band sits around the fire and talks over what the day brought.' : 'Night falls. The band sits close together by the cold hearth and talks over what the day brought.';
   $('cxMoons').innerHTML = Array.from({ length: Math.min(8, b.triesMax || 0) }, (_, i) => `<i class="${i < (b.tries || 0) ? 'on' : ''}"></i>`).join('');
@@ -172,7 +173,7 @@ function renderCircle() {
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
   $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
-  const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
+  const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
   const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
   const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
@@ -190,6 +191,9 @@ function renderCircle() {
   else if (T && T.kind === 'plan') { const need = Math.ceil(A.n / 2);
     add('Hunt this way', HUNT_WAYS[T.x.w].fx, () => { const r = cDecidePlan(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Set it aside', 'The hunters keep to the old ways.', () => { cDecidePlan(R, b, T, 'aside'); after(); }); }
+  else if (T && T.kind === 'carry') { const need = Math.ceil(A.n / 2);
+    add(CARRY_WAYS[T.x.w].go, CARRY_WAYS[T.x.w].fx, () => { const r = cDecideCarry(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Set it aside', 'They keep carrying the old way.', () => { cDecideCarry(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'worry') {
     add('We will look for a way', `${T.who} feels heard. An open question makes the band think harder at each gathering.`, () => { cDecideWorry(R, b, T, 'look'); after(); });
     add('Bear it for now', 'They stop talking about it. Spirits sink a little.', () => { cDecideWorry(R, b, T, 'bear'); after(); }); }
@@ -208,5 +212,6 @@ function renderCircle() {
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
   if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
+  if (T.kind === 'carry') return v === 'yes' ? 'Agreed. They will use it at the next move, if there are poles and cord.' : 'Set aside.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
