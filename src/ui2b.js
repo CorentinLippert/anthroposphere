@@ -402,11 +402,12 @@ function drawIso(now) {
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   drawFlow(g, W, H, t);
   bucketPeople();
+  const wildlife = bucketWildlife();
   // trees standing in front of someone are drawn again over them, so people walk behind trunks and under crowns
   const front = new Set(), hidden = []; if (R.band && R.band._buckets && z > 9) for (const [pi, list] of R.band._buckets) { const px = pi % S, py = (pi / S) | 0; let cov = false;
     for (let a = 0; a <= 4; a++) for (let b2 = 0; b2 <= 4; b2++) { if (a + b2 < 1 || a + b2 > 5 || Math.abs(a - b2) > 1 || px + a >= S || py + b2 >= S) continue; const j = (py + b2) * S + px + a; if (R.type[j] !== 0) continue; front.add(j); if (R.bioC[j] > 3 || (R.srcs && srcOf(R, j))) cov = true; }
     if (cov) for (const p of list) hidden.push([p, px, py]); }
-  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (front.has(i)) drawTileThings(g, i, x, y, cx, cy, z, t); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (front.has(i)) drawTileThings(g, i, x, y, cx, cy, z, t); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawWildlifeOn(g, i, wildlife); drawPeopleOn(g, i, t); } // people wading a river are drawn too
   if (hidden.length) drawHiddenOutlines(g, hidden, t);
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
@@ -471,10 +472,6 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
 function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
-  const seenHere = ui.noFog || fog().seen[i];
-  // herds (only where your people can see)
-  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); wildGroup(g,cx,cy,z,h,n,t); }
-  if (seenHere) for (const p of R.preds) if (p.idx === i) wildGroup(g,cx,cy,z,p,Math.min(PREDS[p.kind].n,5),t);
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
@@ -511,49 +508,71 @@ const wildStyles = {
 const wildMotion = new WeakMap();
 const wildQuiet = matchMedia('(prefers-reduced-motion: reduce)');
 const wildSlots = [[0,-.34],[-.44,-.13],[.43,-.09],[0,.13],[-.32,.26],[.32,.3]];
-function wildGroup(g,cx,cy,z,group,n,t) {
-  const {kind,idx:i} = group, style = wildStyles[kind];
-  let m = wildMotion.get(group);
-  if (!m) {
-    m = {i,from:i,time:0,last:t,progress:1,dir:hash2(i,12,53)<.5?-1:1};
-    wildMotion.set(group,m);
-  }
-  const dt = t-m.last;
-  m.last=t;
-  if (i!==m.i) {
-    const dx=i%R.S-m.i%R.S, dy=Math.floor(i/R.S)-Math.floor(m.i/R.S);
-    m.from=m.i; m.i=i;
-    m.progress=dt<.5 && Math.max(Math.abs(dx),Math.abs(dy))===1 ? 0 : 1;
-    if (dx!==dy) m.dir=Math.sign(dx-dy);
-  }
-  if (wildQuiet.matches || dt>.5) m.progress=1;
-  else if (ui.speed) {
-    m.time+=dt;
-    m.progress=Math.min(1,m.progress+dt*1.25);
-  }
-  const moving=m.progress<1;
-  if (moving) {
-    const [ox,oy]=iso(m.from%R.S+.5,Math.floor(m.from/R.S)+.5,m.from);
-    cx+=(ox-cx)*(1-m.progress); cy+=(oy-cy)*(1-m.progress);
-  }
-  for(let k=0;k<n;k++){
-    const [u,v]=wildSlots[k];
-    const size=z*style[3]*(k===0?1:.86+.12*hash2(k,11,44))/72;
-    const phase=k*2.7+style[4];
-    g.save();
-    g.translate(cx+(n===1?0:u*z),cy+(n===1?0:v*z));
-    g.scale(size*m.dir,size);
-    g.lineCap='round';g.lineJoin='round';
-    wildBody(g,kind,style,k,m.time,phase,moving?m.progress*Math.PI*5+phase:null);
-    g.restore();
+// Update world positions on the same clock as villagers, even off camera.
+// Simulation ticks only change the goal. Retargeting never resets the feet.
+function stepWildlife(dt) {
+  const rush = HURRY[ui.speed] || 0;
+  for (const list of [R.herds,R.preds]) for (const group of list) {
+    const {idx,kind} = group;
+    const x = idx % R.S + .5, y = Math.floor(idx/R.S) + .5;
+    let m = wildMotion.get(group);
+    if (!m) {
+      m = {x,y,time:0,phase:0,dir:hash2(idx,12,53)<.5?-1:1,pace:0};
+      wildMotion.set(group,m);
+    }
+    if (wildQuiet.matches) { m.x=x; m.y=y; m.pace=0; continue; }
+    if (!rush) continue;
+    const dx=x-m.x, dy=y-m.y, distance=Math.hypot(dx,dy);
+    const speed = kind==='mammoth' ? .61 : kind==='bear' ? .72 : .85;
+    const elapsed = Math.min(dt,.065);
+    m.time+=elapsed;
+    const goal = Math.min(1,distance/.16);
+    m.pace += (goal-m.pace)*(1-Math.exp(-elapsed*13));
+    if (!distance) continue;
+    const move = Math.min(distance,elapsed*speed*rush*m.pace);
+    m.x+=dx*move/distance; m.y+=dy*move/distance;
+    if (Math.abs(dx-dy)>.02) m.dir=Math.sign(dx-dy);
+    m.phase+=move*7.5/wildStyles[kind][3];
   }
 }
-function wildBody(g,kind,style,k,t,phase,stride) {
+function bucketWildlife() {
+  const tiles = new Map();
+  for (const list of [R.herds,R.preds]) for (const group of list) {
+    const m=wildMotion.get(group);
+    if (!m) continue;
+    const i=Math.floor(m.y)*R.S+Math.floor(m.x);
+    if (!tiles.has(i)) tiles.set(i,[]);
+    tiles.get(i).push(group);
+  }
+  return tiles;
+}
+function drawWildlifeOn(g,i,tiles) {
+  if (!tiles.has(i) || (!ui.noFog && !fog().seen[i])) return;
+  for (const group of tiles.get(i)) {
+    const {kind,C}=group, pred=PREDS[kind], giant=kind==='mammoth';
+    if (!pred && C<=.01) continue;
+    const n=pred ? Math.min(pred.n,5) : clamp(Math.round(C/(giant ? .15 : .06)),1,giant?3:6);
+    const m=wildMotion.get(group), style=wildStyles[kind], z=cam.z;
+    const cx=(m.x-m.y)*z-cam.x, cy=(m.x+m.y)*z*.5-hAt(m.x,m.y)-cam.y;
+    for(let k=0;k<n;k++){
+      const [u,v]=wildSlots[k];
+      const size=z*style[3]*(k===0?1:.86+.12*hash2(k,11,44))/72;
+      const phase=k*2.7+style[4];
+      g.save();
+      g.translate(cx+(n===1?0:u*z),cy+(n===1?0:v*z));
+      g.scale(size*m.dir,size);
+      g.lineCap='round';g.lineJoin='round';
+      wildBody(g,kind,style,k,m.time,phase,m.phase+phase,m.pace);
+      g.restore();
+    }
+  }
+}
+function wildBody(g,kind,style,k,t,phase,stride,pace) {
   const [coat,shade,light,,hip]=style;
   const deer=kind==='deer', pig=kind==='boar', giant=kind==='mammoth', bear=kind==='bear';
   const wolf=kind==='wolf', hyena=kind==='hyena', cat=kind==='lion'||kind==='sabre';
   const wave=Math.sin(t*1.6+phase), twitch=Math.sin(t*3.1+phase);
-  const rise=stride===null ? .36*wave : 1.1*Math.cos(2*stride);
+  const rise=(1-pace)*.36*wave + pace*.75*Math.cos(2*stride);
   const oval=(c,x,y,w,h,a=0)=>{
     g.fillStyle=c; g.beginPath(); g.ellipse(x,y,w,h,a,0,7); g.fill();
   };
@@ -571,8 +590,8 @@ function wildBody(g,kind,style,k,t,phase,stride) {
   const thick=giant?8:bear?7:pig?4.5:deer?2.3:3.3;
   function leg(back,far) {
     const x=(back?-1:1)*(far?11:16), y=-hip+rise;
-    const a=stride===null?0:stride+(far?Math.PI:0)+(back?1.6:0);
-    const step=7*Math.sin(a), lift=5*Math.max(0,-Math.cos(a));
+    const a=stride+(far?Math.PI:0)+(back?1.6:0);
+    const step=pace*8*Math.sin(a), lift=pace*5*Math.max(0,Math.cos(a));
     const ankle=x+step+(back?-2:1), foot=-1-(far?2:0)-lift;
     const joint=x+step*.5+(back?-4:1), c=far?shade:coat;
     limb(c,thick*1.35,x,y,joint,y*.48-lift*.45);
@@ -605,7 +624,7 @@ function wildBody(g,kind,style,k,t,phase,stride) {
     oval('#251d17',26,-9,1,1);
   } else {
     g.translate(14,-2);
-    const graze=deer?Math.pow(.5+.5*Math.sin(t*.92+phase),2)*1.48:pig?.7:0;
+    const graze=deer?(1-pace)*Math.pow(.5+.5*Math.sin(t*.92+phase),2)*1.48:pig?.7:0;
     g.rotate(graze+wave*.12);
     const neck=deer?-17:-5;
     limb(coat,deer?8:11,0,0,9,neck);
@@ -1021,6 +1040,7 @@ function frame(now) {
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
   });
+  if (R && !busy) guard('wildlife', () => stepWildlife(dt));
   if (R && R.band && !busy) guard('people', () => stepPeople(dt));
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { ui.drawn = now; guard('map', () => drawIso(now)); }
