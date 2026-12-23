@@ -17267,6 +17267,19 @@ function fog() {
 const map = $('map'); let mg = map.getContext('2d');
 function resizeMap() { const r = map.getBoundingClientRect(), dpr = devicePixelRatio || 1; map.width = Math.max(1, r.width * dpr); map.height = Math.max(1, r.height * dpr); mg = map.getContext('2d'); mg.setTransform(dpr, 0, 0, dpr, 0, 0); ui.dirty = true; }
 new ResizeObserver(resizeMap).observe(map);
+// A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
+// Every picture kept in a canvas may be gone then, so all of them are drawn again.
+function canvasWiped() {
+  ui.cache = ui.job = ui.spare = null; FOREST.m.clear(); TREES.m.clear(); HID.dots = null; ui.dirty = true;
+  for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
+}
+map.addEventListener('contextrestored', canvasWiped);
+// called before every picture: false while the canvas is gone, otherwise the scaling is as it should be
+function mapReady(g, W) {
+  if (g.isContextLost && g.isContextLost()) return false; const s = map.width / W, T = g.getTransform();
+  if (Math.abs(T.a - s) > .01 || T.e || T.f) { if (T.a === 1 && s !== 1) canvasWiped(); g.setTransform(s, 0, 0, s, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.setLineDash([]); }
+  return true;
+}
 cam.z = 22;
 // Smooth rolling terrain: heights live on tile corners, averaged from the tiles around them
 let VH = null, VHseed = -1;
@@ -17388,14 +17401,14 @@ function drawHiddenOutlines(g, list, t) {
   const S = R.S;
   for (const [p, tx, ty] of list) { if (!p.v) continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
     const bw = Math.ceil(s * 5), bh = Math.ceil(s * 5.5), bx = Math.floor(px - bw / 2), by = Math.floor(py - s * 4.2); if (bx > g.canvas.width || by > g.canvas.height || bx + bw < 0 || by + bh < 0) continue;
-    const A = HID.a, B = HID.b; A.width = B.width = bw; A.height = B.height = bh; const a = A.getContext('2d'), b2 = B.getContext('2d');
+    const A = HID.a, B = HID.b; A.width = B.width = bw; A.height = B.height = bh; const a = A.getContext('2d', { willReadFrequently: true }), b2 = B.getContext('2d', { willReadFrequently: true });
     a.translate(-bx, -by); drawPerson(a, p, t); a.setTransform(1, 0, 0, 1, 0, 0);
     const o = Math.max(1, z / 70); for (const [dx, dy] of [[-o, 0], [o, 0], [0, -o], [0, o], [-o, -o], [o, o], [-o, o], [o, -o]]) b2.drawImage(A, dx, dy); // a ring around the figure
     b2.globalCompositeOperation = 'source-in'; b2.fillStyle = p.id === ui.vsel ? '#f2a43a' : 'rgba(255,246,224,.95)'; b2.fillRect(0, 0, bw, bh);
     b2.globalCompositeOperation = 'destination-out'; b2.drawImage(A, 0, 0);
     b2.globalCompositeOperation = 'destination-in'; b2.fillStyle = b2.createPattern(HID.dots, 'repeat'); b2.fillRect(0, 0, bw, bh);
     // keep the outline only where trees in front actually cover the person
-    const C = HID.c || (HID.c = document.createElement('canvas')); C.width = bw; C.height = bh; const c = C.getContext('2d'); c.translate(-bx, -by);
+    const C = HID.c || (HID.c = document.createElement('canvas')); C.width = bw; C.height = bh; const c = C.getContext('2d', { willReadFrequently: true }); c.translate(-bx, -by);
     const fr = []; for (let a2 = 0; a2 <= 4; a2++) for (let b3 = 0; b3 <= 4; b3++) { if (a2 + b3 < 1 || a2 + b3 > 5 || Math.abs(a2 - b3) > 1 || tx + a2 >= S || ty + b3 >= S) continue; const j = (ty + b3) * S + tx + a2; if (R.type[j] === 0) fr.push(j); }
     fr.sort((u, w) => (u % S + ((u / S) | 0)) - (w % S + ((w / S) | 0))); for (const j of fr) { const x = j % S, y = (j / S) | 0, [cx, cy] = iso(x + .5, y + .5, j); drawTileThings(c, j, x, y, cx, cy, z, t); }
     b2.drawImage(C, 0, 0); b2.globalCompositeOperation = 'source-over';
@@ -17582,8 +17595,8 @@ function drawStatic(g, r, t) {
 // the old cache stays on screen until the new one is complete.
 const CACHE_M = 1.6; // the cache covers this many view widths, so short pans need no redraw
 function startCache(now, W, H) {
-  const dpr = devicePixelRatio || 1, M = CACHE_M, old = ui.job;
-  const cv = (old && old.cv) || ui.spare || document.createElement('canvas'); ui.spare = null;
+  const dpr = Math.min(2, devicePixelRatio || 1), M = CACHE_M, old = ui.job; // sharper than 2 costs a phone too much memory
+  let cv = (old && old.cv) || ui.spare; ui.spare = null; if (!cv) { cv = document.createElement('canvas'); cv.addEventListener('contextrestored', canvasWiped); }
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
@@ -17601,6 +17614,7 @@ function drawIso(now) {
   if (!R) return;
   vertexHeights(); if (typeof villFollow === 'function') villFollow();
   const r = map.getBoundingClientRect(), W = r.width, H = r.height, g = mg, z = cam.z, S = R.S, t = now / 1000;
+  if (!W || !H || !mapReady(g, W)) return;
   let C = ui.cache;
   const settled = now - (ui.zoomT || 0) > 160, key = cacheKey();
   const covers = A => A && A.cz === z && A.W === W && A.H === H && A.key === key && cam.x >= A.cx && cam.y >= A.cy && cam.x + W <= A.cx + A.W * CACHE_M && cam.y + H <= A.cy + A.H * CACHE_M;
