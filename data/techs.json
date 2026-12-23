@@ -1009,7 +1009,7 @@
    "needs": "Digging",
    "unlocks": "A season's food stored",
    "basis": "Pit caches",
-   "status": "partly",
+   "status": "in",
    "wonder": [
     "spoil"
    ],
@@ -1023,7 +1023,7 @@
    "needs": "Seed, digging stick",
    "unlocks": "Food waiting on return",
    "basis": "Tending wild stands",
-   "status": "partly",
+   "status": "in",
    "wonder": [
     "hunger"
    ],

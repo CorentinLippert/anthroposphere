@@ -4660,5 +4660,7 @@
 "{} says the food around camp lasts {} more. They wait for your word: stay, or move camp.": "{} zegt dat er rond het kamp nog eten is voor {}. Ze wachten op jouw woord: blijven, of het kamp verplaatsen.",
 "{} says there is almost nothing left to eat around camp. They stay here until you tell them to move, and soon they will starve.": "{} zegt dat er rond het kamp bijna niets meer te eten is. Ze blijven hier tot jij zegt dat ze moeten gaan, en binnenkort verhongeren ze.",
 "{} set a root back into the ground. It grew again.": "{} zette een wortel terug in de grond. Hij groeide weer.",
-"They move only when you say so: compare the places you know.": "Ze gaan alleen als jij het zegt: vergelijk de plekken die je kent."
+"They move only when you say so: compare the places you know.": "Ze gaan alleen als jij het zegt: vergelijk de plekken die je kent.",
+"needs something that digs ({})": "er is iets nodig om te graven ({})",
+"(needs something that digs ({}))": "(er is iets nodig om te graven ({}))"
 }

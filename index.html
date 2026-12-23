@@ -5115,7 +5115,9 @@ const I18N = {"fr":{
 "{} says the food around camp lasts {} more. They wait for your word: stay, or move camp.": "{} dit qu'autour du camp, il reste à manger pour {}. Ils attendent votre ordre : rester, ou déplacer le camp.",
 "{} says there is almost nothing left to eat around camp. They stay here until you tell them to move, and soon they will starve.": "{} dit qu'il n'y a presque plus rien à manger autour du camp. Ils resteront ici jusqu'à votre ordre, et bientôt ils mourront de faim.",
 "{} set a root back into the ground. It grew again.": "{} a remis une racine en terre. Elle a repoussé.",
-"They move only when you say so: compare the places you know.": "Ils ne partent que sur votre ordre : comparez les lieux que vous connaissez."
+"They move only when you say so: compare the places you know.": "Ils ne partent que sur votre ordre : comparez les lieux que vous connaissez.",
+"needs something that digs ({})": "il faut quelque chose qui creuse ({})",
+"(needs something that digs ({}))": "(il faut quelque chose qui creuse ({}))"
 },"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
@@ -9778,7 +9780,9 @@ const I18N = {"fr":{
 "{} says the food around camp lasts {} more. They wait for your word: stay, or move camp.": "{} zegt dat er rond het kamp nog eten is voor {}. Ze wachten op jouw woord: blijven, of het kamp verplaatsen.",
 "{} says there is almost nothing left to eat around camp. They stay here until you tell them to move, and soon they will starve.": "{} zegt dat er rond het kamp bijna niets meer te eten is. Ze blijven hier tot jij zegt dat ze moeten gaan, en binnenkort verhongeren ze.",
 "{} set a root back into the ground. It grew again.": "{} zette een wortel terug in de grond. Hij groeide weer.",
-"They move only when you say so: compare the places you know.": "Ze gaan alleen als jij het zegt: vergelijk de plekken die je kent."
+"They move only when you say so: compare the places you know.": "Ze gaan alleen als jij het zegt: vergelijk de plekken die je kent.",
+"needs something that digs ({})": "er is iets nodig om te graven ({})",
+"(needs something that digs ({}))": "(er is iets nodig om te graven ({}))"
 }};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
@@ -10938,7 +10942,7 @@ const TECHS = {
    "needs": "Digging",
    "unlocks": "A season's food stored",
    "basis": "Pit caches",
-   "status": "partly",
+   "status": "in",
    "wonder": [
     "spoil"
    ],
@@ -10952,7 +10956,7 @@ const TECHS = {
    "needs": "Seed, digging stick",
    "unlocks": "Food waiting on return",
    "basis": "Tending wild stands",
-   "status": "partly",
+   "status": "in",
    "wonder": [
     "hunger"
    ],
