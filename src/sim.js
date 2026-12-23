@@ -90,6 +90,7 @@ function makeRegion(planet, ci, opts = {}) {
     vin: 9.5 * cell.wet * CFG.AIR * CFG.AIR, // mm·tile of vapour blown in per air row per day
     yearRain: 1, trendRain: 0, trendT: 0, drought: false,
   };
+  R.cell = { x: cell.x, y: cell.y };
   // terrain: rising from a western coast to eastern hills
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x;

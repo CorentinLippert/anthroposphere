@@ -8,7 +8,7 @@ const REGROW = [.003, .0022, .0015, .0006]; // how much of what was picked comes
 const ROAM = { rad: 6, low: 3.5, empty: 1.2 }; // rad: how far foragers go; low, empty: days of food left when people speak up
 function regrowPatches(R) { const k = 1 - REGROW[seasonOf(R)]; if (k < 1) for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= k; }
 // wild food within a forager's reach of a tile in season q, from the patches the band knows (tC)
-function foodLeftAt(R, c, q, rad = ROAM.rad) { let f = 0; for (const s of foodSpots(R, c, rad) || []) if (foodSeason(SRC_KINDS[s.k], q)) f += Math.max(0, .95 - pickedBy(R, s, q == null ? seasonOf(R) : q)) * PATCH_FOOD; return f; }
+function foodLeftAt(R, c, q, rad = ROAM.rad) { let f = 0; for (const s of foodSpots(R, c, rad) || []) if (foodSeason(SRC_KINDS[s.k], q)) f += Math.max(0, .95 - pickedBy(R, s, q == null ? seasonOf(R) : q)) * PATCH_FOOD * srcYield(s); return f; }
 // how many days that food feeds the whole band
 function campDays(R, b, c, q) { return foodLeftAt(R, c, q == null ? seasonOf(R) : q) / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY); }
 function carriesFire(b) { return !!b.fire.lit && ((b.caps && b.caps.contain || 0) >= 50 || !!knownFind(b, 'fungus')); }

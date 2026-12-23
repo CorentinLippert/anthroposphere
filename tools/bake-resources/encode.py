@@ -1,7 +1,11 @@
-# Crops the baked PNGs, halves them (smooth edges) and writes src/bakedres.js. Usage: python3 encode.py <dir with PNGs>
-import base64, io, json, os, sys
+# Crops the baked PNGs, halves them (smooth edges) and writes src/bakedres.js. Usage: python3 encode.py <dir with PNGs> [--add]
+# --add keeps every sprite that is already in bakedres.js and only adds or replaces the ones in the dir
+import base64, io, json, os, re, sys
 from PIL import Image
 d = sys.argv[1]; meta = json.load(open(os.path.join(d, 'meta.json'))); out = {}; icons = {}; PPZ = 400
+if '--add' in sys.argv:
+    old = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'bakedres.js')).read()
+    out, icons = (json.loads(re.search(r'const %s = (\{.*?\});' % n, old, re.S).group(1)) for n in ('BAKED_RES', 'BAKED_ICON'))
 for k in sorted(meta):
     im = Image.open(os.path.join(d, k + '.png')).convert('RGBA'); box = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox()
     if k.startswith('i_'):  # icons: fitted into a square

@@ -29,7 +29,7 @@ function placeHere(R, b) {
   if (b.places.length > ROUND.max) { const w = x => (x.graves.length ? 9 : 0) + (x.paint ? 5 : 0) + (x.cave ? 3 : 0) + (x.stays || 0) + Object.keys(x.q).length * .5 - (R.day - x.last) / YEAR_TICKS; const out = b.places.filter(x => x !== P).sort((x, y) => w(x) - w(y))[0]; b.places.splice(b.places.indexOf(out), 1); }
   return P; }
 // a place keeps the first name people gave it: what they see when they close their eyes. No two places share a name while there are names left
-const PLACE_WORD = { cave: 'the cave', nuts: 'the nut woods', berries: 'the berry bushes', greens: 'the green banks', roots: 'the root meadow', river: 'the river bend', lake: 'the lake shore', sea: 'the great water', high: 'the high ground', old: 'the old trees', brook: 'the brook', bog: 'the edge of the bog', reeds: 'the reeds', stones: 'the round stones', hollow: 'the hollow', wind: 'the windy hill', birds: 'the bird field', long: 'the long grass', field: 'the planted ground' };
+const PLACE_WORD = { cave: 'the cave', nuts: 'the nut woods', berries: 'the berry bushes', greens: 'the green banks', roots: 'the root meadow', river: 'the river bend', lake: 'the lake shore', sea: 'the great water', high: 'the high ground', old: 'the old trees', brook: 'the brook', bog: 'the edge of the bog', reeds: 'the reeds', stones: 'the round stones', hollow: 'the hollow', wind: 'the windy hill', birds: 'the bird field', long: 'the long grass', field: 'the planted ground', grain: 'the golden slope', beans: 'the bean vines', squash: 'the gourd field' };
 function placeNameNew(R, b, i, q) {
   const near = (d, f) => { const S = R.S, x0 = i % S, y0 = (i / S) | 0; for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x >= 0 && y >= 0 && x < S && y < S && f(y * S + x)) return true; } return false; }, src = k => near(3, j => { const s = srcOf(R, j); return s && s.k === k; }), L = [];
   if (R.cave && R.cave[i]) L.push('cave'); for (const n of [q, 2, 1, 0]) { const m = placeFood(R, b, i, n); if (m && m !== 'roots' && PLACE_WORD[m]) L.push(m); }
@@ -85,6 +85,9 @@ const ROUND_SAY = { // what is said for each kind of place, when they lived it a
   fish: ['The fish swam up that river so thick that we caught them with our hands.', 'Such a river must be full of fish in autumn.'],
   cave: ['It was dry in there when the whole sky came down. We know every stone of it.', 'A roof of rock, and room for all of us.'],
   field: ['We pressed seed into the ground there. If we are not there when it ripens, the birds eat it.', 'We pressed seed into the ground there. If we are not there when it ripens, the birds eat it.'],
+  grain: ['The grass there bends under its seed. We filled our baskets, and it kept for a long time.', 'I saw a whole slope of grass with fat ears. When they are ripe we must be quick, before the birds.'],
+  beans: ['The pods there rattle when they are ripe. A few handfuls fed us all.', 'There were vines with green pods everywhere. They will be full when we come back.'],
+  squash: ['The gourds lay on the ground like stones, and we ate from them for days.', 'Vines with small green gourds cover the ground there. They need only a little time.'],
   winter: ['We know that place in the cold. We came through it there.', 'The cold months kill those who walk. Let us stay in one place, and carry in all the food and wood we can.'],
 };
 const ROUND_DOUBT = { back: ['We picked that place bare. Has it grown back?', 'There may be better land further on. We have not seen it all.'], field: ['A few handfuls of grain, for such a walk?', 'And if the birds were there first?'], winter: ['And when the food is gone, and the snow is deep?', 'We have always moved on. Why stop now?'] };
@@ -140,8 +143,8 @@ const KEEP_WAYS = {
 const keepKnows = (b, k) => k === 'paint' ? !!(b.know.misc && b.know.misc.paint) : !!b.know.food[k];
 function keepReady(R, b, k) { const days = b.foodC / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY), f = x => b.food[x] || 0;
   if (k === 'dry') return R.T > 12 && R.rainToday < 2 && f('berries') + f('greens') + f('meat') + f('fish') > 0; if (k === 'smoke') return b.fire.lit && (f('meat') + f('fish') > 0 || b.stats.hunted + b.stats.fished > 0);
-  if (k === 'sow') return knowsUse(b, 'dig') && (b.places || []).length >= 2 && R.day > 200 && seasonOf(R) !== 3 && f('roots') + f('nuts') + f('berries') > 0;
-  if (k === 'pit') return knowsUse(b, 'dig') && f('roots') + f('nuts') > 0 && (days > .6 || (b.leftShare || 0) > .05); return !!(b.finds.ochre && b.finds.ochre.n >= 1); }
+  if (k === 'sow') return knowsUse(b, 'dig') && (b.places || []).length >= 2 && R.day > 200 && seasonOf(R) !== 3 && f('roots') + f('nuts') + f('berries') + f('grain') + f('beans') + f('squash') > 0;
+  if (k === 'pit') return knowsUse(b, 'dig') && f('roots') + f('nuts') + f('grain') + f('beans') + f('squash') > 0 && (days > .6 || (b.leftShare || 0) > .05); return !!(b.finds.ochre && b.finds.ochre.n >= 1); }
 function keepIdeaStep(R, b) {
   if (R.day % TICKS_PER_DAY !== 9 || b.trek) return; const L = b.keepIdeas || (b.keepIdeas = []); if (L.some(x => !x.aside && !keepKnows(b, x.w))) return;
   const asked = (b.questions || []).some(q => q.need === 'spoil' && !q.answered && q.promised != null), rot = (b.spoiled || 0) > b.people.length * FOOD_PER_DAY * .05;
@@ -165,13 +168,17 @@ function pitDigStep(R, b) {
   p.done = 1; p.day = R.day; if (!b.known.pitDug) { b.known.pitDug = 1; msg(R, 'They dug a pit, lined it with stones and dry grass, and laid roots and nuts in it. Under the earth food stays cool and keeps longer.', 'good'); } }
 
 // ---- the first planting: a root, a cutting or a few nuts set in the ground near camp. The place it was taken from is poorer for it
-const PLANT_KINDS = { tubers: { go: 'Plant roots here' }, blueberry: { go: 'Plant berry bushes here' }, hazel: { go: 'Plant nut trees here' } };
-function plantFrom(R, b, k) { let best = null, bd = 9; for (const s of R.srcs || []) if (s.k === k && !s.planted && R.picked[s.idx] < .75 && seenBy(R, s.idx)) { const d = dist(R, s.idx, b.camp); if (d < bd) { bd = d; best = s; } } return best; }
+const PLANT_KINDS = { wheat: { go: 'Plant wheat and barley here' }, lentil: { go: 'Plant lentils here' }, rice: { go: 'Plant rice here' }, millet: { go: 'Plant millet here' }, soybean: { go: 'Plant soybeans here' }, maize: { go: 'Plant teosinte here' }, squash: { go: 'Plant squash here' }, beans: { go: 'Plant beans here' }, potato: { go: 'Plant potatoes here' }, quinoa: { go: 'Plant quinoa here' }, taro: { go: 'Plant taro here' }, banana: { go: 'Plant bananas here' }, sunflower: { go: 'Plant sunflowers here' }, sorghum: { go: 'Plant sorghum here' }, cowpea: { go: 'Plant cowpeas here' },
+  tubers: { go: 'Plant roots here' }, blueberry: { go: 'Plant berry bushes here' }, hazel: { go: 'Plant nut trees here' } };
+// they take from the plants they set themselves before, if those have borne: that is how a wild plant slowly becomes a crop
+function plantFrom(R, b, k) { let best = null, bd = 9; for (const s of R.srcs || []) if (s.k === k && !(s.planted && R.day - s.planted < 300) && R.picked[s.idx] < .75 && seenBy(R, s.idx)) { const d = dist(R, s.idx, b.camp) - (s.planted ? 20 + (s.gen || 0) * 9 : 0); if (dist(R, s.idx, b.camp) < 9 && d < bd) { bd = d; best = s; } } return best; }
 function plantKinds(R, b) { return b.know.food.sow && !b.trek ? Object.keys(PLANT_KINDS).filter(k => plantFrom(R, b, k)) : []; }
-function plantWhy(R, b, i) { return dist(R, i, b.camp) > 6 ? 'too far from camp' : i === b.camp || R.field[i] || srcOf(R, i) || (R.marsh && R.marsh[i]) || (R.cave && R.cave[i]) ? 'there is no room here' : seasonOf(R) === 3 ? 'the ground is too cold' : b.plantDay === Math.floor(R.day / TICKS_PER_DAY) ? 'they already planted today' : ''; }
+const wetGround = (R, i) => !!(R.marsh && R.marsh[i]) || nbrs8(R, i).some(j => R.type[j] === 2);
+function plantWhy(R, b, i, k) { return dist(R, i, b.camp) > 6 ? 'too far from camp' : i === b.camp || R.field[i] || srcOf(R, i) || (R.marsh && R.marsh[i] && !(k && SRC_KINDS[k].wet)) || (R.cave && R.cave[i]) ? 'there is no room here' : seasonOf(R) === 3 ? 'the ground is too cold' : k && SRC_KINDS[k].wet && !wetGround(R, i) ? 'it needs wet ground, beside water' : b.plantDay === Math.floor(R.day / TICKS_PER_DAY) ? 'they already planted today' : ''; }
 function transplant(R, b, i, k) {
-  const s = plantFrom(R, b, k), why = !s ? 'none grows near camp' : R.type[i] !== 0 ? 'there is no room here' : plantWhy(R, b, i); if (why) return `They cannot plant here: ${why}.`;
-  R.picked[s.idx] = Math.min(.95, R.picked[s.idx] + .2); R.srcAt[i] = R.srcs.length; R.srcs.push({ k, idx: i, n: 0, planted: R.day }); R.picked[i] = .95; R._foodAround = null; b.plantDay = Math.floor(R.day / TICKS_PER_DAY); b.planted = (b.planted || 0) + 1; workXp(R, b, 'gather', 1, 3);
+  const s = plantFrom(R, b, k), why = !s ? 'none grows near camp' : R.type[i] !== 0 ? 'there is no room here' : plantWhy(R, b, i, k); if (why) return `They cannot plant here: ${why}.`;
+  R.picked[s.idx] = Math.min(.95, R.picked[s.idx] + .2); R.srcAt[i] = R.srcs.length; const gen = s.planted ? (s.gen || 0) + 1 : 0; R.srcs.push({ k, idx: i, n: 0, planted: R.day, gen }); R.picked[i] = .95; R._foodAround = null; b.plantDay = Math.floor(R.day / TICKS_PER_DAY); b.planted = (b.planted || 0) + 1; workXp(R, b, 'gather', 1, 3); if (SRC_KINDS[k].hearth) b.hearthPlanted = b.hearthPlanted || k;
+  if (gen > ((b.tame = b.tame || {})[k] || 0)) { b.tame[k] = gen; if (gen === 1 || gen === 3) msg(R, gen === 1 ? `They set aside the best of what they had planted, and planted that. ${SRC_KINDS[k].name}: a little fatter than the wild ones.` : `${SRC_KINDS[k].name}: the plants they keep choosing no longer look like the wild ones. They bear much more, and they need people.`, 'good'); }
   const P = placeHere(R, b); P.sown = (P.sown || 0) + 1; if (b.planted === 1) msg(R, 'For the first time they put food into the ground instead of taking it out. In a year they will know if it was wise.', 'good'); return ''; }
 
 // when the last one who knew it dies, a way of keeping food is gone, until somebody has the idea again

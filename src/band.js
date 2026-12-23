@@ -10,7 +10,9 @@ const FOODS = {
   berries:  { name: 'Berries and wild fruit', rot: 1.2, col: '#8a3a6a', from: 'foraging, summer and autumn' },
   roots:    { name: 'Roots and tubers', rot: .45, col: '#a07a4a', from: 'foraging, all year (dig them up)' },
   nuts:     { name: 'Nuts and acorns', rot: .2, col: '#7a5a32', from: 'foraging under trees, autumn' },
-  grain:    { name: 'Wild grain', rot: .15, col: '#d8b45a', from: 'harvesting a planted spot' },
+  grain:    { name: 'Wild grain', rot: .15, col: '#d8b45a', from: 'wild grasses in some lands, or a planted spot' },
+  beans:    { name: 'Beans and lentils', rot: .13, col: '#9a5a3a', from: 'foraging in the lands where they grow, summer or autumn' },
+  squash:   { name: 'Squash', rot: .25, col: '#d98a3a', from: 'foraging in the lands where it grows, autumn' },
   seedmeal: { name: 'Seed meal', rot: .1, col: '#c8b48a', from: 'grinding stored seed' },
 };
 function addFood(b, k, c) { if (!(c > 0)) return; if (typeof flowT === 'function' && k !== 'seedmeal') flowT(b).found += c; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
@@ -271,13 +273,13 @@ function bandStep(R, planet) {
         const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
         if (typeof reachable === 'function' && !onWay && !reachable(R, i, A ? 60 : 12)) continue;
         if (K.gives && srcGives(K).some(g => g.startsWith('f:') && FINDS[g.slice(2)].poison && b.finds[g.slice(2)] && b.finds[g.slice(2)].known)) continue; // they leave the poison patches alone once they know
-        const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, tot = (hp + tp) * fresh * sf * 2;
+        const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, y = srcYield(sp), tot = (hp + tp) * fresh * sf * 2 * y;
         const take = Math.min(tot, want - got); if (!(take > 0)) continue;
         const fh = take * hp / (hp + tp), ft = take - fh;
         if (fh > 0 && R.herbC[i] > fh) { const fr = fh / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fh; } else if (fh > 0) continue;
         if (ft > 0 && R.bioC[i] > ft) { const fr = ft / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= ft; } else if (ft > 0) { got += fh; for (const f in K.food) fk[f] = (fk[f] || 0) + fh * K.food[f][s] / sf; continue; }
         got += take; for (const f in K.food) fk[f] = (fk[f] || 0) + take * K.food[f][s] / sf;
-        R.picked[i] = Math.min(.95, R.picked[i] + take / PATCH_FOOD);
+        R.picked[i] = Math.min(.95, R.picked[i] + take / (PATCH_FOOD * y));
       }
       forage += got; continue;
     }

@@ -1,0 +1,11 @@
+{
+  "_about": "The places on Earth where people first began to plant, each with its own wild plants. A valley gets the one whose climate is nearest its own (clim: mean temperature in C, wetness 0.15 to 1.2). tol: how far from that climate still counts. Dates are rounded and still argued over. Shared with the Godot port.",
+  "crescent": {"where": "the Fertile Crescent", "years": "eleven thousand", "clim": [16, 0.5]},
+  "loess": {"where": "northern China", "years": "ten thousand", "clim": [9, 0.55]},
+  "yangtze": {"where": "southern China", "years": "nine thousand", "clim": [19, 1.0]},
+  "meso": {"where": "Mexico", "years": "ten thousand", "clim": [21, 0.72]},
+  "andes": {"where": "the Andes", "years": "eight thousand", "clim": [5, 0.75]},
+  "guinea": {"where": "New Guinea", "years": "seven thousand", "clim": [26, 1.05]},
+  "eastna": {"where": "eastern North America", "years": "five thousand", "clim": [11, 1.05]},
+  "sahel": {"where": "the south of the Sahara", "years": "five thousand", "clim": [25, 0.4]}
+}

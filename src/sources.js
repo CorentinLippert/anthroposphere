@@ -31,12 +31,22 @@ function oldWoodC(R) { if (R._oldWood == null) { const v = []; for (let i = 0; i
 const srcGives = K => Object.keys(K.gives || {});
 // does this kind of spot belong in this valley's climate at all (fibre plants, limes, palms)
 function srcGrows(R, K) { const g = srcGives(K).filter(k => !k.startsWith('f:')); return !g.length || g.some(k => growsHere(R, k)); }
+// the wild plants of this land: the centre of early farming whose climate is nearest. Neighbouring lands lean the same way, so plants come in wide
+// regions and not in a patchwork. Cold lands have none: people there lived on roots, berries, game and fish, or learned planting from others
+function hearthOf(cl, c) {
+  if (!cl || cl.baseT < 2) return null; let best = null, bs = 1e9;
+  Object.keys(HEARTHS).forEach((k, n) => { if (k[0] === '_') return; const [t, w] = HEARTHS[k].clim, s = ((cl.baseT - t) / 5) ** 2 + ((cl.wet - w) / .3) ** 2 + (c ? hash2(Math.floor(c.x / 8), Math.floor(c.y / 6), n + 41) * 1.4 : 0); if (s < bs) { bs = s; best = k; } });
+  return best; }
+const hearthPlants = h => h ? Object.keys(SRC_KINDS).filter(k => k[0] !== '_' && SRC_KINDS[k].hearth && SRC_KINDS[k].hearth.includes(h)) : [];
+// how much more than a wild plant this one bears: people replant from the best ones, and each time the plants are a little fatter
+const srcYield = s => 1 + .25 * Math.min(6, s.gen || 0);
 function srcInit(R) {
+  R.hearth = hearthOf(R.climate, R.cell);
   R.srcs = []; R.srcAt = new Int32Array(R.N).fill(-1);
   const tags = []; for (let i = 0; i < R.N; i++) tags.push(R.type[i] === 0 ? tileTags(R, i) : null);
   let salt = 101;
   for (const k in SRC_KINDS) { if (k[0] === '_') continue; const K = SRC_KINDS[k], at = SRC_WHERE[K.where]; salt++;
-    if (!at || !srcGrows(R, K)) continue;
+    if (!at || !srcGrows(R, K) || (K.hearth && !K.hearth.includes(R.hearth))) continue;
     const cand = []; for (let i = 0; i < R.N; i++) if (tags[i] && R.srcAt[i] < 0 && !R.cave[i] && at(R, i, tags[i])) cand.push([hash2(i, salt, R.seed), i]);
     cand.sort((a, b) => a[0] - b[0]); const want = Math.min(K.cap || 1e9, Math.ceil(cand.length * K.dens)), mine = [];
     for (const [, i] of cand) { if (mine.length >= want) break; if (R.srcAt[i] >= 0) continue; if (K.gap && mine.some(j => dist(R, i, j) <= K.gap)) continue;

@@ -45,6 +45,7 @@ function srcGround(g, i, x, y, cx, cy, z) {
   }
 }
 // the spots that stand up from the ground, from the 3D models; false = this kind has none and is drawn below
+const K0 = s => SRC_KINDS[s.k], seasonFull = (K, q) => foodSeason(K, q) >= .6 || (q === 2 && foodSeason(K, 1) >= .6);
 function drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter }) {
   const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
   const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (n > 1 && taken(u, v)) continue; const [qx, qy] = P(u, v); stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc); } return true; };
@@ -59,6 +60,9 @@ function drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter }) {
     case 'deadwood': if (f > .25) one('fallen', .5, .5, 1.1); return many('twigs', 2, 1 + Math.round(3 * f), 74, .95);
     case 'browncap': case 'palecap': return winter || many(s.k, 2, se === 2 ? 2 + Math.round(4 * f) : 1 + Math.round(f), 85, 1.25, .28, .72);
     case 'tubers': return many(winter ? 'tubersdry' : 'tubers', 2, 2 + Math.round(3 * f), 86, 1);
+    case 'wheat': case 'millet': case 'rice': case 'sorghum': case 'quinoa': case 'maize': case 'sunflower': case 'lentil': case 'soybean': case 'beans': case 'cowpea': case 'squash': case 'potato':
+      return many(winter ? 'stalksdry' : s.k + (seasonFull(K0(s), se) ? 'ripe' : ''), 2, 2 + Math.round((s.gen ? 6 : 4) * f), 90, 1 + .06 * Math.min(6, s.gen || 0));
+    case 'taro': case 'banana': return many(s.k, 2, 1 + Math.round((s.k === 'taro' ? 3 : 1) * f), 90, 1, .25, .75);
     case 'greens': return winter || many(se === 0 ? 'greens' : 'greenslate', 2, 2 + Math.round(4 * f), 87, 1);
   } return false;
 }
@@ -110,7 +114,7 @@ function srcTileHtml(i) {
   const s = srcOf(R, i), b = R.band; if (!s) return `<h3>What could be taken here</h3><p class="note">Nothing in particular. ${R.herbC[i] > .2 ? 'Grass and weeds, like everywhere.' : ''}</p>`;
   const K = SRC_KINDS[s.k], known = srcKnown(b, s); let h = `<h3>${esc(srcLabel(R, b, s))}</h3><p class="note">${known ? esc(K.look[0].toUpperCase() + K.look.slice(1)) + '. ' : 'Nobody knows what it is yet. Someone has to bring a piece back and look at it with the others. '}${esc(srcState(R, s))[0].toUpperCase() + esc(srcState(R, s)).slice(1)}.</p>`;
   const items = [];
-  if (K.food) { const names = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts' }, SE = ['spring', 'summer', 'autumn', 'winter']; for (const t in K.food) { const when = SE.filter((_, q) => K.food[t][q] > 0); if (known || K.known) items.push(`<li><b>${FOODS[t].name}</b> <small>${when.join(', ')}</small></li>`); } }
+  if (K.food) { const names = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', grain: 'grain', beans: 'beans', squash: 'squash' }, SE = ['spring', 'summer', 'autumn', 'winter']; for (const t in K.food) { const when = SE.filter((_, q) => K.food[t][q] > 0); if (known || K.known) items.push(`<li><b>${FOODS[t].name}</b> <small>${when.join(', ')}</small></li>`); } }
   for (const k of srcGives(K)) { if (k.startsWith('f:')) { const e = b.finds && b.finds[k.slice(2)]; if (e && e.known) items.push(`<li><b>${esc(FIND_NAME[k.slice(2)] || k.slice(2))}</b></li>`); continue; }
     if (!growsHere(R, k) || matState(b, k) < 1) continue; const g2 = GATHER[k], need = g2 && g2.need ? Object.entries(g2.need).map(([c, v]) => `${CAPS[c].toLowerCase()} ${v}+`).join(', ') : '';
     items.push(`<li><b>${RAW[k].name}</b>${need ? ` <small>needs ${need}${g2.slow ? ' (slow by hand)' : ''}</small>` : ''}${matState(b, k) < 3 ? ' <small>nobody has found a use for it yet</small>' : ''}</li>`); }

@@ -9,6 +9,7 @@ techs = 'const I18N = {' + ','.join('"%s":%s' % (f[:-5], open(os.path.join(langs
 techs += 'const TECHS = ' + open(os.path.join(d, '..', 'data', 'techs.json'), encoding='utf-8').read() + ';\n'
 techs += 'const KNOW = ' + open(os.path.join(d, '..', 'data', 'knowledge.json'), encoding='utf-8').read() + ';\n'  # how the band describes the land (shared with Godot)
 techs += 'const SRC_KINDS = ' + open(os.path.join(d, '..', 'data', 'sources.json'), encoding='utf-8').read() + ';\n'  # where every material, find and wild food comes from (shared with Godot)
+techs += 'const HEARTHS = ' + open(os.path.join(d, '..', 'data', 'hearths.json'), encoding='utf-8').read() + ';\n'  # where on Earth planting began, and with which plants (shared with Godot)
 techs += 'const MATERIALS = ' + open(os.path.join(d, '..', 'data', 'materials.json'), encoding='utf-8').read() + ';\n'  # tree species, pieces and drying (shared with Godot)  # the shared tech catalogue (Godot reads the same file)
 for k, v in [('/*SIM*/', techs + r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('sources.js') + r('kiln.js') + r('wise.js') + r('proj.js') + r('villagers.js') + r('wonder.js') + r('paths.js') + r('pieces.js') + r('make.js') + r('tech.js') + r('council.js') + r('shelter.js') + r('supply.js') + r('build.js') + r('workshop.js') + r('hunts.js') + r('stock.js') + r('roam.js') + r('seasons.js') + r('wood.js') + r('haul.js') + r('load.js') + r('carry.js') + r('lens.js')), ('/*UI*/', ui)]:
     s = s.replace(k, v)
