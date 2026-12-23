@@ -29,6 +29,7 @@ function villClick(e, t) {
     setLegend(); return true; }
   const [mx, my] = mapXY(e), q = personAtScreen(mx, my);
   if (q) { selectVillager(q); return true; }
+  const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
   const hp = heapAtScreen(mx, my); if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
@@ -277,5 +278,6 @@ function showMoments() {
   el.classList.add('on'); el.dataset.kind = m.kind;
   $('vmOk').onclick = $('vmX').onclick = () => { el.classList.remove('on'); showMoments(); };
   if (live) $('vmShow').onclick = () => { el.classList.remove('on'); selectVillager(live); if (cam.z < CLOSE_Z) closeUp(true); };
+  if (m.ani) momAni(b, m, el); // an animal beside the face, and the choice that goes with it (herdui.js)
 }
 setInterval(() => { if (R) showMoments(); }, 700);

@@ -57,7 +57,7 @@ const SFX = {
   tune(notes, wave, v, len) { const c = SND.ctx; let t = c.currentTime + .05; for (const n of notes) { const o = c.createOscillator(), g = c.createGain(); o.type = wave; o.frequency.value = 220 * Math.pow(2, n / 12); env(g, t, .03, v, len); o.connect(g); g.connect(SND.out); o.start(t); o.stop(t + len + .1); t += len * .6; } },
 };
 function sfx(name, x = 0, v = 1, k) { if (!SND.ctx || !SND.on || SND.ctx.state !== 'running') return; try { SFX[name](x, v, k); } catch (e) { } }
-function sndMoment(kind) { if (!SND.ctx || !SND.on || SND.ctx.state !== 'running') return; const T = { birth: [[7, 12, 16, 19], 'triangle', .14, .45], death: [[3, 0, -5], 'sine', .16, .9], wise: [[12, 19, 24], 'sine', .1, .6], wound: [[5, 4], 'sawtooth', .05, .4] }[kind]; if (T) SFX.tune(...T); }
+function sndMoment(kind) { if (!SND.ctx || !SND.on || SND.ctx.state !== 'running') return; const T = { birth: [[7, 12, 16, 19], 'triangle', .14, .45], death: [[3, 0, -5], 'sine', .16, .9], animal: [[5, 9, 12], 'triangle', .1, .5], wise: [[12, 19, 24], 'sine', .1, .6], wound: [[5, 4], 'sawtooth', .05, .4] }[kind]; if (T) SFX.tune(...T); }
 // what is around the view, a few times a second
 function sndTick() {
   if (!SND.ctx || !SND.on || !R || $('planet').classList.contains('on')) { if (SND.ctx) for (const k in SND.beds) sndSet(k, 0, .3); return; }

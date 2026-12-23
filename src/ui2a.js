@@ -70,12 +70,13 @@ function planetInfo() {
     for (const nb of R.nbs) h += `<p><b>${esc(nb.name)}</b> (${nb.dir}): ${nb.alive ? `${fmt(nb.pop)} people, forest ${fmt(100 * nb.forest / nb.forest0)}%` : 'collapsed'}</p>`;
     h += `<button class="primary" id="backRegion" style="margin-top:10px">Back to your region</button>`;
   } else {
-    const wild = c.land && !c.ice ? hearthPlants(hearthOf({ baseT: c.temp, wet: c.wet }, c)) : [];
+    const cl = { baseT: c.temp, wet: c.wet }, wild = c.land && !c.ice ? hearthPlants(hearthOf(cl, c)) : [], beasts = c.land && !c.ice ? (c.temp >= PREDS.wolf.tmin && c.temp <= PREDS.wolf.tmax ? ['wolf'] : []).concat(herdKindsFor(cl, c)) : [];
     if (!c.land || c.ice) h += `<h3 style="font-size:20px">${c.ice ? 'Ice sheet' : 'Open ocean'}</h3><p class="note">Nobody can settle here. Pick a land cell.</p>`;
     else {
       h += `<h3 style="color:var(--fire);font-size:20px">Region ${c.x},${c.y}</h3><p>${climateWords(c)} climate, ${c.coastal ? 'sea to the west' : 'inland'}.</p>`;
       h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Moisture ${fmt(Math.min(c.wet, 1) * 100)}% · Forest ${fmt(c.forest * 100)}%</p>`;
       h += wild.length ? `<div class="hearth"><small>Growing wild here</small>${wild.map(k => `<span><i class="gi gi-${k}" aria-hidden="true"></i>${esc(SRC_KINDS[k].name)}</span>`).join('')}</div>` : `<p class="note">Too cold for any plant that could become a crop. People here live from game, fish, roots and berries.</p>`;
+      if (beasts.length) h += `<div class="hearth"><small>Animals that live here</small>${beasts.map(k => `<span>${aniImg(k, 'wild', 26)} ${ANIMALS[k].wildPl}</span>`).join('')}</div>`;
       h += `<p class="note">The westerly wind brings rain from the sea. Forests send part of it back into the air, so cutting them dries the land downwind.</p>`;
       h += `<button class="primary" id="settle" style="margin-top:10px" ${c.land && !c.ice ? '' : 'disabled'}>Lead your band here</button>`;
     }

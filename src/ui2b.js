@@ -461,6 +461,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
   if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6); animal(g, px, py, z, h.kind, k); } }
+  if (seenHere && R.flocks) for (const f of R.flocks) if (f.idx === i) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, f.idx, 14) * .6, .2 + hash2(f.idx, k, 15) * .6); drawWildAni(g, px, py, z, f.kind, k); }
   if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; for (let k = 0; k < Math.min(K.n, 5); k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55); predator(g, px, py, z, p.kind, k, t); } }
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
@@ -484,7 +485,7 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
-function animal(g, px, py, z, kind, k) { const s = z * .16;
+function animal(g, px, py, z, kind, k) { if (ANIMALS[kind]) return drawWildAni(g, px, py, z, kind, k); const s = z * .16;
   if (kind === 'mammoth') { const m = s * 2.3; g.fillStyle = '#5a3a24'; g.beginPath(); g.ellipse(px, py - m, m * 1.15, m * .75, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(px - m * .2, py - m * 1.55, m * .7, m * .35, -.2, 0, 7); g.fill(); // shaggy body and the high hump
     for (const lx of [-.7, -.3, .35, .7]) g.fillRect(px + lx * m - m * .12, py - m * .6, m * .24, m * .6); g.beginPath(); g.ellipse(px + m * 1.05, py - m * 1.25, m * .45, m * .42, 0, 0, 7); g.fill(); // legs, head
     g.strokeStyle = '#5a3a24'; g.lineWidth = Math.max(1.5, m * .18); g.beginPath(); g.moveTo(px + m * 1.35, py - m * 1.1); g.quadraticCurveTo(px + m * 1.5, py - m * .5, px + m * 1.35, py - m * .2); g.stroke(); // trunk
@@ -894,7 +895,7 @@ function frame(now) {
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
   });
-  if (R && R.band && !busy) guard('people', () => stepPeople(dt));
+  if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { ui.drawn = now; guard('map', () => drawIso(now)); }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; guard('panels', () => refreshPanels()); }

@@ -6,7 +6,7 @@
 // soil, the pot or the wild. Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
 const HERD = { first: 5, gap: 4, max: 24, wait: 2, near: 32 }; // days before the first orphan, days between two, animals in all, days before the finder decides alone, tiles
 const H_TRAITS = ['gentle', 'strong', 'quick', 'giving'];
-const H_NAMES = ['Ember', 'Soot', 'Burr', 'Moss', 'Speckle', 'Thorn', 'Cloud', 'Dusk', 'Rowan', 'Hazel', 'Storm', 'Fern', 'Snow', 'Acorn', 'Shadow', 'Bramble', 'Dawn', 'Rust', 'Thistle', 'Mist', 'Bilberry', 'Birch', 'Frost', 'Honey', 'Otter', 'Smoke', 'Swallow', 'Clover', 'Tuft', 'Nettle', 'Crow', 'Pine', 'Echo', 'Willow', 'Beetle', 'Autumn'];
+const H_NAMES = ['Ember', 'Soot', 'Burr', 'Moss', 'Speckle', 'Thorn', 'Cloud', 'Dusk', 'Rowan', 'Hazel', 'Storm', 'Fern', 'Snow', 'Acorn', 'Shadow', 'Bramble', 'Dawn', 'Rust', 'Thistle', 'Mist', 'Bilberry', 'Birch', 'Frost', 'Honey', 'Otter', 'Smoke', 'Swallow', 'Clover', 'Tuft', 'Sorrel', 'Crow', 'Pine', 'Whistle', 'Willow', 'Beetle', 'Marten'];
 const HERD_WAYS = {
   choose: { name: 'Choose which animals have young', go: 'Do it this way', ic: 'hchoose',
     pitch: 'The pup of the calm one is calm too. I have watched. If we choose who has young with whom, we get the animals we want.',
@@ -127,7 +127,7 @@ function herdDay(R, b) {
     if (a.wasYoung !== 0 && grown) { a.wasYoung = 0; if (A.noBreed) { msg(R, `${a.name} has grown up: taller than a child, with claws like knives. ${ANIMALS[a.k].wildPl} never become tame.`, 'warn'); } else if (a.came != null || h(2) < .5) msg(R, `${a.name} is fully grown now.`, 'info'); }
     if (a.tied && !hasCord(b)) a.tied = 0;
     if (a.thin >= 1) { aniDie(R, b, a, 'hunger'); continue; } if (aniAge(R, a) > A.old * 360 && h(3) < .06) { aniDie(R, b, a, 'old age'); continue; }
-    if (grown && !a.tied && a.trust < (A.noBreed ? .95 : .5) && h(4) < (A.noBreed ? .1 : .05 + (.5 - a.trust) * .25)) { const t = `${a.name} went back to the wild${a.gen ? '' : '. It never quite trusted people'}.`; aniGone(R, b, a, true); msg(R, t, 'info'); if (p) moodFx(R, p, -.08, TICKS_PER_DAY * 3, `${a.name} is gone`); continue; }
+    if (grown && !a.tied && a.trust < (A.noBreed ? .95 : .5) && h(4) < (A.noBreed ? .1 : .05 + (.5 - a.trust) * .25)) { const t = a.gen ? `${a.name} went back to the wild.` : `${a.name} went back to the wild. It never quite trusted people.`; aniGone(R, b, a, true); msg(R, t, 'info'); if (p) moodFx(R, p, -.08, TICKS_PER_DAY * 3, `${a.name} is gone`); continue; }
     if (grown && !A.small && p && (isDog(a) || a.C > .02) && a.t.gentle < .25 && h(5) < .008 || A.noBreed && grown && p && h(5) < .05) { p.health = Math.max(.15, p.health - .15); msg(R, isDog(a) ? `${a.name} bit ${nameOf(R, p)}. It is still half wild.` : `${a.name} kicked ${nameOf(R, p)}. It is still half wild.`, 'warn'); }
     if (a.due && R.day >= a.due) aniBirth(R, b, a); else if (grown && a.sex === 'f' && !a.due && !A.noBreed) aniMate(R, b, a); }
   herdCull(R, b); }
