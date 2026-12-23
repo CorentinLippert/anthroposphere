@@ -378,6 +378,7 @@ function drawIso(now) {
   const front = new Set(), hidden = []; if (R.band && R.band._buckets && z > 9) for (const [pi, list] of R.band._buckets) { const px = pi % S, py = (pi / S) | 0; let cov = false;
     for (let a = 0; a <= 4; a++) for (let b2 = 0; b2 <= 4; b2++) { if (a + b2 < 1 || a + b2 > 5 || Math.abs(a - b2) > 1 || px + a >= S || py + b2 >= S) continue; const j = (py + b2) * S + px + a; if (R.type[j] !== 0) continue; front.add(j); if (R.bioC[j] > 3 || (R.srcs && srcOf(R, j))) cov = true; }
     if (cov) for (const p of list) hidden.push([p, px, py]); }
+  ui.cacheHeaps = []; // filled again by drawCache (packui.js)
   for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (front.has(i)) drawTileThings(g, i, x, y, cx, cy, z, t); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
   if (hidden.length) drawHiddenOutlines(g, hidden, t);
   drawNight(g, W, H, z, t);
@@ -451,6 +452,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) drawShelterMap(g, s, cx, cy, z);
+  if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
@@ -534,7 +536,7 @@ map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || 
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
-  if (ui.tool === 'move') { const m = moveCamp(R, b, i); setTool('inspect'); toast(m || 'Camp moved.'); ui.sel = i; }
+  if (ui.tool === 'move') { setTool('inspect'); ui.sel = i; askMove(i); }
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
   else if (ui.tool === 'cross') { const m = planCrossing(R, b, i); toast(m || 'Your gatherers will build a crossing here.'); if (!m) setTool('inspect'); }
   else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }

@@ -17,7 +17,7 @@ function refreshResBar() {
   const items = [
     ['food', 'meat', 'Food', Math.min(1, N.foodDays / 16) * (b.fed < 1 ? b.fed : 1), N.foodDays < 9 ? (b.fed < 1 ? 'hungry' : 'today only') : dur(N.foodDays).replace('about ', ''),
       `Food: enough for ${dur(N.foodDays)} (${fmt(b.fed * 100)}% fed today).\nEach day the band needs ${por(N.need)} portions (one portion feeds one person a day).\nFound: ${por(A.found || 0)} · eaten: ${por(A.eaten || 0)} · rotted: ${por(A.spoil || 0)} a day.`],
-    ['water', 'drop', 'Clean water', N.W.v, N.W.d > 10 ? 'none near' : N.W.muddy ? 'muddy' : N.W.d <= 3 ? 'close' : 'a walk',
+    ['water', 'drop', 'Clean water', N.W.v, N.W.d > 10 ? 'none near' : N.W.muddy ? 'muddy' : N.W.d <= 3 ? 'close by' : 'a walk',
       `Water: ${N.W.what}.${N.W.muddy ? '\nBog water is muddy: running water is cleaner.' : ''}${N.W.d > 3 ? '\nFetching it eats into the working day.' : ''}${N.W.thirst > .05 ? `\nThe band is thirsty (${fmt(N.W.thirst * 100)}%).` : ''}`],
     ['fuel', 'flame', 'Firewood', b.fire.lit ? Math.min(1, N.fuelDays / 54) : Math.min(1, N.fh / 30), b.fire.lit ? (N.fuelDays < 6 ? 'running out' : N.fw > N.fh * .6 ? 'mostly wet' : dur(N.fuelDays).replace('about ', '')) : `no fire · ${fmt(N.fh)}`,
       b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn * TICKS_PER_DAY)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt((A.fuel || 0) * TICKS_PER_DAY)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.${wetTip}`

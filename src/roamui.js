@@ -1,12 +1,12 @@
 // ------------------------------------------------------------- moving on: the notice, the walk and the marker on the map
 function roamBox() {
   const b = R && R.band, el = $('roam'); if (!el) return; const L = b && !b.gone && b.leave, T = b && !b.gone && b.trek;
-  const sig = L ? 'L' + L.day + ':' + L.to + (L.at - R.day > TICKS_PER_DAY) : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
+  const pk = L && (b._pk && b._pk.day === R.day ? b._pk : (b._pk = Object.assign(packLine(b), { day: R.day }))), sig = L ? 'L' + L.day + ':' + L.to + (L.at - R.day > TICKS_PER_DAY) + pk.sig : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
   if (L) {
     $('roamT').textContent = `The food here is running out. ${L.who} wants to lead the band ${L.dir} ${L.at - R.day > TICKS_PER_DAY ? 'the day after tomorrow' : 'at dawn'}.`;
-    const half = (b.shelters || []).some(s => s.here && s.isNew); $('roamN').textContent = half ? 'The unfinished shelter will stay behind.' : L.loseFire ? 'They cannot carry embers: the fire will stay behind.' : 'Do nothing and they will go by themselves.';
-  } else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; }
-  for (const k of ['roamGo', 'roamPick', 'roamStay', 'roamOff']) $(k).style.display = L ? '' : 'none';
+    const half = (b.shelters || []).some(s => s.here && s.isNew); $('roamN').textContent = half ? 'The unfinished shelter will stay behind.' : L.loseFire ? 'They cannot carry embers: the fire will stay behind.' : 'Do nothing and they will go by themselves.'; renderPackLine(b, pk.S);
+  } else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamLeft').style.display = 'none'; }
+  for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay', 'roamOff']) $(k).style.display = L ? '' : 'none';
 }
 $('roamGo').onclick = () => { const b = R.band; if (!b.leave) return; toast(moveCamp(R, b, b.leave.to)); ui.dirty = true; roamBox(); };
 $('roamPick').onclick = () => { setTool('move'); toast('Click the place where the band should make camp.'); };
@@ -26,5 +26,9 @@ function drawRoam(g, z, t) {
 function trekWalk(b, p, k, dt, goRaw) {
   const T = b.trek, S = R.S, f = clamp(T.k + (ui.acc % 1) * T.v - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i;
   const tx = (a % S) * (1 - u) + (c % S) * u + .5 + (hash2(p.id, 71, 1) - .5) * .2, ty = ((a / S) | 0) * (1 - u) + ((c / S) | 0) * u + .5 + (hash2(p.id, 72, 1) - .5) * .2;
-  p.v.st = 'go'; p.v.carry = null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
+  p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
 }
+// what each walker has on their back: worked out once, when they set off
+function trekLoad(b, p) { const T = b.trek; if (!T.loads) { T.loads = {}; for (const c of packPlan(R, b).W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way }; } } const l = T.loads[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
+const LOAD_PIC = {};
+function loadPic(k) { return LOAD_PIC[k] || (RESIM.ready ? (LOAD_PIC[k] = iconCanvas(k, 48)) : iconCanvas(k, 48)); } // the thing itself, held in both arms

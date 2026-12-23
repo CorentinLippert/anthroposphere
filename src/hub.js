@@ -62,6 +62,7 @@ function refreshHub(force) {
     h += hubCard('Population', H, [{ n: 'all', f: r => r.pop }, { n: 'children', f: r => r.kids }, { n: 'elders', f: r => r.elders }, { n: 'neighbours', f: r => r.others }]);
     h += hubCard('Births and deaths (per year)', H2, [{ n: 'births', f: r => r._b }, { n: 'deaths', f: r => r._d }], { d: 1 });
     h += hubCard('Food stocks (days for everyone)', H, [{ n: 'stored', f: r => r.foodDays }], { d: 1 });
+    h += loadsCard(b);
     h += hubCard('Energy use (kgC per day)', H2, [{ n: 'food eaten', f: r => r.eatC * 1000 }, { n: 'firewood', f: r => r._fuel / 360 }], { d: 2 });
     h += hubCard('Basic needs met', H, [{ n: 'all needs', f: r => r.needs * 100 }, { n: 'fed', f: r => r.fed * 100 }, { n: 'warm', f: r => r.warm * 100 }], { unit: '%' });
     h += hubCard('Knowledge held', H, [{ n: 'techniques', f: r => r.techs }, { n: 'skills in heads', f: r => r.skills }, { n: 'the wise', f: r => r.wise }]);

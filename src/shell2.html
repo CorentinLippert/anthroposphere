@@ -181,6 +181,11 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 .roam{position:absolute;left:10px;top:58px;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:14px;padding:10px 14px;display:none;z-index:5;width:270px;box-sizing:border-box;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.roam.on{display:block}.roam .note{margin:4px 0}.roam .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.pkleft{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0;font-size:13px;color:var(--fire)}.pkleft span{flex-basis:100%}
+.pkbox{max-width:980px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px}.pkbox .mftop{display:flex;justify-content:space-between;align-items:center}.pkbox h2{margin:0}#packBody{overflow:auto;min-height:0;flex:1}.pkbar{height:8px;background:#0c110e;border-radius:4px;overflow:hidden;margin:6px 0}.pkbar i{display:block;height:100%}
+.pkfolk{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}.pkp{flex:0 0 92px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}.pkp b,.pkp small{display:block}.pkp small{color:var(--mute);font-size:12px;line-height:1.25}.pkl{display:flex;justify-content:center;gap:2px;height:26px}
+.pkcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pkc{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 6px;text-align:left;padding:5px 9px;min-height:48px}.pkc span{flex:1;min-width:0}.pkc b,.pkc small{display:block}.pkc small{color:var(--mute);font-size:12px}.pkc em{font-style:normal;font-weight:600;font-size:17px}.pkc.pin{border-color:var(--fire)}.pkbot{display:flex;gap:8px;align-items:center;padding-top:10px;flex-wrap:wrap}
+@media(max-width:900px){#pack{padding:0}.pkbox{height:100%;border:0;border-radius:0;padding:10px}.pkcols{gap:8px}.pkc{padding:4px 6px;gap:5px}.pkc b{font-size:13px;overflow-wrap:anywhere}}
 #hLife.warn{border-color:var(--fire);color:var(--fire)}
 .flaw{font-size:13px;color:#f2c27a;margin:6px 0}
 .portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
@@ -354,7 +359,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
-    <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div class="acts"><button class="primary" id="roamGo">Leave now</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay a few more days</button><button id="roamSee">Show me</button></div><a href="#" class="note" id="roamOff">Only move when I say so</a></div>
+    <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div id="roamLeft" class="pkleft"></div><div class="acts"><button class="primary" id="roamGo">Leave now</button><button id="roamPack">What comes along</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay a few more days</button><button id="roamSee">Show me</button></div><a href="#" class="note" id="roamOff">Only move when I say so</a></div>
     <div class="roam plc" id="plc"><b>Where should it stand?</b><p class="note">Click the ground near the fire.</p><div id="plcF"></div><div class="acts"><button id="plcL" title="Turn it left" aria-label="Turn it left">↺</button><button id="plcR" title="Turn it right (R)" aria-label="Turn it right">↻</button><button id="plcBest">Let them choose</button></div><div class="acts"><button class="primary" id="plcGo">Build here</button><button id="plcNo">Not now</button></div></div>
     <button class="bldchip" id="bldChip" title="See the shelter and its builders"></button>
     <div class="win" id="wShel" style="left:10px;top:58px"><div class="wh"><b>Shelter</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pShel"></div></div>
@@ -407,6 +412,11 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div id="mfPick"><div id="mfFilter" class="mfchips"></div><div id="mfList" class="mflist"></div>
     <div class="mffile"><span>For another device or a friend:</span><button id="mfFileOut"></button><button id="mfFileIn">Add from a file</button><input type="file" id="mfFile" accept=".json,application/json" hidden></div></div>
   <div class="mfbot"><span id="mfN"></span><span class="spacer"></span><button id="mfCancel">Cancel</button><button id="mfGo" class="primary"></button></div>
+</div></div>
+<div class="modal" id="pack" role="dialog" aria-modal="true" aria-labelledby="packT"><div class="pkbox">
+  <div class="mftop"><h2 id="packT">What comes along?</h2><button id="packClose" title="close" aria-label="Close">✕</button></div>
+  <p class="note" id="packNote"></p><div id="packBody"></div>
+  <div class="pkbot"><button id="packAuto">Let them choose</button><span class="spacer"></span><button id="packDone"></button><button id="packGo" class="primary"></button></div>
 </div></div>
 <div class="modal" id="sh"><div class="shbox">
   <div class="tqtop"><div id="shList" class="tqlist"></div><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>

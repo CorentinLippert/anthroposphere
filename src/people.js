@@ -99,7 +99,7 @@ function drawPerson(g, p, t) {
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // skeleton
   let hipY = py - s * 1.05, lean = 0, fA = 0, fB = 0, sit = false, armF = .15, armB = -.15;
-  if (pose === 'walk' || pose === 'run') { const w = Math.sin(ph); fA = w * s * .45; fB = -w * s * .45; armF = -w * .6; armB = w * .6; lean = pose === 'run' ? .25 : .06; if (v.carry) { armF = .9; if (carryWay(b) === 'hands') armB = 1; } }
+  if (pose === 'walk' || pose === 'run') { const w = Math.sin(ph); fA = w * s * .45; fB = -w * s * .45; armF = -w * .6; armB = w * .6; lean = pose === 'run' ? .25 : .06; if (v.carry) { armF = .9; if ((v.carry === 'trek' ? v.tway : carryWay(b)) === 'hands') armB = 1; } }
   if (pose === 'bend') { const c = (Math.sin(tt * 2) + 1) / 2; lean = .5 + c * .7; armF = .3 + c * .5; armB = .1; fA = s * .2; fB = -s * .2; }
   if (pose === 'chop') { const c = Math.sin(tt * 5); lean = .15 + Math.max(0, c) * .3; armF = 2.6 - (c + 1) * 1.1; armB = armF - .2; fA = s * .3; fB = -s * .2; }
   if (pose === 'heave') { const c = (Math.sin(tt * 2.2) + 1) / 2; lean = .1 + c * .25; armF = 2.1 + c * .5; armB = 1.8 + c * .5; fA = s * .35; fB = -s * .3; } // pushing a pole up
@@ -125,7 +125,7 @@ function drawPerson(g, p, t) {
   if (L.wear === 'cloak') { g.fillStyle = '#b88c5c'; g.beginPath(); g.moveTo(shX - s * .45 * d, shY - s * .05); g.lineTo(shX + s * .35 * d, shY - s * .05); g.lineTo(px + s * .3 * d, hipY + s * (sit ? .2 : .6)); g.lineTo(px - s * .6 * d, hipY + s * (sit ? .25 : .7)); g.closePath(); g.fill(); }
   // bundle on the back when bringing things home
   // what they bring home: in their arms at first; a tied bundle once there is cord; a basket or bag once something holds things
-  const way = v.carry && v.carry !== 'build' && (v.st === 'back' || v.st === 'oret') ? carryWay(b) : null, ccol = v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
+  const way = v.carry && v.carry !== 'build' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b) : null, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
   if (way === 'basket' || way === 'bag') { g.fillStyle = way === 'basket' ? '#b89a5a' : '#8a6040'; g.beginPath(); g.moveTo(shX - s * .2 * d, shY - s * .05); g.lineTo(shX - s * .85 * d, shY - s * .05); g.lineTo(shX - s * .75 * d, shY + s * .8); g.lineTo(shX - s * .3 * d, shY + s * .8); g.closePath(); g.fill();
     if (way === 'basket') { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .8; for (let q = 1; q < 4; q++) { g.beginPath(); g.moveTo(shX - s * .22 * d, shY + q * s * .2); g.lineTo(shX - s * .82 * d, shY + q * s * .2); g.stroke(); } }
     g.fillStyle = ccol; g.beginPath(); g.ellipse(shX - s * .52 * d, shY - s * .05, s * .3, s * .14, 0, 0, 7); g.fill(); }
@@ -156,7 +156,8 @@ function drawPerson(g, p, t) {
   const [fx2, fy2] = arm(armF);
   limb(shX, shY, fx2, fy2, s * .26, skin);
   if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
-  if (way === 'hands') { g.fillStyle = ccol; g.beginPath(); g.ellipse((fx2 + bx2) / 2, (fy2 + by2) / 2 - s * .05, s * .3, s * .22, 0, 0, 7); g.fill(); } // an armful held against the chest
+  if (v.carry === 'trek' && way === 'hands') { const c = loadPic(v.tk), w = s * 2.3; g.drawImage(c, (fx2 + bx2) / 2 - w / 2, (fy2 + by2) / 2 - w * .62, w, w); }
+  else if (way === 'hands') { g.fillStyle = ccol; g.beginPath(); g.ellipse((fx2 + bx2) / 2, (fy2 + by2) / 2 - s * .05, s * .3, s * .22, 0, 0, 7); g.fill(); } // an armful held against the chest
   const toolK = p.role === 'hunt' ? (src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
   if (toolK && p.age >= 12 && !sit) {
     const dd = b.designs[toolK], ang = armF, ux = Math.sin(ang) * d, uy = Math.cos(ang);

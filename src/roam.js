@@ -18,7 +18,7 @@ function roamBest(R, b, desperate) {
   for (let y = 3; y < S - 3; y++) for (let x = 3; x < S - 3; x++) { if ((x + y) & 1) continue; const i = y * S + x;
     if (!b.seen[i] || campScore(R, i) < -1e8 || dist(R, i, b.camp) < 7) continue; const w = walkDist(R, i); if (w > ROAM.walkMax) continue;
     if (waterNear(R, i, 3) < 0) continue; if ((R.others || []).some(o => o.pop > 0 && dist(R, o.camp, i) < 8)) continue;
-    const d = campDays(R, b, i, q), v = Math.min(9, d * (1 - late) + campDays(R, b, i, (q + 1) % 4) * late) - w * .05 + woodNear(R, i, b.seen) * 2.5 + (R.cave[i] ? .8 : 0) + (b.shelters || []).filter(s => shNear(R, s, i)).length * .8 + b.fields.filter(f => dist(R, f, i) <= 6).length * .4 + hash2(i, 61, R.seed) * .3;
+    const d = campDays(R, b, i, q), v = Math.min(9, d * (1 - late) + campDays(R, b, i, (q + 1) % 4) * late) - w * .05 + woodNear(R, i, b.seen) * 2.5 + (R.cave[i] ? .8 : 0) + (b.shelters || []).filter(s => shNear(R, s, i)).length * .8 + b.fields.filter(f => dist(R, f, i) <= 6).length * .4 + (typeof cachePull === 'function' ? cachePull(R, b, i) : 0) + hash2(i, 61, R.seed) * .3;
     if (v > bs) { bs = v; best = i; bd = d; } }
   return best >= 0 && (desperate || (bd > 2 && bd > here * ROAM.better)) ? best : -1;
 }
@@ -50,6 +50,7 @@ function trekStep(R, b) {
   const T = b.trek; if (!T) return; seenInit(R, b); T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
   b.trek = null; b.daysHere = 0; b.warnRoam = false; b.warnLand = false; reveal(R, b, b.camp, 7);
   for (const p of b.people) if (p.area && dist(R, p.area.c, b.camp) > 12) p.area = null; // their old work area is too far now: they keep the job, around the new camp
+  if (typeof cacheFind === 'function') cacheFind(R, b);
   const d = campDays(R, b, b.camp);
   msg(R, `The band made camp on new ground. ${d > 5 ? 'There is plenty to pick here.' : d > 2 ? 'There is enough to pick for a while.' : 'There is little to pick here.'}`, d > 2 ? 'good' : 'warn');
 }

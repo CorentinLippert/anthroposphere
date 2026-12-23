@@ -33,6 +33,7 @@ function feltNeeds(R, b) {
   n.hunt = b.jobs.hunt > 0 ? clamp((R.day - ((b.lastKill && b.lastKill.day) || b.huntSince || (b.huntSince = R.day))) / 360, 0, 1) : 0;
   if (!(b.jobs.hunt > 0)) b.huntSince = 0;
   n.carry = b.jobs.forage + b.jobs.gather > 0 ? clamp((40 - ((b.caps && b.caps.contain) || 0)) / 40, 0, 1) * .6 : 0;
+  n.carry = Math.max(n.carry, clamp((b.leftShare || 0) * 2, 0, .9)); // they had to leave good things behind
   n.grief = clamp(((b.griefUntil || 0) - R.day) / 120, 0, 1) * .8 + clamp((.55 - ((b.needs && b.needs.all) || 1)) / .3, 0, 1) * .4;
   n.wet = rainHere(R) > SHOWER.heavy && (b.shelter || 0) < pop && !(R.cave && R.cave[b.camp]) ? .7 : 0;
   n.snow = R.T < -2 && s === 3 ? .6 : 0;

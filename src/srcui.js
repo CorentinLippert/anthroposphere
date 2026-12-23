@@ -99,7 +99,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
 }
 // what the people call a spot, shown when the pointer rests on it
 function srcTipAt(e, t) {
-  const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return heapTip(q); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null;
+  const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return q.c ? cacheTip(q) : heapTip(q); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null;
   if (!s || !(ui.noFog || fog().explored[t])) { el.style.display = 'none'; return; }
   const b = R.band, K = SRC_KINDS[s.k], known = srcKnown(b, s);
   el.innerHTML = `<b>${esc(srcLabel(R, b, s))}</b><small>${esc(srcState(R, s))}${known ? '' : ' · nobody knows what it is yet'}</small>`;
