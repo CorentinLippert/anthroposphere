@@ -10,7 +10,7 @@ function startRegion(ci) {
       for (let n = 0; n < 36 && R.day % TICKS_PER_DAY !== 3; n++) { stepDay(R, planet); b.fire.lit = true; } // begin in the morning
       const k = R.wildKinds.find(k => !ANIMALS[k].noBreed && (!b.stray || k !== b.stray.a.k)) || 'wolf', A = ANIMALS[k], add = (sex, age, gentle) => { const a = aniNew(R, b, k, { born: R.day - Math.round(A.grow * age), gen: 1, sex }); a.C = A.C * .9; b.C += a.C; R.litC[b.camp] -= a.C; a.t.gentle = gentle; a.trust = .75; a.came = a.born; a.carer = b.people[a.id % b.people.length].id; (b.animals = b.animals || []).push(a); return a; };
       const m1 = add('m', 1.6, .62), f1 = add('f', 1.5, .5); add('m', 1.4, .35); add('f', 1.3, .42); f1.due = R.day + TICKS_PER_DAY; f1.sire = { ...m1 };
-      b.herdWays = { ...(b.herdWays || {}), choose: { who: nameOf(R, b.people[0]), day: R.day } }; b.miles = { ...(b.miles || {}), fire: 0, firemade: 0, wise: 0, cave: 0 }; b.moments = b.moments.filter(m => m.ani);
+      b.herdWays = { ...(b.herdWays || {}), choose: { who: nameOf(R, b.people[0]), day: R.day } }; b.miles = { ...(b.miles || {}), fire: 0, firemade: 0, wise: 0, cave: 0 }; b.moments = b.moments.filter(m => m.ani); ui.seenMeet = b.metDay;
     }
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
