@@ -57,4 +57,4 @@ function bigHuntStep(R, b, hunters, reach, hurt) {
 function pitStep(R, b) { if (!huntKnows(b, 'pit') || R.day % TICKS_PER_DAY !== 11) return; let pits = 0; for (let i = 0; i < R.N; i++) if (R.dug[i] && i !== b.camp && dist(R, i, b.camp) <= 18 && !R.clay[i]) pits++; b.pits = pits; if (!pits) return; // every pit dug away from camp is a trap
   if (R.rnd() > .08 * pits) return; const h = (R.herds || []).filter(x => x.kind !== 'mammoth' && x.C > .03).sort((x, y) => dist(R, x.idx, b.camp) - dist(R, y.idx, b.camp))[0]; if (!h || dist(R, h.idx, b.camp) > 18) return;
   const kill = .006; h.C -= kill; addItem(b, 'hide', 1); addItem(b, 'bone', 2); const by = RAW.hide.C + RAW.bone.C * 2, meat = (kill - by) * .8; addFood(b, 'meat', meat); R.litC[h.idx] += kill - by - meat;
-  if (!b.know.pitCaught) { b.know.pitCaught = 1; msg(R, `A ${h.kind} fell into one of the pits. Food, with nobody hunting.`, 'good'); } }
+  if (!b.know.pitCaught) { b.know.pitCaught = 1; msg(R, `${wildOne(h.kind)[0].toUpperCase() + wildOne(h.kind).slice(1)} fell into one of the pits. Food, with nobody hunting.`, 'good'); } }

@@ -20,6 +20,7 @@ function cTopics(R, b) {
   for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: `A way to hunt, thought up by ${x.who}` });
   for (const x of b.carryIdeas || []) if (!x.aside && !carryKnows(b, x.w)) out.push({ id: 'c' + x.w, kind: 'carry', x, who: x.who, title: CARRY_WAYS[x.w].name, sub: `A way to carry, thought up by ${x.who}` });
   for (const x of b.keepIdeas || []) if (!x.aside && !keepKnows(b, x.w)) out.push({ id: 'k' + x.w, kind: 'keep', x, who: x.who, title: KEEP_WAYS[x.w].name, sub: `An idea, thought up by ${x.who}` });
+  for (const x of b.herdIdeas || []) if (!x.aside && !herdKnows(b, x.w)) out.push({ id: 'a' + x.w, kind: 'herd', x, who: x.who, title: HERD_WAYS[x.w].name, sub: `An idea about the animals, by ${x.who}` });
   for (const x of b.homing || []) if (!x.aside) out.push({ id: 'r' + x.id, kind: 'round', x, who: x.who, title: roundTitle(R, b, x), sub: x.kind === 'winter' ? `Before the cold, says ${x.who}` : `A place ${x.who} remembers` });
   for (const x of b.samples || []) if (matState(b, x.k) === 1) out.push({ id: 'f' + x.k, kind: 'find', k: x.k, who: x.who || 'Someone', title: SAMPLE[x.k].look, sub: `Brought back by ${x.who || 'someone'}` });
   for (const q of b.questions || []) if (!q.answered && !q.dropped && !(q.talked != null && R.day - q.talked < WONDER_COOLDOWN / 3)) out.push({ id: 'w' + q.need, kind: 'worry', q, who: q.who, title: needQuestion(q.need), sub: `${q.who} keeps asking` });
@@ -58,6 +59,7 @@ function cStances(R, b, T) {
     else if (T.kind === 'plan') { const hx = ((p.xp || {}).hunt || 0), v = .4 + Math.min(.25, hx / 40) + cLean(R, b, p, T) + ((p.traits || []).includes('bold') ? .1 : 0) - ((p.traits || []).includes('cautious') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'carry') { const v = .42 + Math.min(.2, (b.leftShare || 0) * .5) + cLean(R, b, p, T) + (cWiseIn(p, 'craft') || cWiseIn(p, 'gather') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'keep') { const v = .44 + Math.min(.15, ((b.felt || {}).spoil || 0) * .2) + cLean(R, b, p, T) + (cWiseIn(p, T.x.w === 'paint' ? 'spirit' : 'gather') ? .15 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
+    else if (T.kind === 'herd') { const v = .46 + cLean(R, b, p, T) + (cWiseIn(p, 'nature') ? .15 : 0) + ((b.animals || []).some(a => a.carer === p.id) ? .15 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'round') { const v = roundLean(R, b, p, T.x); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'worry') { const felt = (feltNeeds(R, b)[T.q.need] || 0); s = p.id === T.q.pid ? 'yes' : felt + cLean(R, b, p, T) > .45 ? 'yes' : 'calm'; }
     else s = 'calm';
@@ -97,8 +99,8 @@ function cRaise(R, b, T) {
     b.tries--; const W = CARRY_WAYS[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
     say(me, W.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, (b.leftShare || 0) > .1 ? 'Think of all we left at the old camp. Never again.' : 'My arms are not enough. Let us try it.', 'yes');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, W.doubt[i], 'doubt'));
-  } else if (T.kind === 'keep') {
-    b.tries--; const W = KEEP_WAYS[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
+  } else if (T.kind === 'keep' || T.kind === 'herd') {
+    b.tries--; const W = (T.kind === 'herd' ? HERD_WAYS : KEEP_WAYS)[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
     say(me, W.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, W.fan, 'yes');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, W.doubt[i], 'doubt'));
   } else if (T.kind === 'round') {

@@ -1093,13 +1093,14 @@
    "needs": "Wolves near camp, scraps",
    "unlocks": "Better hunts, a guard, dog travois",
    "basis": "15,000 to 30,000 years ago",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "hunt",
     "danger",
     "carry"
    ],
-   "pillar": "movement"
+   "pillar": "movement",
+   "game": "herd:dog"
   },
   {
    "id": "herding",
@@ -1109,11 +1110,12 @@
    "needs": "Pens, fodder",
    "unlocks": "Meat on the hoof, milk, wool",
    "basis": "Zagros goats, 10,000 years ago",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "hunger"
    ],
-   "pillar": "food"
+   "pillar": "food",
+   "game": "herd:herd"
   },
   {
    "id": "milk_and_cheese",
@@ -1123,11 +1125,12 @@
    "needs": "Herds, pots",
    "unlocks": "Food that keeps",
    "basis": "Milk in pots, 9,000 years ago",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "spoil"
    ],
-   "pillar": "food"
+   "pillar": "food",
+   "game": "herd:milk"
   },
   {
    "id": "fermentation",
@@ -1576,11 +1579,12 @@
    "needs": "Herding, a halter",
    "unlocks": "50 to 100 kg each",
    "basis": "Donkey, 7,000 years ago",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "carry"
    ],
-   "pillar": "movement"
+   "pillar": "movement",
+   "game": "herd:pull"
   },
   {
    "id": "sail",

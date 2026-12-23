@@ -13,6 +13,7 @@ const FOODS = {
   grain:    { name: 'Wild grain', rot: .15, col: '#d8b45a', from: 'wild grasses in some lands, or a planted spot' },
   beans:    { name: 'Beans and lentils', rot: .13, col: '#9a5a3a', from: 'foraging in the lands where they grow, summer or autumn' },
   squash:   { name: 'Squash', rot: .25, col: '#d98a3a', from: 'foraging in the lands where it grows, autumn' },
+  milk:     { name: 'Milk', rot: 1.6, col: '#efe9d8', from: 'tame mothers with young' },
   seedmeal: { name: 'Seed meal', rot: .1, col: '#c8b48a', from: 'grinding stored seed' },
 };
 function addFood(b, k, c) { if (!(c > 0)) return; if (typeof flowT === 'function' && k !== 'seedmeal') flowT(b).found += c; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
@@ -117,6 +118,7 @@ function bandInit(R, planet) {
   const take = b.C + b.foodC; R.litC[best] -= take; if (R.litC[best] < 0) { R.somC[best] += R.litC[best]; R.litC[best] = 0; }
   R.onHarvest = i => harvestField(R, i);
   msg(R, 'A band of 14 people walks into the valley with a few sticks, stones and a bundle of grass. No fire, no tools.', 'info');
+  if (typeof herdInit === 'function') herdInit(R); // the valley's own wild animals (herd.js)
   if (typeof pathInit === 'function') pathInit(R); // which group the player follows, and the one left behind
 }
 const adults = b => b.people.filter(p => p.age >= 12).length;
@@ -308,14 +310,14 @@ function bandStep(R, planet) {
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > (A ? A.r + 6 : 30)) continue;
     const hd2 = A ? Math.max(hd, 0) + dist(R, from, b.camp) * .3 : hd; // a hunter sent to known grounds wastes less time looking
-    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF;
+    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF * (typeof herdHunt === 'function' ? herdHunt(R, b) : 1);
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
       const by = RAW.hide.C + RAW.sinew.C * 2 + RAW.bone.C * 3, meat = (kill - by) * .85;
       haulAdd(R, b, 'hunt', 'food:meat', meat); haulAdd(R, b, 'hunt', 'hide', 1); haulAdd(R, b, 'hunt', 'bone', 3); haulAdd(R, b, 'hunt', 'sinew', 2);
       addFood(b, 'meat', meat); R.litC[hb.idx] += kill - by - meat; b.lastKill = { day: R.day, meat: meat + ((b.lastKill && R.day - b.lastKill.day < TICKS_PER_DAY) ? b.lastKill.meat : 0) }; // offal stays where the animal fell
-      b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down a ${hb.kind}: meat, a hide, sinew and bone.`, 'good');
+      b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down ${wildOne(hb.kind)}: meat, a hide, sinew and bone.`, 'good');
     }
   }
   if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
@@ -438,6 +440,7 @@ function bandStep(R, planet) {
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
+  if (typeof herdStep === 'function') herdStep(R, b); // orphans, tame animals and their young (herd.js)
   haulStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
   if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
@@ -479,6 +482,7 @@ function moveCamp(R, b, i) {
   { const site = b.tiles[b.camp] || {}; b.oldCamps = (b.oldCamps || []).filter(o => R.day - o.left < 720 && o.i !== b.camp && o.i !== i); // the place left behind fades over two years
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
   const far = typeof packUp === 'function' && ((routeTiles(R, from, i) || []).length || dist(R, from, i)) > LOAD.near; b.leftShare = 0; if (far) packUp(R, b, from); // what they cannot carry stays here (load.js)
+  if (typeof herdMove === 'function') herdMove(R, b, far);
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
   trekStart(R, b, from, i);
@@ -511,17 +515,18 @@ function dangerStep(R, b, caps, s) {
   const hurt = (p, dmg, what) => { p.health -= dmg * (1 - heal); b.harm = (b.harm || 0) + .35; const nm = nameOf(R, p);
     if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); }
     else msg(R, `${nm} was badly hurt by ${what}${heal ? ', but the wound was dressed' : ''}.`, 'bad'); };
+  const guard = typeof herdGuard === 'function' ? herdGuard(R, b) : 1; // dogs bark before anybody sees the danger
   for (const pr of R.preds.slice()) {
     const K = PREDS[pr.kind], d = dist(R, pr.idx, b.camp);
     if (d <= 9 && !pr.seen) { pr.seen = true; if (!b.seenPred) b.seenPred = {}; if (!b.seenPred[pr.kind]) { b.seenPred[pr.kind] = 1; msg(R, `Tracks near camp: ${K.one}. ${K.hint}`, 'warn'); } }
     if (d > 9) { pr.seen = false; continue; }
     // night raid on meat at camp
-    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger) {
+    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger * guard * guard) {
       const m = b.food.meat * .8; b.food.meat -= m; b.foodC -= m; b.C -= m; R.litC[pr.idx] += m; pr.hunger = 0;
       msg(R, `In the night ${K.one} came into camp and dragged off the meat. A fire keeps them away.`, 'warn'); continue; }
     if (!out || pr.hunger < .4) continue;
     const pAtt = K.danger * .014 * pr.hunger * (b.fire.lit ? .5 : 1) * (inCave ? .7 : 1) * Math.min(1, out / 4) / (1 + weap / 40) * (d < 4 ? 1.5 : 1);
-    if (R.rnd() > pAtt) continue;
+    if (R.rnd() > pAtt * guard) { if (guard < 1 && pAtt > .004 && hash2(R.day, 941, R.seed) < .12 && !(R.day - (b.barked == null ? -999 : b.barked) < 60)) { b.barked = R.day; const dg = herdDogs(R, b)[0]; msg(R, `${dg.name} barked in the dark and drove off ${K.one}.`, 'good'); } continue; }
     pr.hunger = .2;
     const fight = weap >= 25 && (b.jobs.hunt >= 2 || out >= 4) ? clamp(.15 + weap / 160 + b.jobs.hunt * .05, 0, .8) : 0;
     if (R.rnd() < fight) { // the people kill it: hide, bone and meat come home, the rest stays on the ground

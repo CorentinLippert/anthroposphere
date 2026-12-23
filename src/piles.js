@@ -18,7 +18,7 @@ function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) c
 function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
-const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish', beans: 'nuts', squash: 'squash', grain: 'grain' };
+const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish', beans: 'nuts', squash: 'squash', grain: 'grain', milk: 'other' };
 function drawHeapBaked(g, k, n, px, py, z, seed) {
   const lv = n >= 27 ? 3 : n >= 13 ? 2 : n >= 6 ? 1 : 0;
   if (k !== 'food') { const c = RAW[k] && RAW[k].cls; const nm = `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`; stampRes(g, nm, px, py, z, 1.05); if (FUELWOOD[k]) stampWet(g, nm, px, py, z, 1.05, wetShare(R.band, k)); return; }

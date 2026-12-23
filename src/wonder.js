@@ -16,6 +16,7 @@ function techKnown(b, g) {
   if (t === 'find') return !!knownFind(b, k);
   if (t === 'fire') return k === 'found' ? !!b.known.fireFound : !!(b.fire.lit || b.known.fireMade || b.known.fireFound);
   if (t === 'carry') return typeof carryKnows === 'function' && carryKnows(b, k);
+  if (t === 'herd') return !!(b.know.herd && b.know.herd[k]);
   if (t === 'misc') return !!(b.know.misc && b.know.misc[k]);
   return false;
 }

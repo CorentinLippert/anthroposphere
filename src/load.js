@@ -5,7 +5,7 @@
 // Left alone the band packs sensibly by itself; the player only says what must come (b.pack[k] = 1) or may stay (-1).
 // Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
 const LOAD = { hands: 5, bundle: 12, basket: 18, bag: 22, pole: 20, travois: 36, near: 4 }; // kg one grown person carries (pole: each of the two under it, travois: dragged; see carry.js); a move of up to 'near' tiles is walked several times, so nothing stays
-const PORTION = { meat: 1, fish: 1, greens: 1.3, berries: 1.2, roots: 1, nuts: .4, grain: .4, beans: .4, squash: 2, seedmeal: .35 }; // kg of one portion (one person, one day)
+const PORTION = { meat: 1, fish: 1, greens: 1.3, berries: 1.2, roots: 1, nuts: .4, grain: .4, beans: .4, squash: 2, seedmeal: .35, milk: 1.5 }; // kg of one portion (one person, one day)
 const PORTION_C = FOOD_PER_DAY * 18; // tC in a portion
 const ROTS = { fiber: .06, reed: .06, hide: .05, wood: .012, bone: .01, resin: .01, seed: .1 }; // share lost per day in the open; stone, clay and metal stay
 const HEAVY = { two: 12, hand: 1 }; // kg: from here it takes two people, or a whole hand
@@ -22,7 +22,7 @@ function carriers(b) {
 const PACK_ORDER = ['cord', 'grass', 'sinew', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
 const PACK_LAST = ['stick', 'pebble', 'pole', 'clay', 'log'];
 function packPlan(R, b) {
-  const W = carriers(b), want = b.pack || {}, all = {}, take = {};
+  const W = carriers(b).concat(typeof herdCarriers === 'function' ? herdCarriers(R, b) : []), want = b.pack || {}, all = {}, take = {};
   for (const k in b.items) if (b.items[k] > 1e-6) all[k] = b.items[k]; for (const k in b.food) if (b.food[k] > 1e-9) all['food:' + k] = b.food[k] / PORTION_C;
   let kg = 0, total = 0; for (const k in all) total += all[k] * kgOf(b, k);
   const gear = carryGear(b, W, total), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
