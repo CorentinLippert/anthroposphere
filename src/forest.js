@@ -192,15 +192,85 @@ function bakedTree(sp, age, v, season, snow) {
   const T = BAKED_TREES, base = sp + age + '_' + (v & 1) + '_';
   const k = [snow ? 'snow' : null, season === 3 ? 'winter' : season === 2 ? 'autumn' : null, 'summer'].filter(Boolean).map(s => base + s).find(x => T[x]), d = k && T[k]; if (!d) return null;
   let im = BAKED.img[k]; if (!im) { im = BAKED.img[k] = new Image(); im.onload = () => { ui.staticV = (ui.staticV || 0) + 1; }; im.src = d.u; }
-  return im.complete && im.naturalWidth ? [im, d] : null;
+  return im.complete && im.naturalWidth ? [im, d, k.endsWith('_snow') || k.endsWith('_winter')] : null;
 }
 addEventListener('keydown', e => { if ((e.key === 't' || e.key === 'T') && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement && document.activeElement.tagName)) { BAKED.on = !BAKED.on; ui.staticV = (ui.staticV || 0) + 1; toast(BAKED.on ? 'Trees baked from 3D models (test). Press T to switch back.' : 'Hand-drawn trees. Press T for the 3D-baked test.'); } });
+// Light each decoded seasonal sprite once. Keep the original alpha for
+// projecting the crown and gaps between branches onto the ground.
+const forestLight = new WeakMap();
+function canopyLayers(im, cold) {
+  if (forestLight.has(im)) return forestLight.get(im);
+  const w = im.naturalWidth, h = im.naturalHeight;
+  const layer = () => {
+    const cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    const c = cv.getContext('2d');
+    c.drawImage(im,0,0);
+    c.globalCompositeOperation = 'source-atop';
+    return c;
+  };
+  const shade = layer();
+  shade.fillStyle = '#0c2527';
+  shade.fillRect(0,0,w,h);
+  const sun = layer();
+  const light = sun.createLinearGradient(w*.23,0,w*.7,h*.85);
+  light.addColorStop(0,cold ? '#eefaff80' : '#ffec8590');
+  light.addColorStop(.28,cold ? '#bed6fe20' : '#d7dc641f');
+  light.addColorStop(.55,'#163c400f');
+  light.addColorStop(1,'#062a37ac');
+  sun.fillStyle = light;
+  sun.fillRect(0,0,w,h);
+  // Small clusters of leaves catching light at the top of the crown.
+  for (let k=0; k<(cold ? 0 : w*.6); k++) {
+    const x = hash2(k,w,3)*w, y = hash2(k,h,4)*h*.64;
+    sun.fillStyle = y<h*.3 ? '#fff5a65c' : '#f3ed9b33';
+    for (let j=0; j<4; j++) {
+      sun.beginPath();
+      sun.ellipse(x+hash2(k,j,7)*w*.065,y+hash2(k,j,8)*h*.035,
+        w*.014,h*.005,-.55,0,7);
+      sun.fill();
+    }
+  }
+  const layers = { crown:sun.canvas, shade:shade.canvas };
+  forestLight.set(im,layers);
+  return layers;
+}
+const forestContact = document.createElement('canvas');
+forestContact.width = 96; forestContact.height = 48;
+{
+  const c = forestContact.getContext('2d');
+  c.scale(1,.5);
+  const shadow = c.createRadialGradient(48,48,0,48,48,48);
+  shadow.addColorStop(0,'#0a1d1acc');
+  shadow.addColorStop(1,'#11251f00');
+  c.fillStyle = shadow;
+  c.fillRect(0,0,96,96);
+}
 // one tree stamped at (px, py): baked from 3D when there is one, else drawn. Also used for trees that are resource spots.
 function stampTree(g, sp, age, vr, px, py, z, sc) {
   const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
   if (bk) { const [im, d] = bk, hh = (L.shrub ? .42 + age * .07 : AGE_H[age] * L.h) * (L.shrub ? 1.1 : TREE_SCALE), f = hh * z * sc / d.ph, sw = L.shrub ? .26 : .12 + age * .05;
-    g.fillStyle = 'rgba(20,30,15,.26)'; g.beginPath(); g.ellipse(px + z * .08 * sc, py, z * sw * sc, z * sw * .4 * sc, 0, 0, 7); g.fill();
-    g.drawImage(im, px - d.bx * f, py - d.by * f, im.naturalWidth * f, im.naturalHeight * f); return; }
+    const { crown, shade } = canopyLayers(im, bk[2]);
+    const breadth = vr & 2 ? .89 : 1.05;
+    const height = L.shrub ? 1 : [1.32,1.14,1,1][age];
+    const w = im.naturalWidth*f*breadth, h = im.naturalHeight*f*height;
+    const left = -d.bx*f*breadth, top = -d.by*f*height;
+    const radius = z*sw*sc*1.65;
+    g.save();
+    g.translate(px,py);
+    g.drawImage(forestContact,-radius,-radius*.5,radius*2,radius);
+    if (z >= 24) {
+      g.save();
+      g.globalAlpha *= L.shrub ? .18 : .28;
+      g.transform(1,0,-.52,-.30,0,0);
+      g.drawImage(shade,left,top,w,h);
+      g.restore();
+    }
+    g.transform(1,0,(vr-1.5)*.045,1,0,0);
+    g.drawImage(crown,left,top,w,h);
+    g.restore();
+    return;
+  }
   const U = z >= 60 ? 150 : z >= 30 ? 72 : 44, cv = treeSprite2(sp, age, vr, season, snow, U), dp = Math.min(2, devicePixelRatio || 1), f = z / U * sc * (L.shrub ? 1.1 : TREE_SCALE);
   g.drawImage(cv, px - U * .65 * f, py - U * 2.05 * f, cv.width / dp * f, cv.height / dp * f);
 }
