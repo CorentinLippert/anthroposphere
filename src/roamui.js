@@ -1,24 +1,35 @@
-// ------------------------------------------------------------- moving on: the notice, the walk and the marker on the map
+// ------------------------------------------------------------- moving on: looking at a place, the walk and the marker on the map
+// The band goes only when the player says so. Whoever picks a place first sees what the people know of it, beside the
+// camp they have now: food, water, wood, a roof, and what they left there. Then the player decides.
+function moveTarget(b) { if (!b || b.gone || b.trek) return -1; if (ui.mvBand !== b) { ui.mvBand = b; ui.mv = -1; } if (ui.mv >= 0 && ui.mv !== b.camp) return ui.mv; const L = b.plan; return L && L.ready && !L.hush ? L.i : -1; }
+function askMove(i) { const b = R.band, why = R.type[i] !== 0 ? 'Pick dry land.' : b.trek ? 'They are still walking. Wait until they have made camp.' : i === b.camp ? 'They are already there.' : !reachable(R, i) ? 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).' : '';
+  if (why) return toast(why); ui.mv = i; if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
+function setOff(to) { const b = R.band; toast(moveCamp(R, b, to)); if (b.trek) { ui.mv = -1; if (b.plan && (b.plan.ready || b.plan.i === to)) b.plan = null; } ui.dirty = true; roamBox(); }
+const FOOD_SAY = d => d < .5 ? 'nothing' : dur(d * TICKS_PER_DAY), WATER_SAY = d => d <= 3 ? 'close by' : d <= 6 ? 'a walk' : 'none near', WOOD_SAY = v => v > .7 ? 'close by' : v > 0 ? 'a walk' : 'none known';
+function moveTable(b, i) {
+  const A = placeFacts(R, b, b.camp), B = placeFacts(R, b, i), seen = !b.seen || !!b.seen[i], n = SEASONS[(seasonOf(R) + 1) % 4], here = A.food, row = (ic, l, x, y, up) => `<tr><td>${gi(ic)}</td><td>${l}</td><td>${x}</td><td class="${up > 0 ? 'up' : up < 0 ? 'dn' : ''}">${y}</td></tr>`, sg = (a, c) => Math.abs(a - c) < .6 ? 0 : c > a ? 1 : -1, q = v => seen ? v : '?';
+  return `<table class="mvt"><tr><th></th><th></th><th>Here</th><th>There</th></tr>${row('leaf', 'Food around', FOOD_SAY(here), q(FOOD_SAY(B.food)), seen ? sg(here, B.food) : 0)}${row('leaf', `In ${n.toLowerCase()}`, FOOD_SAY(A.next), q(FOOD_SAY(B.next)), seen ? sg(A.next, B.next) : 0)}${row('drop', 'Water', WATER_SAY(A.water), q(WATER_SAY(B.water)), seen ? (B.water > 6) * -1 : 0)}${row('logs', 'Dead wood', WOOD_SAY(A.wood), q(WOOD_SAY(B.wood)), seen ? sg(A.wood * 2, B.wood * 2) : 0)}${row('hut', 'A roof', A.cave ? 'a cave' : A.roof ? 'yes' : 'no roof', q(B.cave ? 'a cave' : B.roof ? 'yes' : 'no roof'), 0)}</table>${B.left.length ? `<div class="pkleft"><span>Left there, if nobody took it:</span>${leftIcons(b, B.left)}</div>` : ''}`; }
+function leftIcons(b, L) { const all = {}; for (const c of L) for (const k in c.it) all[k] = (all[k] || 0) + c.it[k]; return Object.keys(all).filter(k => all[k] >= .5).sort((x, y) => (y.startsWith('food:') - x.startsWith('food:')) || all[y] * kgOf(b, y) - all[x] * kgOf(b, x)).slice(0, 6).map(k => `<i data-ic="${esc(k)}" data-s="24" title="${esc(itemName(k))}"></i>`).join(''); }
 function roamBox() {
-  const b = R && R.band, el = $('roam'); if (!el) return; const L = b && !b.gone && b.leave, T = b && !b.gone && b.trek;
-  const pk = L && (b._pk && b._pk.day === R.day ? b._pk : (b._pk = Object.assign(packLine(b), { day: R.day }))), sig = L ? 'L' + L.day + ':' + L.to + (L.at - R.day > TICKS_PER_DAY) + pk.sig : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
-  if (L) {
-    $('roamT').textContent = `The food here is running out. ${L.who} wants to lead the band ${L.dir} ${L.at - R.day > TICKS_PER_DAY ? 'the day after tomorrow' : 'at dawn'}.`;
-    const half = (b.shelters || []).some(s => s.here && s.isNew); $('roamN').textContent = half ? 'The unfinished shelter will stay behind.' : L.loseFire ? 'They cannot carry embers: the fire will stay behind.' : 'Do nothing and they will go by themselves.'; renderPackLine(b, pk.S);
-  } else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamLeft').style.display = 'none'; }
-  for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay', 'roamOff']) $(k).style.display = L ? '' : 'none';
+  const b = R && R.band, el = $('roam'); if (!el) return; const T = b && !b.gone && b.trek, to = b ? moveTarget(b) : -1, h6 = Math.floor(R ? R.day / 6 : 0);
+  const pk = to >= 0 ? (b._pk && b._pk.h === h6 && b._pk.to === to && b._pk.pack === JSON.stringify(b.pack || 0) ? b._pk : (b._pk = Object.assign(packLine(b), { h: h6, to, pack: JSON.stringify(b.pack || 0) }))) : null;
+  const sig = to >= 0 ? 'L' + to + ':' + h6 + pk.sig + (b.plan ? b.plan.go : '') : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
+  if (to >= 0) { const P = placeNear(b, to, R), wait = ui.mv !== to && b.plan, L = placeFacts(R, b, to).walk, near = (routeTiles(R, b.camp, to) || []).length <= LOAD.near;
+    $('roamT').textContent = wait ? `They are ready to go back to ${planWord(R, b, b.plan)}, and wait for your word.` : P && P.i !== b.camp && dist(R, P.i, b.camp) > ROUND.near ? `Move camp to ${placeWord(P)}?` : 'Move camp to this place?';
+    $('roamN').textContent = `To the ${dirName(R, b.camp, to)}, ${dur(L)} of walking.${b.fire.lit && !carriesFire(b) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).some(s => s.here && s.isNew) ? ' The unfinished shelter will stay behind.' : ''}`;
+    $('roamD').innerHTML = moveTable(b, to); icons($('roamD')); renderPackLine(b, near ? [] : pk.S); }
+  else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamD').innerHTML = ''; $('roamLeft').style.display = 'none'; }
+  for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay']) $(k).style.display = to >= 0 ? '' : 'none';
 }
-$('roamGo').onclick = () => { const b = R.band; if (!b.leave) return; toast(moveCamp(R, b, b.leave.to)); ui.dirty = true; roamBox(); };
-$('roamPick').onclick = () => { setTool('move'); toast('Click the place where the band should make camp.'); };
-$('roamStay').onclick = () => { if (R.band.leave) roamStay(R, R.band); roamBox(); };
-$('roamOff').onclick = e => { e.preventDefault(); R.band.leave = null; R.band.stayPut = true; toast('From now on the band moves only when you say so. You can change this in the Population tab.'); roamBox(); refreshPanels(true); };
-$('roamSee').onclick = () => { const b = R.band; centerOn(b.leave ? b.leave.to : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
-// where they are going: a ring and a dotted line, drawn over the land
+$('roamGo').onclick = () => { const i = moveTarget(R.band); if (i >= 0) setOff(i); };
+$('roamPick').onclick = () => { ui.mv = -1; if (R.band.plan && R.band.plan.ready) R.band.plan.hush = 1; setTool('move'); toast('Click the place where the band should make camp.'); roamBox(); };
+$('roamStay').onclick = () => { const b = R.band; if (ui.mv >= 0) ui.mv = -1; else if (b.plan) b.plan.hush = 1; ui.dirty = true; roamBox(); };
+$('roamSee').onclick = () => { const b = R.band, i = moveTarget(b); centerOn(i >= 0 ? i : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
+// where they are going: a ring and a dotted line, drawn over the land; and the names of the places they know, while the player is choosing
 function drawRoam(g, z, t) {
-  const b = R.band; if (!b || b.gone) return; const S = R.S, L = b.leave, T = b.trek; if (!L && !T) return;
-  const at = i => iso(i % S + .5, ((i / S) | 0) + .5, i), to = L ? L.to : T.to;
-  if (L && (L.pathFrom !== b.camp || !L.path)) { L.path = routeTiles(R, b.camp, to) || [b.camp, to]; L.pathFrom = b.camp; }
-  const P = L ? L.path : T.path.slice(Math.floor(T.k));
+  const b = R.band; if (!b || b.gone) return; const S = R.S, T = b.trek, to = T ? T.to : moveTarget(b), at = i => iso(i % S + .5, ((i / S) | 0) + .5, i);
+  if (!T && (ui.tool === 'move' || to >= 0 || $('wNotes').classList.contains('on'))) for (const P of b.places || []) { if (dist(R, P.i, b.camp) <= ROUND.near) continue; const [x, y] = at(P.i), s = clamp(z * .26, 11, 15); g.save(); g.font = `500 ${s}px Rubik, sans-serif`; g.textAlign = 'center'; const w = g.measureText(placeWord(P)).width / 2 + 7, yy = y - z * .7 - s; g.fillStyle = 'rgba(20,18,30,.82)'; g.beginPath(); g.roundRect(x - w, yy - s, w * 2, s * 1.55, 7); g.fill(); g.fillStyle = '#ffe3a6'; g.fillText(placeWord(P), x, yy + s * .15); g.restore(); }
+  if (to < 0) return; let P; if (T) P = T.path.slice(Math.floor(T.k)); else { if (!ui.mvPath || ui.mvPath.a !== b.camp || ui.mvPath.b !== to) ui.mvPath = { a: b.camp, b: to, p: routeTiles(R, b.camp, to) || [b.camp, to] }; P = ui.mvPath.p; }
   g.save(); g.setLineDash([z * .14, z * .16]); g.lineDashOffset = -t * z * .15; g.lineWidth = Math.max(1.5, z * .05); g.strokeStyle = 'rgba(255,226,150,.75)'; g.beginPath(); P.forEach((i, k) => { const [x, y] = at(i); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
   const [x, y] = at(to), r = z * (.55 + .06 * Math.sin(t * 3)); g.strokeStyle = '#ffd98a'; g.beginPath(); g.ellipse(x, y, r, r * .5, 0, 0, 7); g.stroke(); g.restore();
 }

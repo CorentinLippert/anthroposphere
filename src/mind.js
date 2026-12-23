@@ -33,6 +33,8 @@ const INSIGHTS = [
   { k: 'grind', t: 'op', p: .008, c: (b) => has(b, 'pebble') || has(b, 'bone'), s: '{n} rubbed it on a rough stone for a long time. It came out smooth and keen.' },
   { k: 'smoke', t: 'food', p: .04, c: (b) => b.fire.lit && (b.stats.hunted > 0 || b.stats.fished > 0), s: '{n} hung food above the fire. Days later it was still good: smoke keeps food.' },
   { k: 'dry', t: 'food', p: .015, c: (b, cp, R) => seasonOf(R) === 1 || seasonOf(R) === 2, s: '{n} laid food out in the sun and wind. It shrivelled but did not rot: dried food keeps.' },
+  { k: 'pit', t: 'food', s: '{n} buried roots and nuts in cool dry ground. They kept.' },
+  { k: 'sow', t: 'food', s: '{n} set a root back into the ground. It grew again.' },
   { k: 'seedmeal', t: 'food', s: '{n} crushed wild seed between two stones. The meal is good to eat, and seed keeps for months: something to live on in winter.' },
   { k: 'poultice', t: 'med', s: '{n} smeared pine resin into a cut. It stayed clean and closed quickly.' },
   { k: 'tea', t: 'med', s: '{n} soaked the bitter bark in water and drank it. Aches and fever ease: the band has its first medicine.' },
@@ -114,7 +116,7 @@ function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
-const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'] };
+const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'] };
 function inspiredBy(b, k, caps) {
   return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
 }
@@ -124,7 +126,7 @@ function foodKeeping(R, b) {
   if (b.fire.lit && typeof hasFit === 'function' && hasFit(b, 'smoke')) { r *= b.know.food.smoke ? .12 : .3; m.push('smoked on the rack'); } else if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
   if (b.know.food.dry && R.rainToday < 2 && R.T > 8) { r *= .45; m.push('dried in sun and wind'); }
   if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
-  if (R.dug[b.camp]) { r *= .6; m.push('kept in a pit'); }
+  if (R.dug[b.camp] || pitAt(b, b.camp)) { r *= .6; m.push('kept in a pit'); }
   if (((b.caps && b.caps.contain) || 0) >= 40) { r *= .8; m.push('kept in containers'); }
   if (R.T < 0) { r *= .4; m.push('frozen by the cold'); }
   return { r, m };

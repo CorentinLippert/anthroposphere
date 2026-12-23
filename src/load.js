@@ -48,7 +48,7 @@ function cacheAt(b, i) { return (b.caches || []).find(c => c.i === i); }
 function packUp(R, b, from) {
   const P = packPlan(R, b), out = P.stay; b.leftShare = P.total > 0 ? P.left / P.total : 0; if (P.gear.pole) b.know.poleMoved = 1; if (!Object.keys(out).length) return null;
   const roof = !!(R.cave && R.cave[from]) || (b.shelters || []).some(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5);
-  let c = cacheAt(b, from); if (!c) (b.caches = b.caches || []).push(c = { i: from, day: R.day, it: {}, roof }); c.day = R.day; c.roof = roof; c.lost = 0;
+  let c = cacheAt(b, from); if (!c) (b.caches = b.caches || []).push(c = { i: from, day: R.day, it: {}, roof }); c.day = R.day; c.roof = roof; c.pit = !!pitAt(b, from); c.lost = 0;
   for (const k in out) { let n = out[k];
     if (k.startsWith('food:')) { const f = k.slice(5), C = Math.min(b.food[f] || 0, n * PORTION_C); b.food[f] -= C; b.foodC -= C; if (b.food[f] < 1e-12) delete b.food[f]; n = C / PORTION_C; } // b.C keeps it
     else { n = Math.min(n, b.items[k] || 0); b.items[k] -= n; if (b.wet && b.wet[k]) b.wet[k] = Math.max(0, b.wet[k] - n); }
@@ -62,9 +62,9 @@ function cacheStep(R, b) {
   if (!b.caches || !b.caches.length || R.day % TICKS_PER_DAY !== 7) return; const cold = R.T < 2 ? .4 : 1;
   for (const c of b.caches) {
     const safe = c.roof && R.day - c.day < 180 ? .3 : 1; // the roof falls in one day too
-    for (const k of Object.keys(c.it)) { const food = k.startsWith('food:'), r = food ? .25 * FOODS[k.slice(5)].rot : b.designs[k] ? .008 : ROTS[RAW[k] && RAW[k].cls] || 0; if (r > 0) cacheLose(R, b, c, k, c.it[k] * Math.min(.9, r * safe * cold) + (food ? .02 : 0)); }
-    if (hash2(R.day, c.i, 701 + R.seed) < .15 * (c.roof ? .5 : 1)) for (const k of Object.keys(c.it)) if (k.startsWith('food:')) { cacheLose(R, b, c, k, c.it[k] * .8); c.beasts = 1; }
-    const o = (R.others || []).find(o => o.pop > 0 && dist(R, o.camp, c.i) <= 10); if (o && hash2(R.day, c.i, 702 + R.seed) < .08) { for (const k of Object.keys(c.it)) cacheLose(R, b, c, k, c.it[k] * .5, o.camp); c.people = 1; }
+    for (const k of Object.keys(c.it)) { const food = k.startsWith('food:'), r = food ? .25 * FOODS[k.slice(5)].rot : b.designs[k] ? .008 : ROTS[RAW[k] && RAW[k].cls] || 0; if (r > 0) cacheLose(R, b, c, k, c.it[k] * Math.min(.9, r * safe * cold * (food && c.pit ? .2 : 1)) + (food && !c.pit ? .02 : 0)); } // in the pit food keeps through a season
+    if (hash2(R.day, c.i, 701 + R.seed) < .15 * (c.roof ? .5 : 1) * (c.pit ? .15 : 1)) for (const k of Object.keys(c.it)) if (k.startsWith('food:')) { cacheLose(R, b, c, k, c.it[k] * .8); c.beasts = 1; }
+    const o = (R.others || []).find(o => o.pop > 0 && dist(R, o.camp, c.i) <= 10); if (o && hash2(R.day, c.i, 702 + R.seed) < .08 * (c.pit ? .4 : 1)) { for (const k of Object.keys(c.it)) cacheLose(R, b, c, k, c.it[k] * .5, o.camp); c.people = 1; }
   }
   b.caches = b.caches.filter(c => Object.keys(c.it).length);
 }
@@ -73,9 +73,9 @@ function cacheFind(R, b) {
   for (const c of (b.caches || []).slice()) { if (dist(R, c.i, b.camp) > LOAD.near) continue; let n = 0;
     for (const k in c.it) { n += c.it[k]; if (k.startsWith('food:')) { const f = k.slice(5), C = c.it[k] * PORTION_C; b.food[f] = (b.food[f] || 0) + C; b.foodC += C; } else b.items[k] = (b.items[k] || 0) + c.it[k]; }
     b.caches.splice(b.caches.indexOf(c), 1); const share = n / Math.max(1e-6, c.first || n);
-    msg(R, `${share < .5 ? 'Less than half of the things' : share < .9 ? 'Most of the things' : 'The things'} left at the old camp are still here.${c.beasts ? ' Animals got to the food.' : ''}${c.people ? ' Other people have been here and helped themselves.' : ''}`, 'good'); }
+    msg(R, `${share < .5 ? 'Less than half of the things' : share < .9 ? 'Most of the things' : 'The things'} left at the old camp are still here.${c.pit && Object.keys(c.it).some(k => k.startsWith('food:')) ? ' The food in the pit kept well.' : ''}${c.beasts ? ' Animals got to the food.' : ''}${c.people ? ' Other people have been here and helped themselves.' : ''}`, 'good'); }
 }
 function cacheKg(b, c) { let n = 0; for (const k in c.it) n += c.it[k] * kgOf(b, k); return n; }
-// an old camp with useful things waiting pulls a little when the band chooses where to go
+// how much the things waiting at an old camp near there are worth, 0 (nothing) upwards
 function cachePull(R, b, i) { let v = 0; for (const c of b.caches || []) if (dist(R, c.i, i) <= LOAD.near) v += Math.min(1, cacheKg(b, c) / 40); return v; }
 if (typeof module !== 'undefined') module.exports = { packPlan, packUp, cacheStep, cacheFind };

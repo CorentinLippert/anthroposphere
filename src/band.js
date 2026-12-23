@@ -261,7 +261,7 @@ function bandStep(R, planet) {
   const herbSplit = [{ greens: .7, roots: .3 }, { greens: .6, roots: .4 }, { roots: .6, greens: .4 }, { roots: 1 }][s], treeSplit = [{ greens: 1 }, { berries: 1 }, { nuts: .6, berries: .4 }, { nuts: 1 }][s];
   const spots = typeof foodSpots === 'function' ? foodSpots(R, base, onWay ? 3 : 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
-  const enough = b.people.length * FOOD_PER_DAY * Math.max(3, 1.5 / Math.max(.02, (b.keep && b.keep.r) || .1)); // the better food keeps, the more they lay by
+  const enough = b.people.length * FOOD_PER_DAY * Math.max(3, (winterHere(R, b) ? 4 : 1.5) / Math.max(.012, (b.keep && b.keep.r) || .1)); // the better food keeps, the more they lay by
   for (const fp of workersOf(b, 'forage')) {
     const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
     if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
@@ -297,8 +297,8 @@ function bandStep(R, planet) {
   regrowPatches(R); // the wild food grows back with the seasons (roam.js)
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
   if (typeof cacheStep === 'function') { cacheStep(R, b); carryIdeaStep(R, b); }
-  roamStep(R, b); // when the land is empty the band moves on
-  if (b.stayPut && b.landLeft < .4 && !b.warnLand) { b.warnLand = true; msg(R, 'The land around camp is picked over. Nomads move on: use "Move camp" and pick a place with fresh ground (the "Food left for foragers" overlay shows where).', 'warn'); }
+  roamStep(R, b); // they say how much food is left; the player decides whether to go (roam.js)
+  seasonStep(R, b); // what they remember of places, the yearly round, food pits, the winter camp (seasons.js)
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
   for (const hp of onWay ? [] : workersOf(b, 'hunt')) {
@@ -321,8 +321,9 @@ function bandStep(R, planet) {
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
-  for (let k = 0; k < b.jobs.fish; k++) {
-    if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); haulAdd(R, b, 'fish', 'food:fish', c); b.stats.fished += c;
+  const run = !onWay && fishRun(R, b.camp); // in early autumn the river is so full that bare hands do, and free hands help
+  for (let k = 0; k < b.jobs.fish + (run ? Math.min(3, idle) : 0); k++) {
+    if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006 + (run ? .0004 : 0)) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); haulAdd(R, b, 'fish', 'food:fish', c); b.stats.fished += c;
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   // --- gathering: work through the wish list, nearest sources first
@@ -476,7 +477,7 @@ function moveCamp(R, b, i) {
   { const site = b.tiles[b.camp] || {}; b.oldCamps = (b.oldCamps || []).filter(o => R.day - o.left < 720 && o.i !== b.camp && o.i !== i); // the place left behind fades over two years
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
   const far = typeof packUp === 'function' && ((routeTiles(R, from, i) || []).length || dist(R, from, i)) > LOAD.near; b.leftShare = 0; if (far) packUp(R, b, from); // what they cannot carry stays here (load.js)
-  b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0; b.warnLand = false;
+  b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
   trekStart(R, b, from, i);
   return carryFire ? 'Your people pack up and set off, carrying the embers.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';

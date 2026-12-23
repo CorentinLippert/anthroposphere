@@ -92,7 +92,7 @@ function epochOf(R, b) {
   P.organisation += Math.min(4, (b.feasts || 0) + (b.burials ? 1 : 0)) + ((b.projects || []).some(p => p.done) ? 3 : 0);
   P.movement += Math.min(3, (b.moves || 0) / 3);
   const keeps = !!(b.know.food.smoke || b.know.food.dry || b.know.food.seedmeal || knownFind(b, 'salt'));
-  const signs = [keeps, !!b.known.fireMade, (b.shelter || 0) >= b.people.length / 2, !!(knows(b, 'paint') || knows(b, 'rhythm') || knows(b, 'ornament') || b.burials), (b.clothed || 0) > .5].filter(Boolean).length;
+  const signs = [keeps, !!b.known.fireMade, (b.shelter || 0) >= b.people.length / 2, !!(knows(b, 'paint') || knows(b, 'rhythm') || knows(b, 'ornament') || b.burials), (b.clothed || 0) > .5, (b.winters || 0) > 0, (b.returns || 0) >= 2].filter(Boolean).length;
   const stage = b.settled ? 2 : signs >= 3 ? 1 : 0;
   const age = knowsFlag(b, 'smelt') ? 'the copper age' : (knowsFlag(b, 'fireClay') || b.fields.length) ? 'the new stone age' : 'the old stone age';
   const top = Object.entries(P).sort((x, y) => y[1] - x[1])[0];

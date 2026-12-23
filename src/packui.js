@@ -8,9 +8,6 @@ const packN = n => n >= 1 ? fmt(Math.round(n)) : '<1';
 function openPack(to) { const b = R && R.band; if (!b || b.gone) return; if (b.trek) return toast('They are still walking. Wait until they have made camp.');
   ui.pack = { to, speed: $('pack').classList.contains('on') ? ui.pack.speed : ui.speed }; setSpeed(0); $('pack').classList.add('on'); renderPack(); $('packDone').focus(); }
 function closePack() { if (!$('pack').classList.contains('on')) return; $('pack').classList.remove('on'); setSpeed(ui.pack.speed || 1); $('roam').dataset.sig = ''; roamBox(); }
-// the player picked a place: only stop to ask when something would have to stay behind
-function askMove(i) { const b = R.band, far = R.type[i] === 0 && i !== b.camp && !b.trek && reachable(R, i) && (routeTiles(R, b.camp, i) || []).length > LOAD.near;
-  if (far && Object.keys(packPlan(R, b).stay).length) return openPack(i); toast(moveCamp(R, b, i) || 'Camp moved.'); }
 function packSwap(k, side) { const b = R.band, q = k.startsWith('food:') ? 'food' : k, w = b.pack || (b.pack = {}); w[q] = side === 'take' ? -1 : 1; renderPack(); }
 function renderPack() {
   const b = R.band, P = packPlan(R, b), full = P.cap > 0 ? P.kg / P.cap : 1, el = $('packBody'), keep = el.scrollTop;
@@ -23,14 +20,14 @@ function renderPack() {
   <div class="pkcols"><section><h3>Comes along</h3>${T.map(k => card(k, P.take[k], 'take')).join('') || '<p class="note">Nothing yet.</p>'}</section><section><h3>Stays here</h3>${S.map(k => card(k, P.stay[k], 'stay')).join('') || '<p class="note">Nothing stays behind.</p>'}${S.length ? '<p class="note">It waits at the old camp. Stones last; straw and food do not. If the band comes back, they find what is left.</p>' : ''}</section></div>`;
   icons(el); el.querySelectorAll('[data-face]').forEach(x => { const p = b.people.find(q => q.id == x.dataset.face); if (p) x.appendChild(faceCanvas(p, 44)); });
   el.querySelectorAll('.pkc').forEach(x => x.onclick = () => packSwap(x.dataset.k, x.dataset.s)); el.scrollTop = keep;
-  $('packAuto').style.display = Object.values(b.pack || {}).some(v => v) ? '' : 'none'; $('packGo').textContent = b.leave && ui.pack.to === b.leave.to ? 'Leave now' : 'Set off'; $('packDone').textContent = b.leave && ui.pack.to === b.leave.to ? 'Done, leave when planned' : 'Not yet';
+  $('packAuto').style.display = Object.values(b.pack || {}).some(v => v) ? '' : 'none'; $('packGo').textContent = 'Set off'; $('packDone').textContent = 'Done';
 }
 $('packAuto').onclick = () => { R.band.pack = {}; renderPack(); };
 $('packClose').onclick = $('packDone').onclick = closePack;
-$('packGo').onclick = () => { const to = ui.pack.to; closePack(); toast(moveCamp(R, R.band, to)); ui.dirty = true; roamBox(); };
+$('packGo').onclick = () => { const to = ui.pack.to; closePack(); setOff(to); };
 $('pack').addEventListener('pointerdown', e => { if (e.target === $('pack')) closePack(); });
 addEventListener('keydown', e => { if (e.key === 'Escape') closePack(); });
-$('roamPack').onclick = () => { if (R.band.leave) openPack(R.band.leave.to); };
+$('roamPack').onclick = () => { const i = moveTarget(R.band); if (i >= 0) openPack(i); };
 // the little row in the notice: what would stay behind if they left now
 function packLine(b) { const P = packPlan(R, b), S = Object.keys(P.stay).sort((x, y) => P.stay[y] * kgOf(b, y) - P.stay[x] * kgOf(b, x)); return { sig: S.slice(0, 6).join(), S }; }
 function renderPackLine(b, S) { const el = $('roamLeft'); el.style.display = S.length ? '' : 'none'; if (!S.length) return; el.innerHTML = `<span>Too much to carry. This stays:</span>${S.slice(0, 6).map(k => `<i data-ic="${esc(k)}" data-s="24" title="${esc(itemName(k))}"></i>`).join('')}`; icons(el); }

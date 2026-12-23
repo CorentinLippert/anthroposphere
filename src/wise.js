@@ -137,7 +137,7 @@ function feastGather(R, b) {
 }
 function ritesOnDeath(R, b, p) {
   if (!(knows(b, 'paint') || knows(b, 'ornament')) || !b.people.length) return;
-  b.burials = (b.burials || 0) + 1; const nm = nameOf(R, p), m = (b.needs || { m: 1 }).m;
+  placeGrave(R, b, nameOf(R, p)); b.burials = (b.burials || 0) + 1; const nm = nameOf(R, p), m = (b.needs || { m: 1 }).m;
   const kept = [];
   for (const [k, v] of Object.entries(p.skills || {})) { if (v < .5) continue;
     const heirs = b.people.filter(q => q.age >= 8 && skillOf(q, k) < v - .05).sort((x, y) => skillOf(y, k) - skillOf(x, k)).slice(0, 2);

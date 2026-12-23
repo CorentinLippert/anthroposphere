@@ -466,6 +466,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
   if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) drawShelterMap(g, s, cx, cy, z);
+  if (b && b.places && fog().explored[i]) drawPlaceMarks(g, i, cx, cy, z);
   if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
@@ -608,7 +609,7 @@ function refreshPanels(force) {
   if (b && on('pBuild')) refreshBuildTab(); if (b && on('pMeth')) refreshMethods(); refreshFocus();
   if (on('pTalk')) refreshTalk(force);
   if (on('pLedger')) refreshLedger(force);
-  if (on('pNotes')) $('pNotes').innerHTML = `<h3>Notebook</h3>${epochHtml(R.band)}<div class="log">${R.msgs.slice(0, 40).map(m => `<div class="${m.k}">Y${Math.floor(m.day / 360) + 1}: ${esc(m.t)}${m.n > 1 ? ` <b>(×${m.n})</b>` : ''}</div>`).join('')}</div>`;
+  if (on('pNotes')) refreshNotes();
 }
 function refreshBand(force) {
   const b = R.band, el = $('pBand');
@@ -619,9 +620,8 @@ function refreshBand(force) {
     el.dataset.built = 1;
     el.innerHTML = `<div class="nds" id="bNow"></div><h3>Who does what</h3><p class="note" id="bIdle"></p><div id="bJobs"></div><h3>Your people</h3><p class="note">Tap someone to follow them, or to give them a place of their own to work.</p><div class="folk" id="bFolk"></div>
       <details><summary>The wise, and who knows what</summary><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div></details>
-      <details><summary>How they live</summary><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div><label class="note"><input type="checkbox" id="bRoam"> When the food around camp runs out, they move on by themselves</label></details>
+      <details><summary>How they live</summary><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div></details>
       <details><summary>Dangers in this valley</summary><div id="bDanger"></div></details>`;
-    $('bRoam').onchange = e => { b.stayPut = !e.target.checked; if (b.stayPut) b.leave = null; roamBox(); };
     $('pStores').innerHTML = `<div id="bHay"></div><h3>What they keep at camp</h3><p class="note">Set how much of each you want. Gatherers fetch it from the nearest place they know, without being told where. New materials join the list once the council has found a use for them.</p><div id="bWish"></div><div id="bRes"></div>
       <details><summary>How food keeps</summary><div id="bFood"></div></details>
       <details><summary>Things your people made</summary><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><h3>Making queue</h3><div id="bQueue"></div><h3>What you can do best</h3><div id="bCaps"></div></details>`;
@@ -630,7 +630,7 @@ function refreshBand(force) {
   if (typeof refreshResPage === 'function') refreshResPage(b);
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(dur(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
-  $('bRoam').checked = !b.stayPut; $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .1)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
+  $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .1)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
   refreshPeople(); htmlIf($('bHay'), ((b.woodOut || 0) >= 1 && fuelWet(b) >= 3 ? `<p class="try">${gi('logs')} <b>Rain got into the firewood.</b> Wet wood smokes and gives less than half the heat. It dries slowly in fair weather and beside the fire. A shelter that keeps the rain out, a storage corner or a cave keeps it dry.</p>` : '') + ((b.hayOut || 0) >= 1 ? `<p class="try">${gi('hay')} <b>${Math.floor(b.hayOut)} bundles of dry straw lie in the open.</b> Rain makes them rot. A shelter that keeps the rain out, a storage corner or a cave keeps them dry.</p>` : ''));
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
   const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
@@ -691,7 +691,7 @@ function refreshTile() {
   if ($('pDrop')) dropTarget($('pDrop'), place);
   on('pMinus', () => { ui.placeN = Math.max(1, (ui.placeN || 3) - 1); $('pN').textContent = ui.placeN; });
   on('pPlus', () => { ui.placeN = Math.min(99, (ui.placeN || 3) + 1); $('pN').textContent = ui.placeN; });
-  on('aMove', () => { toast(moveCamp(R, b, i) || 'Camp moved.'); ui.dirty = true; refreshTile(); });
+  on('aMove', () => askMove(i));
   on('aDig', () => { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); });
   on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
@@ -743,7 +743,7 @@ function refreshFinds(force) {
   el.innerHTML = h;
   if ($('fBench')) $('fBench').onclick = () => openTech();
 }
-const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {

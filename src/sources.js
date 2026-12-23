@@ -75,6 +75,7 @@ function srcKnown(b, s) { const K = SRC_KINDS[s.k]; if (K.known || !b) return tr
   return srcGives(K).some(k => k.startsWith('f:') ? (b.finds && b.finds[k.slice(2)] && b.finds[k.slice(2)].known) : matState(b, k) >= 2); }
 function srcLabel(R, b, s) { const K = SRC_KINDS[s.k]; return srcKnown(b, s) ? K.name : K.look[0].toUpperCase() + K.look.slice(1); }
 function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seasonOf(R);
+  if (s.planted && R.day - s.planted < 300) return 'planted by the band, still young';
   if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
   if (!K.food && !K.max) return 'plenty';
   if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
