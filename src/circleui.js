@@ -21,7 +21,37 @@ function cxTopicObj(R, b) { const S = cxState(), tk = cTalk(b); if (!tk) return 
   if (!T && tk.id[0] === 's' && typeof shDesigns === 'function') { const d = shDesigns(b).find(x => 's' + x.id === tk.id); if (d) return S.T = { id: tk.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in' }; }
   if (!T && tk.id[0] === 'm') { const t = (b.techs || []).find(x => 'm' + x.id === tk.id); if (t) return S.T = { id: tk.id, kind: 'method', t, who: t.who, title: tqTitle(b, t) }; }
   return S.T = T; }
-function cxNight(g,W,H,b,lit,t) {
+// Poly Haven CC0 assets, embedded by build.py for offline games.
+const cxTerrain = ['cx-asset:ground','cx-asset:rock0','cx-asset:rock1'].map(src => {
+  const img = new Image();
+  img.src = src;
+  return img;
+});
+function cxLandscape(g,W,H) {
+  const [ground,a,b] = cxTerrain;
+  g.save();
+  if (ground.naturalWidth) {
+    g.save();
+    g.translate(0,H*.44);
+    g.scale(H/400,H/810);
+    g.globalCompositeOperation='soft-light';
+    g.globalAlpha=.19;
+    g.fillStyle=g.createPattern(ground,'repeat');
+    g.fillRect(0,0,W*400/H,460);
+    g.restore();
+  }
+  for(const [rock,x,y,size] of [[a,.05,.57,.29],[b,.14,.53,.105],[b,.96,.58,.32],[a,.86,.54,.11],[b,.02,1.04,.43],[a,.98,1.06,.38]]) {
+    if(!rock.naturalWidth) continue;
+    const w=Math.min(W*.18,H*size), h=w*rock.naturalHeight/rock.naturalWidth;
+    g.fillStyle='#06132099';
+    g.beginPath(); g.ellipse(W*x,H*y-h*.08,w*.59,h*.17,0,0,7); g.fill();
+    g.globalAlpha=.47;
+    g.drawImage(rock,W*x-w/2,H*y-h,w,h);
+    g.globalAlpha=1;
+  }
+  g.restore();
+}
+function cxNight(g,W,H,b,lit) {
   const rand = (i,j) => hash2(i,j,731);
   const grad = (y,h,a,z) => {const c=g.createLinearGradient(0,y,0,h); c.addColorStop(0,a); c.addColorStop(1,z); return c;};
   const glow = (x,y,r,c) => {const a=g.createRadialGradient(x,y,0,x,y,r); a.addColorStop(0,c); a.addColorStop(1,'transparent'); g.fillStyle=a; g.fillRect(x-r,y-r,2*r,2*r);};
@@ -46,23 +76,57 @@ function cxNight(g,W,H,b,lit,t) {
     const x=W*rand(i,8),edge=Math.pow(Math.abs(2*x/W-1),5),y=H*(.42+.04*rand(i,10)+edge*.23),h=H*(.05+.14*rand(i,9)+edge*.57);
     g.fillStyle=i<50?'#112936':'#0a1e2b';
     g.fillRect(x-h*.017,y-h*.35,h*.035,h*.35);
-    for(let k=0;k<4;k++){
-      const a=y-h+k*h*.17,w=h*(.09+.035*k);
-      g.beginPath();g.moveTo(x,a);g.lineTo(x-w,a+h*.36);g.lineTo(x,a+h*.31);g.lineTo(x+w,a+h*.36);g.fill();
+    // Ragged tiers of boughs, thinning toward the crown.
+    g.beginPath();
+    for(let k=0;k<10;k++){
+      const l=k/10, top=y-h+h*l*.76, w=h*(.035+.15*l);
+      for(const side of [-1,1]){
+        const tip=x+side*w*(.64+.5*rand(i,20+k*2+side));
+        g.moveTo(x,top);
+        g.lineTo(tip,top+h*(.12+.09*l));
+        g.lineTo(x+(tip-x)*.58,top+h*.13);
+        g.lineTo(x+(tip-x)*.73,top+h*.18);
+        g.lineTo(x,top+h*.13);
+        g.closePath();
+      }
     }
+    g.fill();
   }
+  g.fillStyle=grad(H*.29,H*.49,'#75a2bf00','#83acc025');
+  g.fillRect(0,H*.29,W,H*.2);
+  g.fillStyle=grad(H*.49,H*.61,'#83acc025','#83acc000');
+  g.fillRect(0,H*.49,W,H*.12);
   g.save();g.translate(W*.5,H*.64);g.scale(W/H,1);
   glow(0,0,H*.51,lit?'#e38a41':'#618385');
   g.restore();
-  for(let i=0;i<350;i++){
+  cxLandscape(g,W,H);
+  for(let i=0;i<190;i++){
     const x=W*rand(i,13),y=H*(.46+.54*rand(i,14));
     g.fillStyle=i%3?'#07161f55':'#a6d8d929'; g.fillRect(x,y,2+rand(i,15)*8,1.5);
     if(y>H*.9||Math.abs(x/W-.5)>.43){
       g.fillStyle='#071923';g.beginPath();g.moveTo(x-3,y);g.lineTo(x+5,y-H*.045*rand(i,16));g.lineTo(x+1,y);g.fill();
     }
   }
+}
+
+// Reuse the static scenery between flame and gesture frames.
+const cxBackdrops = new WeakMap();
+function cxBackdrop(g,W,H,b,lit,t) {
+  const cv=g.canvas;
+  const key=[W,H,cv.width,cv.height,lit,b.tries,b.triesMax,...cxTerrain.map(a=>a.naturalWidth)].join('/');
+  let bg=cxBackdrops.get(cv);
+  if(!bg || bg.key!==key){
+    const sheet=document.createElement('canvas');
+    sheet.width=cv.width; sheet.height=cv.height;
+    const ctx=sheet.getContext('2d');
+    ctx.scale(sheet.width/W,sheet.height/H);
+    cxNight(ctx,W,H,b,lit);
+    bg={key,sheet};
+    cxBackdrops.set(cv,bg);
+  }
+  g.drawImage(bg.sheet,0,0,W,H);
   if(lit) for(let i=0;i<16;i++){
-    const a=(rand(i,17)+t*.39)%1;
+    const a=(hash2(i,17,731)+t*.39)%1;
     g.fillStyle='rgba(255,208,108,'+(1-a)+')';g.fillRect(W/2+Math.sin(i+t*2)*18+12*a,H*(.59-.26*a),2,3);
   }
 }
@@ -88,7 +152,7 @@ function drawCircleScene(cv, b) {
   const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height; if (!W || !H) return;
   if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const t = performance.now() / 1000, lit = b.fire.lit, still = matchMedia('(prefers-reduced-motion: reduce)').matches, fx = W / 2, fy = H * .62;
-  cxNight(g,W,H,b,lit,still ? 0 : t);
+  cxBackdrop(g,W,H,b,lit,still ? 0 : t);
   if (lit) { const fl = still ? 1 : 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13), gl = g.createRadialGradient(fx, fy, 6, fx, fy, Math.max(W, H) * .5 * fl); gl.addColorStop(0, 'rgba(255,160,60,.55)'); gl.addColorStop(.4, 'rgba(120,70,25,.35)'); gl.addColorStop(1, 'rgba(18,27,23,0)'); g.fillStyle = gl; g.fillRect(0, 0, W, H); }
   g.fillStyle = '#2a1d12'; g.beginPath(); g.ellipse(fx, fy + 4, 46, 12, 0, 0, 7); g.fill(); g.fillStyle = '#7d7a72'; for (let k = 0; k < 8; k++) { const a = k / 8 * 6.283; g.beginPath(); g.ellipse(fx + Math.cos(a) * 44, fy + 4 + Math.sin(a) * 11, 9, 5.5, 0, 0, 7); g.fill(); }
   g.strokeStyle = '#5a3a20'; g.lineWidth = 6; g.lineCap = 'round'; g.beginPath(); g.moveTo(fx - 26, fy + 4); g.lineTo(fx + 24, fy - 6); g.moveTo(fx - 24, fy - 6); g.lineTo(fx + 26, fy + 4); g.stroke();
@@ -100,6 +164,19 @@ function drawCircleScene(cv, b) {
     const F = cxFigure(p, L), bob = still ? 0 : talking ? Math.sin(t * 3) * 1.1 : Math.sin(t * 1.3 + x) * .4, en = p.enl ? Object.keys(p.enl) : [];
     const ring = (rx, col) => { g.save(); g.translate(x, y); g.scale(1, .36); const a = g.createRadialGradient(0, 0, rx * .35, 0, 0, rx); a.addColorStop(0, col); a.addColorStop(1, 'transparent'); g.fillStyle = a; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill(); g.restore(); };
     if (active || cv.id === 'lHero' && S.hover === p.id) ring(s * 3, active ? '#ffc766c0' : '#9edfff90'); // light on the ground under whoever speaks
+    if(lit){
+      g.save();
+      g.translate(x,y);
+      g.scale(1,.38);
+      g.rotate(Math.atan2((y-fy)/.38,x-fx));
+      g.translate(s*1.6,0);
+      g.scale(1,.54);
+      const shade=g.createRadialGradient(-s,0,0,0,0,s*3.4);
+      shade.addColorStop(0,'#090d1899'); shade.addColorStop(1,'#090d1800');
+      g.fillStyle=shade;
+      g.fillRect(-s*3.4,-s*3.4,s*6.8,s*6.8);
+      g.restore();
+    }
     ring(s * 1.9, 'rgba(0,0,0,.55)');
     if (en.length) { g.strokeStyle = CX_DISC_COL[en[0]] || '#efe6c8'; g.globalAlpha = .75; g.lineWidth = 1.5; g.beginPath(); g.ellipse(x, y, s * 1.9, s * .62, 0, 0, 7); g.stroke(); g.globalAlpha = 1; } // the wise sit in a ring of their discipline's colour
     // which way they face: toward the fire, seen from where the player stands
