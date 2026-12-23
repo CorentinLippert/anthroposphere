@@ -397,7 +397,7 @@ function tqTry(R, b, t, pid) {
   if (!tqTriesLeft(R, b, p)) return { why: 'tired' };
   t.touch = tqDay(R); const k = b.tqTries[p.id] && b.tqTries[p.id].day === tqDay(R) ? b.tqTries[p.id] : (b.tqTries[p.id] = { day: tqDay(R), n: 0 }); k.n++;
   const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
-  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: R.rainToday > 2 && !roof, place: t.place });
+  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
   const who = nameOf(R, p); out.made = tqApply(R, b, t, out, who);
   if (out.ok) { if (!t.who) { t.who = who; t.day = R.day; t.name = tqLabel(b, t); TQ_NAMES['tq:' + t.id] = t.name; lifeLog(R, p, `Worked out how to ${t.name}.`); } giveSkill(p, key, Math.max(s + .04 * (1 - s), t.who === who && s < .55 ? .55 : 0)); }
   else giveSkill(p, key, Math.min(.5, s + .015));
@@ -410,7 +410,7 @@ function tqTriedN(t) { const a = t.tried || []; let n = 0; while (n < t.steps.le
 function tqKnowers(b, t) { return b.people.filter(p => p.age >= 12 && skillOf(p, 'tq:' + t.id) >= .15).sort((x, y) => skillOf(y, 'tq:' + t.id) - skillOf(x, 'tq:' + t.id)); }
 function tqHas(b, t) { let n = 0; for (const k in b.designs) if (b.designs[k].tq === t.id) n += b.items[k] || 0; return n; }
 function tqRun(R, b, t, p) { t.touch = tqDay(R); const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
-  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: R.rainToday > 2 && !roof, place: t.place });
+  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
   tqApply(R, b, t, out, nameOf(R, p)); giveSkill(p, key, Math.min(1, s + (out.ok ? .02 : .008) * (1 - s))); t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; return out; }
 // ---------------------------------------------------------------- the council talks a method over before the whole band takes it up
 // Only an accepted method is made every day by the makers and shown to others at the gatherings. Changing it means talking it over again.

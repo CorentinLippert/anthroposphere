@@ -12,7 +12,7 @@ const FITS = {
   frame:   { name: 'Hide frame', need: { pole: 4 }, work: .4, disc: { craft: .2 }, fx: 'hides stretched and scraped for clothes and covers' },
   drum:    { name: 'Log drum', need: { log: 1 }, work: .6, disc: { music: .4, story: .2 }, fx: 'rhythm and song bring the band together' },
   post:    { name: 'Ancestor post', need: { log: 1 }, work: .8, disc: { spirit: .4 }, fx: 'a place for the spirits, for births and deaths' },
-  baskets: { name: 'Storage corner', need: { stick: 4, grass: 6 }, work: .3, disc: { gather: .25 }, fx: 'gatherers sort and keep what they bring' },
+  baskets: { name: 'Storage corner', need: { stick: 4, grass: 6 }, work: .3, disc: { gather: .25 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' },
 };
 // what kind of place the fittings make, in the people's words (the strongest discipline wins)
 const SHOP_NAME = { fire: 'Fire house', hunt: "Hunters' lodge", craft: "Makers' workshop", music: 'Song house', story: 'Song house', spirit: 'Spirit house', gather: 'Store house' };

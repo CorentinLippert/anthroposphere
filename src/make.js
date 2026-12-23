@@ -136,7 +136,7 @@ function newDesign(b, concept) { b.mkDesigns = b.mkDesigns || []; const v = b.mk
 function designChoice(b, d, r) { const p = d.parts[r]; if (!p.k) return null; return choicesFor(b, CONCEPTS[d.concept].roles[r]).find(c => c.k === p.k && c.sp === p.sp) || null; }
 function designProfile(R, b, d, skill) { // what the kit would be like if a maker of this skill made it today
   const parts = {}; for (const r in d.parts) { const ch = designChoice(b, d, r); if (ch) parts[r] = preparePiece(b, ch, d.parts[r].steps, () => skill); }
-  return judgeKit(b, d.concept, parts, skill, R.rainToday > 4);
+  return judgeKit(b, d.concept, parts, skill, rainHere(R) > 4);
 }
 function fireMaker(b) { // the adult most practised at making fire, or else at carving
   let best = null, v = -1; for (const p of b.people) if (p.age >= 14 && !p.ord) { const s = skillOf(p, 'fire') * 2 + skillOf(p, 'carve') + (p.apt && p.apt.craft || 0) * .1; if (s > v) { v = s; best = p; } } return best;
@@ -171,15 +171,15 @@ function makeStep(R, b) {
   b.making = b.making.filter(m => m.left > 0);
   // fire on demand: when the fire is out, the fire-maker lights it again at dusk with the best kit the band has
   if (!b.fire.lit && b.makeFire !== false && b.known.fireMadeBy && (b.kits || []).length && R.day % TICKS_PER_DAY === DUSK_TICK) {
-    const who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0, kit = b.kits.slice().sort((x, y) => judgeKit(b, y.concept, y.parts, sk, R.rainToday > 4).ok - judgeKit(b, x.concept, x.parts, sk, R.rainToday > 4).ok)[0];
+    const who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0, kit = b.kits.slice().sort((x, y) => judgeKit(b, y.concept, y.parts, sk, rainHere(R) > 4).ok - judgeKit(b, x.concept, x.parts, sk, rainHere(R) > 4).ok)[0];
     if (kit && kit.lastTry !== R.day) { kit.lastTry = R.day; tryKit(R, b, kit, who); } }
   for (const k of b.kits || []) for (const r in k.parts) { const pc = k.parts[r]; if (pc.k !== 'f:pyrite' && pc.k !== 'flint' && pc.k !== 'pebble') lotDryOne(R, b, pc); }
 }
-function lotDryOne(R, b, pc) { const w = clamp((R.rainToday - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; const target = roof ? .97 - .07 * w : .8 - .55 * w; pc.dry += (target - pc.dry) * (roof ? .04 : .04 + .08 * w); }
+function lotDryOne(R, b, pc) { const w = clamp((rainHere(R) - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; const target = roof ? .97 - .07 * w : .8 - .55 * w; pc.dry += (target - pc.dry) * (roof ? .04 : .04 + .08 * w); }
 // one real attempt with a kit: the result names what happened
 function tryKit(R, b, kit, who) {
   who = who || fireMaker(b); if (!who) return { ok: false, text: 'Nobody is there to try it.' };
-  const s = skillOf(who, 'fire'), P = judgeKit(b, kit.concept, kit.parts, s, R.rainToday > 4), nm = nameOf(R, who);
+  const s = skillOf(who, 'fire'), P = judgeKit(b, kit.concept, kit.parts, s, rainHere(R) > 4), nm = nameOf(R, who);
   kit.tries++; kit.used++;
   const e = mDice(R, b) < P.ember, c = e && mDice(R, b) < P.catch;
   giveSkill(who, 'fire', Math.min(1, s + (c ? .08 : e ? .05 : .025)));
@@ -242,7 +242,7 @@ function accidentStep(R, b) {
     const p = qPick(R, b, k.length + 3); if (!p) continue; const nm = nameOf(R, p);
     b.mkFound.push(k); lifeLog(R, p, 'Saw something strange at work: ' + A.q.toLowerCase()); if (typeof tqDraft === 'function') tqDraft(R, b, k, nm);
     let t = A.text(nm, b);
-    if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && R.rainToday < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
+    if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && rainHere(R) < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
       b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'strike'; (b.mkIdeas = b.mkIdeas || []).push('strike'); giveSkill(p, 'fire', .3);
       t += ` ${nm} blew on it without thinking. It glowed, then a flame! Everyone shouts. Can it be done again?`;
     } else t += ` "${A.q}"`;

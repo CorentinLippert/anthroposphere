@@ -15,13 +15,13 @@ function heapSpots(b) { // which heap lies where, kept for as long as the camp s
   return M.at; }
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
   let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } const n = Math.round(f / (FOOD_PER_DAY * TICKS_PER_DAY)); if (f > 0) out.push({ k: 'food', n }); return out; }
-function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
+function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
 const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish' };
 function drawHeapBaked(g, k, n, px, py, z, seed) {
   const lv = n >= 27 ? 3 : n >= 13 ? 2 : n >= 6 ? 1 : 0;
-  if (k !== 'food') { const c = RAW[k] && RAW[k].cls; return stampRes(g, `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`, px, py, z, 1.05); }
+  if (k !== 'food') { const c = RAW[k] && RAW[k].cls; const nm = `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`; stampRes(g, nm, px, py, z, 1.05); if (FUELWOOD[k]) stampWet(g, nm, px, py, z, 1.05, wetShare(R.band, k)); return; }
   const b = R.band, ks = Object.keys(b.food).filter(q => b.food[q] > 1e-6), tot = ks.reduce((a, q) => a + b.food[q], 0) || 1, m = Math.min(22, 3 + Math.round(n * 1.2)), L = [], w = z * [.09, .13, .17, .22][lv];
   stampRes(g, 'h_mat_' + lv, px, py, z, 1.05);
   for (const q of ks) for (let c = Math.max(1, Math.round(m * b.food[q] / tot)); c > 0; c--) L.push(FOOD_RES[q] || 'other');
@@ -48,7 +48,7 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBa
 // called by drawCamp: adds each heap to the list that is sorted back to front
 function campHeaps(b, P, z, add) { const at = heapSpots(b), S = R.S; ui.heaps = [];
   for (const h of heapList(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
-    if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; } }); } }
+    if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of ui.heaps || []) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
 function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h); el.innerHTML = `<b>${esc(w)}</b><small>${esc(n)}</small>${x ? `<br><small>${esc(x)}</small>` : ''}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
 // ---- "+3 dead branches" over the heap when someone puts their load down

@@ -39,7 +39,7 @@ function lotAdd(R, b, k, src, n) {
     let q = P.q[0] + (P.q[1] - P.q[0]) * pDice(R, b, src);
     if (W && P.quality === 'straight') q = clamp(q * (.55 + .6 * W.straight), 0, 1);
     if (W && P.quality === 'fibre') q = clamp(q * (.5 + .7 * W.bastCord), 0, 1);
-    const dry = P.dry * (R.rainToday > 2 ? .7 : 1), o = L[sp] || (L[sp] = { n: 0, q, dry });
+    const dry = P.dry * (rainHere(R) > 2 ? .7 : 1), o = L[sp] || (L[sp] = { n: 0, q, dry });
     const t = o.n + m; o.q = (o.q * o.n + q * m) / t; o.dry = (o.dry * o.n + dry * m) / t; o.n = t;
   }
 }
@@ -54,7 +54,7 @@ function lotsSync(R, b) {
   }
 }
 function lotsDry(R, b) { // wood soaks up a downpour fast in the open and dries slowly; under a roof it keeps getting drier
-  const w = clamp((R.rainToday - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; // w: how soaking today's rain is
+  const w = clamp((rainHere(R) - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; // w: how soaking today's rain is
   const target = roof ? pLerp(DRYING.roof, DRYING.wetRoof, w) : pLerp(DRYING.open, DRYING.wetOpen, w), rate = (roof ? DRYING.rateDry : pLerp(DRYING.rateDry, DRYING.rateWet, w)) * (R.T < 0 ? .4 : 1);
   for (const k in b.lots) if (PIECES[k].wooden) for (const sp in b.lots[k]) { const o = b.lots[k][sp]; o.dry += (target - o.dry) * rate; }
 }

@@ -76,7 +76,7 @@ function drawCamp(g, cx, cy, z, t) {
     if (b.fire.lit) for (let k = 0; k < 5; k++) { const a = k * 1.3, f = .5 + .5 * Math.sin(t * 5 + k * 2); g.fillStyle = `rgba(255,${120 + 60 * f | 0},40,${.6 + .4 * f})`; g.beginPath(); g.arc(fx + Math.cos(a) * z * .05, fy + Math.sin(a) * z * .022, Math.max(1, z * .012), 0, 7); g.fill(); }
     if ((site.pebble || 0) >= 6) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, sx = fx + Math.cos(a) * z * .2, sy = fy + Math.sin(a) * z * .095, r = z * (.04 + hash2(x, k, 920) * .015);
       g.fillStyle = '#6f6a60'; g.beginPath(); g.ellipse(sx, sy + r * .25, r * 1.15, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#a7a194'; g.beginPath(); g.ellipse(sx - r * .15, sy, r, r * .6, 0, 0, 7); g.fill(); }
-    if (b.fire.lit) flame(g, fx, fy - z * .02, z * .26, t);
+    if (b.fire.lit) { const sm = b.fire.smoke || 0; flame(g, fx, fy - z * .02, z * .26 * (1 - .45 * sm), t); drawFireSmoke(g, fx, fy, z, t, sm); }
   });
   // seats round the fire: logs if they have logs, else flat stones; one per person sitting, more as the camp settles
   const nSeat = Math.min(n, 2 + Math.floor(life * 6));

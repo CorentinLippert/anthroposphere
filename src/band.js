@@ -224,6 +224,7 @@ function gatherBlock(R, b, k, caps) {
 function bandStep(R, planet) {
   const b = R.band; if (!b || b.gone) return;
   const caps = bestCaps(b), s = seasonOf(R), a = airOf(R, b.camp), T = R.T;
+  R.shower = showerAt(R, R.day); // what falls at camp right now (wood.js)
   // pyrite no longer lights fire by itself: the band agrees the idea at the council and builds a striking kit on the making bench (make.js)
   b.caps = caps;
   if (R.day % TICKS_PER_DAY === 0 || b.water == null) b.water = waterNear(R, b.camp, 3) >= 0; // can they fetch water by hand from here
@@ -379,18 +380,19 @@ function bandStep(R, planet) {
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
   if (b.fire.lit) {
     const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
-    const logs = useItem(b, 'log', Math.min(b.items.log || 0, need / 20)); let fuelC = logs * RAW.log.C;
-    const sticks = useItem(b, 'stick', Math.max(0, need - logs * 20)); fuelC += sticks * RAW.stick.C;
-    if (typeof flowT === 'function') flowT(b).fuel += logs * 20 + sticks;
+    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof hasFit === 'function' && hasFit(b, 'hearth')); // open: no stones round it, no roof over it (wood.js)
+    if (typeof flowT === 'function') flowT(b).fuel += F.units;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
-    if (logs * 20 + sticks < need * .5) { b.fire.lit = false; msg(R, 'The fire went out: nobody fed it enough wood.', 'bad'); }
-    if (!fireSite.stones && !R.cave[b.camp] && R.rainToday > 12 && R.rnd() < .3) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire.', 'bad'); }
+    if (F.heat < need * .5) { b.fire.lit = false; msg(R, F.wet > .5 ? 'The fire went out: only a little wet wood was left.' : 'The fire went out: nobody fed it enough wood.', 'bad'); }
+    else if (open && R.T >= 0 && rainHere(R) > SHOWER.heavy && hash2(R.day, 621, R.seed) < .02) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire. Stones around it or a roof over it would have saved it.', 'bad'); }
+    else if (open && b.fire.smoke > .6 && rainHere(R) > 1 && hash2(R.day, 622, R.seed) < .04) { b.fire.lit = false; msg(R, 'The rain put out the weak fire: it had only wet wood to burn.', 'bad'); }
+    if (!b.fire.lit) b.fire.smoke = 0;
   } else if (b.makeFire && (caps.fire || 0) > 0 && b.jobs.fire + idle > 0 && !b.known.fireLost) { // the old way; in the fire quest fire comes only from the two ways and the making bench (make.js)
     const fung = knownFind(b, 'fungus');
     const tinder = fung ? 1.4 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
-    if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (R.rainToday > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
+    if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (rainHere(R) > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
     else if (tinder > 0) {
-      const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (R.rainToday > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
+      const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (rainHere(R) > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
       const tk = (b.items.grass || 0) >= 1 ? 'grass' : 'bark'; useItem(b, tk, 1); R.co2[a] += RAW[tk].C;
       if (R.rnd() < p) { b.fire.lit = true; const maker = fm || someAdult(R, b); if (maker) giveSkill(maker, 'fire', Math.max(.8, fv + .05)); if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, `Smoke, then a glow in the tinder: ${maker ? nameOf(R, maker) : 'someone'} made fire. The band will look up to whoever can do this, and they must teach it at the gatherings.`, 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
     }
@@ -411,7 +413,7 @@ function bandStep(R, planet) {
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
-  b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45);
+  b.warm = 1 - cold * (b.fire.lit ? .25 + .4 * (b.fire.smoke || 0) : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45);
   dangerStep(R, b, caps, s);
   // --- health, births, deaths
   for (const p of b.people) {
@@ -432,7 +434,7 @@ function bandStep(R, planet) {
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
-  haulStep(R, b); hayStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
+  haulStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
   if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings

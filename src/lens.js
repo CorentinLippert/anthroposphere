@@ -80,7 +80,7 @@ function readTile(R, b, i, key) {
 }
 const TILE_READINGS = ['trees', 'herbs', 'plants', 'litter', 'soil', 'wet', 'under', 'rain'];
 function weatherWords(R) {
-  const t = wordsAt(KNOW.weather.cold, R.T), r = wordsAt(KNOW.readings.rain, R.rainToday);
+  const t = wordsAt(KNOW.weather.cold, R.T), mm = rainHere(R), r = mm >= 1 && R.T < 0 ? 'snow is falling' : wordsAt(KNOW.readings.rain, mm > SHOWER.heavy ? 20 : mm * 1.6);
   return `${t}, ${r}${R.climate.drought ? ', the land is parched' : ''}`;
 }
 function riverWords(R, i) { return wordsAt(KNOW.river, riverRank(R, R.sw[i])); }

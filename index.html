@@ -286,7 +286,7 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 .nudges{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin:10px 0}.nudges button{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:8px 10px;border-color:#3d6b5a}.nudges button span{font-size:24px}.nudges button small{color:#a9b8b0;font-size:12px}.nudges button small.why{color:#7fe0bf}.nudges button:disabled{opacity:.45}
 #resBar{display:flex;gap:6px;flex:1;min-width:0}#resBar:empty{display:none}
 .rb{display:flex;align-items:center;gap:6px;flex:1 1 0;min-height:36px;padding:3px 9px;background:var(--panel);border:1px solid var(--line);border-radius:8px;font-size:13.5px;cursor:pointer;text-align:left}
-.rb .ri{font-size:16px}.rb .rn{color:var(--mute);white-space:nowrap}.rb .rbar{flex:1;min-width:36px;height:7px;background:#26302a;border-radius:4px;overflow:hidden}.rb .rbar i{display:block;height:100%;border-radius:4px}.rb b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.wetn{color:#8cc3e6}.rb .ri{font-size:16px}.rb .rn{color:var(--mute);white-space:nowrap}.rb .rbar{flex:1;min-width:36px;height:7px;background:#26302a;border-radius:4px;overflow:hidden}.rb .rbar i{display:block;height:100%;border-radius:4px}.rb b{white-space:nowrap;font-variant-numeric:tabular-nums}
 #bRes section{margin-bottom:6px}.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{padding:3px 6px;border-bottom:1px dotted var(--line);vertical-align:middle}.rtab td:first-child{width:26px}.rtab small{display:block;color:var(--mute);font-size:12px}.rtab.fix{table-layout:fixed}.rtab .c1{width:30px}.rtab .c3{width:56px}.rtab .c4{width:120px}.rtab .c5{width:64px}.rtab .c7{width:30px}.rtab td.n small{display:inline}.rtab th{color:var(--mute);font-weight:normal;text-align:left}
 .rin{color:var(--good)}.rout{color:#e0a070}.rup{color:var(--good)}.rdn{color:var(--bad)}.rst{color:var(--mute)}.tier{letter-spacing:1px;font-size:11px;color:#c9a56e;white-space:nowrap}.rkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:900px){.rb{padding:2px 5px;gap:2px 4px;flex-wrap:wrap;min-height:40px}.rb .ri{font-size:13px}.rb .rbar{min-width:20px;height:6px;max-width:none}.rb b{flex-basis:100%;font-size:10.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;text-align:center}.rb .rn{display:none}.rtab{font-size:13px}.rtab td,.rtab th{padding:3px 3px}.rtab .c1{width:26px}.rtab .c3{width:36px}.rtab .c4{width:58px}.rtab .c5{width:40px}.rtab .c7{width:16px}.tier{font-size:8px;letter-spacing:0}}
@@ -4809,9 +4809,38 @@ const I18N = {"fr":{
 "· your camp": "· votre camp",
 "− Out": "− Sortie",
 "● agrees": "● d'accord",
-"● doubts": "● doute"
-}
-,"nl":{
+"● doubts": "● doute",
+"Rain is soaking the firewood that lies in the open. Wet wood smokes and gives little heat. Under a tight roof it stays dry, and beside the fire it slowly dries again.": "La pluie trempe le bois de feu resté à découvert. Le bois mouillé fume et chauffe peu. Sous un toit étanche il reste sec, et près du feu il sèche lentement.",
+"The fire smokes and burns low: there is hardly any dry wood left to feed it.": "Le feu fume et baisse : il ne reste presque plus de bois sec pour le nourrir.",
+"The fire went out: only a little wet wood was left.": "Le feu s'est éteint : il ne restait qu'un peu de bois mouillé.",
+"A downpour drowned the open fire. Stones around it or a roof over it would have saved it.": "Une averse violente a noyé le feu à découvert. Des pierres autour ou un toit au-dessus l'auraient sauvé.",
+"The rain put out the weak fire: it had only wet wood to burn.": "La pluie a éteint le feu affaibli : il n'avait que du bois mouillé à brûler.",
+"Much of the wood was wet and stole heat from the fire.": "Une bonne partie du bois était mouillée et a volé de la chaleur au feu.",
+"snow is falling": "il neige",
+"mostly wet": "surtout mouillé",
+"It dries beside the fire and in fair weather. A tight roof keeps rain off it.": "Il sèche près du feu et par beau temps. Un toit étanche le protège de la pluie.",
+"{} branches' worth is wet": "l'équivalent de {} branches est mouillé",
+"{} wet": "{} mouillé(s)",
+"Rain got into the firewood.": "La pluie a mouillé le bois de feu.",
+"Wet wood smokes and gives less than half the heat.": "Le bois mouillé fume et donne moins de la moitié de la chaleur.",
+"It dries slowly in fair weather and beside the fire.": "Il sèche lentement par beau temps et près du feu.",
+"A shelter that keeps the rain out, a storage corner or a cave keeps it dry.": "Un abri étanche, un coin de rangement ou une grotte le garde au sec.",
+"The firewood is wet": "Le bois de feu est mouillé",
+"Wet wood smokes and gives little heat. A tight roof or a storage corner keeps the rain off it.": "Le bois mouillé fume et chauffe peu. Un toit étanche ou un coin de rangement le protège de la pluie.",
+"No plan yet. Put a storage corner inside a shelter: straw, firewood, food and finds stay dry there.": "Pas encore de plan. Placez un coin de rangement dans un abri : la paille, le bois de feu, la nourriture et les trouvailles y restent au sec.",
+"Straw, firewood and food stay dry in it too.": "La paille, le bois de feu et la nourriture y restent aussi au sec.",
+"gatherers sort and keep what they bring, and firewood and straw stay dry": "les cueilleurs trient et gardent ce qu'ils rapportent, et le bois de feu et la paille restent au sec",
+"dry, partly in the open": "sec, en partie à découvert",
+"dry, in the open: rain soaks it": "sec, à découvert : la pluie le trempe",
+"all wet, under a roof": "tout mouillé, sous un toit",
+"all wet, partly in the open": "tout mouillé, en partie à découvert",
+"all wet, in the open: rain soaks it": "tout mouillé, à découvert : la pluie le trempe",
+"{} of them wet, under a roof": "dont {} mouillé(s), sous un toit",
+"{} of them wet, partly in the open": "dont {} mouillé(s), en partie à découvert",
+"{} of them wet, in the open: rain soaks it": "dont {} mouillé(s), à découvert : la pluie les trempe",
+"Wet wood: {} branches' worth.": "Bois mouillé : l'équivalent de {} branches.",
+"It smokes and gives less than half the heat.": "Il fume et donne moins de la moitié de la chaleur."
+},"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
 "\"This is a good way. Let the makers do it, and let those who know it show the young.\"": "\"Dit is een goede manier. Laat de makers het doen, en laat wie het kent het de jongeren tonen.\"",
@@ -9177,9 +9206,38 @@ const I18N = {"fr":{
 "· your camp": "· je kamp",
 "− Out": "− Uit",
 "● agrees": "● akkoord",
-"● doubts": "● twijfelt"
-}
-};
+"● doubts": "● twijfelt",
+"Rain is soaking the firewood that lies in the open. Wet wood smokes and gives little heat. Under a tight roof it stays dry, and beside the fire it slowly dries again.": "De regen doorweekt het brandhout dat in de open lucht ligt. Nat hout rookt en geeft weinig warmte. Onder een dicht dak blijft het droog, en naast het vuur droogt het langzaam weer.",
+"The fire smokes and burns low: there is hardly any dry wood left to feed it.": "Het vuur rookt en brandt laag: er is bijna geen droog hout meer om het te voeden.",
+"The fire went out: only a little wet wood was left.": "Het vuur ging uit: er was alleen nog wat nat hout over.",
+"A downpour drowned the open fire. Stones around it or a roof over it would have saved it.": "Een stortbui heeft het open vuur gedoofd. Stenen eromheen of een dak erboven hadden het gered.",
+"The rain put out the weak fire: it had only wet wood to burn.": "De regen doofde het zwakke vuur: het had alleen nat hout om te branden.",
+"Much of the wood was wet and stole heat from the fire.": "Veel van het hout was nat en stal warmte van het vuur.",
+"snow is falling": "het sneeuwt",
+"mostly wet": "vooral nat",
+"It dries beside the fire and in fair weather. A tight roof keeps rain off it.": "Het droogt naast het vuur en bij mooi weer. Een dicht dak houdt de regen eraf.",
+"{} branches' worth is wet": "{} takken waard is nat",
+"{} wet": "{} nat",
+"Rain got into the firewood.": "De regen heeft het brandhout natgemaakt.",
+"Wet wood smokes and gives less than half the heat.": "Nat hout rookt en geeft minder dan de helft van de warmte.",
+"It dries slowly in fair weather and beside the fire.": "Het droogt langzaam bij mooi weer en naast het vuur.",
+"A shelter that keeps the rain out, a storage corner or a cave keeps it dry.": "Een schuilplaats die de regen buiten houdt, een opslaghoek of een grot houdt het droog.",
+"The firewood is wet": "Het brandhout is nat",
+"Wet wood smokes and gives little heat. A tight roof or a storage corner keeps the rain off it.": "Nat hout rookt en geeft weinig warmte. Een dicht dak of een opslaghoek houdt de regen eraf.",
+"No plan yet. Put a storage corner inside a shelter: straw, firewood, food and finds stay dry there.": "Nog geen plan. Zet een opslaghoek in een schuilplaats: stro, brandhout, eten en vondsten blijven daar droog.",
+"Straw, firewood and food stay dry in it too.": "Stro, brandhout en eten blijven er ook droog in.",
+"gatherers sort and keep what they bring, and firewood and straw stay dry": "verzamelaars sorteren en bewaren wat ze meebrengen, en brandhout en stro blijven droog",
+"dry, partly in the open": "droog, deels in de open lucht",
+"dry, in the open: rain soaks it": "droog, in de open lucht: regen doorweekt het",
+"all wet, under a roof": "helemaal nat, onder een dak",
+"all wet, partly in the open": "helemaal nat, deels in de open lucht",
+"all wet, in the open: rain soaks it": "helemaal nat, in de open lucht: regen doorweekt het",
+"{} of them wet, under a roof": "waarvan {} nat, onder een dak",
+"{} of them wet, partly in the open": "waarvan {} nat, deels in de open lucht",
+"{} of them wet, in the open: rain soaks it": "waarvan {} nat, in de open lucht: regen doorweekt het",
+"Wet wood: {} branches' worth.": "Nat hout: {} takken waard.",
+"It smokes and gives less than half the heat.": "Het rookt en geeft minder dan de helft van de warmte."
+}};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
 // Dictionaries live in data/i18n/<lang>.json: "English text": "translation". A key may hold {} for a value filled in
@@ -13094,6 +13152,7 @@ function gatherBlock(R, b, k, caps) {
 function bandStep(R, planet) {
   const b = R.band; if (!b || b.gone) return;
   const caps = bestCaps(b), s = seasonOf(R), a = airOf(R, b.camp), T = R.T;
+  R.shower = showerAt(R, R.day); // what falls at camp right now (wood.js)
   // pyrite no longer lights fire by itself: the band agrees the idea at the council and builds a striking kit on the making bench (make.js)
   b.caps = caps;
   if (R.day % TICKS_PER_DAY === 0 || b.water == null) b.water = waterNear(R, b.camp, 3) >= 0; // can they fetch water by hand from here
@@ -13249,18 +13308,19 @@ function bandStep(R, planet) {
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
   if (b.fire.lit) {
     const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
-    const logs = useItem(b, 'log', Math.min(b.items.log || 0, need / 20)); let fuelC = logs * RAW.log.C;
-    const sticks = useItem(b, 'stick', Math.max(0, need - logs * 20)); fuelC += sticks * RAW.stick.C;
-    if (typeof flowT === 'function') flowT(b).fuel += logs * 20 + sticks;
+    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof hasFit === 'function' && hasFit(b, 'hearth')); // open: no stones round it, no roof over it (wood.js)
+    if (typeof flowT === 'function') flowT(b).fuel += F.units;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
-    if (logs * 20 + sticks < need * .5) { b.fire.lit = false; msg(R, 'The fire went out: nobody fed it enough wood.', 'bad'); }
-    if (!fireSite.stones && !R.cave[b.camp] && R.rainToday > 12 && R.rnd() < .3) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire.', 'bad'); }
+    if (F.heat < need * .5) { b.fire.lit = false; msg(R, F.wet > .5 ? 'The fire went out: only a little wet wood was left.' : 'The fire went out: nobody fed it enough wood.', 'bad'); }
+    else if (open && R.T >= 0 && rainHere(R) > SHOWER.heavy && hash2(R.day, 621, R.seed) < .02) { b.fire.lit = false; msg(R, 'A downpour drowned the open fire. Stones around it or a roof over it would have saved it.', 'bad'); }
+    else if (open && b.fire.smoke > .6 && rainHere(R) > 1 && hash2(R.day, 622, R.seed) < .04) { b.fire.lit = false; msg(R, 'The rain put out the weak fire: it had only wet wood to burn.', 'bad'); }
+    if (!b.fire.lit) b.fire.smoke = 0;
   } else if (b.makeFire && (caps.fire || 0) > 0 && b.jobs.fire + idle > 0 && !b.known.fireLost) { // the old way; in the fire quest fire comes only from the two ways and the making bench (make.js)
     const fung = knownFind(b, 'fungus');
     const tinder = fung ? 1.4 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
-    if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (R.rainToday > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
+    if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (rainHere(R) > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
     else if (tinder > 0) {
-      const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (R.rainToday > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
+      const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (rainHere(R) > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
       const tk = (b.items.grass || 0) >= 1 ? 'grass' : 'bark'; useItem(b, tk, 1); R.co2[a] += RAW[tk].C;
       if (R.rnd() < p) { b.fire.lit = true; const maker = fm || someAdult(R, b); if (maker) giveSkill(maker, 'fire', Math.max(.8, fv + .05)); if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, `Smoke, then a glow in the tinder: ${maker ? nameOf(R, maker) : 'someone'} made fire. The band will look up to whoever can do this, and they must teach it at the gatherings.`, 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
     }
@@ -13281,7 +13341,7 @@ function bandStep(R, planet) {
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
-  b.warm = 1 - cold * (b.fire.lit ? .25 : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45);
+  b.warm = 1 - cold * (b.fire.lit ? .25 + .4 * (b.fire.smoke || 0) : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45);
   dangerStep(R, b, caps, s);
   // --- health, births, deaths
   for (const p of b.people) {
@@ -13302,7 +13362,7 @@ function bandStep(R, planet) {
   // --- settling
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
-  haulStep(R, b); hayStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
+  haulStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
   if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
@@ -14186,10 +14246,10 @@ function kilnRun(R, b, k, load, n) {
   if (k.spec.blowers > adults(b)) return { ok: false, text: 'There are not enough adults to blow.' };
   if (!b.fire.lit && !b.known.fireMade) return { ok: false, text: 'Nobody can light it: the band has no fire.' };
   if (load && !(load.startsWith('f:') ? (b.finds[load.slice(2)] || {}).n >= n : (b.items[load] || 0) >= n)) return { ok: false, text: 'You do not have that much of it.' };
-  const a = airOf(R, b.camp); burnFuel(R, b, fk, need);
-  k.runs++; const T = ph.T * (.95 + R.rnd() * .08); k.wear = (k.wear || 0) + (T > 1200 ? 2 : 1) / kLife(k.spec); const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
+  const damp = fk === 'log' && fuelHeld(b) > 0 ? fuelWet(b) / fuelHeld(b) : 0, a = airOf(R, b.camp); burnFuel(R, b, fk, need);
+  k.runs++; const T = ph.T * (.95 + R.rnd() * .08) * (1 - .25 * damp); k.wear = (k.wear || 0) + (T > 1200 ? 2 : 1) / kLife(k.spec); const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const t = Math.round(T / 10) * 10, atm = ph.reducing ? 'smoky, starved of air (reducing)' : 'bright, with plenty of air (oxidising)';
-  let text = `${who} fired "${k.name}". It peaked near ${t} °C, ${atm}. `, hit = null;
+  let text = `${who} fired "${k.name}". It peaked near ${t} °C, ${atm}. `, hit = null; if (damp > .3) text += 'Much of the wood was wet and stole heat from the fire. ';
   const credit = key => { if (knowsFlag(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
   if (!load) text += T >= 600 ? 'Hot enough to fire clay.' : 'Not hot enough for clay yet.';
   else if (load.startsWith('f:') && load.slice(2) === 'malachite') {
@@ -14798,7 +14858,7 @@ function feltNeeds(R, b) {
   if (!(b.jobs.hunt > 0)) b.huntSince = 0;
   n.carry = b.jobs.forage + b.jobs.gather > 0 ? clamp((40 - ((b.caps && b.caps.contain) || 0)) / 40, 0, 1) * .6 : 0;
   n.grief = clamp(((b.griefUntil || 0) - R.day) / 120, 0, 1) * .8 + clamp((.55 - ((b.needs && b.needs.all) || 1)) / .3, 0, 1) * .4;
-  n.wet = R.rainToday > 12 && (b.shelter || 0) < pop && !(R.cave && R.cave[b.camp]) ? .7 : 0;
+  n.wet = rainHere(R) > SHOWER.heavy && (b.shelter || 0) < pop && !(R.cave && R.cave[b.camp]) ? .7 : 0;
   n.snow = R.T < -2 && s === 3 ? .6 : 0;
   return n;
 }
@@ -15015,7 +15075,7 @@ function lotAdd(R, b, k, src, n) {
     let q = P.q[0] + (P.q[1] - P.q[0]) * pDice(R, b, src);
     if (W && P.quality === 'straight') q = clamp(q * (.55 + .6 * W.straight), 0, 1);
     if (W && P.quality === 'fibre') q = clamp(q * (.5 + .7 * W.bastCord), 0, 1);
-    const dry = P.dry * (R.rainToday > 2 ? .7 : 1), o = L[sp] || (L[sp] = { n: 0, q, dry });
+    const dry = P.dry * (rainHere(R) > 2 ? .7 : 1), o = L[sp] || (L[sp] = { n: 0, q, dry });
     const t = o.n + m; o.q = (o.q * o.n + q * m) / t; o.dry = (o.dry * o.n + dry * m) / t; o.n = t;
   }
 }
@@ -15030,7 +15090,7 @@ function lotsSync(R, b) {
   }
 }
 function lotsDry(R, b) { // wood soaks up a downpour fast in the open and dries slowly; under a roof it keeps getting drier
-  const w = clamp((R.rainToday - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; // w: how soaking today's rain is
+  const w = clamp((rainHere(R) - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; // w: how soaking today's rain is
   const target = roof ? pLerp(DRYING.roof, DRYING.wetRoof, w) : pLerp(DRYING.open, DRYING.wetOpen, w), rate = (roof ? DRYING.rateDry : pLerp(DRYING.rateDry, DRYING.rateWet, w)) * (R.T < 0 ? .4 : 1);
   for (const k in b.lots) if (PIECES[k].wooden) for (const sp in b.lots[k]) { const o = b.lots[k][sp]; o.dry += (target - o.dry) * rate; }
 }
@@ -15190,7 +15250,7 @@ function newDesign(b, concept) { b.mkDesigns = b.mkDesigns || []; const v = b.mk
 function designChoice(b, d, r) { const p = d.parts[r]; if (!p.k) return null; return choicesFor(b, CONCEPTS[d.concept].roles[r]).find(c => c.k === p.k && c.sp === p.sp) || null; }
 function designProfile(R, b, d, skill) { // what the kit would be like if a maker of this skill made it today
   const parts = {}; for (const r in d.parts) { const ch = designChoice(b, d, r); if (ch) parts[r] = preparePiece(b, ch, d.parts[r].steps, () => skill); }
-  return judgeKit(b, d.concept, parts, skill, R.rainToday > 4);
+  return judgeKit(b, d.concept, parts, skill, rainHere(R) > 4);
 }
 function fireMaker(b) { // the adult most practised at making fire, or else at carving
   let best = null, v = -1; for (const p of b.people) if (p.age >= 14 && !p.ord) { const s = skillOf(p, 'fire') * 2 + skillOf(p, 'carve') + (p.apt && p.apt.craft || 0) * .1; if (s > v) { v = s; best = p; } } return best;
@@ -15225,15 +15285,15 @@ function makeStep(R, b) {
   b.making = b.making.filter(m => m.left > 0);
   // fire on demand: when the fire is out, the fire-maker lights it again at dusk with the best kit the band has
   if (!b.fire.lit && b.makeFire !== false && b.known.fireMadeBy && (b.kits || []).length && R.day % TICKS_PER_DAY === DUSK_TICK) {
-    const who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0, kit = b.kits.slice().sort((x, y) => judgeKit(b, y.concept, y.parts, sk, R.rainToday > 4).ok - judgeKit(b, x.concept, x.parts, sk, R.rainToday > 4).ok)[0];
+    const who = fireMaker(b), sk = who ? skillOf(who, 'fire') : 0, kit = b.kits.slice().sort((x, y) => judgeKit(b, y.concept, y.parts, sk, rainHere(R) > 4).ok - judgeKit(b, x.concept, x.parts, sk, rainHere(R) > 4).ok)[0];
     if (kit && kit.lastTry !== R.day) { kit.lastTry = R.day; tryKit(R, b, kit, who); } }
   for (const k of b.kits || []) for (const r in k.parts) { const pc = k.parts[r]; if (pc.k !== 'f:pyrite' && pc.k !== 'flint' && pc.k !== 'pebble') lotDryOne(R, b, pc); }
 }
-function lotDryOne(R, b, pc) { const w = clamp((R.rainToday - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; const target = roof ? .97 - .07 * w : .8 - .55 * w; pc.dry += (target - pc.dry) * (roof ? .04 : .04 + .08 * w); }
+function lotDryOne(R, b, pc) { const w = clamp((rainHere(R) - 2) / 6, 0, 1), roof = R.cave && R.cave[b.camp] || (b.shelter || 0) >= 4; const target = roof ? .97 - .07 * w : .8 - .55 * w; pc.dry += (target - pc.dry) * (roof ? .04 : .04 + .08 * w); }
 // one real attempt with a kit: the result names what happened
 function tryKit(R, b, kit, who) {
   who = who || fireMaker(b); if (!who) return { ok: false, text: 'Nobody is there to try it.' };
-  const s = skillOf(who, 'fire'), P = judgeKit(b, kit.concept, kit.parts, s, R.rainToday > 4), nm = nameOf(R, who);
+  const s = skillOf(who, 'fire'), P = judgeKit(b, kit.concept, kit.parts, s, rainHere(R) > 4), nm = nameOf(R, who);
   kit.tries++; kit.used++;
   const e = mDice(R, b) < P.ember, c = e && mDice(R, b) < P.catch;
   giveSkill(who, 'fire', Math.min(1, s + (c ? .08 : e ? .05 : .025)));
@@ -15296,7 +15356,7 @@ function accidentStep(R, b) {
     const p = qPick(R, b, k.length + 3); if (!p) continue; const nm = nameOf(R, p);
     b.mkFound.push(k); lifeLog(R, p, 'Saw something strange at work: ' + A.q.toLowerCase()); if (typeof tqDraft === 'function') tqDraft(R, b, k, nm);
     let t = A.text(nm, b);
-    if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && R.rainToday < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
+    if (k === 'strike' && knownFind(b, 'fungus') && !b.fire.lit && rainHere(R) < 2 && hash2(R.day, 99, regionSeed(R)) < .25) { // sometimes the accident itself gives fire
       b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'strike'; (b.mkIdeas = b.mkIdeas || []).push('strike'); giveSkill(p, 'fire', .3);
       t += ` ${nm} blew on it without thinking. It glowed, then a flame! Everyone shouts. Can it be done again?`;
     } else t += ` "${A.q}"`;
@@ -15709,7 +15769,7 @@ function tqTry(R, b, t, pid) {
   if (!tqTriesLeft(R, b, p)) return { why: 'tired' };
   t.touch = tqDay(R); const k = b.tqTries[p.id] && b.tqTries[p.id].day === tqDay(R) ? b.tqTries[p.id] : (b.tqTries[p.id] = { day: tqDay(R), n: 0 }); k.n++;
   const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
-  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: R.rainToday > 2 && !roof, place: t.place });
+  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
   const who = nameOf(R, p); out.made = tqApply(R, b, t, out, who);
   if (out.ok) { if (!t.who) { t.who = who; t.day = R.day; t.name = tqLabel(b, t); TQ_NAMES['tq:' + t.id] = t.name; lifeLog(R, p, `Worked out how to ${t.name}.`); } giveSkill(p, key, Math.max(s + .04 * (1 - s), t.who === who && s < .55 ? .55 : 0)); }
   else giveSkill(p, key, Math.min(.5, s + .015));
@@ -15722,7 +15782,7 @@ function tqTriedN(t) { const a = t.tried || []; let n = 0; while (n < t.steps.le
 function tqKnowers(b, t) { return b.people.filter(p => p.age >= 12 && skillOf(p, 'tq:' + t.id) >= .15).sort((x, y) => skillOf(y, 'tq:' + t.id) - skillOf(x, 'tq:' + t.id)); }
 function tqHas(b, t) { let n = 0; for (const k in b.designs) if (b.designs[k].tq === t.id) n += b.items[k] || 0; return n; }
 function tqRun(R, b, t, p) { t.touch = tqDay(R); const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
-  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: R.rainToday > 2 && !roof, place: t.place });
+  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
   tqApply(R, b, t, out, nameOf(R, p)); giveSkill(p, key, Math.min(1, s + (out.ok ? .02 : .008) * (1 - s))); t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; return out; }
 // ---------------------------------------------------------------- the council talks a method over before the whole band takes it up
 // Only an accepted method is made every day by the makers and shown to others at the gatherings. Changing it means talking it over again.
@@ -16354,7 +16414,7 @@ const FITS = {
   frame:   { name: 'Hide frame', need: { pole: 4 }, work: .4, disc: { craft: .2 }, fx: 'hides stretched and scraped for clothes and covers' },
   drum:    { name: 'Log drum', need: { log: 1 }, work: .6, disc: { music: .4, story: .2 }, fx: 'rhythm and song bring the band together' },
   post:    { name: 'Ancestor post', need: { log: 1 }, work: .8, disc: { spirit: .4 }, fx: 'a place for the spirits, for births and deaths' },
-  baskets: { name: 'Storage corner', need: { stick: 4, grass: 6 }, work: .3, disc: { gather: .25 }, fx: 'gatherers sort and keep what they bring' },
+  baskets: { name: 'Storage corner', need: { stick: 4, grass: 6 }, work: .3, disc: { gather: .25 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' },
 };
 // what kind of place the fittings make, in the people's words (the strongest discipline wins)
 const SHOP_NAME = { fire: 'Fire house', hunt: "Hunters' lodge", craft: "Makers' workshop", music: 'Song house', story: 'Song house', spirit: 'Spirit house', gather: 'Store house' };
@@ -16540,6 +16600,49 @@ function trekStep(R, b) {
   msg(R, `The band made camp on new ground. ${d > 5 ? 'There is plenty to pick here.' : d > 2 ? 'There is enough to pick for a while.' : 'There is little to pick here.'}`, d > 2 ? 'good' : 'warn');
 }
 if (typeof module !== 'undefined') module.exports = { regrowPatches, roamStep, roamStay, trekStart, trekStep, campDays };
+// ---------------------------------------------------------------- showers, and firewood that gets wet
+// The water model lets rain fall as a steady regional flow. At camp it comes in showers: some days stay dry, others
+// bring one to three spells, and over a season they add up to about the same amount. The water cycle itself is untouched.
+// Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
+const SHOWER = { len: 6, share: .7, heavy: 9 }; // ticks a spell lasts, chance of each spell on a rainy day, mm that count as a downpour
+function showerAt(R, day) { // mm falling at camp in this tick
+  const d = Math.floor(day / TICKS_PER_DAY), k = Math.floor(day / SHOWER.len), r = R.rainToday, p = clamp(.15 + .17 * r, .15, .75);
+  const S = R.band && R.band.storm; if (S && S.w != null && day >= S.day && day <= S.day + 6) return 6 + 6 * S.w; // a storm always brings rain
+  return r > .2 && hash2(d, 611, R.seed) < p && hash2(k, 612, R.seed) < SHOWER.share ? r / (p * SHOWER.share) * (.5 + hash2(k, 613, R.seed)) : 0; }
+function rainHere(R) { return R.shower == null ? R.rainToday : R.shower; }
+// ---- wet and dry firewood. b.wet[k] = how many of the b.items[k] are wet; the rest is dry
+const FUELWOOD = { stick: { u: 1, room: 1, soak: 1 }, log: { u: 20, room: 5, soak: .5 } }; // fuel in branches' worth, room it takes, how fast rain gets into it
+const WET = { roof: 40, baskets: 120, heat: .45, max: 1.3, dry: .025, roofDry: .03, fireDry: .2 }; // branches one tight shelter keeps dry, branches a storage corner adds, heat in wet wood, how much of it a fire takes at most, share that dries per tick in the open and under a roof, branches' worth that dries beside the fire per tick
+function wetOf(b) { return b.wet || (b.wet = { stick: 0, log: 0, prev: {}, ground: 0 }); }
+function wetN(b, k) { return Math.min(b.items[k] || 0, b.wet && b.wet[k] || 0); }
+function dryRoof(R, b) { return (R.cave && R.cave[b.camp]) ? null : (b.shelters || []).filter(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5); } // null: a cave, room for everything
+function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.reduce((n, s) => n + WET.roof + (s.fits || []).filter(f => f.f === 'baskets').length * WET.baskets, 0) : 1e9; }
+function fuelWet(b) { let n = 0; for (const k in FUELWOOD) n += wetN(b, k) * FUELWOOD[k].u; return n; } // wet firewood, in branches' worth
+function fuelGood(b) { return fuelHeld(b) - fuelWet(b) * (1 - WET.heat); } // what all the firewood is worth as heat
+function woodOpen(R, b) { let room = woodRoom(R, b), out = 0; for (const k in FUELWOOD) { const n = b.items[k] || 0, f = FUELWOOD[k], inn = Math.min(n, room / f.room); room -= inn * f.room; out += (n - inn) * f.u; } return out; }
+function woodStep(R, b) {
+  const W = wetOf(b), mm = rainHere(R), snow = R.T < 0; W.ground = mm > 1 ? W.ground + (1 - W.ground) * (snow ? .04 : .15) : W.ground * .92;
+  for (const k in FUELWOOD) { const n = b.items[k] || 0, was = W.prev[k] == null ? n : W.prev[k]; W[k] = clamp(W[k] + Math.max(0, n - was) * W.ground * .85 * FUELWOOD[k].soak, 0, n); } // picked up from wet ground
+  if (!b.trek) { let room = woodRoom(R, b);
+    for (const k in FUELWOOD) { const f = FUELWOOD[k], n = b.items[k] || 0, dry = n - W[k], dryIn = Math.min(dry, room / f.room); room -= dryIn * f.room; const wetIn = Math.min(W[k], room / f.room); room -= wetIn * f.room; // the dry wood goes under the roof first
+      if (mm >= 1) W[k] += (dry - dryIn) * clamp(mm / 25, .04, .4) * f.soak * (snow ? .3 : 1); else W[k] -= (W[k] - wetIn) * WET.dry * f.soak * (snow ? .3 : R.T > 15 ? 1.5 : 1);
+      W[k] = Math.max(0, W[k] - wetIn * WET.roofDry * f.soak); }
+    if (b.fire.lit) { let u = WET.fireDry; for (const k in FUELWOOD) { const d = Math.min(W[k], u / FUELWOOD[k].u); W[k] -= d; u -= d * FUELWOOD[k].u; } } } // stacked close to the flames
+  for (const k in FUELWOOD) { const n = b.items[k] || 0; if (W[k] < .01) W[k] = 0; W.prev[k] = n; // the bench sees the same wood: a soaked branch is a poor fire drill
+    const w = n > 0 ? W[k] / n : 0, L = b.lots && b.lots[k]; for (const sp in L || {}) { const top = pLerp(PIECES[k].dry, DRYING.wetOpen, w); if (L[sp].dry > top) L[sp].dry += (top - L[sp].dry) * .4; else if (w < .1 && k === 'stick') L[sp].dry += (top - L[sp].dry) * .15; } }
+  const wet = fuelWet(b), all = fuelHeld(b); b.woodOut = b.trek ? 0 : woodOpen(R, b);
+  if (mm >= 1 && !snow && wet >= 8 && wet > all * .4 && R.day - (b.warnWet == null ? -1e9 : b.warnWet) > 12 * TICKS_PER_DAY) { b.warnWet = R.day; msg(R, 'Rain is soaking the firewood that lies in the open. Wet wood smokes and gives little heat. Under a tight roof it stays dry, and beside the fire it slowly dries again.', 'warn'); }
+}
+// one tick of feeding the fire: dry wood first, then wet wood, which gives less than half the heat and chokes the fire
+function feedFire(R, b, need) {
+  const W = wetOf(b); let C = 0, units = 0, heat = 0;
+  const burn = (wet, want) => { for (const k in { log: 1, stick: 1 }) { const u = FUELWOOD[k].u, have = wet ? wetN(b, k) : (b.items[k] || 0) - wetN(b, k), n = useItem(b, k, Math.min(have, want / u)); if (wet) W[k] = Math.max(0, W[k] - n); C += n * RAW[k].C; units += n * u; heat += n * u * (wet ? WET.heat : 1); want -= n * u; if (W.prev[k] != null) W.prev[k] = Math.max(0, W.prev[k] - n); } };
+  burn(false, need); const short = need - heat, dry = heat; if (short > 1e-9) burn(true, Math.min(short / WET.heat, need * WET.max));
+  const share = heat > 0 ? (heat - dry) / heat : 0, was = b.fire.smoke || 0; b.fire.smoke = was + (share - was) * .2; // 0 a clear flame, 1 nothing but wet wood
+  if (b.fire.smoke > .5 && R.day - (b.warnSmoke == null ? -1e9 : b.warnSmoke) > 8 * TICKS_PER_DAY) { b.warnSmoke = R.day; msg(R, 'The fire smokes and burns low: there is hardly any dry wood left to feed it.', 'warn'); }
+  return { C, units, heat, wet: share };
+}
+if (typeof module !== 'undefined') module.exports = { showerAt, rainHere, woodStep, feedFire, woodRoom, fuelWet };
 // ---------------------------------------------------------------- what comes home, and what lies out in the rain
 // The model counts a thing as gathered at once; on the map someone still has to carry it in. b.haul holds what each
 // kind of worker is bringing, until one of them reaches camp: only then does the heap grow and a "+3" show.
@@ -16553,7 +16656,7 @@ function heapOf(b, k) { let n = b.items[k] || 0; for (const r in b.haul || {}) n
 const HAY = { roof: 20, baskets: 40, rain: 2, rot: .05 }; // bundles one tight shelter keeps dry, bundles a storage corner adds, mm that wets the heap, share lost per wet tick
 function hayRoom(R, b) { if (R.cave && R.cave[b.camp]) return 1e9; let n = 0; for (const s of b.shelters || []) if (s.here && !s.isNew && s.cond > .4 && s.rain >= .5) n += HAY.roof + (s.fits || []).filter(f => f.f === 'baskets').length * HAY.baskets; return n; }
 function hayStep(R, b) {
-  const n = b.items.grass || 0, room = hayRoom(R, b), out = Math.max(0, n - room); b.hayOut = out; if (b.trek || out < 1 || R.rainToday < HAY.rain) return;
+  const n = b.items.grass || 0, room = hayRoom(R, b), out = Math.max(0, n - room); b.hayOut = out; if (b.trek || out < 1 || rainHere(R) < HAY.rain) return;
   const lost = useItem(b, 'grass', out * HAY.rot); R.litC[b.camp] += lost * RAW.grass.C; b.hayLost = (b.hayLost || 0) + lost;
   if (R.day - (b.warnHay == null ? -1e9 : b.warnHay) > 5 * TICKS_PER_DAY) { b.warnHay = R.day; msg(R, room ? 'The dry grass that does not fit under the roof is rotting in the rain.' : 'The dry grass lies out in the rain and starts to rot. A shelter with a tight roof would keep it dry.', 'warn'); }
 }
@@ -16645,7 +16748,7 @@ function readTile(R, b, i, key) {
 }
 const TILE_READINGS = ['trees', 'herbs', 'plants', 'litter', 'soil', 'wet', 'under', 'rain'];
 function weatherWords(R) {
-  const t = wordsAt(KNOW.weather.cold, R.T), r = wordsAt(KNOW.readings.rain, R.rainToday);
+  const t = wordsAt(KNOW.weather.cold, R.T), mm = rainHere(R), r = mm >= 1 && R.T < 0 ? 'snow is falling' : wordsAt(KNOW.readings.rain, mm > SHOWER.heavy ? 20 : mm * 1.6);
   return `${t}, ${r}${R.climate.drought ? ', the land is parched' : ''}`;
 }
 function riverWords(R, i) { return wordsAt(KNOW.river, riverRank(R, R.sw[i])); }
@@ -17232,7 +17335,7 @@ function drawIso(now) {
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawRoam(g, z, t);
-  drawStorm(g, W, H, t); drawPlacing(g, z, t);
+  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
@@ -17458,7 +17561,7 @@ function refreshBand(force) {
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(dur(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bRoam').checked = !b.stayPut; $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .1)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
-  refreshPeople(); htmlIf($('bHay'), (b.hayOut || 0) >= 1 ? `<p class="try">${gi('hay')} <b>${Math.floor(b.hayOut)} bundles of dry straw lie in the open.</b> Rain makes them rot. A shelter that keeps the rain out, a storage corner or a cave keeps them dry.</p>` : '');
+  refreshPeople(); htmlIf($('bHay'), ((b.woodOut || 0) >= 1 && fuelWet(b) >= 3 ? `<p class="try">${gi('logs')} <b>Rain got into the firewood.</b> Wet wood smokes and gives less than half the heat. It dries slowly in fair weather and beside the fire. A shelter that keeps the rain out, a storage corner or a cave keeps it dry.</p>` : '') + ((b.hayOut || 0) >= 1 ? `<p class="try">${gi('hay')} <b>${Math.floor(b.hayOut)} bundles of dry straw lie in the open.</b> Rain makes them rot. A shelter that keeps the rain out, a storage corner or a cave keeps them dry.</p>` : ''));
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
   const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
   if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
@@ -18474,7 +18577,7 @@ function drawCamp(g, cx, cy, z, t) {
     if (b.fire.lit) for (let k = 0; k < 5; k++) { const a = k * 1.3, f = .5 + .5 * Math.sin(t * 5 + k * 2); g.fillStyle = `rgba(255,${120 + 60 * f | 0},40,${.6 + .4 * f})`; g.beginPath(); g.arc(fx + Math.cos(a) * z * .05, fy + Math.sin(a) * z * .022, Math.max(1, z * .012), 0, 7); g.fill(); }
     if ((site.pebble || 0) >= 6) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, sx = fx + Math.cos(a) * z * .2, sy = fy + Math.sin(a) * z * .095, r = z * (.04 + hash2(x, k, 920) * .015);
       g.fillStyle = '#6f6a60'; g.beginPath(); g.ellipse(sx, sy + r * .25, r * 1.15, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#a7a194'; g.beginPath(); g.ellipse(sx - r * .15, sy, r, r * .6, 0, 0, 7); g.fill(); }
-    if (b.fire.lit) flame(g, fx, fy - z * .02, z * .26, t);
+    if (b.fire.lit) { const sm = b.fire.smoke || 0; flame(g, fx, fy - z * .02, z * .26 * (1 - .45 * sm), t); drawFireSmoke(g, fx, fy, z, t, sm); }
   });
   // seats round the fire: logs if they have logs, else flat stones; one per person sitting, more as the camp settles
   const nSeat = Math.min(n, 2 + Math.floor(life * 6));
@@ -18559,6 +18662,27 @@ function sbDoneShare(s, t) { const B = R.band.shBuild; if (!B || B.uid !== s.uid
 function shShade(f) { const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
   let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const l = Math.hypot(...n) || 1; n = n.map(x => x / l); if (n[2] < 0) n = n.map(x => -x);
   const L = [-.55, -.25, .8], d = n[0] * L[0] + n[1] * L[1] + n[2] * L[2]; return clamp((.75 - d) * .35, 0, .3); }
+// ---------------------------------------------------------------- rain on the map, a smoking fire, and wood that looks wet
+const RAINV = { a: 0, t: 0 }; // how much of the rain shows now: it fades in and out, also when time runs fast
+function drawRain(g, W, H, t) {
+  const mm = R.band && !R.band.gone ? rainHere(R) : 0, want = mm >= 1 ? clamp(.45 + mm / 14, .5, 1) : 0, dt = Math.min(.2, Math.max(0, t - RAINV.t)); RAINV.t = t; RAINV.a += (want - RAINV.a) * Math.min(1, dt * 1.6); if (RAINV.a < .02) return;
+  const a = RAINV.a, snow = R.T < 0, v = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : ui.speed ? 1 : .12, n = Math.round(Math.min(420, W * H / 3200) * a); RAINV.x = (RAINV.x || 0) + dt * v; const c = RAINV.x;
+  g.save(); g.fillStyle = snow ? `rgba(210,222,236,${.1 * a})` : `rgba(26,38,54,${.2 * a})`; g.fillRect(0, 0, W, H); g.lineCap = 'round';
+  if (snow) { g.fillStyle = `rgba(255,255,255,${.75 * a})`; g.beginPath(); for (let k = 0; k < n * .6; k++) { const f = (c * (.1 + .1 * hash2(k, 2, 31)) + hash2(k, 3, 31)) % 1, x = hash2(k, 1, 31) * W + Math.sin(c * 1.3 + k) * 14, y = f * (H + 20) - 10, r = 1 + 1.6 * hash2(k, 4, 31); g.moveTo(x + r, y); g.arc(x, y, r, 0, 7); } g.fill(); }
+  else { g.strokeStyle = `rgba(190,214,234,${.42 * a})`; g.lineWidth = 1.2; g.beginPath(); for (let k = 0; k < n; k++) { const L = 12 + 14 * hash2(k, 2, 31), f = (c * (1.3 + .7 * hash2(k, 5, 31)) + hash2(k, 3, 31)) % 1, y = f * (H + 60) - 30, x = hash2(k, 1, 31) * (W + H * .3) - H * .3 + y * .28; g.moveTo(x, y); g.lineTo(x + L * .28, y + L); } g.stroke();
+    g.strokeStyle = `rgba(200,222,238,${.3 * a})`; g.beginPath(); for (let k = 0; k < n * .25; k++) { const f = (c * 2.2 + hash2(k, 6, 31)) % 1, q = Math.floor(c * 2.2 + hash2(k, 6, 31)), x = hash2(k, q, 32) * W, y = hash2(k, q, 33) * H, r = 1 + f * 4; g.moveTo(x + r, y); g.ellipse(x, y, r, r * .45, 0, 0, 7); } g.stroke(); }
+  g.restore(); }
+function drawFireSmoke(g, x, y, z, t, s) { // s: 0 a clear flame, 1 nothing but wet wood
+  if (s < .08) return; g.save(); const n = 9; for (let k = 0; k < n; k++) { const f = (t * .16 + k / n) % 1, px = x + z * (.04 * Math.sin(f * 6 + k) + f * .34), py = y - z * (.12 + f * 1.15), r = z * (.06 + .2 * f); const q = g.createRadialGradient(px, py, 0, px, py, r); q.addColorStop(0, `rgba(214,216,214,${Math.sin(f * Math.PI) * .6 * Math.min(1, s * 1.5)})`); q.addColorStop(1, 'rgba(214,216,214,0)'); g.fillStyle = q; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); } g.restore(); }
+// the same baked heap, darkened as by water, laid over the dry one
+const WETIM = {};
+function stampWet(g, name, px, py, z, sc, a) { const im = RESIM.img[name]; if (a < .05 || !im || !im.naturalWidth) return; let c = WETIM[name];
+  if (!c) { c = WETIM[name] = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const q = c.getContext('2d'); q.drawImage(im, 0, 0); q.globalCompositeOperation = 'source-atop'; q.fillStyle = 'rgba(22,34,54,.62)'; q.fillRect(0, 0, c.width, c.height); }
+  const d = BAKED_RES[name], f = z / RES_PPZ * sc; g.save(); g.globalAlpha *= a; g.drawImage(c, px - d.bx * f, py - d.by * f, c.width * f, c.height * f); g.restore(); }
+function drawDrop(g, x, y, r) { g.fillStyle = '#7fc0e8'; g.strokeStyle = 'rgba(12,18,14,.8)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x, y - r * 1.5); g.bezierCurveTo(x + r * 1.5, y, x + r, y + r, x, y + r); g.bezierCurveTo(x - r, y + r, x - r * 1.5, y, x, y - r * 1.5); g.stroke(); g.fill(); }
+const wetShare = (b, k) => FUELWOOD[k] && b.items[k] > 0 ? wetN(b, k) / b.items[k] : 0;
+function woodWord(b, k, n) { const w = Math.round(wetShare(b, k) * n), room = woodRoom(R, b); // what lies there, in the people's words
+  return `${w < 1 ? 'dry' : w >= n ? 'all wet' : `${w} of them wet`}, ${room >= 1e8 || woodOpen(R, b) < 1 ? 'under a roof' : room > 0 ? 'partly in the open' : 'in the open: rain soaks it'}`; }
 // ---------------------------------------------------------------- the stock, lying at camp for all to see
 // Every material has its own heap in a ring round the fire, and the heap grows when somebody carries something in.
 // Rest the pointer on a heap (or tap it) to read what it is. Dry grass and food move to the shelter once it has a roof.
@@ -18576,13 +18700,13 @@ function heapSpots(b) { // which heap lies where, kept for as long as the camp s
   return M.at; }
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
   let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } const n = Math.round(f / (FOOD_PER_DAY * TICKS_PER_DAY)); if (f > 0) out.push({ k: 'food', n }); return out; }
-function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
+function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
 const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish' };
 function drawHeapBaked(g, k, n, px, py, z, seed) {
   const lv = n >= 27 ? 3 : n >= 13 ? 2 : n >= 6 ? 1 : 0;
-  if (k !== 'food') { const c = RAW[k] && RAW[k].cls; return stampRes(g, `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`, px, py, z, 1.05); }
+  if (k !== 'food') { const c = RAW[k] && RAW[k].cls; const nm = `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`; stampRes(g, nm, px, py, z, 1.05); if (FUELWOOD[k]) stampWet(g, nm, px, py, z, 1.05, wetShare(R.band, k)); return; }
   const b = R.band, ks = Object.keys(b.food).filter(q => b.food[q] > 1e-6), tot = ks.reduce((a, q) => a + b.food[q], 0) || 1, m = Math.min(22, 3 + Math.round(n * 1.2)), L = [], w = z * [.09, .13, .17, .22][lv];
   stampRes(g, 'h_mat_' + lv, px, py, z, 1.05);
   for (const q of ks) for (let c = Math.max(1, Math.round(m * b.food[q] / tot)); c > 0; c--) L.push(FOOD_RES[q] || 'other');
@@ -18609,7 +18733,7 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBa
 // called by drawCamp: adds each heap to the list that is sorted back to front
 function campHeaps(b, P, z, add) { const at = heapSpots(b), S = R.S; ui.heaps = [];
   for (const h of heapList(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
-    if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; } }); } }
+    if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of ui.heaps || []) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
 function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h); el.innerHTML = `<b>${esc(w)}</b><small>${esc(n)}</small>${x ? `<br><small>${esc(x)}</small>` : ''}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
 // ---- "+3 dead branches" over the heap when someone puts their load down
@@ -19500,8 +19624,8 @@ function sndTick() {
   // the river: a low, quiet wash that wobbles, with burbles and drips on top (see below)
   SND.beds.river.fl.frequency.setTargetAtTime(500 + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
   sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close), .25);
-  sndSet('rain', R.rainToday > 2 ? clamp(R.rainToday / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
-  if (R.rainToday > 2 && due0('patter', .12 / clamp(R.rainToday / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
+  sndSet('rain', rainHere(R) > 1 && R.T >= 0 ? clamp(rainHere(R) / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
+  if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
   sndSet('fire', b && b.fire.lit ? campNear * .5 : 0);
@@ -20733,31 +20857,32 @@ if (window.__game) Object.assign(window.__game, { shCur, openTech, renderShelter
 const TIER_NAME = ['', 'as found', 'prepared', 'made'];
 function resNums(b) {
   const A = b.flow || {}, P = FOOD_PER_DAY * TICKS_PER_DAY, pop = Math.max(1, b.people.length), need = b.people.length * FOOD_PER_DAY * (R.T < 5 && !b.fire.lit ? 1.25 : 1), foodDays = b.foodC / (pop * FOOD_PER_DAY); // in ticks, like every duration (see dur)
-  const W = waterState(R, b), fh = fuelHeld(b), fn = fuelNeed(R, b), fuelDays = fh / fn;
+  const W = waterState(R, b), fh = fuelHeld(b), fn = fuelNeed(R, b), fw = fuelWet(b), fuelDays = fuelGood(b) / fn; // wet wood gives less than half the heat
   const bk = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0]));
   const bHeld = bk.reduce((a, k) => a + Math.floor(b.items[k]), 0), bWant = Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).reduce((a, k) => a + (b.wish[k] || 0), 0);
   const health = b.people.reduce((a, p) => a + Math.max(0, Math.min(1, p.health)), 0) / pop;
-  return { A, P, pop, need, foodDays, W, fh, fn, fuelDays, bk, bHeld, bWant, health };
+  return { A, P, pop, need, foodDays, W, fh, fw, fn, fuelDays, bk, bHeld, bWant, health };
 }
 const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100);
 const barCol = v => v > .66 ? 'var(--good)' : v > .33 ? 'var(--fire)' : 'var(--bad)';
 function refreshResBar() {
   const el = $('resBar'), b = R && R.band; if (!el) return; if (!b || b.gone) { el.innerHTML = ''; return; }
   const N = resNums(b), A = N.A, por = v => fmt(v / FOOD_PER_DAY, 1);
+  const wetTip = N.fw >= 1 ? `\nWet wood: ${fmt(N.fw)} branches' worth. It smokes and gives less than half the heat.\nIt dries beside the fire and in fair weather. A tight roof keeps rain off it.` : '';
   const items = [
     ['food', 'meat', 'Food', Math.min(1, N.foodDays / 16) * (b.fed < 1 ? b.fed : 1), N.foodDays < 9 ? (b.fed < 1 ? 'hungry' : 'today only') : dur(N.foodDays).replace('about ', ''),
       `Food: enough for ${dur(N.foodDays)} (${fmt(b.fed * 100)}% fed today).\nEach day the band needs ${por(N.need)} portions (one portion feeds one person a day).\nFound: ${por(A.found || 0)} · eaten: ${por(A.eaten || 0)} · rotted: ${por(A.spoil || 0)} a day.`],
     ['water', 'drop', 'Clean water', N.W.v, N.W.d > 10 ? 'none near' : N.W.muddy ? 'muddy' : N.W.d <= 3 ? 'close' : 'a walk',
       `Water: ${N.W.what}.${N.W.muddy ? '\nBog water is muddy: running water is cleaner.' : ''}${N.W.d > 3 ? '\nFetching it eats into the working day.' : ''}${N.W.thirst > .05 ? `\nThe band is thirsty (${fmt(N.W.thirst * 100)}%).` : ''}`],
-    ['fuel', 'flame', 'Firewood', b.fire.lit ? Math.min(1, N.fuelDays / 54) : Math.min(1, N.fh / 30), b.fire.lit ? (N.fuelDays < 6 ? 'running out' : dur(N.fuelDays).replace('about ', '')) : `no fire · ${fmt(N.fh)}`,
-      b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn * TICKS_PER_DAY)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt((A.fuel || 0) * TICKS_PER_DAY)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.`
-        : `No fire burns. ${fmt(N.fh)} branches' worth of wood is kept at camp.`],
+    ['fuel', 'flame', 'Firewood', b.fire.lit ? Math.min(1, N.fuelDays / 54) : Math.min(1, N.fh / 30), b.fire.lit ? (N.fuelDays < 6 ? 'running out' : N.fw > N.fh * .6 ? 'mostly wet' : dur(N.fuelDays).replace('about ', '')) : `no fire · ${fmt(N.fh)}`,
+      b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn * TICKS_PER_DAY)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt((A.fuel || 0) * TICKS_PER_DAY)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.${wetTip}`
+        : `No fire burns. ${fmt(N.fh)} branches' worth of wood is kept at camp.${wetTip}`, N.fh > 0 ? N.fw / N.fh : 0],
     ['build', 'logs', 'Materials', N.bWant ? N.bHeld / N.bWant : Math.min(1, N.bHeld / 40), `${fmt(N.bHeld)}${N.bWant ? ' / ' + fmt(N.bWant) : ''}`,
       `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
     ['people', 'people', 'People', N.health, `${N.pop} · ${pct(N.health)}%`, `${N.pop} people, ${b.people.filter(p => p.age >= 12).length} adults. Average health ${pct(N.health)}%.`],
   ];
-  const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5]).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
-  el.innerHTML = items.map(([k, ic, name, v, txt, tip]) => `<button class="rb" data-r="${k}" title="${esc(tip)}"><span class="ri">${gi(ic)}</span><span class="rn">${name}</span><span class="rbar"><i style="width:${pct(v)}%;background:${barCol(v)}"></i></span><b>${esc(txt)}</b></button>`).join('');
+  const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5] + pct(x[6] || 0)).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
+  el.innerHTML = items.map(([k, ic, name, v, txt, tip, wet]) => `<button class="rb" data-r="${k}" title="${esc(tip)}"><span class="ri">${gi(ic)}</span><span class="rn">${name}</span><span class="rbar"><i style="width:${pct(v)}%;background:${barCol(v)}${wet > .02 ? `;background:linear-gradient(90deg,${barCol(v)} ${pct(1 - wet)}%,#5f9ac4 ${pct(1 - wet)}%)` : ''}"></i></span><b>${esc(txt)}</b></button>`).join('');
   el.querySelectorAll('.rb').forEach(x => x.onclick = () => { if (x.dataset.r === 'people') return openWin('wPeople'); openWin('wStores', true); const s = document.querySelector(`#bRes [data-c="${x.dataset.r === 'water' || x.dataset.r === 'people' ? 'daily' : x.dataset.r}"]`); if (s) s.scrollIntoView({ block: 'start', behavior: 'smooth' }); });
 }
 // the Resources page: daily needs first, then every stored thing by category and tier
@@ -20771,14 +20896,14 @@ function resPageHtml(b) {
   h += `<section data-c="daily"><h3>Every day</h3><table class="rtab"><tr><th></th><th>Need</th><th class="n">Have</th><th class="n">Lasts</th><th class="n">In</th><th class="n">Out</th></tr>`;
   h += `<tr><td>${gi('meat')}</td><td><b>Food</b><small>${N.pop} people need ${por(N.need)} portions a day${N.need > N.pop * FOOD_PER_DAY * 1.01 ? ' (more in the cold without a fire)' : ''}</small></td><td class="n">${fmt(b.foodC / N.P)} portions</td><td class="n">${esc(dur(N.foodDays))}</td><td class="n rin">+${por(A.found || 0)}</td><td class="n rout">−${por((A.eaten || 0) + (A.spoil || 0))}</td></tr>`;
   h += `<tr><td>${gi('drop')}</td><td><b>Clean water</b><small>${esc(N.W.what)}</small></td><td class="n">${N.W.d > 10 ? 'none' : N.W.muddy ? 'muddy' : 'clean'}</td><td class="n">${N.W.d > 10 ? 'thirst' : 'always'}</td><td></td><td></td></tr>`;
-  h += `<tr><td>${gi('flame')}</td><td><b>Firewood</b><small>${b.fire.lit ? `the fire eats ${fmt(N.fn * TICKS_PER_DAY)} branches' worth a day` : 'no fire burns'}</small></td><td class="n">${fmt(N.fh)}</td><td class="n">${b.fire.lit ? esc(dur(N.fuelDays)) : '–'}</td><td class="n rin">+${rate(((A.inn || {}).stick || 0) + 20 * ((A.inn || {}).log || 0))}</td><td class="n rout">−${rate(A.fuel || 0)}</td></tr></table></section>`;
+  h += `<tr><td>${gi('flame')}</td><td><b>Firewood</b><small>${b.fire.lit ? `the fire eats ${fmt(N.fn * TICKS_PER_DAY)} branches' worth a day` : 'no fire burns'}</small>${N.fw >= 1 ? `<small class="wetn">${fmt(N.fw)} branches' worth is wet</small>` : ''}</td><td class="n">${fmt(N.fh)}</td><td class="n">${b.fire.lit ? esc(dur(N.fuelDays)) : '–'}</td><td class="n rin">+${rate(((A.inn || {}).stick || 0) + 20 * ((A.inn || {}).log || 0))}</td><td class="n rout">−${rate(A.fuel || 0)}</td></tr></table></section>`;
   // everything kept, by category
   const keys = new Set([...Object.keys(b.items).filter(k => (b.items[k] || 0) >= .5), ...Object.keys(A.inn || {})]);
   for (const C of RES_CATS) {
     let rows = [];
     if (C.k === 'food') rows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i></td><td>${esc(FOODS[k].name)}</td><td>${tier(k === 'seedmeal' ? 2 : 1)}</td><td class="n">${fmt(b.food[k] / N.P)} portions</td><td colspan="3" class="note">keeps ${esc(dur(1 / Math.max(.01, ((b.keep && b.keep.r) || .1) * FOODS[k].rot)))}</td></tr>`);
     for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
-      rows.push(`<tr><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}</td><td>${tier(resOf(b, k)[1])}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${b.wish && b.wish[k] ? `<small> / ${b.wish[k]}</small>` : ''}</td>${flowCell(k)}</tr>`);
+      rows.push(`<tr><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}${FUELWOOD[k] && wetN(b, k) >= 1 ? `<small class="wetn">${fmt(wetN(b, k))} wet</small>` : ''}</td><td>${tier(resOf(b, k)[1])}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${b.wish && b.wish[k] ? `<small> / ${b.wish[k]}</small>` : ''}</td>${flowCell(k)}</tr>`);
     if (!rows.length) continue;
     h += `<section data-c="${C.k}"><h3>${C.name}</h3><table class="rtab fix"><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"><col class="c5"><col class="c7"></colgroup>${rows.join('')}</table></section>`;
   }
@@ -21141,7 +21266,7 @@ const icons = el => el.querySelectorAll('[data-ic]').forEach(x => { if (!x.first
 const THEMES = [
   { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A shelter keeps people dry and warm at night, and keeps straw and food out of the rain.', fit: null },
   { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Put a stone hearth or a smoking rack inside a shelter and it becomes a fire house.', fit: 'hearth', discs: ['fire'] },
-  { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put a storage corner inside a shelter: straw, food and finds stay dry there.', fit: 'baskets', discs: ['gather'] },
+  { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put a storage corner inside a shelter: straw, firewood, food and finds stay dry there.', fit: 'baskets', discs: ['gather'] },
   { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. A knapping stone, a hide frame, a drying shelf or a weapon rack makes a shelter into a workshop. Work done there goes faster and better.', fit: 'knap', discs: ['craft', 'hunt'] },
   { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. A log drum or an ancestor post gives the evenings a place of their own.', fit: 'drum', discs: ['music', 'story', 'spirit'] },
 ];
@@ -21213,7 +21338,8 @@ function focusNow(b) {
   if (day < 1.5) out.push(['start', 'view', 'Take your time and look around', 'Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.', 'See the people', () => openWin('wPeople', true)]);
   if ((b.tries || 0) > 0 && T.length) out.push(['council' + (b.metDay || 0), 'talk', `${T.length} ${T.length === 1 ? 'thing' : 'things'} to talk over`, T[0].sub, 'Join the council', () => openLab()]);
   if (!b.fire.lit) out.push(['fire', 'flame', fireKnown ? 'The fire is out' : 'The nights are cold and dark', fireKnown ? 'Those who know how will try again as soon as there is dry wood.' : 'Work out how to make fire: try things together.', 'Methods', () => { resSub('meth'); openWin('wRes', true); }]);
-  if (!(b.shelters || []).some(s => s.here) && !R.cave[b.camp]) { const ok = mine.some(d => shState(d) === 'yes'); out.push(['roof', 'hut', 'Nobody sleeps under a roof', ok ? 'You have a plan ready to build.' : 'Draw a first shelter. Straw and food stay dry in it too.', 'Buildings', () => { ui.theme = 'home'; openWin('wBuild', true); }]); }
+  if (!(b.shelters || []).some(s => s.here) && !R.cave[b.camp]) { const ok = mine.some(d => shState(d) === 'yes'); out.push(['roof', 'hut', 'Nobody sleeps under a roof', ok ? 'You have a plan ready to build.' : 'Draw a first shelter. Straw, firewood and food stay dry in it too.', 'Buildings', () => { ui.theme = 'home'; openWin('wBuild', true); }]); }
+  if ((b.woodOut || 0) >= 1 && fuelWet(b) >= 6 && fuelWet(b) > fuelHeld(b) * .4) out.push(['wood', 'logs', 'The firewood is wet', 'Wet wood smokes and gives little heat. A tight roof or a storage corner keeps the rain off it.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   if ((b.hayOut || 0) >= 1) out.push(['hay', 'hay', 'Dry straw lies in the open', 'Rain will make it rot. A shelter or a storage corner keeps it dry.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   const off = b.focusOff || {}; return out.find(x => !(off[x[0]] > R.day)) || null; }
 function refreshFocus() {

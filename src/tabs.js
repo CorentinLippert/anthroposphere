@@ -8,7 +8,7 @@ const icons = el => el.querySelectorAll('[data-ic]').forEach(x => { if (!x.first
 const THEMES = [
   { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A shelter keeps people dry and warm at night, and keeps straw and food out of the rain.', fit: null },
   { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Put a stone hearth or a smoking rack inside a shelter and it becomes a fire house.', fit: 'hearth', discs: ['fire'] },
-  { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put a storage corner inside a shelter: straw, food and finds stay dry there.', fit: 'baskets', discs: ['gather'] },
+  { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put a storage corner inside a shelter: straw, firewood, food and finds stay dry there.', fit: 'baskets', discs: ['gather'] },
   { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. A knapping stone, a hide frame, a drying shelf or a weapon rack makes a shelter into a workshop. Work done there goes faster and better.', fit: 'knap', discs: ['craft', 'hunt'] },
   { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. A log drum or an ancestor post gives the evenings a place of their own.', fit: 'drum', discs: ['music', 'story', 'spirit'] },
 ];
@@ -80,7 +80,8 @@ function focusNow(b) {
   if (day < 1.5) out.push(['start', 'view', 'Take your time and look around', 'Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.', 'See the people', () => openWin('wPeople', true)]);
   if ((b.tries || 0) > 0 && T.length) out.push(['council' + (b.metDay || 0), 'talk', `${T.length} ${T.length === 1 ? 'thing' : 'things'} to talk over`, T[0].sub, 'Join the council', () => openLab()]);
   if (!b.fire.lit) out.push(['fire', 'flame', fireKnown ? 'The fire is out' : 'The nights are cold and dark', fireKnown ? 'Those who know how will try again as soon as there is dry wood.' : 'Work out how to make fire: try things together.', 'Methods', () => { resSub('meth'); openWin('wRes', true); }]);
-  if (!(b.shelters || []).some(s => s.here) && !R.cave[b.camp]) { const ok = mine.some(d => shState(d) === 'yes'); out.push(['roof', 'hut', 'Nobody sleeps under a roof', ok ? 'You have a plan ready to build.' : 'Draw a first shelter. Straw and food stay dry in it too.', 'Buildings', () => { ui.theme = 'home'; openWin('wBuild', true); }]); }
+  if (!(b.shelters || []).some(s => s.here) && !R.cave[b.camp]) { const ok = mine.some(d => shState(d) === 'yes'); out.push(['roof', 'hut', 'Nobody sleeps under a roof', ok ? 'You have a plan ready to build.' : 'Draw a first shelter. Straw, firewood and food stay dry in it too.', 'Buildings', () => { ui.theme = 'home'; openWin('wBuild', true); }]); }
+  if ((b.woodOut || 0) >= 1 && fuelWet(b) >= 6 && fuelWet(b) > fuelHeld(b) * .4) out.push(['wood', 'logs', 'The firewood is wet', 'Wet wood smokes and gives little heat. A tight roof or a storage corner keeps the rain off it.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   if ((b.hayOut || 0) >= 1) out.push(['hay', 'hay', 'Dry straw lies in the open', 'Rain will make it rot. A shelter or a storage corner keeps it dry.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   const off = b.focusOff || {}; return out.find(x => !(off[x[0]] > R.day)) || null; }
 function refreshFocus() {

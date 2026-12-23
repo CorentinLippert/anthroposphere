@@ -11,7 +11,7 @@ function heapOf(b, k) { let n = b.items[k] || 0; for (const r in b.haul || {}) n
 const HAY = { roof: 20, baskets: 40, rain: 2, rot: .05 }; // bundles one tight shelter keeps dry, bundles a storage corner adds, mm that wets the heap, share lost per wet tick
 function hayRoom(R, b) { if (R.cave && R.cave[b.camp]) return 1e9; let n = 0; for (const s of b.shelters || []) if (s.here && !s.isNew && s.cond > .4 && s.rain >= .5) n += HAY.roof + (s.fits || []).filter(f => f.f === 'baskets').length * HAY.baskets; return n; }
 function hayStep(R, b) {
-  const n = b.items.grass || 0, room = hayRoom(R, b), out = Math.max(0, n - room); b.hayOut = out; if (b.trek || out < 1 || R.rainToday < HAY.rain) return;
+  const n = b.items.grass || 0, room = hayRoom(R, b), out = Math.max(0, n - room); b.hayOut = out; if (b.trek || out < 1 || rainHere(R) < HAY.rain) return;
   const lost = useItem(b, 'grass', out * HAY.rot); R.litC[b.camp] += lost * RAW.grass.C; b.hayLost = (b.hayLost || 0) + lost;
   if (R.day - (b.warnHay == null ? -1e9 : b.warnHay) > 5 * TICKS_PER_DAY) { b.warnHay = R.day; msg(R, room ? 'The dry grass that does not fit under the roof is rotting in the rain.' : 'The dry grass lies out in the rain and starts to rot. A shelter with a tight roof would keep it dry.', 'warn'); }
 }

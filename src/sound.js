@@ -78,8 +78,8 @@ function sndTick() {
   // the river: a low, quiet wash that wobbles, with burbles and drips on top (see below)
   SND.beds.river.fl.frequency.setTargetAtTime(500 + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
   sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close), .25);
-  sndSet('rain', R.rainToday > 2 ? clamp(R.rainToday / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
-  if (R.rainToday > 2 && due0('patter', .12 / clamp(R.rainToday / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
+  sndSet('rain', rainHere(R) > 1 && R.T >= 0 ? clamp(rainHere(R) / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
+  if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
   sndSet('fire', b && b.fire.lit ? campNear * .5 : 0);
