@@ -6,6 +6,7 @@ const SHOWER = { len: 6, share: .7, heavy: 9 }; // ticks a spell lasts, chance o
 function showerAt(R, day) { // mm falling at camp in this tick
   const d = Math.floor(day / TICKS_PER_DAY), k = Math.floor(day / SHOWER.len), r = R.rainToday, p = clamp(.15 + .17 * r, .15, .75);
   const S = R.band && R.band.storm; if (S && S.w != null && day >= S.day && day <= S.day + 6) return 6 + 6 * S.w; // a storm always brings rain
+  if (R.demo != null && day - R.demo >= 3 && day - R.demo < 14) return 7;
   return r > .2 && hash2(d, 611, R.seed) < p && hash2(k, 612, R.seed) < SHOWER.share ? r / (p * SHOWER.share) * (.5 + hash2(k, 613, R.seed)) : 0; }
 function rainHere(R) { return R.shower == null ? R.rainToday : R.shower; }
 // ---- wet and dry firewood. b.wet[k] = how many of the b.items[k] are wet; the rest is dry

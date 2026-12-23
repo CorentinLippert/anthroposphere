@@ -3,7 +3,7 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci; { const b = R.band; b.miles = { ...(b.miles || {}), fire: 0, firemade: 0 }; b.fire.lit = true; b.known.fireMade = 1; for (const [k, n] of [['stick', 26], ['log', 1], ['grass', 6]]) { addItem(b, k, n); R.litC[b.camp] -= RAW[k].C * n; } b.mats.log = 3; R.demo = R.day; } /* preview only: a burning fire, a heap of wood and a shower on the first day */
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
     toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
