@@ -17244,7 +17244,8 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci; { const b = R.band, who = b.people.filter(p => p.age >= 16); b.miles = { ...(b.miles || {}), fire: 0, firemade: 0 }; b.fire.lit = true; b.known.fireMade = 1; for (const [k, n] of [['stick', 24], ['pole', 8], ['log', 4], ['pebble', 14], ['clay', 10], ['hide', 3], ['sinew', 6]]) { b.mats[k] = 3; addItem(b, k, n); R.litC[b.camp] -= (RAW[k].C || 0) * n; } b.know.joints.lash = 1; b.leftShare = .4; b.know.poleMoved = 1; b.samples = []; b.triesMax = b.tries = Math.max(6, b.tries || 0);
+      b.carryIdeas = ['pole', 'travois'].map((w, i) => ({ w, who: nameOf(R, who[i]), pid: who[i].id, day: R.day })); seenInit(R, b); reveal(R, b, b.camp, 16); const to = roamBest(R, b, true); if (to >= 0) b.leave = { to, at: R.day + 36, day: R.day, who: nameOf(R, who[0]), pid: who[0].id, dir: dirName(R, b.camp, to), days: 9 }; } /* preview only: heavy goods, both ideas at the council, and a move in two days */
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
     toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
