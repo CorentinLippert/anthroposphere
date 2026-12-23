@@ -473,8 +473,8 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
-  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); wildGroup(g,cx,cy,z,h.kind,n,i,t); }
-  if (seenHere) for (const p of R.preds) if (p.idx === i) wildGroup(g,cx,cy,z,p.kind,Math.min(PREDS[p.kind].n,5),i,t);
+  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); wildGroup(g,cx,cy,z,h.kind,n,i); }
+  if (seenHere) for (const p of R.preds) if (p.idx === i) wildGroup(g,cx,cy,z,p.kind,Math.min(PREDS[p.kind].n,5),i);
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
@@ -495,105 +495,44 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
-// Screen-space profiles, with feet anchored to the herd's simulation tile.
-const wildCoats = {
-  wolf: ['#c5bca4','#726f66','#343338',1],
-  hyena: ['#d6ae6e','#926844','#392c2a',1],
-  lion: ['#ffd284','#ba773a','#66402b',1.22],
-  sabre: ['#edb974','#a75b2f','#522d23',1.27],
-  bear: ['#946647','#52392d','#261e20',1.58],
-  deer: ['#e7ac68','#a05932','#522e26',1.12],
-  boar: ['#987051','#574337','#302329',1],
-  mammoth: ['#aa714b','#69412e','#362329',2.45]
+// Generated wildlife atlas. Each crop ends at the feet. Last entry is the
+// projected width in tile units, independent of the source image scale.
+const wildlifeAtlas = new Image();
+wildlifeAtlas.src = 'map:wildlife';
+const wildlifeFrames = {
+  deer:    [12,  6,420,420,.48],
+  boar:    [448,117,430,290,.39],
+  mammoth: [884, 47,460,370,1.04],
+  wolf:    [1346,124,428,293,.40],
+  bear:    [0,500,440,340,.65],
+  lion:    [440,542,445,302,.59],
+  sabre:   [886,536,449,310,.56],
+  hyena:   [1335,535,439,315,.40]
 };
-const wildStill = matchMedia('(prefers-reduced-motion: reduce)');
-function wildGroup(g,cx,cy,z,kind,n,i,t) {
-  const phase = ui.speed && !wildStill.matches ? t : 0;
+function wildGroup(g,cx,cy,z,kind,n,i) {
+  if (!wildlifeAtlas.naturalWidth) return;
+  const [sx,sy,sw,sh,width] = wildlifeFrames[kind];
   const dir = hash2(i,12,53)<.5 ? -1 : 1;
+  const slots = [[0,-.34],[-.44,-.13],[.43,-.09],[0,.13],[-.32,.26],[.32,.3]];
   for(let k=0;k<n;k++){
-    const [u,v] = [[0,-.34],[-.44,-.13],[.43,-.09],[0,.13],[-.32,.26],[.32,.3]][k];
+    const [u,v] = slots[k];
     const x = n===1 ? 0 : u+(hash2(i,k,9)-.5)*.11;
     const y = n===1 ? 0 : v+(hash2(k,i,11)-.5)*.06;
-    wildProfile(g,cx+x*z,cy+y*z,z,kind,k,phase,dir);
-  }
-}
-function wildProfile(g,x,y,z,kind,k,t,dir) {
-  const [sun,coat,dark,size] = wildCoats[kind];
-  const deer=kind==='deer', pig=kind==='boar', bear=kind==='bear', giant=kind==='mammoth';
-  const cat=kind==='lion'||kind==='sabre', dog=kind==='wolf'||kind==='hyena';
-  const s=z*.0056*size*(k===0?1:.88+.08*Math.sin(k*4));
-  const wave=Math.sin(t*1.6+k*2.7);
-  g.save(); g.translate(x,y); g.scale(dir*s,s);
-  const oval=(c,a,b,w,h,r=0)=>{g.fillStyle=c;g.beginPath();g.ellipse(a,b,w,h,r,0,7);g.fill();};
-  const shape=(c,d)=>{g.fillStyle=c;g.fill(new Path2D(d));};
-  const line=(c,w,d)=>{g.strokeStyle=c;g.lineWidth=w;g.stroke(new Path2D(d));};
-  g.lineCap='round';g.lineJoin='round';
-  const hide=g.createLinearGradient(0,-39,0,-10);
-  hide.addColorStop(0,sun);hide.addColorStop(.55,coat);hide.addColorStop(1,dark);
-  oval('#10201855',6*dir,1,33,7,.11*dir);
-  oval('#15161166',0,0,25,4);
-  if(PREDS[kind]) {
-    oval('#cb391c42',0,0,31,8);
-    line('#ee633bc9',1.6,'M-27 4 Q0 13 27 4');
-  }
-  // Bent hocks, forelegs and contrasting feet.
-  const leg=(a,back,far)=>{
-    g.save();g.translate(a,far?-2:0);
-    const thick=giant||bear?8:pig?5:3.3, h=back?-6:1;
-    const c=far?dark:coat;
-    line(c,thick,'M0 -19 L'+h+' -9 L'+(h+1)+' -2');
-    oval(c,0,-18,thick*.92+2,9,back?-.35:.1);
-    oval(dark,h+2,-1,thick*.64+1,1.8);
-    g.restore();
-  };
-  leg(-8,true,true);leg(10,false,true);
-  if(dog||cat){
-    g.save();g.translate(-20,-24);g.rotate(.15*wave);
-    if(kind==="sabre") line(dark,3,"M0 0 Q-10 3 -8 9");
-    else if(cat){line(coat,2.4,'M0 0 Q-8 1 -12 12 T-23 13');oval(dark,-23,13,3,2);}
-    else shape(dark,'M2 -4 Q-10 -4 -18 13 Q-6 13 3 2Z');
-    g.restore();
-  }
-  leg(-17,true,false);leg(19,false,false);
-  if(giant){
-    shape(hide,'M-26 -17 Q-28 -37 1 -42 Q20 -48 25 -28 L22 -10 L17 -14 L13 -9 L10 -13 L3 -9 L0 -13 L-5 -9 L-9 -13 L-16 -9 L-19 -13 L-24 -10Z');
-    oval(hide,24,-29,12,13);
-    oval(dark,17,-28,6,9,-.3);
-    line(coat,6,'M32 -27 Q36 -19 34 -9 Q33 -2 '+(40+wave*3)+' -5');
-    line('#ffe5b6',2.5,'M29 -22 Q47 -8 48 -26');
-    oval('#171518',29,-29,1.5,1.4);
-  } else {
-    shape(hide,'M-25 -20 Q-27 -34 -13 -34 Q0 -33 15 -36 Q29 -38 25 -19 Q21 -9 6 -13 L-10 -16 Q-22 -8 -25 -20Z');
-    if(bear||pig) oval(hide,2,-26,26,15,-.13);
-    if(kind==='sabre') oval(hide,13,-30,13,11);
-    if(deer) shape('#f6deb1','M-25 -24 L-31 -34 L-22 -30 L-20 -19Z');
-    if(kind==='wolf') shape(dark,'M-23 -29 Q-6 -38 11 -35 L21 -40 L18 -29 L5 -24Z');
-    if(kind==='hyena'||pig) shape(dark,'M-21 -31 L-3 -35 L-7 -38 L10 -36 L7 -40 L23 -36 L19 -30 L0 -31Z');
-    if(kind==='hyena') for(let j=0;j<10;j++) oval(dark,j*3.4-16,-25+Math.sin(j*4)*4,1.6,2);
-    g.save();g.translate(16,-26);
-    g.rotate((deer&&k!==0?.76+.68*wave:pig?.48+.18*wave:.075*wave));
-    if(deer){
-      shape(coat,'M-5 -5 L6 -23 L12 -20 L8 5 L2 10Z');
-      g.translate(9,-22);
-      if(!k) line('#ebd4a0',1.7,'M-2 -3 Q-12 -10 -12 -20 M-10 -10 L-17 -14 M-11 -15 L-6 -20 M1 -4 L3 -16 M3 -10 L8 -14');
-    } else {
-      shape(coat,'M-4 -9 L10 -13 L17 -4 L4 9Z');
-      g.translate(12,-7);
+    const w = z*width*(k===0 ? 1 : .82+.16*hash2(k,i,44)), h=w*sh/sw;
+    g.save();
+    g.translate(cx+x*z,cy+y*z);
+    g.scale(w,w);
+    if(PREDS[kind]) {
+      g.strokeStyle='#ff754fdb';
+      g.lineWidth=Math.max(.025,1/w);
+      g.beginPath(); g.ellipse(0,0,.46,.115,0,0,Math.PI); g.stroke();
     }
-    const muzzle=dog||pig||deer?16:12;
-    if(cat||bear) oval(dark,-3,-7,3.8,4);
-    else shape(dark,'M-6 -3 L-9 -14 L1 -7 L5 -12 L6 -3Z');
-    oval(coat,0,0,9,8);
-    shape(sun,'M-6 -5 Q1 -10 8 -4 L5 -3Z');
-    shape(deer||dog?'#e4caa2':coat,'M2 -3 L'+muzzle+' 1 L'+(muzzle-2)+' 6 L2 7Z');
-    oval(dark,muzzle,1,2.5,pig?4:2);
-    if(kind==='sabre') shape('#fff2c7','M7 4 L12 4 Q12 11 8 17Z');
-    if(pig) shape('#fce0a9','M8 6 Q14 6 13 -2 L10 3Z');
-    oval('#211a17',4,-2,1.55,1.45);
-    oval('#fff1bd',4.4,-2.5,.55,.55);
+    g.drawImage(forestContact,-.49,-.15,1.05,.24);
+    g.scale(k && hash2(k,i,75)<.28 ? -dir : dir,1);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(wildlifeAtlas,sx,sy,sw,sh,-.5,-h/w,1,h/w);
     g.restore();
   }
-  g.restore();
 }
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
