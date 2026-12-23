@@ -5217,7 +5217,8 @@ const I18N = {"fr":{
 "{} asks why things are as they are": "{} se demande pourquoi les choses sont comme elles sont",
 "{} notices what others walk past": "{} remarque ce que les autres ne voient pas",
 "{} speaks for the spirits of the land": "{} parle au nom des esprits de la terre",
-"{} knows what eases pain and closes wounds": "{} sait ce qui calme la douleur et ferme les plaies"
+"{} knows what eases pain and closes wounds": "{} sait ce qui calme la douleur et ferme les plaies",
+"Preview: the first autumn, and the people already know how to plant.": "Aperçu : c'est le premier automne, et la bande sait déjà planter. Appui long (ou clic droit) sur le sol près du camp."
 },"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
@@ -18078,9 +18079,16 @@ function startRegion(ci) {
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
     R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
+    { // preview only: the first autumn, by the wild plants of this land, and they already know how to plant
+      const b = R.band, go = n => { for (let t = 0; t < n && !b.gone; t++) stepDay(R, planet); }, P0 = hearthPlants(R.hearth); go(120);
+      const near = R.srcs.filter(s => s.k === P0[0] && reachable(R, s.idx, 60)).sort((x, y) => dist(R, x.idx, b.camp) - dist(R, y.idx, b.camp))[0];
+      if (near && dist(R, near.idx, b.camp) > 3) { let to = -1, bd = 99; for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0 || srcOf(R, i) || (R.marsh && R.marsh[i]) || waterNear(R, i, 3) < 0 || !reachable(R, i, 60)) continue; const d = dist(R, i, near.idx); if (d >= 1.5 && d < bd && d < 5) { bd = d; to = i; } } if (to >= 0) { b.seen[to] = 1; moveCamp(R, b, to); } }
+      go(66); reveal(R, b, b.camp, 7); b.fire.lit = true; b.known.fireMade = 1; for (const [k, n] of [['stick', 40], ['pole', 6], ['log', 3]]) { b.mats[k] = b.mats[k] || 3; addItem(b, k, n); R.litC[b.camp] -= (RAW[k].C || 0) * n; }
+      const w = b.people.filter(p => p.age >= 16); keepLearn(R, b, 'sow', { w: 'sow', pid: w[0].id, who: nameOf(R, w[0]) }, null); b.samples = []; b.miles = { ...(b.miles || {}), fire: 0, firemade: 0, wise: 0 }; b.moments = [];
+    }
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
-    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
+    if (1) toast('Preview: the first autumn, and the people already know how to plant.'); else toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
   }, 30);
 }
 
