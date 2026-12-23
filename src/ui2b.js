@@ -7,6 +7,7 @@ function startRegion(ci) {
     { // preview only: a lit fire, a small animal just brought home, and a few animals already living with the band
       const b = R.band; b.fire.lit = true; b.known.fireMade = 1; for (const [k, n] of [['stick', 40], ['pole', 6], ['log', 3]]) { b.mats[k] = b.mats[k] || 3; addItem(b, k, n); R.litC[b.camp] -= (RAW[k].C || 0) * n; }
       for (let n = 0; n < 700 && !b.stray && !b.gone; n++) { stepDay(R, planet); b.fire.lit = true; }
+      for (let n = 0; n < 36 && R.day % TICKS_PER_DAY !== 3; n++) { stepDay(R, planet); b.fire.lit = true; } // begin in the morning
       const k = R.wildKinds.find(k => !ANIMALS[k].noBreed && (!b.stray || k !== b.stray.a.k)) || 'wolf', A = ANIMALS[k], add = (sex, age, gentle) => { const a = aniNew(R, b, k, { born: R.day - Math.round(A.grow * age), gen: 1, sex }); a.C = A.C * .9; b.C += a.C; R.litC[b.camp] -= a.C; a.t.gentle = gentle; a.trust = .75; a.came = a.born; a.carer = b.people[a.id % b.people.length].id; (b.animals = b.animals || []).push(a); return a; };
       const m1 = add('m', 1.6, .62), f1 = add('f', 1.5, .5); add('m', 1.4, .35); add('f', 1.3, .42); f1.due = R.day + TICKS_PER_DAY; f1.sire = { ...m1 };
       b.herdWays = { ...(b.herdWays || {}), choose: { who: nameOf(R, b.people[0]), day: R.day } }; b.miles = { ...(b.miles || {}), fire: 0, firemade: 0, wise: 0, cave: 0 }; b.moments = b.moments.filter(m => m.ani);
