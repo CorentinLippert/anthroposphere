@@ -2,32 +2,8 @@
 // with its coat painted on. One recipe for four-legged animals, one for birds; each kind only gives its measures.
 // Names: <kind>_<wild|tame|young>_<stand|walk>. All look to the right of the screen; the ground shadow is drawn by the game.
 import * as THREE from 'three';
-const V = (x, y, z) => new THREE.Vector3(x, y, z), C = c => new THREE.Color(c), W = 760, H = 640;
-const h3 = (x, y, z) => { let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(z, 2147483647 ^ 0x5bd1e995); n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; };
-function noise(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z = Math.floor(z), f = t => t * t * (3 - 2 * t), u = f(x - X), v = f(y - Y), w = f(z - Z), L = (a, b, t) => a + (b - a) * t; const g = (i, j, k) => h3(X + i, Y + j, Z + k);
-  return L(L(L(g(0, 0, 0), g(1, 0, 0), u), L(g(0, 1, 0), g(1, 1, 0), u), v), L(L(g(0, 0, 1), g(1, 0, 1), u), L(g(0, 1, 1), g(1, 1, 1), u), v), w); }
-// ---- limbs: a cone with round ends from a to b
-let P = [], extra = [];
-const limb = (a, b, ra, rb, col, k = .05, flat = 1) => P.push({ a, b, ra, rb, c: C(col), k, ab: b.clone().sub(a), l2: Math.max(1e-9, b.distanceToSquared(a)), flat });
-const chain = (pts, r0, r1, col, k) => { for (let i = 0; i < pts.length - 1; i++) { const t = i / (pts.length - 1), u = (i + 1) / (pts.length - 1); limb(pts[i], pts[i + 1], r0 + (r1 - r0) * t, r0 + (r1 - r0) * u, col, k); } };
-const dot = (p, r, col, s) => extra.push([p, r, col, s]);
-const T = V(0, 0, 0);
-function dist(p, q) { const t = Math.max(0, Math.min(1, ((q.x - p.a.x) * p.ab.x + (q.y - p.a.y) * p.ab.y + (q.z - p.a.z) * p.ab.z) / p.l2)); const dx = q.x - p.a.x - p.ab.x * t, dy = q.y - p.a.y - p.ab.y * t, dz = (q.z - p.a.z - p.ab.z * t) / p.flat; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.ra + (p.rb - p.ra) * t); }
-function field(q) { let d = 9; for (const p of P) { const e = dist(p, q), k = p.k, h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - h * h * k * .25; } return d; }
-function mesh(paint, fur) { // surface nets
-  const lo = V(9, 9, 9), hi = V(-9, -9, -9); for (const p of P) for (const e of [p.a, p.b]) { const r = Math.max(p.ra, p.rb) + .06; lo.min(V(e.x - r, e.y - r, e.z - r)); hi.max(V(e.x + r, e.y + r, e.z + r)); }
-  const s = Math.max(hi.x - lo.x, hi.y - lo.y) / 150, n = [0, 1, 2].map(i => Math.ceil((hi.getComponent(i) - lo.getComponent(i)) / s) + 1), [nx, ny, nz] = n, D = new Float32Array(nx * ny * nz), id = (x, y, z) => x + nx * (y + ny * z), q = V();
-  for (let z = 0; z < nz; z++) for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { q.set(lo.x + x * s, lo.y + y * s, lo.z + z * s); let d = field(q); if (fur && Math.abs(d) < .06) d += (noise(q.x * 26, q.y * 13, q.z * 26) - .5) * fur; D[id(x, y, z)] = d; }
-  const at = new Int32Array(nx * ny * nz).fill(-1), pos = [], ix = [], ED = []; for (let i = 0; i < 8; i++) for (let j = 1; j < 8; j <<= 1) if (!(i & j)) ED.push([i, i | j]);
-  for (let z = 0; z < nz - 1; z++) for (let y = 0; y < ny - 1; y++) for (let x = 0; x < nx - 1; x++) { const g = []; let m = 0; for (let i = 0; i < 8; i++) { g[i] = D[id(x + (i & 1), y + (i >> 1 & 1), z + (i >> 2))]; if (g[i] < 0) m++; } if (!m || m === 8) continue;
-    let X = 0, Y = 0, Z = 0, c = 0; for (const [a, b] of ED) if ((g[a] < 0) !== (g[b] < 0)) { const t = g[a] / (g[a] - g[b]); X += (a & 1) + ((b & 1) - (a & 1)) * t; Y += (a >> 1 & 1) + ((b >> 1 & 1) - (a >> 1 & 1)) * t; Z += (a >> 2) + ((b >> 2) - (a >> 2)) * t; c++; }
-    at[id(x, y, z)] = pos.length / 3; pos.push(lo.x + (x + X / c) * s, lo.y + (y + Y / c) * s, lo.z + (z + Z / c) * s); }
-  const quad = (a, b, c, d, f) => { if (a < 0 || b < 0 || c < 0 || d < 0) return; f ? ix.push(a, b, c, a, c, d) : ix.push(a, c, b, a, d, c); };
-  for (let z = 1; z < nz - 1; z++) for (let y = 1; y < ny - 1; y++) for (let x = 1; x < nx - 1; x++) { const a = D[id(x, y, z)] < 0;
-    if (a !== D[id(x + 1, y, z)] < 0) quad(at[id(x, y - 1, z - 1)], at[id(x, y, z - 1)], at[id(x, y, z)], at[id(x, y - 1, z)], a); if (a !== D[id(x, y + 1, z)] < 0) quad(at[id(x - 1, y, z - 1)], at[id(x - 1, y, z)], at[id(x, y, z)], at[id(x, y, z - 1)], a); if (a !== D[id(x, y, z + 1)] < 0) quad(at[id(x - 1, y - 1, z)], at[id(x, y - 1, z)], at[id(x, y, z)], at[id(x - 1, y, z)], a); }
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(ix); g.computeVertexNormals(); const N = g.attributes.normal, col = new Float32Array(pos.length), c = C('#000');
-  for (let i = 0; i < pos.length; i += 3) { q.set(pos[i], pos[i + 1], pos[i + 2]); let w = 0, r = 0, G = 0, b = 0; for (const p of P) { const e = Math.exp(-Math.max(0, dist(p, q) + .004) * 70); w += e; r += p.c.r * e; G += p.c.g * e; b += p.c.b * e; } c.setRGB(r / w, G / w, b / w); paint(c, q, V(N.getX(i / 3), N.getY(i / 3), N.getZ(i / 3))); const f = 1 + (noise(q.x * 30, q.y * 14, q.z * 30) - .5) * .26 + (noise(q.x * 70, q.y * 26, q.z * 70) - .5) * .18; col[i] = c.r * f; col[i + 1] = c.g * f; col[i + 2] = c.b * f; }
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3)); return g; }
+import { V, C, noise, P, extra, reset, limb, chain, dot, mesh } from './mesh.js';
+const W = 760, H = 640;
 // ---- four legs. h: height at the shoulder (1 for everybody; the game sets the true size), l: body length, d: depth of the body
 function quad(o, walk, young) {
   o = { h: 1, l: 1, d: .2, leg: .05, foot: '#2c2320', neck: [.22, .3], nr: .11, head: .3, hr: .1, muz: .055, ear: 'up', earL: .12, tail: 'short', belly: null, k: .09, ...o };
@@ -93,7 +69,7 @@ const K = {
 window.names = Object.keys(K).flatMap(k => ['wild', 'tame', 'young'].filter(f => K[k].tame || f === 'wild').flatMap(f => (K[k].tame ? ['stand', 'walk'] : ['stand']).map(p => `${k}_${f}_${p}`)));
 let R = null;
 window.bake = name => {
-  const [k, f, p] = name.split('_'), q = K[k], o = q[f === 'young' ? 'wild' : f], yg = f === 'young'; P = []; extra = []; const paint = (q.b ? bird : quad)(o, p === 'walk', yg); const g = mesh(paint, o.fur || .006);
+  const [k, f, p] = name.split('_'), q = K[k], o = q[f === 'young' ? 'wild' : f], yg = f === 'young'; reset(); const paint = (q.b ? bird : quad)(o, p === 'walk', yg); const g = mesh(paint, o.fur || .006);
   if (!R) { R = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(W, H); R.setClearColor(0, 0); R.shadowMap.enabled = true; R.shadowMap.type = THREE.PCFSoftShadowMap; }
   const S = new THREE.Scene(), G = new THREE.Group(), m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .92 })); m.castShadow = m.receiveShadow = true; G.add(m); for (const [c, r, col] of extra) { const e = new THREE.Mesh(new THREE.SphereGeometry(r, 14, 10), new THREE.MeshStandardMaterial({ color: col, roughness: .25 })); e.position.copy(c); G.add(e); }
   G.rotation.y = -.42; S.add(G); // a little towards the player, so both sides of the face show
