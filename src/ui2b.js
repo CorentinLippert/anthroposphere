@@ -473,8 +473,8 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
   const seenHere = ui.noFog || fog().seen[i];
   // herds (only where your people can see)
-  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); wildGroup(g,cx,cy,z,h.kind,n,i); }
-  if (seenHere) for (const p of R.preds) if (p.idx === i) wildGroup(g,cx,cy,z,p.kind,Math.min(PREDS[p.kind].n,5),i);
+  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); wildGroup(g,cx,cy,z,h,n,t); }
+  if (seenHere) for (const p of R.preds) if (p.idx === i) wildGroup(g,cx,cy,z,p,Math.min(PREDS[p.kind].n,5),t);
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
@@ -495,44 +495,140 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
-// Generated wildlife atlas. Each crop ends at the feet. Last entry is the
-// projected width in tile units, independent of the source image scale.
-const wildlifeAtlas = new Image();
-wildlifeAtlas.src = 'map:wildlife';
-const wildlifeFrames = {
-  deer:    [12,  6,420,420,.48],
-  boar:    [448,117,430,290,.39],
-  mammoth: [884, 47,460,370,1.04],
-  wolf:    [1346,124,428,293,.40],
-  bear:    [0,500,440,340,.65],
-  lion:    [440,542,445,302,.59],
-  sabre:   [886,536,449,310,.56],
-  hyena:   [1335,535,439,315,.40]
+// Same painted shapes and jointed limbs as the villagers. Positions here
+// are visual only: sight, hunting and pathfinding still use group.idx.
+const wildStyles = {
+  // coat, shaded coat, underside, scale, hip height
+  deer: ['#a46840','#69432e','#d1a67b',.48,24],
+  boar: ['#665043','#392e29','#92765c',.41,16],
+  mammoth: ['#674333','#402c26','#946447',1.04,21],
+  wolf: ['#817e72','#47484a','#c3b9a2',.4,20],
+  bear: ['#634838','#392920','#987451',.65,19],
+  lion: ['#bd8953','#7b5034','#dfbd89',.55,20],
+  sabre: ['#b17a44','#644431','#dfbc87',.56,20],
+  hyena: ['#99754d','#503c32','#cba87a',.42,19]
 };
-function wildGroup(g,cx,cy,z,kind,n,i) {
-  if (!wildlifeAtlas.naturalWidth) return;
-  const [sx,sy,sw,sh,width] = wildlifeFrames[kind];
-  const dir = hash2(i,12,53)<.5 ? -1 : 1;
-  const slots = [[0,-.34],[-.44,-.13],[.43,-.09],[0,.13],[-.32,.26],[.32,.3]];
+const wildMotion = new WeakMap();
+const wildQuiet = matchMedia('(prefers-reduced-motion: reduce)');
+const wildSlots = [[0,-.34],[-.44,-.13],[.43,-.09],[0,.13],[-.32,.26],[.32,.3]];
+function wildGroup(g,cx,cy,z,group,n,t) {
+  const {kind,idx:i} = group, style = wildStyles[kind];
+  let m = wildMotion.get(group);
+  if (!m) {
+    m = {i,from:i,time:0,last:t,progress:1,dir:hash2(i,12,53)<.5?-1:1};
+    wildMotion.set(group,m);
+  }
+  const dt = t-m.last;
+  m.last=t;
+  if (i!==m.i) {
+    const dx=i%R.S-m.i%R.S, dy=Math.floor(i/R.S)-Math.floor(m.i/R.S);
+    m.from=m.i; m.i=i;
+    m.progress=dt<.5 && Math.max(Math.abs(dx),Math.abs(dy))===1 ? 0 : 1;
+    if (dx!==dy) m.dir=Math.sign(dx-dy);
+  }
+  if (wildQuiet.matches || dt>.5) m.progress=1;
+  else if (ui.speed) {
+    m.time+=dt;
+    m.progress=Math.min(1,m.progress+dt*1.25);
+  }
+  const moving=m.progress<1;
+  if (moving) {
+    const [ox,oy]=iso(m.from%R.S+.5,Math.floor(m.from/R.S)+.5,m.from);
+    cx+=(ox-cx)*(1-m.progress); cy+=(oy-cy)*(1-m.progress);
+  }
   for(let k=0;k<n;k++){
-    const [u,v] = slots[k];
-    const x = n===1 ? 0 : u+(hash2(i,k,9)-.5)*.11;
-    const y = n===1 ? 0 : v+(hash2(k,i,11)-.5)*.06;
-    const w = z*width*(k===0 ? 1 : .82+.16*hash2(k,i,44)), h=w*sh/sw;
+    const [u,v]=wildSlots[k];
+    const size=z*style[3]*(k===0?1:.86+.12*hash2(k,11,44))/72;
+    const phase=k*2.7+style[4];
     g.save();
-    g.translate(cx+x*z,cy+y*z);
-    g.scale(w,w);
-    if(PREDS[kind]) {
-      g.strokeStyle='#ff754fdb';
-      g.lineWidth=Math.max(.025,1/w);
-      g.beginPath(); g.ellipse(0,0,.46,.115,0,0,Math.PI); g.stroke();
-    }
-    g.drawImage(forestContact,-.49,-.15,1.05,.24);
-    g.scale(k && hash2(k,i,75)<.28 ? -dir : dir,1);
-    g.imageSmoothingQuality = 'high';
-    g.drawImage(wildlifeAtlas,sx,sy,sw,sh,-.5,-h/w,1,h/w);
+    g.translate(cx+(n===1?0:u*z),cy+(n===1?0:v*z));
+    g.scale(size*m.dir,size);
+    g.lineCap='round';g.lineJoin='round';
+    wildBody(g,kind,style,k,m.time,phase,moving?m.progress*Math.PI*5+phase:null);
     g.restore();
   }
+}
+function wildBody(g,kind,style,k,t,phase,stride) {
+  const [coat,shade,light,,hip]=style;
+  const deer=kind==='deer', pig=kind==='boar', giant=kind==='mammoth', bear=kind==='bear';
+  const wolf=kind==='wolf', hyena=kind==='hyena', cat=kind==='lion'||kind==='sabre';
+  const wave=Math.sin(t*1.6+phase), twitch=Math.sin(t*3.1+phase);
+  const rise=stride===null ? .36*wave : 1.1*Math.cos(2*stride);
+  const oval=(c,x,y,w,h,a=0)=>{
+    g.fillStyle=c; g.beginPath(); g.ellipse(x,y,w,h,a,0,7); g.fill();
+  };
+  const limb=(c,w,x,y,u,v)=>{
+    g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.moveTo(x,y); g.lineTo(u,v); g.stroke();
+  };
+  const curve=(c,w,x,y,a,b,u,v)=>{
+    g.strokeStyle=c; g.lineWidth=w; g.beginPath(); g.moveTo(x,y); g.quadraticCurveTo(a,b,u,v); g.stroke();
+  };
+  oval('rgba(10,18,13,.28)',0,0,27,5);
+  if(PREDS[kind]){
+    g.strokeStyle='#e87550cc'; g.lineWidth=1.6;
+    g.beginPath();g.ellipse(0,0,29,6,0,0,Math.PI);g.stroke();
+  }
+  const thick=giant?8:bear?7:pig?4.5:deer?2.3:3.3;
+  function leg(back,far) {
+    const x=(back?-1:1)*(far?11:16), y=-hip+rise;
+    const a=stride===null?0:stride+(far?Math.PI:0)+(back?1.6:0);
+    const step=7*Math.sin(a), lift=5*Math.max(0,-Math.cos(a));
+    const ankle=x+step+(back?-2:1), foot=-1-(far?2:0)-lift;
+    const joint=x+step*.5+(back?-4:1), c=far?shade:coat;
+    limb(c,thick*1.35,x,y,joint,y*.48-lift*.45);
+    limb(c,thick,joint,y*.48-lift*.45,ankle,foot);
+    oval(shade,ankle+1,foot,thick*.69+1,thick*.3+.5);
+  }
+  leg(true,true);leg(false,true);
+  g.save();g.translate(0,-hip+rise);
+  if(wolf||hyena) {
+    curve(shade,5,-18,-3,-26,-4,-34,8+wave*4);
+    limb(coat,3,-20,-4,-28,1+wave);
+  } else if(cat) {
+    const tip=kind==='lion'?-36:-26;
+    curve(coat,2.1,-19,-3,-26,15,tip,8+wave*4);
+    if(kind==='lion') oval(shade,tip,8+wave*4,2,2.7);
+  } else if(deer) oval(light,-21,-4,2.4,5,-.5+twitch*.2);
+  const depth=giant?15:bear||pig?12:8;
+  oval(coat,0,0,23,depth,hyena?-.18:-.05);
+  oval(coat,-15,0,8,depth*.96);
+  oval(coat,14,-1,8,depth+1);
+  if(giant||bear||kind==='sabre') oval(coat,9,-depth*.55,12,depth*.75,-.21);
+  if(wolf||hyena||pig) oval(shade,1,-depth*.58,17,depth*.32,hyena?-.19:-.07);
+  if(deer||cat||wolf) oval(light,0,depth*.78,11,depth*.18);
+  if(hyena) for(let j=0;j<10;j++) oval(shade,j*3.4-16,1+Math.sin(j*4)*3,1.35,1.2);
+  if(giant){
+    oval(coat,21,-8,11,12);
+    curve(coat,5,28,-6,32,24,37+4*wave,13+3*twitch);
+    curve('#e8d7af',2.4,27,-2,44,10,43,-7);
+    oval(shade,13,-10,5,6,wave*.1);
+    oval('#251d17',26,-9,1,1);
+  } else {
+    g.translate(14,-2);
+    const graze=deer?Math.pow(.5+.5*Math.sin(t*.92+phase),2)*1.48:pig?.7:0;
+    g.rotate(graze+wave*.12);
+    const neck=deer?-17:-5;
+    limb(coat,deer?8:11,0,0,9,neck);
+    g.translate(10,neck);
+    g.rotate(-graze*.42+.12+wave*.1);
+    if(deer && k===0){
+      curve('#c5a27c',1.45,-1,-5,-9,-9,-9,-18);
+      limb('#c5a27c',1.3,-7,-12,-13,-15);
+      limb('#c5a27c',1.3,-7,-12,-4,-17);
+      curve('#c5a27c',1.25,1,-5,-3,-10,0,-15);
+    }
+    const snout=cat||bear?9:13;
+    if(cat||bear) oval(shade,-3,-5,2.6,2.7);
+    else oval(shade,-3,-6,2,deer?5:3.7,-.45+.23*twitch);
+    oval(coat,0,0,7,6);
+    limb(deer||wolf?light:coat,5,3,1,snout,3);
+    oval(shade,snout,2,1.9,pig?3:1.55);
+    if(kind==='sabre') limb('#f2dfb6',1.9,7,4,7,11);
+    if(pig) curve('#e4cea1',1.4,7,5,11,6,11,1);
+    oval('#251e18',3,-1,1,1);
+  }
+  g.restore();
+  leg(true,false);leg(false,false);
 }
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;

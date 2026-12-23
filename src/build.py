@@ -16,6 +16,4 @@ for k, v in [('/*SIM*/', techs + r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/
 import base64
 with open(os.path.join(d, 'floor.webp'), 'rb') as floor:
     s = s.replace('map:floor', 'data:image/webp;base64,' + base64.b64encode(floor.read()).decode())
-with open(os.path.join(d, 'wildlife.webp'), 'rb') as atlas:
-    s = s.replace('map:wildlife', 'data:image/webp;base64,' + base64.b64encode(atlas.read()).decode())
 open(os.path.join(d, '..', 'index.html'), 'w', encoding='utf-8').write(s)
