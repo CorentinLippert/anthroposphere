@@ -17825,9 +17825,15 @@ function startRegion(ci) {
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
     R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
+    { // preview only: half a year already lived, two places known, autumn close, and three ideas waiting at the council
+      const b = R.band, go = n => { for (let t = 0; t < n && !b.gone; t++) stepDay(R, planet); };
+      go(62); const o = b.camp; let to = -1, v = 0; for (let i = 0; i < R.N; i++) { if (!b.seen[i] || R.type[i] !== 0 || dist(R, i, o) < 8 || dist(R, i, o) > 18 || !reachable(R, i) || waterNear(R, i, 3) < 0) continue; const d = campDays(R, b, i, 1) + woodNear(R, i, b.seen) * 3; if (d > v) { v = d; to = i; } }
+      if (to >= 0) moveCamp(R, b, to); go(122); b.fire.lit = true; b.known.fireMade = 1; for (const [k, n] of [['stick', 40], ['pole', 6], ['log', 3]]) { b.mats[k] = b.mats[k] || 3; addItem(b, k, n); R.litC[b.camp] -= (RAW[k].C || 0) * n; }
+      const w = b.people.filter(p => p.age >= 16); b.samples = []; b.keepIdeas = ['pit', 'sow', 'smoke'].map((k, i) => { const p = w[i % w.length]; return { w: k, who: nameOf(R, p), pid: p.id, day: R.day }; }); b.triesMax = b.tries = Math.max(6, b.tries || 0); b.miles = { ...(b.miles || {}), fire: 0, firemade: 0, wise: 0 }; b.moments = [];
+    }
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
-    toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
+    if (LANG === 'fr') toast('Aperçu : une demi-année a déjà passé. La bande connaît deux lieux, et l\'automne commence. Regardez le Carnet, puis réunissez le conseil.'); else toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
   }, 30);
 }
 
