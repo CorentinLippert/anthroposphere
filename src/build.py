@@ -12,4 +12,8 @@ techs += 'const SRC_KINDS = ' + open(os.path.join(d, '..', 'data', 'sources.json
 techs += 'const MATERIALS = ' + open(os.path.join(d, '..', 'data', 'materials.json'), encoding='utf-8').read() + ';\n'  # tree species, pieces and drying (shared with Godot)  # the shared tech catalogue (Godot reads the same file)
 for k, v in [('/*SIM*/', techs + r('sim.js')), ('/*CRAFT*/', r('craft.js')), ('/*BAND*/', r('band.js') + r('mind.js') + r('sources.js') + r('kiln.js') + r('wise.js') + r('proj.js') + r('villagers.js') + r('wonder.js') + r('paths.js') + r('pieces.js') + r('make.js') + r('tech.js') + r('council.js') + r('shelter.js') + r('supply.js') + r('build.js') + r('workshop.js') + r('hunts.js') + r('stock.js') + r('roam.js') + r('wood.js') + r('haul.js') + r('lens.js')), ('/*UI*/', ui)]:
     s = s.replace(k, v)
+# Grayscale forest litter from https://polyhaven.com/a/forest_floor (CC0)
+import base64
+with open(os.path.join(d, 'floor.webp'), 'rb') as floor:
+    s = s.replace('map:floor', 'data:image/webp;base64,' + base64.b64encode(floor.read()).decode())
 open(os.path.join(d, '..', 'index.html'), 'w', encoding='utf-8').write(s)

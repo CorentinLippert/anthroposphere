@@ -49,8 +49,8 @@ function nearSea(i) { for (const j of nbrs8(R, i)) if (R.type[j] === 1) return t
 function groundCol(i) {
   if (R.field[i]) return [138, 102, 64];
   const m = clamp(R.soilW[i] / CFG.SOIL_CAP, 0, 1), herb = clamp(R.herbC[i] / 1.2, 0, 1), forest = clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
-  let c = mix([176, 164, 102], [104, 146, 62], Math.max(herb, m * .75));
-  c = mix(c, [66, 96, 44], forest * .55);
+  let c = mix([201, 168, 102], [120, 157, 83], Math.max(herb, m * .75));
+  c = mix(c, [42, 94, 72], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.marsh && R.marsh[i]) c = mix(c, [78, 104, 72], .6); // a bog: dark, sodden, sedge and moss
   if (R.stone[i] || R.elev[i] > .74) c = mix(c, [142, 134, 116], .45);
@@ -277,6 +277,30 @@ function drawCrossing(g, cx, cy, px0, py0, ux, uy, w, z, x, y) {
   for (const t of [-.8, .8]) { const bx = cx + ax * L * t, by = cy + ay * L * t; g.beginPath(); g.moveTo(bx - sx * z * .1, by - sy * z * .1 - z * .03); g.lineTo(bx + sx * z * .1, by + sy * z * .1 - z * .03); g.stroke(); // lashing
     for (const o of [-1, 1]) { const qx = bx + sx * z * .12 * o + ax * z * .06 * Math.sign(t), qy = by + sy * z * .12 * o + ay * z * .06 * Math.sign(t); g.strokeStyle = '#5a4028'; g.lineWidth = Math.max(1, z * .02); g.beginPath(); g.moveTo(qx, qy + z * .02); g.lineTo(qx, qy - z * .09); g.stroke(); g.strokeStyle = '#b89a62'; g.lineWidth = Math.max(1, z * .014); } } // stakes
 }
+// Smooth only the base colours before drawing paths, water and vegetation.
+const valleyWash = document.createElement('canvas');
+const meadowGrain = new Image();
+meadowGrain.src = 'map:floor';
+function blendValley(g,r,z) {
+  if (ui.overlay !== 'none' || z < 16) return;
+  valleyWash.width = Math.ceil(r.width*5/z);
+  valleyWash.height = Math.ceil(r.height*9/z);
+  const wash = valleyWash.getContext('2d');
+  wash.imageSmoothingQuality = 'high';
+  wash.drawImage(g.canvas,0,0,valleyWash.width,valleyWash.height);
+  g.save();
+  g.drawImage(valleyWash,0,0,r.width,r.height);
+  if (meadowGrain.naturalWidth) {
+    // Anchor the litter to world coordinates through pans and zooms.
+    g.translate(-cam.x,-cam.y);
+    g.scale(z/64,z/128);
+    g.globalCompositeOperation = 'soft-light';
+    g.globalAlpha = .38;
+    g.fillStyle = g.createPattern(meadowGrain,'repeat');
+    g.fillRect(cam.x*64/z,cam.y*128/z,r.width*64/z,r.height*128/z);
+  }
+  g.restore();
+}
 function drawStatic(g, r, t) {
   const z = cam.z, S = R.S;
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, r.width, r.height);
@@ -311,16 +335,20 @@ function drawStatic(g, r, t) {
       }
       g.fillStyle = fill; g.strokeStyle = fill; g.lineWidth = 1;
       g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill(); g.stroke();
-      if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
-        const [cx, cy] = iso(x + .5, y + .5, i);
-        for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
-        if (R.marsh && R.marsh[i]) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
-        forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
-        if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
-        if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
-      }
-      if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
+  }
+  blendValley(g,r,z);
+  for (const i of vis) {
+    const x = i % S, y = Math.floor(i/S);
+    if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
+      const [cx, cy] = iso(x + .5, y + .5, i);
+      for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
+      if (R.marsh && R.marsh[i]) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
+      forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
+      if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
+      if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
+    }
+    if (R.type[i] === 1) waterTileDeco(g,i,x,y,[vpt(x,y),vpt(x+1,y),vpt(x+1,y+1),vpt(x,y+1)],z);
   }
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
