@@ -321,7 +321,7 @@ function bandStep(R, planet) {
     }
   }
   if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
-  if (b.jobs.hunt && !onWay) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
+  if (b.jobs.hunt && !onWay) { const hw = typeof weaponsDry === 'function' && weaponsDry(b) ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry inside, spears last longer
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
@@ -385,8 +385,8 @@ function bandStep(R, planet) {
   // --- fire: tend it, feed it, or try to make one
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
   if (b.fire.lit) {
-    const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
-    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof hasFit === 'function' && hasFit(b, 'hearth')); // open: no stones round it, no roof over it (wood.js)
+    const ring = (fireSite.stones || 0) >= 6 || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
+    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof fireInside === 'function' && fireInside(b)); // open: no stones round it, no roof over it (wood.js)
     if (typeof flowT === 'function') flowT(b).fuel += F.units;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
     if (F.heat < need * .5) { b.fire.lit = false; msg(R, F.wet > .5 ? 'The fire went out: only a little wet wood was left.' : 'The fire went out: nobody fed it enough wood.', 'bad'); }
