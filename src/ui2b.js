@@ -466,7 +466,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
-  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
+  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) drawKilnMap(g, k, cx, cy, z, t);
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
 }
 function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side of the hearth; it glows for a day after a firing
@@ -569,7 +569,7 @@ const FIND_NAME = { ochre: 'Red ochre', pyrite: 'Firestone (pyrite)', fungus: 'T
 function itemName(k) {
   if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
   if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
-  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : k;
+  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k;
 }
 function refreshPanels(force) {
   if (!R) return;

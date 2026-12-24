@@ -73,7 +73,7 @@ function kilnPutToUse(b, k) { return !!((b.kilnUsed || {})[k] || (b.kilns || [])
 function kNear(R, b, k) { const S = R.S, x = k.tile % S, y = (k.tile / S) | 0, cx = b.camp % S, cy = (b.camp / S) | 0; return Math.abs(x - cx) + Math.abs(y - cy) <= 3; }
 // firings a fire pit or kiln stands before it cracks: clay walls bake harder with use, stone spalls in the heat
 function kLife(S) { return S.wall === 'clay' ? 50 : S.wall === 'stone' ? 30 : S.base === 'open' ? 1e9 : 80; }
-function kilnWorn(R, b, k) { if ((k.wear || 0) < 1) return ''; b.kilns = b.kilns.filter(x => x !== k); b.C -= k.C || 0; R.litC[k.tile] += k.C || 0; return ` After ${k.runs} firings the walls cracked apart: "${k.name}" must be built again.`; }
+function kilnWorn(R, b, k) { if ((k.wear || 0) < 1) return ''; if (k.in) madeCrack(R, b, k); b.kilns = b.kilns.filter(x => x !== k); b.C -= k.C || 0; R.litC[k.tile] += k.C || 0; return ` After ${k.runs} firings the walls cracked apart: "${k.name}" must be built again.`; }
 function kilnBest(b) { let best = 0; for (const k of b.kilns || []) if (k.built && k.near && !k.spec.seal) best = Math.max(best, kPhysics(b, k.spec).T); return best; }
 // build: materials are taken now, the makers then spend days on it
 function kilnStart(R, b, S, name) {
@@ -86,16 +86,19 @@ function kilnStart(R, b, S, name) {
   return { ok: true, k };
 }
 function kilnBuildStep(R, b, cl) {
+  if ((b.kilns || []).some(k => k.in && !sbById(b, k.in))) b.kilns = b.kilns.filter(k => !k.in || sbById(b, k.in)); // the building over it is gone
   for (const k of b.kilns || []) {
     k.near = kNear(R, b, k);
     if (k.built || !kNear(R, b, k) || cl <= 0) continue;
     const w = Math.min(cl, k.left); k.left -= w; cl -= w;
-    if (k.left <= 1e-9) { k.built = true; const ph = kPhysics(b, k.spec); k.T = ph.T;
-      const u = b.kilnUsed = b.kilnUsed || {}; if (k.spec.tunnels || k.spec.blowers || k.spec.bellows) u.draft = 1; if (k.spec.blowers && knows(b, 'blowpipe')) u.blowpipe = 1; if (k.spec.tubes) u.tube = 1; if (k.spec.bellows) u.bellows = 1; if (k.spec.fuel === 'charcoal') u.charcoal = 1;
-      msg(R, `"${k.name}" is built. Fired with ${ph.fuel.name.toLowerCase()} it should reach about ${Math.round(ph.T / 10) * 10} °C.`, 'good'); }
+    if (k.left <= 1e-9) kilnReady(R, b, k);
   }
   return cl;
 }
+// finished: it can be fired from now on
+function kilnReady(R, b, k) { k.built = true; const ph = kPhysics(b, k.spec); k.T = ph.T;
+  const u = b.kilnUsed = b.kilnUsed || {}; if (k.spec.tunnels || k.spec.blowers || k.spec.bellows) u.draft = 1; if (k.spec.blowers && knows(b, 'blowpipe')) u.blowpipe = 1; if (k.spec.tubes) u.tube = 1; if (k.spec.bellows) u.bellows = 1; if (k.spec.fuel === 'charcoal') u.charcoal = 1;
+  msg(R, `"${k.name}" is built. Fired with ${ph.fuel.name.toLowerCase()} it should reach about ${Math.round(ph.T / 10) * 10} °C.`, 'good'); }
 // burn a load of fuel in the best kiln (used when the makers fire pottery)
 function kilnFuel(R, b) {
   let best = null, bt = 0; for (const k of b.kilns || []) if (k.built && kNear(R, b, k)) { const t = kPhysics(b, k.spec).T; if (t > bt) { bt = t; best = k; } }

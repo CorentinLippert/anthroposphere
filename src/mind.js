@@ -431,7 +431,7 @@ function pendingStep(R, b) {
   const P = b.pending; b.pending = null; b.nextMeet = nextDusk(R); // they gather tonight to celebrate, and to talk about what is next
   msg(R, st.kiln ? `The fire builders put ${P.who}'s idea to work. The band is ready to talk about something new.` : st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
-function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
+function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k; }
 // tools and the ways of making them are now seen at work and worked out on the making bench, not combined here
 const BENCH_TECH = new Set(['knapHeavy', 'knapThin', 'point', 'split', 'rub', 'harden', 'lash', 'wedge', 'wedgeLash', 'cross', 'string', 'weave', 'scrape', 'grind', 'twist', 'shapePot']);
 const benchTech = k => BENCH_TECH.has(k);

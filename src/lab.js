@@ -7,6 +7,7 @@ function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineC
 // draw the icon for any key into a box of size s at (0,0)
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
 function drawIcon(g, k, s) {
+  if (madeIcon(g, k, s)) return; // what a method makes to cover with
   const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
   const shade = (x, y, rx, ry) => blob(g, x, y, rx, ry, 'rgba(0,0,0,.25)');

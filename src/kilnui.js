@@ -54,7 +54,7 @@ function renderKiln() {
     h = `<h3>Build it at camp</h3><input id="kName" placeholder="Name it (e.g. pottery pit)" value="${esc(K.name)}" maxlength="28">`;
     h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} for the makers.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
     if (pr.length) h += `<p class="kprob">${pr.map(esc).join('<br>')}</p>`; else if (short.length) h += `<p class="kprob">Short of ${short.map(([k]) => esc(itemName(k).toLowerCase())).join(', ')}. Ask gatherers for more in the Stores window.</p>`;
-    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
+    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><button class="big" id="kKeep" ${pr.length || S.base === 'open' && S.wall === 'none' ? 'disabled' : ''}>Put it inside a building</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
   } else if (!sel.built) h = `<h3>Being built</h3><p>The makers need ${dur(sel.left)} more${b.jobs.craft ? '' : ', but nobody is assigned to make things'}.</p>`;
   else {
     const loads = kLoads(b), L0 = loads.find(x => x.k === K.load) ? K.load : ''; K.load = L0;
@@ -68,6 +68,7 @@ function renderKiln() {
   $('kAct').querySelectorAll('[data-load]').forEach(x => { if (x.dataset.load) x.prepend(iconCanvas(x.dataset.load, 40)); x.onclick = () => { K.load = x.dataset.load; K.n = x.dataset.load === 'stick' ? 20 : x.dataset.load.startsWith('f:') ? 2 : 1; renderKiln(); }; });
   if ($('kName')) $('kName').oninput = e => { K.name = e.target.value; };
   if ($('kBuild')) $('kBuild').onclick = () => { const r = kilnStart(R, b, Object.assign({}, S), (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); if (!r.ok) return toast(r.text); K.sel = r.k.id; K.name = ''; renderKiln(); refreshPanels(true); };
+  if ($('kKeep')) $('kKeep').onclick = () => { const key = madePit(b, S, (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); K.name = ''; const id = K.back; K.back = null; closeKiln(); openShelter(id || undefined); ui.sh.mode = 'fit'; ui.sh.fit = key; renderShelter(); toast('Now tap the ground inside the building to put it there.'); };
   if ($('kN-')) { $('kN-').onclick = () => { K.n = Math.max(1, K.n - (K.load === 'stick' ? 10 : 1)); renderKiln(); }; $('kN+').onclick = () => { K.n += K.load === 'stick' ? 10 : 1; renderKiln(); }; }
   if ($('kFire')) $('kFire').onclick = () => { const r = kilnRun(R, b, sel, K.load || null, K.n); if (!r.ok) return toast(r.text); kFlash = performance.now(); renderKiln(); refreshTalk(true); };
 }

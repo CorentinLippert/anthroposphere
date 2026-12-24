@@ -5606,7 +5606,30 @@ const I18N = {"fr":{
 "Tap a side to cover it. Drag to turn to the other sides.": "Touchez un côté pour le couvrir. Glissez pour voir les autres côtés.",
 "Set a second post, or drag from the top of the first to the ground.": "Dressez un deuxième poteau, ou glissez du haut du premier jusqu'au sol.",
 "a pole, post or beam: tap the ground for a post, drag from point to point for the rest": "perche, poteau ou poutre : touchez le sol pour un poteau, glissez d'un point à l'autre pour le reste",
-"a room, a roof, a porch: several poles at once": "une pièce, un toit, un auvent : plusieurs perches à la fois"
+"a room, a roof, a porch: several poles at once": "une pièce, un toit, un auvent : plusieurs perches à la fois",
+"A net keeps no rain out. Lay it over another cover, to hold it down in a storm.": "Un filet n'arrête pas la pluie. Posez-le sur une autre couverture, pour la retenir pendant une tempête.",
+"Now tap the ground inside the building to put it there.": "Touchez maintenant le sol à l'intérieur du bâtiment pour l'y placer.",
+"Own baskets": "Vos paniers",
+"Own pots": "Vos pots",
+"Own fire pit": "Votre foyer",
+"Put it inside a building": "Le mettre dans un bâtiment",
+"Stitched hide": "Peau cousue",
+"Stitched mat": "Natte cousue",
+"stitched hide": "peau cousue",
+"stitched mat": "natte cousue",
+"woven mat": "natte tressée",
+"smoked hide": "peau fumée",
+"make stitched hides": "coudre des peaux",
+"make stitched mats": "coudre des nattes",
+"The fire pit inside cracked in the heat and has to be built up again.": "Le foyer à l'intérieur s'est fendu sous la chaleur et doit être reconstruit.",
+"They can make this, but the council has not accepted the way to do it yet.": "Ils savent le faire, mais le conseil n'a pas encore accepté la méthode.",
+"the council has not accepted the way to do it yet": "le conseil n'a pas encore accepté la méthode",
+"draw a fire pit of your own, to put inside": "dessinez votre propre foyer, à mettre à l'intérieur",
+"holds down what lies under it when a storm comes": "retient ce qui est dessous quand une tempête arrive",
+"stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet": "coudre : partez d'une corde ou d'un tendon et passez d'un côté à l'autre du bord où deux peaux ou deux nattes se rejoignent",
+"Clay hearth": "Foyer d'argile",
+"Kiln with a chimney": "Four à cheminée",
+"House of many hands": "Maison de tous"
 },"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
@@ -10760,7 +10783,30 @@ const I18N = {"fr":{
 "Tap a side to cover it. Drag to turn to the other sides.": "Tik op een kant om die te bedekken. Sleep om de andere kanten te zien.",
 "Set a second post, or drag from the top of the first to the ground.": "Zet een tweede paal, of sleep van de top van de eerste naar de grond.",
 "a pole, post or beam: tap the ground for a post, drag from point to point for the rest": "een stok, paal of balk: tik op de grond voor een paal, sleep van punt tot punt voor de rest",
-"a room, a roof, a porch: several poles at once": "een kamer, een dak, een luifel: meerdere stokken tegelijk"
+"a room, a roof, a porch: several poles at once": "een kamer, een dak, een luifel: meerdere stokken tegelijk",
+"A net keeps no rain out. Lay it over another cover, to hold it down in a storm.": "Een net houdt geen regen tegen. Leg het over een andere bedekking, zodat die in een storm blijft liggen.",
+"Now tap the ground inside the building to put it there.": "Tik nu op de grond binnen het gebouw om het daar te zetten.",
+"Own baskets": "Eigen manden",
+"Own pots": "Eigen potten",
+"Own fire pit": "Eigen vuurplaats",
+"Put it inside a building": "In een gebouw zetten",
+"Stitched hide": "Genaaide huid",
+"Stitched mat": "Genaaide mat",
+"stitched hide": "genaaide huid",
+"stitched mat": "genaaide mat",
+"woven mat": "gevlochten mat",
+"smoked hide": "gerookte huid",
+"make stitched hides": "huiden aan elkaar naaien",
+"make stitched mats": "matten aan elkaar naaien",
+"The fire pit inside cracked in the heat and has to be built up again.": "De vuurplaats binnen is gebarsten door de hitte en moet opnieuw gebouwd worden.",
+"They can make this, but the council has not accepted the way to do it yet.": "Ze kunnen dit maken, maar de raad heeft de werkwijze nog niet aanvaard.",
+"the council has not accepted the way to do it yet": "de raad heeft de werkwijze nog niet aanvaard",
+"draw a fire pit of your own, to put inside": "teken een eigen vuurplaats, om binnen te zetten",
+"holds down what lies under it when a storm comes": "houdt vast wat eronder ligt als er een storm komt",
+"stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet": "naaien: begin op een touw of pees en ga heen en weer over de rand waar twee huiden of matten elkaar raken",
+"Clay hearth": "Kleihaard",
+"Kiln with a chimney": "Oven met schoorsteen",
+"House of many hands": "Huis van vele handen"
 }};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
@@ -15504,7 +15550,7 @@ function pendingStep(R, b) {
   const P = b.pending; b.pending = null; b.nextMeet = nextDusk(R); // they gather tonight to celebrate, and to talk about what is next
   msg(R, st.kiln ? `The fire builders put ${P.who}'s idea to work. The band is ready to talk about something new.` : st.build ? `The makers finished ${st.built[1].name}, the first thing made with ${P.who}'s idea. The band is ready to talk about something new.` : `${P.who}'s idea is now part of everyday life. The band is ready to talk about something new.`, 'good');
 }
-function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : k; }
+function itemName0(b, k) { if (k.startsWith('food:')) return FOODS[k.slice(5)].name; if (k.startsWith('f:')) return FINDS[k.slice(2)].look; return RAW[k] ? RAW[k].name : b.designs[k] ? b.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k; }
 // tools and the ways of making them are now seen at work and worked out on the making bench, not combined here
 const BENCH_TECH = new Set(['knapHeavy', 'knapThin', 'point', 'split', 'rub', 'harden', 'lash', 'wedge', 'wedgeLash', 'cross', 'string', 'weave', 'scrape', 'grind', 'twist', 'shapePot']);
 const benchTech = k => BENCH_TECH.has(k);
@@ -15816,7 +15862,7 @@ function kilnPutToUse(b, k) { return !!((b.kilnUsed || {})[k] || (b.kilns || [])
 function kNear(R, b, k) { const S = R.S, x = k.tile % S, y = (k.tile / S) | 0, cx = b.camp % S, cy = (b.camp / S) | 0; return Math.abs(x - cx) + Math.abs(y - cy) <= 3; }
 // firings a fire pit or kiln stands before it cracks: clay walls bake harder with use, stone spalls in the heat
 function kLife(S) { return S.wall === 'clay' ? 50 : S.wall === 'stone' ? 30 : S.base === 'open' ? 1e9 : 80; }
-function kilnWorn(R, b, k) { if ((k.wear || 0) < 1) return ''; b.kilns = b.kilns.filter(x => x !== k); b.C -= k.C || 0; R.litC[k.tile] += k.C || 0; return ` After ${k.runs} firings the walls cracked apart: "${k.name}" must be built again.`; }
+function kilnWorn(R, b, k) { if ((k.wear || 0) < 1) return ''; if (k.in) madeCrack(R, b, k); b.kilns = b.kilns.filter(x => x !== k); b.C -= k.C || 0; R.litC[k.tile] += k.C || 0; return ` After ${k.runs} firings the walls cracked apart: "${k.name}" must be built again.`; }
 function kilnBest(b) { let best = 0; for (const k of b.kilns || []) if (k.built && k.near && !k.spec.seal) best = Math.max(best, kPhysics(b, k.spec).T); return best; }
 // build: materials are taken now, the makers then spend days on it
 function kilnStart(R, b, S, name) {
@@ -15829,16 +15875,19 @@ function kilnStart(R, b, S, name) {
   return { ok: true, k };
 }
 function kilnBuildStep(R, b, cl) {
+  if ((b.kilns || []).some(k => k.in && !sbById(b, k.in))) b.kilns = b.kilns.filter(k => !k.in || sbById(b, k.in)); // the building over it is gone
   for (const k of b.kilns || []) {
     k.near = kNear(R, b, k);
     if (k.built || !kNear(R, b, k) || cl <= 0) continue;
     const w = Math.min(cl, k.left); k.left -= w; cl -= w;
-    if (k.left <= 1e-9) { k.built = true; const ph = kPhysics(b, k.spec); k.T = ph.T;
-      const u = b.kilnUsed = b.kilnUsed || {}; if (k.spec.tunnels || k.spec.blowers || k.spec.bellows) u.draft = 1; if (k.spec.blowers && knows(b, 'blowpipe')) u.blowpipe = 1; if (k.spec.tubes) u.tube = 1; if (k.spec.bellows) u.bellows = 1; if (k.spec.fuel === 'charcoal') u.charcoal = 1;
-      msg(R, `"${k.name}" is built. Fired with ${ph.fuel.name.toLowerCase()} it should reach about ${Math.round(ph.T / 10) * 10} °C.`, 'good'); }
+    if (k.left <= 1e-9) kilnReady(R, b, k);
   }
   return cl;
 }
+// finished: it can be fired from now on
+function kilnReady(R, b, k) { k.built = true; const ph = kPhysics(b, k.spec); k.T = ph.T;
+  const u = b.kilnUsed = b.kilnUsed || {}; if (k.spec.tunnels || k.spec.blowers || k.spec.bellows) u.draft = 1; if (k.spec.blowers && knows(b, 'blowpipe')) u.blowpipe = 1; if (k.spec.tubes) u.tube = 1; if (k.spec.bellows) u.bellows = 1; if (k.spec.fuel === 'charcoal') u.charcoal = 1;
+  msg(R, `"${k.name}" is built. Fired with ${ph.fuel.name.toLowerCase()} it should reach about ${Math.round(ph.T / 10) * 10} °C.`, 'good'); }
 // burn a load of fuel in the best kiln (used when the makers fire pottery)
 function kilnFuel(R, b) {
   let best = null, bt = 0; for (const k of b.kilns || []) if (k.built && kNear(R, b, k)) { const t = kPhysics(b, k.spec).T; if (t > bt) { bt = t; best = k; } }
@@ -17056,8 +17105,8 @@ function tqShape(p) {
   if (m === 'bark') return [[-28, -3.5], [28, -3.5], [28, 3.5], [-28, 3.5]];
   const strip = (L, h) => [[-L, -h], [L, -h], [L, h], [-L, h]];
   if (TQ_MAT[m] && TQ_MAT[m].plant) return strip(p.beaten ? 46 : 50, p.beaten ? 3.2 : 2.4);
-  if (m === 'reed') return strip(60, 2.2); if (m === 'sinew') return strip(34, 1.6); if (m === 'hide') return strip(44, 3); if (m === 'cord') return strip(p.px ? clamp(p.px / 2, 20, 130) : Math.min(80, 30 + 40 * (p.len || .6)), 1.6 + .5 * Math.min(3, p.ply || 1));
-  if (m === 'mat' || m === 'net') return strip(Math.min(70, 22 + 8 * (p.n || 4)), 3.5);
+  if (m === 'reed') return strip(60, 2.2); if (m === 'sinew') return strip(34, 1.6); if (m === 'hide') return strip(Math.min(120, 44 * (1 + .6 * ((p.sewn || 1) - 1))), 3); if (m === 'cord') return strip(p.px ? clamp(p.px / 2, 20, 130) : Math.min(80, 30 + 40 * (p.len || .6)), 1.6 + .5 * Math.min(3, p.ply || 1));
+  if (m === 'mat' || m === 'net') return strip(Math.min(p.sewn > 1 ? 110 : 70, 22 + 8 * (p.n || 4)), 3.5);
   if (m === 'basket') return [[-24, -18], [24, -18], [18, 14], [-18, 14]];
   if (m === 'clay') return p.shape === 'pot' ? [[-18, -16], [18, -16], [22, 4], [14, 14], [-14, 14], [-22, 4]] : ell(18 * sc, 12 * sc, 12, .12);
   if (m === 'resin') return ell(9, 6, 10, .15); if (m === 'charcoal') return ell(12, 8, 10, .2); if (m === 'bone') return [[-26, -3], [-22, -6], [22, -6], [26, -3], [26, 3], [22, 6], [-22, 6], [-26, 3]];
@@ -17093,7 +17142,7 @@ function tqHull(P) { const pts = P.slice().sort((a, b) => a[0] - b[0] || a[1] - 
 const tqStrokeLen = pts => { let L = 0; for (let k = 1; k < pts.length; k++) L += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return L; };
 function tqTurns(pts) { let a = 0, prev = null; for (let k = 1; k < pts.length; k++) { const dx = pts[k][0] - pts[k - 1][0], dy = pts[k][1] - pts[k - 1][1]; if (Math.hypot(dx, dy) < 2) continue; const th = Math.atan2(dy, dx);
     if (prev != null) { let d = th - prev; while (d > Math.PI) d -= 6.283; while (d < -Math.PI) d += 6.283; if (Math.abs(d) < 2.6) a += Math.abs(d); } prev = th; } return a / 6.283; }
-function tqReversals(pts) { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), ax = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys) ? 0 : 1; // along the main sweep: each time the hand turns back is a new row
+function tqReversals(pts, along) { const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]); let ax = Math.max(...xs) - Math.min(...xs) >= Math.max(...ys) - Math.min(...ys) ? 0 : 1; if (along != null) ax = along; // along the main sweep: each time the hand turns back is a new row
   const v = pts.map(q => q[ax]); let n = 0, dir = 0, ext = v[0]; for (const x of v) { if (dir >= 0 && x < ext - 8) { if (dir > 0) n++; dir = -1; ext = x; } else if (dir <= 0 && x > ext + 8) { if (dir < 0) n++; dir = 1; ext = x; } else if ((dir > 0 && x > ext) || (dir < 0 && x < ext)) ext = x; } return n; }
 // how well the twisting was done, from the stroke itself: it should run the whole length of the strands,
 // with turns close together and even (same spacing, same size). A sloppy scribble gives a loose, weak cord
@@ -17271,6 +17320,14 @@ function tqSim(b, t, ctx) {
         for (const C of things.concat([binder])) goneB(C, f);
         born1({ src: 'tool', mat: 'tool', parts, bind, glue: glue > 0 ? 1 : 0, binder: bm.mat, refs: [].concat(...things.concat([binder]).map(C => tqRefs(C.p))), mass: things.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
         r.res = 'tied'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
+      if (gst.k === 'sew') { // a thread drawn back and forth over the edge where sheets meet makes one bigger sheet of them; something sharp makes the holes
+        const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && !M.sheet; }).map(C => [C, tqInside(pts[0], polyOf(C)) ? 0 : Math.hypot(C.x - pts[0][0], C.y - pts[0][1])]).sort((x, y) => x[1] - y[1]).filter(x => x[1] < 40 || hitsStroke(polyOf(x[0]), pts)).map(x => x[0])[0];
+        const sheets = live().filter(C => (TQ_MAT[C.p.mat] || {}).sheet && C.p.mat !== 'net' && hitsStroke(polyOf(C), pts)), rev = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)), meets = sheets.length > 1 && sheets.every(C => sheets.some(D => D !== C && [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].some(([ox, oy]) => tqSAT(tqRot(C.shape, C.a, C.x + ox, C.y + oy), polyOf(D)))));
+        if (!binder || !meets || rev < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
+        const awl = live().some(C => C.p.point >= .3 || C.p.mat === 'bone' || C.p.edge >= .3) || sheets.every(C => C.p.mat === 'mat') ? 1 : SEW.awl, bs = binder.p.mat === 'cord' ? .5 + .5 * (binder.p.strength || .4) : clamp(tqFibre(binder.p) * (TQ_MAT[binder.p.mat].tough || .5) * 1.3, .1, 1);
+        const q = clamp(bs * clamp(rev / 6, .4, 1) * steady * awl, .05, 1), used = sheets.concat([binder]), [cx, cy] = centre(sheets), hide = sheets.some(C => C.p.mat === 'hide'); for (const C of used) goneB(C, f);
+        born1({ src: 'sewn', mat: hide ? 'hide' : 'mat', refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: sheets.reduce((a, C) => a + (C.p.n || 1), 0), sewn: sheets.reduce((a, C) => a + (C.p.sewn || 1), 0), smoked: hide ? sheets.reduce((a, C) => a + (C.p.smoked || 0), 0) / sheets.length : 0, q, shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
+        r.res = 'sewn'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'dig') { // scraping at the ground leaves a hollow: a pointed stick digs deep, an edge less, bare hands least
         if (!pts.some(q => q[1] >= TQ_GY - 12)) { r.res = r.res || 'none'; continue; }
         const tool = Math.max(10, ...live().map(C => C.p.point > .3 ? 22 + 14 * C.p.point : (TQ_MAT[C.p.mat] || {}).stone && C.p.edge > .2 ? 18 : C.p.mat === 'bone' ? 16 : 0));
@@ -17314,7 +17371,7 @@ function tqSim(b, t, ctx) {
   const pieces = Object.values(inPlay).concat(Object.values(born)), prods = [];
   for (const p of pieces) { if (p.gone) continue; const M = TQ_MAT[p.mat] || {};
     if (M.stone && p.mat !== 'find' && p.mat !== 'pyrite' && p.shape !== 'whole' && p.edge >= .2) prods.push(p); else if (M.wood && (p.point >= .3 || p.hardened >= .3)) prods.push(p);
-    else if (['cord', 'mat', 'net', 'basket', 'tool'].includes(p.mat) || (p.mat === 'clay' && (p.shape === 'pot' || p.fired) && !p.cracked) || (p.mat === 'resin' && p.molten && !p.flame) || (p.mat === 'hide' && p.smoked >= .3)) prods.push(p); }
+    else if (['cord', 'mat', 'net', 'basket', 'tool'].includes(p.mat) || (p.mat === 'clay' && (p.shape === 'pot' || p.fired) && !p.cracked) || (p.mat === 'resin' && p.molten && !p.flame) || (p.mat === 'hide' && (p.smoked >= .3 || p.sewn > 1))) prods.push(p); }
   const fire = pieces.some(p => p.flame && !p.fromFire); // flame that was made, not taken from a fire that already burned
   return { log, pieces, prods, fire, uses, ok: fire || prods.length > 0 };
 }
@@ -17326,7 +17383,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
   if (M.wood) { const h = p.hardened || 0; out.dig = Math.round((30 + 50 * p.point) * (1 + .3 * h)); out.pierce = Math.round(60 * p.point * clamp(p.len / .3, 0, 1) * (1 + .5 * h)); out.throw = Math.round(20 * clamp(p.len / .3, 0, 1)); }
   if (p.mat === 'cord') out.bind = Math.round(100 * (p.strength || .3));
   if (p.mat === 'mat') out.cover = Math.round(75 * (p.q || .4)); if (p.mat === 'net') out.net = Math.round(85 * (p.q || .4)); if (p.mat === 'basket') out.contain = Math.round(80 * (p.q || .4));
-  if (p.mat === 'clay') out.contain = p.shape === 'pot' ? (p.fired ? 85 : 25) : 0; if (p.mat === 'resin' && p.molten) out.bind = 35; if (p.mat === 'hide') out.cover = Math.round(55 + 40 * (p.smoked || 0));
+  if (p.mat === 'clay') out.contain = p.shape === 'pot' ? (p.fired ? 85 : 25) : 0; if (p.mat === 'resin' && p.molten) out.bind = 35; if (p.mat === 'hide') out.cover = Math.round(Math.min(100, 55 + 40 * (p.smoked || 0) + (p.sewn > 1 ? 25 * (p.q || .4) : 0)));
   if (p.mat === 'tool' && p.parts) { // what tied-together things do: a head on a handle chops, pierces or pounds; how firmly it is tied sets how hard it can be used
     const wd = p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).sort((x, y) => (y.len || 0) - (x.len || 0))[0], heads = p.parts.filter(q => (TQ_MAT[q.mat] || {}).stone || q.mat === 'bone'), bind = p.bind || .3;
     if (wd && heads.length) { const half = Math.min(220, wd.len * 145) / 2, c = Math.cos(wd.a || 0), sn = Math.sin(wd.a || 0), handle = clamp(wd.len / .6, .3, 1.4);
@@ -17338,8 +17395,8 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
     else if (p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).length >= 2) out.build = Math.round(60 * bind); }
   return out; }
 function tqProdName(p) { const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
-  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
-  if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return 'Smoked hide';
+  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
+  if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
   if ((p.mat === 'stick' || p.mat === 'pole') && p.hardened >= .3 && p.point >= .3) return p.mat === 'pole' ? 'Fire-hardened spear' : 'Fire-hardened point';
   if (p.shape === 'flake') return p.thin > .7 ? `Thin ${S.toLowerCase()} flake` : `${S} flake`; if (p.shape === 'core') return p.mat === 'cobble' ? 'Cobble chopper' : 'Flint core';
@@ -17364,7 +17421,7 @@ function tqApply(R, b, t, out, who) {
       const props = { cls: cls(p), mass: p.mass, len: p.len, edge: p.edge, point: p.point, caps, C: c, tq: t.id,
         dur: M.stone ? clamp((M.tough || .5) * (.55 + .45 * Math.min(1, p.mass / .25)), .15, 1) : p.mat === 'tool' ? clamp(.25 + .7 * (p.bind || .3), .15, 1) : p.mat === 'cord' ? clamp(p.strength || .3, .1, 1) : p.mat === 'clay' ? (p.fired ? .5 : .12) : clamp((M.tough || .45) * (1 + .4 * (p.hardened || 0) + .5 * (p.smoked || 0)), .1, 1) };
       if (p.mat === 'cord') { props.isCord = 1; props.cordS = p.strength; } if (p.mat === 'mat') props.cover = .8; if (p.mat === 'net') { props.net = .8; props.isCord = 0; } if (p.mat === 'basket') props.contain = .7;
-      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.mat === 'hide') { props.cover = .9; props.scraped = 1; }
+      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
       if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 };
       else { const n = Math.min(8, d.n || 1); for (const cap in props.caps) d.props.caps[cap] = Math.round(((d.props.caps[cap] || 0) * n + props.caps[cap]) / (n + 1)); d.n = n + 1; props.C = d.props.C; d.props.edge = props.edge; d.props.mass = props.mass; }
       addItem(b, key, 1); made.push(key);
@@ -17736,7 +17793,7 @@ function shFrame(d, caps) {
   return { stand, why, faces, cl, top };
 }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
-function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / ((SH_COVER[m] || SH_COVER.stick).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
+function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / (coverOf(m).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
 function shJudge(d, caps, site) { // d.fc: how whole each covered face still is (1 when new); site: the ground it stands on
   const F = shFrame(d, caps), standing = d.parts.filter(p => p.k !== 'tie' && F.stand.get(p)), frameN = d.parts.filter(p => p.k !== 'tie').length;
   const pts = []; for (const p of standing) { if (p.k === 'hoop') pts.push([p.x, p.y], [p.x2, p.y2]); else if (p.k === 'ridge') { for (const e of [p.a, p.b]) if (e[2] < .25) pts.push([e[0], e[1]]); } else pts.push([p.x, p.y]); }
@@ -17745,7 +17802,7 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   let roof = 0, wall = 0, ins = 0, insW = 0, H = 0; const cov = d.cov || {};
   for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); if (!f.over.some(g => (cov[g.key] || []).length)) roof += f.proj * t; H = Math.max(H, f.hmax);
     const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
-    if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).ins, 0)) * f.area; insW += f.area; } }
+    if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + coverOf(m).ins, 0)) * f.area; insW += f.area; } }
   const rain = foot > .3 ? clamp(roof / foot, 0, 1) : 0, encl = perim > 0 ? clamp(wall / perim, 0, 1) : 0;
   const head = clamp((H - .5) / 1.1, 0, 1), upper = F.faces.reduce((a, f) => a + (f.slope < .3 && (cov[f.key] || []).length && f.over.some(g => (cov[g.key] || []).length && g.hmax - f.mid[2] > .7) ? f.proj : 0), 0), // a covered floor under another roof is one more place to sleep
     sleepers = Math.floor((foot * head + upper * .8) * (.35 + .65 * rain) / 1.5 + 1e-6);
@@ -17764,8 +17821,8 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
 function shCost(d, caps) {
   const F = shFrame(d, caps), need = {}; let work = 0; const add = (k, n) => { need[k] = (need[k] || 0) + n; };
   for (const p of d.parts) { if (p.k === 'pole' || p.k === 'hoop') add('pole', 1); else if (p.k === 'log') add('log', 1); else if (p.k === 'ridge') add(p.m || 'pole', 1); else if (p.k === 'tie') add('tie', 1); work += SH_WORK[p.k] || .3; }
-  for (const f of F.faces) for (const m of (d.cov || {})[f.key] || []) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area)); add(m, n); work += .2 * n; }
-  if (typeof FITS !== 'undefined') for (const x of d.fits || []) { const T = FITS[x.f]; if (!T) continue; for (const k in T.need) add(k, T.need[k]); work += T.work; } // what is put inside
+  for (const f of F.faces) for (const m of (d.cov || {})[f.key] || []) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area)); add(m, n); work += .2 * n; }
+  for (const x of d.fits || []) { const T = fitOf(x.f); if (!T) continue; for (const k in T.need) add(k, T.need[k]); work += T.work; } // what is put inside
   return { need, work };
 }
 function shTieItem(b) { const c = typeof bestCord === 'function' && bestCord(b); return c || ((b.items.sinew || 0) >= 1 ? 'sinew' : (b.items.bark || 0) >= 1 ? 'bark' : null); }
@@ -17775,7 +17832,7 @@ function shMissing(b, d) { const { need } = shCost(d, b.caps), out = {};
 function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stringify([d.parts, d.cov]) !== d.councilV; } // fittings can be changed any time
 function shState(d) { if (d.ext) return 'yes'; /* adding on to what already stands needs no new council */ if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
 // building it, piece by piece, and living in it: see build.js
-function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).dur, 0) / L.length : .3; }
+function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + coverOf(m).dur, 0) / L.length : .3; }
 // ---------------------------------------------------------------- what is missing gets made
 // When a building (or a method the makers keep going) needs something, the band works out by itself how to get it:
 // gather it, or make it by a method they already know, down to the raw materials and the tools that takes. They make
@@ -17788,10 +17845,12 @@ const SUP_HUNT = ['hide', 'sinew', 'bone'];
 const matFound = (b, k) => !RAW[k] || matState(b, k) >= 1 || (b.items[k] || 0) >= 1;
 const supTieKnown = b => !!shTieItem(b) || ['bark', 'sinew'].some(k => matFound(b, k)) || Object.keys(FIBRE_PLANTS).some(k => (RAW[k].cord || 0) >= .5 && matFound(b, k)) || supWays(b, p => p.cord > 0).length > 0;
 const SUP = { depth: 5, tries: 3, every: 3 }; // tries: how many a maker can make in a day
-function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
+// what only has to lie at hand, and is still there afterwards: the bone that makes the holes, the stone that beats the stems
+function supTools(s) { const used = new Set([].concat(...s.prods.map(p => tqRefs(p))).map(tqBase)); return Object.fromEntries(s.pieces.filter(p => { const k = tqBase(p.id || ''); return s.uses[k] && !used.has(k) && !p.flame && !p.ember && !p.burnt && !p.ash && p.mat !== 'root'; }).map(p => [tqBase(p.id), 1])); }
+function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, tools: supTools(s), prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p), cover: madeCover(p), fit: madeFit(p, tqKey(t, p), tqProdName(p)) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
 // every accepted way of making something that passes the test, and who can do it: bench methods and older designs alike
 function supWays(b, test) {
-  const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
+  const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, tools: I.tools, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
   for (const k in b.designs) { const d = b.designs[k]; if (d.bench || d.tq || !d.design || !d.props) continue; if (test({ key: k, cord: d.props.isCord ? d.props.cordS || .3 : 0, caps: d.props.caps || {} })) out.push({ d, key: k, name: d.name, uses: evaluate(b, d.design).uses, per: 1, ok: !!d.agreed }); }
   return out.sort((x, y) => y.ok - x.ok); }
 // why the gatherers cannot bring it, when they know what it is for
@@ -17823,7 +17882,7 @@ function supNeed(R, b, k, n, P, path) {
 function supMake(R, b, w, n, P, path) {
   if (path.includes(w.key)) return { how: 'no', why: 'it takes too many steps' }; const p = supMaker(b, w); if (!p) return { how: 'no', why: 'nobody left knows how', name: w.name };
   if (w.t && !tqPlaceOk(R, b, w.t.place)) return { how: 'no', why: 'it needs a flat stone near camp', name: w.name };
-  const runs = Math.ceil(n / Math.max(1, w.per)), from = []; for (const u in w.uses) { if (RAW[u] && matState(b, u) < 3 && growsHere(R, u)) supKnow(R, b, u); const r = supNeed(R, b, u, w.uses[u] * runs, P, path.concat(w.key)); if (r.how === 'no') return Object.assign({ name: w.name }, r, { of: u }); if (RAW[u]) from.push(u); }
+  const runs = Math.ceil(n / Math.max(1, w.per)), from = []; for (const u in w.uses) { if (RAW[u] && matState(b, u) < 3 && growsHere(R, u)) supKnow(R, b, u); const r = supNeed(R, b, u, w.uses[u] * (w.tools && w.tools[u] ? 1 : runs), P, path.concat(w.key)); if (r.how === 'no') return Object.assign({ name: w.name }, r, { of: u }); if (RAW[u]) from.push(u); }
   P.make.push({ w, n: runs, key: w.key, pid: p.id }); return { how: 'make', name: w.name, pid: p.id, from }; }
 function supMaker(b, w) { const ps = (w.t ? tqKnowers(b, w.t) : b.people.filter(p => p.age >= 12)).filter(p => p.health > .35 && !(p.ord && p.ord.kind !== 'build')); return ps[0] || null; }
 // an accepted plan or method says what a thing is good for, so they know what to look for
@@ -17916,16 +17975,17 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
     if (p.k === 'tie') { add({ t: 'part', p, w, ph: 4, need: ties++ % 3 ? {} : { tie: 1 } }); continue; } // one length of cord lashes three joints
     const onRidge = (p.k === 'pole' || p.k === 'log') && p.ap && ridges.some(r => shSegDist(p.ap, r.a, r.b)[0] < .4);
     add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 + Math.min(.9, Math.min(p.a[2], p.b[2]) * .2) : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
-  F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[L[k]] || SH_COVER.stick).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
-  (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = FITS[f.f]; if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
+  F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / coverOf(L[k]).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
+  (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = fitOf(f.f); if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
   return out.sort((a, c) => a.ph - c.ph); }
 // what mending takes: only the open or worn faces (all of them, or the ones asked for), and poles that fell
 function sbMendSteps(s, caps, keys) {
   const out = [], add = o => out.push(Object.assign({ st: 0, need: {} }, o));
   if (!keys) for (const p of s.parts) if ((s.down || {})[p.id]) add({ t: 'raise', id: p.id, w: .3, ph: 1 });
   for (const f of shFrame({ parts: s.parts, cov: s.cov }, caps).faces) { const L = s.cov[f.key] || [], c = sbHeld(s, f.key); if (!L.length || c >= SB.worn || (keys && !keys.includes(f.key))) continue; const need = {}; let w = 0;
-    for (const m of L) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
+    for (const m of L) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
     add({ t: 'patch', key: f.key, need, w, ph: 5 }); }
+  if (!keys) (s.fits || []).forEach((x, i) => { const T = x.out && fitOf(x.f); if (T) add({ t: 'refit', id: 'fit' + i, i, w: T.work, ph: 10, need: Object.assign({}, T.need) }); }); // a fire pit that cracked is built up again
   return out; }
 const sbHeld = (s, k) => s.fc && s.fc[k] != null ? s.fc[k] : 1;
 function sbNeed(todo) { const n = {}; for (const t of todo || []) if (t.st !== 2 && !t.have) for (const k in t.need) n[k] = (n[k] || 0) + t.need[k]; return n; }
@@ -18005,7 +18065,7 @@ function sbWork(R, b) {
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
-  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') s.fits.push(t.f);
+  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { s.fits[t.i].out = 0; madeLight(R, b, s, s.fits[t.i], t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
@@ -18025,16 +18085,17 @@ function sbWarmth(R, b) { if (R.cave && R.cave[b.camp]) return .6; let n = 0, w 
 function sbSide(J, f) { const c = J.hull.length ? [J.hull.reduce((a, p) => a + p[0], 0) / J.hull.length, J.hull.reduce((a, p) => a + p[1], 0) / J.hull.length] : [0, 0], d = [f.mid[0] - c[0], f.mid[1] - c[1]], l = Math.hypot(...d) || 1; return (d[0] * SH_WEST[0] + d[1] * SH_WEST[1]) / l; } // 1 faces the wind, -1 away from it
 const sbSideName = v => v > .5 ? 'the windward side' : v < -.5 ? 'the sheltered side' : 'a flank';
 const SB_GRIP = { hide: .74, bark: .6, reed: .5, grass: .42, stick: .4 }; // how well a cover holds on in the wind
-function sbRip(R, b, s, key) { if (!(sbHeld(s, key) > 0)) return; const f = shFrame({ parts: s.parts, cov: s.cov }, b.caps).faces.find(f => f.key === key); let C = 0; if (f) for (const m of s.cov[key] || []) C += Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area)) * itemC(b, m);
+function sbRip(R, b, s, key) { if (!(sbHeld(s, key) > 0)) return; const f = shFrame({ parts: s.parts, cov: s.cov }, b.caps).faces.find(f => f.key === key); let C = 0; if (f) for (const m of s.cov[key] || []) C += Math.max(1, Math.ceil(f.area / coverOf(m).area)) * itemC(b, m);
   C = Math.min(C, s.C); s.C -= C; b.C -= C; R.litC[s.tile] += C; s.fc[key] = 0; } // blown away: it rots somewhere in the grass
 function sbStorm(R, b, W) {
   for (const s of b.shelters || []) { const near = shNear(R, s, b.camp), g = s.site || { shield: 0 }, J = shJudge(sbAlive(s), b.caps, g), wind = W * (1 - .65 * g.shield); let torn = [], worn = 0;
-    J.F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || !(sbHeld(s, f.key) > 0)) return; const v = sbSide(J, f), top = L[L.length - 1], hold = (SB_GRIP[top] || .4) + .07 * Math.min(2, L.length - 1) + .45 * ((s.q || .5) - .5) - .25 * (1 - sbHeld(s, f.key));
+    J.F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || !(sbHeld(s, f.key) > 0)) return; const v = sbSide(J, f), top = L[L.length - 1], hold = Math.max(...L.map(m => (MADE.cov[m] || {}).kind === 'net' ? MADE.cov[m].grip : 0), SB_GRIP[top] || coverOf(top).grip || .4) + .07 * Math.min(2, L.length - 1) + .45 * ((s.q || .5) - .5) - .25 * (1 - sbHeld(s, f.key));
       const m = wind * (.5 + .6 * Math.max(0, v)) - hold + (hash2(R.day + n, s.uid, 511) - .5) * .3; if (m > .12) { sbRip(R, b, s, f.key); torn.push(v); } else if (m > 0) { s.fc[f.key] = sbHeld(s, f.key) * .6; worn++; } });
     let fell = 0; const hold = .55 + .45 * (s.q || .5) - (J.wob ? .2 : 0); if (wind > hold) for (const p of s.parts) if (p.k !== 'tie' && !s.down[p.id] && fell < 2 && hash2(p.id, R.day, 512) < (wind - hold) * 1.6) { s.down[p.id] = 1; fell++; }
     if (!torn.length && !worn && !fell) continue; s.v = (s.v || 0) + 1; sbRefresh(b, s); if (!near) continue; s.hit = R.day;
     msg(R, torn.length ? `The storm tore ${sbName(s)} open on ${sbSideName(Math.max(...torn))}. The rain comes in there until someone mends it.` : fell ? `The storm knocked down part of the frame of ${sbName(s)}.` : `The storm pulled at the covers of ${sbName(s)}. It still holds, but it is worn.`, 'warn'); } }
 function shStep(R, b) {
+  madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
   supStep(R, b); sbWork(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
@@ -18067,7 +18128,7 @@ const FITS = {
 };
 // what kind of place the fittings make, in the people's words (the strongest discipline wins)
 const SHOP_NAME = { fire: 'Fire house', hunt: "Hunters' lodge", craft: "Makers' workshop", music: 'Song house', story: 'Song house', spirit: 'Spirit house', gather: 'Store house' };
-function fitDiscs(fits) { const out = {}; for (const f of fits || []) { const F = FITS[f.f]; if (!F) continue; for (const d in F.disc) out[d] = (out[d] || 0) + F.disc[d]; } return out; }
+function fitDiscs(fits) { const out = {}; for (const f of fits || []) { const F = fitOf(f.f); if (!F || f.out) continue; for (const d in F.disc) out[d] = (out[d] || 0) + F.disc[d]; } return out; }
 function shopName(fits) { const D = fitDiscs(fits), ks = Object.keys(D).sort((a, b) => D[b] - D[a]); return ks.length ? SHOP_NAME[ks[0]] : ''; }
 // the bonus a worker of discipline d gets from the workshops standing at camp (0 .. .5); only as many as there is room for
 function shopBonus(b, p, d) {
@@ -18078,7 +18139,50 @@ function shopBonus(b, p, d) {
 const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', fish: 'hunt', craft: 'craft', fire: 'fire' })[q.role] || null;
 // evenings at a song house or spirit house: drumming, telling and rites there train those who take part
 function shopEvening(R, b) { if (typeof workXp !== 'function') return; if (hasFit(b, 'drum')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (hasFit(b, 'post')) workXp(R, b, 'spirit', 1, .6); }
-function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => x.f === f)); }
+function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
+// ---------------------------------------------------------------- what the band's own ways of doing things give to a building
+// A method worked out at the bench and accepted at the council is a building material like any other: a woven mat, hides stitched
+// or smoked, a net to hold straw down, baskets and pots to store things in. The player's own fire pits can go inside too.
+// How good each one is follows from how it was made, never from its name. The people make what is missing by themselves (supply.js).
+let MADE = { cov: {}, fit: {} }; // of the band that is played; what a method once gave stays known, because buildings still stand with it
+const coverOf = m => SH_COVER[m] || MADE.cov[m] || SH_COVER.stick;
+const fitOf = f => FITS[f] || MADE.fit[f] || null;
+const fitIs = (x, f) => !x.out && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again
+const SEW = { awl: .6 }; // stitching without anything sharp to make the holes
+// the cover a made thing gives (p as it comes out of tqSim), or null
+function madeCover(p) {
+  const q = p.q || .4, n = p.sewn || 1, src = tqBase((p.refs || [])[0] || p.src || '');
+  if (p.mat === 'hide') return { kind: 'hide', need: 1, ins: Math.min(1, .8 + .1 * (p.smoked || 0) + (n > 1 ? .1 : 0)), area: 1.4 * n * (n > 1 ? .93 : 1), dur: Math.min(1, .75 + .2 * (p.smoked || 0) + (n > 1 ? .1 * q : 0)), grip: n > 1 ? .76 + .16 * q : .78, sewn: n, smoked: p.smoked || 0 };
+  if (p.mat === 'mat') return { kind: 'mat', need: q >= .6 ? 1 : q >= .15 ? 2 : 3, ins: .5 + .2 * q, area: n > 1 ? 1.2 * n : clamp(.3 * (p.n || 3), .9, 1.8), dur: .4 + .5 * q, grip: .5 + .25 * q, sewn: n, src };
+  if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
+  return null; }
+function madeFit(p, key, name) {
+  if (p.mat === 'basket') return { name: 'Own baskets', kind: 'basket', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: .25 + .15 * (p.q || .4) }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
+  if (p.mat === 'clay' && p.shape === 'pot') return { name: 'Own pots', kind: 'pot', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: p.fired ? .4 : .28 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
+  return null; }
+// a fire pit the player designed (kiln.js), as something that can stand inside a building
+const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));
+function madePit(b, S, name) {
+  if (S.base === 'open' && S.wall === 'none') return ''; const key = pitKey(S), c = kCost(b, S), need = {}; for (const k in c.items) { const it = k === 'cord' || cordOf(b, k) > 0 ? 'tie' : k; need[it] = (need[it] || 0) + c.items[k]; }
+  const T = kPhysics(b, S).T; madeOf(b).fit[key] = { name: name || 'Fire pit', spec: Object.assign({}, S), like: 'hearth', need, work: Math.max(.3, c.days), disc: Object.assign({ fire: .35 }, T >= 600 ? { craft: .2 } : {}), T: Math.round(T / 10) * 10, fx: 'keeps a fire with less wood, cooks, smokes' }; return key; }
+function madeOf(b) { if (!b.made) b.made = { cov: {}, fit: {} }; return (MADE = b.made); }
+// look again at everything the band can make. st: 'yes' ready to build with, 'new' done once but not accepted by the council yet
+function madeLearn(b) {
+  const M = madeOf(b), now = new Set(); for (const k in M.cov) M.cov[k].st = 'old'; for (const k in M.fit) if (!M.fit[k].spec) M.fit[k].st = 'old';
+  for (const t of b.techs || []) { if (!t.steps.length || !(t.who || tqAccepted(t))) continue; const st = tqAccepted(t) ? 'yes' : 'new';
+    for (const p of supTech(b, t).prods) { if (p.cover) M.cov[p.key] = Object.assign({}, p.cover, { name: p.name, st }); if (p.fit) M.fit[p.key] = Object.assign({}, p.fit, { st }); } }
+  for (const k in b.designs) { const d = b.designs[k], p = d.props; if (d.bench || d.tq || !p || !d.design || p.cls === 'tool' || !((p.cover || 0) >= .7)) continue; // things worked out by hand, before there were methods
+    const hide = !!p.scraped, src = (d.design.parts[0] || {}).src; M.cov[k] = Object.assign(hide ? { kind: 'hide', need: 1, ins: .85, area: 1.4, dur: .85, grip: .76, sewn: 1, smoked: .2 } : p.net ? { kind: 'net', need: 1e9, ins: 0, area: 2, dur: .7, grip: .9 } : { kind: 'mat', need: 2, ins: .55, area: 1.2, dur: .55, grip: .6, sewn: 1, src }, { name: d.name, st: d.agreed ? 'yes' : 'new' }); }
+  for (const k of b.kilns || []) if (k.built && !k.in && !M.fit[pitKey(k.spec)]) madePit(b, k.spec, k.name);
+  return M; }
+const madeList = (b, w) => { const M = madeLearn(b)[w]; return Object.keys(M).filter(k => M[k].st !== 'old'); };
+const coverKnown = (b, m) => SH_COVER[m] ? matFound(b, m) : !!(MADE.cov[m] && MADE.cov[m].st === 'yes');
+// a fire pit inside is finished: from now on it can be fired like any other
+function madeLight(R, b, s, x, C) { const F = fitOf(x.f); if (!F || !F.spec) return; const k = { id: 'k' + (b.nextId++), name: F.name, spec: Object.assign({}, F.spec), tile: s.tile, left: 0, built: false, C: 0, day: R.day, runs: 0, near: true, in: s.uid, part: C || 0 };
+  x.kiln = k.id; (b.kilns = b.kilns || []).push(k); kilnReady(R, b, k); }
+// cracked: what it was made of goes back to the ground, and the place stays empty until it is mended
+function madeCrack(R, b, k) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x) return; x.out = 1; x.kiln = null; const C = Math.min(k.part || 0, s.C); s.C -= C; b.C -= C; R.litC[s.tile] += C; s.v = (s.v || 0) + 1; }
+if (typeof module !== 'undefined') module.exports = { madeLearn, madePit };
 // ---------------------------------------------------------------- big game and the ways of the hunt
 // Mammoths walk the cold valleys in small herds: a mountain of meat, hide, sinew and bone, but a single hunter who
 // goes near one is trampled. Only many hunters together, with a plan, bring one down. Plans are ideas: a hunter who
@@ -18435,7 +18539,7 @@ const WET = { roof: 40, baskets: 120, heat: .45, max: 1.3, dry: .025, roofDry: .
 function wetOf(b) { return b.wet || (b.wet = { stick: 0, log: 0, prev: {}, ground: 0 }); }
 function wetN(b, k) { return Math.min(b.items[k] || 0, b.wet && b.wet[k] || 0); }
 function dryRoof(R, b) { return (R.cave && R.cave[b.camp]) ? null : (b.shelters || []).filter(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5); } // null: a cave, room for everything
-function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.reduce((n, s) => n + WET.roof + (s.fits || []).filter(f => f.f === 'baskets').length * WET.baskets, 0) : 1e9; }
+function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.reduce((n, s) => n + WET.roof + (s.fits || []).filter(f => fitIs(f, 'baskets')).length * WET.baskets, 0) : 1e9; }
 function fuelWet(b) { let n = 0; for (const k in FUELWOOD) n += wetN(b, k) * FUELWOOD[k].u; return n; } // wet firewood, in branches' worth
 function fuelGood(b) { return fuelHeld(b) - fuelWet(b) * (1 - WET.heat); } // what all the firewood is worth as heat
 function woodOpen(R, b) { let room = woodRoom(R, b), out = 0; for (const k in FUELWOOD) { const n = b.items[k] || 0, f = FUELWOOD[k], inn = Math.min(n, room / f.room); room -= inn * f.room; out += (n - inn) * f.u; } return out; }
@@ -18473,7 +18577,7 @@ function haulStep(R, b) { for (const k in b.haul || {}) if (R.day - b.haul[k].t 
 function heapOf(b, k) { let n = b.items[k] || 0; for (const r in b.haul || {}) n -= b.haul[r].it[k] || 0; return Math.max(0, n); }
 // ---- dry grass rots in the rain unless it lies under a roof
 const HAY = { roof: 20, baskets: 40, rain: 2, rot: .05 }; // bundles one tight shelter keeps dry, bundles a storage corner adds, mm that wets the heap, share lost per wet tick
-function hayRoom(R, b) { if (R.cave && R.cave[b.camp]) return 1e9; let n = 0; for (const s of b.shelters || []) if (s.here && !s.isNew && s.cond > .4 && s.rain >= .5) n += HAY.roof + (s.fits || []).filter(f => f.f === 'baskets').length * HAY.baskets; return n; }
+function hayRoom(R, b) { if (R.cave && R.cave[b.camp]) return 1e9; let n = 0; for (const s of b.shelters || []) if (s.here && !s.isNew && s.cond > .4 && s.rain >= .5) n += HAY.roof + (s.fits || []).filter(f => fitIs(f, 'baskets')).length * HAY.baskets; return n; }
 function hayStep(R, b) {
   const n = b.items.grass || 0, room = hayRoom(R, b), out = Math.max(0, n - room); b.hayOut = out; if (b.trek || out < 1 || rainHere(R) < HAY.rain) return;
   const lost = useItem(b, 'grass', out * HAY.rot); R.litC[b.camp] += lost * RAW.grass.C; b.hayLost = (b.hayLost || 0) + lost;
@@ -19559,7 +19663,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
-  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i) drawKilnMap(g, k, cx, cy, z, t);
+  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) drawKilnMap(g, k, cx, cy, z, t);
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
 }
 function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side of the hearth; it glows for a day after a firing
@@ -19662,7 +19766,7 @@ const FIND_NAME = { ochre: 'Red ochre', pyrite: 'Firestone (pyrite)', fungus: 'T
 function itemName(k) {
   if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
   if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
-  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : k;
+  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k;
 }
 function refreshPanels(force) {
   if (!R) return;
@@ -20756,15 +20860,15 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
     g.stroke(); g.restore(); }
   const holes = (f, pts, c) => { poly(pts); g.save(); g.clip(); const n = Math.round((.8 - c) * 9), salt = f.key.length + f.key.charCodeAt(f.key.length - 1); // worn through
     for (let q = 0; q < n; q++) { const u = hash2(q, s.uid || 0, 41 + salt), v = hash2(s.uid || 0, q, 43 + salt), i = q % (pts.length - 1), at = j => pts[0][j] + (pts[i + 1][j] - pts[0][j]) * u * .9 + (pts[(i + 2) % pts.length][j] - pts[0][j]) * v * .4; g.fillStyle = 'rgba(22,14,8,.72)'; g.beginPath(); g.ellipse(at(0), at(1), k * (.1 + .16 * u), k * (.08 + .12 * v), u * 3, 0, 7); g.fill(); } g.restore(); };
-  const cover = (f, L, c, grow) => { const pts = f.pts.map(P), m = L[L.length - 1];
+  const cover = (f, L, c, grow) => { const pts = f.pts.map(P);
     items.push([pts.reduce((a, q) => a + q[2], 0) / pts.length, () => { g.save(); if (grow < 1) { const y1 = Math.max(...pts.map(q => q[1])), y0 = Math.min(...pts.map(q => q[1])), x0 = Math.min(...pts.map(q => q[0])); g.beginPath(); g.rect(x0 - 2, y1 - (y1 - y0) * grow, 1e4, 1e4); g.clip(); } // a new cover goes on from the bottom up
-      g.fillStyle = (SH_COL[m] || SH_COL.stick)[0]; poly(pts); g.fill(); if (z >= 40) shTexture(g, pts, m, L.length); const sh = shShade(f); if (sh) { poly(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); }
+      coverPaint(g, pts, L, z >= 40); const sh = shShade(f); if (sh) { poly(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); }
       if (c < .75) holes(f, pts, c); poly(pts); g.strokeStyle = 'rgba(40,25,10,.35)'; g.lineWidth = 1; g.stroke(); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
     if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
-  if (z >= 30) for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => shIcon(g, 'f_' + x.f, A[0], A[1] - k * .25, k * .3 / 12)]); } // what is inside, seen through the open side
+  if (z >= 30) for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, k * .6, performance.now() / 1000)]); } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
     g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }
@@ -20869,6 +20973,7 @@ function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineC
 // draw the icon for any key into a box of size s at (0,0)
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
 function drawIcon(g, k, s) {
+  if (madeIcon(g, k, s)) return; // what a method makes to cover with
   const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
   const shade = (x, y, rx, ry) => blob(g, x, y, rx, ry, 'rgba(0,0,0,.25)');
@@ -21065,7 +21170,7 @@ function renderKiln() {
     h = `<h3>Build it at camp</h3><input id="kName" placeholder="Name it (e.g. pottery pit)" value="${esc(K.name)}" maxlength="28">`;
     h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} for the makers.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
     if (pr.length) h += `<p class="kprob">${pr.map(esc).join('<br>')}</p>`; else if (short.length) h += `<p class="kprob">Short of ${short.map(([k]) => esc(itemName(k).toLowerCase())).join(', ')}. Ask gatherers for more in the Stores window.</p>`;
-    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
+    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><button class="big" id="kKeep" ${pr.length || S.base === 'open' && S.wall === 'none' ? 'disabled' : ''}>Put it inside a building</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
   } else if (!sel.built) h = `<h3>Being built</h3><p>The makers need ${dur(sel.left)} more${b.jobs.craft ? '' : ', but nobody is assigned to make things'}.</p>`;
   else {
     const loads = kLoads(b), L0 = loads.find(x => x.k === K.load) ? K.load : ''; K.load = L0;
@@ -21079,6 +21184,7 @@ function renderKiln() {
   $('kAct').querySelectorAll('[data-load]').forEach(x => { if (x.dataset.load) x.prepend(iconCanvas(x.dataset.load, 40)); x.onclick = () => { K.load = x.dataset.load; K.n = x.dataset.load === 'stick' ? 20 : x.dataset.load.startsWith('f:') ? 2 : 1; renderKiln(); }; });
   if ($('kName')) $('kName').oninput = e => { K.name = e.target.value; };
   if ($('kBuild')) $('kBuild').onclick = () => { const r = kilnStart(R, b, Object.assign({}, S), (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); if (!r.ok) return toast(r.text); K.sel = r.k.id; K.name = ''; renderKiln(); refreshPanels(true); };
+  if ($('kKeep')) $('kKeep').onclick = () => { const key = madePit(b, S, (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); K.name = ''; const id = K.back; K.back = null; closeKiln(); openShelter(id || undefined); ui.sh.mode = 'fit'; ui.sh.fit = key; renderShelter(); toast('Now tap the ground inside the building to put it there.'); };
   if ($('kN-')) { $('kN-').onclick = () => { K.n = Math.max(1, K.n - (K.load === 'stick' ? 10 : 1)); renderKiln(); }; $('kN+').onclick = () => { K.n += K.load === 'stick' ? 10 : 1; renderKiln(); }; }
   if ($('kFire')) $('kFire').onclick = () => { const r = kilnRun(R, b, sel, K.load || null, K.n); if (!r.ok) return toast(r.text); kFlash = performance.now(); renderKiln(); refreshTalk(true); };
 }
@@ -22153,6 +22259,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'grit': case 'crumble': g.fillStyle = '#c2bcae'; for (let i = 0; i < 7; i++) g.fillRect(-10 + hash2(i, 1, 2) * 20, -6 + hash2(i, 3, 2) * 14, 2.5, 2.5); break;
     case 'shavings': case 'peel': g.strokeStyle = '#d8b884'; g.lineWidth = 2; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(-8 + i * 8, 0, 4, 0, 5); g.stroke(); } break;
     case 'smooth': g.strokeStyle = '#d8d2c2'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 4); g.lineTo(12, 4); g.stroke(); break;
+    case 'sewn': g.fillStyle = '#a77b52'; g.fillRect(-12, -9, 11, 18); g.fillRect(1, -9, 11, 18); g.strokeStyle = '#efe2c4'; g.lineWidth = 2; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(-5, k * 6 + 2); g.lineTo(5, k * 6 - 2); g.stroke(); } break;
     case 'cord': case 'tied': g.strokeStyle = '#d8b884'; g.lineWidth = 3; g.beginPath(); for (let k = 0; k <= 20; k++) { const xx = -12 + k * 1.2, yy = Math.sin(k * 1.2) * 3; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); if (res === 'tied') { g.fillStyle = '#9a9488'; g.beginPath(); g.arc(8, -6, 5, 0, 7); g.fill(); } break;
     case 'mat': case 'net': case 'basket': g.strokeStyle = '#d8b884'; g.lineWidth = 1.5; for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 4, -10); g.lineTo(k * 4, 10); g.moveTo(-10, k * 4); g.lineTo(10, k * 4); g.stroke(); } break;
     case 'dig': g.fillStyle = '#2a2018'; g.beginPath(); g.moveTo(-12, -2); g.quadraticCurveTo(0, 16, 12, -2); g.fill(); break;
@@ -22169,8 +22276,8 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'dig', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
-const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', dig: '#e0a070' };
+const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'sew', 'dig', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
+const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
 function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
@@ -22209,7 +22316,8 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
     else if (TQ_MAT[m] && TQ_MAT[m].plant) { if (p.retted) { g.fillStyle = 'rgba(70,60,30,.45)'; path(); g.fill(); } if (p.beaten) { g.strokeStyle = '#e8dcb0'; g.lineWidth = .8; for (let k = -46; k < 46; k += 3) { const q = tqRot([[k, -3], [k + 2, 3]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } } }
     else if (m === 'reed') { g.fillStyle = '#6e7a38'; for (let k = -50; k < 60; k += 22) { const q = tqRot([[k, 0]], a, x, y)[0]; g.fillRect(q[0] - 1, q[1] - 3, 2, 6); } }
     else if (m === 'hide') { g.strokeStyle = '#5e4430'; g.lineWidth = 1; for (let k = -44; k < 44; k += 3) { const q = tqRot([[k, -3], [k + 1, -6]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
-    else if (m === 'clay') { if (p.fired) { g.fillStyle = 'rgba(200,106,58,.9)'; path(); g.fill(); } else if (p.dried) { g.fillStyle = 'rgba(200,150,100,.5)'; path(); g.fill(); } if (p.shape === 'pot') { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y - 13, 14, 3, a, 0, 7); g.fill(); }
+    if (p.sewn > 1) { g.strokeStyle = '#f0e2bd'; g.lineWidth = 1.6; const L = Math.max(...tqShape(p).map(q => q[0])); for (let j = 1; j < p.sewn; j++) for (const d of [-4, 0, 4]) { const k = -L + 2 * L * j / p.sewn + d, q = tqRot([[k - 1, -4], [k + 1, 4]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
+    if (m === 'clay') { if (p.fired) { g.fillStyle = 'rgba(200,106,58,.9)'; path(); g.fill(); } else if (p.dried) { g.fillStyle = 'rgba(200,150,100,.5)'; path(); g.fill(); } if (p.shape === 'pot') { g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(x, y - 13, 14, 3, a, 0, 7); g.fill(); }
       if (p.cracked) { g.strokeStyle = '#2a1a10'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(x - 8, y - 12); g.lineTo(x - 2, y - 2); g.lineTo(x - 6, y + 6); g.moveTo(x + 6, y - 10); g.lineTo(x + 10, y + 4); g.stroke(); } }
     else if (m === 'resin' && p.molten) { g.fillStyle = 'rgba(255,220,140,.6)'; g.beginPath(); g.ellipse(x - 2, y - 2, 4, 2, 0, 0, 7); g.fill(); }
     else if (m === 'bone') { g.fillStyle = '#d6ccb4'; g.beginPath(); g.arc(tqRot([[-24, 0]], a, x, y)[0][0], tqRot([[-24, 0]], a, x, y)[0][1], 5, 0, 7); g.arc(tqRot([[24, 0]], a, x, y)[0][0], tqRot([[24, 0]], a, x, y)[0][1], 5, 0, 7); g.fill(); }
@@ -22249,6 +22357,7 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'twist') { g.strokeStyle = TQ_GCOL.twist; g.beginPath(); for (let k = 0; k <= 40; k++) { const t = k / 40, xx = -11 + 22 * t, yy = Math.sin(t * 18) * 5; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke(); g.strokeStyle = '#efe6d0'; g.lineWidth = 1; g.beginPath(); g.moveTo(-12, -2); g.lineTo(12, -2); g.moveTo(-12, 2); g.lineTo(12, 2); g.stroke(); }
   else if (m === 'wrap') { g.fillStyle = '#efe6d0'; g.fillRect(-12, -3, 24, 6); g.strokeStyle = TQ_GCOL.wrap; for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(k * 5, 0, 3, 8, .3, 0, 7); g.stroke(); } }
   else if (m === 'weave') { g.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 7, -11); g.lineTo(k * 7, 11); g.stroke(); } g.strokeStyle = TQ_GCOL.weave; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.lineTo(12, -6); g.lineTo(-12, 0); g.lineTo(12, 0); g.lineTo(-12, 6); g.lineTo(12, 6); g.stroke(); }
+  else if (m === 'sew') { g.fillStyle = '#c4935e'; g.fillRect(-12, -3, 11, 13); g.fillRect(1, -3, 11, 13); g.strokeStyle = TQ_GCOL.sew; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-5, k * 4.5 + .5); g.lineTo(5, k * 4.5 - 2); g.stroke(); } g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(1, -5); g.lineTo(10, -13); g.stroke(); }
   else if (m === 'dig') { g.beginPath(); g.moveTo(-12, 4); g.lineTo(-6, 4); g.quadraticCurveTo(0, 14, 6, 4); g.lineTo(12, 4); g.stroke(); g.strokeStyle = TQ_GCOL.dig; g.lineWidth = 2.5; g.beginPath(); g.moveTo(8, -12); g.lineTo(0, 6); g.stroke(); }
   g.restore(); }
 // the hourglass: how long a moment lasts (a little while, a good while, a long time)
@@ -22260,7 +22369,7 @@ function tqBg(g, place, holes) { const bg = g.createLinearGradient(0, 0, 0, TQ_P
   for (const h of holes || []) { g.fillStyle = '#231a12'; g.beginPath(); g.moveTo(h.x - h.w / 2 - 4, TQ_GY); g.lineTo(h.x - h.w / 2, TQ_GY + h.d); g.lineTo(h.x + h.w / 2, TQ_GY + h.d); g.lineTo(h.x + h.w / 2 + 4, TQ_GY); g.closePath(); g.fill();
     g.fillStyle = '#5a4630'; g.beginPath(); g.ellipse(h.x - h.w / 2 - 8, TQ_GY - 1, 7, 3, 0, Math.PI, 0); g.ellipse(h.x + h.w / 2 + 8, TQ_GY - 1, 7, 3, 0, Math.PI, 0); g.fill(); } }
 // a soft thing lying on uneven things bends over them: where nothing holds it up, it hangs down as far as its length lets it
-function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.mat === 'mat' || p.mat === 'net' || o.hold || o.mv || o.pr || o.tn) return null;
+function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.mat === 'mat' || p.mat === 'net' || p.sewn > 1 || o.hold || o.mv || o.pr || o.tn) return null;
   const P = tqShape(p), xs = P.map(q => q[0]), L = (Math.max(...xs) - Math.min(...xs)) / 2, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0), th = Math.max(...P.map(q => q[1])), out = [], sup = [];
   for (let sx = -L; sx <= L + .1; sx += Math.max(4, L / 10)) { const wx = o.x + sx * c, wy = o.y + sx * sn; let ys = wy; while (ys < TQ_GY + 60 && !polys.some(Q => tqInside([wx, ys + th + 1], Q))) ys += 1; out.push([wx, wy, ys, sx]); }
   const held = out.map(q => q[2] - q[1] <= 3); if (!held.some(Boolean)) return null;
@@ -22393,7 +22502,7 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
     const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
@@ -22575,7 +22684,7 @@ function mfStep(s) {
   for (const o of s.objs) { if (!o || !mfRefOk(o.ref)) return null; const x = mfNum(o.x, 0, TQ_PW), y = mfNum(o.y, 0, TQ_PH); if (x === null || y === null) return null;
     const c = { ref: o.ref, x, y, a: mfNum(o.a, -7, 7) || 0 }, mv = vec(o.mv, 400), pr = vec(o.pr, 90), tn = mfNum(o.tn, -12, 12); if (mv) c.mv = mv; if (tn) c.tn = tn; if (pr) c.pr = pr; if (o.hold) c.hold = 1; st.objs.push(c); }
   if (Array.isArray(s.g)) { if (s.g.length > MF_MAX.strokes) return null; const gs = [];
-    for (const q of s.g) { if (!q || !['twist', 'wrap', 'weave', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
+    for (const q of s.g) { if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
       const pts = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -50, TQ_PW + 50), mfNum(p[1], -50, TQ_PH + 50)] : [null, null]); if (pts.some(p => p[0] === null || p[1] === null)) return null; gs.push({ k: q.k, pts }); }
     if (gs.length) st.g = gs; }
   if (s.dur === 2 || s.dur === 3) st.dur = s.dur;
@@ -22720,12 +22829,13 @@ function renderShelter() {
   const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.insertAdjacentHTML('beforeend', '<small>Undo</small>'); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { d.hist.push(h); svUndo(d); } renderShelter(); }; tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
-  if (S.mode === 'fit') for (const f in FITS) { const T = FITS[f], bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(shIconCv('f_' + f, 40));
-    bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { S.fit = f; renderShelter(); }; sh.appendChild(bt); }
+  if (S.mode === 'fit') for (const f of madeList(b, 'fit').concat(Object.keys(FITS))) { const T = fitOf(f), own = !FITS[f], ok = !own || T.st !== 'new', bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(fitIconCv(f, 40)); if (own) { bt.classList.add('shm', 'own'); bt.classList.toggle('unk', !ok); bt.insertAdjacentHTML('beforeend', `<small>${esc(T.name)}</small>`); }
+    bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { if (!ok) return toast('They can make this, but the council has not accepted the way to do it yet.'); S.fit = f; renderShelter(); }; sh.appendChild(bt); }
+  if (S.mode === 'fit') { const m = kilnMaster(b), bt = document.createElement('button'); bt.className = 'tqi shm own' + (m ? '' : ' unk'); bt.appendChild(shIconCv('f_hearth', 40)); bt.insertAdjacentHTML('beforeend', '<small>Own fire pit</small>'); bt.title = 'draw a fire pit of your own, to put inside'; bt.onclick = () => { if (!m) return toast('Hotter fire pits and kilns come later, once someone knows fire better than the rest.'); closeShelter(); openKiln(null); ui.kiln.back = d.id; renderKiln(); }; sh.appendChild(bt); }
   if (S.mode === 'part') svPartShelf(sh);
-  if (S.mode === 'cover') { for (const m of Object.keys(SH_COVER)) { const known = matFound(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
-      const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out` : 'nobody has seen this yet'; bt.onclick = () => { if (!known) return toast(m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
-    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { if (f.over.length) continue; const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
+  if (S.mode === 'cover') { for (const m of madeList(b, 'cov').concat(Object.keys(SH_COVER))) { const own = !SH_COVER[m], C = coverOf(m), known = coverKnown(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
+      const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${C.kind === 'net' ? 'holds down what lies under it when a storm comes' : `${C.need} layer${C.need > 1 ? 's' : ''} keep rain out`}` : own ? 'the council has not accepted the way to do it yet' : 'nobody has seen this yet'; bt.classList.toggle('own', own); bt.onclick = () => { if (!known) return toast(own ? 'They can make this, but the council has not accepted the way to do it yet.' : m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
+    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { if (f.over.length) continue; const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4 && !(coverOf(S.mat).kind === 'net' && !L.length)) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
   const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt;
   // what it takes
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
@@ -22735,7 +22845,7 @@ function renderShelter() {
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
-  const shop = shopName(d.fits); if (shop) { const sp = document.createElement('span'); sp.className = 'note shop'; sp.style.cssText = 'color:#f2c46b;font-weight:600'; sp.textContent = '⌂ ' + shop; sp.title = 'What is inside makes it this kind of place: ' + (d.fits || []).map(x => FITS[x.f].name.toLowerCase()).join(', '); who.appendChild(sp); }
+  const shop = shopName(d.fits); if (shop) { const sp = document.createElement('span'); sp.className = 'note shop'; sp.style.cssText = 'color:#f2c46b;font-weight:600'; sp.textContent = '⌂ ' + shop; sp.title = 'What is inside makes it this kind of place: ' + (d.fits || []).map(x => fitOf(x.f).name.toLowerCase()).join(', '); who.appendChild(sp); }
   const name = document.createElement('input'); name.placeholder = 'name it'; name.value = d.name || ''; name.onchange = () => { d.name = name.value.trim().slice(0, 30); renderShelter(); }; who.appendChild(name);
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
@@ -22748,7 +22858,7 @@ function renderShelter() {
 }
 // a cover goes on the side under the finger, or the nearest one when it lands just beside
 function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'There is no side to cover yet: join two posts with a beam first.' : 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.');
-  if (!matFound(b, S.mat)) return toast('nobody has seen this yet'); const L = d.cov[f.key] || []; if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); (d.cov[f.key] = L).push(S.mat); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
+  if (!coverKnown(b, S.mat)) return toast(SH_COVER[S.mat] ? 'nobody has seen this yet' : 'the council has not accepted the way to do it yet'); const L = d.cov[f.key] || []; if (coverOf(S.mat).kind === 'net' && !L.length) return toast('A net keeps no rain out. Lay it over another cover, to hold it down in a storm.'); if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); (d.cov[f.key] = L).push(S.mat); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
 const shCurFaces = () => ui.sh.J.F.faces;
 function shTexture(g, pts, m, n) { // marks that say what the cover is: fur, bark strips, thatch, reed, leaves
   g.save(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), c = (SH_COL[m] || SH_COL.stick)[1];
@@ -22775,12 +22885,63 @@ function drawShJudge(J) {
   el.title = `${J.stands ? 'It stands' + (J.wob ? ', but wobbles: lash the tops' : '') : J.fallen + ' part(s) fall'}. Keeps out ${Math.round(J.rain * 100)}% of the rain. ${J.places} can sleep in it. Warmth ${Math.round(J.warm * 100)}%. ${J.windIn > .3 ? 'The west wind blows into its open side.' : 'Its open side is away from the west wind.'}`;
 }
 function shThumb(cv, d, s) { const dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); const J = shJudge(d, R.band.caps), P = shProj(s, s, .6);
-  for (const f of J.F.faces) { const L = (d.cov || {})[f.key] || []; if (!L.length) continue; g.fillStyle = (SH_COL[L[L.length - 1]] || SH_COL.stick)[0]; g.beginPath(); f.pts.map(P).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); }
+  for (const f of J.F.faces) { const L = (d.cov || {})[f.key] || []; if (!L.length) continue; coverPaint(g, f.pts.map(P), L, false); }
   g.strokeStyle = '#c9a56e'; g.lineWidth = 1.2; for (const p of d.parts) if (p.k === 'pole' || p.k === 'log') { const a = P([p.x, p.y, 0]), c = P(shTip(p)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); } else if (p.k === 'ridge' || p.k === 'hoop') for (const [q, r] of svLines(p)) { const a = P(q), c = P(r); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); }
   if (!d.parts.length) shIcon(g, 'stand', s / 2, s / 2, s / 36); }
 if (window.__game) Object.assign(window.__game, { openShelter, shRainLoop, svEye, shCur, shJudge, shDesigns, shStartBuild, cDecideShelter: typeof cDecideShelter === 'function' ? cDecideShelter : null }); // for tests
 // on a phone the views leave a strip free on each side, so a thumb there scrolls the page instead of drawing
 function shViewW(el, max, dflt) { const cw = el.parentElement.clientWidth; if (!cw) return dflt; return Math.min(max, innerWidth <= 900 ? cw - 76 : cw); }
+// ---------------------------------------------------------------- how the things made by the band's own methods look on a building (made.js)
+const MADE_COL = { hide: ['#8a5a36', '#c4935e'], mat: ['#b39a55', '#7d6a36'], net: ['#d9c38a', '#e9d9a8'] };
+function coverCol(m) { if (SH_COL[m]) return SH_COL[m]; const c = MADE.cov[m]; if (!c) return SH_COL.stick; if (c.kind === 'hide') return c.smoked >= .3 ? ['#7a4c2c', '#a9764a'] : MADE_COL.hide;
+  if (c.kind === 'mat') return c.src === 'reed' ? ['#a3ac62', '#6d7638'] : c.src === 'grass' ? ['#c9b565', '#8d7a38'] : c.src === 'bark' ? ['#7d5c40', '#4c3625'] : MADE_COL.mat; return MADE_COL.net; }
+// paint the covers of one side: the top one, and a net over it if there is one
+function coverPaint(g, pts, L, marks) { const path = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }, net = L.some(m => (MADE.cov[m] || {}).kind === 'net'), base = L.filter(m => (MADE.cov[m] || {}).kind !== 'net').pop();
+  if (base) { path(); g.fillStyle = coverCol(base)[0]; g.fill(); if (marks) madeTexture(g, pts, base, L.length); } if (net) madeNet(g, pts, marks); }
+function madeAt(pts) { const q = pts.length > 3 ? pts : [pts[0], pts[1], pts[2], pts[2]], n = q.length; return (u, v) => { const a = q[0], b = q[1], c = q[2], d = q[n > 4 ? n - 1 : 3]; return [0, 1].map(k => a[k] * (1 - u) * (1 - v) + b[k] * u * (1 - v) + c[k] * u * v + d[k] * (1 - u) * v); }; } // marks follow the side as it turns
+function madeSize(pts) { const D = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]); return [D(pts[0], pts[1]), D(pts[1], pts[2])]; }
+function madeTexture(g, pts, m, n) { const c = MADE.cov[m]; if (!c) return shTexture(g, pts, m, n);
+  const at = madeAt(pts), [w, h] = madeSize(pts), line = (a, b) => { g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); }; g.save(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.lineCap = 'butt';
+  if (c.kind === 'mat') { const nu = clamp(Math.round(w / 9), 3, 26), nv = clamp(Math.round(h / 9), 3, 26); g.strokeStyle = coverCol(m)[1]; // over and under
+    for (let i = 0; i < nu; i++) for (let j = 0; j < nv; j++) { const u = i / nu, v = j / nv, du = 1 / nu, dv = 1 / nv; g.lineWidth = 1.3; if ((i + j) % 2) { line(at(u + du * .1, v + dv * .35), at(u + du * .9, v + dv * .35)); line(at(u + du * .1, v + dv * .7), at(u + du * .9, v + dv * .7)); } else { line(at(u + du * .35, v + dv * .1), at(u + du * .35, v + dv * .9)); line(at(u + du * .7, v + dv * .1), at(u + du * .7, v + dv * .9)); } } }
+  else { g.strokeStyle = coverCol(m)[1]; g.lineWidth = 1; for (let k = 0; k < 26; k++) { const u = hash2(k, 3, 61), v = hash2(k, 5, 61), a = at(u, v); g.beginPath(); g.moveTo(a[0], a[1]); g.quadraticCurveTo(a[0] + 2, a[1] + 2, a[0], a[1] + 4); g.stroke(); } }
+  if ((c.sewn || 1) > 1) { // the seams between the pieces, with their stitches
+    const seams = c.sewn > 2 ? [.33, .67] : [.5]; for (const u of seams) for (const cross of h > 60 ? [0, 1] : [0]) { const q = t => cross ? at(t, .5 + Math.sin(t * 9 + u * 7) * .02) : at(u + Math.sin(t * 8 + u * 5) * .03, t), N = clamp(Math.round((cross ? w : h) / 8), 4, 26); if (cross && u !== seams[0]) continue;
+      g.strokeStyle = 'rgba(40,22,10,.75)'; g.lineWidth = 1.6; g.beginPath(); for (let k = 0; k <= N; k++) { const a = q(k / N); k ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); } g.stroke();
+      g.strokeStyle = '#f0e2bd'; g.lineWidth = 1.7; for (let k = 0; k < N; k++) { const a = q((k + .3) / N), b = q((k + .7) / N), dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2; line([mx - dy / l * 3.5 - dx / l, my + dx / l * 3.5 - dy / l], [mx + dy / l * 3.5 + dx / l, my - dx / l * 3.5 + dy / l]); } } }
+  g.restore(); }
+function madeNet(g, pts, marks) { const at = madeAt(pts), [w, h] = madeSize(pts), n = clamp(Math.round((w + h) / (marks ? 26 : 12)), 3, 16); g.save(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); g.strokeStyle = 'rgba(70,48,22,.9)'; g.lineWidth = marks ? 1.8 : 1;
+  for (let k = 1; k < 2 * n; k++) { const t = k / n; for (const f of [0, 1]) { const a = t <= 1 ? [t, 0] : [1, t - 1], b = t <= 1 ? [0, t] : [t - 1, 1], A = at(f ? 1 - a[0] : a[0], a[1]), B = at(f ? 1 - b[0] : b[0], b[1]); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); } } g.restore(); }
+function madePot(g, kind, u) { const pot = kind === 'pot', L = Q => { g.beginPath(); Q.forEach(([x, y], i) => i ? g.lineTo(x * u, y * u) : g.moveTo(x * u, y * u)); };
+  g.fillStyle = pot ? '#b8693f' : '#b8985a'; g.beginPath(); g.moveTo(10 * u, 17 * u); if (pot) { g.bezierCurveTo(2 * u, 30 * u, 10 * u, 42 * u, 24 * u, 42 * u); g.bezierCurveTo(38 * u, 42 * u, 46 * u, 30 * u, 38 * u, 17 * u); } else { g.lineTo(14 * u, 39 * u); g.quadraticCurveTo(24 * u, 43 * u, 34 * u, 39 * u); g.lineTo(38 * u, 17 * u); } g.closePath(); g.fill();
+  if (!pot) { g.strokeStyle = '#6e5a30'; g.lineWidth = 1.3 * u; for (let j = 0; j < 4; j++) for (let i = 0; i < 6; i++) if ((i + j) % 2) { const y = 22 + j * 5, w = 13 - j * .9, x = 24 - w + i * w / 3; L([[x, y], [x + w / 3, y]]); g.stroke(); } else { const y = 20 + j * 5, w = 13 - j * .9, x = 24 - w + (i + .5) * w / 3; L([[x, y], [x, y + 4.5]]); g.stroke(); } }
+  g.fillStyle = pot ? '#6a3a20' : '#5a4526'; g.beginPath(); g.ellipse(24 * u, 17 * u, 14 * u, 4.5 * u, 0, 0, 7); g.fill(); g.strokeStyle = pot ? '#d08a5a' : '#dcc083'; g.lineWidth = 2 * u; g.stroke(); return true; }
+// the picture of a made cover on the shelves and in the lists
+function madeIcon(g, k, s) { const c = MADE.cov[k], u = s / 48; if (!c) return !!(MADE.fit[k] && !MADE.fit[k].spec) && madePot(g, MADE.fit[k].kind, u); const pts = (c.kind === 'hide' ? (c.sewn > 1 ? [[4, 11], [44, 9], [45, 39], [3, 40]] : [[9, 9], [39, 8], [41, 40], [7, 40]]) : [[5, 9], [43, 9], [43, 39], [5, 39]]).map(p => p.map(v => v * u));
+  if (c.kind === 'net') { madeNet(g, pts, false); g.strokeStyle = '#d9c38a'; g.lineWidth = 2 * u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
+  coverPaint(g, pts, [k], true); g.strokeStyle = 'rgba(30,18,8,.6)'; g.lineWidth = u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
+// what stands inside, drawn in depth. P turns metres into the picture (x, y, z -> x, y, how near)
+function fitDraw(g, P, x, size, t) { const F = fitOf(x.f); if (!F) return; if (F.spec) return pitDraw(g, P, x.x, x.y, F.spec, !x.out, t); const A = P([x.x, x.y, 0]);
+  if (!FITS[x.f]) { const k = Object.keys(F.need)[0], s = size * .8; for (const [dx, dy] of [[-.62, -.72], [.02, -.8], [-.3, -.5]]) { g.save(); g.translate(A[0] + dx * s, A[1] + dy * s); drawIcon(g, k, s * .62); g.restore(); } return; }
+  shIcon(g, 'f_' + x.f, A[0], A[1] - size * .4, size / 24); }
+function pitDraw(g, P, x, y, S, whole, t) { // the player's fire pit: ring or pit, walls, dome, chimney, air ways, and the fire in it
+  const r = .42, items = [], N = 14, pt = (a, q, z) => P([x + Math.cos(a) * q, y + Math.sin(a) * q, z]), face = (Q, col) => { const n = Q.reduce((a, p) => a + p[2], 0) / Q.length; items.push([n, () => { g.beginPath(); Q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(25,14,6,.35)'; g.lineWidth = .8; g.stroke(); }]); };
+  const u = Math.abs(P([x, y, 1])[1] - P([x, y, 0])[1]), ux = Math.hypot(P([x + 1, y, 0])[0] - P([x, y, 0])[0], P([x, y + 1, 0])[0] - P([x, y, 0])[0]), m = Math.max(u, ux), disc = (q, z, col) => { g.beginPath(); for (let i = 0; i < 24; i++) { const p = pt(i / 24 * 6.283, q, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.closePath(); g.fillStyle = col; g.fill(); };
+  const clay = S.wall === 'clay', wallH = S.wall === 'none' ? 0 : .42, tone = (a, k) => { const l = clamp(.72 + .28 * Math.cos(a - 2.4) + (k || 0), .45, 1.12), c = clay || k ? [168, 112, 74] : [146, 140, 130]; return `rgb(${c.map(v => Math.min(255, Math.round(v * l))).join()})`; };
+  disc(r * 1.3, .005, 'rgba(40,28,18,.35)'); disc(r * (S.base === 'pit' ? 1.08 : 1), .01, S.base === 'pit' ? '#1c130c' : '#3a2a1e');
+  const strip = (a, len, col, w) => { const A = pt(a, r * .8, .05), B = pt(a, r + len, .05); items.push([(A[2] + B[2]) / 2, () => { g.strokeStyle = col; g.lineWidth = Math.max(1, w * m); g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); }]); };
+  for (let i = 0; i < S.tunnels; i++) strip(.5 + i * 1.57, .38, '#1c130c', .11); for (let i = 0; i < S.tubes; i++) strip(1.2 + i * 1.57, .3, '#b8693f', .07);
+  for (let i = 0; i < S.bellows; i++) { const A = pt(1.2 + i * 1.57, r + .45, .08); items.push([A[2], () => { g.fillStyle = '#8a5a38'; g.beginPath(); g.ellipse(A[0], A[1], .15 * m, .1 * m, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(0,0,0,.4)'; g.lineWidth = 1; g.stroke(); }]); }
+  if (S.base === 'ring' && !wallH || S.wall === 'stone') for (let z = 0; z <= (wallH ? 2 : 0); z++) for (let i = 0; i < 11; i++) { const a = (i + z * .5) / 11 * 6.283, A = pt(a, r, .07 + z * .14); if (wallH && Math.abs(((a - 1.57 + 9.42) % 6.283) - 3.1416) < .34 && z < 2) continue; items.push([A[2] + z * .02, () => { g.fillStyle = tone(a, (hash2(i, z, 71) - .5) * .2); g.fillStyle = ['#8f8a80', '#a39d92', '#7c776e'][Math.floor(hash2(i, z, 71) * 3)]; g.beginPath(); g.ellipse(A[0], A[1], .125 * m, .085 * m, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(20,14,8,.45)'; g.lineWidth = .8; g.stroke(); }]); }
+  if (clay) for (let i = 0; i < N; i++) { const a = i / N * 6.283, c = (i + 1) / N * 6.283, mid = (a + c) / 2, door = Math.abs(((mid - 1.57 + 9.42) % 6.283) - 3.1416) < .3; face([pt(a, r, door ? .24 : 0), pt(c, r, door ? .24 : 0), pt(c, r, wallH), pt(a, r, wallH)], tone(mid)); }
+  if (S.top !== 'none' || S.seal) { const z0 = S.seal && S.top === 'none' ? wallH || .02 : wallH, H = S.seal && S.top === 'none' ? .28 : .36, tip = S.top === 'chimney' ? .3 : 0, R = (k) => r * Math.cos(k * 1.5708), col = a => S.seal ? `rgb(${[104, 80, 56].map(v => Math.round(v * clamp(.75 + .25 * Math.cos(a - 2.4), .5, 1.1))).join()})` : tone(a, .04);
+    for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) { const a = i / N * 6.283, c = (i + 1) / N * 6.283, k0 = k / 3 * (tip ? .8 : 1), k1 = (k + 1) / 3 * (tip ? .8 : 1); face([pt(a, R(k0), z0 + H * Math.sin(k0 * 1.5708)), pt(c, R(k0), z0 + H * Math.sin(k0 * 1.5708)), pt(c, R(k1), z0 + H * Math.sin(k1 * 1.5708)), pt(a, R(k1), z0 + H * Math.sin(k1 * 1.5708))], col((a + c) / 2)); }
+    if (tip) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, c = (i + 1) / 8 * 6.283; face([pt(a, .13, z0 + H * .9), pt(c, .13, z0 + H * .9), pt(c, .11, z0 + H + .42), pt(a, .11, z0 + H + .42)], tone((a + c) / 2)); } }
+  const A = P([x, y, .06]); if (whole && !S.seal) items.push([A[2] - .001, () => { const f = 1 + .12 * Math.sin((t || 0) * 9), h = (S.top !== 'none' ? .3 : .5) * m * f, w = .2 * m; for (const [k, c] of [[1, '#e8641e'], [.68, '#f7a52e'], [.36, '#ffe07a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(A[0] - w * k, A[1]); g.quadraticCurveTo(A[0] - w * k * .5, A[1] - h * k * .6, A[0], A[1] - h * k); g.quadraticCurveTo(A[0] + w * k * .6, A[1] - h * k * .5, A[0] + w * k, A[1]); g.quadraticCurveTo(A[0], A[1] + w * k * .4, A[0] - w * k, A[1]); g.fill(); } }]);
+  items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
+  if (!whole) { g.strokeStyle = '#1c130c'; g.lineWidth = 2; const a = P([x - .2, y, .35]), c = P([x + .2, y, .02]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo((a[0] + c[0]) / 2 + 4, (a[1] + c[1]) / 2); g.lineTo(c[0], c[1]); g.stroke(); } }
+function fitIconCv(f, s) { const F = fitOf(f); if (FITS[f] || !F) return shIconCv('f_' + f, s); const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  if (F.spec) { const k = s / 1.55; pitDraw(g, q => [s / 2 + q[0] * k, s * .74 + q[1] * k * .45 - q[2] * k * .8, q[1]], 0, 0, F.spec, true, 0); } else fitDraw(g, () => [s / 2, s * .96, 0], { f, x: 0, y: 0 }, s * .95); return cv; }
 // ---------------------------------------------------------------- drawing a building in the round
 // One picture that turns under the finger: a piece is drawn from one light point to another, so there is never a doubt about
 // how deep it lies. A drag on an empty place turns the building; from above, from the front and from the side are only places
@@ -22868,13 +23029,13 @@ function svDraw(g, C, W, H, big, rainT) {
   g.lineCap = 'round'; if (big) { g.strokeStyle = 'rgba(15,25,5,.28)'; g.lineWidth = 4; for (const p of d.parts) if (p.k !== 'tie') for (const [a, b] of svLines(p)) L([a[0], a[1], 0], [b[0], b[1], 0]); }
   const items = [];
   for (const f of J.F.faces) { const C2 = (d.cov || {})[f.key] || [], pts = f.pts.map(P), n = P(f.mid)[2]; if (shArea(pts) < s * s * .03) continue;
-    if (C2.length) items.push([n - .02, () => { const m = C2[C2.length - 1]; path(pts); g.fillStyle = (SH_COL[m] || SH_COL.stick)[0]; g.globalAlpha = big && S.mode === 'fit' ? .3 : big && ['pole', 'log', 'part', 'move', 'tie'].includes(S.mode) ? .8 : 1; g.fill(); if (big) shTexture(g, pts, m, C2.length); const sh = typeof shShade === 'function' ? shShade(f) : 0; if (sh) { path(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); } g.globalAlpha = 1; path(pts); g.strokeStyle = 'rgba(40,25,10,.45)'; g.lineWidth = 1; g.stroke(); if (big && S.mode === 'cover') { const q = P(f.mid); g.fillStyle = shTight(C2, f.slope) >= 1 ? '#c8f0b0' : '#fff'; g.font = 'bold 12px Rubik, sans-serif'; g.textAlign = 'center'; g.fillText('●'.repeat(C2.length), q[0], q[1] + 4); g.textAlign = 'left'; } }]);
+    if (C2.length) items.push([n - .02, () => { g.globalAlpha = big && S.mode === 'fit' ? .3 : big && ['pole', 'log', 'part', 'move', 'tie'].includes(S.mode) ? .8 : 1; coverPaint(g, pts, C2, big); const sh = typeof shShade === 'function' ? shShade(f) : 0; if (sh) { path(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); } g.globalAlpha = 1; path(pts); g.strokeStyle = 'rgba(40,25,10,.45)'; g.lineWidth = 1; g.stroke(); if (big && S.mode === 'cover') { const q = P(f.mid); g.fillStyle = shTight(C2, f.slope) >= 1 ? '#c8f0b0' : '#fff'; g.font = 'bold 12px Rubik, sans-serif'; g.textAlign = 'center'; g.fillText('●'.repeat(C2.length), q[0], q[1] + 4); g.textAlign = 'left'; } }]);
     else if (big && S.mode === 'cover' && !f.over.length) items.push([n - .02, () => { path(pts); g.fillStyle = 'rgba(242,196,107,.2)'; g.fill(); g.setLineDash([4, 4]); g.strokeStyle = '#f2c46b'; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }]);
     else if (big && S.mode === 'part' && ['roof', 'floor'].includes(S.part) && svCells([f]).length) items.push([n + 9, () => { path(pts); g.fillStyle = 'rgba(255,214,120,.45)'; g.fill(); g.strokeStyle = '#ffe0a0'; g.lineWidth = 2; g.stroke(); }]); }
   for (const p of d.parts) { if (p.k === 'tie') { const q = P([p.x, p.y, p.z]); items.push([q[2] + .1, () => { g.strokeStyle = '#ffe0a0'; g.lineWidth = big ? 3 : 1.2; g.beginPath(); g.ellipse(q[0], q[1], big ? 8 : 2.5, big ? 5 : 1.6, 0, 0, 7); g.stroke(); }]); continue; }
     const ok = J.F.stand.get(p) !== false && !J.F.why.get(p), thick = p.k === 'log' || p.m === 'log', lit = big && S.mode === 'part' && ['porch', 'side'].includes(S.part) && p.k === 'ridge' && svLevel(p), ls = svLines(p), mid = ls[ls.length >> 1][0].map((v, k) => (v + ls[ls.length >> 1][1][k]) / 2);
     items.push([P(mid)[2] + .01, () => { for (const pass of big ? [0, 1] : [1]) { g.strokeStyle = !pass ? 'rgba(30,18,8,.6)' : !ok ? '#e8603c' : lit ? '#ffd678' : p.k === 'hoop' ? '#a8c070' : thick ? '#8a6238' : p.k === 'ridge' ? '#b98d55' : '#d8b27a'; g.lineWidth = (big ? thick ? 8 : 5 : thick ? 2.2 : 1.4) + (pass ? 0 : 2); for (const [a, c] of ls) L(a, c); } }]); }
-  if (big) { for (const x of d.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2], () => shIcon(g, 'f_' + x.f, A[0], A[1] - s * .2 * F.cp, s * .5 / 24)]); }
+  if (big) { for (const x of d.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2], () => fitDraw(g, P, x, s * .5)]); }
     const e = F.right, q = [e[0] * 2.2 + (F.sp > .2 ? F.right[1] * -1.2 : 0), e[1] * 2.2 + (F.sp > .2 ? F.right[0] * 1.2 : 0), 0], A = P(q); if (F.cp > .4) items.push([A[2], () => { g.globalAlpha = .75; shPerson(g, A[0], A[1], s * 1.6 * F.cp); g.globalAlpha = 1; }]); } // someone of 1.6 m, for the size
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f(); if (!big) return F;
   if (F.cp > .2) shIcon(g, 'wind', W - 24, 20, .9); { const a = F.dir([1, 0, 0]), l = Math.hypot(...a) || 1; g.save(); g.translate(W - 24, 46); g.rotate(Math.atan2(a[1], a[0])); g.globalAlpha = l / s; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-10, 0); g.lineTo(9, 0); g.moveTo(3, -5); g.lineTo(9, 0); g.lineTo(3, 5); g.stroke(); g.restore(); } // where the west wind blows to
@@ -23046,7 +23207,7 @@ function refreshBuild(force) {
   ${B && B.uid === s.uid ? `<div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${nameOf(R, p)}</b><small>${sbLevel(p)}</small>${masters[p.id] ? `<small>learns from ${nameOf(R, masters[p.id])}</small>` : ''}</span><button data-drop="${p.id}" title="Send ${nameOf(R, p)} back to other work" aria-label="Send ${nameOf(R, p)} back to other work">×</button></div>`).join('')}</div>
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
-  ${mend.length ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
+  ${mend.length ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
   ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
   { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
@@ -23076,7 +23237,7 @@ function stepBuilder(b, p, v, seat, goTo, sp) {
   v.opose = !t ? 'stand' : t.t === 'level' ? 'bend' : t.t === 'part' && t.p.k === 'tie' ? 'reach' : t.t === 'part' || t.t === 'raise' ? 'heave' : 'reach'; }
 // what a builder carries: a pole over the shoulder, or an armful of covers
 function drawCarried(g, v, x, y, s, d) { if (v.cway === 'long') { const L = cam.z * SB.m * (v.cm === 'log' ? 1.7 : 1.2), w = Math.max(1.4, s * (v.cm === 'log' ? .32 : .16)); g.strokeStyle = v.cm === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - L * .9, y + L * .12); g.lineTo(x + L * .9, y - L * .12); g.stroke(); return; }
-  const c = SH_COL[v.cm] || ['#8a6a3c', '#a88850']; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s * .55 * d, y + s * .5, s * .62, s * .42, 0, 0, 7); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 1; g.beginPath(); for (let q = -2; q <= 2; q++) { g.moveTo(x + s * (.2 + .02 * q) * d, y + s * (.5 + q * .12)); g.lineTo(x + s * 1 * d, y + s * (.45 + q * .12)); } g.stroke(); }
+  const c = (v.cm && coverCol(v.cm)) || ['#8a6a3c', '#a88850']; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s * .55 * d, y + s * .5, s * .62, s * .42, 0, 0, 7); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 1; g.beginPath(); for (let q = -2; q <= 2; q++) { g.moveTo(x + s * (.2 + .02 * q) * d, y + s * (.5 + q * .12)); g.lineTo(x + s * 1 * d, y + s * (.45 + q * .12)); } g.stroke(); }
 if (window.__game) Object.assign(window.__game, { shCur, openTech, renderShelter, startPlacing, placeTo, endPlacing, openShelterCard, refreshBuild, shMend, sbStorm, sbById, sbAdd, sbDrop, shNew, shTop, shFrame, addItem, sbBuilders, sbExtendDesign, stepDay, sbRip, sbRefresh }); // for tests
 // ---------------------------------------------------------------- resources at a glance (top bar) and the Resources page
 const TIER_NAME = ['', 'as found', 'prepared', 'made'];
@@ -23771,7 +23932,7 @@ function planCard(b, d) {
   const cost = Object.keys(need).filter(k => need[k] > 0).map(k => { const it = k === 'tie' ? shTieItem(b) : k, n = k === 'tie' ? Math.ceil(need.tie / 3) : Math.ceil(need[k]), have = Math.floor(it ? b.items[it] || 0 : 0); return `<span class="cst ${have >= n ? 'ok' : ''}" title="${esc(sbItemWord(b, k))}"><i data-ic="${esc(it || 'sinew')}"></i>${Math.min(have, 999)}/${n}</span>`; }).join('');
   const state = { yes: miss ? 'Ready to build. People fetch what is missing.' : 'Ready to build: everything is at camp.', new: 'The council has not talked it over yet.', better: 'The council wants it better: change the plan.', draft: 'A sketch, not finished yet.' }[st] || '';
   const n = (b.shelters || []).filter(s => s.here && s.name === d.name && d.name).length;
-  return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => FITS[f.f].name.toLowerCase()).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
+  return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => fitOf(f.f).name.toLowerCase()).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
 function refreshBuildTab() {
   const b = R.band, el = $('pBuild'); if (b.gone) return; ui.theme = ui.theme || 'home'; const plans = shDesigns(b).filter(d => d.parts.length && !d.ext && shState(d) !== 'aside'), here = (b.shelters || []).filter(s => s.here), T = THEMES.find(t => t.k === ui.theme), kl = b.kilns || [];
   const cnt = k => plans.filter(d => themeOf(d.fits) === k).length + (k === 'fire' ? kl.length : 0);
@@ -23779,7 +23940,7 @@ function refreshBuildTab() {
   const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOf(s.fits) === ui.theme);
   if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || shopName(s.fits) || 'Shelter')}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
-  if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
+  if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
   if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
   h += `<button class="primary wide" id="bNew">Draw a new plan</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
   if (!htmlIf(el, h)) return; icons(el);

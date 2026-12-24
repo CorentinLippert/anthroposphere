@@ -53,16 +53,17 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
     if (p.k === 'tie') { add({ t: 'part', p, w, ph: 4, need: ties++ % 3 ? {} : { tie: 1 } }); continue; } // one length of cord lashes three joints
     const onRidge = (p.k === 'pole' || p.k === 'log') && p.ap && ridges.some(r => shSegDist(p.ap, r.a, r.b)[0] < .4);
     add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 + Math.min(.9, Math.min(p.a[2], p.b[2]) * .2) : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
-  F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[L[k]] || SH_COVER.stick).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
-  (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = FITS[f.f]; if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
+  F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / coverOf(L[k]).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
+  (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = fitOf(f.f); if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
   return out.sort((a, c) => a.ph - c.ph); }
 // what mending takes: only the open or worn faces (all of them, or the ones asked for), and poles that fell
 function sbMendSteps(s, caps, keys) {
   const out = [], add = o => out.push(Object.assign({ st: 0, need: {} }, o));
   if (!keys) for (const p of s.parts) if ((s.down || {})[p.id]) add({ t: 'raise', id: p.id, w: .3, ph: 1 });
   for (const f of shFrame({ parts: s.parts, cov: s.cov }, caps).faces) { const L = s.cov[f.key] || [], c = sbHeld(s, f.key); if (!L.length || c >= SB.worn || (keys && !keys.includes(f.key))) continue; const need = {}; let w = 0;
-    for (const m of L) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
+    for (const m of L) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
     add({ t: 'patch', key: f.key, need, w, ph: 5 }); }
+  if (!keys) (s.fits || []).forEach((x, i) => { const T = x.out && fitOf(x.f); if (T) add({ t: 'refit', id: 'fit' + i, i, w: T.work, ph: 10, need: Object.assign({}, T.need) }); }); // a fire pit that cracked is built up again
   return out; }
 const sbHeld = (s, k) => s.fc && s.fc[k] != null ? s.fc[k] : 1;
 function sbNeed(todo) { const n = {}; for (const t of todo || []) if (t.st !== 2 && !t.have) for (const k in t.need) n[k] = (n[k] || 0) + t.need[k]; return n; }
@@ -142,7 +143,7 @@ function sbWork(R, b) {
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
-  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') s.fits.push(t.f);
+  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { s.fits[t.i].out = 0; madeLight(R, b, s, s.fits[t.i], t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
@@ -162,16 +163,17 @@ function sbWarmth(R, b) { if (R.cave && R.cave[b.camp]) return .6; let n = 0, w 
 function sbSide(J, f) { const c = J.hull.length ? [J.hull.reduce((a, p) => a + p[0], 0) / J.hull.length, J.hull.reduce((a, p) => a + p[1], 0) / J.hull.length] : [0, 0], d = [f.mid[0] - c[0], f.mid[1] - c[1]], l = Math.hypot(...d) || 1; return (d[0] * SH_WEST[0] + d[1] * SH_WEST[1]) / l; } // 1 faces the wind, -1 away from it
 const sbSideName = v => v > .5 ? 'the windward side' : v < -.5 ? 'the sheltered side' : 'a flank';
 const SB_GRIP = { hide: .74, bark: .6, reed: .5, grass: .42, stick: .4 }; // how well a cover holds on in the wind
-function sbRip(R, b, s, key) { if (!(sbHeld(s, key) > 0)) return; const f = shFrame({ parts: s.parts, cov: s.cov }, b.caps).faces.find(f => f.key === key); let C = 0; if (f) for (const m of s.cov[key] || []) C += Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area)) * itemC(b, m);
+function sbRip(R, b, s, key) { if (!(sbHeld(s, key) > 0)) return; const f = shFrame({ parts: s.parts, cov: s.cov }, b.caps).faces.find(f => f.key === key); let C = 0; if (f) for (const m of s.cov[key] || []) C += Math.max(1, Math.ceil(f.area / coverOf(m).area)) * itemC(b, m);
   C = Math.min(C, s.C); s.C -= C; b.C -= C; R.litC[s.tile] += C; s.fc[key] = 0; } // blown away: it rots somewhere in the grass
 function sbStorm(R, b, W) {
   for (const s of b.shelters || []) { const near = shNear(R, s, b.camp), g = s.site || { shield: 0 }, J = shJudge(sbAlive(s), b.caps, g), wind = W * (1 - .65 * g.shield); let torn = [], worn = 0;
-    J.F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || !(sbHeld(s, f.key) > 0)) return; const v = sbSide(J, f), top = L[L.length - 1], hold = (SB_GRIP[top] || .4) + .07 * Math.min(2, L.length - 1) + .45 * ((s.q || .5) - .5) - .25 * (1 - sbHeld(s, f.key));
+    J.F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || !(sbHeld(s, f.key) > 0)) return; const v = sbSide(J, f), top = L[L.length - 1], hold = Math.max(...L.map(m => (MADE.cov[m] || {}).kind === 'net' ? MADE.cov[m].grip : 0), SB_GRIP[top] || coverOf(top).grip || .4) + .07 * Math.min(2, L.length - 1) + .45 * ((s.q || .5) - .5) - .25 * (1 - sbHeld(s, f.key));
       const m = wind * (.5 + .6 * Math.max(0, v)) - hold + (hash2(R.day + n, s.uid, 511) - .5) * .3; if (m > .12) { sbRip(R, b, s, f.key); torn.push(v); } else if (m > 0) { s.fc[f.key] = sbHeld(s, f.key) * .6; worn++; } });
     let fell = 0; const hold = .55 + .45 * (s.q || .5) - (J.wob ? .2 : 0); if (wind > hold) for (const p of s.parts) if (p.k !== 'tie' && !s.down[p.id] && fell < 2 && hash2(p.id, R.day, 512) < (wind - hold) * 1.6) { s.down[p.id] = 1; fell++; }
     if (!torn.length && !worn && !fell) continue; s.v = (s.v || 0) + 1; sbRefresh(b, s); if (!near) continue; s.hit = R.day;
     msg(R, torn.length ? `The storm tore ${sbName(s)} open on ${sbSideName(Math.max(...torn))}. The rain comes in there until someone mends it.` : fell ? `The storm knocked down part of the frame of ${sbName(s)}.` : `The storm pulled at the covers of ${sbName(s)}. It still holds, but it is worn.`, 'warn'); } }
 function shStep(R, b) {
+  madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
   supStep(R, b); sbWork(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter

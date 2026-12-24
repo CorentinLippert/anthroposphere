@@ -142,15 +142,15 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
     g.stroke(); g.restore(); }
   const holes = (f, pts, c) => { poly(pts); g.save(); g.clip(); const n = Math.round((.8 - c) * 9), salt = f.key.length + f.key.charCodeAt(f.key.length - 1); // worn through
     for (let q = 0; q < n; q++) { const u = hash2(q, s.uid || 0, 41 + salt), v = hash2(s.uid || 0, q, 43 + salt), i = q % (pts.length - 1), at = j => pts[0][j] + (pts[i + 1][j] - pts[0][j]) * u * .9 + (pts[(i + 2) % pts.length][j] - pts[0][j]) * v * .4; g.fillStyle = 'rgba(22,14,8,.72)'; g.beginPath(); g.ellipse(at(0), at(1), k * (.1 + .16 * u), k * (.08 + .12 * v), u * 3, 0, 7); g.fill(); } g.restore(); };
-  const cover = (f, L, c, grow) => { const pts = f.pts.map(P), m = L[L.length - 1];
+  const cover = (f, L, c, grow) => { const pts = f.pts.map(P);
     items.push([pts.reduce((a, q) => a + q[2], 0) / pts.length, () => { g.save(); if (grow < 1) { const y1 = Math.max(...pts.map(q => q[1])), y0 = Math.min(...pts.map(q => q[1])), x0 = Math.min(...pts.map(q => q[0])); g.beginPath(); g.rect(x0 - 2, y1 - (y1 - y0) * grow, 1e4, 1e4); g.clip(); } // a new cover goes on from the bottom up
-      g.fillStyle = (SH_COL[m] || SH_COL.stick)[0]; poly(pts); g.fill(); if (z >= 40) shTexture(g, pts, m, L.length); const sh = shShade(f); if (sh) { poly(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); }
+      coverPaint(g, pts, L, z >= 40); const sh = shShade(f); if (sh) { poly(pts); g.fillStyle = `rgba(20,12,4,${sh})`; g.fill(); }
       if (c < .75) holes(f, pts, c); poly(pts); g.strokeStyle = 'rgba(40,25,10,.35)'; g.lineWidth = 1; g.stroke(); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
     if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
-  if (z >= 30) for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => shIcon(g, 'f_' + x.f, A[0], A[1] - k * .25, k * .3 / 12)]); } // what is inside, seen through the open side
+  if (z >= 30) for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, k * .6, performance.now() / 1000)]); } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
     g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }

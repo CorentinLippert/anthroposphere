@@ -10,10 +10,12 @@ const SUP_HUNT = ['hide', 'sinew', 'bone'];
 const matFound = (b, k) => !RAW[k] || matState(b, k) >= 1 || (b.items[k] || 0) >= 1;
 const supTieKnown = b => !!shTieItem(b) || ['bark', 'sinew'].some(k => matFound(b, k)) || Object.keys(FIBRE_PLANTS).some(k => (RAW[k].cord || 0) >= .5 && matFound(b, k)) || supWays(b, p => p.cord > 0).length > 0;
 const SUP = { depth: 5, tries: 3, every: 3 }; // tries: how many a maker can make in a day
-function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
+// what only has to lie at hand, and is still there afterwards: the bone that makes the holes, the stone that beats the stems
+function supTools(s) { const used = new Set([].concat(...s.prods.map(p => tqRefs(p))).map(tqBase)); return Object.fromEntries(s.pieces.filter(p => { const k = tqBase(p.id || ''); return s.uses[k] && !used.has(k) && !p.flame && !p.ember && !p.burnt && !p.ash && p.mat !== 'root'; }).map(p => [tqBase(p.id), 1])); }
+function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, tools: supTools(s), prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p), cover: madeCover(p), fit: madeFit(p, tqKey(t, p), tqProdName(p)) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
 // every accepted way of making something that passes the test, and who can do it: bench methods and older designs alike
 function supWays(b, test) {
-  const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
+  const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, tools: I.tools, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
   for (const k in b.designs) { const d = b.designs[k]; if (d.bench || d.tq || !d.design || !d.props) continue; if (test({ key: k, cord: d.props.isCord ? d.props.cordS || .3 : 0, caps: d.props.caps || {} })) out.push({ d, key: k, name: d.name, uses: evaluate(b, d.design).uses, per: 1, ok: !!d.agreed }); }
   return out.sort((x, y) => y.ok - x.ok); }
 // why the gatherers cannot bring it, when they know what it is for
@@ -45,7 +47,7 @@ function supNeed(R, b, k, n, P, path) {
 function supMake(R, b, w, n, P, path) {
   if (path.includes(w.key)) return { how: 'no', why: 'it takes too many steps' }; const p = supMaker(b, w); if (!p) return { how: 'no', why: 'nobody left knows how', name: w.name };
   if (w.t && !tqPlaceOk(R, b, w.t.place)) return { how: 'no', why: 'it needs a flat stone near camp', name: w.name };
-  const runs = Math.ceil(n / Math.max(1, w.per)), from = []; for (const u in w.uses) { if (RAW[u] && matState(b, u) < 3 && growsHere(R, u)) supKnow(R, b, u); const r = supNeed(R, b, u, w.uses[u] * runs, P, path.concat(w.key)); if (r.how === 'no') return Object.assign({ name: w.name }, r, { of: u }); if (RAW[u]) from.push(u); }
+  const runs = Math.ceil(n / Math.max(1, w.per)), from = []; for (const u in w.uses) { if (RAW[u] && matState(b, u) < 3 && growsHere(R, u)) supKnow(R, b, u); const r = supNeed(R, b, u, w.uses[u] * (w.tools && w.tools[u] ? 1 : runs), P, path.concat(w.key)); if (r.how === 'no') return Object.assign({ name: w.name }, r, { of: u }); if (RAW[u]) from.push(u); }
   P.make.push({ w, n: runs, key: w.key, pid: p.id }); return { how: 'make', name: w.name, pid: p.id, from }; }
 function supMaker(b, w) { const ps = (w.t ? tqKnowers(b, w.t) : b.people.filter(p => p.age >= 12)).filter(p => p.health > .35 && !(p.ord && p.ord.kind !== 'build')); return ps[0] || null; }
 // an accepted plan or method says what a thing is good for, so they know what to look for

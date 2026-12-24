@@ -94,7 +94,7 @@ function shFrame(d, caps) {
   return { stand, why, faces, cl, top };
 }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
-function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / ((SH_COVER[m] || SH_COVER.stick).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
+function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / (coverOf(m).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
 function shJudge(d, caps, site) { // d.fc: how whole each covered face still is (1 when new); site: the ground it stands on
   const F = shFrame(d, caps), standing = d.parts.filter(p => p.k !== 'tie' && F.stand.get(p)), frameN = d.parts.filter(p => p.k !== 'tie').length;
   const pts = []; for (const p of standing) { if (p.k === 'hoop') pts.push([p.x, p.y], [p.x2, p.y2]); else if (p.k === 'ridge') { for (const e of [p.a, p.b]) if (e[2] < .25) pts.push([e[0], e[1]]); } else pts.push([p.x, p.y]); }
@@ -103,7 +103,7 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   let roof = 0, wall = 0, ins = 0, insW = 0, H = 0; const cov = d.cov || {};
   for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); if (!f.over.some(g => (cov[g.key] || []).length)) roof += f.proj * t; H = Math.max(H, f.hmax);
     const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
-    if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).ins, 0)) * f.area; insW += f.area; } }
+    if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + coverOf(m).ins, 0)) * f.area; insW += f.area; } }
   const rain = foot > .3 ? clamp(roof / foot, 0, 1) : 0, encl = perim > 0 ? clamp(wall / perim, 0, 1) : 0;
   const head = clamp((H - .5) / 1.1, 0, 1), upper = F.faces.reduce((a, f) => a + (f.slope < .3 && (cov[f.key] || []).length && f.over.some(g => (cov[g.key] || []).length && g.hmax - f.mid[2] > .7) ? f.proj : 0), 0), // a covered floor under another roof is one more place to sleep
     sleepers = Math.floor((foot * head + upper * .8) * (.35 + .65 * rain) / 1.5 + 1e-6);
@@ -122,8 +122,8 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
 function shCost(d, caps) {
   const F = shFrame(d, caps), need = {}; let work = 0; const add = (k, n) => { need[k] = (need[k] || 0) + n; };
   for (const p of d.parts) { if (p.k === 'pole' || p.k === 'hoop') add('pole', 1); else if (p.k === 'log') add('log', 1); else if (p.k === 'ridge') add(p.m || 'pole', 1); else if (p.k === 'tie') add('tie', 1); work += SH_WORK[p.k] || .3; }
-  for (const f of F.faces) for (const m of (d.cov || {})[f.key] || []) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[m] || SH_COVER.stick).area)); add(m, n); work += .2 * n; }
-  if (typeof FITS !== 'undefined') for (const x of d.fits || []) { const T = FITS[x.f]; if (!T) continue; for (const k in T.need) add(k, T.need[k]); work += T.work; } // what is put inside
+  for (const f of F.faces) for (const m of (d.cov || {})[f.key] || []) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area)); add(m, n); work += .2 * n; }
+  for (const x of d.fits || []) { const T = fitOf(x.f); if (!T) continue; for (const k in T.need) add(k, T.need[k]); work += T.work; } // what is put inside
   return { need, work };
 }
 function shTieItem(b) { const c = typeof bestCord === 'function' && bestCord(b); return c || ((b.items.sinew || 0) >= 1 ? 'sinew' : (b.items.bark || 0) >= 1 ? 'bark' : null); }
@@ -133,4 +133,4 @@ function shMissing(b, d) { const { need } = shCost(d, b.caps), out = {};
 function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stringify([d.parts, d.cov]) !== d.councilV; } // fittings can be changed any time
 function shState(d) { if (d.ext) return 'yes'; /* adding on to what already stands needs no new council */ if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
 // building it, piece by piece, and living in it: see build.js
-function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).dur, 0) / L.length : .3; }
+function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + coverOf(m).dur, 0) / L.length : .3; }
