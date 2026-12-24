@@ -5223,9 +5223,6 @@
 "Then the two went back {}.": "Puis les deux sont repartis {}.",
 "Your people call them {}.": "Vos gens les appellent {}.",
 "Bring them gifts": "Leur apporter des cadeaux",
-"But they are not alone.": "Mais ils ne sont pas seuls.",
-"Somewhere behind the hills other fires burn.": "Quelque part derrière les collines brûlent d'autres feux.",
-"Sooner or later somebody will stand at the edge of the camp, or your scouts will see smoke.": "Tôt ou tard, quelqu'un se tiendra au bord du camp, ou vos éclaireurs verront de la fumée.",
 "Call them back": "Les rappeler",
 "Came from {} to live with the band.": "A quitté {} pour vivre avec la bande.",
 "Chase them away": "Les chasser",
@@ -5320,7 +5317,6 @@
 "Smoke rises to the {}.": "De la fumée monte, direction {}.",
 "Other people live there.": "D'autres gens vivent là-bas.",
 "Strangers live there.": "Des inconnus vivent là-bas.",
-"So far your people have met nobody.": "Jusqu'ici, vos gens n'ont rencontré personne.",
 "Somebody is already on the way there.": "Quelqu'un est déjà en route vers eux.",
 "Somebody of theirs may come to live with your people.": "L'un des leurs viendra peut-être vivre avec vos gens.",
 "Their family expects a good gift.": "Sa famille attend un beau cadeau.",
@@ -5609,5 +5605,9 @@
 "They have a deep hole on the path of the deer, with branches over it.": "Ils ont un trou profond sur le chemin des cerfs, couvert de branches.",
 "In the morning there was one in it.": "Au matin, il y en avait un dedans.",
 "They drag everything they own behind them on two poles.": "Ils traînent tout ce qu'ils possèdent derrière eux sur deux perches.",
-"Even the old ones ride on it.": "Même les vieux montent dessus."
+"Even the old ones ride on it.": "Même les vieux montent dessus.",
+"So far your people have met nobody else.": "Jusqu'ici, vos gens n'ont rencontré personne d'autre.",
+"Perhaps other fires burn somewhere behind the hills. Perhaps not.": "Peut-être que d'autres feux brûlent quelque part derrière les collines. Peut-être pas.",
+"Some lands draw many people, others hardly anybody.": "Certaines terres attirent beaucoup de monde, d'autres presque personne.",
+"Perhaps other fires burn somewhere behind the hills. Perhaps not. Some lands draw many people, others hardly anybody.": "Peut-être que d'autres feux brûlent quelque part derrière les collines. Peut-être pas. Certaines terres attirent beaucoup de monde, d'autres presque personne."
 }

@@ -1,11 +1,12 @@
 // ---------------------------------------------------------------- the other peoples
-// The band is not alone in the valley. The old clan it left lives on, and two peoples nobody knows walk the same land from
-// the first day. Each has a temper, a ground it calls its own, things it has plenty of and things it lacks, and ways of
+// The band is not alone in the valley. The old clan it left lives on, far away. Other peoples come into the valley
+// later, if at all: how many and when depends on the land and on chance, and differs from game to game. The first ones are never warlike, and
+// nobody comes with spears while the band is still finding its feet. Each has a temper, a ground it calls its own, things it has plenty of and things it lacks, and ways of
 // doing things. At first nobody understands a word: hands and gifts must do. With every meeting they understand each
 // other better, and then they can swap goods, watch how the others work, marry, stand together, or fight.
 // What changes hands is matter like any other: it comes from the land round their camp and goes back there, or is eaten.
 // Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
-const TRIBE = { land: 6, v: 1.5, kg: 14, first: 5, gap: 9, raidFrom: 20, raidGap: 12, wait: 10 }; // tiles they call theirs, tiles walked a tick, kg one envoy carries, day of the first meeting, days between visits, no raids before this day, days between raids, ticks guests wait for an answer
+const TRIBE = { land: 6, v: 1.5, kg: 14, first: 25, gap: 16, calm: 60, know: 20, raidGap: 20, wait: 10 }; // tiles they call theirs, tiles walked a tick, kg one envoy carries, earliest day the first people comes into the valley, days between visits, no raids before this day, nor so many days after the first meeting, days between raids, ticks guests wait for an answer
 const TRIBE_NAMES = [['Red Hands', '#c2492f'], ['Reed People', '#a9b35a'], ['Stag People', '#c08a4a'], ['Crow People', '#5d6a86'], ['Ash Faces', '#b9b4aa'], ['Shell People', '#d7a6a0']];
 // base: what they feel about strangers when nothing happened; hot: how easily they reach for a spear
 const TEMPERS = {
@@ -35,13 +36,20 @@ const tribeSum = o => { const h = {}; for (const k in o.have) h[k] = Math.floor(
 // ---------------------------------------------------------------- who lives where
 function tribeSite(R, ok) { return bestSite(R, i => walkDist(R, i) < 1000 && ok(i)); }
 function tribesInit(R) {
-  const b = R.band; if (!b || !R.others || R._tribes) return; R._tribes = 1; let n = 0; const h = k => hash2(k, 1201, R.seed);
+  const b = R.band; if (!b || !R.others || R._tribes) return; R._tribes = 1; let n = 0;
   for (const o of R.others) tribeSetup(R, o, { id: ++n, name: o.kind === 'clan' ? 'Old Ones' : 'Seekers', col: '#d9b36a', temper: 'proud', words: 1, met: 1, rel: -.12, left: 1 });
-  const free = TRIBE_NAMES.slice(), tempers = [h(1) < .55 ? 'open' : 'shy', h(2) < .5 ? 'proud' : 'fierce'];
-  for (let k = 0; k < 2; k++) { const T = free.splice(Math.floor(h(10 + k) * free.length), 1)[0];
-    let at = -1; for (const far of [16, 13, 10]) { at = tribeSite(R, i => dist(R, i, b.camp) >= far && dist(R, i, b.camp) < 34 && R.others.every(o => dist(R, i, o.camp) >= far - 2)); if (at >= 0) break; } if (at < 0) continue;
-    const o = { kind: 'folk', camp: at, pop: 9 + Math.floor(h(20 + k) * 9), fire: true, fed: 1, hungry: 0, born: 0 }; R.others.push(o); tribeSetup(R, o, { id: ++n, name: T[0], col: T[1], temper: tempers[k], words: 0, met: 0, rel: TEMPERS[tempers[k]].base }); }
-}
+  if (R.folkSalt == null) R.folkSalt = Math.floor(Math.random() * 1e6); R.folk = tribesPlan(R); }
+// a warm, wet land by the sea draws people, a cold or dry one hardly anybody: 0..1
+function landDraw(R) { const c = R.climate || {}; return clamp(clamp(((c.baseT == null ? 10 : c.baseT) + 2) / 18, 0, 1) * .45 + clamp((c.wet || .5) / 1, 0, 1) * .4 + (c.coastal ? .15 : 0), 0, 1); }
+function tribesPlan(R) { const h = k => hash2(k, 1203, R.folkSalt), d = landDraw(R), L = []; let day = TRIBE.first;
+  for (let k = 0; k < 3; k++) { if (h(k) >= [.5 + .45 * d, .1 + .55 * d, .45 * d][k]) break; day += (k ? 30 : 0) + h(10 + k) * (k ? 60 : 45) / (.5 + .5 * d); L.push({ day: Math.round(day), temper: k ? ['open', 'shy', 'proud', 'proud', 'fierce'][Math.floor(h(20 + k) * 5)] : h(20) < .55 ? 'open' : 'shy' }); } return L; }
+// on their feet: a fire or a roof, enough to eat, and enough hands
+function bandSteady(R, b) { return b.fed > .7 && b.people.length >= 6 && !!(b.fire.lit || R.cave[b.camp] || (b.shelters || []).some(s => s.here && !s.isNew)); }
+function tribesCome(R, b) { const P = (R.folk || [])[0], day = R.day / TICKS_PER_DAY; if (!P || day < P.day || b.trek || !bandSteady(R, b) && day < P.day + 20) return; R.folk.shift(); tribeArrive(R, P.temper); }
+function tribeArrive(R, temper) { // they make camp where your people have not been
+  const b = R.band, h = k => hash2(k, 1204 + R.others.length, R.folkSalt || 0), free = TRIBE_NAMES.filter(T => !R.others.some(o => o.name === T[0])), T = free[Math.floor(h(1) * free.length)]; let at = -1;
+  for (const [far, dark] of [[16, 1], [13, 1], [16, 0], [12, 0]]) { at = tribeSite(R, i => dist(R, i, b.camp) >= far && dist(R, i, b.camp) < 34 && !(dark && b.seen && b.seen[i]) && R.others.every(o => o.pop <= 0 || dist(R, i, o.camp) >= far - 3)); if (at >= 0) break; } if (at < 0 || !T) return null;
+  const o = { kind: 'folk', camp: at, pop: 9 + Math.floor(h(2) * 9), fire: true, fed: 1, hungry: 0, born: 0 }; R.others.push(o); tribeSetup(R, o, { id: Math.max(0, ...R.others.map(q => q.id || 0)) + 1, name: T[0], col: T[1], temper, words: 0, met: 0, rel: TEMPERS[temper].base, came: R.day }); return o; }
 function tribeSetup(R, o, x) {
   Object.assign(o, x, { ways: [], seenWays: [], have: {}, log: [], kin: 0, ally: 0, feud: 0, trips: 0, next: 0 }); const h = k => hash2(o.id, 1220 + k, R.seed), pool = Object.keys(TRIBE_WAYS).filter(w => w !== 'travois' && w !== 'sow');
   for (let k = 0; k < 2 + (o.temper === 'open' ? 1 : 0); k++) o.ways.push(pool.splice(Math.floor(h(k) * pool.length), 1)[0]);
@@ -232,11 +240,11 @@ function tribeDay(R, b, o) {
   for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) { const X = o.camp % R.S + x, Y = ((o.camp / R.S) | 0) + y, i = Y * R.S + X; if (X >= 0 && Y >= 0 && X < R.S && Y < R.S && R.picked[i] < .6) R.picked[i] = Math.min(.6, R.picked[i] + .018 * o.pop / 12); } // they pick the same berries
   if (!o.found && b.seen && b.seen[o.camp]) { o.found = 1; if (!o.met) msg(R, `Smoke rises to the ${dirName(R, b.camp, o.camp)}. Other people live there.`, 'info'); else if (o.left) msg(R, `The fires of the old clan burn to the ${dirName(R, b.camp, o.camp)}.`, 'info'); }
   const mine = d <= TRIBE.land && !b.trek; if (mine && !o.ally && !(o.pass > R.day)) o.rel = Math.max(-1, o.rel - .012 * (1 + T.hot)); if (o.promise && R.day > o.promise) { if (mine) { tribeFeel(R, o, -.3, 'Your people promised to leave, and stayed.'); msg(R, `${Theirs(o)} saw that your people are still on their ground. They feel lied to.`, 'warn'); } else tribeFeel(R, o, .08, 'Your people kept their word and left.'); o.promise = 0; }
-  if (day < TRIBE.first || kids || b.trek || o.trek || R.day < o.next || d > 45) return;
-  if (!o.met) { if ((R.others || []).some(q => q !== o && !q.met && TEMPERS[q.temper].base > T.base && day < 25)) return; if (h(1) < (mine ? .5 : day < 12 ? .3 : .12)) guestSend(R, b, o, 'greet'); return; }
+  if (kids || o.came != null && R.day - o.came < 3 * TICKS_PER_DAY || b.trek || o.trek || R.day < o.next || d > 45) return;
+  if (!o.met) { if ((R.others || []).some(q => q !== o && !q.met && TEMPERS[q.temper].base > T.base)) return; if (h(1) < (mine ? .5 : .15)) guestSend(R, b, o, 'greet'); return; }
   if (o.left && !o.found) return; // the old clan does not come looking for those who left it
   if (o.pop <= 3 && o.rel > .25 && o.words > .3) { if (h(2) < .4) guestSend(R, b, o, 'join'); return; }
-  const raidOk = day >= TRIBE.raidFrom && R.day - (b.raidAt == null ? -9999 : b.raidAt) > TRIBE.raidGap * TICKS_PER_DAY && !(o.nextRaid > R.day) && !o.ally && b.people.length >= 5;
+  const raidOk = day >= TRIBE.calm && R.day - o.met > TRIBE.know * TICKS_PER_DAY && bandSteady(R, b) && R.day - (b.raidAt == null ? -9999 : b.raidAt) > TRIBE.raidGap * TICKS_PER_DAY && !(o.nextRaid > R.day) && !o.ally && b.people.length >= 5;
   const angry = clamp(-o.rel - .2, 0, .8) + (o.feud ? .3 : 0), hungry = clamp(.85 - o.fed, 0, .5), lure = b.foodC / PORTION_C > b.people.length * 5 && o.rel < 0 ? .08 : 0; if (raidOk && h(3) < (angry * .22 + (o.rel < .1 ? hungry * .3 : 0) + lure) * T.hot * (1 - .5 * Math.min(1, b.people.length / 30))) { guestSend(R, b, o, 'raid'); return; }
   if (mine && !o.ally && !(o.pass > R.day) && !o.promise && o.rel < .4) { if (h(4) < .5) guestSend(R, b, o, 'warn'); return; }
   if (o.feud || o.rel < -.35) return;
@@ -253,7 +261,7 @@ function tribeMove(R, o) { // hungry: to better ground, now and then to a place 
   const p = tribeRoute(R, o.camp, go); o.moved = R.day; o.hungry = 0; if (p && p.length > 1) o.trek = { path: p, k: 0 }; else { o.camp = go; tribeGoods(R, o); }
   if (o.met) msg(R, go === c ? `${Theirs(o)} have packed up. The tracks lead to a place where your people once camped.` : `${Theirs(o)} have packed up and left in search of food.`, go === c ? 'warn' : 'info'); }
 const tribeAt = o => o.trek ? o.trek.path[Math.min(o.trek.path.length - 1, Math.floor(o.trek.k))] : o.camp;
-function tribesStep(R, b) { if (!b || b.gone || !R.others) return; tribesInit(R); tripStep(R, b); guestStep(R, b); const t = R.day % TICKS_PER_DAY; for (const o of R.others) { if (o.pop <= 0) continue; tribeLife(R, b, o); if (t === 4 + o.id % 5) tribeDay(R, b, o); } if (t === 3 && b.triIdeas) b.triIdeas = b.triIdeas.filter(x => { const o = tribeById(R, x.o); return o && o.pop > 0 && !(x.aside && R.day - x.aside > 90); }); }
+function tribesStep(R, b) { if (!b || b.gone || !R.others) return; tribesInit(R); if (R.day % TICKS_PER_DAY === 2) tribesCome(R, b); tripStep(R, b); guestStep(R, b); const t = R.day % TICKS_PER_DAY; for (const o of R.others) { if (o.pop <= 0) continue; tribeLife(R, b, o); if (t === 4 + o.id % 5) tribeDay(R, b, o); } if (t === 3 && b.triIdeas) b.triIdeas = b.triIdeas.filter(x => { const o = tribeById(R, x.o); return o && o.pop > 0 && !(x.aside && R.day - x.aside > 90); }); }
 // how much the others weigh on people's minds (wonder.js)
 function tribeFear(R, b) { const o = (R.others || []).some(o => o.met && o.pop > 0 && o.feud), r = b.raidAt != null && R.day - b.raidAt < 120; return o || r ? .7 : 0; }
 // ---------------------------------------------------------------- the two big questions go to the council
