@@ -9,12 +9,13 @@ const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands
   if (!b._heapAt || b._heapAt.camp !== b.camp) b._heapAt = { camp: b.camp, at: {}, used: {} }; const M = b._heapAt, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const ok = ([u, v]) => { const j = campTileOf(x + u, y + v); return R.type[j] === 0 && !(typeof isBrook === 'function' && isBrook(j)) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .18); };
-  const want = heapList(b).map(h => h.k);
+  const want = heapOut(b).map(h => h.k);
   for (const k in M.at) { if (!want.includes(k) || !ok(HEAP_AT[M.at[k]])) { delete M.used[M.at[k]]; delete M.at[k]; } }
   for (const k of want) if (M.at[k] == null) { const p = HEAP_FIRST.indexOf(k), order = (p >= 0 ? [p] : []).concat(HEAP_AT.map((_, i) => i).filter(i => i >= HEAP_FIRST.length), HEAP_AT.map((_, i) => i)); const i = order.find(i => !M.used[i] && ok(HEAP_AT[i])); if (i != null) { M.at[k] = i; M.used[i] = 1; } }
   return M.at; }
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
-  let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } const n = Math.round(f / (FOOD_PER_DAY * TICKS_PER_DAY)); if (f > 0) out.push({ k: 'food', n }); return out; }
+  const f = foodPortions(b); if (f > 0) out.push({ k: 'food', n: Math.round(f) }); return out; }
+function heapOut(b) { const inn = {}; for (const p of keptSpots(b)) inn[p.f] = (inn[p.f] || 0) + p.n; return heapList(b).map(h => ({ k: h.k, n: Math.floor(h.n - (inn[h.k] || 0) + 1e-6) })).filter(h => h.n >= 1 || !inn[h.k]); } // what lies in a building is drawn there (camp.js)
 function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
@@ -47,7 +48,7 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBa
 }
 // called by drawCamp: adds each heap to the list that is sorted back to front
 function campHeaps(b, P, z, add) { const at = heapSpots(b), S = R.S; ui.heaps = [];
-  for (const h of heapList(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
+  for (const h of heapOut(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
     if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of (R.band.trek ? [] : ui.heaps || []).concat(R.band.caches && R.band.caches.length ? ui.cacheHeaps || [] : [])) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
 function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h); el.innerHTML = `<b>${esc(w)}</b><small>${esc(n)}</small>${x ? `<br><small>${esc(x)}</small>` : ''}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
@@ -55,10 +56,10 @@ function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h);
 function carryHome(b, p) { const it = haulTake(b, p.role); if (!it) return; const at = heapSpots(b), x = b.camp % R.S, y = (b.camp / R.S) | 0; let q = 0;
   const food = Object.keys(it).filter(k => k.startsWith('food:')), L = Object.keys(it).filter(k => !k.startsWith('food:') && it[k] >= .5).map(k => [k, `+${Math.max(1, Math.round(it[k]))}`]);
   if (food.length) { const c = food.reduce((a, k) => a + it[k], 0) / (FOOD_PER_DAY * TICKS_PER_DAY); L.push([food.sort((a, c2) => it[c2] - it[a])[0], `+${c < 1 ? c.toFixed(1) : Math.round(c)}`]); }
-  for (const [k, t] of L) { const s = at[k.startsWith('food:') ? 'food' : k], [u, v] = s != null ? HEAP_AT[s] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q++ }); } }
+  for (const [k, t] of L) { const kk = k.startsWith('food:') ? 'food' : k, s = at[kk], q = keptSpots(b).find(p => p.f === kk && p.n >= 1), [u, v] = q ? [q.s.x + q.x.x * SB.m - x, q.s.y + q.x.y * SB.m - y] : s != null ? HEAP_AT[s] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q++ }); } }
 function drawFloats(g, now) { const z = cam.z; if (!ui.floats || !ui.floats.length) return; ui.floats = ui.floats.filter(f => now - f.at < 2600).slice(-8); if (z < 26 || (ui.speed || 0) > 2) return;
   for (const f of ui.floats) { const a = (now - f.at) / 2600; if (a < 0) continue; const px = (f.x - f.y) * z - cam.x, py = (f.x + f.y) * z * .5 - hAt(clamp(f.x, 0, R.S - .01), clamp(f.y, 0, R.S - .01)) - cam.y - z * .2 - a * 34;
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.fillStyle = 'rgba(14,21,18,.86)'; g.beginPath(); g.roundRect(px - 32, py - 14, 64, 28, 8); g.fill(); g.translate(px - 29, py - 12); drawIcon(g, f.k, 24); g.translate(29 - px + px, 0); g.restore();
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.font = '600 14px Rubik, sans-serif'; g.fillStyle = '#c8ec9c'; g.textBaseline = 'middle'; g.fillText(f.t, px - 2, py); g.restore(); } }
 // where a worker sets down what they carry
-function dropSpot(b, p) { const at = heapSpots(b), k = p.role === 'gather' ? p.fetch : 'food', s = at[k]; if (s == null) return null; const [u, v] = HEAP_AT[s]; return [b.camp % R.S + u * .92, ((b.camp / R.S) | 0) + v * .92]; }
+function dropSpot(b, p) { const at = heapSpots(b), k = p.role === 'gather' ? p.fetch : 'food', s = at[k], q = keptSpots(b).find(p => p.f === k && p.n < p.room); if (q) return [q.s.x + q.x.x * SB.m, q.s.y + q.x.y * SB.m]; if (s == null) return null; const [u, v] = HEAP_AT[s]; return [b.camp % R.S + u * .92, ((b.camp / R.S) | 0) + v * .92]; }

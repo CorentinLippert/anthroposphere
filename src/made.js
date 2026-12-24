@@ -14,9 +14,8 @@ function madeCover(p) {
   if (p.mat === 'mat') return { kind: 'mat', need: q >= .6 ? 1 : q >= .15 ? 2 : 3, ins: .5 + .2 * q, area: n > 1 ? 1.2 * n : clamp(.3 * (p.n || 3), .9, 1.8), dur: .4 + .5 * q, grip: .5 + .25 * q, sewn: n, src };
   if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
   return null; }
-function madeFit(p, key, name) {
-  if (p.mat === 'basket') return { name: 'Own baskets', kind: 'basket', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: .25 + .15 * (p.q || .4) }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
-  if (p.mat === 'clay' && p.shape === 'pot') return { name: 'Own pots', kind: 'pot', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: p.fired ? .4 : .28 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
+function madeFit(p, key, name) { // only for its picture and name: what it holds follows from its use (workshop.js)
+  if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
   return null; }
 // a fire pit the player designed (kiln.js), as something that can stand inside a building
 const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));
