@@ -123,7 +123,9 @@ function inspiredBy(b, k, caps) {
 // how long food keeps: day by day at first, longer with each way of keeping it
 function foodKeeping(R, b) {
   let r = .1; const m = []; // per tick: fresh food is gone in a day or so of play
-  if (b.fire.lit && typeof hasFit === 'function' && hasFit(b, 'smoke')) { r *= b.know.food.smoke ? .12 : .3; m.push('smoked on the rack'); } else if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
+  const kept = typeof keptFood === 'function' ? keptFood(b) : { dry: 0, smoke: 0 }, open = !b.fire.lit ? 1 : b.know.food.smoke ? .2 : .8; // what hangs beside a fire under a roof keeps longest
+  r *= open + ((b.know.food.smoke ? .12 : .3) - open) * kept.smoke; if (kept.smoke >= .05) m.push('smoked beside the fire inside'); else if (b.fire.lit) m.push(b.know.food.smoke ? 'smoked over the fire' : 'cooked');
+  if (kept.dry - kept.smoke >= .05) { r *= 1 - .25 * (kept.dry - kept.smoke); m.push('kept dry under a roof'); }
   if (b.know.food.dry && R.rainToday < 2 && R.T > 8) { r *= .45; m.push('dried in sun and wind'); }
   if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
   if (R.dug[b.camp] || pitAt(b, b.camp)) { r *= .6; m.push('kept in a pit'); }

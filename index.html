@@ -231,6 +231,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .plc{z-index:8}.plc .acts button{flex:1 1 auto;min-height:38px}.sbf{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:4px 0}.sbf span{line-height:0}.sbf.q2{color:#bfe3a6}.sbf.q1{color:#ead9a0}.sbf.q0{color:#f0a988}.sbno{color:#f0a988;margin:6px 0}
 .plc.on~.bldchip{display:none}.bldchip{position:absolute;right:10px;bottom:10px;display:none;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:10px;padding:7px 12px;font-size:13.5px;z-index:4;max-width:min(360px,calc(100% - 20px));text-align:left}.bldchip.on{display:block}.bldchip.wait{border-color:#e07a5a}
 @media(max-width:700px){.bldchip{bottom:64px}.roam.plc{position:fixed;left:8px;right:8px;top:auto;bottom:70px;max-width:none;padding:8px 10px}.plc .note{display:none}#plcF{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0}#plcF .sbf{margin:0;gap:5px;font-size:12.5px}#plcF .sbno{margin:2px 0}.plc .acts{display:inline-flex;gap:6px;margin-top:4px}.plc .acts button{padding:6px 10px}}
+.shrole{display:block;color:#f2c46b;font-size:17px}.sbin{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sbin>span{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05)}#pf{z-index:40}#pfPic{margin:auto}
 #shCard{display:block;width:100%!important;height:auto!important;border-radius:10px;cursor:pointer}.sbst{display:flex;gap:14px;margin:8px 0;font-weight:600}.sbst span{display:flex;align-items:center;gap:4px}.sbst i{line-height:0}.sbtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sbtabs .on{border-color:var(--fire)}
 .sbteam>div,.sbl{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:8px;padding:6px 8px;margin:5px 0}.sbteam span:nth-child(2),.sbl span{flex:1}.sbteam small,.sbl small{display:block;color:var(--mute);font-size:12.5px}.sbface{line-height:0;cursor:pointer}.sbface canvas{border-radius:50%}.sbw{color:#ead9a0}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
@@ -247,17 +248,17 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 #inChoice .inBox{max-width:1000px;width:100%;display:flex;flex-direction:column;gap:18px}#inChoice h2{margin:0;font-size:clamp(22px,3vw,34px);text-align:center;color:#f3ecd9}
 #inChoice .inQ{margin:0;text-align:center;color:#d6d0bf;font-size:17px}.inCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
 .inCard{background:rgba(34,49,42,.94);border:1px solid #577463;border-radius:14px;padding:20px;display:flex;flex-direction:column;gap:10px;color:#e8e2d0}.inCard h3{margin:0;color:var(--fire);font-size:22px}.inCard ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.4}.inCard p{margin:0;font-size:15px;line-height:1.4}.inCard button{margin-top:auto;min-height:48px;font-size:16px}
-#mf .mfbox{max-width:900px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0;padding:14px 16px}
+#mf .mfbox,#pf .mfbox{max-width:900px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0;padding:14px 16px}
 body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:901px){body:has(#tq.on) .toast{left:30px;transform:none;max-width:42%}}
-.mftop{display:flex;align-items:center;gap:8px}.mftop h2{flex:1;margin:0;font-size:20px}#mfClose{font-size:20px;min-width:44px;min-height:40px}#mf p{margin:8px 0 0;color:#c9c3b0;max-width:68ch}#mf p:empty,#mf [hidden]{display:none!important}#mf #mfTwin{color:#f2b24a}
+.mftop{display:flex;align-items:center;gap:8px}.mftop h2{flex:1;margin:0;font-size:20px}#mfClose,#pfClose{font-size:20px;min-width:44px;min-height:40px}#mf p,#pf p{margin:8px 0 0;color:#c9c3b0;max-width:68ch}#mf p:empty,#mf [hidden],#pf p:empty,#pf [hidden]{display:none!important}#mf #mfTwin,#pf #pfTwin{color:#f2b24a}
 .mflist{flex:1;min-height:120px;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:14px 2px;align-content:start}
-#mfSave{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:14px 2px;overflow:auto;align-items:start}#mfPic{width:100%!important;height:auto!important;object-fit:cover;object-position:0 0;border-radius:8px}.mfform label{display:block;font-weight:bold}.mfform h3{margin:16px 0 6px;font-size:15px}#mfName{width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #4a5a50;background:#0f1512;color:#efe6d0}
-#mfPick{display:flex;flex-direction:column;min-height:0;flex:1}.mfchips{display:flex;flex-wrap:wrap;gap:6px}#mfFilter{padding-top:12px}.mfchips button{min-height:40px;padding:4px 12px;border-radius:20px}.mfchips button.on{border-color:#f2a43a;background:#3a2c14}.mfchips b{margin-left:6px;color:#f2a43a}.mfnone{grid-column:1/-1;padding:24px 0}
+#mfSave,#pfSave{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:14px 2px;overflow:auto;align-items:start}#mfPic{width:100%!important;height:auto!important;object-fit:cover;object-position:0 0;border-radius:8px}.mfform label{display:block;font-weight:bold}.mfform h3{margin:16px 0 6px;font-size:15px}#mfName,#pfName{width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;font-size:16px;padding:6px 10px;border-radius:8px;border:1px solid #4a5a50;background:#0f1512;color:#efe6d0}
+#mfPick,#pfPick{display:flex;flex-direction:column;min-height:0;flex:1}.mfchips{display:flex;flex-wrap:wrap;gap:6px}#mfFilter{padding-top:12px}.mfchips button{min-height:40px;padding:4px 12px;border-radius:20px}.mfchips button.on{border-color:#f2a43a;background:#3a2c14}.mfchips b{margin-left:6px;color:#f2a43a}.mfnone{grid-column:1/-1;padding:24px 0}
 .mffile{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 0;font-size:13px;color:#a9a48f}.mffile button{font-size:13px;padding:4px 10px;min-height:36px}
 .mfcard{position:relative;display:flex;flex-direction:column;border-radius:10px;background:#1d2620;border:2px solid #34433a}.mfpick{flex:1;display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;padding:8px;border:0;background:transparent;color:#efe6d0;overflow-wrap:anywhere}.mfcard.on{border-color:#f2a43a}.mfcard.on::after{content:'✓';position:absolute;right:14px;top:14px;width:26px;height:26px;line-height:26px;text-align:center;border-radius:50%;background:#f2a43a;color:#1a1408;font-weight:bold;pointer-events:none}.mfdel{align-self:flex-end;margin:0 8px 8px;font-size:12px;padding:3px 10px;min-height:32px;background:transparent;color:#a9a48f}
 .mfpick>canvas{width:100%!important;height:auto!important;object-fit:cover;object-position:0 0;border-radius:6px}.mfcard small{color:#a9a48f}.mfmats{display:flex;flex-wrap:wrap;gap:8px}.mfmats>span{display:inline-flex;align-items:center;gap:2px}.mfmats i{font-style:normal;font-size:13px}.mfmats .lack{opacity:.45}
 .mfbot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid #2a352e}.mfbot .spacer{flex:1}.mfbot button{min-height:42px}
-@media(max-width:900px){#mf{padding:0}#mf .mfbox{height:100%;border-radius:0;border:0;padding:10px}#mfSave{grid-template-columns:1fr}.mflist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media(max-width:900px){#mf,#pf{padding:0}#mf .mfbox,#pf .mfbox{height:100%;border-radius:0;border:0;padding:10px}#mfSave,#pfSave{grid-template-columns:1fr}.mflist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 #tq .tqbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0}
 .tqtop{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2a352e}.tqlist{display:flex;gap:6px;flex-wrap:wrap}.tqm{position:relative;padding:3px;border-radius:10px;background:#1d2620;border:1px solid #34433a;min-width:52px;min-height:52px;font-size:24px;color:#a9a48f}.tqm.on{border-color:#f2a43a;background:#2b2416}.tqm.seen{box-shadow:0 0 0 2px #8fd07a inset}.tqm i{position:absolute;left:4px;bottom:1px;font-style:normal;font-size:9px;color:#f2a43a;letter-spacing:-1px}
 .tqmodes{display:flex;gap:4px}.tqmodes button{padding:3px 5px;min-height:42px}.tqmodes button.on{border-color:#f2a43a;background:#3a2c14}.tqp canvas.m-place{cursor:grab}.tqp canvas.m-erase{cursor:not-allowed}
@@ -419,10 +420,16 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div class="pkbot"><button id="packAuto">Let them choose</button><span class="spacer"></span><button id="packDone"></button><button id="packGo" class="primary"></button></div>
 </div></div>
 <div class="modal" id="sh"><div class="shbox">
-  <div class="tqtop"><div id="shList" class="tqlist"></div><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
+  <div class="tqtop"><div id="shList" class="tqlist"></div><button id="shKeep" class="tqpl" title="Save this building" aria-label="Save this building"></button><button id="shLib" class="tqpl" title="Your saved buildings" aria-label="Your saved buildings"></button><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
   <div id="shTip" class="shtip"></div>
   <div class="shviews"><div class="shv"><div id="shTabs"></div><canvas id="shTopV" aria-label="The building in the round: draw poles, posts and beams here, drag beside it to turn"></canvas><div id="shSet"></div><div id="shStart"></div><div class="shjr"><canvas id="shJudge"></canvas><button id="shRain" title="pour rain on it">☔</button></div></div></div>
   <div class="tqbot"><div id="shShelf" class="tqshelf"></div><div class="shmid"><div id="shNeed" class="shneed"></div><div id="shHow"></div><div id="shWho" class="tqwho"></div></div></div>
+</div></div>
+<div class="modal" id="pf" role="dialog" aria-modal="true" aria-labelledby="pfTitle"><div class="mfbox">
+  <div class="mftop"><h2 id="pfTitle"></h2><button id="pfClose" title="close">✕</button></div><p id="pfNote"></p>
+  <div id="pfSave"><canvas id="pfPic"></canvas><div class="mfform"><label for="pfName">Name</label><input id="pfName" type="text" maxlength="30" autocomplete="off"><p id="pfTwin" role="status"></p></div></div>
+  <div id="pfPick"><div id="pfList" class="mflist"></div><div class="mffile"><span>For another device or a friend:</span><button id="pfOut">Copy them all to a file</button><button id="pfIn">Add from a file</button><input type="file" id="pfFile" accept=".json,application/json" hidden></div></div>
+  <div class="mfbot"><span class="spacer"></span><button id="pfCancel">Cancel</button><button id="pfGo" class="primary"></button></div>
 </div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">
@@ -6064,7 +6071,59 @@ const I18N = {"fr":{
 "So far your people have met nobody else.": "Jusqu'ici, vos gens n'ont rencontré personne d'autre.",
 "Perhaps other fires burn somewhere behind the hills. Perhaps not.": "Peut-être que d'autres feux brûlent quelque part derrière les collines. Peut-être pas.",
 "Some lands draw many people, others hardly anybody.": "Certaines terres attirent beaucoup de monde, d'autres presque personne.",
-"Perhaps other fires burn somewhere behind the hills. Perhaps not. Some lands draw many people, others hardly anybody.": "Peut-être que d'autres feux brûlent quelque part derrière les collines. Peut-être pas. Certaines terres attirent beaucoup de monde, d'autres presque personne."
+"Perhaps other fires burn somewhere behind the hills. Perhaps not. Some lands draw many people, others hardly anybody.": "Peut-être que d'autres feux brûlent quelque part derrière les collines. Peut-être pas. Certaines terres attirent beaucoup de monde, d'autres presque personne.",
+"House": "Maison",
+"Barn": "Grange",
+"Wood store": "Réserve de bois",
+"Food store": "Réserve de nourriture",
+"Smokehouse": "Fumoir",
+"Stone store": "Réserve de pierres",
+"Hide house": "Maison des peaux",
+"Healers' house": "Maison des guérisseurs",
+"Open fire": "Feu ouvert",
+"Save this building": "Enregistrer ce bâtiment",
+"Your saved buildings": "Vos bâtiments enregistrés",
+"Choose from your saved buildings": "Choisir parmi vos bâtiments enregistrés",
+"Empty, it is a house. Pick a thing below and tap the floor to put it inside.": "Vide, c'est une maison. Choisissez une chose ci-dessous et touchez le sol pour la mettre dedans.",
+"It is full inside.": "C'est plein à l'intérieur.",
+"It joins your saved buildings, and you can use it again in any new game.": "Il rejoint vos bâtiments enregistrés, et vous pourrez le réutiliser dans chaque nouvelle partie.",
+"No plan yet. A building with nothing in it is a house: people sleep there, dry and warm.": "Pas encore de plan. Un bâtiment où il n'y a rien est une maison : on y dort au sec et au chaud.",
+"No plan yet. Instruments, red ochre or bones, or healing plants kept inside give the evenings a place of their own.": "Pas encore de plan. Des instruments, de l'ocre rouge ou des os, ou des plantes qui soignent, gardés à l'intérieur, donnent un lieu aux soirées.",
+"No plan yet. Lay a fire inside a building and it is a fire house. Food kept beside that fire is smoked.": "Pas encore de plan. Faites un feu dans un bâtiment et c'est une maison du feu. La nourriture gardée près de ce feu est fumée.",
+"No plan yet. Put dry grass inside and the building is a barn, food makes it a food store. What lies inside stays dry.": "Pas encore de plan. Mettez de l'herbe sèche dedans et c'est une grange, de la nourriture en fait une réserve. Ce qui est dedans reste au sec.",
+"No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.": "Pas encore de plan. Des outils, de l'argile, des peaux ou des armes gardés à l'intérieur font du bâtiment le lieu de ce travail, qui y va plus vite.",
+"Nothing saved yet. Draw a building and press the bookmark to keep it here.": "Rien d'enregistré pour l'instant. Dessinez un bâtiment et touchez le marque-page pour le garder ici.",
+"Nothing: it is a house. Put things in, and they decide what it is for.": "Rien : c'est une maison. Mettez-y des choses, et elles décident à quoi elle sert.",
+"Pick a building to use it in this game. You can still change it, and the council talks it over first.": "Choisissez un bâtiment pour l'utiliser dans cette partie. Vous pouvez encore le modifier, et le conseil en discute d'abord.",
+"Put things in or take them out": "Mettre ou retirer des choses",
+"Rain makes them rot. A place for them in a building that keeps the rain out, or a cave, keeps them dry.": "La pluie les fait pourrir. Une place dans un bâtiment qui arrête la pluie, ou une grotte, les garde au sec.",
+"Rain will make it rot. Give it a place in a building with a tight roof.": "La pluie la fera pourrir. Donnez-lui une place dans un bâtiment au toit étanche.",
+"Saved. You will find it in your saved buildings in every new game.": "Enregistré. Vous le retrouverez parmi vos bâtiments dans chaque nouvelle partie.",
+"Something already lies there.": "Il y a déjà quelque chose ici.",
+"The browser could not keep the building: its storage is full or switched off.": "Le navigateur n'a pas pu garder le bâtiment : son stockage est plein ou désactivé.",
+"The buildings were added to your list.": "Les bâtiments ont été ajoutés à votre liste.",
+"The dry grass lies out in the rain and starts to rot. Give it a place in a building with a tight roof, and it stays dry.": "L'herbe sèche est sous la pluie et commence à pourrir. Donnez-lui une place dans un bâtiment au toit étanche, et elle reste sèche.",
+"The plan is here. Change it, or bring it to the council.": "Le plan est là. Modifiez-le, ou portez-le au conseil.",
+"There is nothing to save yet: draw something first.": "Il n'y a encore rien à enregistrer : dessinez d'abord quelque chose.",
+"There was nothing new in this file.": "Il n'y avait rien de nouveau dans ce fichier.",
+"Things go inside the building, under its frame.": "Les choses vont dans le bâtiment, sous sa charpente.",
+"This building could not be saved.": "Ce bâtiment n'a pas pu être enregistré.",
+"This file holds no buildings from this game.": "Ce fichier ne contient aucun bâtiment de ce jeu.",
+"Wet wood smokes and gives less than half the heat. It dries slowly in fair weather and beside the fire. A place for it in a building that keeps the rain out, or a cave, keeps it dry.": "Le bois mouillé fume et donne moins de la moitié de la chaleur. Il sèche lentement par beau temps et près du feu. Une place dans un bâtiment qui arrête la pluie, ou une grotte, le garde au sec.",
+"Wet wood smokes and gives little heat. Give it a place in a building with a tight roof.": "Le bois mouillé fume et chauffe peu. Donnez-lui une place dans un bâtiment au toit étanche.",
+"What lies inside": "Ce qu'il y a dedans",
+"What lies inside decides what the building is. Tap the floor to put more in.": "Ce qu'il y a dedans décide de ce qu'est le bâtiment. Touchez le sol pour en mettre plus.",
+"What lies inside makes it this": "C'est ce qu'il y a dedans qui en fait cela",
+"You already saved a building with this name. Saving replaces it.": "Vous avez déjà enregistré un bâtiment de ce nom. Enregistrer le remplace.",
+"kept dry under a roof": "gardée au sec sous un toit",
+"smoked beside the fire inside": "fumée près du feu à l'intérieur",
+"barn": "grange",
+"wood store": "réserve de bois",
+"food store": "réserve de nourriture",
+"smokehouse": "fumoir",
+"stone store": "réserve de pierres",
+"hide house": "maison des peaux",
+"healers' house": "maison des guérisseurs"
 },"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
@@ -11676,7 +11735,59 @@ const I18N = {"fr":{
 "So far your people have met nobody else.": "Tot nu toe hebben je mensen niemand anders ontmoet.",
 "Perhaps other fires burn somewhere behind the hills. Perhaps not.": "Misschien branden er andere vuren ergens achter de heuvels. Misschien niet.",
 "Some lands draw many people, others hardly anybody.": "Sommige streken trekken veel mensen, andere bijna niemand.",
-"Perhaps other fires burn somewhere behind the hills. Perhaps not. Some lands draw many people, others hardly anybody.": "Misschien branden er andere vuren ergens achter de heuvels. Misschien niet. Sommige streken trekken veel mensen, andere bijna niemand."
+"Perhaps other fires burn somewhere behind the hills. Perhaps not. Some lands draw many people, others hardly anybody.": "Misschien branden er andere vuren ergens achter de heuvels. Misschien niet. Sommige streken trekken veel mensen, andere bijna niemand.",
+"House": "Huis",
+"Barn": "Schuur",
+"Wood store": "Houtopslag",
+"Food store": "Voedselopslag",
+"Smokehouse": "Rookhuis",
+"Stone store": "Steenopslag",
+"Hide house": "Huidenhuis",
+"Healers' house": "Huis van de genezers",
+"Open fire": "Open vuur",
+"Save this building": "Dit gebouw bewaren",
+"Your saved buildings": "Je bewaarde gebouwen",
+"Choose from your saved buildings": "Kies uit je bewaarde gebouwen",
+"Empty, it is a house. Pick a thing below and tap the floor to put it inside.": "Leeg is het een huis. Kies hieronder iets en tik op de vloer om het erin te leggen.",
+"It is full inside.": "Het is vol binnen.",
+"It joins your saved buildings, and you can use it again in any new game.": "Het komt bij je bewaarde gebouwen, en je kunt het in elk nieuw spel opnieuw gebruiken.",
+"No plan yet. A building with nothing in it is a house: people sleep there, dry and warm.": "Nog geen plan. Een gebouw waar niets in ligt is een huis: mensen slapen er droog en warm.",
+"No plan yet. Instruments, red ochre or bones, or healing plants kept inside give the evenings a place of their own.": "Nog geen plan. Instrumenten, rode oker of botten, of geneeskrachtige planten binnen geven de avonden een eigen plek.",
+"No plan yet. Lay a fire inside a building and it is a fire house. Food kept beside that fire is smoked.": "Nog geen plan. Leg een vuur in een gebouw en het is een vuurhuis. Voedsel dat naast dat vuur ligt, wordt gerookt.",
+"No plan yet. Put dry grass inside and the building is a barn, food makes it a food store. What lies inside stays dry.": "Nog geen plan. Leg er droog gras in en het is een schuur, met voedsel is het een voedselopslag. Wat binnen ligt, blijft droog.",
+"No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.": "Nog geen plan. Gereedschap, klei, huiden of wapens binnen maken een gebouw tot de plek voor dat werk, en het gaat er sneller.",
+"Nothing saved yet. Draw a building and press the bookmark to keep it here.": "Nog niets bewaard. Teken een gebouw en tik op de bladwijzer om het hier te bewaren.",
+"Nothing: it is a house. Put things in, and they decide what it is for.": "Niets: het is een huis. Leg er dingen in, en die bepalen waar het voor dient.",
+"Pick a building to use it in this game. You can still change it, and the council talks it over first.": "Kies een gebouw om het in dit spel te gebruiken. Je kunt het nog veranderen, en de raad bespreekt het eerst.",
+"Put things in or take them out": "Dingen erin leggen of eruit halen",
+"Rain makes them rot. A place for them in a building that keeps the rain out, or a cave, keeps them dry.": "Door de regen rotten ze. Een plek in een gebouw dat de regen buiten houdt, of een grot, houdt ze droog.",
+"Rain will make it rot. Give it a place in a building with a tight roof.": "Door de regen gaat het rotten. Geef het een plek in een gebouw met een dicht dak.",
+"Saved. You will find it in your saved buildings in every new game.": "Bewaard. Je vindt het in elk nieuw spel terug bij je bewaarde gebouwen.",
+"Something already lies there.": "Daar ligt al iets.",
+"The browser could not keep the building: its storage is full or switched off.": "De browser kon het gebouw niet bewaren: de opslag is vol of uitgeschakeld.",
+"The buildings were added to your list.": "De gebouwen zijn aan je lijst toegevoegd.",
+"The dry grass lies out in the rain and starts to rot. Give it a place in a building with a tight roof, and it stays dry.": "Het droge gras ligt in de regen en begint te rotten. Geef het een plek in een gebouw met een dicht dak, dan blijft het droog.",
+"The plan is here. Change it, or bring it to the council.": "Het plan is er. Verander het, of breng het naar de raad.",
+"There is nothing to save yet: draw something first.": "Er is nog niets om te bewaren: teken eerst iets.",
+"There was nothing new in this file.": "Er zat niets nieuws in dit bestand.",
+"Things go inside the building, under its frame.": "Dingen gaan in het gebouw, onder het geraamte.",
+"This building could not be saved.": "Dit gebouw kon niet worden bewaard.",
+"This file holds no buildings from this game.": "Dit bestand bevat geen gebouwen uit dit spel.",
+"Wet wood smokes and gives less than half the heat. It dries slowly in fair weather and beside the fire. A place for it in a building that keeps the rain out, or a cave, keeps it dry.": "Nat hout rookt en geeft minder dan de helft van de warmte. Het droogt langzaam bij mooi weer en naast het vuur. Een plek in een gebouw dat de regen buiten houdt, of een grot, houdt het droog.",
+"Wet wood smokes and gives little heat. Give it a place in a building with a tight roof.": "Nat hout rookt en geeft weinig warmte. Geef het een plek in een gebouw met een dicht dak.",
+"What lies inside": "Wat erin ligt",
+"What lies inside decides what the building is. Tap the floor to put more in.": "Wat erin ligt, bepaalt wat het gebouw is. Tik op de vloer om er meer in te leggen.",
+"What lies inside makes it this": "Wat erin ligt, maakt het dit",
+"You already saved a building with this name. Saving replaces it.": "Je hebt al een gebouw met deze naam bewaard. Bewaren vervangt het.",
+"kept dry under a roof": "droog bewaard onder een dak",
+"smoked beside the fire inside": "gerookt naast het vuur binnen",
+"barn": "schuur",
+"wood store": "houtopslag",
+"food store": "voedselopslag",
+"smokehouse": "rookhuis",
+"stone store": "steenopslag",
+"hide house": "huidenhuis",
+"healers' house": "huis van de genezers"
 }};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
@@ -15760,7 +15871,7 @@ function bandStep(R, planet) {
     }
   }
   if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
-  if (b.jobs.hunt && !onWay) { const hw = typeof hasFit === 'function' && hasFit(b, 'weapons') ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry on the rack, spears last longer
+  if (b.jobs.hunt && !onWay) { const hw = typeof weaponsDry === 'function' && weaponsDry(b) ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry inside, spears last longer
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
@@ -15824,8 +15935,8 @@ function bandStep(R, planet) {
   // --- fire: tend it, feed it, or try to make one
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
   if (b.fire.lit) {
-    const ring = (fireSite.stones || 0) >= 6 || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
-    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof hasFit === 'function' && hasFit(b, 'hearth')); // open: no stones round it, no roof over it (wood.js)
+    const ring = (fireSite.stones || 0) >= 6 || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
+    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof fireInside === 'function' && fireInside(b)); // open: no stones round it, no roof over it (wood.js)
     if (typeof flowT === 'function') flowT(b).fuel += F.units;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
     if (F.heat < need * .5) { b.fire.lit = false; msg(R, F.wet > .5 ? 'The fire went out: only a little wet wood was left.' : 'The fire went out: nobody fed it enough wood.', 'bad'); }
@@ -16117,7 +16228,9 @@ function inspiredBy(b, k, caps) {
 // how long food keeps: day by day at first, longer with each way of keeping it
 function foodKeeping(R, b) {
   let r = .1; const m = []; // per tick: fresh food is gone in a day or so of play
-  if (b.fire.lit && typeof hasFit === 'function' && hasFit(b, 'smoke')) { r *= b.know.food.smoke ? .12 : .3; m.push('smoked on the rack'); } else if (b.fire.lit && b.know.food.smoke) { r *= .2; m.push('smoked over the fire'); } else if (b.fire.lit) { r *= .8; m.push('cooked'); }
+  const kept = typeof keptFood === 'function' ? keptFood(b) : { dry: 0, smoke: 0 }, open = !b.fire.lit ? 1 : b.know.food.smoke ? .2 : .8; // what hangs beside a fire under a roof keeps longest
+  r *= open + ((b.know.food.smoke ? .12 : .3) - open) * kept.smoke; if (kept.smoke >= .05) m.push('smoked beside the fire inside'); else if (b.fire.lit) m.push(b.know.food.smoke ? 'smoked over the fire' : 'cooked');
+  if (kept.dry - kept.smoke >= .05) { r *= 1 - .25 * (kept.dry - kept.smoke); m.push('kept dry under a roof'); }
   if (b.know.food.dry && R.rainToday < 2 && R.T > 8) { r *= .45; m.push('dried in sun and wind'); }
   if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
   if (R.dug[b.camp] || pitAt(b, b.camp)) { r *= .6; m.push('kept in a pit'); }
@@ -18869,7 +18982,7 @@ function sbMendSteps(s, caps, keys) {
   for (const f of shFrame({ parts: s.parts, cov: s.cov }, caps).faces) { const L = s.cov[f.key] || [], c = sbHeld(s, f.key); if (!L.length || c >= SB.worn || (keys && !keys.includes(f.key))) continue; const need = {}; let w = 0;
     for (const m of L) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
     add({ t: 'patch', key: f.key, need, w, ph: 5 }); }
-  if (!keys) (s.fits || []).forEach((x, i) => { const T = x.out && fitOf(x.f); if (T) add({ t: 'refit', id: 'fit' + i, i, w: T.work, ph: 10, need: Object.assign({}, T.need) }); }); // a fire pit that cracked is built up again
+  if (!keys) (s.fits || []).forEach((x, i) => { const T = x.out && fitOf(x.f); if (T) add({ t: 'refit', id: 'fit' + i, x, w: T.work, ph: 10, need: Object.assign({}, T.need) }); }); // a fire pit that cracked is built up again
   return out; }
 const sbHeld = (s, k) => s.fc && s.fc[k] != null ? s.fc[k] : 1;
 function sbNeed(todo) { const n = {}; for (const t of todo || []) if (t.st !== 2 && !t.have) for (const k in t.need) n[k] = (n[k] || 0) + t.need[k]; return n; }
@@ -18885,7 +18998,7 @@ function shStartBuild(R, b, d, at) {
   at = at || sbBest(R, b, d); if (!at) return 'There is no good ground for it near the fire.';
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
   const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
-  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, plan: plan.parts, C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
+  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
   if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
   (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
   const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
@@ -18894,7 +19007,7 @@ function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That sh
   s.todo = todo; s.tot = todo.length; s.isNew = false; s.ext = true; if (d.name) s.name = d.name; b.shDesigns = shDesigns(b).filter(x => x !== d); sbQueue(R, b, s); msg(R, `Your people start adding on to ${sbName(s)}.`, 'info'); return ''; }
 // a copy of a standing shelter to draw on: what stands stays, the rest can be added
 function sbExtendDesign(R, b, s, who) { const old = shDesigns(b).find(x => x.ext === s.uid); if (old) return old; const c = JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits }));
-  const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; }
+  const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
 function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
   const going = s.todo && s.todo.length; s.todo = (s.todo || []).concat(st); s.tot = going ? s.tot + st.length : st.length; if (!going) { s.isNew = false; s.ext = false; } sbQueue(R, b, s); return ''; }
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
@@ -18949,19 +19062,19 @@ function sbWork(R, b) {
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
-  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { s.fits[t.i].out = 0; madeLight(R, b, s, s.fits[t.i], t.C); }
+  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
-  const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
-  const shop = shopName(s.fits); if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
+  const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
+  const role = shopRole(b, s), shop = role === 'house' ? '' : ROLES[role].name; if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
   msg(R, `${who} finished ${sbName(s)}${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${s.places} to sleep dry`}.`, 'good');
   if (wasNew) for (const p of team) { lifeLog(R, p, `Helped to build ${sbName(s)}.`); moodFx(R, p, .12, TICKS_PER_DAY * 3, 'built'); } }
 // ------------------------------------------------------------------ living in it: how it does now, wear, storms
 function sbAlive(s) { return { parts: s.parts.filter(p => !(s.down || {})[p.id]), cov: s.cov, fits: s.fits, fc: s.fc }; }
 function sbRefresh(b, s) { const J = shJudge(sbAlive(s), b.caps, s.site), g = s.site || { damp: 0, shade: 0 }; let a = 0, c = 0; for (const f of J.F.faces) if ((s.cov[f.key] || []).length) { a += f.area; c += f.area * sbHeld(s, f.key); }
   s.cond = a ? c / a : 1; s.rain = J.rain; s.windIn = J.windIn; s.wob = J.wob; s.warm = clamp(J.warm * (1 - .25 * g.damp) * (1.08 - .16 * g.shade), 0, 1); s.stands = J.stands;
-  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - (s.fits || []).length) : 0; s.dur = shDur(s); }
+  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; s.dur = shDur(s); }
 function shPlacesAt(R, b, i) { let n = 0; for (const s of b.shelters || []) if (shNear(R, s, i)) n += s.places; return n; }
 // how much a night inside warms, against sleeping in the open: .6 in an ordinary shelter, more in a tight one out of the wind
 function sbWarmth(R, b) { if (R.cave && R.cave[b.camp]) return .6; let n = 0, w = 0; for (const s of shHere(R, b)) { n += s.places; w += s.places * s.warm; } return n ? clamp(.4 + .5 * w / n, .4, .7) : .6; }
@@ -18994,43 +19107,85 @@ function shStep(R, b) {
   for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }
   b.shelters = b.shelters.filter(s => s.frame > 0); }
 if (typeof module !== 'undefined') module.exports = { shStartBuild, shStep, shMend };
-// ---------------------------------------------------------------- workshops: a shelter becomes what is put inside it
-// Nothing is named in advance. A hearth ringed with stones and a smoking rack make a fire house; spears on a rack and
-// cord on pegs make a hunters' lodge; a flat knapping stone makes a maker's corner. A built shelter's fittings decide
-// which work goes better there: those who do that work (as many as the shelter has room for) work faster and better,
-// learn more, and some tools wear less. People can still do every job without one.
-const FITS = {
-  hearth:  { name: 'Stone hearth', need: { pebble: 6 }, work: .4, disc: { fire: .35 }, fx: 'keeps a fire with less wood, cooks, smokes' },
-  smoke:   { name: 'Smoking rack', need: { pole: 3, stick: 6 }, work: .5, disc: { fire: .15 }, fx: 'meat and fish keep much longer over smoke' },
-  weapons: { name: 'Weapon rack', need: { pole: 2, stick: 4 }, work: .3, disc: { hunt: .35 }, fx: 'spears and traps kept dry: hunters go out readier and weapons wear less' },
-  knap:    { name: 'Knapping stone', need: { pebble: 3 }, work: .2, disc: { craft: .3 }, fx: 'a steady place to strike stone and shape tools' },
-  shelf:   { name: 'Drying shelf', need: { stick: 8 }, work: .3, disc: { craft: .15 }, fx: 'clay pots and wood dry slowly without cracking' },
-  frame:   { name: 'Hide frame', need: { pole: 4 }, work: .4, disc: { craft: .2 }, fx: 'hides stretched and scraped for clothes and covers' },
-  drum:    { name: 'Log drum', need: { log: 1 }, work: .6, disc: { music: .4, story: .2 }, fx: 'rhythm and song bring the band together' },
-  post:    { name: 'Ancestor post', need: { log: 1 }, work: .8, disc: { spirit: .4 }, fx: 'a place for the spirits, for births and deaths' },
-  baskets: { name: 'Storage corner', need: { stick: 4, grass: 6 }, work: .3, disc: { gather: .25 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' },
-};
-// what kind of place the fittings make, in the people's words (the strongest discipline wins)
-const SHOP_NAME = { fire: 'Fire house', hunt: "Hunters' lodge", craft: "Makers' workshop", music: 'Song house', story: 'Song house', spirit: 'Spirit house', gather: 'Store house' };
-function fitDiscs(fits) { const out = {}; for (const f of fits || []) { const F = fitOf(f.f); if (!F || f.out) continue; for (const d in F.disc) out[d] = (out[d] || 0) + F.disc[d]; } return out; }
-function shopName(fits) { const D = fitDiscs(fits), ks = Object.keys(D).sort((a, b) => D[b] - D[a]); return ks.length ? SHOP_NAME[ks[0]] : ''; }
-// the bonus a worker of discipline d gets from the workshops standing at camp (0 .. .5); only as many as there is room for
+// ---------------------------------------------------------------- what is inside decides what a building is
+// There is no list of building types to choose from. The player puts real things on the floor of a building: straw, firewood,
+// food, stones, hides, weapons, instruments, a fire. Such a spot is where the band keeps that thing from then on, and what lies
+// there is the band's own stock, neither more nor less. What the building is for follows from the nature of what is in it:
+// empty it is a house, with dry plants in it a barn, with food beside a fire a smokehouse. When the straw is used up, the barn is a house again.
+// A thing is a material (grass), 'food', a find ('f:ochre'), or everything the band made for one use ('u:pierce').
+const FITS = { fire: { name: 'Open fire', need: { stick: 3 }, work: .1, like: 'hearth' } }; // the things that have to be built there; the player's own fire pits are in MADE.fit
+const FIT_GAP = .4, FIT_MAX = 24, FIT_BY = 1.3; // metres between two things, things in one building, how close counts as beside
+const THING_ROOM = { stick: 160, log: 32, pole: 24, grass: 60, food: 40 }; // how much lies in one spot; twice that with baskets or pots beside it
+const thingUse = (b, k) => { const c = b.designs[k] && (b.designs[k].props || {}).caps || {}, t = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; return t && c[t] > 0 ? t : ''; }; // what a made thing is best at
+function thingItems(b, f) { const u = f.slice(2); return Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1 && thingUse(b, k) === u); }
+const foodPortions = b => { let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } return f / (FOOD_PER_DAY * TICKS_PER_DAY); };
+function thingN(b, f) { return f === 'food' ? foodPortions(b) : f.startsWith('f:') ? (b.finds[f.slice(2)] || {}).n || 0 : f.startsWith('u:') ? thingItems(b, f).reduce((n, k) => n + b.items[k], 0) : heapOf(b, f); }
+const thingOk = f => typeof f === 'string' && (f === 'food' || (f.startsWith('f:') ? Object.prototype.hasOwnProperty.call(FINDS, f.slice(2)) : f.startsWith('u:') ? Object.prototype.hasOwnProperty.call(CAPS, f.slice(2)) : Object.prototype.hasOwnProperty.call(RAW, f)));
+// everything the band knows and could put somewhere: seen once is enough, as with covers
+function thingList(b) { const L = ['food'].concat(Object.keys(RAW).filter(k => matFound(b, k)), Object.keys(b.finds || {}).filter(k => FINDS[k]).map(k => 'f:' + k)), u = new Set(); for (const k in b.designs) if ((b.items[k] || 0) >= 1) { const c = thingUse(b, k); if (c) u.add('u:' + c); } return L.concat([...u]); }
+// the nature of a thing, from what it is made of or what it can do
+function thingKind(f) {
+  if (f === 'food' || f === 'seeds' || f === 'f:salt') return 'food'; if (f === 'f:ochre') return 'rite';
+  if (f.startsWith('f:')) return FINDS[f.slice(2)].C > 0 ? 'heal' : 'stone';
+  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' ? 'jar' : ['pierce', 'throw', 'launch', 'net'].includes(u) ? 'weapon' : 'tool'; }
+  const M = RAW[f]; return f === 'sinew' || M.cls === 'hide' ? 'hide' : M.cls === 'bone' ? 'bone' : M.cls === 'clay' ? 'clay' : M.cls === 'stone' || M.cls === 'metal' ? 'stone' : M.cls === 'wood' || M.cls === 'charcoal' ? 'wood' : M.cls === 'resin' ? 'tool' : 'plant'; }
+// what a building can be: its word, and which work goes better there
+const ROLES = {
+  house: { name: 'House', disc: {} }, barn: { name: 'Barn', disc: { gather: .3 } }, wood: { name: 'Wood store', disc: { gather: .2, fire: .2 } }, larder: { name: 'Food store', disc: { gather: .3 } }, smoke: { name: 'Smokehouse', disc: { fire: .25, gather: .2 } },
+  store: { name: 'Store house', disc: { gather: .25 } }, fire: { name: 'Fire house', disc: { fire: .35 } }, stone: { name: 'Stone store', disc: { craft: .15 } }, make: { name: "Makers' workshop", disc: { craft: .4 } }, pots: { name: 'Pottery', disc: { craft: .35, fire: .1 } },
+  hides: { name: 'Hide house', disc: { craft: .3 } }, hunt: { name: "Hunters' lodge", disc: { hunt: .4 } }, music: { name: 'Song house', disc: { music: .4, story: .2 } }, spirit: { name: 'Spirit house', disc: { spirit: .4 } }, heal: { name: "Healers' house", disc: { heal: .4 } } };
+const beside = (a, c, d) => Math.hypot(a.x - c.x, a.y - c.y) <= (d || FIT_BY);
+// how strongly the things in it make it each of these. much(x) says how full a spot is, 0 .. 1
+function rolesOf(fits, much) {
+  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k);
+  for (const { x, k, v } of L) { const hot = fires.some(q => beside(q, x));
+    if (k === 'plant') add('barn', v); else if (k === 'wood') add(has('plant') ? 'barn' : 'wood', v * .8); else if (k === 'food') { add('larder', v); if (hot) add('smoke', v * 1.3); }
+    else if (k === 'stone') { if (!(x.f === 'pebble' && hot)) add(has('tool') ? 'make' : 'stone', v * .8); } // stones beside a fire are its hearth
+    else if (k === 'tool') add('make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
+    else if (k === 'rite') add('spirit', v * 1.3); else if (k === 'heal') add('heal', v); else if (k === 'music') add('music', v * 1.4); else if (k === 'jar') add('store', v * .7); }
+  if (fires.length) add('fire', .75 + .1 * (fires.length - 1)); return out; }
+const roleTop = o => Object.keys(o).sort((a, c) => o[c] - o[a])[0] || 'house';
+const planRole = fits => roleTop(rolesOf(fits, () => 1)); // what a plan will be, once its things are there
+// ---- the stock, spread over the spots kept for it in the buildings at camp
+function keptSpots(b) { const by = {}, out = [];
+  for (const s of b.shelters || []) if (s.here && !s.isNew && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
+  let jars = null; for (const f in by) { const L = by[f]; let n = Math.max(0, thingN(b, f)); jars = jars || Object.keys(by).filter(k => thingKind(k) === 'jar' && thingN(b, k) >= 1).flatMap(k => by[k]);
+    for (const p of L) p.room = (THING_ROOM[f] || (f.startsWith('u:') ? 12 : 40)) * (jars.some(j => j !== p && j.s === p.s && beside(j.x, p.x)) ? 2 : 1);
+    L.sort((p, q) => p.room - q.room).forEach((p, i) => { p.n = Math.min(p.room, n / (L.length - i)); n -= p.n; out.push(p); }); }
+  return out; }
+const keptMuch = p => p.n < 1 ? 0 : .5 + .5 * Math.min(1, p.n / (p.f.startsWith('u:') || p.f.startsWith('f:') ? 2 : 10));
+function shopRoles(b, s, K) { if (!s.here || s.isNew || !(s.fits || []).length) return {}; const M = new Map((K || keptSpots(b)).filter(p => p.s === s).map(p => [p.x, keptMuch(p)])); return rolesOf(s.fits, x => M.get(x) || 0); }
+const shopRole = (b, s) => roleTop(shopRoles(b, s)); // what it is right now
+const keptOf = (b, f) => keptSpots(b).reduce((n, p) => n + (p.f === f ? p.n : 0), 0); // how much of it lies inside
+const keptRoom = (L, fs) => L.reduce((n, p) => n + (fs.includes(p.f) ? THING_ROOM.stick * p.room / (THING_ROOM[p.f] || 40) : 0), 0); // room for firewood, in branches
+// how much of the food lies dry inside, and how much of it hangs in the smoke
+function keptFood(b) { let dry = 0, smoke = 0; for (const p of keptSpots(b)) if (p.f === 'food' && p.s.rain >= .5) { dry += p.n; if (b.fire.lit && p.s.fits.some(q => fitIs(q, 'hearth') && beside(q, p.x))) smoke += p.n; } const all = foodPortions(b) || 1; return { dry: Math.min(1, dry / all), smoke: Math.min(1, smoke / all) }; }
+// a fire under a roof is sheltered; with stones lying round it, or built as a pit, it also needs less wood
+function fireInside(b) { return hasFit(b, 'hearth'); }
+function fireRinged(b) { if (!fireInside(b)) return false; let K = null; return b.shelters.some(s => s.here && s.cond > .2 && s.fits.some(q => fitIs(q, 'hearth') && (fitOf(q.f).spec || (K = K || keptSpots(b)).some(p => p.s === s && p.f === 'pebble' && p.n >= 6 && beside(q, p.x))))); }
+const weaponsDry = b => keptSpots(b).some(p => p.n >= 1 && thingKind(p.f) === 'weapon');
+// ---- moving things in and out of a building that stands needs no builders. d is the plan opened on it: its things are the building's things
+function fitSync(b, d) { const s = sbById(b, d.ext); if (!s) return; const same = (a, c) => a.f === c.f && a.x === c.x && a.y === c.y, was = JSON.stringify(s.fits), built = s.fits.filter(x => fitOf(x.f)), more = d.fits.filter(x => fitOf(x.f) && !built.some(q => same(q, x)));
+  s.fits = built.concat(d.fits.filter(x => !fitOf(x.f)).map(x => s.fits.find(q => same(q, x)) || Object.assign({}, x))); d.fits = JSON.parse(JSON.stringify(s.fits)).concat(more); d.base.fits = s.fits.length;
+  if (JSON.stringify(s.fits) !== was) { s.v = (s.v || 0) + 1; sbRefresh(b, s); } }
+// the bonus a worker of discipline d gets from the buildings at camp (0 .. .5); only as many as there is room for
 function shopBonus(b, p, d) {
-  if (!b || !b.shelters || !p) return 0; let best = 0;
-  for (const s of b.shelters) { if (!s.here || !s.fits || !s.fits.length) continue; const v = Math.min(.5, fitDiscs(s.fits)[d] || 0) * (s.cond >= .5 ? 1 : s.cond * 2); if (!v) continue;
+  if (!b || !b.shelters || !p) return 0; let best = 0, K = null;
+  for (const s of b.shelters) { if (!s.here || !s.fits || !s.fits.length) continue; const o = shopRoles(b, s, K = K || keptSpots(b)); let v = 0; for (const r in o) v += (ROLES[r].disc[d] || 0) * Math.min(1, o[r]); v = Math.min(.5, v) * (s.cond >= .5 ? 1 : s.cond * 2); if (!v) continue;
     const room = Math.max(2, s.places + s.fits.length), who = b.people.filter(q => q.age >= 12 && ROLE_DISC_OF(q) === d).slice(0, room); if (who.includes(p)) best = Math.max(best, v); }
   return best; }
 const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', fish: 'hunt', craft: 'craft', fire: 'fire' })[q.role] || null;
-// evenings at a song house or spirit house: drumming, telling and rites there train those who take part
-function shopEvening(R, b) { if (typeof workXp !== 'function') return; if (hasFit(b, 'drum')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (hasFit(b, 'post')) workXp(R, b, 'spirit', 1, .6); }
+// evenings among instruments, ochre and bones, or healing plants train those who take part
+function shopEvening(R, b) { if (typeof workXp !== 'function') return; const K = keptSpots(b), on = r => b.shelters.some(s => shopRoles(b, s, K)[r] > 0);
+  if (on('music')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (on('spirit')) workXp(R, b, 'spirit', 1, .6); if (on('heal')) workXp(R, b, 'heal', 1, .4); }
 function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
 // ---------------------------------------------------------------- what the band's own ways of doing things give to a building
 // A method worked out at the bench and accepted at the council is a building material like any other: a woven mat, hides stitched
-// or smoked, a net to hold straw down, baskets and pots to store things in. The player's own fire pits can go inside too.
+// or smoked, a net to hold straw down. The player's own fire pits can go inside too.
 // How good each one is follows from how it was made, never from its name. The people make what is missing by themselves (supply.js).
 let MADE = { cov: {}, fit: {} }; // of the band that is played; what a method once gave stays known, because buildings still stand with it
 const coverOf = m => SH_COVER[m] || MADE.cov[m] || SH_COVER.stick;
-const fitOf = f => FITS[f] || MADE.fit[f] || null;
+const fitOf = f => FITS[f] || (MADE.fit[f] && MADE.fit[f].spec ? MADE.fit[f] : null); // only what has to be built there: fires
 const fitIs = (x, f) => !x.out && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again
 const SEW = { awl: .6 }; // stitching without anything sharp to make the holes
 // the cover a made thing gives (p as it comes out of tqSim), or null
@@ -19040,9 +19195,8 @@ function madeCover(p) {
   if (p.mat === 'mat') return { kind: 'mat', need: q >= .6 ? 1 : q >= .15 ? 2 : 3, ins: .5 + .2 * q, area: n > 1 ? 1.2 * n : clamp(.3 * (p.n || 3), .9, 1.8), dur: .4 + .5 * q, grip: .5 + .25 * q, sewn: n, src };
   if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
   return null; }
-function madeFit(p, key, name) {
-  if (p.mat === 'basket') return { name: 'Own baskets', kind: 'basket', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: .25 + .15 * (p.q || .4) }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
-  if (p.mat === 'clay' && p.shape === 'pot') return { name: 'Own pots', kind: 'pot', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: p.fired ? .4 : .28 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
+function madeFit(p, key, name) { // only for its picture and name: what it holds follows from its use (workshop.js)
+  if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
   return null; }
 // a fire pit the player designed (kiln.js), as something that can stand inside a building
 const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));
@@ -19159,7 +19313,7 @@ function resOf(b, k) {
 // the units the fire eats: one dead branch = 1, a log = 20
 const FUEL_UNITS = { stick: 1, log: 20, charcoal: 3 };
 function fuelHeld(b) { let n = 0; for (const k in FUEL_UNITS) n += (b.items[k] || 0) * FUEL_UNITS[k]; return n; }
-function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof hasFit === 'function' && hasFit(b, 'hearth')) ? .7 : 1); }
+function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1); }
 // counters filled by bandStep during a day, then folded into running averages (about one play-day of memory)
 function flowT(b) { return b.flowT || (b.flowT = { found: 0, eaten: 0, spoil: 0, fuel: 0 }); }
 function stockStep(R, b) {
@@ -19419,11 +19573,11 @@ function showerAt(R, day) { // mm falling at camp in this tick
 function rainHere(R) { return R.shower == null ? R.rainToday : R.shower; }
 // ---- wet and dry firewood. b.wet[k] = how many of the b.items[k] are wet; the rest is dry
 const FUELWOOD = { stick: { u: 1, room: 1, soak: 1 }, log: { u: 20, room: 5, soak: .5 } }; // fuel in branches' worth, room it takes, how fast rain gets into it
-const WET = { roof: 40, baskets: 120, heat: .45, max: 1.3, dry: .025, roofDry: .03, fireDry: .2 }; // branches one tight shelter keeps dry, branches a storage corner adds, heat in wet wood, how much of it a fire takes at most, share that dries per tick in the open and under a roof, branches' worth that dries beside the fire per tick
+const WET = { roof: 40, heat: .45, max: 1.3, dry: .025, roofDry: .03, fireDry: .2 }; // branches any tight shelter keeps dry, heat in wet wood, how much of it a fire takes at most, share that dries per tick in the open and under a roof, branches' worth that dries beside the fire per tick
 function wetOf(b) { return b.wet || (b.wet = { stick: 0, log: 0, prev: {}, ground: 0 }); }
 function wetN(b, k) { return Math.min(b.items[k] || 0, b.wet && b.wet[k] || 0); }
 function dryRoof(R, b) { return (R.cave && R.cave[b.camp]) ? null : (b.shelters || []).filter(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5); } // null: a cave, room for everything
-function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.reduce((n, s) => n + WET.roof + (s.fits || []).filter(f => fitIs(f, 'baskets')).length * WET.baskets, 0) : 1e9; }
+function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.length * WET.roof + keptRoom(keptSpots(b).filter(p => L.includes(p.s)), ['stick', 'log']) : 1e9; }
 function fuelWet(b) { let n = 0; for (const k in FUELWOOD) n += wetN(b, k) * FUELWOOD[k].u; return n; } // wet firewood, in branches' worth
 function fuelGood(b) { return fuelHeld(b) - fuelWet(b) * (1 - WET.heat); } // what all the firewood is worth as heat
 function woodOpen(R, b) { let room = woodRoom(R, b), out = 0; for (const k in FUELWOOD) { const n = b.items[k] || 0, f = FUELWOOD[k], inn = Math.min(n, room / f.room); room -= inn * f.room; out += (n - inn) * f.u; } return out; }
@@ -19460,12 +19614,12 @@ function haulStep(R, b) { for (const k in b.haul || {}) if (R.day - b.haul[k].t 
 // what lies at camp for all to see: the stock, less what is still on somebody's back
 function heapOf(b, k) { let n = b.items[k] || 0; for (const r in b.haul || {}) n -= b.haul[r].it[k] || 0; return Math.max(0, n); }
 // ---- dry grass rots in the rain unless it lies under a roof
-const HAY = { roof: 20, baskets: 40, rain: 2, rot: .05 }; // bundles one tight shelter keeps dry, bundles a storage corner adds, mm that wets the heap, share lost per wet tick
-function hayRoom(R, b) { if (R.cave && R.cave[b.camp]) return 1e9; let n = 0; for (const s of b.shelters || []) if (s.here && !s.isNew && s.cond > .4 && s.rain >= .5) n += HAY.roof + (s.fits || []).filter(f => fitIs(f, 'baskets')).length * HAY.baskets; return n; }
+const HAY = { roof: 20, rain: 2, rot: .05 }; // bundles any tight shelter keeps dry (the bedding), mm that wets the heap, share lost per wet tick
+function hayRoom(R, b) { if (R.cave && R.cave[b.camp]) return 1e9; let n = 0; for (const s of b.shelters || []) if (s.here && !s.isNew && s.cond > .4 && s.rain >= .5) n += HAY.roof; for (const p of keptSpots(b)) if (p.f === 'grass' && p.s.cond > .4 && p.s.rain >= .5) n += p.room; return n; }
 function hayStep(R, b) {
   const n = b.items.grass || 0, room = hayRoom(R, b), out = Math.max(0, n - room); b.hayOut = out; if (b.trek || out < 1 || rainHere(R) < HAY.rain) return;
   const lost = useItem(b, 'grass', out * HAY.rot); R.litC[b.camp] += lost * RAW.grass.C; b.hayLost = (b.hayLost || 0) + lost;
-  if (R.day - (b.warnHay == null ? -1e9 : b.warnHay) > 5 * TICKS_PER_DAY) { b.warnHay = R.day; msg(R, room ? 'The dry grass that does not fit under the roof is rotting in the rain.' : 'The dry grass lies out in the rain and starts to rot. A shelter with a tight roof would keep it dry.', 'warn'); }
+  if (R.day - (b.warnHay == null ? -1e9 : b.warnHay) > 5 * TICKS_PER_DAY) { b.warnHay = R.day; msg(R, room ? 'The dry grass that does not fit under the roof is rotting in the rain.' : 'The dry grass lies out in the rain and starts to rot. Give it a place in a building with a tight roof, and it stays dry.', 'warn'); }
 }
 // ---- in hungry days those with free hands, and all gatherers but one, go looking for food too, and come back to their own work afterwards
 function hungerShift(b, free) {
@@ -20967,7 +21121,7 @@ function refreshBand(force) {
   const fRows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i>${esc(FOODS[k].name)}</td><td class="n" title="Observer instruments: ${fmt(b.food[k] * 1000, 1)} kgC">${esc(dur(b.food[k] / Math.max(b.people.length * FOOD_PER_DAY, 1e-9)))}</td><td class="n">${dur(1 / Math.min(1, keep.r * FOODS[k].rot)).replace('about ', '')}</td></tr>`).join('');
   $('bFood').innerHTML = `<p>Enough for <b>${dur(foodDays)}</b>${keep.m.length ? `. Food is ${esc(keep.m.join(', '))}` : ''}.</p>${fRows ? `<table class="foods"><tr><th>What</th><th class="n">Feeds everyone</th><th class="n">Keeps</th></tr>${fRows}</table>` : '<p class="note">Nothing to eat at camp.</p>'}<p class="note">Greens, fish and berries rot fast; roots and nuts keep for weeks. Spring brings shoots, summer berries, autumn nuts, winter only roots. The hungry eat what would rot first. ${keep.r > .3 ? 'With no way to keep food, your people live day by day: what is not eaten soon rots back into the soil. Smoking, drying, salt, pits and containers make food last.' : 'Food now keeps long enough to put some by for hard days.'}</p>`;
   $('bStats').innerHTML = [[b.people.length, `people (${n} adults)`], [fmt(b.fed * 100) + '%', 'fed today'], [dur(1 / ((b.keep && b.keep.r) || .1)).replace('about ', ''), 'food keeps'], [b.fire.lit ? 'Burning' : 'None', 'fire'], [fmt(b.warm * 100) + '%', 'warm'], [b.settled ? 'Settled' : `${b.shelter || 0} places`, b.settled ? 'way of life' : 'shelter'], [fmt((b.clothed || 0) * 100) + '%', 'clothed']].map(([v, t]) => `<div class="stat"><b>${v}</b><span>${t}</span></div>`).join('');
-  refreshPeople(); htmlIf($('bHay'), ((b.woodOut || 0) >= 1 && fuelWet(b) >= 3 ? `<p class="try">${gi('logs')} <b>Rain got into the firewood.</b> Wet wood smokes and gives less than half the heat. It dries slowly in fair weather and beside the fire. A shelter that keeps the rain out, a storage corner or a cave keeps it dry.</p>` : '') + ((b.hayOut || 0) >= 1 ? `<p class="try">${gi('hay')} <b>${Math.floor(b.hayOut)} bundles of dry straw lie in the open.</b> Rain makes them rot. A shelter that keeps the rain out, a storage corner or a cave keeps them dry.</p>` : ''));
+  refreshPeople(); htmlIf($('bHay'), ((b.woodOut || 0) >= 1 && fuelWet(b) >= 3 ? `<p class="try">${gi('logs')} <b>Rain got into the firewood.</b> Wet wood smokes and gives less than half the heat. It dries slowly in fair weather and beside the fire. A place for it in a building that keeps the rain out, or a cave, keeps it dry.</p>` : '') + ((b.hayOut || 0) >= 1 ? `<p class="try">${gi('hay')} <b>${Math.floor(b.hayOut)} bundles of dry straw lie in the open.</b> Rain makes them rot. A place for them in a building that keeps the rain out, or a cave, keeps them dry.</p>` : ''));
   const lk = looksLine(b) + '|' + seasonOf(R) + '|' + b.fire.lit; if (force || el.dataset.lk !== lk) { el.dataset.lk = lk; $('bLooks').textContent = 'The average person: ' + looksLine(b); drawPortrait($('bPort'), b, seasonOf(R)); }
   const dl = R.predKinds.map(k => `<p class="try"><b>${esc(PREDS[k].name)}</b>${b.seenPred && b.seenPred[k] ? '' : ' (heard of, not yet seen)'}: ${esc(PREDS[k].hint)}</p>`);
   if (R.snakes > 0) dl.push(`<p class="try"><b>${R.snakes > 1.2 ? 'Vipers' : 'Adders'}</b>: bite foragers in the warm months${R.snakes > 1.2 ? ', often deadly' : ''}.</p>`);
@@ -22029,7 +22183,7 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
     if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
-  if (z >= 30) for (const x of s.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, k * .6, performance.now() / 1000)]); } // what is inside, seen through the open side
+  if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
     g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }
@@ -22072,12 +22226,13 @@ const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands
   if (!b._heapAt || b._heapAt.camp !== b.camp) b._heapAt = { camp: b.camp, at: {}, used: {} }; const M = b._heapAt, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const ok = ([u, v]) => { const j = campTileOf(x + u, y + v); return R.type[j] === 0 && !(typeof isBrook === 'function' && isBrook(j)) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .18); };
-  const want = heapList(b).map(h => h.k);
+  const want = heapOut(b).map(h => h.k);
   for (const k in M.at) { if (!want.includes(k) || !ok(HEAP_AT[M.at[k]])) { delete M.used[M.at[k]]; delete M.at[k]; } }
   for (const k of want) if (M.at[k] == null) { const p = HEAP_FIRST.indexOf(k), order = (p >= 0 ? [p] : []).concat(HEAP_AT.map((_, i) => i).filter(i => i >= HEAP_FIRST.length), HEAP_AT.map((_, i) => i)); const i = order.find(i => !M.used[i] && ok(HEAP_AT[i])); if (i != null) { M.at[k] = i; M.used[i] = 1; } }
   return M.at; }
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
-  let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } const n = Math.round(f / (FOOD_PER_DAY * TICKS_PER_DAY)); if (f > 0) out.push({ k: 'food', n }); return out; }
+  const f = foodPortions(b); if (f > 0) out.push({ k: 'food', n: Math.round(f) }); return out; }
+function heapOut(b) { const inn = {}; for (const p of keptSpots(b)) inn[p.f] = (inn[p.f] || 0) + p.n; return heapList(b).map(h => ({ k: h.k, n: Math.floor(h.n - (inn[h.k] || 0) + 1e-6) })).filter(h => h.n >= 1 || !inn[h.k]); } // what lies in a building is drawn there (camp.js)
 function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
@@ -22110,7 +22265,7 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBa
 }
 // called by drawCamp: adds each heap to the list that is sorted back to front
 function campHeaps(b, P, z, add) { const at = heapSpots(b), S = R.S; ui.heaps = [];
-  for (const h of heapList(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
+  for (const h of heapOut(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
     if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of (R.band.trek ? [] : ui.heaps || []).concat(R.band.caches && R.band.caches.length ? ui.cacheHeaps || [] : [])) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
 function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h); el.innerHTML = `<b>${esc(w)}</b><small>${esc(n)}</small>${x ? `<br><small>${esc(x)}</small>` : ''}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
@@ -22118,13 +22273,13 @@ function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h);
 function carryHome(b, p) { const it = haulTake(b, p.role); if (!it) return; const at = heapSpots(b), x = b.camp % R.S, y = (b.camp / R.S) | 0; let q = 0;
   const food = Object.keys(it).filter(k => k.startsWith('food:')), L = Object.keys(it).filter(k => !k.startsWith('food:') && it[k] >= .5).map(k => [k, `+${Math.max(1, Math.round(it[k]))}`]);
   if (food.length) { const c = food.reduce((a, k) => a + it[k], 0) / (FOOD_PER_DAY * TICKS_PER_DAY); L.push([food.sort((a, c2) => it[c2] - it[a])[0], `+${c < 1 ? c.toFixed(1) : Math.round(c)}`]); }
-  for (const [k, t] of L) { const s = at[k.startsWith('food:') ? 'food' : k], [u, v] = s != null ? HEAP_AT[s] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q++ }); } }
+  for (const [k, t] of L) { const kk = k.startsWith('food:') ? 'food' : k, s = at[kk], kept = keptSpots(b).find(p => p.f === kk && p.n >= 1), [u, v] = kept ? [kept.s.x + kept.x.x * SB.m - x, kept.s.y + kept.x.y * SB.m - y] : s != null ? HEAP_AT[s] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q++ }); } }
 function drawFloats(g, now) { const z = cam.z; if (!ui.floats || !ui.floats.length) return; ui.floats = ui.floats.filter(f => now - f.at < 2600).slice(-8); if (z < 26 || (ui.speed || 0) > 2) return;
   for (const f of ui.floats) { const a = (now - f.at) / 2600; if (a < 0) continue; const px = (f.x - f.y) * z - cam.x, py = (f.x + f.y) * z * .5 - hAt(clamp(f.x, 0, R.S - .01), clamp(f.y, 0, R.S - .01)) - cam.y - z * .2 - a * 34;
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.fillStyle = 'rgba(14,21,18,.86)'; g.beginPath(); g.roundRect(px - 32, py - 14, 64, 28, 8); g.fill(); g.translate(px - 29, py - 12); drawIcon(g, f.k, 24); g.translate(29 - px + px, 0); g.restore();
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.font = '600 14px Rubik, sans-serif'; g.fillStyle = '#c8ec9c'; g.textBaseline = 'middle'; g.fillText(f.t, px - 2, py); g.restore(); } }
 // where a worker sets down what they carry
-function dropSpot(b, p) { const at = heapSpots(b), k = p.role === 'gather' ? p.fetch : 'food', s = at[k]; if (s == null) return null; const [u, v] = HEAP_AT[s]; return [b.camp % R.S + u * .92, ((b.camp / R.S) | 0) + v * .92]; }
+function dropSpot(b, p) { const at = heapSpots(b), k = p.role === 'gather' ? p.fetch : 'food', s = at[k], q = keptSpots(b).find(p => p.f === k && p.n < p.room); if (q) return [q.s.x + q.x.x * SB.m, q.s.y + q.x.y * SB.m]; if (s == null) return null; const [u, v] = HEAP_AT[s]; return [b.camp % R.S + u * .92, ((b.camp / R.S) | 0) + v * .92]; }
 
 // ------------------------------------------------------------- the council: the band's combination screen
 // Every thing the band holds is drawn as an icon. Only what has been talked over can be used.
@@ -23930,9 +24085,9 @@ if (window.__game) Object.assign(window.__game, { mfRead, tqMarkSeen }); // for 
 // they make, and watch it stand, or fall. No words needed: icons, numbers and a rain test.
 const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
 const SH_COL = { hide: ['#9a6a42', '#c4935e'], bark: ['#5e4330', '#7d5c40'], grass: ['#b8a95a', '#d9cb7a'], reed: ['#9da95a', '#c3cd7a'], stick: ['#4f7d3a', '#6f9e4c'] };
-const SH_TOOLS = ['pole', 'log', 'hoop', 'part', 'move', 'tie', 'cover', 'fit', 'erase'], SH_WORD = { part: 'Ready-made', pole: 'Pole', log: 'Log', hoop: 'Bent', move: 'Move', tie: 'Lash', cover: 'Cover', fit: 'Inside', erase: 'Remove' };
+const SH_TOOLS = ['pole', 'log', 'hoop', 'move', 'tie', 'cover', 'fit', 'erase'], SH_WORD = { pole: 'Pole', log: 'Log', hoop: 'Bent', move: 'Move', tie: 'Lash', cover: 'Cover', fit: 'Inside', erase: 'Remove' };
 function openShelter(id) {
-  if (!R || !R.band) return; const b = R.band; b.caps = b.caps || bestCaps(b); ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rain: 0 }; svInit(ui.sh);
+  if (!R || !R.band) return; const b = R.band; b.caps = b.caps || bestCaps(b); ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'grass', rain: 0 }; svInit(ui.sh);
   const ds = shDesigns(b); let d = ds.find(x => x.id === (id || ui.sh.id)); if (!d) d = ds.filter(x => shState(x) !== 'aside').slice(-1)[0] || shNew(b, shMaker(b), R.day); ui.sh.id = d.id;
   ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); if (matchMedia('(max-width:900px)').matches) document.querySelector('#sh .shviews').before($('shShelf')); renderShelter(); // on a phone the materials sit right above the drawing
 }
@@ -23949,15 +24104,7 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
   else if (k === 'ridge') { L(-8, 2, -3, -8, 2, '#c9a56e'); L(-8, 2, 1, 2, 2); L(4, 2, 9, -8, 2); L(4, 2, 13, 2, 2); L(-3, -8, 9, -8, 3.6, '#7a5532'); }
   else if (k === 'tie') { L(-8, 10, 0, -6, 2, '#c9a56e'); L(8, 10, 0, -6, 2); L(0, 10, 0, -9, 2); g.strokeStyle = '#e6c27a'; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, -4, 4, 2.2, 0, 0, 7); g.stroke(); }
   else if (k === 'cover') { g.fillStyle = '#c4935e'; g.beginPath(); g.moveTo(-10, 10); g.lineTo(0, -10); g.lineTo(10, 10); g.closePath(); g.fill(); g.strokeStyle = '#7a5532'; g.stroke(); }
-  else if (k === 'fit' || k === 'f_hearth') { g.fillStyle = '#9a9488'; for (let a = 0; a < 6; a++) { g.beginPath(); g.arc(Math.cos(a * 1.05) * 7, Math.sin(a * 1.05) * 7, 2.6, 0, 7); g.fill(); } g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(-3, 4); g.quadraticCurveTo(0, -8, 3, 4); g.fill(); }
-  else if (k === 'f_smoke') { L(-9, 10, -9, -8, 2.4, '#c9a56e'); L(9, 10, 9, -8, 2.4); L(-10, -6, 10, -6, 2); L(-10, 0, 10, 0, 2); g.fillStyle = '#b5523a'; for (const x of [-5, 0, 5]) g.fillRect(x - 1.5, -5, 3, 5); g.fillStyle = 'rgba(220,220,220,.6)'; g.beginPath(); g.arc(-2, -12, 3, 0, 7); g.arc(3, -14, 2.4, 0, 7); g.fill(); }
-  else if (k === 'f_weapons') { L(-10, -4, 10, -4, 2.6, '#7a5532'); for (const x of [-7, -2, 3, 8]) { L(x, 10, x + 2, -11, 1.8, '#c9a56e'); g.fillStyle = '#8a8a8a'; g.beginPath(); g.moveTo(x + 2, -14); g.lineTo(x + 4, -10); g.lineTo(x, -10); g.fill(); } }
-  else if (k === 'f_knap') { g.fillStyle = '#8f8a80'; g.beginPath(); g.ellipse(0, 4, 11, 5, 0, 0, 7); g.fill(); g.fillStyle = '#3c3a38'; g.beginPath(); g.moveTo(-3, 2); g.lineTo(2, -6); g.lineTo(6, 2); g.fill(); g.fillStyle = '#d8d0c0'; g.fillRect(-8, 0, 2, 1.5); g.fillRect(7, 3, 2, 1.5); }
-  else if (k === 'f_shelf') { L(-10, 10, -10, -9, 2, '#c9a56e'); L(10, 10, 10, -9, 2); L(-10, -3, 10, -3, 2.4, '#7a5532'); L(-10, 5, 10, 5, 2.4); g.fillStyle = '#b07850'; g.beginPath(); g.arc(-4, -6, 3, Math.PI, 0); g.fill(); g.beginPath(); g.arc(4, 2, 3, Math.PI, 0); g.fill(); }
-  else if (k === 'f_frame') { g.strokeStyle = '#c9a56e'; g.lineWidth = 2.4; g.strokeRect(-10, -10, 20, 20); g.fillStyle = '#c4935e'; g.beginPath(); g.moveTo(-6, -6); g.lineTo(6, -7); g.lineTo(7, 6); g.lineTo(-7, 7); g.fill(); g.strokeStyle = '#e6c27a'; g.lineWidth = 1; L(-10, -10, -6, -6); L(10, -10, 6, -7); L(10, 10, 7, 6); L(-10, 10, -7, 7); }
-  else if (k === 'f_drum') { g.fillStyle = '#7a5532'; g.fillRect(-11, -5, 22, 10); g.fillStyle = '#c9a56e'; g.beginPath(); g.ellipse(-11, 0, 2.6, 5, 0, 0, 7); g.fill(); g.fillStyle = '#2a1c12'; g.fillRect(-6, -5, 12, 2); L(-4, -12, 0, -6, 2, '#efe6d0'); L(6, -12, 3, -6, 2); }
-  else if (k === 'f_post') { g.fillStyle = '#7a5532'; g.fillRect(-4, -12, 8, 23); g.fillStyle = '#e6c27a'; g.beginPath(); g.arc(-1.5, -7, 1.3, 0, 7); g.arc(1.5, -7, 1.3, 0, 7); g.fill(); L(-2, -3, 2, -3, 1.4, '#e6c27a'); g.fillStyle = '#b5523a'; g.fillRect(-4, 2, 8, 2); }
-  else if (k === 'f_baskets') { g.fillStyle = '#c9a56e'; for (const [x, w] of [[-5, 8], [5, 7]]) { g.beginPath(); g.moveTo(x - w / 2 - 1, -2); g.lineTo(x + w / 2 + 1, -2); g.lineTo(x + w / 2 - 1, 9); g.lineTo(x - w / 2 + 1, 9); g.closePath(); g.fill(); } g.strokeStyle = '#7a5532'; g.lineWidth = 1; for (const y of [1, 4, 7]) L(-10, y, 10, y); g.fillStyle = '#6f9e4c'; g.beginPath(); g.arc(-5, -3, 3, Math.PI, 0); g.fill(); g.fillStyle = '#b5523a'; g.beginPath(); g.arc(5, -3, 2.6, Math.PI, 0); g.fill(); }
+  else if (k === 'fit') { g.fillStyle = '#9a9488'; for (let a = 0; a < 6; a++) { g.beginPath(); g.arc(Math.cos(a * 1.05) * 7, Math.sin(a * 1.05) * 7, 2.6, 0, 7); g.fill(); } g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(-3, 4); g.quadraticCurveTo(0, -8, 3, 4); g.fill(); }
   else if (k === 'erase') { g.strokeStyle = '#e07a5a'; g.lineWidth = 2.6; L(-7, -7, 7, 7); L(7, -7, -7, 7); }
   else if (k === 'move') { for (const [x, y] of [[0, -9], [9, 0], [0, 9], [-9, 0]]) L(0, 0, x, y, 2.2); g.fillStyle = '#fff0be'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); }
   else if (k === 'part') { L(-8, 10, -8, -1, 2.4, '#c9a56e'); L(8, 10, 8, -1, 2.4); L(-10, -1, 0, -10, 2.4); L(0, -10, 10, -1, 2.4); L(-8, -1, 8, -1, 2.4); }
@@ -23977,7 +24124,7 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
 function shIconCv(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); shIcon(g, k, s / 2, s / 2, s / 28); return cv; }
 // ------------------------------------------------------------------ the whole screen
 function renderShelter() {
-  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; const J = shJudge(d, b.caps); S.J = J;
+  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); const J = shJudge(d, b.caps); S.J = J;
   // designs
   const list = $('shList'); list.innerHTML = '';
   for (const x of shDesigns(b).filter(x => shState(x) !== 'aside' || x.id === d.id)) { const bt = document.createElement('button'); bt.className = 'tqm' + (x.id === d.id ? ' on' : ''); const cv = document.createElement('canvas'); shThumb(cv, x, 44); bt.appendChild(cv);
@@ -23987,20 +24134,19 @@ function renderShelter() {
   // tools
   const tl = $('shTools'); tl.innerHTML = '';
   for (const m of SH_TOOLS) { if (m === 'log' && !svHasLog(b)) continue; const x = document.createElement('button'); x.className = S.mode === m ? 'on' : ''; x.appendChild(shIconCv(m, 30));
-    x.insertAdjacentHTML('beforeend', `<small>${SH_WORD[m]}</small>`); x.title = { pole: 'a pole, post or beam: tap the ground for a post, drag from point to point for the rest', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', part: 'a room, a roof, a porch: several poles at once', move: 'move a joint and all that ends there', tie: 'lash a joint', cover: 'cover a side (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
+    x.insertAdjacentHTML('beforeend', `<small>${SH_WORD[m]}</small>`); x.title = { pole: 'a pole, post or beam: tap the ground for a post, drag from point to point for the rest', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', move: 'move a joint and all that ends there', tie: 'lash a joint', cover: 'cover a side (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
     const noTie = m === 'tie' && !supTieKnown(b); if (noTie) x.classList.add('unk');
     x.onclick = () => { if (noTie) return toast('They know nothing yet that ties: cord, sinew or bark. Without lashing a frame stands, but it sways.'); S.mode = m; renderShelter(); }; tl.appendChild(x); }
   const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.insertAdjacentHTML('beforeend', '<small>Undo</small>'); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { d.hist.push(h); svUndo(d); } renderShelter(); }; tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
-  if (S.mode === 'fit') for (const f of madeList(b, 'fit').concat(Object.keys(FITS))) { const T = fitOf(f), own = !FITS[f], ok = !own || T.st !== 'new', bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(fitIconCv(f, 40)); if (own) { bt.classList.add('shm', 'own'); bt.classList.toggle('unk', !ok); bt.insertAdjacentHTML('beforeend', `<small>${esc(T.name)}</small>`); }
-    bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { if (!ok) return toast('They can make this, but the council has not accepted the way to do it yet.'); S.fit = f; renderShelter(); }; sh.appendChild(bt); }
-  if (S.mode === 'fit') { const m = kilnMaster(b), bt = document.createElement('button'); bt.className = 'tqi shm own' + (m ? '' : ' unk'); bt.appendChild(shIconCv('f_hearth', 40)); bt.insertAdjacentHTML('beforeend', '<small>Own fire pit</small>'); bt.title = 'draw a fire pit of your own, to put inside'; bt.onclick = () => { if (!m) return toast('Hotter fire pits and kilns come later, once someone knows fire better than the rest.'); closeShelter(); openKiln(null); ui.kiln.back = d.id; renderKiln(); }; sh.appendChild(bt); }
-  if (S.mode === 'part') svPartShelf(sh);
+  if (S.mode === 'fit') for (const f of thingList(b).concat(Object.keys(FITS), madeList(b, 'fit').filter(fitOf))) { const n = fitOf(f) ? 0 : thingN(b, f), bt = document.createElement('button'); bt.className = 'tqi shm' + (S.fit === f ? ' on' : ''); bt.appendChild(fitIconCv(f, 40)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(Math.floor(n))}</b>`);
+    bt.insertAdjacentHTML('beforeend', `<small>${esc(thingName(f))}</small>`); bt.title = thingName(f); bt.onclick = () => { S.fit = f; renderShelter(); }; sh.appendChild(bt); }
+  if (S.mode === 'fit') { const m = kilnMaster(b), bt = document.createElement('button'); bt.className = 'tqi shm own' + (m ? '' : ' unk'); bt.appendChild(fitIconCv('fire', 40)); bt.insertAdjacentHTML('beforeend', '<small>Own fire pit</small>'); bt.title = 'draw a fire pit of your own, to put inside'; bt.onclick = () => { if (!m) return toast('Hotter fire pits and kilns come later, once someone knows fire better than the rest.'); closeShelter(); openKiln(null); ui.kiln.back = d.id; renderKiln(); }; sh.appendChild(bt); }
   if (S.mode === 'cover') { for (const m of madeList(b, 'cov').concat(Object.keys(SH_COVER))) { const own = !SH_COVER[m], C = coverOf(m), known = coverKnown(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
       const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${C.kind === 'net' ? 'holds down what lies under it when a storm comes' : `${C.need} layer${C.need > 1 ? 's' : ''} keep rain out`}` : own ? 'the council has not accepted the way to do it yet' : 'nobody has seen this yet'; bt.classList.toggle('own', own); bt.onclick = () => { if (!known) return toast(own ? 'They can make this, but the council has not accepted the way to do it yet.' : m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
     if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { if (f.over.length) continue; const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4 && !(coverOf(S.mat).kind === 'net' && !L.length)) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
-  const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt;
+  const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt; const own = d.ext && sbById(b, d.ext), role = ROLES[own ? shopRole(b, own) : planRole(d.fits)].name; if (S.mode === 'fit') { const el = document.createElement('b'); el.className = 'shrole'; el.textContent = role; tip.prepend(el); }
   // what it takes
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
   for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' && !add ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
@@ -24009,7 +24155,7 @@ function renderShelter() {
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
-  const shop = shopName(d.fits); if (shop) { const sp = document.createElement('span'); sp.className = 'note shop'; sp.style.cssText = 'color:#f2c46b;font-weight:600'; sp.textContent = '⌂ ' + shop; sp.title = 'What is inside makes it this kind of place: ' + (d.fits || []).map(x => fitOf(x.f).name.toLowerCase()).join(', '); who.appendChild(sp); }
+  if (d.parts.length) { const sp = document.createElement('span'); sp.className = 'note shop'; sp.style.cssText = 'color:#f2c46b;font-weight:600'; sp.append('⌂ ', Object.assign(document.createElement('span'), { textContent: role })); sp.title = 'What lies inside makes it this'; who.appendChild(sp); }
   const name = document.createElement('input'); name.placeholder = 'name it'; name.value = d.name || ''; name.onchange = () => { d.name = name.value.trim().slice(0, 30); renderShelter(); }; who.appendChild(name);
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
@@ -24084,10 +24230,16 @@ function madePot(g, kind, u) { const pot = kind === 'pot', L = Q => { g.beginPat
 function madeIcon(g, k, s) { const c = MADE.cov[k], u = s / 48; if (!c) return !!(MADE.fit[k] && !MADE.fit[k].spec) && madePot(g, MADE.fit[k].kind, u); const pts = (c.kind === 'hide' ? (c.sewn > 1 ? [[4, 11], [44, 9], [45, 39], [3, 40]] : [[9, 9], [39, 8], [41, 40], [7, 40]]) : [[5, 9], [43, 9], [43, 39], [5, 39]]).map(p => p.map(v => v * u));
   if (c.kind === 'net') { madeNet(g, pts, false); g.strokeStyle = '#d9c38a'; g.lineWidth = 2 * u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
   coverPaint(g, pts, [k], true); g.strokeStyle = 'rgba(30,18,8,.6)'; g.lineWidth = u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
-// what stands inside, drawn in depth. P turns metres into the picture (x, y, z -> x, y, how near)
-function fitDraw(g, P, x, size, t) { const F = fitOf(x.f); if (!F) return; if (F.spec) return pitDraw(g, P, x.x, x.y, F.spec, !x.out, t); const A = P([x.x, x.y, 0]);
-  if (!FITS[x.f]) { const k = Object.keys(F.need)[0], s = size * .8; for (const [dx, dy] of [[-.62, -.72], [.02, -.8], [-.3, -.5]]) { g.save(); g.translate(A[0] + dx * s, A[1] + dy * s); drawIcon(g, k, s * .62); g.restore(); } return; }
-  shIcon(g, 'f_' + x.f, A[0], A[1] - size * .4, size / 24); }
+// what lies inside, drawn in depth. P turns metres into the picture (x, y, z -> x, y, how near); n: how much lies there, 0 leaves the marked spot empty
+const PIT_OPEN = { base: 'open', wall: 'none', top: 'none', tunnels: 0, tubes: 0, bellows: 0 };
+const thingIcon = f => f === 'food' ? 'food:' + (Object.keys(R.band.food).sort((x, y) => R.band.food[y] - R.band.food[x])[0] || 'berries') : f.startsWith('u:') ? thingItems(R.band, f)[0] || '' : f;
+const thingName = f => fitOf(f) ? fitOf(f).name : f === 'food' ? 'Food' : f.startsWith('u:') ? thingItems(R.band, f).length ? itemName(thingItems(R.band, f)[0]) : CAPS[f.slice(2)] : itemName(f);
+function fitDraw(g, P, x, t, n) { const F = fitOf(x.f); if (F) return pitDraw(g, P, x.x, x.y, F.spec || PIT_OPEN, !x.out, t);
+  const A = P([x.x, x.y, 0]), m = Math.max(Math.hypot(P([x.x + 1, x.y, 0])[0] - A[0], P([x.x, x.y + 1, 0])[0] - A[0]), Math.abs(P([x.x, x.y, 1])[1] - A[1])), flat = Math.abs(P([x.x + .5, x.y + .5, 0])[1] - P([x.x - .5, x.y - .5, 0])[1]) / m;
+  if (n < 1) { g.save(); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(255,240,205,.6)'; g.lineWidth = 1; g.beginPath(); g.ellipse(A[0], A[1], m * .26, Math.max(2, m * .26 * clamp(flat, .1, 1)), 0, 0, 7); g.stroke(); g.restore(); return; }
+  if (x.f === 'food' ? Object.values(R.band.food).some(v => v > 1e-6) : RAW[x.f]) return drawHeap(g, x.f, Math.round(n), A[0], A[1], m * 1.7, Math.round(x.x * 31 + x.y * 57));
+  const k = thingIcon(x.f), s = m * .5, at = [[-.5, -.85], [-.85, -.62], [-.15, -.6]].slice(0, Math.min(3, Math.floor(n))); for (const [dx, dy] of at) { g.save(); g.translate(A[0] + dx * s, A[1] + dy * s); k ? drawIcon(g, k, s) : thingMark(g, s); g.restore(); } }
+function thingMark(g, s) { g.fillStyle = 'rgba(239,230,208,.85)'; g.font = `bold ${Math.round(s * .7)}px Rubik, sans-serif`; g.fillText('?', s * .3, s * .75); } // a thing nobody here has made yet
 function pitDraw(g, P, x, y, S, whole, t) { // the player's fire pit: ring or pit, walls, dome, chimney, air ways, and the fire in it
   const r = .42, items = [], N = 14, pt = (a, q, z) => P([x + Math.cos(a) * q, y + Math.sin(a) * q, z]), face = (Q, col) => { const n = Q.reduce((a, p) => a + p[2], 0) / Q.length; items.push([n, () => { g.beginPath(); Q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(25,14,6,.35)'; g.lineWidth = .8; g.stroke(); }]); };
   const u = Math.abs(P([x, y, 1])[1] - P([x, y, 0])[1]), ux = Math.hypot(P([x + 1, y, 0])[0] - P([x, y, 0])[0], P([x, y + 1, 0])[0] - P([x, y, 0])[0]), m = Math.max(u, ux), disc = (q, z, col) => { g.beginPath(); for (let i = 0; i < 24; i++) { const p = pt(i / 24 * 6.283, q, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.closePath(); g.fillStyle = col; g.fill(); };
@@ -24104,8 +24256,8 @@ function pitDraw(g, P, x, y, S, whole, t) { // the player's fire pit: ring or pi
   const A = P([x, y, .06]); if (whole && !S.seal) items.push([A[2] - .001, () => { const f = 1 + .12 * Math.sin((t || 0) * 9), h = (S.top !== 'none' ? .3 : .5) * m * f, w = .2 * m; for (const [k, c] of [[1, '#e8641e'], [.68, '#f7a52e'], [.36, '#ffe07a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(A[0] - w * k, A[1]); g.quadraticCurveTo(A[0] - w * k * .5, A[1] - h * k * .6, A[0], A[1] - h * k); g.quadraticCurveTo(A[0] + w * k * .6, A[1] - h * k * .5, A[0] + w * k, A[1]); g.quadraticCurveTo(A[0], A[1] + w * k * .4, A[0] - w * k, A[1]); g.fill(); } }]);
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (!whole) { g.strokeStyle = '#1c130c'; g.lineWidth = 2; const a = P([x - .2, y, .35]), c = P([x + .2, y, .02]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo((a[0] + c[0]) / 2 + 4, (a[1] + c[1]) / 2); g.lineTo(c[0], c[1]); g.stroke(); } }
-function fitIconCv(f, s) { const F = fitOf(f); if (FITS[f] || !F) return shIconCv('f_' + f, s); const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr);
-  if (F.spec) { const k = s / 1.55; pitDraw(g, q => [s / 2 + q[0] * k, s * .74 + q[1] * k * .45 - q[2] * k * .8, q[1]], 0, 0, F.spec, true, 0); } else fitDraw(g, () => [s / 2, s * .96, 0], { f, x: 0, y: 0 }, s * .95); return cv; }
+function fitIconCv(f, s) { const F = fitOf(f), cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  if (F) { const k = s / 1.55; pitDraw(g, q => [s / 2 + q[0] * k, s * .74 + q[1] * k * .45 - q[2] * k * .8, q[1]], 0, 0, F.spec || PIT_OPEN, true, 0); } else { const k = thingIcon(f); k ? drawIcon(g, k, s) : thingMark(g, s); } return cv; }
 // ---------------------------------------------------------------- drawing a building in the round
 // One picture that turns under the finger: a piece is drawn from one light point to another, so there is never a doubt about
 // how deep it lies. A drag on an empty place turns the building; from above, from the front and from the side are only places
@@ -24199,7 +24351,7 @@ function svDraw(g, C, W, H, big, rainT) {
   for (const p of d.parts) { if (p.k === 'tie') { const q = P([p.x, p.y, p.z]); items.push([q[2] + .1, () => { g.strokeStyle = '#ffe0a0'; g.lineWidth = big ? 3 : 1.2; g.beginPath(); g.ellipse(q[0], q[1], big ? 8 : 2.5, big ? 5 : 1.6, 0, 0, 7); g.stroke(); }]); continue; }
     const ok = J.F.stand.get(p) !== false && !J.F.why.get(p), thick = p.k === 'log' || p.m === 'log', lit = big && S.mode === 'part' && ['porch', 'side'].includes(S.part) && p.k === 'ridge' && svLevel(p), ls = svLines(p), mid = ls[ls.length >> 1][0].map((v, k) => (v + ls[ls.length >> 1][1][k]) / 2);
     items.push([P(mid)[2] + .01, () => { for (const pass of big ? [0, 1] : [1]) { g.strokeStyle = !pass ? 'rgba(30,18,8,.6)' : !ok ? '#e8603c' : lit ? '#ffd678' : p.k === 'hoop' ? '#a8c070' : thick ? '#8a6238' : p.k === 'ridge' ? '#b98d55' : '#d8b27a'; g.lineWidth = (big ? thick ? 8 : 5 : thick ? 2.2 : 1.4) + (pass ? 0 : 2); for (const [a, c] of ls) L(a, c); } }]); }
-  if (big) { for (const x of d.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2], () => fitDraw(g, P, x, s * .5)]); }
+  if (big) { for (const x of d.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2], () => fitDraw(g, P, x, 0, 12)]); }
     const e = F.right, q = [e[0] * 2.2 + (F.sp > .2 ? F.right[1] * -1.2 : 0), e[1] * 2.2 + (F.sp > .2 ? F.right[0] * 1.2 : 0), 0], A = P(q); if (F.cp > .4) items.push([A[2], () => { g.globalAlpha = .75; shPerson(g, A[0], A[1], s * 1.6 * F.cp); g.globalAlpha = 1; }]); } // someone of 1.6 m, for the size
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f(); if (!big) return F;
   if (F.cp > .2) shIcon(g, 'wind', W - 24, 20, .9); { const a = F.dir([1, 0, 0]), l = Math.hypot(...a) || 1; g.save(); g.translate(W - 24, 46); g.rotate(Math.atan2(a[1], a[0])); g.globalAlpha = l / s; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-10, 0); g.lineTo(9, 0); g.moveTo(3, -5); g.lineTo(9, 0); g.lineTo(3, 5); g.stroke(); g.restore(); } // where the west wind blows to
@@ -24288,15 +24440,15 @@ function svTap(d, S, F, px, py, D, done, put) { const G = svGround(F, px, py);
   if (S.mode === 'cover') { const f = svFaceAt(F, px, py); if (f || !shCurFaces().length) shCoverFace(f); return; }
   if (S.mode === 'pole' || S.mode === 'log') { if (D.kind === 'piece') return toast('Drag from this point to another one.'); if (!G) return S.pitch < .25 ? toast('Tilt the picture a little to see the ground: drag down.') : null; if (d.parts.some(p => p.k !== 'ridge' && p.x != null && Math.hypot(p.x - G[0], p.y - G[1]) < .15)) return; shPush(d); svPost(d, G[0], G[1], S.h); return done(); }
   if (S.mode === 'part') { if (S.part === 'roof' || S.part === 'floor') { const C = svCells(shCurFaces()), f = svFaceAt(F, px, py, C); if (!f) return toast(C.length ? 'Tap one of the bright tops.' : 'First make a room: four posts with beams all round.'); return put(d, S.part === 'roof' ? svRoof(shCurFaces(), f) : svFloor(f, S.h)); } if (S.part === 'porch' || S.part === 'side') toast('Press on a level beam and drag outwards.'); return; }
-  if (S.mode === 'fit') { if (!G || !S.J.hull || S.J.hull.length < 3 || !shInPoly(G, S.J.hull)) return toast('Fittings go inside the shelter, under its frame.'); if ((d.fits || []).length >= 6) return toast('Six things inside are enough.'); shPush(d); (d.fits = d.fits || []).push({ f: S.fit, x: G[0], y: G[1] }); return done(); }
+  if (S.mode === 'fit') { if (!G || !S.J.hull || S.J.hull.length < 3 || !shInPoly(G, S.J.hull)) return toast('Things go inside the building, under its frame.'); if (!d.fits) d.fits = []; if (d.fits.some(f => Math.hypot(f.x - G[0], f.y - G[1]) < FIT_GAP)) return toast('Something already lies there.'); if (d.fits.length >= FIT_MAX) return toast('It is full inside.'); shPush(d); d.fits.push({ f: S.fit, x: G[0], y: G[1] }); return done(); }
   if (S.mode === 'tie') { const t = svSnap(d, F, px, py, { joint: true, high: true }); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && shD3([p.x, p.y, p.z], t) < .4); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); return done(); }
   if (S.mode === 'move') return toast('Press on one of the light dots and drag it.');
-  if (S.mode === 'erase') { const fi = !G ? -1 : (d.fits || []).findIndex(f => Math.hypot(f.x - G[0], f.y - G[1]) < .35), p = svPartAt(d, F, px, py), f = svFaceAt(F, px, py, shCurFaces().filter(f => (d.cov[f.key] || []).length)), L = f && d.cov[f.key] || []; if (fi < 0 && !p && !L.length) return; const cov = L.length && !(p && p.k === 'tie');
-    if (d.base && (cov ? L.length <= (d.base.cov[f.key] || 0) : fi >= 0 ? fi < d.base.fits : d.base.parts.includes(p.id))) return toast('That already stands. You can only add to it.'); shPush(d); if (cov) L.pop(); else if (fi >= 0) d.fits.splice(fi, 1); else d.parts = d.parts.filter(x => x !== p); return done(); } } // covers come off first, then what is under them
+  if (S.mode === 'erase') { const fi = !G ? -1 : (d.fits || []).findIndex(f => Math.hypot(f.x - G[0], f.y - G[1]) < .35), p = svPartAt(d, F, px, py), f = svFaceAt(F, px, py, shCurFaces().filter(f => (d.cov[f.key] || []).length)), L = f && d.cov[f.key] || []; if (fi < 0 && !p && !L.length) return; const cov = L.length && fi < 0 && !(p && p.k === 'tie');
+    if (d.base && (cov ? L.length <= (d.base.cov[f.key] || 0) : fi >= 0 ? fi < d.base.fits && fitOf(d.fits[fi].f) : d.base.parts.includes(p.id))) return toast('That already stands. You can only add to it.'); shPush(d); if (cov) L.pop(); else if (fi >= 0) d.fits.splice(fi, 1); else d.parts = d.parts.filter(x => x !== p); return done(); } } // what lies on the floor first, then covers, then what is under them
 // one line that says what to do next
 function shNextTip(b, d, J, S) { const W = d.parts.filter(p => p.k !== 'tie'), posts = W.filter(p => p.ap && Math.hypot(p.ap[0] - p.x, p.ap[1] - p.y) < .1), cov = Object.values(d.cov || {}).some(L => L.length), st = shState(d);
   if (S.mode === 'part') return { room: 'Drag on the ground from corner to corner to set a room.', wall: 'Drag along the ground to set a wall.', roof: 'Tap a bright top to put a roof on it.', floor: 'Tap a bright top to put another floor on it.', porch: 'Press on a bright beam and drag outwards for a porch.', side: 'Press on a bright beam and drag outwards for a side room.' }[S.part];
-  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return 'Pick a thing below, then tap inside the frame.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
+  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return (d.fits || []).length ? 'What lies inside decides what the building is. Tap the floor to put more in.' : 'Empty, it is a house. Pick a thing below and tap the floor to put it inside.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
   if (!W.length) return 'Tap the ground to set a post. Drag beside it to turn the picture.';
   if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: cover the top too, or add layers.';
   if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'Tap a side to cover it. Drag to turn to the other sides.' : 'There is no side to cover yet: join two posts with a beam first.';
@@ -24359,19 +24511,20 @@ function refreshBuild(force) {
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
   const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
-  const sig = [s.uid, here.length, s.v, open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places].join('|');
+  const sig = [s.uid, here.length, s.v, open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { sbDrawCard(cv0, s); return; } ui._shSig = sig;
   const F = shFrameOf(s), J = shJudge(sbAlive(s), b.caps, s.site), done = s.tot - open.length, busy = open.some(t => t.t === 'raise' || t.t === 'patch');
   const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
-  const masters = team.length > 1 ? Object.fromEntries(team.map(p => [p.id, sbMaster(p, team)])) : {}, free = b.people.filter(p => p.age >= 12 && !team.includes(p) && p.health > .35).sort((x, y) => sbXp(y) - sbXp(x)), shop = shopName(s.fits);
+  const masters = team.length > 1 ? Object.fromEntries(team.map(p => [p.id, sbMaster(p, team)])) : {}, free = b.people.filter(p => p.age >= 12 && !team.includes(p) && p.health > .35).sort((x, y) => sbXp(y) - sbXp(x)), shop = s.isNew ? '' : ROLES[shopRole(b, s)].name, inn = keptSpots(b).filter(p => p.s === s);
   el.innerHTML = `${here.length > 1 ? `<div class="sbtabs">${here.map((x, i) => `<button data-su="${x.uid}" class="${x === s ? 'on' : ''}">${esc(x.name || 'Shelter') + ' ' + (i + 1)}</button>`).join('')}</div>` : ''}
-  <h3>${esc(sbCap(s.name || 'The shelter'))}${shop ? ` <small class="note">${shop}</small>` : ''}</h3><canvas id="shCard" title="Click an open or worn side to have it mended"></canvas>
+  <h3>${s.name ? `${esc(sbCap(s.name))}${shop ? ` <small class="note">${shop}</small>` : ''}` : shop || 'The shelter'}</h3><canvas id="shCard" title="Click an open or worn side to have it mended"></canvas>
   <div class="sbst"><span title="how many can sleep in it"><i data-si="sleep"></i>${s.places}</span><span title="how much of the rain it keeps out"><i data-si="rain"></i>${Math.round(s.rain * 100)}%</span><span title="how warm it is inside"><i data-si="warm"></i>${Math.round(s.warm * 100)}%</span><span title="how well it was made: practised builders make it hold better in a storm"><i data-si="build"></i>${Math.round(s.q * 100)}%</span></div>
   ${open.length ? `<h3>The work</h3><div class="vsk"><span>${done} of ${s.tot} pieces</span>${bar(done / Math.max(1, s.tot), 'var(--fire)')}<b></b></div>${wait ? `<p class="note sbw">${wait}</p>` : ''}${supHtml(b, how)}
   ${B && B.uid === s.uid ? `<div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${nameOf(R, p)}</b><small>${sbLevel(p)}</small>${masters[p.id] ? `<small>learns from ${nameOf(R, masters[p.id])}</small>` : ''}</span><button data-drop="${p.id}" title="Send ${nameOf(R, p)} back to other work" aria-label="Send ${nameOf(R, p)} back to other work">×</button></div>`).join('')}</div>
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
   ${mend.length ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
+  ${s.here && !s.isNew ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
   ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
   { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
@@ -24385,6 +24538,8 @@ function refreshBuild(force) {
   if ($('sbNow')) $('sbNow').onclick = () => { sbTake(R, b, s); refreshBuild(true); };
   if ($('sbAuto')) $('sbAuto').onclick = e => { e.preventDefault(); if (b.shBuild) b.shBuild.own = false; refreshBuild(true); };
   if ($('sbAddS')) $('sbAddS').onchange = e => { const p = b.people.find(p => p.id === +e.target.value); e.target.blur(); if (p) say(sbAdd(R, b, p), `${nameOf(R, p)} comes to help.`); };
+  el.querySelectorAll('[data-in]').forEach(x => x.appendChild(fitIconCv(x.dataset.in, 30)));
+  if ($('sbPut')) $('sbPut').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); ui.sh.mode = 'fit'; ui.sh.fit = ui.sh.fit && (fitOf(ui.sh.fit) || thingOk(ui.sh.fit)) ? ui.sh.fit : 'grass'; renderShelter(); };
   if ($('sbExt')) $('sbExt').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); }; }
 const sbCap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 $('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b, b.shBuild.uid); if (s) openShelterCard(s); else if (ui.chipD) startPlacing(ui.chipD); };
@@ -24403,6 +24558,55 @@ function stepBuilder(b, p, v, seat, goTo, sp) {
 function drawCarried(g, v, x, y, s, d) { if (v.cway === 'long') { const L = cam.z * SB.m * (v.cm === 'log' ? 1.7 : 1.2), w = Math.max(1.4, s * (v.cm === 'log' ? .32 : .16)); g.strokeStyle = v.cm === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - L * .9, y + L * .12); g.lineTo(x + L * .9, y - L * .12); g.stroke(); return; }
   const c = (v.cm && coverCol(v.cm)) || ['#8a6a3c', '#a88850']; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s * .55 * d, y + s * .5, s * .62, s * .42, 0, 0, 7); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 1; g.beginPath(); for (let q = -2; q <= 2; q++) { g.moveTo(x + s * (.2 + .02 * q) * d, y + s * (.5 + q * .12)); g.lineTo(x + s * 1 * d, y + s * (.45 + q * .12)); } g.stroke(); }
 if (window.__game) Object.assign(window.__game, { shCur, openTech, renderShelter, startPlacing, placeTo, endPlacing, openShelterCard, refreshBuild, shMend, sbStorm, sbById, sbAdd, sbDrop, shNew, shTop, shFrame, addItem, sbBuilders, sbExtendDesign, stepDay, sbRip, sbRefresh }); // for tests
+// ------------------------------------------------------------- saved buildings: drawn once, used again in any game
+// The same idea as the saved methods (techfile.js): the player's own list in the browser, and a file to carry it elsewhere.
+// A saved building is its poles, covers and the things inside. The council of the new game still has to agree to it, and the
+// band needs the materials. Covers made by a method are saved as their kind, because every band makes its own.
+// Everything read back is checked field by field, since a file may come from anyone.
+const PF_KIND = 'anthroposphere-buildings', PF_STORE = 'anthro.plans', PF_MAX = { plans: 200, parts: 200, covers: 200 };
+const pfRaw = () => { try { const d = JSON.parse(localStorage.getItem(PF_STORE)); return d && Array.isArray(d.items) ? d.items : []; } catch (e) { return []; } };
+const pfKeep = items => { try { localStorage.setItem(PF_STORE, JSON.stringify({ version: 1, items })); return true; } catch (e) { toast('The browser could not keep the building: its storage is full or switched off.'); return false; } };
+function pfPack(d, name) { const cov = {}, L = Object.keys(d.cov || {}).filter(k => d.cov[k].length); for (const k of L) cov[k] = d.cov[k].map(m => SH_COVER[m] ? m : 'made:' + coverOf(m).kind);
+  const ids = new Set(d.parts.map(p => p.id)); return { name, parts: d.parts.map(p => { const q = {}; for (const k of ['id', 'k', 'm', 'x', 'y', 'z', 'x2', 'y2', 'tx', 'ty', 'ap', 'a', 'b', 'cut']) if (p[k] != null) q[k] = p[k]; return q; }), cov, nid: Math.max(d.nid || 0, ...ids), fits: (d.fits || []).map(x => { const F = fitOf(x.f), q = { f: x.f, x: x.x, y: x.y }; if (F && F.spec) Object.assign(q, { f: 'pit', name: F.name, spec: F.spec }); return q; }) }; }
+// one building rebuilt from what was read, or null
+function pfPlan(o) {
+  if (!o || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > PF_MAX.parts) return null; const parts = [], ids = new Set(), at = v => mfNum(v, -6, 6), pt = v => Array.isArray(v) && v.length === 3 && v.every(q => at(q) !== null) ? v.map(at) : null;
+  for (const p of o.parts) { if (!p || !Number.isInteger(p.id) || p.id < 0 || p.id > 1e6 || ids.has(p.id)) return null; const q = { id: p.id, k: p.k }, num = L => L.every(k => (q[k] = at(p[k])) !== null); ids.add(p.id);
+    if (p.k === 'ridge') { if (!(q.a = pt(p.a)) || !(q.b = pt(p.b))) return null; q.m = p.m === 'log' ? 'log' : 'pole'; } else if (p.k === 'hoop') { if (!num(['x', 'y', 'x2', 'y2'])) return null; } else if (p.k === 'tie') { if (!num(['x', 'y', 'z'])) return null; }
+    else if (p.k === 'pole' || p.k === 'log') { if (!num(['x', 'y', 'tx', 'ty'])) return null; if (p.ap && !(q.ap = pt(p.ap))) return null; if (p.cut) q.cut = true; } else return null; parts.push(q); }
+  const cov = {}, keys = Object.keys(o.cov || {}); if (keys.length > PF_MAX.covers) return null;
+  for (const k of keys) { const L = o.cov[k]; if (!/^[a-z][\w:.,+-]{0,60}$/.test(k) || !Array.isArray(L) || L.length > 4 || !L.every(m => Object.prototype.hasOwnProperty.call(SH_COVER, m) || ['made:mat', 'made:hide', 'made:net'].includes(m))) return null; cov[k] = L.slice(); }
+  const fits = []; for (const x of (Array.isArray(o.fits) ? o.fits : []).slice(0, FIT_MAX)) { const q = x && { f: x.f, x: at(x.x), y: at(x.y) }; if (!q || q.x === null || q.y === null) return null;
+    if (x.f === 'pit') { const S = kSpec0(); for (const k in S) if (x.spec && typeof x.spec[k] === typeof S[k]) S[k] = typeof S[k] === 'number' ? clamp(Math.round(x.spec[k]) || 0, 0, 4) : typeof S[k] === 'string' ? String(x.spec[k]).slice(0, 12) : x.spec[k]; if (!['ring', 'pit', 'open'].includes(S.base) || !['none', 'stone', 'clay'].includes(S.wall) || !['none', 'dome', 'chimney'].includes(S.top) || !Object.prototype.hasOwnProperty.call(RAW, S.fuel)) return null; q.spec = S; q.name = mfName(x.name); } else if (x.f !== 'fire' && !thingOk(x.f)) continue; fits.push(q); }
+  const d = { name: mfName(o.name).slice(0, 30), parts, cov, fits, nid: Math.max(...ids) }; try { shJudge(pfDress(d), R.band.caps); } catch (e) { return null; } return d; }
+// covers of its kind that this band makes, or else the plain material; a net nobody makes yet is left off
+function pfDress(d) { const b = R.band, own = madeList(b, 'cov'), cov = {}; for (const k in d.cov) { cov[k] = d.cov[k].map(m => !m.startsWith('made:') ? m : own.find(c => MADE.cov[c].kind === m.slice(5) && MADE.cov[c].st === 'yes') || { mat: 'reed', hide: 'hide' }[m.slice(5)]).filter(Boolean); } return { parts: d.parts, cov, fits: [], nid: d.nid }; }
+function pfTake(p) { const b = R.band, d = shNew(b, shMaker(b), R.day), q = JSON.parse(JSON.stringify(p)); Object.assign(d, pfDress(q), { name: q.name });
+  d.fits = q.fits.map(x => x.spec ? { f: madePit(b, x.spec, x.name), x: x.x, y: x.y } : { f: x.f, x: x.x, y: x.y }).filter(x => x.f); return d; }
+const pfLib = () => pfRaw().map(x => { const d = pfPlan(x); if (d) d.uid = String(x.id); return d; }).filter(Boolean).sort((x, y) => x.name.localeCompare(y.name));
+const pfRoleFits = d => d.fits.map(x => x.spec ? { f: 'fire', x: x.x, y: x.y } : x);
+// ---- the window
+const PF = { d: null, del: null };
+function pfOpen(d) { PF.d = d || null; PF.del = null; $('toast').style.display = 'none'; $('pf').classList.add('on'); if (d) $('pfName').value = d.name || ''; pfRender(); }
+function pfClose() { $('pf').classList.remove('on'); PF.d = null; if ($('sh').classList.contains('on')) renderShelter(); }
+function pfSaveOpen(d) { if (!d || !d.parts.length) return toast('There is nothing to save yet: draw something first.'); pfOpen(d); }
+const pfTwin = n => pfRaw().findIndex(x => x && mfName(x.name).toLowerCase() === n.toLowerCase());
+function pfCheck() { const n = mfName($('pfName').value); $('pfGo').disabled = !n; const twin = n && pfTwin(n) >= 0; $('pfGo').textContent = twin ? 'Replace it' : 'Save'; $('pfTwin').textContent = twin ? 'You already saved a building with this name. Saving replaces it.' : ''; }
+function pfRender() { const save = !!PF.d; $('pfSave').hidden = $('pfGo').hidden = !save; $('pfPick').hidden = save; $('pfTitle').textContent = save ? 'Save this building' : 'Your saved buildings';
+  $('pfNote').textContent = save ? 'It joins your saved buildings, and you can use it again in any new game.' : 'Pick a building to use it in this game. You can still change it, and the council talks it over first.';
+  if (save) { shThumb($('pfPic'), PF.d, 200); return pfCheck(); }
+  const L = pfLib(), el = $('pfList'); el.innerHTML = ''; $('pfOut').disabled = !L.length; if (!L.length) { const p = document.createElement('p'); p.className = 'mfnone'; p.textContent = 'Nothing saved yet. Draw a building and press the bookmark to keep it here.'; el.appendChild(p); }
+  for (const d of L) { const card = document.createElement('div'); card.className = 'mfcard'; const pick = document.createElement('button'), cv = document.createElement('canvas'); pick.className = 'mfpick'; shThumb(cv, pfDress(d), 140); pick.appendChild(cv);
+    const n = document.createElement('b'); n.setAttribute('translate', 'no'); n.textContent = d.name; const w = document.createElement('small'); w.textContent = ROLES[planRole(pfRoleFits(d))].name; pick.append(n, w); pick.onclick = () => { const q = pfTake(d); pfClose(); openShelter(q.id); toast('The plan is here. Change it, or bring it to the council.'); }; card.appendChild(pick);
+    const del = document.createElement('button'); del.className = 'mfdel'; del.textContent = PF.del === d.uid ? 'Delete for good?' : 'Delete'; del.onclick = () => { if (PF.del !== d.uid) { PF.del = d.uid; return pfRender(); } PF.del = null; pfKeep(pfRaw().filter(x => !x || String(x.id) !== d.uid)); pfRender(); }; card.appendChild(del); el.appendChild(card); } }
+function pfGo() { const n = mfName($('pfName').value).slice(0, 30); if (!n || !PF.d) return; const o = pfPack(PF.d, n); if (!pfPlan(o)) return toast('This building could not be saved.'); const raw = pfRaw(), i = pfTwin(n); o.id = i >= 0 ? raw[i].id : mfNewId(); i >= 0 ? raw[i] = o : raw.push(o); if (!pfKeep(raw)) return; PF.d.name = n; pfClose(); toast('Saved. You will find it in your saved buildings in every new game.'); }
+function pfFileOut() { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify({ kind: PF_KIND, version: 1, plans: pfRaw() }, null, 1)], { type: 'application/json' })); a.download = `anthroposphere-buildings-${new Date().toISOString().slice(0, 10)}.json`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('The file is in your downloads.'); }
+function pfRead(text) { let o; try { o = JSON.parse(text); } catch (e) { return null; } return o && o.kind === PF_KIND && Array.isArray(o.plans) ? o.plans.slice(0, PF_MAX.plans) : null; }
+function pfPicked(f) { if (!f) return; if (f.size > MF_MAX.bytes) return toast('This file holds no buildings from this game.'); f.text().then(t => { const L = pfRead(t); if (!L) return toast('This file holds no buildings from this game.');
+  const key = o => JSON.stringify([o.name, o.parts, o.cov, o.fits]), old = new Set(pfLib().map(key)), add = []; for (const o of L) { const d = pfPlan(o); if (!d || old.has(key(d))) continue; old.add(key(d)); add.push(Object.assign({ id: mfNewId() }, d)); }
+  if (add.length && !pfKeep(pfRaw().concat(add))) return; pfRender(); toast(add.length ? 'The buildings were added to your list.' : 'There was nothing new in this file.'); }); }
+function pfInit() { $('pfClose').onclick = $('pfCancel').onclick = pfClose; $('pfGo').onclick = pfGo; $('pfName').oninput = pfCheck; $('pfName').onkeydown = e => { if (e.key === 'Enter') pfGo(); }; $('pfOut').onclick = pfFileOut; $('pfIn').onclick = () => { $('pfFile').value = ''; $('pfFile').click(); }; $('pfFile').onchange = e => pfPicked(e.target.files[0]);
+  for (const [id, into, f] of [['shKeep', 0, () => pfSaveOpen(shCur())], ['shLib', 1, () => pfOpen()]]) { const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(2, 2); mfIcon(g, into); $(id).appendChild(c); $(id).onclick = f; } }
 // ---------------------------------------------------------------- resources at a glance (top bar) and the Resources page
 const TIER_NAME = ['', 'as found', 'prepared', 'made'];
 function resNums(b) {
@@ -25217,32 +25421,32 @@ const htmlIf = (el, h) => { if (el.dataset.h === h) return false; el.dataset.h =
 const icons = el => el.querySelectorAll('[data-ic]').forEach(x => { if (!x.firstChild) x.appendChild(iconCanvas(x.dataset.ic, +x.dataset.s || 24)); });
 // ---- the Build tab
 const THEMES = [
-  { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A shelter keeps people dry and warm at night, and keeps straw and food out of the rain.', fit: null },
-  { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Put a stone hearth or a smoking rack inside a shelter and it becomes a fire house.', fit: 'hearth', discs: ['fire'] },
-  { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put a storage corner inside a shelter: straw, firewood, food and finds stay dry there.', fit: 'baskets', discs: ['gather'] },
-  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. A knapping stone, a hide frame, a drying shelf or a weapon rack makes a shelter into a workshop. Work done there goes faster and better.', fit: 'knap', discs: ['craft', 'hunt'] },
-  { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. A log drum or an ancestor post gives the evenings a place of their own.', fit: 'drum', discs: ['music', 'story', 'spirit'] },
+  { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A building with nothing in it is a house: people sleep there, dry and warm.', fit: null },
+  { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Lay a fire inside a building and it is a fire house. Food kept beside that fire is smoked.', fit: 'fire', roles: ['fire', 'smoke'] },
+  { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put dry grass inside and the building is a barn, food makes it a food store. What lies inside stays dry.', fit: 'grass', roles: ['barn', 'wood', 'larder', 'store', 'stone'] },
+  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['make', 'pots', 'hides', 'hunt'] },
+  { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. Instruments, red ochre or bones, or healing plants kept inside give the evenings a place of their own.', fit: 'bone', roles: ['music', 'spirit', 'heal'] },
 ];
-function themeOf(fits) { const D = fitDiscs(fits), k = Object.keys(D).sort((a, c) => D[c] - D[a])[0]; return k ? (THEMES.find(t => (t.discs || []).includes(k)) || THEMES[0]).k : 'home'; }
-const planName = d => d.name || shopName(d.fits) || 'Shelter';
+const themeOfRole = r => (THEMES.find(t => (t.roles || []).includes(r)) || THEMES[0]).k, themeOf = fits => themeOfRole(planRole(fits));
+const planName = d => d.name || ROLES[planRole(d.fits)].name, roleName = s => ROLES[shopRole(R.band, s)].name;
 const kilnMaster = b => { for (const p of b.people) for (const d in p.enl || {}) if (DISC[d].opens && DISC[d].opens !== 'bench') return p; return null; };
-function drawPlan(theme) { const b = R.band, d = shDesigns(b).find(x => !x.parts.length && shState(x) === 'draft') || shNew(b, shMaker(b), R.day), T = THEMES.find(t => t.k === theme); openShelter(d.id); if (T && T.fit) ui.sh.fit = T.fit; renderShelter(); }
+function drawPlan(theme) { const b = R.band, d = shDesigns(b).find(x => !x.parts.length && shState(x) === 'draft') || shNew(b, shMaker(b), R.day), T = THEMES.find(t => t.k === theme); openShelter(d.id); ui.sh.fit = T && T.fit || ui.sh.fit; renderShelter(); }
 function planCard(b, d) {
   const st = shState(d), { need } = shCost(d, b.caps), J = shJudge(d, b.caps), miss = Object.keys(shMissing(b, d)).length;
   const cost = Object.keys(need).filter(k => need[k] > 0).map(k => { const it = k === 'tie' ? shTieItem(b) : k, n = k === 'tie' ? Math.ceil(need.tie / 3) : Math.ceil(need[k]), have = Math.floor(it ? b.items[it] || 0 : 0); return `<span class="cst ${have >= n ? 'ok' : ''}" title="${esc(sbItemWord(b, k))}"><i data-ic="${esc(it || 'sinew')}"></i>${Math.min(have, 999)}/${n}</span>`; }).join('');
   const state = { yes: miss ? 'Ready to build. People fetch what is missing.' : 'Ready to build: everything is at camp.', new: 'The council has not talked it over yet.', better: 'The council wants it better: change the plan.', draft: 'A sketch, not finished yet.' }[st] || '';
   const n = (b.shelters || []).filter(s => s.here && s.name === d.name && d.name).length;
-  return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => fitOf(f.f).name.toLowerCase()).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
+  return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => esc(thingName(f.f))).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
 function refreshBuildTab() {
   const b = R.band, el = $('pBuild'); if (b.gone) return; ui.theme = ui.theme || 'home'; const plans = shDesigns(b).filter(d => d.parts.length && !d.ext && shState(d) !== 'aside'), here = (b.shelters || []).filter(s => s.here), T = THEMES.find(t => t.k === ui.theme), kl = b.kilns || [];
   const cnt = k => plans.filter(d => themeOf(d.fits) === k).length + (k === 'fire' ? kl.length : 0);
   let h = `<div class="themes">${THEMES.map(t => `<button data-t="${t.k}" class="${t.k === ui.theme ? 'on' : ''}">${gi(t.ic)}<span>${t.name}</span>${cnt(t.k) ? `<b>${cnt(t.k)}</b>` : ''}</button>`).join('')}</div>`;
-  const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOf(s.fits) === ui.theme);
-  if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || shopName(s.fits) || 'Shelter')}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
+  const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOfRole(shopRole(b, s)) === ui.theme);
+  if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
   if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
   if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
-  h += `<button class="primary wide" id="bNew">Draw a new plan</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
+  h += `<button class="primary wide" id="bNew">Draw a new plan</button><button class="wide" id="bLib">Choose from your saved buildings</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
   if (!htmlIf(el, h)) return; icons(el);
   el.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { ui.theme = x.dataset.t; refreshBuildTab(); });
   el.querySelectorAll('[data-th]').forEach(cv => shThumb(cv, plans.find(d => d.id == cv.dataset.th), 72));
@@ -25250,7 +25454,7 @@ function refreshBuildTab() {
   el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => openShelter(+x.dataset.ed)); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
   el.querySelectorAll('[data-up]').forEach(x => x.onclick = () => openShelterCard(here.find(s => s.uid == x.dataset.up)));
   el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m) return; ui.designer = nameOf(R, m); ui.designerId = m.id; openKiln(x.dataset.kn || undefined); });
-  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => drawPlan(ui.theme); }
+  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => drawPlan(ui.theme); $('bLib').onclick = () => pfOpen(); }
 // ---- the Research tab: council, ways of doing things, discoveries
 function resSub(k) { ui.rsub = k; document.querySelectorAll('#wRes [data-rs]').forEach(x => x.classList.toggle('on', x.dataset.rs === k)); document.querySelectorAll('#wRes .sub').forEach(x => x.classList.toggle('on', x.id === 'rs_' + k)); if (R) refreshPanels(true); }
 document.querySelectorAll('#wRes [data-rs]').forEach(x => x.onclick = () => resSub(x.dataset.rs));
@@ -25296,8 +25500,8 @@ function focusNow(b) {
   { const d = foodAhead(R, b); if (d < ROAM.low) out.push(['land' + (b.landWarn || 0), 'leaf', 'The food around camp is running out', `${d < .5 ? 'Less than a day is left' : `It lasts ${dur(d * TICKS_PER_DAY)} more`}. They move only when you say so: compare the places you know.`, 'Places', () => openWin('wNotes', true)]); }
   if (!b.fire.lit) out.push(['fire', 'flame', fireKnown ? 'The fire is out' : 'The nights are cold and dark', fireKnown ? 'Those who know how will try again as soon as there is dry wood.' : 'Work out how to make fire: try things together.', 'Methods', () => { resSub('meth'); openWin('wRes', true); }]);
   if (!(b.shelters || []).some(s => s.here) && !R.cave[b.camp]) { const ok = mine.some(d => shState(d) === 'yes'); out.push(['roof', 'hut', 'Nobody sleeps under a roof', ok ? 'You have a plan ready to build.' : 'Draw a first shelter. Straw, firewood and food stay dry in it too.', 'Buildings', () => { ui.theme = 'home'; openWin('wBuild', true); }]); }
-  if ((b.woodOut || 0) >= 1 && fuelWet(b) >= 6 && fuelWet(b) > fuelHeld(b) * .4) out.push(['wood', 'logs', 'The firewood is wet', 'Wet wood smokes and gives little heat. A tight roof or a storage corner keeps the rain off it.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
-  if ((b.hayOut || 0) >= 1) out.push(['hay', 'hay', 'Dry straw lies in the open', 'Rain will make it rot. A shelter or a storage corner keeps it dry.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
+  if ((b.woodOut || 0) >= 1 && fuelWet(b) >= 6 && fuelWet(b) > fuelHeld(b) * .4) out.push(['wood', 'logs', 'The firewood is wet', 'Wet wood smokes and gives little heat. Give it a place in a building with a tight roof.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
+  if ((b.hayOut || 0) >= 1) out.push(['hay', 'hay', 'Dry straw lies in the open', 'Rain will make it rot. Give it a place in a building with a tight roof.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   const off = b.focusOff || {}; return out.find(x => !(off[x[0]] > R.day)) || null; }
 function refreshFocus() {
   const b = R && R.band, el = $('focus'), F = b && focusNow(b); el.classList.toggle('on', !!F); if (!F) { el.dataset.h = ''; return; }
@@ -25309,7 +25513,7 @@ document.addEventListener('pointerdown', e => { if (!e.target.closest('#gear') &
 resSub('council');
 Object.assign(window.__game, { openWin, resSub, drawPlan, focusNow, heapList, refreshPanels, setSpeed, openLab });
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); pfInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
 }
 

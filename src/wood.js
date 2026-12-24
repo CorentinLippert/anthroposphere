@@ -10,11 +10,11 @@ function showerAt(R, day) { // mm falling at camp in this tick
 function rainHere(R) { return R.shower == null ? R.rainToday : R.shower; }
 // ---- wet and dry firewood. b.wet[k] = how many of the b.items[k] are wet; the rest is dry
 const FUELWOOD = { stick: { u: 1, room: 1, soak: 1 }, log: { u: 20, room: 5, soak: .5 } }; // fuel in branches' worth, room it takes, how fast rain gets into it
-const WET = { roof: 40, baskets: 120, heat: .45, max: 1.3, dry: .025, roofDry: .03, fireDry: .2 }; // branches one tight shelter keeps dry, branches a storage corner adds, heat in wet wood, how much of it a fire takes at most, share that dries per tick in the open and under a roof, branches' worth that dries beside the fire per tick
+const WET = { roof: 40, heat: .45, max: 1.3, dry: .025, roofDry: .03, fireDry: .2 }; // branches any tight shelter keeps dry, heat in wet wood, how much of it a fire takes at most, share that dries per tick in the open and under a roof, branches' worth that dries beside the fire per tick
 function wetOf(b) { return b.wet || (b.wet = { stick: 0, log: 0, prev: {}, ground: 0 }); }
 function wetN(b, k) { return Math.min(b.items[k] || 0, b.wet && b.wet[k] || 0); }
 function dryRoof(R, b) { return (R.cave && R.cave[b.camp]) ? null : (b.shelters || []).filter(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5); } // null: a cave, room for everything
-function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.reduce((n, s) => n + WET.roof + (s.fits || []).filter(f => fitIs(f, 'baskets')).length * WET.baskets, 0) : 1e9; }
+function woodRoom(R, b) { const L = dryRoof(R, b); return L ? L.length * WET.roof + keptRoom(keptSpots(b).filter(p => L.includes(p.s)), ['stick', 'log']) : 1e9; }
 function fuelWet(b) { let n = 0; for (const k in FUELWOOD) n += wetN(b, k) * FUELWOOD[k].u; return n; } // wet firewood, in branches' worth
 function fuelGood(b) { return fuelHeld(b) - fuelWet(b) * (1 - WET.heat); } // what all the firewood is worth as heat
 function woodOpen(R, b) { let room = woodRoom(R, b), out = 0; for (const k in FUELWOOD) { const n = b.items[k] || 0, f = FUELWOOD[k], inn = Math.min(n, room / f.room); room -= inn * f.room; out += (n - inn) * f.u; } return out; }

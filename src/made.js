@@ -1,10 +1,10 @@
 // ---------------------------------------------------------------- what the band's own ways of doing things give to a building
 // A method worked out at the bench and accepted at the council is a building material like any other: a woven mat, hides stitched
-// or smoked, a net to hold straw down, baskets and pots to store things in. The player's own fire pits can go inside too.
+// or smoked, a net to hold straw down. The player's own fire pits can go inside too.
 // How good each one is follows from how it was made, never from its name. The people make what is missing by themselves (supply.js).
 let MADE = { cov: {}, fit: {} }; // of the band that is played; what a method once gave stays known, because buildings still stand with it
 const coverOf = m => SH_COVER[m] || MADE.cov[m] || SH_COVER.stick;
-const fitOf = f => FITS[f] || MADE.fit[f] || null;
+const fitOf = f => FITS[f] || (MADE.fit[f] && MADE.fit[f].spec ? MADE.fit[f] : null); // only what has to be built there: fires
 const fitIs = (x, f) => !x.out && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again
 const SEW = { awl: .6 }; // stitching without anything sharp to make the holes
 // the cover a made thing gives (p as it comes out of tqSim), or null
@@ -14,9 +14,8 @@ function madeCover(p) {
   if (p.mat === 'mat') return { kind: 'mat', need: q >= .6 ? 1 : q >= .15 ? 2 : 3, ins: .5 + .2 * q, area: n > 1 ? 1.2 * n : clamp(.3 * (p.n || 3), .9, 1.8), dur: .4 + .5 * q, grip: .5 + .25 * q, sewn: n, src };
   if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
   return null; }
-function madeFit(p, key, name) {
-  if (p.mat === 'basket') return { name: 'Own baskets', kind: 'basket', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: .25 + .15 * (p.q || .4) }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
-  if (p.mat === 'clay' && p.shape === 'pot') return { name: 'Own pots', kind: 'pot', of: name, like: 'baskets', need: { [key]: 3 }, work: .2, disc: { gather: p.fired ? .4 : .28 }, fx: 'gatherers sort and keep what they bring, and firewood and straw stay dry' };
+function madeFit(p, key, name) { // only for its picture and name: what it holds follows from its use (workshop.js)
+  if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
   return null; }
 // a fire pit the player designed (kiln.js), as something that can stand inside a building
 const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));
