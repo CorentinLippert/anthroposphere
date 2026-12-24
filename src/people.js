@@ -50,7 +50,7 @@ function stepPeople(dt) {
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       const n = P[v._pk]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
-    if (v.carry === 'build') v.carry = null; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
+    if (v.carry === 'build' || v.carry === 'trek') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
       if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 4 + Math.random() * 6; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
@@ -76,7 +76,7 @@ function personLook(b, p, k) {
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
   list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
+  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();
@@ -122,6 +122,8 @@ function drawPerson(g, p, t) {
   if (S.im) { g.save(); g.translate(px, py + bob); g.scale(d * q, q); g.drawImage(S.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore(); }
   if (way === 'bundle') limb(shX - s * .3 * d, shY - s * .1, shX + s * .12 * d, shY + s * .4, Math.max(.8, s * .07), '#d9c38a');
   if (L.ochre && z > 40) limb(hx + s * .02 * d, hy + s * .1, hx + s * .15 * d, hy + s * .12, Math.max(.8, s * .06), '#b3402a');
+  if (p.str && z > 26) limb(hx - s * .12 * d, hy - s * .02, hx + s * .15 * d, hy - s * .02, Math.max(1, s * .09), p.col); // the paint of their people
+  if (v.spear) strSpear(g, s, fx2, fy2, d, thr);
   if (L.bone && z > 40) { g.fillStyle = '#efe6cf'; for (let n = -1; n <= 1; n++) { g.beginPath(); g.arc(shX + (n * s * .1 + s * .08) * d, shY + s * (.1 - Math.abs(n) * .05), Math.max(.8, s * .05), 0, 7); g.fill(); } }
   if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
   if (v.carry === 'trek' && CARRY_WAYS[way]) drawCarryGear(g, p, v, shX, shY, s);
@@ -143,6 +145,7 @@ function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, 
 function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
   const o = p.ord, S = R.S; if (!moving) return;
   if (v.wait > 0) { v.wait -= dt; v.opose = 'stand'; return; } // stubborn: a moment's grumbling first
+  if (o.kind === 'visit') { stepEnvoy(b, p, v, walk, dt / (HURRY[ui.speed] || 1)); return; }
   if (o.kind === 'build') { stepBuilder(b, p, v, seat, goTo, walk * (p.age >= 55 ? .85 : 1)); return; }
   const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
   const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];

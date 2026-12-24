@@ -27,7 +27,7 @@ const L10N = (() => {
     return (packs[l] = { exact, tpl, cache: new Map(), memo: new Map() });
   }
   const letters = /[A-Za-z]/;
-  const SEPS = [/(?<=[.!?…])\s+(?=[A-Z0-9"“(‘'])/, / · /, /: /, / — /, /\s+(?=\()/, /, /]; // the last only when every piece is known
+  const SEPS = [/(?<=[.!?…])\s+(?=[A-Z0-9"“(‘'])/, / · /, /: /, / — /, / × (?=\p{L})/u, /\s+(?=\()/, /, /]; // the last only when every piece is known
   function flipCase(s, up) { return (up ? s[0].toUpperCase() : s[0].toLowerCase()) + s.slice(1); }
   // best(s): the translation that covers the most of s with dictionary text, as {t, c} (c = characters covered).
   // Tries the whole phrase, then every template that fits (its holes translated in turn), then cutting it at
@@ -42,7 +42,7 @@ const L10N = (() => {
       if (v === undefined && t[0].toLowerCase() !== t[0].toUpperCase()) { const up = t[0] === t[0].toUpperCase(), w = P.exact.get(flipCase(t, !up)); if (w !== undefined) v = flipCase(w, up); }
       if (v === undefined) { const q = t.match(/^(.*[^.!?:;])([.!?:;]+)$/); if (q) { const w = best(P, q[1], depth + 1); if (w.c >= q[1].length) v = w.t + q[2]; } } // the same phrase with a stop after it
       if (v !== undefined) r = { t: a + v + z, c: s.length };
-      else if (depth < 6) {
+      else if (depth < 9) {
         let tried = 0;
         for (const T of P.tpl) {
           if (T.lit && !t.includes(T.lit)) continue;
@@ -54,7 +54,7 @@ const L10N = (() => {
         }
         if (r.c < s.length) for (const sep of SEPS) {
           const bits = t.split(sep); if (bits.length < 2) continue;
-          const joins = t.match(new RegExp(sep.source, 'g')) || [];
+          const joins = t.match(new RegExp(sep.source, 'gu')) || [];
           const outs = bits.map(x => best(P, x, depth + 1)), c = outs.reduce((x, o) => x + o.c, 0) + joins.join('').length + a.length + z.length;
           const J = j => LANG === 'fr' && j === ': ' ? ' : ' : j; // French puts a space before a colon
           if (c > r.c && (sep.source !== ', ' || c >= s.length)) r = { t: a + outs.map((o, i) => o.t + J(joins[i] || '')).join('') + z, c };
@@ -68,7 +68,9 @@ const L10N = (() => {
     if (P.memo.size > 40000) P.memo.clear();
     P.memo.set(s, r); return r;
   }
-  function core(s) { const P = pack(LANG), r = best(P, s, 0); return r.c ? r.t : s; }
+  function core(s) { const P = pack(LANG), r = best(P, s, 0); return r.c ? LANG === 'fr' ? frJoin(r.t) : r.t : s; }
+  const FOLK = '(?=Mains Rouges|Enfants d|Visages de|Porteurs de|Anciens|Chercheurs)', frDe = new RegExp('\\b([Dd])e les ' + FOLK, 'g'), frA = new RegExp('(^|[^\\p{L}])à les ' + FOLK, 'gu');
+  const frJoin = t => t.replace(frDe, '$1es ').replace(frA, '$1aux '); // French joins "de" and "à" with the name of a people
   function tr(s) {
     if (LANG === 'en' || typeof s !== 'string' || s.length < 2) return s;
     const P = pack(LANG); let v = P.cache.get(s); if (v !== undefined) return v;

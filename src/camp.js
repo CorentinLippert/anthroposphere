@@ -11,6 +11,7 @@ function campClear(i) {
   near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
+  for (const o of R.others || []) if (o.pop > 0 && !o.trek) near(o.camp, 1.2); // the other peoples clear their ground too
   return out.length ? out : null;
 }
 // pass 1b (static, after the ground): bare earth, the path to water, the scars of old camps
@@ -18,6 +19,7 @@ function campGround(g, z) {
   const b = R.band; if (!b || z < 9) return; const S = R.S;
   const spots = [[b.camp, .2 + .8 * campLife(b), null]];
   for (const o of b.oldCamps || []) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < 1 && o.i !== b.camp) spots.push([o.i, o.life * (1 - a), o]); }
+  for (const o of R.others || []) if (o.pop > 0 && !o.trek) spots.push([o.camp, .9, null]);
   for (const [i, life, old] of spots) {
     const x = i % S, y = (i / S) | 0, fx = x + .55, fy = y + .45, rad = .3 + .5 * life;
     // trampled earth: soft blobs scattered around the hearth, more and wider the longer people stayed

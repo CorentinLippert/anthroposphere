@@ -80,9 +80,10 @@ function othersStep(R) {
     R.co2[airOf(R, o.camp)] += got; // eaten and breathed out
     o.fed = o.fed * .97 + (need > 0 ? got / need : 1) * .03;
     if (o.fed < .6) o.hungry++; else o.hungry = Math.max(0, o.hungry - 1);
-    if (o.hungry > 120 && hash2(R.day, o.pop, 47) < .02) { o.pop--; if (o.pop <= 0) msg(R, `Nobody is left of ${o.name.toLowerCase()}.`, 'bad'); }
+    if (o.hungry > 120 && hash2(R.day, o.pop, 47) < .02) { o.pop--; if (o.pop <= 0 && (!o.id || o.met)) msg(R, `Nobody is left of the ${o.name}.`, 'bad'); }
     if (o.fed > .95 && hash2(R.day, o.pop, 49) < o.pop / 4 / 360 * .4) o.pop++;
-    if (o.hungry > 200 && o.pop > 2 && !o.moved) { // starving: they leave for better land, away from the drought
+    if (typeof tribeMove === 'function') { if (o.hungry > 160 && o.pop > 1 && !o.trek && !(R.day - o.moved < 300)) tribeMove(R, o); } // hungry: they pack up and look for better ground (tribes.js)
+    else if (o.hungry > 200 && o.pop > 2 && !o.moved) { // starving: they leave for better land, away from the drought
       const to = bestSite(R, i => dist(R, i, o.camp) >= 12 && (!R.drought || dist(R, i, R.drought.c) > R.drought.rad) && (!R.band || dist(R, i, R.band.camp) > 8));
       if (to >= 0) { o.camp = to; o.moved = R.day; o.hungry = 0; msg(R, o.kind === 'clan' ? 'Travellers say the old clan has left the dry valley in search of water.' : "Travellers say the visionary's people have moved on.", 'info'); }
     }
@@ -91,7 +92,7 @@ function othersStep(R) {
 function pathStep(R, b) {
   if (R.drought) { const k = Math.min(DROUGHT_MAX, R.day / (360 * DROUGHT_YEARS) * DROUGHT_MAX); if (k - R.drought.k > .01 || k === DROUGHT_MAX) R.drought.k = k;
     if (b.path === 'clan' && !b.warnDrought && R.drought.k > .25 && dist(R, b.camp, R.drought.c) < R.drought.rad) { b.warnDrought = true; msg(R, 'The rains are failing over the old valley. Springs dry up, the grass is thin and the herds are leaving. The elders say the clan may have to move.', 'warn'); } }
-  othersStep(R);
+  othersStep(R); if (typeof tribesStep === 'function') tribesStep(R, b); // the other peoples: visits, swaps, promises and raids (tribes.js)
   // the visionary dreams of the better place while the band has not found good land
   const seer = b.people.find(p => p.visionary);
   if (seer && b.goal >= 0 && R.day >= (b.dreamAt || 0)) {

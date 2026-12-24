@@ -64,7 +64,7 @@ function wishNow(b, k, why, slow) { // one short line: who is on it, how far, or
   const want = b.wish[k] || 0, on = b.people.filter(p => p.role === 'gather' && p.fetch === k).map(p => nameOf(R, p)); if (!want) return 'not asked for'; if ((b.items[k] || 0) >= want) return 'enough at camp'; if (why) return why;
   const d = matNear(R, b.camp, k, 14)[1], far = d < 3 ? 'close by' : d < 8 ? 'a short walk away' : 'a long walk away'; return `${on.length ? `${on.join(', ')} on it, ${far}` : `${far}, waiting for free hands`}${slow ? ' · ' + slow : ''}`; }
 function refreshPeople() {
-  const b = R.band; refreshHerd(); if (!$('bNow')) return; const n = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), nd = b.needs || needsOf(R, b);
+  const b = R.band; refreshHerd(); refreshTribes(); if (!$('bNow')) return; const n = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), nd = b.needs || needsOf(R, b);
   const nb = (ic, l, v) => `<div class="nd"><span>${gi(ic)} <em>${l}</em></span><div class="bar"><i style="width:${fmt(Math.min(1, v) * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div></div>`;
   htmlIf($('bNow'), nb('meat', 'Food', nd.food) + nb('flame', 'Warmth', nd.warmth) + nb('hut', 'Shelter', nd.shelter) + nb('shield', 'Safety', nd.safety) + nb('heart', 'Health', nd.health));
   htmlIf($('bIdle'), `You do not have to give anyone a job: the ${Math.max(0, n - used)} free adults see what is needed and help. Add people to a job to make it go faster.`);
@@ -78,6 +78,7 @@ function focusNow(b) {
   if (b.gone || b.trek || moveTarget(b) >= 0 || ui.place) return null; const out = [], day = R.day / TICKS_PER_DAY, T = typeof cTopics === 'function' ? cTopics(R, b) : [], mine = shDesigns(b).filter(d => d.parts.length && !d.ext), fireKnown = b.people.some(p => skillOf(p, 'fire') >= .1) || (b.techs || []).some(t => t.who && tqAccepted(t) && /fire/i.test(tqTitle(b, t)));
   if (b.fed < .75) out.push(['hungry', 'meat', 'People are hungry', 'More hands on foraging would help.', 'People', () => openWin('wPeople', true)]);
   if (day < 1.5) out.push(['start', 'view', 'Take your time and look around', 'Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.', 'See the people', () => openWin('wPeople', true)]);
+  { const G = (R.guests || []).find(G => G.st === 'wait'), q = G && guestText(R, b, G); if (G) out.unshift(['guest' + G.id, 'two', q[0], 'They wait for an answer. If nobody says anything, they go again, or do as they please.', 'Neighbours', () => openTribe(tribeById(R, G.o))]); }
   if (b.stray) out.push(['stray' + b.stray.a.id, 'paw', 'A small animal waits for an answer', 'Take it in, or let it go? If you say nothing, the one who found it decides.', 'Animals', () => openAnimal(null)]);
   if (b.prowl && b.prowl.feed == null) out.push(['prowl' + b.prowl.a.id, 'paw', 'A wolf waits for scraps', 'Fed every evening, it may come closer to people.', 'Animals', () => openAnimal(null)]);
   if ((b.tries || 0) > 0 && T.length) out.push(['council' + (b.metDay || 0), 'talk', `${T.length} ${T.length === 1 ? 'thing' : 'things'} to talk over`, T[0].sub, 'Join the council', () => openLab()]);

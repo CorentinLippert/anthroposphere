@@ -38,6 +38,7 @@ function feltNeeds(R, b) {
   n.carry = Math.max(n.carry, clamp((b.leftShare || 0) * 2, 0, .9)); // they had to leave good things behind
   n.grief = clamp(((b.griefUntil || 0) - R.day) / 120, 0, 1) * .8 + clamp((.55 - ((b.needs && b.needs.all) || 1)) / .3, 0, 1) * .4;
   n.wet = rainHere(R) > SHOWER.heavy && (b.shelter || 0) < pop && !(R.cave && R.cave[b.camp]) ? .7 : 0;
+  n.neighbours = typeof tribeFear === 'function' ? tribeFear(R, b) : 0; // somebody out there wishes them harm
   n.snow = R.T < -2 && s === 3 ? .6 : 0;
   return n;
 }

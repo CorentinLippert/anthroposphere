@@ -2160,11 +2160,12 @@
    "needs": "Other bands",
    "unlocks": "Alliances, new blood",
    "basis": "Exogamy",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "neighbours"
    ],
-   "pillar": "organisation"
+   "pillar": "organisation",
+   "game": "misc:marry"
   },
   {
    "id": "gift_exchange_and_trade",
@@ -2174,11 +2175,12 @@
    "needs": "Neighbours, valued goods",
    "unlocks": "Materials from afar",
    "basis": "Obsidian traded 300 km",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "neighbours"
    ],
-   "pillar": "organisation"
+   "pillar": "organisation",
+   "game": "misc:trade"
   },
   {
    "id": "elders_and_council",
@@ -2245,12 +2247,13 @@
    "needs": "Weapons, competition",
    "unlocks": "Raids, defence",
    "basis": "Jebel Sahaba, 13,000 years ago",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "neighbours",
     "danger"
    ],
-   "pillar": "organisation"
+   "pillar": "organisation",
+   "game": "misc:war"
   },
   {
    "id": "peace_making",

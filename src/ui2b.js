@@ -403,7 +403,7 @@ function drawIso(now) {
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
-  drawRoam(g, z, t);
+  drawTribeLand(g, z, t); drawRoam(g, z, t);
   drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
@@ -632,7 +632,7 @@ function refreshTile() {
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : isLake(i) ? 'Lake' : R.type[i] === 2 ? 'River' : isBrook(i) ? (waterChains().some(c => c.spring && c.tiles[0] === i) ? 'A spring' : 'A brook') : R.marsh && R.marsh[i] ? 'A bog: sodden ground and dark pools' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
   let h = `<h3>${kind}</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp · ${R.elev[i] < .2 ? 'low ground' : R.elev[i] < .45 ? 'rolling ground' : R.elev[i] < .7 ? 'up on the hills' : 'high up in the rocks'}${R.burn[i] ? ' · <b style="color:var(--fire)">on fire</b>' : ''}${i === b.camp ? ' · your camp' : ''}</p>`;
-  if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0) h += `<p><b>${esc(o.name)}</b> camp here: ${o.pop} people${o.fire ? ', with a fire' : ''}. ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
+  if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && !o.trek) h += `<p>${o.met ? `<b>${esc(o.name)}</b> live here.` : '<b>Strangers</b> live here.'} ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
@@ -870,7 +870,7 @@ function frame(now) {
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
   });
-  if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); stepWild(dt); });
+  if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); stepWild(dt); stepStrangers(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { ui.drawn = now; guard('map', () => drawIso(now)); }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; guard('panels', () => refreshPanels()); }
@@ -942,13 +942,6 @@ function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';
   const e = b.epoch || epochOf(R, b), nm = { food: 'Food surplus', materials: 'Materials', movement: 'Movement', knowledge: 'Knowledge', organisation: 'Organisation' };
   return `<p><b>${esc(e.line)}</b></p><div class="council">${Object.keys(nm).map(k => `<div class="cap"><span>${nm[k]}</span><div class="bar"><i style="width:${fmt(e.P[k] / (e.P[k] + 12) * 100)}%;background:var(--fire)"></i></div></div>`).join('')}<p class="note">No single invention starts a new age. Your people are described by how they live and by what they are strong in.</p></div>`;
-}
-// the group the player did not choose: a few shelters, a fire if they keep one, and their name
-function drawOtherCamp(g, o, cx, cy, z, t) {
-  const n = clamp(Math.ceil(o.pop / 5), 1, 5);
-  for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, .2 + k * .15, .3 + (k % 2) * .25); g.fillStyle = '#8a6a44'; g.beginPath(); g.moveTo(px - z * .14, py); g.lineTo(px, py - z * .26); g.lineTo(px + z * .14, py); g.closePath(); g.fill(); g.strokeStyle = '#5a4630'; g.lineWidth = 1; g.stroke(); }
-  if (o.fire) { const [fx, fy] = tp(cx, cy, z, .6, .6); flame(g, fx, fy, z * .4, t); }
-  if (z >= 16) { const l = `${o.name} · ${o.pop}`; g.font = `600 ${Math.max(11, Math.min(15, z * .3))}px Inter, system-ui, sans-serif`; const w = g.measureText(l).width; g.fillStyle = 'rgba(10,14,12,.7)'; g.fillRect(cx - w / 2 - 6, cy - z * .95, w + 12, 20); g.fillStyle = '#f3ecd9'; g.textAlign = 'center'; g.fillText(l, cx, cy - z * .95 + 14); g.textAlign = 'start'; }
 }
 // a small red note at the bottom when something breaks, so it can be reported (each different error once)
 function showErr(k, e) { const m = `${k}: ${e && e.message || e} ${(e && e.stack || '').split('\n')[1] || ''}`.trim(); ui.errs = ui.errs || new Set(); if (ui.errs.has(m)) return; ui.errs.add(m); console.error(e);
