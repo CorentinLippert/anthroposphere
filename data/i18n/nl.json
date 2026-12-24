@@ -5223,9 +5223,6 @@
 "Then the two went back {}.": "Toen gingen de twee terug {}.",
 "Your people call them {}.": "Je mensen noemen ze {}.",
 "Bring them gifts": "Geschenken brengen",
-"But they are not alone.": "Maar ze zijn niet alleen.",
-"Somewhere behind the hills other fires burn.": "Ergens achter de heuvels branden andere vuren.",
-"Sooner or later somebody will stand at the edge of the camp, or your scouts will see smoke.": "Vroeg of laat staat er iemand aan de rand van het kamp, of zien je verkenners rook.",
 "Call them back": "Terugroepen",
 "Came from {} to live with the band.": "Kwam van {} om bij de groep te leven.",
 "Chase them away": "Wegjagen",
@@ -5320,7 +5317,6 @@
 "Smoke rises to the {}.": "Er stijgt rook op in het {}.",
 "Other people live there.": "Daar wonen andere mensen.",
 "Strangers live there.": "Daar wonen vreemden.",
-"So far your people have met nobody.": "Tot nu toe hebben je mensen niemand ontmoet.",
 "Somebody is already on the way there.": "Er is al iemand onderweg daarheen.",
 "Somebody of theirs may come to live with your people.": "Iemand van hen komt misschien bij je mensen wonen.",
 "Their family expects a good gift.": "De familie verwacht een mooi geschenk.",
@@ -5609,5 +5605,9 @@
 "They have a deep hole on the path of the deer, with branches over it.": "Ze hebben een diep gat op het pad van de herten, met takken erover.",
 "In the morning there was one in it.": "'s Ochtends zat er een in.",
 "They drag everything they own behind them on two poles.": "Ze slepen alles wat ze bezitten achter zich aan op twee stokken.",
-"Even the old ones ride on it.": "Zelfs de ouderen rijden erop mee."
+"Even the old ones ride on it.": "Zelfs de ouderen rijden erop mee.",
+"So far your people have met nobody else.": "Tot nu toe hebben je mensen niemand anders ontmoet.",
+"Perhaps other fires burn somewhere behind the hills. Perhaps not.": "Misschien branden er andere vuren ergens achter de heuvels. Misschien niet.",
+"Some lands draw many people, others hardly anybody.": "Sommige streken trekken veel mensen, andere bijna niemand.",
+"Perhaps other fires burn somewhere behind the hills. Perhaps not. Some lands draw many people, others hardly anybody.": "Misschien branden er andere vuren ergens achter de heuvels. Misschien niet. Sommige streken trekken veel mensen, andere bijna niemand."
 }
