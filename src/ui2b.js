@@ -458,11 +458,6 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
 function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   if (R.burn[i]) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 12) * .6, .2 + hash2(y, k, 13) * .6); flame(g, px, py, z * .5, t + k); }
-  const seenHere = ui.noFog || fog().seen[i];
-  // herds (only where your people can see)
-  if (seenHere) for (const h of R.herds) if (h.idx === i && h.C > .01) { const n = h.kind === 'mammoth' ? clamp(Math.round(h.C / .15), 1, 3) : clamp(Math.round(h.C / .06), 1, 6); const big = h.kind === 'mammoth', at = []; for (let k = 0; k < n; k++) at.push([...(big ? tp(cx, cy, z, .1 + k * .75 % 1.1, .5 - k * .55 + (k === 2 ? 1 : 0)) : tp(cx, cy, z, .2 + hash2(k, h.idx, 14) * .6, .2 + hash2(h.idx, k, 15) * .6)), big ? h.idx : k]); for (const [px, py, k] of at.sort((a, b) => a[1] - b[1])) animal(g, px, py, z, h.kind, k); } // the nearest in front; the giants keep their distance and face the same way
-  if (seenHere && R.flocks) for (const f of R.flocks) if (f.idx === i) for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(k, f.idx, 14) * .6, .2 + hash2(f.idx, k, 15) * .6); drawWildAni(g, px, py, z, f.kind, k); }
-  if (seenHere) for (const p of R.preds) if (p.idx === i) { const K = PREDS[p.kind]; const at = []; for (let k = 0; k < Math.min(K.n, 5); k++) at.push([...tp(cx, cy, z, .2 + hash2(k, p.idx, 16) * .6, .25 + hash2(p.idx, k, 17) * .55), k]); for (const [px, py, k] of at.sort((a, b) => a[1] - b[1])) predator(g, px, py, z, p.kind, k); }
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) drawSrcPin(g, i, cx, cy, z);
   // the band's things on the ground
   if (b && b.tiles[i]) drawPlaced(g, b.tiles[i], cx, cy, z, i);
@@ -485,8 +480,6 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
 function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
-function animal(g, px, py, z, kind, k) { drawWildAni(g, px, py, z, kind, k); } // pictures: herdui.js
-function predator(g, px, py, z, kind, k) { const r = z * .3 * (WILD_SIZE[kind] || ANIMALS[kind].size); g.fillStyle = 'rgba(190,40,30,.35)'; g.beginPath(); g.ellipse(px, py, r, r * .36, 0, 0, 7); g.fill(); drawWildAni(g, px, py, z, kind, k); } // a red ground mark: danger
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
   if ((t.stones || t.pebble) && i === R.band.camp) {} // drawn with the camp
@@ -877,7 +870,7 @@ function frame(now) {
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
   });
-  if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); });
+  if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); stepWild(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { ui.drawn = now; guard('map', () => drawIso(now)); }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; guard('panels', () => refreshPanels()); }

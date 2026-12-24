@@ -76,7 +76,7 @@ function personLook(b, p, k) {
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
   list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) { if (p.k) { drawAnimal(g, p, t); continue; } if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
+  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();
