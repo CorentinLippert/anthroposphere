@@ -17471,11 +17471,11 @@ function startCache(now, W, H) {
   const cv = (old && old.cv) || ui.spare || document.createElement('canvas'); ui.spare = null;
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
+  const J = { cv, g, sun: skyLight(sunPhase()), cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
   withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000); });
   ui.job = J; return J;
 }
-function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
+function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; const prev=cam.sun; cam.sun=J.sun; try { f(); } finally { cam.sun=prev; [cam.x, cam.y, cam.z] = o; } }
 function stepCache(now, budget) {
   const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
   withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
@@ -17504,6 +17504,7 @@ function drawIso(now) {
   bucketPeople();
   const wildlife = bucketWildlife();
   // trees standing in front of someone are drawn again over them, so people walk behind trunks and under crowns
+  cam.sun=C ? C.sun : skyLight(sunPhase());
   const front = new Set(), hidden = []; if (R.band && R.band._buckets && z > 9) for (const [pi, list] of R.band._buckets) { const px = pi % S, py = (pi / S) | 0; let cov = false;
     for (let a = 0; a <= 4; a++) for (let b2 = 0; b2 <= 4; b2++) { if (a + b2 < 1 || a + b2 > 5 || Math.abs(a - b2) > 1 || px + a >= S || py + b2 >= S) continue; const j = (py + b2) * S + px + a; if (R.type[j] !== 0) continue; front.add(j); if (R.bioC[j] > 3 || (R.srcs && srcOf(R, j))) cov = true; }
     if (cov) for (const p of list) hidden.push([p, px, py]); }
@@ -18199,14 +18200,94 @@ function drawBubbles(g, W, H, lines, seats) {
 function dayPhase() { return R ? ((R.day % TICKS_PER_DAY) + Math.min(1, ui.acc || 0)) / TICKS_PER_DAY : 0; }
 function darkness(ph) { // 0 full day .. 1 deep night; dusk around .62-.72, dawn around .92-1
   if (ph < .62) return 0; if (ph < .72) return (ph - .62) / .1; if (ph < .92) return 1; return 1 - (ph - .92) / .08; }
-function drawNight(g, W, H, z, t) {
-  const d = SPEEDS[ui.speed] > 1 ? 0 : darkness(dayPhase()); ui.night = d > .5; if (d <= 0.01) return; // fast-forward skips the flicker
-  g.save(); g.fillStyle = `rgba(8,12,38,${.62 * d})`; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter'; const S = R.S, b = R.band;
-  const glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, `rgba(255,150,60,${a * d})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
-  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
-  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
+// All directions are in screen space. Fast-forward holds a steady midday sun.
+function sunPhase() { return SPEEDS[ui.speed] > 1 ? .35 : dayPhase(); }
+function skyLight(ph) {
+  const night = darkness(ph);
+  const dawn = Math.max(0,1-Math.min(ph,1-ph)/.19);
+  const dusk = Math.max(0,1-Math.abs(ph-.64)/.16);
+  const cloud = clamp((rainHere(R)||0)/6,0,1);
+  const cold = clamp((5-R.T)/12,0,1);
+  const angle = Math.cos(Math.PI*clamp(ph/.67,0,1));
+  return {night,dawn,dusk,cloud,cold,
+    reach: (.88*angle*(1-night)+.34*night)*(1-.55*cloud),
+    opacity: (.29+.08*Math.abs(angle))*(1-.56*cloud)*(1-.5*night)};
+}
+// Cache the colour wash at viewport size so each frame is a single unscaled blit.
+// One reusable surface, updated only as time or weather changes.
+const skySheet = document.createElement('canvas');
+
+let skyKey='';
+function skyWash(ph,sky,W,H) {
+  const {night,dawn,dusk,cloud,cold}=sky;
+  const key=[W,H,night===1 ? -1 : Math.round(ph*240),Math.round(cloud*16),Math.round(cold*16)].join('/');
+  if(key===skyKey) return skySheet;
+  skyKey=key;
+  if(skySheet.width!==W || skySheet.height!==H){skySheet.width=W; skySheet.height=H;}
+  const g=skySheet.getContext('2d');
+  g.setTransform(W/256,0,0,H/144,0,0);
+  g.clearRect(0,0,256,144);
+  let scaleY=1;
+  function wash(brush,alpha){
+    if(alpha<=.001) return;
+    g.globalAlpha=alpha; g.fillStyle=brush; g.fillRect(0,0,256,144/scaleY);
+  }
+  function beam(x,y,r,c,a){
+    const glow=g.createRadialGradient(x,y,0,x,y,r);
+    glow.addColorStop(0,c);glow.addColorStop(1,'transparent');
+    wash(glow,a);
+  }
+  const warmth=(1-.78*cloud)*(1-.54*cold);
+  const evening=g.createLinearGradient(0,144,236,0);
+  evening.addColorStop(0,'#372a54'); evening.addColorStop(.58,'#be613b'); evening.addColorStop(1,'#ffb74c');
+  wash(evening,dusk*warmth*.31);
+  beam(236,8,186,'#ffca69',dusk*warmth*.25);
+  beam(0,0,245,'#ffdf8a',dawn*warmth*.52);
+  beam(110,-30,195,'#fff6b8',.095*warmth*(1-night));
+  wash('#a6ccf0',cold*.15);
+  // A low bank of haze burns off after sunrise.
+  if(dawn>0){
+    g.save();scaleY=.16;g.scale(1,scaleY);
+    for(let i=0;i<5;i++) beam(57*i,270+155*Math.sin(i*3.9),99,'#f1f0dc',dawn*.13);
+    g.restore();scaleY=1;
+  }
+  wash('#0a1a42',night*.60);
+  beam(170,-12,175,'#8dc6ef',night*.19*(1-cloud));
+  g.globalAlpha=1;
+  return skySheet;
+}
+const emberLight = document.createElement('canvas');
+emberLight.width=emberLight.height=128;
+{
+  const c=emberLight.getContext('2d'), glow=c.createRadialGradient(64,64,0,64,64,64);
+  glow.addColorStop(0,'#ffcd79'); glow.addColorStop(.3,'#ff8938b0'); glow.addColorStop(1,'#f4681800');
+  c.fillStyle=glow; c.fillRect(0,0,128,128);
+}
+function drawNight(g,W,H,z,t) {
+  const ph=sunPhase(), sky=skyLight(ph);
+  ui.night=sky.night>.5;
+  if(ui.overlay!=='none') return;
+  if(sky.night<.001 && sky.dawn<.001 && sky.dusk<.001){
+    g.save();
+    g.fillStyle=sky.cold>.1 ? '#c1e1ff' : '#ffedac';
+    g.globalAlpha=sky.cold>.1 ? sky.cold*.13 : .04*(1-sky.cloud);
+    g.fillRect(0,0,W,H);g.restore();
+  } else g.drawImage(skyWash(ph,sky,Math.ceil(W),Math.ceil(H)),0,0);
+  const d=Math.max(sky.night,.36*sky.dusk,.17*sky.dawn);
+  if(d<.01) return;
+  const b=R.band;
+  g.save();g.globalCompositeOperation='lighter';
+  function glow(i,r,power,hearth=false){
+    let [x,y]=iso(i%R.S+.5,Math.floor(i/R.S)+.5,i);
+    if(hearth) [x,y]=tp(x,y,z,.55,.6);
+    if(x+r<0 || x-r>W || y+r<0 || y-r>H) return;
+    g.globalAlpha=power*d;
+    g.drawImage(emberLight,x-r,y-r*.73,r*2,r*1.46);
+  }
+  const flicker=calmWater.matches || !ui.speed ? 0 : .08*Math.sin(t*7)+.035*Math.sin(t*13);
+  if(b && b.fire.lit && !b.trek) glow(b.camp,z*(2.1+flicker),.42,true);
+  if(b) for(const k of b.kilns || []) if(k.built && k.last && R.day-k.last.day<1) glow(k.tile,z*1.6,.35);
+  for(let i=0;i<R.N;i++) if(R.burn[i]) glow(i,z*1.4,.3);
   g.restore();
 }
 function epochHtml(b) {
@@ -18726,8 +18807,9 @@ function stampTree(g, sp, age, vr, px, py, z, sc) {
     g.drawImage(forestContact,-radius,-radius*.5,radius*2,radius);
     if (z >= 24) {
       g.save();
-      g.globalAlpha *= L.shrub ? .18 : .28;
-      g.transform(1,0,-.52,-.30,0,0);
+      const sun = cam.sun || skyLight(sunPhase());
+      g.globalAlpha *= sun.opacity * (L.shrub ? .64 : 1);
+      g.transform(1,0,-sun.reach,-.16-.22*Math.abs(sun.reach),0,0);
       g.drawImage(shade,left,top,w,h);
       g.restore();
     }

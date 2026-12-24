@@ -261,8 +261,9 @@ function stampTree(g, sp, age, vr, px, py, z, sc) {
     g.drawImage(forestContact,-radius,-radius*.5,radius*2,radius);
     if (z >= 24) {
       g.save();
-      g.globalAlpha *= L.shrub ? .18 : .28;
-      g.transform(1,0,-.52,-.30,0,0);
+      const sun = cam.sun || skyLight(sunPhase());
+      g.globalAlpha *= sun.opacity * (L.shrub ? .64 : 1);
+      g.transform(1,0,-sun.reach,-.16-.22*Math.abs(sun.reach),0,0);
       g.drawImage(shade,left,top,w,h);
       g.restore();
     }
