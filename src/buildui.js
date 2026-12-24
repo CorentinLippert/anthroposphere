@@ -11,7 +11,7 @@ const SB_ICON = { shield: 'wind', damp: 'rain', slope: 'slope', shade: 'sun' };
 function sbFactsHtml(g) { return Object.keys(SB_FACT).map(k => { const [w, q] = SB_FACT[k](g[k]); return `<div class="sbf q${q}"><span data-si="${SB_ICON[k]}"></span>${w}</div>`; }).join(''); }
 function sbIcons(el) { el.querySelectorAll('[data-si]').forEach(x => { if (!x.firstChild) x.appendChild(shIconCv(x.dataset.si, 20)); }); }
 // ------------------------------------------------------------------ choosing the spot
-function startPlacing(d, x, y) {
+function startPlacing(d, x, y) { closeWins(); // the map has to be free to tap
   const b = R.band; if (b.trek) return toast('They are still walking. Wait until they have made camp.'); if (shState(d) !== 'yes') return toast('The council has to accept this shelter first.');
   const best = sbBest(R, b, d) || { x: b.camp % R.S + 1.3, y: ((b.camp / R.S) | 0) + .5, rot: 0 };
   ui.place = { d, x: x == null ? best.x : x, y: y == null ? best.y : y, rot: best.rot, pin: true, speed: ui.speed || 1 }; setSpeed(0); setTool('place'); ui.sel = -1;

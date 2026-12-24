@@ -52,7 +52,7 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
   for (const p of d.parts) { if (has.has(p.id)) continue; const w = SH_WORK[p.k] || .3;
     if (p.k === 'tie') { add({ t: 'part', p, w, ph: 4, need: ties++ % 3 ? {} : { tie: 1 } }); continue; } // one length of cord lashes three joints
     const onRidge = (p.k === 'pole' || p.k === 'log') && p.ap && ridges.some(r => shSegDist(p.ap, r.a, r.b)[0] < .4);
-    add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
+    add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 + Math.min(.9, Math.min(p.a[2], p.b[2]) * .2) : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
   F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[L[k]] || SH_COVER.stick).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
   (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = FITS[f.f]; if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
   return out.sort((a, c) => a.ph - c.ph); }

@@ -277,7 +277,7 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
 #sh .shbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:auto;color:#efe6d0}
 .shviews{display:flex;gap:12px;padding:10px 12px;flex-wrap:wrap;align-items:flex-start}.shv{flex:1 1 360px;min-width:0;max-width:520px}.shv canvas{display:block;border-radius:10px;touch-action:none}#shTopV{cursor:crosshair}#shSideV{cursor:ew-resize}
 .shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
-.shtip{flex:none;padding:8px 14px;font-size:15px;color:#f2d9a0;background:#1d2620;border-bottom:1px solid #2a352e;min-height:20px}#sh .shm{width:76px;display:inline-flex;flex-direction:column;align-items:center}#sh .shm small{font-size:11px;line-height:1.1;color:#cfc6b0}#sh .shm b{bottom:auto;top:2px}#sh .unk{opacity:.4}#sh .shall{flex:none;min-height:52px;padding:4px 12px;max-width:110px}.supl{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0}.supl b{white-space:nowrap;flex:none}.supl span{opacity:.85}.supl.no b{color:#f0a08a}.supl.make b{color:#a8e08a}.supb{margin-top:6px;min-height:40px}#tqTry.miss{opacity:.6}
+#sh .tqtop #shList{flex:1 1 0;min-width:0}#sh button{touch-action:manipulation}#shTabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}#shTabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px}#shTabs canvas{box-shadow:none;border-radius:6px;pointer-events:none}#shTabs span{font-size:12px;line-height:1.1}#shTabs .on{border-color:#f2a43a;background:#3a2c14}#shSet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:46px;padding-top:6px;font-size:14px}#shSet button{min-height:40px;min-width:44px;padding:2px 10px;font-size:14px}#shSet b{min-width:48px;text-align:center}#shStart{display:none}#shStart.on{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:4px}#shStart span{grid-column:1/-1;font-size:14px;color:#cfc6b0}#shStart button{display:flex;flex-direction:column;align-items:center;padding:4px}#shStart canvas{box-shadow:none}#shStart small{font-size:12px}#shTools button{display:flex;flex-direction:column;align-items:center;justify-content:center}#shTools small{font-size:10px;line-height:1.1}.shtip{flex:none;padding:8px 14px;font-size:15px;color:#f2d9a0;background:#1d2620;border-bottom:1px solid #2a352e;min-height:20px}#sh .shm{width:76px;display:inline-flex;flex-direction:column;align-items:center}#sh .shm small{font-size:11px;line-height:1.1;color:#cfc6b0}#sh .shm b{bottom:auto;top:2px}#sh .unk{opacity:.4}#sh .shall{flex:none;min-height:52px;padding:4px 12px;max-width:110px}.supl{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0}.supl b{white-space:nowrap;flex:none}.supl span{opacity:.85}.supl.no b{color:#f0a08a}.supl.make b{color:#a8e08a}.supb{margin-top:6px;min-height:40px}#tqTry.miss{opacity:.6}
 #sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
 @media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 9%;min-width:0;padding:2px;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex:none;padding:6px;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}#shSideV{touch-action:pan-y}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
 .lens{display:flex;flex-direction:column;gap:3px}.lr{display:flex;align-items:flex-start;gap:8px;padding:4px 6px;border-radius:6px;background:rgba(255,255,255,.03)}.lr .li{font-size:18px;width:24px;text-align:center}.lr .lw{flex:1}.lr .lw small{display:block;color:#c9b98a;font-style:italic}.lr .lm{color:#f2a43a;letter-spacing:1px;font-size:12px;white-space:nowrap}.lr.hid{opacity:.5}.lr.hid .lw{font-style:italic;font-size:13px}
@@ -421,7 +421,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 <div class="modal" id="sh"><div class="shbox">
   <div class="tqtop"><div id="shList" class="tqlist"></div><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
   <div id="shTip" class="shtip"></div>
-  <div class="shviews"><div class="shv"><canvas id="shTopV" aria-label="The shelter from above: place poles, bent saplings, ridges, lashing and covers"></canvas></div><div class="shv"><canvas id="shSideV" aria-label="The shelter from the side: drag to turn it"></canvas><div class="shjr"><canvas id="shJudge"></canvas><button id="shRain" title="pour rain on it">☔</button></div></div></div>
+  <div class="shviews"><div class="shv"><div id="shTabs"></div><canvas id="shTopV" aria-label="The building from above, from the front or from the side: draw poles, posts and beams here"></canvas><div id="shSet"></div><div id="shStart"></div></div><div class="shv"><canvas id="shSideV" aria-label="The shelter from the side: drag to turn it"></canvas><div class="shjr"><canvas id="shJudge"></canvas><button id="shRain" title="pour rain on it">☔</button></div></div></div>
   <div class="tqbot"><div id="shShelf" class="tqshelf"></div><div class="shmid"><div id="shNeed" class="shneed"></div><div id="shHow"></div><div id="shWho" class="tqwho"></div></div></div>
 </div></div>
 <div class="modal" id="lab">
@@ -5537,7 +5537,60 @@ const I18N = {"fr":{
 "join the hunters": "rejoindre les chasseurs",
 "gather wood and stone": "ramasser du bois et des pierres",
 "make things at camp": "fabriquer des choses au camp",
-"keep the fire": "m'occuper du feu"
+"keep the fire": "m'occuper du feu",
+"Bent": "Arceau",
+"Inside": "Dedans",
+"Remove": "Enlever",
+"Lash": "Lier",
+"Cover": "Couvrir",
+"Move": "Déplacer",
+"Pole": "Perche",
+"lower": "plus bas",
+"higher": "plus haut",
+"Draw on the side": "Dessiner",
+"in front": "devant",
+"at the back": "derrière",
+"⇄ Turn around": "⇄ Faire le tour",
+"From above": "De dessus",
+"From the front": "De face",
+"From the side": "De côté",
+"Height of a post": "Hauteur d'un poteau",
+"A cone": "Un cône",
+"A tent": "Une tente",
+"A lean-to": "Un appentis",
+"A house": "Une maison",
+"Or begin with a sketch and change it:": "Ou partez d'une esquisse, à changer comme vous voulez :",
+"Bring it to the council with the button at the bottom.": "Présentez-le au conseil avec le bouton du bas.",
+"Dry enough inside. Bring it to the council with the button at the bottom.": "L'intérieur est assez sec. Présentez-le au conseil avec le bouton du bas.",
+"Drag a light dot: every piece that ends there comes along.": "Glissez un point clair : toutes les pièces qui s'y rejoignent suivent.",
+"Drag along the ground, from one end of the bent sapling to the other.": "Glissez sur le sol, d'un bout de l'arceau à l'autre.",
+"Drag from one end of the pole to the other.": "Glissez d'un bout de la perche à l'autre.",
+"Draw upwards from the ground to set a post.": "Glissez du sol vers le haut pour dresser un poteau.",
+"It cannot lie on the ground.": "Ce point ne peut pas toucher le sol.",
+"It stands. Build on, or press the cover button and tap the sides.": "Ça tient. Continuez, ou appuyez sur « Couvrir » puis touchez les côtés.",
+"Join the tops of two posts: drag from one light dot to another.": "Reliez le haut de deux poteaux : glissez d'un point clair à l'autre.",
+"Logs need something that chops well. Poles do for now.": "Les rondins demandent un outil qui coupe bien. Les perches suffisent pour l'instant.",
+"Now join two posts: drag from one to the other. In the picture from the front you see how high it is.": "Reliez deux poteaux : glissez de l'un à l'autre. La vue de face montre la hauteur.",
+"Press on one of the light dots and drag it.": "Posez le doigt sur un point clair et glissez-le.",
+"Seen from above now: tap where it goes.": "Voici la vue de dessus : touchez l'endroit voulu.",
+"Set a second post, or lean more poles against the first.": "Dressez un deuxième poteau, ou appuyez d'autres perches contre le premier.",
+"Tap a joint to lash it: it then holds better in a storm.": "Touchez un assemblage pour le lier : il résiste mieux aux tempêtes.",
+"Tap a side to cover it. The roof is easiest from above.": "Touchez un côté pour le couvrir. Pour le toit, la vue de dessus est la plus simple.",
+"Tap the ground to set a post, or drag to lean a pole.": "Touchez le sol pour dresser un poteau, ou glissez pour une perche penchée.",
+"That would lie flat on the ground. Draw upwards.": "La perche serait à plat sur le sol. Glissez vers le haut.",
+"The foot of a post stays on the ground.": "Le pied d'un poteau reste au sol.",
+"The rain still comes in: cover the top too, or add layers.": "La pluie entre encore : couvrez aussi le toit, ou ajoutez des couches.",
+"The red pieces fall. Give each end something to rest on: the ground, a post or another pole.": "Les pièces rouges tombent. Chaque bout doit reposer sur quelque chose : le sol, un poteau ou une autre perche.",
+"There is a pole here already.": "Il y a déjà une perche ici.",
+"There is no side to cover yet: join two posts with a beam first.": "Il n'y a pas encore de côté à couvrir : reliez d'abord deux poteaux par une poutre.",
+"They know nothing yet that ties: cord, sinew or bark. Without lashing a frame stands, but it sways.": "Ils ne connaissent encore rien pour attacher : corde, tendon ou écorce. Sans ligature, la charpente tient, mais elle bouge.",
+"Too long: a pole is 2.4 m. Put a post in between.": "Trop long : une perche fait 2,4 m. Placez un poteau entre les deux.",
+"Too long: no pole reaches that far.": "Trop long : aucune perche n'atteint si loin.",
+"too long": "trop long",
+"a pole, post or beam: tap from above for a post, drag for the rest": "perche, poteau ou poutre : touchez en vue de dessus pour un poteau, glissez pour le reste",
+"cover a side (pick the material below); again adds a layer": "couvrir un côté (choisissez le matériau dessous) ; recommencer ajoute une couche",
+"lash a joint": "lier un assemblage",
+"move a joint and all that ends there": "déplacer un assemblage et tout ce qui s'y rejoint"
 },"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
@@ -10622,7 +10675,60 @@ const I18N = {"fr":{
 "join the hunters": "met de jagers mee",
 "gather wood and stone": "hout en stenen verzamelen",
 "make things at camp": "dingen maken in het kamp",
-"keep the fire": "voor het vuur zorgen"
+"keep the fire": "voor het vuur zorgen",
+"Bent": "Boog",
+"Inside": "Binnen",
+"Remove": "Weghalen",
+"Lash": "Binden",
+"Cover": "Bedekken",
+"Move": "Verplaatsen",
+"Pole": "Stok",
+"lower": "lager",
+"higher": "hoger",
+"Draw on the side": "Teken",
+"in front": "vooraan",
+"at the back": "achteraan",
+"⇄ Turn around": "⇄ Omdraaien",
+"From above": "Van boven",
+"From the front": "Van voren",
+"From the side": "Van opzij",
+"Height of a post": "Hoogte van een paal",
+"A cone": "Een kegel",
+"A tent": "Een tent",
+"A lean-to": "Een afdak",
+"A house": "Een huis",
+"Or begin with a sketch and change it:": "Of begin met een schets en verander die:",
+"Bring it to the council with the button at the bottom.": "Breng het naar de raad met de knop onderaan.",
+"Dry enough inside. Bring it to the council with the button at the bottom.": "Binnen is het droog genoeg. Breng het naar de raad met de knop onderaan.",
+"Drag a light dot: every piece that ends there comes along.": "Sleep een lichte stip: alle stukken die daar samenkomen gaan mee.",
+"Drag along the ground, from one end of the bent sapling to the other.": "Sleep over de grond, van het ene eind van de boog naar het andere.",
+"Drag from one end of the pole to the other.": "Sleep van het ene eind van de stok naar het andere.",
+"Draw upwards from the ground to set a post.": "Sleep van de grond omhoog om een paal te zetten.",
+"It cannot lie on the ground.": "Dit punt kan niet op de grond liggen.",
+"It stands. Build on, or press the cover button and tap the sides.": "Het staat. Bouw verder, of druk op “Bedekken” en tik op de kanten.",
+"Join the tops of two posts: drag from one light dot to another.": "Verbind de toppen van twee palen: sleep van de ene lichte stip naar de andere.",
+"Logs need something that chops well. Poles do for now.": "Voor stammen is gereedschap nodig dat goed hakt. Stokken volstaan voorlopig.",
+"Now join two posts: drag from one to the other. In the picture from the front you see how high it is.": "Verbind nu twee palen: sleep van de ene naar de andere. Van voren zie je hoe hoog het is.",
+"Press on one of the light dots and drag it.": "Druk op een lichte stip en versleep die.",
+"Seen from above now: tap where it goes.": "Nu van boven gezien: tik waar het moet komen.",
+"Set a second post, or lean more poles against the first.": "Zet een tweede paal, of laat meer stokken tegen de eerste leunen.",
+"Tap a joint to lash it: it then holds better in a storm.": "Tik op een verbinding om ze te binden: ze houdt dan beter in een storm.",
+"Tap a side to cover it. The roof is easiest from above.": "Tik op een kant om die te bedekken. Het dak gaat het makkelijkst van boven.",
+"Tap the ground to set a post, or drag to lean a pole.": "Tik op de grond voor een paal, of sleep voor een schuine stok.",
+"That would lie flat on the ground. Draw upwards.": "Dat zou plat op de grond liggen. Sleep omhoog.",
+"The foot of a post stays on the ground.": "De voet van een paal blijft op de grond.",
+"The rain still comes in: cover the top too, or add layers.": "Het regent nog binnen: bedek ook het dak, of leg er lagen bij.",
+"The red pieces fall. Give each end something to rest on: the ground, a post or another pole.": "De rode stukken vallen. Geef elk eind steun: de grond, een paal of een andere stok.",
+"There is a pole here already.": "Hier zit al een stok.",
+"There is no side to cover yet: join two posts with a beam first.": "Er is nog geen kant om te bedekken: verbind eerst twee palen met een balk.",
+"They know nothing yet that ties: cord, sinew or bark. Without lashing a frame stands, but it sways.": "Ze kennen nog niets om mee te binden: touw, pees of schors. Zonder binding staat het geraamte, maar het wiebelt.",
+"Too long: a pole is 2.4 m. Put a post in between.": "Te lang: een stok is 2,4 m. Zet er een paal tussen.",
+"Too long: no pole reaches that far.": "Te lang: geen stok reikt zo ver.",
+"too long": "te lang",
+"a pole, post or beam: tap from above for a post, drag for the rest": "een stok, paal of balk: tik van boven voor een paal, sleep voor de rest",
+"cover a side (pick the material below); again adds a layer": "een kant bedekken (kies het materiaal eronder); nog eens geeft een extra laag",
+"lash a joint": "een verbinding binden",
+"move a joint and all that ends there": "een verbinding verplaatsen met alles wat daar samenkomt"
 }};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
@@ -17504,9 +17610,9 @@ const C_NEED_SAY = {
 };
 // Shelters, designed on the workbench from real parts and judged by simple physics.
 // A design is a list of parts laid out on the ground (metres, x east, y south, z up):
-//   pole/log {x,y,tx,ty}: base and where the top leans to; its length sets how high the top is
+//   pole/log {x,y,tx,ty}: base and where the top leans to; its length sets how high the top is. With ap [x,y,z] it reaches just that point (cut: sawn off there)
 //   hoop {x,y,x2,y2}: a sapling bent over and planted at both ends
-//   ridge {a:[x,y,z], b:[x,y,z], m}: a pole or log laid from one support to another (or to the ground)
+//   ridge {a:[x,y,z], b:[x,y,z], m}: a pole or log from one support to another, or to the ground: a beam, a rafter, an upper post
 //   tie {x,y,z}: lashing where tops meet
 // Covers are laid on the faces the frame makes, in layers: d.cov[faceKey] = ['hide', 'grass', ...].
 // The judge says whether it stands, keeps rain out, how many sleep in it, how warm it is and what the west wind does.
@@ -17525,7 +17631,7 @@ function shTop(p) { // where a pole's top rests: the point it was leaned against
   if (h >= L) { const f = L / h; return [p.x + (p.tx - p.x) * f, p.y + (p.ty - p.y) * f, 0]; }
   return [p.tx, p.ty, Math.sqrt(L * L - h * h)];
 }
-function shTip(p) { const t = shTop(p), r = shD3([p.x, p.y, 0], t) || 1, L = SH_LEN[p.k] || 2.4; return t[2] < .05 ? t : [p.x + (t[0] - p.x) * L / r, p.y + (t[1] - p.y) * L / r, t[2] * L / r]; } // poles stick out past where they meet
+function shTip(p) { if (p.cut) return shTop(p); const t = shTop(p), r = shD3([p.x, p.y, 0], t) || 1, L = SH_LEN[p.k] || 2.4; return t[2] < .05 ? t : [p.x + (t[0] - p.x) * L / r, p.y + (t[1] - p.y) * L / r, t[2] * L / r]; } // poles stick out past where they meet
 function shHoopH(p) { const s = Math.hypot(p.x2 - p.x, p.y2 - p.y); return Math.min(s * .55, 1.5); }
 function shHoopPt(p, f) { const h = shHoopH(p); return [p.x + (p.x2 - p.x) * f, p.y + (p.y2 - p.y) * f, h * Math.sin(Math.PI * f)]; }
 const shD3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
@@ -17541,37 +17647,48 @@ function shArea(poly) { let a = 0; for (let i = 0; i < poly.length; i++) { const
 function shPerim(poly) { let s = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length]; s += Math.hypot(q[0] - p[0], q[1] - p[1]); } return poly.length > 1 ? s : 0; }
 function shInside(pt, poly) { if (poly.length < 3) return false; let s = 0; for (let i = 0; i < poly.length; i++) { const p = poly[i], q = poly[(i + 1) % poly.length], c = (q[0] - p[0]) * (pt[1] - p[1]) - (q[1] - p[1]) * (pt[0] - p[0]); if (c < -1e-6) return false; } return true; }
 // ------------------------------------------------------------------ the frame: what stands, and the faces it makes
+// Every pole, post and beam is a line between two ends. Ends that meet make a joint; an end may also rest on the middle of
+// another piece. A joint holds when what comes up to it cannot tip over: a post in the ground, three legs around it, or two
+// legs against each other with a beam that keeps them from falling sideways. The search starts with everything standing and
+// takes away what nothing holds, until no more falls.
 function shFrame(d, caps) {
-  const P = d.parts, stand = new Map(), why = new Map(), dig = (caps && caps.dig || 0) >= 15;
+  const P = d.parts, stand = new Map(), why = new Map(), hz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const poles = P.filter(p => p.k === 'pole' || p.k === 'log'), ridges = P.filter(p => p.k === 'ridge'), hoops = P.filter(p => p.k === 'hoop'), ties = P.filter(p => p.k === 'tie');
-  const top = new Map(poles.map(p => [p, shTop(p)]));
-  // tops that meet: clusters (a tripod, a cone)
-  const cl = []; for (const p of poles) { const t = top.get(p); if (t[2] < .3) continue; let c = cl.find(c => shD3(c.at, t) < .45); if (!c) cl.push(c = { at: t.slice(), m: [] }); c.m.push(p); c.at = [0, 1, 2].map(k => c.m.reduce((a, q) => a + top.get(q)[k], 0) / c.m.length); }
-  for (const c of cl) { c.tied = ties.some(t => shD3([t.x, t.y, t.z], c.at) < .6); c.hull = shHull(c.m.map(p => [p.x, p.y])); c.inside = shInside(c.at, c.hull); }
+  const top = new Map(poles.map(p => [p, shTop(p)])), segs = [];
   for (const h of hoops) { const s = Math.hypot(h.x2 - h.x, h.y2 - h.y); stand.set(h, s <= 3); if (s > 3) why.set(h, 'too wide to bend'); }
-  for (let it = 0; it < 6; it++) {
-    for (const c of cl) { const ok = c.inside && c.m.length >= 3 && (c.tied || c.m.length >= 5); if (ok) for (const p of c.m) { stand.set(p, true); p._wob = !c.tied; } }
-    for (const p of poles) { if (stand.get(p)) continue; const t = top.get(p), lean = Math.hypot(t[0] - p.x, t[1] - p.y);
-      if (t[2] < .3) { why.set(p, p.ap ? 'too short to reach' : 'lies flat'); continue; }
-      if (lean < .3) { if (dig) { stand.set(p, true); p._post = 1; } else why.set(p, 'an upright post needs a hole dug'); continue; }
-      // a pole leaning on a ridge, or on the top of a post that stands
-      const rest = ridges.find(r => stand.get(r) && shSegDist(t, r.a, r.b)[0] < .4) || poles.find(q => q !== p && stand.get(q) && q._post && shD3(top.get(q), t) < .45);
-      if (rest) stand.set(p, true); else why.set(p, 'nothing holds its top'); }
-    for (const r of ridges) { if (stand.get(r)) continue; const held = e => e[2] < .25 || poles.some(q => stand.get(q) && shD3(top.get(q), e) < .5) || hoops.some(h => stand.get(h) && shD3(shHoopPt(h, .5), e) < .4);
-      if (held(r.a) && held(r.b)) stand.set(r, true); else why.set(r, 'an end hangs in the air'); }
-  }
-  for (const p of stand.keys()) if (stand.get(p)) why.delete(p);
-  // faces: between neighbouring poles of a cone, between rafters along a ridge, between neighbouring hoops
+  for (const p of poles) { const t = top.get(p); p._wob = false; if (t[2] < .3) why.set(p, p.ap ? 'too short to reach' : 'lies flat'); else segs.push({ p, lo: [p.x, p.y, 0], hi: t }); }
+  for (const p of ridges) { p._wob = false; const f = p.a[2] <= p.b[2]; segs.push({ p, lo: f ? p.a : p.b, hi: f ? p.b : p.a }); }
+  const J = []; for (const s of segs) for (const e of ['lo', 'hi']) { const q = s[e]; if (q[2] < .25) continue; let j = J.find(j => shD3(j.at, q) < .4); if (!j) J.push(j = { at: q.slice(), m: [], ok: true, wob: false }); j.m.push([s, e]); s[e + 'J'] = j; j.at = [0, 1, 2].map(k => j.m.reduce((a, [t, f]) => a + t[f][k], 0) / j.m.length); }
+  for (const j of J) { j.tied = ties.some(t => shD3([t.x, t.y, t.z], j.at) < .6); j.on = segs.filter(s => !j.m.some(m => m[0] === s) && shSegDist(j.at, s.lo, s.hi)[0] < .35); j.hoop = hoops.some(h => stand.get(h) && [0, .25, .5, .75].some(f => shD3(shHoopPt(h, f || .5), j.at) < .4)); }
+  const up = new Set(segs), held = (s, e) => s[e][2] < .25 || s[e + 'J'].ok, across = (u, v) => Math.abs(u[0] * v[1] - u[1] * v[0]) > .45, dir = (j, s, e) => { const o = s[e === 'lo' ? 'hi' : 'lo'], l = hz(o, j.at) || 1; return [(o[0] - j.at[0]) / l, (o[1] - j.at[1]) / l]; };
+  const holds = j => { j.wob = false; if (j.hoop || j.on.some(s => up.has(s))) return true;
+    const m = j.m.filter(([s, e]) => up.has(s) && held(s, e === 'lo' ? 'hi' : 'lo')), below = m.filter(([s, e]) => e === 'hi' && s.lo[2] < j.at[2] - .3), posts = below.filter(([s]) => hz(s.lo, s.hi) < .3), legs = below.filter(x => !posts.includes(x)), links = m.filter(x => !below.includes(x) && Math.abs(x[0].hi[2] - x[0].lo[2]) <= .5);
+    if (posts.some(([s]) => s.lo[2] < .25)) return true; // set in a hole in the ground
+    if (legs.length >= 3 && shInside(j.at, shHull(legs.map(([s]) => s.lo)))) { j.wob = !j.tied && legs.length < 5; return true; }
+    const L = legs.map(([s, e]) => dir(j, s, e)), K = links.map(([s, e]) => dir(j, s, e)), all = L.concat(K), firm = all.some((u, i) => all.some((v, k) => k > i && across(u, v))); if (!below.length || !firm) return false;
+    if (!posts.length && !L.some(u => all.some(v => v !== u && u[0] * v[0] + u[1] * v[1] < -.6))) return false; // legs all on one side: it tips over
+    j.wob = !j.tied; return true; };
+  for (let it = 0; it < 40; it++) { let ch = false; for (const j of J) { const ok = j.ok && holds(j); if (ok !== j.ok) { j.ok = ok; ch = true; } } for (const s of segs) if (up.has(s) && !(held(s, 'lo') && held(s, 'hi'))) { up.delete(s); ch = true; } if (!ch) break; }
+  for (const s of segs) { stand.set(s.p, up.has(s)); if (!up.has(s)) why.set(s.p, s.lo[2] < .25 ? 'nothing holds its top' : 'an end hangs in the air'); }
+  for (const j of J) if (j.ok && j.wob) for (const [s] of j.m) if (up.has(s)) s.p._wob = true;
+  const cl = J.map(j => { const m = j.m.filter(([s, e]) => e === 'hi' && s.p.k !== 'ridge' && hz(s.lo, s.hi) >= .3).map(([s]) => s.p); return { at: j.at, m, tied: j.tied, ok: j.ok, n: j.m.length }; });
+  // faces: between neighbouring poles of a cone, between rafters along a ridge, between posts under a beam, between neighbouring hoops
   const faces = [];
   for (const c of cl) { const m = c.m.filter(p => stand.get(p)); if (m.length < 2) continue; const ang = p => Math.atan2(p.y - c.at[1], p.x - c.at[0]); m.sort((a, b) => ang(a) - ang(b));
-    for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (m.length === 2 && i === 1) break; let gap = ang(b) - ang(a); if (gap <= 0) gap += 6.283; if (gap > 2.7) continue; // three poles make three sides
+    for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (m.length === 2 && i === 1) break; let gap = ang(b) - ang(a); if (gap <= 0) gap += 6.283; if (gap > 3.3 && m.length > 2) continue; // three poles make three sides
       faces.push({ key: 'c' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id), pts: [[a.x, a.y, 0], [b.x, b.y, 0], c.at.slice()] }); } }
-  for (const r of ridges) { if (!stand.get(r)) continue; const raf = poles.filter(p => stand.get(p) && shSegDist(top.get(p), r.a, r.b)[0] < .4);
-    const side = p => Math.sign((r.b[0] - r.a[0]) * (p.y - r.a[1]) - (r.b[1] - r.a[1]) * (p.x - r.a[0])) || 1;
-    for (const sd of [1, -1]) { const s = raf.filter(p => side(p) === sd).map(p => [p, shSegDist(top.get(p), r.a, r.b)[1]]).sort((a, b) => a[1] - b[1]);
-      for (let i = 0; i + 1 < s.length; i++) { const a = s[i][0], b = s[i + 1][0]; if (Math.hypot(a.x - b.x, a.y - b.y) > 1.6) continue; faces.push({ key: 'r' + r.id + ':' + a.id + '-' + b.id, pts: [[a.x, a.y, 0], [b.x, b.y, 0], top.get(b), top.get(a)] }); }
+  for (const r of ridges) { if (!stand.get(r)) continue; const len = hz(r.a, r.b) || 1, raf = poles.filter(p => stand.get(p) && shSegDist(top.get(p), r.a, r.b)[0] < .4);
+    const side = p => { const v = ((r.b[0] - r.a[0]) * (p.y - r.a[1]) - (r.b[1] - r.a[1]) * (p.x - r.a[0])) / len; return Math.abs(v) < .3 ? 0 : Math.sign(v); }; // 0: posts right under the beam, they make a wall
+    for (const sd of [0, 1, -1]) { const s = raf.filter(p => side(p) === sd).map(p => [p, shSegDist(top.get(p), r.a, r.b)[1]]).sort((a, b) => a[1] - b[1]);
+      for (let i = 0; i + 1 < s.length; i++) { const a = s[i][0], b = s[i + 1][0]; if (Math.hypot(a.x - b.x, a.y - b.y) > (sd ? 2.6 : 3.5) || shD3(top.get(a), top.get(b)) < .3) continue; faces.push({ key: 'r' + r.id + ':' + a.id + '-' + b.id, pts: [[a.x, a.y, 0], [b.x, b.y, 0], top.get(b), top.get(a)] }); }
       // the ridge's own ground end closes a lean-to's side: rafter to the ridge foot makes a triangle
-      for (const e of [r.a, r.b]) if (e[2] < .25 && s.length) { const n = s.reduce((m, q) => Math.hypot(q[0].x - e[0], q[0].y - e[1]) < Math.hypot(m[0].x - e[0], m[0].y - e[1]) ? q : m); if (Math.hypot(n[0].x - e[0], n[0].y - e[1]) < 2.2) faces.push({ key: 'e' + r.id + ':' + n[0].id + (e === r.a ? 'a' : 'b'), pts: [[n[0].x, n[0].y, 0], e.slice(), top.get(n[0])] }); } } }
+      if (sd) for (const e of [r.a, r.b]) if (e[2] < .25 && s.length) { const n = s.reduce((m, q) => Math.hypot(q[0].x - e[0], q[0].y - e[1]) < Math.hypot(m[0].x - e[0], m[0].y - e[1]) ? q : m); if (Math.hypot(n[0].x - e[0], n[0].y - e[1]) < 2.2) faces.push({ key: 'e' + r.id + ':' + n[0].id + (e === r.a ? 'a' : 'b'), pts: [[n[0].x, n[0].y, 0], e.slice(), top.get(n[0])] }); } } }
+  // higher up: pieces side by side that lie on the same two beams carry a roof (or a wall of an upper floor), and three that close a triangle make a gable
+  const air = segs.filter(s => s.p.k === 'ridge' && up.has(s) && s.lo[2] >= .25), beams = air, touch = (q, s) => shSegDist(q, s.lo, s.hi), seen = new Set();
+  const addFace = (key, pts) => { const mid = [0, 1, 2].map(k => pts.reduce((a, q) => a + q[k], 0) / pts.length); if (faces.some(f => f.pts.length === pts.length && shD3(mid, [0, 1, 2].map(k => f.pts.reduce((a, q) => a + q[k], 0) / f.pts.length)) < .15)) return; faces.push({ key, pts }); };
+  for (const A of beams) for (const B of beams) { if (A === B) continue; const r = []; for (const s of air) { if (s === A || s === B) continue; const l = touch(s.lo, A), h = touch(s.hi, B); if (l[0] < .35 && h[0] < .35) r.push([s, l[1]]); else if (s.hi[2] - s.lo[2] < .2) { const l2 = touch(s.hi, A), h2 = touch(s.lo, B); if (l2[0] < .35 && h2[0] < .35) r.push([{ p: s.p, lo: s.hi, hi: s.lo }, l2[1]]); } }
+    r.sort((a, b) => a[1] - b[1]); for (let i = 0; i + 1 < r.length; i++) { const a = r[i][0], b = r[i + 1][0], k = 'q' + Math.min(a.p.id, b.p.id) + '-' + Math.max(a.p.id, b.p.id), gl = shD3(a.lo, b.lo), gh = shD3(a.hi, b.hi); if (seen.has(k) || gl > 3.5 || gh > 3.5 || gl < .3 || gh < .3) continue; seen.add(k); addFace(k, [a.lo.slice(), b.lo.slice(), b.hi.slice(), a.hi.slice()]); } }
+  for (const c of air) for (let i = 0; i < air.length; i++) for (let k = i + 1; k < air.length; k++) { const a = air[i], b = air[k]; if (a === c || b === c || !a.hiJ || a.hiJ !== b.hiJ || a.hiJ === c.hiJ || a.hiJ === c.loJ || !((a.loJ === c.loJ && b.loJ === c.hiJ) || (a.loJ === c.hiJ && b.loJ === c.loJ))) continue; if (shArea([[0, 0], [shD3(a.lo, b.lo), 0], [shD3(a.lo, b.lo) / 2, a.hi[2] - a.lo[2]]]) < .1) continue; addFace('t' + [a.p.id, b.p.id, c.p.id].sort((x, y) => x - y).join('-'), [a.lo.slice(), b.lo.slice(), a.hi.slice()]); }
   const hs = hoops.filter(h => stand.get(h)), hdir = h => Math.atan2(h.y2 - h.y, h.x2 - h.x), hmid = h => [(h.x + h.x2) / 2, (h.y + h.y2) / 2];
   for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) { const a = hs[i], b = hs[j]; let da = Math.abs(hdir(a) - hdir(b)) % Math.PI; da = Math.min(da, Math.PI - da);
     const ma = hmid(a), mb = hmid(b); if (da > .5 || Math.hypot(ma[0] - mb[0], ma[1] - mb[1]) > 1.5) continue;
@@ -17583,6 +17700,7 @@ function shFrame(d, caps) {
     f.area = nl / 2 * (p.length === 4 ? 2 : 1); f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
     f.proj = shArea(p.map(q => [q[0], q[1]])); f.base = p.filter(q => q[2] < .2).map(q => [q[0], q[1]]);
     f.mid = [0, 1, 2].map(k => p.reduce((a, q) => a + q[k], 0) / p.length); f.hmax = Math.max(...p.map(q => q[2])); }
+  for (const f of faces) f.over = faces.filter(g => g !== f && g.mid[2] > f.mid[2] + .15 && f.slope < 1.2 && g.proj > .1 && f.proj > .1 && shInside([f.mid[0], f.mid[1]], shHull(g.pts))); // a ceiling: what lies under another roof
   return { stand, why, faces, cl, top };
 }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
@@ -17593,11 +17711,12 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   for (const f of F.faces) for (const q of f.pts) pts.push([q[0], q[1]]);
   const hull = shHull(pts), foot = hull.length >= 3 ? shArea(hull) : 0, perim = shPerim(hull);
   let roof = 0, wall = 0, ins = 0, insW = 0, H = 0; const cov = d.cov || {};
-  for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); roof += f.proj * t; H = Math.max(H, f.hmax);
+  for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); if (!f.over.some(g => (cov[g.key] || []).length)) roof += f.proj * t; H = Math.max(H, f.hmax);
     const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
     if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + (SH_COVER[m] || SH_COVER.stick).ins, 0)) * f.area; insW += f.area; } }
   const rain = foot > .3 ? clamp(roof / foot, 0, 1) : 0, encl = perim > 0 ? clamp(wall / perim, 0, 1) : 0;
-  const head = clamp((H - .5) / 1.1, 0, 1), sleepers = Math.floor(foot * head * (.35 + .65 * rain) / 1.5 + 1e-6);
+  const head = clamp((H - .5) / 1.1, 0, 1), upper = F.faces.reduce((a, f) => a + (f.slope < .3 && (cov[f.key] || []).length && f.over.some(g => (cov[g.key] || []).length && g.hmax - f.mid[2] > .7) ? f.proj : 0), 0), // a covered floor under another roof is one more place to sleep
+    sleepers = Math.floor((foot * head + upper * .8) * (.35 + .65 * rain) / 1.5 + 1e-6);
   // the west wind: open sides facing west let it straight in
   const c = hull.length ? [hull.reduce((a, p) => a + p[0], 0) / hull.length, hull.reduce((a, p) => a + p[1], 0) / hull.length] : [0, 0];
   let openW = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
@@ -17764,7 +17883,7 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
   for (const p of d.parts) { if (has.has(p.id)) continue; const w = SH_WORK[p.k] || .3;
     if (p.k === 'tie') { add({ t: 'part', p, w, ph: 4, need: ties++ % 3 ? {} : { tie: 1 } }); continue; } // one length of cord lashes three joints
     const onRidge = (p.k === 'pole' || p.k === 'log') && p.ap && ridges.some(r => shSegDist(p.ap, r.a, r.b)[0] < .4);
-    add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
+    add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 + Math.min(.9, Math.min(p.a[2], p.b[2]) * .2) : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
   F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / (SH_COVER[L[k]] || SH_COVER.stick).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
   (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = FITS[f.f]; if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
   return out.sort((a, c) => a.ph - c.ph); }
@@ -20594,7 +20713,7 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([(A[2] + C[2]) / 2 - .01, () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
   const part = (p, up) => { // up: 0 lies on the ground .. 1 stands in its place
     const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
-    if (p.k === 'pole' || p.k === 'log') { const t = shTip(p), L = SH_LEN[p.k], h = Math.hypot(t[0] - p.x, t[1] - p.y), a = h > .05 ? Math.atan2(t[1] - p.y, t[0] - p.x) : .6, e = Math.atan2(t[2], h) * up; line([p.x, p.y, 0], [p.x + Math.cos(a) * Math.cos(e) * L, p.y + Math.sin(a) * Math.cos(e) * L, Math.sin(e) * L + .02], w, col); }
+    if (p.k === 'pole' || p.k === 'log') { const t = shTip(p), L = p.cut ? shD3([p.x, p.y, 0], t) : SH_LEN[p.k], h = Math.hypot(t[0] - p.x, t[1] - p.y), a = h > .05 ? Math.atan2(t[1] - p.y, t[0] - p.x) : .6, e = Math.atan2(t[2], h) * up; line([p.x, p.y, 0], [p.x + Math.cos(a) * Math.cos(e) * L, p.y + Math.sin(a) * Math.cos(e) * L, Math.sin(e) * L + .02], w, col); }
     else if (p.k === 'ridge') line([p.a[0], p.a[1], p.a[2] * up], [p.b[0], p.b[1], p.b[2] * up], w, col);
     else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, '#7d8a4e'); }
     else if (p.k === 'tie' && z >= 40) { const A = P([p.x, p.y, p.z]); items.push([A[2] + .02, () => { g.strokeStyle = '#e6c27a'; g.lineWidth = Math.max(1, z * .016); g.beginPath(); g.ellipse(A[0], A[1], z * .03, z * .016, 0, 0, 7); g.stroke(); }]); } };
@@ -22506,16 +22625,16 @@ if (window.__game) Object.assign(window.__game, { mfRead, tqMarkSeen }); // for 
 // make, and watch it stand, or fall, in the side view. No words needed: icons, numbers and a rain test.
 const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
 const SH_COL = { hide: ['#9a6a42', '#c4935e'], bark: ['#5e4330', '#7d5c40'], grass: ['#b8a95a', '#d9cb7a'], reed: ['#9da95a', '#c3cd7a'], stick: ['#4f7d3a', '#6f9e4c'] };
-const SH_TOOLS = ['pole', 'log', 'hoop', 'ridge', 'tie', 'cover', 'fit', 'erase'];
+const SH_TOOLS = ['pole', 'log', 'hoop', 'move', 'tie', 'cover', 'fit', 'erase'], SH_WORD = { pole: 'Pole', log: 'Log', hoop: 'Bent', move: 'Move', tie: 'Lash', cover: 'Cover', fit: 'Inside', erase: 'Remove' };
 function openShelter(id) {
-  if (!R || !R.band) return; const b = R.band; b.caps = b.caps || bestCaps(b); ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 };
+  if (!R || !R.band) return; const b = R.band; b.caps = b.caps || bestCaps(b); ui.sh = ui.sh || { mode: 'pole', mat: 'grass', fit: 'hearth', rot: .6, rain: 0 }; svInit(ui.sh);
   const ds = shDesigns(b); let d = ds.find(x => x.id === (id || ui.sh.id)); if (!d) d = ds.filter(x => shState(x) !== 'aside').slice(-1)[0] || shNew(b, shMaker(b), R.day); ui.sh.id = d.id;
   ui.wasSpeedS = ui.speed; setSpeed(0); $('sh').classList.add('on'); if (matchMedia('(max-width:900px)').matches) document.querySelector('#sh .shviews').before($('shShelf')); renderShelter(); // on a phone the materials sit right above the drawing
 }
 function closeShelter() { $('sh').classList.remove('on'); setSpeed(ui.wasSpeedS || 1); refreshPanels(true); }
 function shMaker(b) { const ad = b.people.filter(p => p.age >= 12); ad.sort((p, q) => ((q.xp || {}).build || 0) - ((p.xp || {}).build || 0)); return ad[0] ? nameOf(R, ad[0]) : null; }
 const shCur = () => shDesigns(R.band).find(x => x.id === ui.sh.id);
-function shCv(el, w, h) { const dpr = devicePixelRatio || 1; if (el.width !== Math.round(w * dpr)) { el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); } el.style.width = w + 'px'; el.style.height = h + 'px'; const g = el.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
+function shCv(el, w, h) { const dpr = devicePixelRatio || 1; if (el.width !== Math.round(w * dpr) || el.height !== Math.round(h * dpr)) { el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); } el.style.width = w + 'px'; el.style.height = h + 'px'; const g = el.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); return g; }
 // ------------------------------------------------------------------ icons for the tools and the judge
 function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; g.strokeStyle = '#efe6d0'; g.fillStyle = '#efe6d0'; g.lineWidth = 2;
   const L = (a, b, c, d, w, col) => { g.lineWidth = w || 2; if (col) g.strokeStyle = col; g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.stroke(); };
@@ -22535,6 +22654,7 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
   else if (k === 'f_post') { g.fillStyle = '#7a5532'; g.fillRect(-4, -12, 8, 23); g.fillStyle = '#e6c27a'; g.beginPath(); g.arc(-1.5, -7, 1.3, 0, 7); g.arc(1.5, -7, 1.3, 0, 7); g.fill(); L(-2, -3, 2, -3, 1.4, '#e6c27a'); g.fillStyle = '#b5523a'; g.fillRect(-4, 2, 8, 2); }
   else if (k === 'f_baskets') { g.fillStyle = '#c9a56e'; for (const [x, w] of [[-5, 8], [5, 7]]) { g.beginPath(); g.moveTo(x - w / 2 - 1, -2); g.lineTo(x + w / 2 + 1, -2); g.lineTo(x + w / 2 - 1, 9); g.lineTo(x - w / 2 + 1, 9); g.closePath(); g.fill(); } g.strokeStyle = '#7a5532'; g.lineWidth = 1; for (const y of [1, 4, 7]) L(-10, y, 10, y); g.fillStyle = '#6f9e4c'; g.beginPath(); g.arc(-5, -3, 3, Math.PI, 0); g.fill(); g.fillStyle = '#b5523a'; g.beginPath(); g.arc(5, -3, 2.6, Math.PI, 0); g.fill(); }
   else if (k === 'erase') { g.strokeStyle = '#e07a5a'; g.lineWidth = 2.6; L(-7, -7, 7, 7); L(7, -7, -7, 7); }
+  else if (k === 'move') { for (const [x, y] of [[0, -9], [9, 0], [0, 9], [-9, 0]]) L(0, 0, x, y, 2.2); g.fillStyle = '#fff0be'; g.beginPath(); g.arc(0, 0, 4.5, 0, 7); g.fill(); }
   else if (k === 'undo') { g.beginPath(); g.arc(1, 2, 7, -2.6, 1.6); g.stroke(); g.beginPath(); g.moveTo(-8, -7); g.lineTo(-6, 0); g.lineTo(0, -3); g.fill(); }
   else if (k === 'rain') { g.fillStyle = '#7fb8e0'; for (const [a, b2] of [[-6, -4], [3, -8], [7, 3], [-2, 6]]) { g.beginPath(); g.moveTo(a, b2 - 5); g.quadraticCurveTo(a + 3, b2 + 1, a, b2 + 2); g.quadraticCurveTo(a - 3, b2 + 1, a, b2 - 5); g.fill(); } }
   else if (k === 'stand') { L(-9, 10, 0, -9, 2, '#c9a56e'); L(9, 10, 0, -9, 2); L(0, 10, 0, -9, 2); }
@@ -22561,18 +22681,17 @@ function renderShelter() {
   // tools
   const tl = $('shTools'); tl.innerHTML = '';
   for (const m of SH_TOOLS) { const x = document.createElement('button'); x.className = S.mode === m ? 'on' : ''; x.appendChild(shIconCv(m, 30));
-    x.title = { pole: 'a pole: press where its foot goes, drag to where it leans', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', ridge: 'a ridge pole: drag from top to top, or down to the ground', tie: 'lash where tops meet', cover: 'cover a face (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
-    if ((m === 'log' && !(b.caps.chop >= 30) && !(b.items.log >= 1) && !(b.mats.log >= 1))) { x.disabled = true; x.title += ' (needs logs, or something that chops)'; }
-    const noTie = m === 'tie' && !supTieKnown(b); if (noTie) { x.classList.add('unk'); x.title += ' (needs cord, sinew or bark strips)'; }
-    x.onclick = () => { if (noTie) return toast('They know nothing yet that ties: cord, sinew or bark. Five poles that lean together stand without it.'); S.mode = m; renderShelter(); }; tl.appendChild(x); }
-  const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { const o = JSON.parse(h); d.parts = o.parts; d.cov = o.cov; d.nid = o.nid; d.fits = o.fits || []; } renderShelter(); }; tl.appendChild(un);
+    x.insertAdjacentHTML('beforeend', `<small>${SH_WORD[m]}</small>`); x.title = { pole: 'a pole, post or beam: tap from above for a post, drag for the rest', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', move: 'move a joint and all that ends there', tie: 'lash a joint', cover: 'cover a side (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
+    const noLog = m === 'log' && !svHasLog(b), noTie = m === 'tie' && !supTieKnown(b); if (noLog || noTie) x.classList.add('unk');
+    x.onclick = () => { if (noTie) return toast('They know nothing yet that ties: cord, sinew or bark. Without lashing a frame stands, but it sways.'); if (noLog) return toast('Logs need something that chops well. Poles do for now.'); S.mode = m; renderShelter(); }; tl.appendChild(x); }
+  const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.insertAdjacentHTML('beforeend', '<small>Undo</small>'); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { d.hist.push(h); svUndo(d); } renderShelter(); }; tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
   if (S.mode === 'fit') for (const f in FITS) { const T = FITS[f], bt = document.createElement('button'); bt.className = 'tqi' + (S.fit === f ? ' on' : ''); bt.appendChild(shIconCv('f_' + f, 40));
     bt.title = `${T.name}: ${T.fx}. Takes ${Object.entries(T.need).map(([k, n]) => n + ' ' + itemName(k).toLowerCase()).join(', ')}`; bt.onclick = () => { S.fit = f; renderShelter(); }; sh.appendChild(bt); }
-  if (S.mode !== 'fit') { for (const m of Object.keys(SH_COVER)) { const known = matFound(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
+  if (S.mode === 'cover') { for (const m of Object.keys(SH_COVER)) { const known = matFound(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
       const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${SH_COVER[m].need} layer${SH_COVER[m].need > 1 ? 's' : ''} keep rain out` : 'nobody has seen this yet'; bt.onclick = () => { if (!known) return toast(m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
-    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
+    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { if (f.over.length) continue; const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
   const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt;
   // what it takes
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
@@ -22591,101 +22710,21 @@ function renderShelter() {
   bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
   bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
   who.appendChild(bb);
-  drawShTop(); drawShSide(); drawShJudge(J);
+  svTabs(); drawShTop(); drawShSide(); drawShJudge(J);
 }
-// one line that says what to do next, for whoever has never built one (and for phones, where nothing shows a hover text)
-function shNextTip(b, d, J, S) { const poles = d.parts.filter(p => p.k !== 'tie').length, cov = Object.values(d.cov || {}).some(L => L.length), st = shState(d);
-  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'fit') return 'Pick a thing below, then tap inside the frame.';
-  if (!poles) return 'Press where the foot of a pole goes and drag towards the middle. Three poles that meet there make a frame.';
-  if (!J.stands && J.F.cl.some(c => c.m.length >= 3 && J.F.stand.get(c.m[0]))) return 'The part drawn in red rests on nothing: take it away with the cross, or lean it against the frame.';
-  if (!J.stands) return S.mode === 'tie' && supTieKnown(b) ? 'Tap the point where the tops meet to lash them.' : J.F.cl.some(c => c.m.length >= 3 && !c.tied) ? !supTieKnown(b) ? 'The frame still falls over. With nothing to tie it, it takes five poles leaning together.' : 'The frame still falls over: take the lashing and tap where the tops meet.' : 'The frame still falls over. Lean at least three poles against the same point, from different sides.';
-  if (S.mode === 'cover' && (!cov || J.rain < .6)) return J.F.faces.length ? 'Tap a side to cover it, in either picture. Tap again for another layer.' : 'There is no side to cover yet: it takes at least two poles next to each other.';
-  if (!cov) return 'It stands. Now pick a cover, dry grass or hide for instance, and tap the sides.';
-  if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: add layers or cover more sides.';
-  if (st === 'yes') return d.ext ? 'Press the hammer to add this on.' : 'The council agreed. Press the hammer to choose where it goes.';
-  if (st === 'better') return 'The council wants a better one: change something, then bring it again.';
-  return d.ready ? 'It will be talked over at the next council, by the fire.' : 'Bring it to the council: press the button with the people round the fire.'; }
 // a cover goes on the side under the finger, or the nearest one when it lands just beside
-function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'Cover goes on a side between two poles, rafters or hoops.' : 'The frame has to stand before it can be covered. Lash the tops where they meet.');
+function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'There is no side to cover yet: join two posts with a beam first.' : 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.');
   if (!matFound(b, S.mat)) return toast('nobody has seen this yet'); const L = d.cov[f.key] || []; if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); (d.cov[f.key] = L).push(S.mat); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
 const shCurFaces = () => ui.sh.J.F.faces;
-function shNearFace(x, y) { const J = ui.sh.J, f = shFaceAt(J, x, y); if (f) return f; let best = null, bd = .5; for (const f of J.F.faces) for (let i = 0; i < f.pts.length; i++) { const a = f.pts[i], c = f.pts[(i + 1) % f.pts.length], dd = shSegDist([x, y, 0], [a[0], a[1], 0], [c[0], c[1], 0])[0]; if (dd < bd) { bd = dd; best = f; } } return best; }
 function shSideFace(cx, cy) { const el = $('shSideV'), r = el.getBoundingClientRect(), P = shProj(r.width, r.height, ui.sh.rot); let best = null, bz = -1e9; for (const f of shCurFaces()) { const q = f.pts.map(P), z = q.reduce((a, c) => a + c[2], 0) / q.length; if (z > bz && shInPoly([cx - r.left, cy - r.top], q)) { bz = z; best = f; } } return best; }
-// ------------------------------------------------------------------ top view
-function shTopXY(cvW) { const s = cvW / SHV.m; return [s, x => cvW / 2 + x * s, y => cvW / 2 + y * s]; }
-function drawShTop() {
-  const b = R.band, d = shCur(), S = ui.sh, J = S.J, el = $('shTopV'), W = shViewW(el, 420, 380), g = shCv(el, W, W), [s, X, Y] = shTopXY(W);
-  g.fillStyle = '#5c6e3e'; g.fillRect(0, 0, W, W); for (let k = 0; k < 140; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,200,.06)'; g.fillRect(hash2(k, 1, 3) * W, hash2(k, 2, 3) * W, 6, 2); }
-  g.strokeStyle = 'rgba(255,255,255,.07)'; g.lineWidth = 1; for (let m = -3; m <= 3; m++) { g.beginPath(); g.moveTo(X(m), 0); g.lineTo(X(m), W); g.moveTo(0, Y(m)); g.lineTo(W, Y(m)); g.stroke(); }
-  // a person lying down, for scale (1.6 m), and the west wind
-  g.fillStyle = 'rgba(217,180,138,.5)'; g.beginPath(); g.arc(X(-2.9), Y(2.75), s * .12, 0, 7); g.fill(); g.beginPath(); g.ellipse(X(-2.05), Y(2.75), s * .7, s * .16, 0, 0, 7); g.fill();
-  shIcon(g, 'wind', 22, 22, 1); g.fillStyle = 'rgba(255,255,255,.5)'; g.font = '11px Rubik, sans-serif'; g.fillText('W', 6, 44);
-  // faces, then parts
-  for (const f of J.F.faces) { const L = (d.cov || {})[f.key] || []; g.beginPath(); f.pts.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); g.closePath();
-    if (L.length) { const c = SH_COL[L[L.length - 1]] || SH_COL.stick; g.fillStyle = c[0]; g.globalAlpha = .55 + .15 * Math.min(3, L.length); g.fill(); g.globalAlpha = 1; shTexture(g, f.pts.map(q => [X(q[0]), Y(q[1])]), L[L.length - 1], L.length);
-      const t = shTight(L, f.slope), [mx, my] = [X(f.mid[0]), Y(f.mid[1])]; g.fillStyle = t >= 1 ? 'rgba(140,210,120,.9)' : 'rgba(127,184,224,.95)'; g.font = 'bold 11px Rubik, sans-serif'; g.textAlign = 'center'; g.fillText('●'.repeat(L.length), mx, my + 4); g.textAlign = 'left'; }
-    else { g.setLineDash([4, 4]); g.strokeStyle = 'rgba(255,255,255,.35)'; g.lineWidth = 1; g.stroke(); g.setLineDash([]); } }
-  for (const p of d.parts) { const ok = J.F.stand.get(p) !== false && !J.F.why.get(p), col = ok ? '#c9a56e' : '#e07a5a';
-    if (p.k === 'pole' || p.k === 'log') { const t = shTip(p), top = shTop(p); g.strokeStyle = p.k === 'log' ? (ok ? '#8a6238' : col) : col; g.lineWidth = p.k === 'log' ? 7 : 4; g.lineCap = 'round'; g.beginPath(); g.moveTo(X(p.x), Y(p.y)); g.lineTo(X(t[0]), Y(t[1])); g.stroke();
-      g.fillStyle = '#3a2a1c'; g.beginPath(); g.arc(X(p.x), Y(p.y), 4, 0, 7); g.fill(); if (top[2] > .3) { g.fillStyle = ok ? '#f2d9a0' : '#e07a5a'; g.beginPath(); g.arc(X(top[0]), Y(top[1]), 2 + top[2] * 1.6, 0, 7); g.fill(); } }
-    else if (p.k === 'hoop') { const n = 12; g.strokeStyle = ok ? '#a8c070' : '#e07a5a'; g.lineWidth = 4; g.beginPath(); for (let k = 0; k <= n; k++) { const q = shHoopPt(p, k / n); k ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])); } g.stroke();
-      g.fillStyle = '#3a2a1c'; for (const [a, c] of [[p.x, p.y], [p.x2, p.y2]]) { g.beginPath(); g.arc(X(a), Y(c), 4, 0, 7); g.fill(); } const m = shHoopPt(p, .5); g.fillStyle = '#e8f0c0'; g.beginPath(); g.arc(X(m[0]), Y(m[1]), 2 + m[2] * 1.6, 0, 7); g.fill(); }
-    else if (p.k === 'ridge') { g.strokeStyle = ok ? '#7a5532' : '#e07a5a'; g.lineWidth = p.m === 'log' ? 8 : 5; g.lineCap = 'round'; g.beginPath(); g.moveTo(X(p.a[0]), Y(p.a[1])); g.lineTo(X(p.b[0]), Y(p.b[1])); g.stroke(); }
-    else if (p.k === 'tie') { g.strokeStyle = '#e6c27a'; g.lineWidth = 2.5; g.beginPath(); g.ellipse(X(p.x), Y(p.y), 8, 5, 0, 0, 7); g.stroke(); } }
-  for (const x of d.fits || []) { g.fillStyle = 'rgba(30,24,16,.45)'; g.beginPath(); g.arc(X(x.x), Y(x.y), s * .3, 0, 7); g.fill(); shIcon(g, 'f_' + x.f, X(x.x), Y(x.y), s * .3 / 12); }
-  if (S.drag && S.drag.cur) { const D = S.drag; g.strokeStyle = 'rgba(242,164,58,.9)'; g.lineWidth = 3; g.setLineDash([6, 4]); g.beginPath(); g.moveTo(X(D.x0), Y(D.y0)); g.lineTo(X(D.cur[0]), Y(D.cur[1])); g.stroke(); g.setLineDash([]); }
-  // why something falls, written small next to it
-  g.font = '11px Rubik, sans-serif'; g.fillStyle = '#ffb59a'; for (const [p, w] of J.F.why) { const at = p.k === 'ridge' ? p.a : [p.x, p.y]; g.fillText(w, Math.min(W - 150, X(at[0]) + 8), Y(at[1]) - 6); }
-}
 function shTexture(g, pts, m, n) { // marks that say what the cover is: fur, bark strips, thatch, reed, leaves
   g.save(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), c = (SH_COL[m] || SH_COL.stick)[1];
   g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1.2;
   for (let y = y0; y < y1; y += m === 'hide' ? 9 : 5) for (let x = x0; x < x1; x += m === 'hide' ? 11 : 7) { const j = hash2(x | 0, y | 0, 7) * 3; g.beginPath();
     if (m === 'grass' || m === 'reed') { g.moveTo(x + j, y); g.lineTo(x + j + 1, y + 6); } else if (m === 'bark') { g.moveTo(x, y + j); g.lineTo(x + 6, y + j); } else if (m === 'hide') { g.moveTo(x + j, y); g.quadraticCurveTo(x + j + 2, y + 2, x + j, y + 4); } else { g.ellipse(x + j, y, 2.6, 1.4, j, 0, 7); g.fill(); continue; } g.stroke(); }
   g.restore(); }
-// pointer: place, drag, snap
-function shPick(d, J, x, y) { // the part under the pointer (metres)
-  let best = null, bd = .35; const seg = (a, c, e, f) => { const dx = e - a, dy = f - c, L2 = dx * dx + dy * dy || 1, t = clamp(((x - a) * dx + (y - c) * dy) / L2, 0, 1); return Math.hypot(x - a - dx * t, y - c - dy * t); };
-  for (const p of d.parts) { let dd = 9; if (p.k === 'pole' || p.k === 'log') { const t = shTip(p); dd = seg(p.x, p.y, t[0], t[1]); } else if (p.k === 'hoop') dd = seg(p.x, p.y, p.x2, p.y2); else if (p.k === 'ridge') dd = seg(p.a[0], p.a[1], p.b[0], p.b[1]); else if (p.k === 'tie') dd = Math.hypot(x - p.x, y - p.y) - .1;
-    if (dd < bd) { bd = dd; best = p; } } return best; }
-function shFaceAt(J, x, y) { let best = null, ba = 1e9; for (const f of J.F.faces) { if (shInPoly([x, y], f.pts) && f.proj < ba) { ba = f.proj; best = f; } } return best; }
 function shInPoly(pt, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > pt[1]) !== (P[j][1] > pt[1]) && pt[0] < (P[j][0] - P[i][0]) * (pt[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; } return c; }
-function shSnapTop(d, x, y, skip) { // a top, or a point on a ridge, near (x,y): the 3D point to lean against
-  let best = null, bd = .4; for (const p of d.parts) { if (p === skip) continue;
-    if (p.k === 'pole' || p.k === 'log') { const t = shTop(p); if (t[2] > .3 && Math.hypot(t[0] - x, t[1] - y) < bd) { bd = Math.hypot(t[0] - x, t[1] - y); best = t; } }
-    if (p.k === 'hoop') { const t = shHoopPt(p, .5); if (Math.hypot(t[0] - x, t[1] - y) < bd) { bd = Math.hypot(t[0] - x, t[1] - y); best = t; } } }
-  if (best) return best;
-  for (const p of d.parts) if (p.k === 'ridge') { const dx = p.b[0] - p.a[0], dy = p.b[1] - p.a[1], L2 = dx * dx + dy * dy || 1, t = clamp(((x - p.a[0]) * dx + (y - p.a[1]) * dy) / L2, 0, 1), px = p.a[0] + dx * t, py = p.a[1] + dy * t;
-    if (Math.hypot(px - x, py - y) < .3) return [px, py, p.a[2] + (p.b[2] - p.a[2]) * t]; }
-  return null; }
 function shPush(d) { (d.hist = d.hist || []).push(JSON.stringify({ parts: d.parts, cov: d.cov, nid: d.nid, fits: d.fits || [] })); if (d.hist.length > 40) d.hist.shift(); }
-function shTopInput() {
-  const el = $('shTopV'); const mxy = e => { const r = el.getBoundingClientRect(), [s] = shTopXY(r.width); const q = v => Math.round(v * 10) / 10; return [q((e.clientX - r.left - r.width / 2) / s), q((e.clientY - r.top - r.height / 2) / s)]; };
-  el.addEventListener('pointerdown', e => { const S = ui.sh, d = shCur(); if (!d) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const [x, y] = mxy(e), J = S.J;
-    if (S.mode === 'fit') { if (!J.hull || J.hull.length < 3 || !shInPoly([x, y], J.hull)) return toast('Fittings go inside the shelter, under its frame.'); if ((d.fits || []).length >= 6) return toast('Six things inside are enough.'); shPush(d); (d.fits = d.fits || []).push({ f: S.fit, x, y }); clackSound && clackSound(); renderShelter(); return; }
-    if (S.mode === 'erase' && d.base) { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4), f = shFaceAt(J, x, y), p = shPick(d, J, x, y), onFace = f && (d.cov[f.key] || []).length && !(p && p.k === 'tie'); // what already stands stays
-      if (fi >= 0 ? fi < d.base.fits : onFace ? d.cov[f.key].length <= (d.base.cov[f.key] || 0) : p && d.base.parts.includes(p.id)) return toast('That already stands. You can only add to it.'); }
-    if (S.mode === 'erase') { const fi = (d.fits || []).findIndex(q => Math.hypot(q.x - x, q.y - y) < .4); if (fi >= 0) { shPush(d); d.fits.splice(fi, 1); renderShelter(); return; } const f = shFaceAt(J, x, y), p = shPick(d, J, x, y); if (p && (p.k === 'tie' || !f || !(d.cov[f.key] || []).length)) { shPush(d); d.parts = d.parts.filter(q => q !== p); } else if (f && (d.cov[f.key] || []).length) { shPush(d); d.cov[f.key].pop(); } renderShelter(); return; }
-    if (S.mode === 'cover') { shCoverFace(shNearFace(x, y)); return; }
-    if (S.mode === 'tie') { const t = shSnapTop(d, x, y); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && Math.hypot(p.x - t[0], p.y - t[1]) < .3); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); renderShelter(); return; }
-    S.drag = { x0: x, y0: y, cur: [x, y] }; });
-  el.addEventListener('pointermove', e => { const S = ui.sh; if (!S.drag) return; S.drag.cur = mxy(e); drawShTop(); });
-  const up = e => { const S = ui.sh, d = shCur(), D = S.drag; S.drag = null; if (!D || !d) return; const [x, y] = mxy(e), len = Math.hypot(x - D.x0, y - D.y0);
-    if (Math.abs(D.x0) > 3.2 || Math.abs(D.y0) > 3.2) return renderShelter();
-    if ((S.mode === 'pole' || S.mode === 'log') && len < .15 && !((R.band.caps.dig || 0) >= 15)) { toast('Drag from the foot of the pole to where it leans.'); return renderShelter(); } // without a digging tool nothing stands upright by itself
-    shPush(d);
-    if (S.mode === 'pole' || S.mode === 'log') { const ap = len > .15 ? shSnapTop(d, x, y) : null, p = { id: ++d.nid, k: S.mode, x: D.x0, y: D.y0, tx: len < .15 ? D.x0 : x, ty: len < .15 ? D.y0 : y }; if (ap) p.ap = ap; d.parts.push(p); }
-    else if (S.mode === 'hoop') { if (len < .5) { d.hist.pop(); toast('Drag from one end of the bent sapling to the other.'); } else d.parts.push({ id: ++d.nid, k: 'hoop', x: D.x0, y: D.y0, x2: x, y2: y }); }
-    else if (S.mode === 'ridge') { const a = shSnapTop(d, D.x0, D.y0) || [D.x0, D.y0, 0], c = shSnapTop(d, x, y) || [x, y, 0], L = shD3(a, c), m = L <= SH_LEN.pole + .05 ? 'pole' : L <= SH_LEN.log + .05 && (b0 => b0.caps.chop >= 30 || b0.items.log >= 1 || b0.mats.log >= 1)(R.band) ? 'log' : null;
-      if (!m || L < .4) { d.hist.pop(); toast(L < .4 ? 'Drag from one support to another.' : 'Too long: no pole or log reaches that far.'); } else d.parts.push({ id: ++d.nid, k: 'ridge', a, b: c, m }); }
-    if (!d.who) d.who = shMaker(R.band); renderShelter(); };
-  el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { ui.sh.drag = null; drawShTop(); });
-  // the side view turns when dragged
-  const sv = $('shSideV'); let rx = null, sx = 0; sv.addEventListener('pointerdown', e => { sx = 0; rx = e.clientX; try { sv.setPointerCapture(e.pointerId); } catch (x) {} });
-  sv.addEventListener('pointermove', e => { if (rx == null) return; sx += Math.abs(e.clientX - rx); if (sx < 8) { rx = e.clientX; return; } ui.sh.rot += (e.clientX - rx) / 120; rx = e.clientX; drawShSide(); }); sv.addEventListener('pointerup', e => { rx = null; if (sx < 8 && ui.sh.mode === 'cover') { const f = shSideFace(e.clientX, e.clientY); if (f || !shCurFaces().length) shCoverFace(f); } }); // a tap covers the side in front, a drag turns it
-  $('shRain').onclick = () => { ui.sh.rain = performance.now(); shRainLoop(); };
-  $('shClose').onclick = closeShelter;
-}
 // ------------------------------------------------------------------ side view: the frame in 3D, covers, a person for scale, rain
 function shProj(W, H, rot) { const s = Math.min(W / 7, H / 3.6), c = Math.cos(rot), sn = Math.sin(rot), gy = H * .8;
   return (q) => { const x = q[0] * c - q[1] * sn, dpt = q[0] * sn + q[1] * c; return [W / 2 + x * s, gy - q[2] * s + dpt * s * .3, dpt]; }; }
@@ -22728,11 +22767,152 @@ function drawShJudge(J) {
 }
 function shThumb(cv, d, s) { const dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); const J = shJudge(d, R.band.caps), P = shProj(s, s, .6);
   for (const f of J.F.faces) { const L = (d.cov || {})[f.key] || []; if (!L.length) continue; g.fillStyle = (SH_COL[L[L.length - 1]] || SH_COL.stick)[0]; g.beginPath(); f.pts.map(P).forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fill(); }
-  g.strokeStyle = '#c9a56e'; g.lineWidth = 1.2; for (const p of d.parts) if (p.k === 'pole' || p.k === 'log') { const a = P([p.x, p.y, 0]), c = P(shTip(p)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); }
+  g.strokeStyle = '#c9a56e'; g.lineWidth = 1.2; for (const p of d.parts) if (p.k === 'pole' || p.k === 'log') { const a = P([p.x, p.y, 0]), c = P(shTip(p)); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); } else if (p.k === 'ridge' || p.k === 'hoop') for (const [q, r] of svLines(p)) { const a = P(q), c = P(r); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(c[0], c[1]); g.stroke(); }
   if (!d.parts.length) shIcon(g, 'stand', s / 2, s / 2, s / 36); }
 if (window.__game) Object.assign(window.__game, { openShelter, shRainLoop, shCur, shJudge, shDesigns, shStartBuild, cDecideShelter: typeof cDecideShelter === 'function' ? cDecideShelter : null }); // for tests
 // on a phone the views leave a strip free on each side, so a thumb there scrolls the page instead of drawing
 function shViewW(el, max, dflt) { const cw = el.parentElement.clientWidth; if (!cw) return dflt; return Math.min(max, innerWidth <= 900 ? cw - 76 : cw); }
+// ---------------------------------------------------------------- drawing a building from above, from the front and from the side
+// One large picture to draw in and three small ones to change between: from above, from the front (seen from the south) and
+// from the side (seen from the west). From above the finger sets where things stand, in the other two how high they reach.
+// A picture shows two of the three directions; the third comes from the joint under the finger, or else from the "slice"
+// the player works in (the orange line in the other pictures).
+const SV_ZMAX = 4.2, SV_FOOT = .45, SV_POST = [.6, 2.4], SV_NAME = { top: 'From above', front: 'From the front', side: 'From the side' };
+const svHasLog = b => (b.caps.chop || 0) >= 30 || (b.items.log || 0) >= 1 || b.mats.log >= 1;
+const svFmt = v => (Math.round(v * 10) / 10).toFixed(1);
+function svInit(S) { if (!S.view) Object.assign(S, { view: 'top', depth: { front: 0, side: 0 }, flip: { front: false, side: false }, h: 1.6 }); }
+// the picture's own two directions (u across, w up or down) and how near a point is to whoever looks
+function svAxes(S, view) { const f = S.flip[view] ? -1 : 1;
+  if (view === 'top') return { u: q => q[0], w: q => -q[1], near: q => q[2], at: (u, w) => [u, -w, 0], elev: false };
+  if (view === 'front') return { u: q => q[0] * f, w: q => q[2], near: q => q[1] * f, at: (u, w) => [u * f, S.depth.front, w], elev: true, k: 1 };
+  return { u: q => q[1] * f, w: q => q[2], near: q => -q[0] * f, at: (u, w) => [S.depth.side, u * f, w], elev: true, k: 0 }; } // k: which coordinate is the depth
+function svFrame(S, view, W) { const s = W / SHV.m, A = svAxes(S, view), H = A.elev ? Math.round(s * (SV_ZMAX + SV_FOOT)) : W, y0 = A.elev ? H - s * SV_FOOT : W / 2; return { s, A, W, H, y0, X: q => W / 2 + A.u(q) * s, Y: q => y0 - A.w(q) * s, u: px => (px - W / 2) / s, w: py => (y0 - py) / s }; }
+// the lines a part is made of
+function svLines(p) { if (p.k === 'pole' || p.k === 'log') return [[[p.x, p.y, 0], shTip(p)]]; if (p.k === 'ridge') return [[p.a, p.b]]; if (p.k === 'hoop') { const o = []; for (let k = 0; k < 10; k++) o.push([shHoopPt(p, k / 10), shHoopPt(p, (k + 1) / 10)]); return o; } return []; }
+function svJoints(d, skip) { const o = [], add = q => { if (!o.some(r => shD3(r, q) < .12)) o.push(q.slice()); };
+  for (const p of d.parts) { if (p === skip) continue; if (p.k === 'pole' || p.k === 'log') { add(shTop(p)); add([p.x, p.y, 0]); } else if (p.k === 'ridge') { add(p.a); add(p.b); } else if (p.k === 'hoop') { add([p.x, p.y, 0]); add([p.x2, p.y2, 0]); add(shHoopPt(p, .5)); } } return o; }
+// the joint under the finger, or else the point of a pole under it. From above the highest wins, otherwise the one nearest to the slice
+function svSnap(d, S, F, px, py, o = {}) {
+  const A = F.A, R0 = Math.max(18, F.s * .3), dep = o.dep != null ? o.dep : A.elev ? S.depth[S.view] : 0, rank = q => A.elev ? -Math.abs(q[A.k] - dep) : q[2]; let best = null, bd = 1e9;
+  for (const q of svJoints(d)) { if (o.not && shD3(q, o.not) < .12) continue; if (o.high && q[2] < .3) continue; const r = Math.hypot(F.X(q) - px, F.Y(q) - py); if (r > R0) continue; const v = r - rank(q) * 14; if (v < bd) { bd = v; best = q; } }
+  if (best || o.joint) return best; const R1 = Math.max(10, F.s * .16);
+  for (const p of d.parts) for (const [a, b] of svLines(p)) { const ax = F.X(a), ay = F.Y(a), dx = F.X(b) - ax, dy = F.Y(b) - ay, L2 = dx * dx + dy * dy; if (L2 < 60) continue; const t = clamp(((px - ax) * dx + (py - ay) * dy) / L2, 0, 1), r = Math.hypot(ax + dx * t - px, ay + dy * t - py); if (r > R1) continue;
+      const q = [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t); if (q[2] < .3 || (o.not && shD3(q, o.not) < .2)) continue; const v = r - rank(q) * 14; if (v < bd) { bd = v; best = q; } }
+  return best; }
+const svGrid = v => Math.round(v * 5) / 5; // 20 cm steps, so walls come out straight
+function svPoint(S, F, px, py, dep) { const A = F.A, q = A.at(svGrid(F.u(px)), svGrid(F.w(py))); if (A.elev) { q[2] = clamp(q[2], 0, SV_ZMAX); if (dep != null) q[A.k] = dep; } return q.map(v => Math.round(v * 100) / 100); }
+// where a piece drawn from the first point to the finger ends, and what it is: { a, b, m, kind } or { why }
+function svAim(d, S, F, D, px, py) {
+  const b = R.band, A = F.A, dep = A.elev ? D.a[A.k] : null; let q = svSnap(d, S, F, px, py, { not: D.a, dep }), hit = !!q; if (!q) q = svPoint(S, F, px, py, dep);
+  const maxL = S.mode === 'log' || svHasLog(b) ? SH_LEN.log : SH_LEN.pole, a = D.a;
+  if (!A.elev && !hit) { const h = Math.hypot(q[0] - a[0], q[1] - a[1]); if (a[2] > .3) { q = [q[0], q[1], 0]; } // from a top down to the open ground: a leg
+    else { const L = SH_LEN[S.mode === 'log' ? 'log' : 'pole']; if (h < .3) return { tap: true, a, b: q }; if (h > L * .95) return { why: 'too long', a, b: q }; q = [q[0], q[1], Math.round(Math.sqrt(L * L - h * h) * 100) / 100]; return { a, b: q, m: S.mode === 'log' ? 'log' : 'pole', lean: true }; } } // leaning over as far as the finger says: its length sets how high it gets
+  if (A.elev && !hit) { const u = [0, 1].find(k => k !== A.k); if (Math.abs(q[u] - a[u]) < .3) q[u] = a[u]; else if (Math.abs(q[2] - a[2]) < .25) q[2] = a[2]; } // nearly upright or nearly level: make it so
+  const L = shD3(a, q); if (L < .35) return { tap: true, a, b: q }; if (a[2] < .25 && q[2] < .25) return { why: 'flat', a, b: q }; if (L > maxL + .03) return { why: 'too long', a, b: q, L };
+  return { a, b: q, L, hit, m: S.mode === 'log' || L > SH_LEN.pole + .03 ? 'log' : 'pole' }; }
+function svAddPiece(d, a, b, m, lean) { const [lo, hi] = a[2] <= b[2] ? [a, b] : [b, a];
+  const p = lo[2] < .25 ? { id: ++d.nid, k: m, x: lo[0], y: lo[1], tx: hi[0], ty: hi[1] } : { id: ++d.nid, k: 'ridge', a: lo.slice(), b: hi.slice(), m }; if (lo[2] < .25 && !lean) { p.ap = hi.slice(); p.cut = SH_LEN[m] - shD3([lo[0], lo[1], 0], hi) > .35; } d.parts.push(p); return p; }
+// drawing the same line again means the one further along: the beam on the other side of the house
+const svSame = (d, a, b) => d.parts.some(p => p.k !== 'tie' && p.k !== 'hoop' && (([q, r]) => (shD3(q, a) < .15 && shD3(r, b) < .15) || (shD3(q, b) < .15 && shD3(r, a) < .15))(p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, 0], shTop(p)]));
+function svOther(d, k, a, b) { const at = (q, z) => q.map((v, i) => i === k ? z : v), js = svJoints(d); for (const z of [...new Set(js.map(q => q[k]))].filter(z => Math.abs(z - a[k]) > .25 && Math.abs(b[k] - a[k]) < .1).sort((x, y) => Math.abs(x - a[k]) - Math.abs(y - a[k]))) { const a2 = at(a, z), b2 = at(b, z); if (js.some(q => shD3(q, a2) < .15) && !svSame(d, a2, b2)) return [a2, b2]; } return null; }
+const svPost = (d, x, y, h) => svAddPiece(d, [x, y, 0], [x, y, h], h > SH_LEN.pole ? 'log' : 'pole');
+// ---- first sketches to begin from, to change as one likes
+const SV_START = {
+  cone: ['A cone', d => { for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3 + .3; svAddPiece(d, [Math.cos(a) * 1.6, Math.sin(a) * 1.6, 0], [0, 0, 1.75], 'pole'); } }],
+  tent: ['A tent', d => { for (const x of [-1, 1]) for (const y of [-1.2, 1.2]) svAddPiece(d, [x, y, 0], [x, 0, 1.8], 'pole'); svAddPiece(d, [-1, 0, 1.8], [1, 0, 1.8], 'pole'); }],
+  lean: ['A lean-to', d => { for (const x of [-1, 1]) { svPost(d, x, -.6, 1.8); svAddPiece(d, [x, .8, 0], [x, -.6, 1.8], 'pole'); } svAddPiece(d, [-1, -.6, 1.8], [1, -.6, 1.8], 'pole'); }],
+  house: ['A house', d => { const X = 1.1, Y = 1, z = 1.4, h = 2.2, c = [[-X, -Y], [X, -Y], [X, Y], [-X, Y]]; for (const [x, y] of c) svPost(d, x, y, z); c.forEach(([x, y], i) => { const [x2, y2] = c[(i + 1) % 4]; svAddPiece(d, [x, y, z], [x2, y2, z], 'pole'); }); svAddPiece(d, [-X, 0, h], [X, 0, h], 'pole'); for (const [x, y] of c) svAddPiece(d, [x, y, z], [x, 0, h], 'pole'); }] };
+function svStart(k) { const d = shCur(); shPush(d); SV_START[k][1](d); if (!d.who) d.who = shMaker(R.band); clackSound && clackSound(); renderShelter(); }
+// ------------------------------------------------------------------ the pictures
+function svDraw(g, view, W, big) {
+  const b = R.band, d = shCur(), S = ui.sh, J = S.J, F = svFrame(S, view, W), { s, A, H, X, Y, y0 } = F, L = (a, c) => { g.beginPath(); g.moveTo(X(a), Y(a)); g.lineTo(X(c), Y(c)); g.stroke(); };
+  if (A.elev) { const sky = g.createLinearGradient(0, 0, 0, y0); sky.addColorStop(0, '#7fa9bd'); sky.addColorStop(1, '#c9dccb'); g.fillStyle = sky; g.fillRect(0, 0, W, y0); g.fillStyle = '#5c6e3e'; g.fillRect(0, y0, W, H - y0); }
+  else { g.fillStyle = '#5c6e3e'; g.fillRect(0, 0, W, W); if (big) for (let k = 0; k < 140; k++) { g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,200,.06)'; g.fillRect(hash2(k, 1, 3) * W, hash2(k, 2, 3) * W, 6, 2); } }
+  if (big) { g.strokeStyle = A.elev ? 'rgba(30,50,50,.16)' : 'rgba(255,255,255,.09)'; g.lineWidth = 1; g.font = '12px Rubik, sans-serif'; g.fillStyle = 'rgba(20,35,35,.75)';
+    for (let m = -3; m <= 3; m++) { const x = W / 2 + m * s; g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke(); } for (let m = A.elev ? 0 : -3; m <= (A.elev ? 4 : 3); m++) { const y = y0 - m * s; g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke(); if (A.elev && m) g.fillText(m + ' m', 4, y - 3); }
+    if (A.elev) { g.save(); g.globalAlpha = .55; shPerson(g, W - s * .45, y0, s * 1.6); g.restore(); } // someone of 1.6 m, for the height
+    else { g.fillStyle = 'rgba(217,180,138,.5)'; g.beginPath(); g.arc(X([-2.9, 2.85]), Y([-2.9, 2.85]), s * .12, 0, 7); g.fill(); g.beginPath(); g.ellipse(X([-2.05, 2.85]), Y([-2.05, 2.85]), s * .7, s * .16, 0, 0, 7); g.fill(); shIcon(g, 'wind', 22, 22, 1); } }
+  // the slices the other pictures work in
+  if (!A.elev) for (const v of ['front', 'side']) if (S.view === v) { g.strokeStyle = '#f2a43a'; g.lineWidth = 2; g.setLineDash([5, 4]); const q = S.depth[v]; v === 'front' ? L([-3.2, q, 0], [3.2, q, 0]) : L([q, -3.2, 0], [q, 3.2, 0]); g.setLineDash([]); }
+  const dim = q => A.elev && big && !['cover', 'erase', 'move'].includes(S.mode) && Math.abs(q[A.k] - S.depth[view]) > .3; // what lies outside the slice is paler
+  const items = [];
+  for (const f of J.F.faces) { const C = (d.cov || {})[f.key] || [], pts = f.pts.map(q => [X(q), Y(q)]), path = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }; if (shArea(pts) < s * s * .04) continue;
+    items.push([A.near(f.mid) - .02, () => { path(); if (C.length) { const m = C[C.length - 1]; g.fillStyle = (SH_COL[m] || SH_COL.stick)[0]; g.globalAlpha = big ? .72 : .95; g.fill(); if (big) shTexture(g, pts, m, C.length); g.globalAlpha = 1; path(); g.strokeStyle = 'rgba(40,25,10,.5)'; g.lineWidth = 1; g.stroke(); if (big) { g.fillStyle = shTight(C, f.slope) >= 1 ? '#c8f0b0' : '#cfe6f6'; g.font = 'bold 12px Rubik, sans-serif'; g.textAlign = 'center'; g.fillText('●'.repeat(C.length), X(f.mid), Y(f.mid) + 4); g.textAlign = 'left'; } }
+      else if (big) { if (S.mode === 'cover') { g.fillStyle = 'rgba(242,196,107,.22)'; g.fill(); } g.setLineDash([4, 4]); g.strokeStyle = S.mode === 'cover' ? '#f2c46b' : 'rgba(255,255,255,.3)'; g.lineWidth = S.mode === 'cover' ? 1.6 : 1; g.stroke(); g.setLineDash([]); } }]); }
+  for (const p of d.parts) { if (p.k === 'tie') { const q = [p.x, p.y, p.z]; items.push([A.near(q) + .1, () => { g.strokeStyle = '#ffe0a0'; g.lineWidth = big ? 3 : 1.2; g.beginPath(); g.ellipse(X(q), Y(q), big ? 8 : 2.5, big ? 5 : 1.6, 0, 0, 7); g.stroke(); }]); continue; }
+    const ok = J.F.stand.get(p) !== false && !J.F.why.get(p), thick = p.k === 'log' || p.m === 'log', ls = svLines(p), mid = ls[ls.length >> 1][0].map((v, k) => (v + ls[ls.length >> 1][1][k]) / 2);
+    items.push([A.near(mid), () => { g.globalAlpha = dim(mid) && dim(ls[0][0]) && dim(ls[ls.length - 1][1]) ? .45 : 1; g.lineCap = 'round'; for (const pass of big ? [0, 1] : [1]) { g.strokeStyle = !pass ? 'rgba(30,18,8,.55)' : !ok ? '#e8603c' : p.k === 'hoop' ? '#a8c070' : thick ? '#8a6238' : '#d8b27a'; g.lineWidth = (big ? thick ? 7 : 4.5 : thick ? 2.4 : 1.6) + (pass ? 0 : 2); for (const [a, c] of ls) L(a, c); }
+      if (!big && !A.elev && p.k !== 'ridge') { g.fillStyle = '#f2d9a0'; g.beginPath(); g.arc(X(ls[0][0]), Y(ls[0][0]), 2.2, 0, 7); g.fill(); }
+      if (big && !A.elev && p.k !== 'ridge') { g.fillStyle = '#3a2a1c'; g.beginPath(); g.arc(X(ls[0][0]), Y(ls[0][0]), 5, 0, 7); g.fill(); if (shD3([p.x, p.y, 0], [ls[0][1][0], ls[0][1][1], 0]) < .1) { g.fillStyle = ok ? '#f2d9a0' : '#e8603c'; g.beginPath(); g.arc(X(ls[0][0]), Y(ls[0][0]), 7, 0, 7); g.fill(); g.strokeStyle = '#3a2a1c'; g.lineWidth = 2; g.stroke(); } } g.globalAlpha = 1; }]); }
+  items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
+  if (!big) return F;
+  for (const x of d.fits || []) { const q = [x.x, x.y, 0]; if (A.elev) { shIcon(g, 'f_' + x.f, X(q), Y(q) - s * .25, s * .5 / 24); continue; } g.fillStyle = 'rgba(30,24,16,.45)'; g.beginPath(); g.arc(X(q), Y(q), s * .3, 0, 7); g.fill(); shIcon(g, 'f_' + x.f, X(q), Y(q), s * .3 / 12); }
+  // the joints a new piece can hold on to
+  if (['pole', 'log', 'tie', 'move'].includes(S.mode)) for (const q of svJoints(d)) { if (S.mode === 'tie' && q[2] < .3) continue; g.fillStyle = dim(q) ? 'rgba(255,240,190,.35)' : '#fff0be'; g.strokeStyle = 'rgba(40,25,10,.8)'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(q), Y(q), 5, 0, 7); g.fill(); g.stroke(); }
+  const D = S.drag; if (D && D.aim) { const { a, b: e, why, L: len } = D.aim; g.lineCap = 'round'; g.strokeStyle = why ? '#e8603c' : '#f2a43a'; g.lineWidth = 5; if (why) g.setLineDash([8, 7]); L(a, e); g.setLineDash([]); if (D.aim.hit) { g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.arc(X(e), Y(e), 13, 0, 7); g.stroke(); }
+    const t = why === 'too long' ? `${svFmt(shD3(a, e))} m > ${SH_LEN[svHasLog(b) ? 'log' : 'pole']} m` : `${svFmt(len || shD3(a, e))} m  ↑ ${svFmt(Math.max(a[2], e[2]))} m`; g.font = 'bold 14px Rubik, sans-serif'; const w = g.measureText(t).width + 14, x = clamp(X(e) - w / 2, 2, W - w - 2), y = clamp(Y(e) - 52, 2, H - 26); g.fillStyle = 'rgba(16,20,16,.88)'; g.fillRect(x, y, w, 24); g.fillStyle = why ? '#ffb59a' : '#ffe0a0'; g.fillText(t, x + 7, y + 17); }
+  // why something falls, written next to it, once per reason
+  g.font = '12px Rubik, sans-serif'; const said = new Set(); for (const [p, w] of J.F.why) { if (said.has(w)) continue; said.add(w); const q = p.k === 'ridge' ? p.b : [p.x, p.y, A.elev ? .5 : 0], tw = g.measureText(w).width; const x = clamp(X(q) + 8, 2, W - tw - 8), y = clamp(Y(q) - 8, 14, H - 6); g.fillStyle = 'rgba(16,20,16,.75)'; g.fillRect(x - 4, y - 13, tw + 8, 18); g.fillStyle = '#ffb59a'; g.fillText(w, x, y); }
+  return F; }
+function svWidth() { const el = $('shTopV'), w = shViewW(el, 520, 380); return innerHeight < 560 ? Math.min(w, 380) : w; }
+function drawShTop() { const S = ui.sh, el = $('shTopV'), W = svWidth(), F = svFrame(S, S.view, W), g = shCv(el, W, F.H); svDraw(g, S.view, W, true); }
+function svView(v) { const S = ui.sh, A = svAxes(S, v); S.drag = null; if (A.elev && S.view !== v) { const J = svJoints(shCur()); if (J.length) S.depth[v] = J.reduce((m, q) => A.near(q) > A.near(m) + .05 ? q : m)[A.k]; } S.view = v; renderShelter(); } // begin with what stands in front
+function svTabs() { const S = ui.sh, el = $('shTabs'); if (!el.firstChild) for (const v of ['top', 'front', 'side']) { const bt = document.createElement('button'); bt.dataset.v = v; bt.appendChild(document.createElement('canvas')); bt.insertAdjacentHTML('beforeend', `<span>${SV_NAME[v]}</span>`); bt.onclick = () => svView(v); el.appendChild(bt); }
+  for (const bt of el.children) { const v = bt.dataset.v, cv = bt.firstChild; bt.classList.toggle('on', S.view === v); const W = 84, g = shCv(cv, W, 62); g.save(); g.beginPath(); g.rect(0, 0, W, 62); g.clip(); if (v === 'top') g.translate(0, -11); svDraw(g, v, W, false); g.restore(); }
+  // under the picture: how high a post becomes, or which slice is being drawn
+  const row = $('shSet'), top = S.view === 'top', post = top && ['pole', 'log'].includes(S.mode), hmax = S.mode === 'log' ? SH_LEN.log : SV_POST[1]; S.h = clamp(S.h, SV_POST[0], hmax);
+  row.innerHTML = post ? `<span>Height of a post</span><button data-s="-1" aria-label="lower">−</button><b>${svFmt(S.h)} m</b><button data-s="1" aria-label="higher">+</button>` : top ? '' : `<span>Draw on the side</span><button data-s="1">in front</button><button data-s="-1">at the back</button><button data-f="1">⇄ Turn around</button>`;
+  row.querySelectorAll('[data-s]').forEach(x => x.onclick = () => { const k = +x.dataset.s; if (post) S.h = clamp(Math.round((S.h + k * .2) * 10) / 10, SV_POST[0], hmax); else { const A = svAxes(S, S.view), sg = S.view === 'front' ? (S.flip.front ? -1 : 1) : S.flip.side ? 1 : -1, L = [...new Set(svJoints(shCur()).map(q => Math.round(q[A.k] * 5) / 5))].sort((a, c) => a - c), now = S.depth[S.view], nx = L.filter(v => (v - now) * sg * k > .1).sort((a, c) => Math.abs(a - now) - Math.abs(c - now))[0]; S.depth[S.view] = clamp(nx != null ? nx : Math.round((now + sg * k * .4) * 10) / 10, -3, 3); } renderShelter(); });
+  const fl = row.querySelector('[data-f]'); if (fl) fl.onclick = () => { const v = S.view; S.flip[v] = !S.flip[v]; S.view = ''; svView(v); };
+  const st = $('shStart'), empty = !shCur().parts.length; st.classList.toggle('on', empty); if (empty && !st.firstChild) { st.insertAdjacentHTML('beforeend', '<span>Or begin with a sketch and change it:</span>'); for (const k in SV_START) { const bt = document.createElement('button'), cv = document.createElement('canvas'), dd = { parts: [], cov: {}, nid: 0 }; SV_START[k][1](dd); shThumb(cv, dd, 54); bt.appendChild(cv); bt.insertAdjacentHTML('beforeend', `<small>${SV_START[k][0]}</small>`); bt.onclick = () => svStart(k); st.appendChild(bt); } } }
+// ------------------------------------------------------------------ the finger
+function svFaceAt(F, px, py) { let best = null, bn = -1e9, near = null, nd = 26; for (const f of shCurFaces()) { const pts = f.pts.map(q => [F.X(q), F.Y(q)]); if (shArea(pts) < F.s * F.s * .04) continue; if (shInPoly([px, py], pts)) { const n = F.A.near(f.mid); if (n > bn) { bn = n; best = f; } } else for (let i = 0; i < pts.length; i++) { const a = pts[i], c = pts[(i + 1) % pts.length], r = shSegDist([px, py, 0], [a[0], a[1], 0], [c[0], c[1], 0])[0]; if (r < nd) { nd = r; near = f; } } } return best || near; }
+function svPartAt(d, F, px, py) { let best = null, bv = 1e9; const R0 = Math.max(14, F.s * .22); for (const p of d.parts) { let r = 1e9, n = 0; if (p.k === 'tie') { r = Math.hypot(F.X([p.x, p.y, p.z]) - px, F.Y([p.x, p.y, p.z]) - py) - 4; n = 5; } else for (const [a, b] of svLines(p)) { const [q, t] = shSegDist([px, py, 0], [F.X(a), F.Y(a), 0], [F.X(b), F.Y(b), 0]); if (q < r) { r = q; n = F.A.near([0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t)); } } if (r < R0 && r - n * 4 < bv) { bv = r - n * 4; best = p; } } return best; }
+// moving a joint takes along every piece that ends there
+function svMove(d, from, to) { const near = q => shD3(q, from) < .13, low = to[2] < .25, L = p => SH_LEN[p.k === 'ridge' ? p.m : p.k];
+  for (const p of d.parts) { if (p.k === 'pole' || p.k === 'log') { const t = shTop(p), up = near(t), ft = near([p.x, p.y, 0]); if (!up && !ft) continue; if (up && low) return 'It cannot lie on the ground.'; if (ft) { if (!low) return 'The foot of a post stays on the ground.'; const post = Math.hypot(t[0] - p.x, t[1] - p.y) < .05; p.x = to[0]; p.y = to[1]; p.ap = post ? [to[0], to[1], t[2]] : t.slice(); } else p.ap = to.slice(); p.tx = p.ap[0]; p.ty = p.ap[1]; const l = shD3([p.x, p.y, 0], p.ap); if (l > L(p) + .03) return 'Too long: no pole reaches that far.'; p.cut = L(p) - l > .35; }
+    else if (p.k === 'ridge') { let t = false; for (const e of ['a', 'b']) if (near(p[e])) { p[e] = to.slice(); t = true; } if (t && shD3(p.a, p.b) > L(p) + .03) return 'Too long: no pole reaches that far.'; }
+    else if (p.k === 'tie' && shD3([p.x, p.y, p.z], from) < .4) { p.x = to[0]; p.y = to[1]; p.z = to[2]; } else if (p.k === 'hoop') { if (near([p.x, p.y, 0]) && low) { p.x = to[0]; p.y = to[1]; } else if (near([p.x2, p.y2, 0]) && low) { p.x2 = to[0]; p.y2 = to[1]; } } } return ''; }
+function svUndo(d) { const h = d.hist.pop(), o = JSON.parse(h); d.parts = o.parts; d.cov = o.cov; d.nid = o.nid; d.fits = o.fits || []; }
+function shTopInput() {
+  const el = $('shTopV'), xy = e => { const r = el.getBoundingClientRect(), F = svFrame(ui.sh, ui.sh.view, r.width); return [F, e.clientX - r.left, e.clientY - r.top]; }, done = () => { const d = shCur(); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); renderShelter(); };
+  el.addEventListener('pointerdown', e => { const S = ui.sh, d = shCur(); if (!d) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const [F, px, py] = xy(e), A = F.A;
+    if (S.mode === 'cover') return shCoverFace(svFaceAt(F, px, py));
+    if (S.mode === 'fit') { if (A.elev) { S.view = 'top'; renderShelter(); return toast('Seen from above now: tap where it goes.'); } const q = [F.u(px), -F.w(py)].map(v => Math.round(v * 10) / 10); if (!S.J.hull || S.J.hull.length < 3 || !shInPoly(q, S.J.hull)) return toast('Fittings go inside the shelter, under its frame.'); if ((d.fits || []).length >= 6) return toast('Six things inside are enough.'); shPush(d); (d.fits = d.fits || []).push({ f: S.fit, x: q[0], y: q[1] }); return done(); }
+    if (S.mode === 'tie') { const t = svSnap(d, S, F, px, py, { joint: true, high: true }); if (!t) return toast('Lashing goes where tops meet.'); shPush(d); const ex = d.parts.find(p => p.k === 'tie' && shD3([p.x, p.y, p.z], t) < .4); if (ex) d.parts = d.parts.filter(p => p !== ex); else d.parts.push({ id: ++d.nid, k: 'tie', x: t[0], y: t[1], z: t[2] }); return done(); }
+    if (S.mode === 'erase') { const q = [F.u(px), -F.w(py)], fi = A.elev ? -1 : (d.fits || []).findIndex(f => Math.hypot(f.x - q[0], f.y - q[1]) < .35), p = svPartAt(d, F, px, py), f = svFaceAt(F, px, py), L = f && d.cov[f.key] || []; if (fi < 0 && !p && !L.length) return; const cov = fi < 0 && L.length && !(p && p.k === 'tie');
+      if (d.base && (fi >= 0 ? fi < d.base.fits : cov ? L.length <= (d.base.cov[f.key] || 0) : d.base.parts.includes(p.id))) return toast('That already stands. You can only add to it.'); shPush(d); if (fi >= 0) d.fits.splice(fi, 1); else if (cov) L.pop(); else d.parts = d.parts.filter(x => x !== p); return done(); } // covers come off first, then what is under them
+    if (S.mode === 'move') { const q = svSnap(d, S, F, px, py, { joint: true }); if (!q) return toast('Press on one of the light dots and drag it.'); if (d.base) return toast('That already stands. You can only add to it.'); S.drag = { a: q, move: true, was: JSON.stringify({ parts: d.parts, cov: d.cov, nid: d.nid, fits: d.fits || [] }) }; return; }
+    const a = svSnap(d, S, F, px, py) || svPoint(S, F, px, py); if (A.elev) { if (a[2] < .25 && !svJoints(d).some(q => shD3(q, a) < .05)) a[2] = 0; } S.drag = { a, px, py }; });
+  el.addEventListener('pointermove', e => { const S = ui.sh, D = S.drag, d = shCur(); if (!D) return; const [F, px, py] = xy(e);
+    if (D.move) { const A = F.A, o = JSON.parse(D.was); let to = svPoint(S, F, px, py, A.elev ? D.a[A.k] : null); if (!A.elev) to[2] = D.a[2]; d.parts = o.parts; const why = svMove(d, D.a, to); if (why) { d.parts = JSON.parse(D.last || D.was).parts; D.why = why; } else { D.last = JSON.stringify({ parts: d.parts }); D.why = ''; } S.J = shJudge(d, R.band.caps); drawShTop(); return; }
+    D.aim = S.mode === 'hoop' ? { a: D.a, b: (q => [q[0], q[1], 0])(svPoint(S, F, px, py, F.A.elev ? D.a[F.A.k] : null)) } : svAim(d, S, F, D, px, py); drawShTop(); });
+  el.addEventListener('pointerup', e => { const S = ui.sh, d = shCur(), D = S.drag; S.drag = null; if (!D || !d) return; const [F, px, py] = xy(e), A = F.A;
+    if (D.move) { if (D.why) toast(D.why); if (D.last) { (d.hist = d.hist || []).push(D.was); return done(); } return renderShelter(); }
+    if (Math.abs(D.a[0]) > 3.2 || Math.abs(D.a[1]) > 3.2) return renderShelter();
+    if (S.mode === 'hoop') { const q = svPoint(S, F, px, py, A.elev ? D.a[A.k] : null); if (Math.hypot(q[0] - D.a[0], q[1] - D.a[1]) < .5) { toast('Drag from one end of the bent sapling to the other.'); return renderShelter(); } shPush(d); d.parts.push({ id: ++d.nid, k: 'hoop', x: D.a[0], y: D.a[1], x2: q[0], y2: q[1] }); return done(); }
+    const m = svAim(d, S, F, D, px, py);
+    if (m.tap) { if (A.elev) { toast('Drag from one end of the pole to the other.'); return renderShelter(); } if (D.a[2] > .3) return renderShelter(); if (d.parts.some(p => p.k !== 'ridge' && p.x != null && Math.hypot(p.x - D.a[0], p.y - D.a[1]) < .15)) return renderShelter(); shPush(d); svPost(d, D.a[0], D.a[1], S.h); return done(); }
+    if (m.why) { toast(m.why === 'flat' ? 'That would lie flat on the ground. Draw upwards.' : svHasLog(R.band) ? 'Too long: no pole or log reaches that far.' : 'Too long: a pole is 2.4 m. Put a post in between.'); return renderShelter(); }
+    if (svSame(d, m.a, m.b)) { const o = A.elev && svOther(d, A.k, m.a, m.b); if (!o) { toast('There is a pole here already.'); return renderShelter(); } [m.a, m.b] = o; }
+    shPush(d); svAddPiece(d, m.a, m.b, m.m, m.lean); if (A.elev) S.depth[S.view] = m.a[A.k]; done(); });
+  el.addEventListener('pointercancel', () => { const D = ui.sh.drag; if (D && D.move) shCur().parts = JSON.parse(D.was).parts; ui.sh.drag = null; renderShelter(); });
+  // the picture in the round turns when dragged; a tap covers the side in front
+  const sv = $('shSideV'); let rx = null, sx = 0; sv.addEventListener('pointerdown', e => { sx = 0; rx = e.clientX; try { sv.setPointerCapture(e.pointerId); } catch (x) {} });
+  sv.addEventListener('pointermove', e => { if (rx == null) return; sx += Math.abs(e.clientX - rx); if (sx < 8) { rx = e.clientX; return; } ui.sh.rot += (e.clientX - rx) / 120; rx = e.clientX; drawShSide(); }); sv.addEventListener('pointerup', e => { rx = null; if (sx < 8 && ui.sh.mode === 'cover') { const f = shSideFace(e.clientX, e.clientY); if (f || !shCurFaces().length) shCoverFace(f); } });
+  $('shRain').onclick = () => { ui.sh.rain = performance.now(); shRainLoop(); }; $('shClose').onclick = closeShelter; addEventListener('resize', () => { if ($('sh').classList.contains('on')) renderShelter(); }); }
+// one line that says what to do next
+function shNextTip(b, d, J, S) { const W = d.parts.filter(p => p.k !== 'tie'), posts = W.filter(p => p.ap && Math.hypot(p.ap[0] - p.x, p.ap[1] - p.y) < .1), cov = Object.values(d.cov || {}).some(L => L.length), st = shState(d), top = S.view === 'top';
+  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return 'Pick a thing below, then tap inside the frame.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
+  if (!W.length) return top ? 'Tap the ground to set a post, or drag to lean a pole.' : 'Draw upwards from the ground to set a post.';
+  if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: cover the top too, or add layers.';
+  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'Tap a side to cover it. The roof is easiest from above.' : 'There is no side to cover yet: join two posts with a beam first.';
+  if (!J.stands) return 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.';
+  if (!J.F.faces.length) return posts.length > 1 ? top ? 'Now join two posts: drag from one to the other. In the picture from the front you see how high it is.' : 'Join the tops of two posts: drag from one light dot to another.' : 'Set a second post, or lean more poles against the first.';
+  if (!cov) return 'It stands. Build on, or press the cover button and tap the sides.';
+  if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: cover the top too, or add layers.';
+  if (st === 'yes') return d.ext ? 'Press the hammer to add this on.' : 'The council agreed. Press the hammer to choose where it goes.'; if (st === 'better') return 'The council wants a better one: change something, then bring it again.';
+  return d.ready ? 'It will be talked over at the next council, by the fire.' : 'Bring it to the council with the button at the bottom.'; }
 // ---------------------------------------------------------------- building on the map: choosing the spot, the builders, the leaks
 // The player picks the ground with a see-through shelter under the pointer, sees who carries what, can change the
 // builders at any time, and clicks an open side to have just that side mended. The rules are in build.js.
@@ -22746,7 +22926,7 @@ const SB_ICON = { shield: 'wind', damp: 'rain', slope: 'slope', shade: 'sun' };
 function sbFactsHtml(g) { return Object.keys(SB_FACT).map(k => { const [w, q] = SB_FACT[k](g[k]); return `<div class="sbf q${q}"><span data-si="${SB_ICON[k]}"></span>${w}</div>`; }).join(''); }
 function sbIcons(el) { el.querySelectorAll('[data-si]').forEach(x => { if (!x.firstChild) x.appendChild(shIconCv(x.dataset.si, 20)); }); }
 // ------------------------------------------------------------------ choosing the spot
-function startPlacing(d, x, y) {
+function startPlacing(d, x, y) { closeWins(); // the map has to be free to tap
   const b = R.band; if (b.trek) return toast('They are still walking. Wait until they have made camp.'); if (shState(d) !== 'yes') return toast('The council has to accept this shelter first.');
   const best = sbBest(R, b, d) || { x: b.camp % R.S + 1.3, y: ((b.camp / R.S) | 0) + .5, rot: 0 };
   ui.place = { d, x: x == null ? best.x : x, y: y == null ? best.y : y, rot: best.rot, pin: true, speed: ui.speed || 1 }; setSpeed(0); setTool('place'); ui.sel = -1;
