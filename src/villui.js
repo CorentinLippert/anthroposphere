@@ -32,7 +32,7 @@ function villClick(e, t) {
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
-  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { caveTip(mx, my); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 6000); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
+  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer

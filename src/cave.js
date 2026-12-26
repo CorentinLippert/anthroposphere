@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- living in a cave
 // The rock stands at the back of its tile with its opening towards the viewer; the fire burns just outside. Whatever rain would
-// spoil, and everybody's bed, is inside and out of sight: rest the pointer on the cave (or tap it) to read what is in there.
+// spoil, and everybody's bed, is inside and out of sight: rest the pointer on the cave to read what is in there, tap it to look inside (caveui.js).
 // Stones and clay stay outside. People walk round the rock, never through it, and carry their loads in at the opening.
 const CAVE = { at: .2, half: .97, back: -.75, front: .36, gap: .09 }; // foot of the rock on the tile (u = v); its reach in x - y and x + y, counted from the tile's corner
 const inCave = b => !!(R.cave && b && !b.trek && R.cave[b.camp]);
