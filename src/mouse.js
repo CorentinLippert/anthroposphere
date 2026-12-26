@@ -1,11 +1,11 @@
 // ------------------------------------------------------------- the mouse, as in a real-time strategy game
-// Left button acts: click a person to select them, drag a box round several, then click the ground to send them there
-// (or to gather or forage, when something they can use grows on that spot). Right button asks: a menu of what can be done with a
-// person or a place, and what the land holds. The view moves with the right or middle button held, or the arrow keys.
-// A finger has one button: a tap acts, a drag moves the view, and holding still opens the menu.
+// Left click selects a person, and empty ground selects nobody. Left drag moves the view, as do the arrow keys and the
+// other buttons; Shift + left drag draws a box round several people. Right click asks: a menu with what the selected
+// people can do there, what can be done with the place, and what the land holds.
+// A finger has one button: a tap selects, a drag moves the view, and holding still opens the menu.
 ui.vgrp = []; // ids of the selected people when there are several; one person alone is ui.vsel, with their card open
 const isSel = p => p.id === ui.vsel || ui.vgrp.includes(p.id);
-function selFolk() { const b = villB(); return b ? b.people.filter(isSel) : []; }
+function selFolk() { const b = villB(); if (ui.selR !== R) { ui.selR = R; ui.vgrp = []; ui.vsel = null; } return b ? b.people.filter(isSel) : []; } // another game: nobody is selected in it yet
 function selectFolk(L) { // none, one (their card opens) or several (a bar names them)
   if (L.length === 1) return selectVillager(L[0]);
   selectVillager(null); ui.vgrp = L.map(p => p.id); ui.vPick = null; folkBar(); ui.dirty = true; }
@@ -23,16 +23,11 @@ function orderFolk(L, o) { if (L.length === 1) return orderTo(L[0], o); const b 
   toast((o.kind === 'gather' ? `${n} people go to fetch ${itemName(o.mat).toLowerCase()}.` : `${n} people walk over there.`) + (ui.speed === 0 ? ' They will go once time runs again (press 1×).' : ''));
   folkBar(); refreshPanels(true); }
 function areaFolk(L, j, t) { L.forEach(p => setArea(p, j, t)); if (L.length > 1) { toast(`${L.length} people will ${AREA_VERB[j].toLowerCase()} here every day, and get better at it.`); folkBar(); } }
-// a left click on open ground
-function groundClick(t, touch) { const b = villB(); if (!b || t < 0) return; const L = selFolk(), A = L.filter(p => p.age >= 12);
-  if (!$('wTile').classList.contains('on')) ui.sel = -1; ui.dirty = true;
-  if (!A.length) { if (L.length) return selectFolk([]);
-    try { if (localStorage.getItem('anthro.mouse')) return; localStorage.setItem('anthro.mouse', '1'); } catch (e) { return; }
-    return toast(touch ? 'Hold your finger on the ground to see what this place holds.' : 'Right-click the ground to see what this place holds. Drag with the left button to select people.'); }
-  if (t === b.camp) { const B = A.filter(p => p.ord); B.forEach(callBack); if (B.length) toast(B.length === 1 ? `${nameOf(R, B[0])} comes back to camp.` : `${B.length} people come back to camp.`); return folkBar(); }
-  const sp = R.srcs && srcOf(R, t); if (sp && SRC_KINDS[sp.k].food && fog().explored[t] && !areaWhy(A[0], 'forage', t)) return areaFolk(A, 'forage', t); // food: they come back for it every day
-  const g = gatherOptions(R, b, t).find(o => !o.why && !o.sample);
-  orderFolk(A, g ? { kind: 'gather', idx: t, mat: g.k } : { kind: 'go', idx: t }); }
+// a left click on empty ground selects nobody; the first one ever says where to find the rest
+function groundClick(t, touch) { if (!villB()) return; if (!$('wTile').classList.contains('on')) ui.sel = -1; ui.dirty = true;
+  if (selFolk().length) return selectFolk([]); if (t < 0) return;
+  try { if (localStorage.getItem('anthro.mouse')) return; localStorage.setItem('anthro.mouse', '1'); } catch (e) { return; }
+  toast(touch ? 'Hold your finger on the ground to see what this place holds.' : 'Right-click the ground to see what this place holds. Hold Shift and drag to select several people.'); }
 
 // ---- the buttons
 const boxOn = () => ui.tool === 'inspect' && !ui.place && !ui.vPick && villB(); // otherwise a click is awaited, and a left drag moves the view
@@ -41,7 +36,7 @@ map.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault();
 map.addEventListener('pointerdown', e => {
   const touch = e.pointerType !== 'mouse'; clearTimeout(holdT); selBox(null);
   drag = lastDown = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch, btn: touch ? 0 : e.button, shift: e.shiftKey, id: e.pointerId };
-  drag.box = !touch && e.button === 0 && !!boxOn(); map.setPointerCapture(e.pointerId);
+  drag.box = !touch && e.button === 0 && e.shiftKey && !!boxOn(); map.setPointerCapture(e.pointerId);
   if (touch) { const d = drag; holdT = setTimeout(() => { if (drag === d && !d.moved && (ui.ctxAt || 0) < d.t0) openCtx(e); }, 600); } // browsers that send no menu event of their own
 });
 map.addEventListener('pointermove', e => {
@@ -57,7 +52,7 @@ map.addEventListener('pointerup', e => { const d = drag; drag = null; clearTimeo
   if (d.btn === 2) { if (!d.moved) openCtx(e); return; } if (d.btn === 1) return;
   if (d.moved) { if (d.box) boxSelect(d, e); return; }
   if (!ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
-  const t = tileAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return; if (t < 0) return; if (ui.tool === 'inspect') groundClick(t, d.touch); else clickTile(t); });
+  const t = tileAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return; if (ui.tool === 'inspect') groundClick(t, d.touch); else if (t >= 0) clickTile(t); });
 map.addEventListener('contextmenu', e => { e.preventDefault(); if (lastDown && !lastDown.touch && lastDown.btn === 2) return; openCtx(e); }); // the right button opens it when let go, so that it can also be held to move the view
 
 // ---- the selection box
@@ -66,7 +61,7 @@ function selBox(d, e) { const el = $('selBox'); if (!d) { el.style.display = 'no
 function boxSelect(d, e) { const b = villB(); if (!b) return; const r = map.getBoundingClientRect(), x0 = Math.min(d.x, e.clientX) - r.left, x1 = Math.max(d.x, e.clientX) - r.left, y0 = Math.min(d.y, e.clientY) - r.top, y1 = Math.max(d.y, e.clientY) - r.top;
   let L = b.people.filter(p => { if (!p.v) return false; const [px, py, s] = screenOf(p); return px > x0 - s && px < x1 + s && py > y0 && py - s * 3 < y1; });
   if (L.some(p => p.age >= 12)) L = L.filter(p => p.age >= 12); // children stay near the camp
-  if (d.shift) L = [...new Set([...selFolk(), ...L])]; selectFolk(L); }
+  L = [...new Set([...selFolk(), ...L])]; selectFolk(L); }
 
 // ---- the arrow keys (or W A S D, by their place on the keyboard) move the view
 const PAN = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }, panKeys = new Set(); let panT = 0;

@@ -154,39 +154,48 @@ function renderCircle() {
     seatsEl.appendChild(bt); }
   // what lies in the middle, and the speech bubble
   const mid = $('cxMid'); mid.innerHTML = ''; mid.style.top = 'calc(62% + 22px)'; if (T && open) { mid.appendChild(T.kind === 'find' ? iconCanvas(T.k, 44) : cxTopicIcon(T, 44)); }
-  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null;
-  if (beat && open) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
+  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null, choose = !!(open && all && judged && !S.wh); // everyone has spoken: the choice stands by the fire
+  scn.classList.toggle('choose', choose); $('cxGrid').classList.toggle('idle', !open);
+  if (beat && open && !choose) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
     if(!all){
-      const next=document.createElement('button');next.textContent='▶';next.setAttribute('aria-label',$('cxNext').textContent);
+      const next=document.createElement('button');next.textContent='Next ▶';next.setAttribute('aria-label',$('cxNext').textContent);
       next.onclick=()=>{$('cxNext').click();$('cxBubble').querySelector('button')?.focus();};bub.append(next);
+      if(judged){const end=document.createElement('button');end.textContent='To the choice';end.onclick=()=>{tk.shown=tk.beats.length;renderCircle();cxShowPick();};bub.append(end);}
     } } else bub.className = 'cxbub';
   const tt = T && open ? (T.kind === 'find' ? itemName(T.k) : T.title) : ''; // while they talk, the strip under the scene names the topic, clear of the people
   $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
-  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
+  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (b.tries || 0) > 0 && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
     bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
+  // one press for all of it, there only while it would settle something
+  $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
+  $('cxAll').onclick = () => { const L = cAmong(R, b), n = L.filter(x => x.kind !== 'shelter').length; S.T = null; S.wh = false; b.cTalk = null; renderCircle(); refreshTalk(true);
+    if (n || !L.length) toast(L.length ? `They agreed on ${L.length} ${L.length === 1 ? 'thing' : 'things'}.` : 'They did not agree on anything tonight.'); builtWatch(true); };
   const bk = $('cxBasket'); bk.innerHTML = '';
   for (const it of labInventory(b).filter(i => !i.sample && !i.untested && i.group !== 'Food')) { const bt = document.createElement('button'); bt.className = tk && tk.k === it.k ? 'on' : ''; bt.title = itemName(it.k); bt.setAttribute('aria-label', itemName(it.k)); bt.appendChild(iconCanvas(it.k, 36));
     bt.onclick = () => { const r = cRaiseThing(R, b, it.k); if (!r.ok) return toast(r.text); S.T = { id: 't' + it.k, kind: 'thing', k: it.k, title: itemName(it.k) }; S.wh = false; renderCircle(); }; bk.appendChild(bt); }
   if (!bk.children.length) bk.innerHTML = '<p class="note" style="margin:0">Empty.</p>';
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
-  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
+  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); if (tk.shown >= tk.beats.length) cxShowPick(); };
   const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
-  const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
-  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
+  const pk = $('cxPick'); pk.hidden = !choose; $('cxPickB').innerHTML = ''; $('cxChoices').innerHTML = '';
+  if (choose) { $('cxPickT').textContent = T.title[0].toUpperCase() + T.title.slice(1); $('cxPickQ').innerHTML = beat ? `<b>${esc(beat.who)}:</b> ${esc(beat.text)}` : ''; $('cxPickA').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxPickW').style.width = A ? A.yes / Math.max(1, A.n) * 100 + '%' : '0'; $('cxPickW').parentElement.hidden = !A; $('cxChoices').innerHTML = '<p class="note" style="margin:0">Everyone has spoken. The choice is yours, by the fire.</p>'; }
+  const ch = $(choose ? 'cxPickB' : 'cxChoices'), add = (label, what, f, dis) => { const bt = document.createElement('button'), top = choose && !ch.children.length; bt.className = 'cxch' + (top ? ' big' : ''); bt.innerHTML = `${esc(label)}<small>${esc(dis || what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
+  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); if (tk && tk.done && T.kind !== 'shelter') toast(cxDoneText(T, tk.done)); };
   if (!tk) ch.innerHTML = '<p class="note" style="margin:0">When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.</p>';
-  else if (tk.done) ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`;
+  else if (tk.done) { ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`; const d = tk.done === 'yes' && tk.id[0] === 's' && shDesigns(b).find(x => 's' + x.id === tk.id);
+    if (d && shState(d) === 'yes') { ui.theme = themeOf(d.fits); add('Choose where to build it', 'Pick the spot on the map.', () => { closeLab(); startPlacing(d); }).classList.add('go'); } }
   else if (!all) ch.innerHTML = '<p class="note" style="margin:0">Let everyone speak first. Then the band chooses together.</p>';
   else if (T && T.kind === 'method') { const need = Math.ceil(A.n / 2);
     add('Accept it', `${T.t.who}'s way becomes the band's: the makers do it, and those who know it show the others.`, () => { const r = cDecideMethod(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a surer way', 'Back to the bench. The drawing stays; bring it again once it works better.', () => { cDecideMethod(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody uses it. A drawing in the dirt fades if nobody remembers it.', () => { cDecideMethod(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'shelter') { const need = Math.ceil(A.n / 2);
-    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); builtWatch(true); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a better one', 'Back to the workbench. Change it and bring it again.', () => { cDecideShelter(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody builds it.', () => { cDecideShelter(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'plan') { const need = Math.ceil(A.n / 2);
@@ -219,11 +228,13 @@ function renderCircle() {
   const n = cWhispers(R, b), wb = $('cxWhisper'), canW = A && open && A.yes < A.n;
   wb.textContent = S.wh ? 'Pick someone…' : `Whisper (${n} left)`; wb.className = S.wh ? 'on' : ''; wb.disabled = !canW || n <= 0;
   wb.onclick = () => { S.wh = !S.wh; renderCircle(); };
+  if (choose && canW && n > 0) { const w = document.createElement('button'); w.className = 'cxch wh'; w.innerHTML = '<span>Whisper to someone who does not agree</span>'; w.onclick = () => { S.wh = true; renderCircle(); cxShowPick(); }; $('cxPickB').appendChild(w); }
   $('cxWhNote').textContent = S.wh ? 'Click someone who doubts or has no side.' : (b.spirits || 0) >= 1 ? `People have felt something in the dark ${b.spirits} time${b.spirits > 1 ? 's' : ''}. Whisper too often and they will believe the spirits sit with them.` : 'Your quiet nudge turns one person. It comes back slowly, and someone might feel it.';
   drawCircleScene($('lHero'), b);
 }
+const cxShowPick = () => $('cxScene').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // on a phone the scene may have scrolled away
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
-  if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
+  if (T.kind === 'shelter') return v === 'yes' ? 'Accepted. It is ready to build, now or later from the Buildings list.' : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'carry') return v === 'yes' ? 'Agreed. They will use it at the next move, if there are poles and cord.' : 'Set aside.';
   if (T.kind === 'keep' || T.kind === 'herd') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';

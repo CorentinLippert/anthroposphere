@@ -78,6 +78,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .modal{position:fixed;inset:0;background:rgba(5,8,7,.78);display:none;z-index:30;padding:18px;overflow:auto}
 .modal.on{display:block}
 .pjgrid{display:grid;grid-template-columns:380px 1fr 320px;gap:18px;padding:14px 18px 18px}#pjGrid{width:360px;height:360px;border-radius:10px;cursor:crosshair;margin:8px 0;display:block}.pjd div{padding:3px 0}.pjd .ok{color:var(--good)}.pjd .miss{color:var(--bad)}.pjteam{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}.pjp{text-align:left;padding:5px 9px;min-height:0;height:auto;flex:none;display:block;width:100%}.pjp small{display:block;color:var(--mute)}.pjp.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.pjp.on small{color:#3a2410}
+#built .built{max-width:560px;margin:5vh auto}#cxAll{margin-left:auto}.builtc canvas{display:block;width:100%}.builtb{padding:14px 18px 18px}.builtb h2{font-size:24px;margin:2px 0 8px}.builtb h2 small{font-size:14px;color:#f2c46b;font-weight:600;margin-left:6px}.builtb .note{margin:0}.builtb ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.5}.builtf{border-left:3px solid var(--fire);background:var(--panel2);border-radius:0 10px 10px 0;padding:10px 13px;margin:12px 0}.builtf[hidden]{display:none}.builtf p{margin:4px 0 0;font-size:14.5px;line-height:1.5}.builta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.builta button{flex:1 1 180px;min-height:44px}#built{z-index:31}@media(max-width:700px){#built{padding:10px}#built .built{margin:0 auto}#cxAll{margin-left:0}}
 #mile .mile{max-width:760px;margin:6vh auto;padding:18px 20px;text-align:left}#mileC{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}#mile h2{font-size:26px;margin:4px 0 8px}#mile p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
 .sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -300,6 +301,8 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 #bRes section{margin-bottom:6px}.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{padding:3px 6px;border-bottom:1px dotted var(--line);vertical-align:middle}.rtab td:first-child{width:26px}.rtab small{display:block;color:var(--mute);font-size:12px}.rtab.fix{table-layout:fixed}.rtab .c1{width:30px}.rtab .c3{width:56px}.rtab .c4{width:120px}.rtab .c5{width:64px}.rtab .c7{width:30px}.rtab td.n small{display:inline}.rtab th{color:var(--mute);font-weight:normal;text-align:left}
 .rin{color:var(--good)}.rout{color:#e0a070}.rup{color:var(--good)}.rdn{color:var(--bad)}.rst{color:var(--mute)}.tier{letter-spacing:1px;font-size:11px;color:#c9a56e;white-space:nowrap}.rkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:900px){.rb{padding:2px 5px;gap:2px 4px;flex-wrap:wrap;min-height:40px}.rb .ri{font-size:13px}.rb .rbar{min-width:20px;height:6px;max-width:none}.rb b{flex-basis:100%;font-size:10.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;text-align:center}.rb .rn{display:none}.rtab{font-size:13px}.rtab td,.rtab th{padding:3px 3px}.rtab .c1{width:26px}.rtab .c3{width:36px}.rtab .c4{width:58px}.rtab .c5{width:40px}.rtab .c7{width:16px}.tier{font-size:8px;letter-spacing:0}}
+#gs{z-index:70}#gs .mfbox{max-width:900px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0;padding:14px 16px}#gs p{margin:8px 0 0;color:#c9c3b0;max-width:68ch}#gs p:empty,#gs [hidden],#inStart [hidden]{display:none!important}#gsForm{padding:14px 2px}#gsName{width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;padding:6px 10px;font-size:16px}#gs #gsTwin{color:#f2b24a}#gsClose{font-size:20px;min-width:44px;min-height:40px}#gs .mfpick img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#0e1512;display:block}
+#inGo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 30px!important}#inGo small{font-size:13px;opacity:.8}.gear .gr2 button{flex:1}@media(max-width:900px){#gs{padding:0}#gs .mfbox{height:100%;border-radius:0;border:0;padding:10px}}
 /* the tabs under the map, their panels, and the one-thing-at-a-time card */
 header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:var(--mute);max-width:190px;line-height:1.25}@media(max-width:1750px){.rb .rn{display:none}}@media(max-width:1600px){header h1{display:none}}.rb .rbar{max-width:70px}.rb b{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.plc.on~.focus{display:none}
 #gearBtn{font-size:18px;padding:4px 11px}.gear{position:absolute;right:8px;top:calc(100% + 6px);width:290px;display:none;flex-direction:column;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.6);z-index:50}.gear.on{display:flex}.gear label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.gear select{max-width:165px}.gl{margin:0;font-size:13px;color:var(--mute)}.gl.warn{color:#f0a988}.gr{display:flex;gap:10px;align-items:center}
@@ -332,6 +335,11 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 .cxseat.speaking b,.cxseat:hover b,.cxseat:focus-visible b{background:#ffcf80;color:#302011}
 .cxbub{top:8px;left:50%;transform:translateX(-50%);width:min(520px,74%);max-height:38%;overflow:auto}
 .cxbub button{padding:3px 9px;margin-left:8px;min-height:26px;font-size:13px;background:#52391f;color:#fff4d8}
+/* the choice, by the fire, once everyone has spoken */
+.cxpick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92%);max-height:96%;overflow:auto;box-sizing:border-box;z-index:3;background:#17211cf2;border:1px solid var(--fire);border-radius:16px;padding:14px 16px;box-shadow:0 8px 34px #000a}.cxpick[hidden]{display:none}.cxpick>b{font-size:18px}.cxpick p{margin:4px 0 8px;font-size:14px;line-height:1.4;color:#d9d2bd}.cxpa{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:600;color:var(--good)}.cxpa .cxbar{flex:1;width:auto}.cxpa [hidden]{display:none}
+#cxPickB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cxPickB .cxch{margin:0;min-height:48px}#cxPickB .cxch.big,#cxPickB .cxch.wh{grid-column:1/-1}#cxPickB .cxch.big{text-align:center;font-size:19px;font-weight:700;padding:12px;background:var(--fire);border-color:#ffd99a;color:#20140a}#cxPickB .cxch.big small{color:#3b2712;font-size:13px;font-weight:400}#cxPickB .cxch.big:not(:disabled){animation:cxglow 1.8s ease-in-out infinite}#cxPickB .cxch.big:disabled{background:var(--panel2);color:var(--ink);border-color:var(--line);opacity:.8}#cxPickB .cxch.big:disabled small{color:#f0c27a}#cxPickB .cxch.wh{min-height:44px;text-align:center;background:#2a2f45;border-color:#8a7ad0}
+@keyframes cxglow{50%{box-shadow:0 0 22px 4px #f2a43a99}}.choose #cxSeats,.choose #cxMid{opacity:.35;pointer-events:none}.choose #lHero{filter:brightness(.6)}
+.cxtopic.ask{border-color:var(--fire);background:#2f2718}.cxtopic.ask:hover{background:#43341c}@media(max-width:900px){.cxgrid.idle>.cxcol:first-child{order:0}.cxgrid.idle .cxcol{border-top:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){#cxPickB .cxch.big{animation:none!important}}
 @media(max-width:600px){.cxseat b{padding:2px 4px}.cxseat::before{width:37px;height:53px}.cxbub{font-size:13px;width:92%;padding:7px 11px;line-height:1.35}.cxscene.crowd{height:clamp(440px,60vh,560px)}.crowd .cxseat.quiet small{display:none}.crowd .cxseat b{font-size:10.5px}.crowd .cxseat{min-width:0}.crowd .cxseat::before{width:34px;height:40px}}
 </style>
 </head>
@@ -348,8 +356,9 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <label>Show on the map <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></label>
     <label>Language <select class="langSel" aria-label="Language" title="Language / Langue / Taal"></select></label>
     <div class="gr"><button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume"></div>
-    <details class="keys"><summary>Mouse and keys</summary><dl><dt>Left click</dt><dd>Select a person, or send the selected people there</dd><dt>Left drag</dt><dd>Select several people</dd><dt>Right click</dt><dd>What can be done here, and what the land holds</dd><dt>Right drag, or arrow keys</dt><dd>Move the view</dd><dt>Wheel</dt><dd>Zoom</dd><dt>Esc</dt><dd>Select nobody</dd><dt>On a phone</dt><dd>Tap to select or send, drag to move the view, hold for the menu</dd></dl></details>
-    <button id="toPlanet">Planet</button>
+    <details class="keys"><summary>Mouse and keys</summary><dl><dt>Left click</dt><dd>Select a person. Click empty ground to unselect</dd><dt>Left drag, or arrow keys</dt><dd>Move the view</dd><dt>Shift + left drag</dt><dd>Select several people</dd><dt>Right click</dt><dd>Send the selected people, and see what the land holds</dd><dt>Wheel</dt><dd>Zoom</dd><dt>Esc</dt><dd>Select nobody</dd><dt>On a phone</dt><dd>Tap to select, drag to move the view, hold for the menu</dd></dl></details>
+    <div class="gr gr2"><button id="gSave" title="Ctrl + S">Save game</button><button id="gLoad">Saved games</button></div>
+    <div class="gr gr2"><button id="toPlanet">Planet</button><button id="gNew">New game</button></div>
   </div>
 </header>
 <div class="game">
@@ -388,7 +397,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 <div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">
   <canvas id="inCanvas" aria-hidden="true"></canvas><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
   <button id="inSkip" hidden>Skip intro</button>
-  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><p><select class="langSel" aria-label="Language" style="font-size:14px"></select></p><div class="row"><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button></div></div>
+  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><p><select class="langSel" aria-label="Language" style="font-size:14px"></select></p><div class="row"><button class="primary" id="inGo" hidden><span id="inGoB"></span><small id="inGoS"></small></button><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button><button id="inGames" hidden>Saved games</button></div></div>
   <div id="inChoice" hidden><div class="inBox">
     <h2>A few stand up. The rest look away.</h2><p class="inQ">Who do you follow?</p>
     <div class="inCards">
@@ -439,11 +448,17 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div id="pfPick"><div id="pfList" class="mflist"></div><div class="mffile"><span>For another device or a friend:</span><button id="pfOut">Copy them all to a file</button><button id="pfIn">Add from a file</button><input type="file" id="pfFile" accept=".json,application/json" hidden></div></div>
   <div class="mfbot"><span class="spacer"></span><button id="pfCancel">Cancel</button><button id="pfGo" class="primary"></button></div>
 </div></div>
+<div class="modal" id="gs" role="dialog" aria-modal="true" aria-labelledby="gsTitle"><div class="mfbox">
+  <div class="mftop"><h2 id="gsTitle"></h2><button id="gsClose" title="close">✕</button></div><p id="gsNote" role="status"></p>
+  <div id="gsForm" class="mfform"><label for="gsName">Name</label><input id="gsName" type="text" maxlength="60" autocomplete="off"><p id="gsTwin" role="status"></p></div>
+  <div id="gsList" class="mflist"></div>
+  <div class="mfbot"><button id="gsNew">New game</button><span class="spacer"></span><button id="gsCancel">Cancel</button><button id="gsGo" class="primary"></button></div>
+</div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">
-    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="lClose">Close</button></div>
-    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div></div><div id="cxHelp" class="cxhelp"></div>
-    <div class="cxgrid">
+    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="cxAll" title="What most of them agree on is accepted. The rest stays here for you.">Let them settle it all</button><button id="lClose">Close</button></div>
+    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div><div id="cxPick" class="cxpick" hidden><b id="cxPickT"></b><p id="cxPickQ"></p><div class="cxpa"><span id="cxPickA"></span><span class="cxbar"><i id="cxPickW"></i></span></div><div id="cxPickB"></div></div></div><div id="cxHelp" class="cxhelp"></div>
+    <div class="cxgrid" id="cxGrid">
       <div class="cxcol"><h3>Laid by the fire</h3><div id="cxTopics"></div><h3 style="margin-top:12px">In the basket</h3><p class="note" style="margin:0 0 6px">What the band holds. Pick one to wonder what else it could be good for.</p><div id="cxBasket" class="cxbasket"></div></div>
       <div class="cxcol"><div class="cxsaidh"><h3>What is being said</h3><span class="spacer"></span><span class="note" id="cxAgreeT"></span><span class="cxbar"><i id="cxAgree"></i></span></div><div id="cxLog" class="cxlog"></div><button class="primary" id="cxNext">Let the next one speak</button></div>
       <div class="cxcol"><h3>The band decides</h3><div id="cxChoices"></div><div class="cxwh"><button id="cxWhisper"></button><span class="note" id="cxWhNote"></span></div></div>
@@ -457,6 +472,8 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div><h3>Who works on it</h3><div id="pjTeam" class="pjteam"></div><button class="primary" id="pjGo" style="margin-top:10px;width:100%">Begin the work</button></div></div></div></div>
 <div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button></div></div>
 
+<div class="modal" id="built" role="dialog" aria-modal="true" aria-labelledby="builtT"><div class="sheet built"><div class="builtc"><canvas id="builtC"></canvas></div><div class="builtb"><p class="note" id="builtS"></p><h2><span id="builtT"></span> <small id="builtK"></small></h2><ul id="builtL"></ul><p class="note">What it takes</p><div class="shneed" id="builtN"></div><div id="builtF" class="builtf"><b>From real prehistory</b><p id="builtFT"></p></div><div class="builta"><button class="primary" id="builtGo">Choose where to build it</button><button id="builtNo">Later</button></div></div></div></div>
+
 <div class="modal" id="kiln">
   <div class="sheet">
     <div class="shead"><h2>Fire pits and kilns <span id="kWho" class="who"></span></h2><span class="note">Design where the fire sits, what holds its heat and how air is pushed through it. Then fire it with something inside. The physics is fixed: clay needs 600 °C, copper runs at 1085 °C.</span><span class="spacer"></span><button id="kClose" class="primary">Done</button></div>
@@ -468,6 +485,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
+const BUILD = '2e5c2b44e659';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
@@ -765,6 +783,7 @@ const I18N = {"fr":{
 "Became the band's {}.": "Est devenu(e) le/la {} de la bande.",
 "Became the partner of {}.": "Est devenu(e) le/la partenaire de {}.",
 "Beer, sourdough, feasts": "Bière, levain, festins",
+"Before the game was updated": "Avant la mise à jour du jeu",
 "Begin": "Commencer",
 "Begin the work": "Commencer le travail",
 "Being built": "En construction",
@@ -1006,6 +1025,7 @@ const I18N = {"fr":{
 "Container, slow tinder": "Contenant, amadou lent",
 "Containers": "Contenants",
 "Contests": "Concours",
+"Continue": "Continuer",
 "Controlled burns": "Brûlis contrôlés",
 "Cooking": "Cuisine",
 "Cooking doubles starch energy": "La cuisson double l'énergie de l'amidon",
@@ -1985,6 +2005,7 @@ const I18N = {"fr":{
 "Nettle patch": "Massif d'orties",
 "Nettle stems": "Tiges d'ortie",
 "New design · peak about": "Nouvelle conception · pic vers",
+"New game": "Nouvelle partie",
 "Newgrange": "Newgrange",
 "News from {}": "Des nouvelles de {}",
 "Next council": "Prochain conseil",
@@ -2010,6 +2031,7 @@ const I18N = {"fr":{
 "No plan yet. Put a storage corner inside a shelter: straw, food and finds stay dry there.": "Pas encore de plan. Mettez un coin de rangement dans un abri : paille, nourriture et trouvailles y restent au sec.",
 "No real wood: a straight fibrous trunk. The fronds thatch roofs and weave baskets, the fibres twist into strong cord and make tinder.": "Pas de vrai bois : un tronc droit et fibreux. Les palmes couvrent les toits et se tressent en paniers, les fibres se tordent en corde solide et font de l'amadou.",
 "No river near the camp.": "Pas de rivière près du camp.",
+"No saved game yet.": "Aucune partie sauvegardée pour l'instant.",
 "No shelter stands here. Lay one out at the workbench, and bring it to the council.": "Aucun abri ici. Dessinez-en un à l'établi et présentez-le au conseil.",
 "No single invention starts a new age. Your people are described by how they live and by what they are strong in.": "Aucune invention seule n'ouvre un nouvel âge. Vos gens se décrivent par leur façon de vivre et par ce en quoi ils sont forts.",
 "No topics left tonight": "Plus de sujets ce soir",
@@ -2052,7 +2074,7 @@ const I18N = {"fr":{
 "Nobody remembers how it was made.": "Personne ne se souvient de comment c'était fait.",
 "Nobody sleeps under a roof": "Personne ne dort sous un toit",
 "Nobody starves alone": "Personne ne meurt de faim seul",
-"Nobody survived. Reload the page to try another valley.": "Personne n'a survécu. Rechargez la page pour essayer une autre vallée.",
+"Nobody survived. Try another valley, or go back to a moment you saved.": "Personne n'a survécu. Essayez une autre vallée, ou revenez à un moment que vous avez sauvegardé.",
 "Nobody suspects a thing.": "Personne ne se doute de rien.",
 "Nobody uses it. A drawing in the dirt fades if nobody remembers it.": "Personne ne l'utilise. Un dessin dans la terre s'efface si personne ne s'en souvient.",
 "Nobody yet. Experience in a kind of work may make someone see further one day.": "Personne encore. L'expérience d'un type de travail peut un jour faire voir plus loin à quelqu'un.",
@@ -2158,6 +2180,7 @@ const I18N = {"fr":{
 "Open to the west wind": "Exposé au vent d'ouest",
 "Open top": "Dessus ouvert",
 "Open {}'s card": "Ouvrir la fiche de {}",
+"Opening the game…": "Ouverture de la partie…",
 "Opens the fire pit and kiln designer.": "Ouvre le concepteur de foyers et de fours.",
 "Ordered": "Ordonné",
 "Orders": "Ordres",
@@ -2219,6 +2242,8 @@ const I18N = {"fr":{
 "Pesse canoe, 10,000 years ago": "Pirogue de Pesse, il y a 10 000 ans",
 "Philosophical questioning": "Questionnement philosophique",
 "Philosophy": "Philosophie",
+"Pick a game to go on with it.": "Choisissez une partie pour la reprendre.",
+"Pick a game to go on with it. The one you are playing is saved first.": "Choisissez une partie pour la reprendre. Celle que vous jouez est d'abord sauvegardée.",
 "Pick a kind of thing on the left and click the ground to place it.": "Choisissez un type d'objet à gauche et cliquez au sol pour le placer.",
 "Pick a region": "Choisissez une région",
 "Pick a stretch of river.": "Choisissez un tronçon de rivière.",
@@ -2380,6 +2405,10 @@ const I18N = {"fr":{
 "Rubbed on stone it smooths. With a hole, a cord could pass through it.": "Frotté sur une pierre, il se polit. Avec un trou, une corde pourrait passer au travers.",
 "Runners, logs, many people": "Patins, rondins, beaucoup de monde",
 "Runny glue. You know this.": "Colle liquide. Vous connaissez.",
+"Save game": "Sauvegarder",
+"Save this game": "Sauvegarder cette partie",
+"Saved by itself": "Sauvegarde automatique",
+"Saved games": "Parties sauvegardées",
 "SELECT": "CHOISIR",
 "Sabre-toothed cat": "Félin à dents de sabre",
 "Saddened by a death in the band.": "Attristé par un décès dans la bande.",
@@ -2733,6 +2762,7 @@ const I18N = {"fr":{
 "The best places are on the other side.": "Les meilleurs endroits sont de l'autre côté.",
 "The best tinder, and it carries a glowing ember for a day when camp moves.": "Le meilleur amadou, et il garde une braise rougeoyante pendant une journée quand le camp se déplace.",
 "The bow is not strung yet.": "L'arc n'est pas encore tendu.",
+"The browser could not keep the game: its storage is full or switched off.": "Le navigateur n'a pas pu garder la partie : son stockage est plein ou désactivé.",
 "The browser could not keep the method: its storage is full or switched off.": "Le navigateur n'a pas pu garder la méthode : son stockage est plein ou désactivé.",
 "The children cry for food at night.": "Les enfants pleurent de faim la nuit.",
 "The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.": "Le clan a un feu, quelques outils de pierre et de bois, et des anciens qui se souviennent. Observez vos gens un moment, puis réunissez le conseil quand vous êtes prêt. Surveillez la pluie : la vieille vallée s'assèche.",
@@ -2798,6 +2828,7 @@ const I18N = {"fr":{
 "The frame still falls over. With nothing to tie it, it takes five poles leaning together.": "La charpente tombe encore. Sans rien pour lier, il faut cinq perches appuyées ensemble.",
 "The frame still falls over: take the lashing and tap where the tops meet.": "La charpente tombe encore : prenez la ligature et touchez l'endroit où les sommets se rejoignent.",
 "The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.": "L'amadouvier est encore dur et brut. Son cœur tendre, séché et pilé, prend bien mieux les étincelles.",
+"The game is saved.": "La partie est sauvegardée.",
 "The gatherers fetch what is missing.": "Les cueilleurs vont chercher ce qui manque.",
 "The great work": "La grande œuvre",
 "The green stone gave up its metal: {} lump{} of copper ran together in the charcoal.": "La pierre verte a livré son métal : {} morceau{} de cuivre se sont rassemblés dans le charbon de bois.",
@@ -2908,6 +2939,7 @@ const I18N = {"fr":{
 "There is little left to pick.": "Il reste peu à cueillir.",
 "There is little to pick here.": "Il y a peu à cueillir ici.",
 "There is no cord to lash the tops of {}. It stands, but it will sway in a storm.": "Il n'y a pas de corde pour lier les sommets de la charpente ({}). Ça tient, mais ça bougera dans la tempête.",
+"There is no game to save yet.": "Il n'y a pas encore de partie à sauvegarder.",
 "There is no good ground for it near the fire.": "Il n'y a pas de bon terrain près du feu.",
 "There is no method to save yet: lay something on the bench first.": "Il n'y a pas encore de méthode à enregistrer : posez d'abord quelque chose sur l'établi.",
 "There is no side to cover yet: it takes at least two poles next to each other.": "Il n'y a pas encore de côté à couvrir : il faut au moins deux perches voisines.",
@@ -2973,8 +3005,11 @@ const I18N = {"fr":{
 "Things you made": "Ce que vous avez fabriqué",
 "Things your people made": "Ce que vos gens ont fabriqué",
 "Thinking about {} question (\"{}\"),": "Réfléchit à la question de {} (« {} »),",
+"This browser does not let the game keep anything.": "Ce navigateur ne permet pas au jeu de garder quoi que ce soit.",
 "This file holds no methods from this game.": "Ce fichier ne contient pas de méthodes de ce jeu.",
 "This file is too big to be a methods file.": "Ce fichier est trop gros pour être un fichier de méthodes.",
+"This game could not be opened.": "Cette partie n'a pas pu être ouverte.",
+"This game was saved by a newer version. Reload the page to get that version.": "Cette partie a été sauvegardée par une version plus récente. Rechargez la page pour obtenir cette version.",
 "This method has too many pieces to be saved.": "Cette méthode a trop d'éléments pour être enregistrée.",
 "This one is heavy.": "Celui-ci est lourd.",
 "This one is poor at it.": "Celui-ci s'y prend mal.",
@@ -3288,9 +3323,13 @@ const I18N = {"fr":{
 "Year 1": "Année 1",
 "Year {} · {}, day {} of 5 · {}": "Année {} · {}, jour {} sur 5 · {}",
 "Year {} · {}, days {}–{} · {}": "Année {} · {}, jours {}–{} · {}",
+"Year {}, {}": "Année {}, {}",
+"Year {}, {} · {} people": "Année {}, {} · {} personnes",
 "Year {}. Global air CO₂ {} ppm.": "Année {}. CO₂ mondial dans l'air : {} ppm.",
 "You already have all the methods in this file.": "Vous avez déjà toutes les méthodes de ce fichier.",
+"You already saved a game with this name. Saving replaces it.": "Vous avez déjà une partie sauvegardée sous ce nom. Sauvegarder la remplace.",
 "You already saved a method with this name here. Saving replaces it.": "Vous avez déjà enregistré une méthode sous ce nom dans cette catégorie. L'enregistrer la remplacera.",
+"You can come back to this moment whenever you like. The game also saves itself every few seconds.": "Vous pourrez revenir à ce moment quand vous voudrez. Le jeu se sauvegarde aussi tout seul toutes les quelques secondes.",
 "You chose these builders.": "Vous avez choisi ces bâtisseurs.",
 "You do not have that much of it.": "Vous n'en avez pas autant.",
 "You do not have that.": "Vous n'avez pas ça.",
@@ -3316,6 +3355,7 @@ const I18N = {"fr":{
 "Your last {} broke after {} uses.": "Votre dernier {} a cassé après {} utilisations.",
 "Your people": "Vos gens",
 "Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.": "Vos gens ramassent déjà d'eux-mêmes nourriture, branches et pierres. Touchez quelqu'un pour suivre ce qu'il fait.",
+"Your people are where you left them.": "Vos gens sont là où vous les avez laissés.",
 "Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).": "Vos gens ne peuvent pas y aller : une rivière barre le passage. Trouvez un gué peu profond, ou construisez une traversée (clic droit sur la rivière).",
 "Your people cannot reach this bank yet.": "Vos gens ne peuvent pas encore atteindre cette rive.",
 "Your people carried fire home from the wildfire.": "Vos gens ont rapporté le feu de l'incendie.",
@@ -3331,6 +3371,7 @@ const I18N = {"fr":{
 "Your plans": "Vos plans",
 "Your quiet nudge turns one person. It comes back slowly, and someone might feel it.": "Votre petit coup de pouce discret influence une personne. Il se recharge lentement, et quelqu'un pourrait le sentir.",
 "Your region runs tile by tile. Neighbouring regions run as one aggregated cell each, through the same interface a remote player would use later.": "Votre région est simulée case par case. Les régions voisines tournent chacune comme une seule cellule agrégée, via la même interface qu'utiliserait plus tard un joueur à distance.",
+"Your saved games": "Vos parties sauvegardées",
 "Your saved methods": "Vos méthodes enregistrées",
 "Your strength to whisper comes back slowly. Wait a few days.": "Votre force de murmurer revient lentement. Attendez quelques jours.",
 "Your word for it": "Votre mot pour ça",
@@ -6152,35 +6193,97 @@ const I18N = {"fr":{
 "Water has eaten it out of the pale rock.": "L'eau l'a rongée dans la roche claire.",
 "The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Ici la roche est claire, et la pluie la ronge lentement. Un tel terrain peut cacher des grottes.",
 "Right-click any place on the map and choose “Look at this place”.": "Clic droit sur un endroit de la carte, puis « Regarder cet endroit ».",
-"Left-click selects a person, a drag selects several, and a click on the ground sends them there. Right-click a person or a place for what you can do there and what it holds.": "Un clic gauche sélectionne une personne, un cadre en sélectionne plusieurs, et un clic sur le sol les y envoie. Clic droit sur une personne ou un lieu pour voir ce que vous pouvez y faire et ce qu'il contient.",
 "{} people selected": "{} personnes sélectionnées",
 "{} people walk over there.": "{} personnes marchent jusque là-bas.",
 "{} people go to fetch {}.": "{} personnes vont chercher : {}.",
 "They will go once time runs again (press 1×).": "Ils partiront quand le temps reprendra (appuyez sur 1×).",
 "{} people will {} here every day, and get better at it.": "{} personnes viendront ici chaque jour ({}) et progresseront.",
-"{} comes back to camp.": "{} revient au camp.",
-"{} people come back to camp.": "{} personnes reviennent au camp.",
 "{} people come to help.": "{} personnes viennent aider.",
 "Hold your finger on the ground to see what this place holds.": "Gardez le doigt sur le sol pour voir ce que contient cet endroit.",
-"Right-click the ground to see what this place holds. Drag with the left button to select people.": "Clic droit sur le sol pour voir ce que contient cet endroit. Glissez avec le bouton gauche pour sélectionner des gens.",
 "Mouse and keys": "Souris et touches",
 "Left click": "Clic gauche",
-"Left drag": "Glisser à gauche",
 "Right click": "Clic droit",
-"Right drag, or arrow keys": "Glisser à droite, ou flèches",
 "Wheel": "Molette",
 "Esc": "Échap",
 "On a phone": "Sur téléphone",
-"Select a person, or send the selected people there": "Sélectionner une personne, ou envoyer là les personnes sélectionnées",
 "Select several people": "Sélectionner plusieurs personnes",
-"What can be done here, and what the land holds": "Ce qu'on peut faire ici, et ce que contient le terrain",
 "Move the view": "Déplacer la vue",
 "Zoom": "Zoomer",
 "Select nobody": "Ne sélectionner personne",
-"Tap to select or send, drag to move the view, hold for the menu": "Touchez pour sélectionner ou envoyer, glissez pour déplacer la vue, maintenez pour le menu",
 "The ground is too wet to camp there. Pick a drier place.": "Le sol est trop mouillé pour camper là. Choisissez un endroit plus sec.",
 "They are already as close to the water as they can camp and stay dry.": "Ils campent déjà aussi près de l'eau que possible en restant au sec.",
-"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche."
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche.",
+"The council accepted {}'s {}: {} of {} agreed. Open Buildings and press Build.": "Le conseil a accepté la proposition de {0} ({1}) : {2} sur {3} étaient d'accord. Ouvrez Constructions et appuyez sur Construire.",
+"Accepted. It is ready to build, now or later from the Buildings list.": "Accepté. On peut le construire maintenant, ou plus tard depuis la liste des constructions.",
+"Choose where to build it": "Choisir où le construire",
+"Pick the spot on the map.": "Choisissez l'endroit sur la carte.",
+"The council agreed. Open Buildings and press Build.": "Le conseil est d'accord. Ouvrez Constructions et appuyez sur Construire.",
+"The council agreed. The makers take it up.": "Le conseil est d'accord. Les artisans s'y mettent.",
+"Under other tabs": "Dans les autres onglets",
+"ready to build": "prêt à construire",
+"Bring to the council": "Présenter au conseil",
+"Not brought to the council yet.": "Pas encore présenté au conseil.",
+"The rain still comes in, so nobody could sleep dry in it. Cover every side first.": "La pluie entre encore, donc personne n'y dormirait au sec. Couvrez d'abord tous les côtés.",
+"It does not stand yet. Give the red pieces something to rest on first.": "Ça ne tient pas encore. Donnez d'abord un appui aux pièces rouges.",
+"The council agreed. They do it this way from now on.": "Le conseil est d'accord. Ils font ainsi désormais.",
+"Let them settle it all": "Les laisser tout régler",
+"What most of them agree on is accepted. The rest stays here for you.": "Ce que la plupart approuvent est accepté. Le reste vous attend ici.",
+"They agreed on {} thing.": "Ils se sont mis d'accord sur {} chose.",
+"They agreed on {} things.": "Ils se sont mis d'accord sur {} choses.",
+"They agreed on {} thing. Open Buildings and press Build.": "Ils se sont mis d'accord sur {} chose. Ouvrez Constructions et appuyez sur Construire.",
+"They agreed on {} things. Open Buildings and press Build.": "Ils se sont mis d'accord sur {} choses. Ouvrez Constructions et appuyez sur Construire.",
+"They did not agree on anything tonight.": "Ils ne se sont mis d'accord sur rien ce soir.",
+"Nothing special lies inside, so it is a home: people sleep in it.": "Rien de particulier à l'intérieur : c'est une maison, on y dort.",
+"Dry grass and plants lie inside, so it is a barn. What lies under the roof stays out of the rain, and grass that stays dry does not rot.": "Il y a de l'herbe sèche et des plantes à l'intérieur : c'est une grange. Ce qui est sous le toit reste à l'abri de la pluie, et l'herbe qui reste sèche ne pourrit pas.",
+"Firewood lies inside, so it is a wood store. Wood that stays dry burns without smoke.": "Il y a du bois à l'intérieur : c'est une réserve de bois. Le bois qui reste sec brûle sans fumée.",
+"Food lies inside, so it is a food store. Under a good roof it keeps for longer.": "Il y a de la nourriture à l'intérieur : c'est un garde-manger. Sous un bon toit, elle se garde plus longtemps.",
+"Food hangs beside a fire, so it is a smokehouse. In the smoke, food keeps much longer.": "De la nourriture pend à côté d'un feu : c'est un fumoir. Dans la fumée, elle se garde bien plus longtemps.",
+"Jars stand inside, so it is a store house. What lies beside a jar takes less room.": "Il y a des jarres à l'intérieur : c'est un entrepôt. Ce qui est posé à côté d'une jarre prend moins de place.",
+"A fire burns inside, so it is a fire house. Under a roof the rain cannot put it out.": "Un feu brûle à l'intérieur : c'est une maison du feu. Sous un toit, la pluie ne peut pas l'éteindre.",
+"Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.": "Il y a des pierres à l'intérieur : c'est une réserve de pierres. Elles sont à portée de main de ceux qui font les outils.",
+"Tools lie inside, so it is a workshop. The makers work better here.": "Il y a des outils à l'intérieur : c'est un atelier. Les artisans y travaillent mieux.",
+"Clay lies inside, so it is a pottery. Those who shape it work better here.": "Il y a de l'argile à l'intérieur : c'est une poterie. Ceux qui la façonnent y travaillent mieux.",
+"Hides lie inside, so it is a hide house. Those who work on them do it better here.": "Il y a des peaux à l'intérieur : c'est une maison des peaux. Ceux qui les travaillent le font mieux ici.",
+"Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.": "Il y a des armes à l'intérieur : c'est la loge des chasseurs. Ils chassent mieux quand leurs armes restent au sec.",
+"Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.": "Il y a de quoi faire de la musique à l'intérieur : c'est une maison des chants. Le soir, on y apprend des chants et des histoires.",
+"Bones and colours lie inside, so it is a spirit house. On evenings here, people think about what they cannot see.": "Il y a des os et des couleurs à l'intérieur : c'est une maison des esprits. Le soir, on y pense à ce qu'on ne peut pas voir.",
+"Healing plants lie inside, so it is a house for the healers. On evenings here, people learn about healing.": "Il y a des plantes qui soignent à l'intérieur : c'est la maison des guérisseurs. Le soir, on y apprend à soigner.",
+"About 11,300 years ago, people at Dhra’ in Jordan built stores for wild grain. The floor was raised, so that air could pass under it and mice stayed out. They did this before anyone there farmed.": "Il y a environ 11 300 ans, à Dhra’ en Jordanie, on construisait des greniers pour les grains sauvages. Le plancher était surélevé : l'air passait dessous et les souris restaient dehors. Personne n'y cultivait encore la terre.",
+"About 9,200 years ago, people at Norje Sunnansund in Sweden fermented large amounts of fish to keep it, without any salt. Some 200,000 fish bones were found there.": "Il y a environ 9 200 ans, à Norje Sunnansund en Suède, on faisait fermenter de grandes quantités de poisson pour le garder, sans sel. On y a trouvé quelque 200 000 arêtes.",
+"At Barnham in England, people made fire about 400,000 years ago by striking pyrite on flint. It is the oldest fire-making found so far.": "À Barnham en Angleterre, on allumait du feu il y a environ 400 000 ans en frappant de la pyrite sur du silex. C'est la plus ancienne trace connue de feu allumé par l'homme.",
+"At Schöningen in Germany, hunters left wooden spears beside a lake about 200,000 years ago. They had hunted more than 50 horses there.": "À Schöningen en Allemagne, des chasseurs ont laissé des lances en bois au bord d'un lac il y a environ 200 000 ans. Ils y avaient chassé plus de 50 chevaux.",
+"The oldest needles with an eye come from Denisova Cave in Siberia. They are about 40,000 years old.": "Les plus anciennes aiguilles à chas viennent de la grotte de Denisova, en Sibérie. Elles ont environ 40 000 ans.",
+"The oldest known pots come from Xianrendong Cave in China. They are about 20,000 years old, thousands of years older than farming.": "Les plus anciens pots connus viennent de la grotte de Xianrendong, en Chine. Ils ont environ 20 000 ans, des milliers d'années de plus que l'agriculture.",
+"At Blombos Cave in South Africa, people mixed paint in two big sea shells about 100,000 years ago: red ochre, charcoal and crushed seal bone.": "À la grotte de Blombos, en Afrique du Sud, on mélangeait de la peinture dans deux grands coquillages il y a environ 100 000 ans : ocre rouge, charbon de bois et os de phoque écrasés.",
+"A flute from Hohle Fels cave in Germany is about 40,000 years old. It is made of a vulture’s wing bone and has five finger holes.": "Une flûte de la grotte de Hohle Fels, en Allemagne, a environ 40 000 ans. Elle est faite dans un os d'aile de vautour et a cinq trous pour les doigts.",
+"About 15,000 years ago, people at Taforalt in Morocco buried a young man with ephedra, a plant that can slow bleeding.": "Il y a environ 15 000 ans, à Taforalt au Maroc, on a enterré un jeune homme avec de l'éphédra, une plante qui peut ralentir les saignements.",
+"Neanderthals already twisted cord. A piece found at Abri du Maras in France is more than 40,000 years old: three strands of inner bark, twisted together.": "Les Néandertaliens tordaient déjà de la corde. Un morceau trouvé à l'Abri du Maras, en France, a plus de 40 000 ans : trois brins d'écorce intérieure tordus ensemble.",
+"The oldest known wooden structure is at Kalambo Falls in Zambia: two logs, notched to fit together, about 476,000 years ago. That is before our own species existed.": "La plus ancienne structure en bois connue est aux chutes de Kalambo, en Zambie : deux troncs entaillés pour s'emboîter, il y a environ 476 000 ans. Notre espèce n'existait pas encore.",
+"At Border Cave in South Africa, people slept on beds of grass about 200,000 years ago. They laid the grass on ash, which may have kept crawling insects away.": "À Border Cave, en Afrique du Sud, on dormait sur des lits d'herbe il y a environ 200 000 ans. L'herbe était posée sur de la cendre, qui éloignait peut-être les insectes rampants.",
+"About 23,000 years ago, people lived in brush huts beside the Sea of Galilee. They slept on grass, laid out around a fire in the middle.": "Il y a environ 23 000 ans, des gens vivaient dans des huttes de branchages au bord du lac de Tibériade. Ils dormaient sur de l'herbe, étalée autour d'un feu au milieu.",
+"People also built with bones. At Mezhyrich in Ukraine, they made shelters of mammoth bones about 18,000 years ago.": "On construisait aussi avec des os. À Mezhyrich, en Ukraine, on a fait des abris en os de mammouth il y a environ 18 000 ans.",
+"One of the oldest houses in Britain stood at Star Carr more than 10,000 years ago. It was round, 3.5 metres wide, with a soft floor of reeds.": "L'une des plus anciennes maisons de Grande-Bretagne se trouvait à Star Carr il y a plus de 10 000 ans. Elle était ronde, large de 3,5 mètres, avec un sol moelleux de roseaux.",
+"The council agreed. {} thought it up.": "Le conseil est d'accord. L'idée vient de {}.",
+"It is only a frame for now. With more cover, people could sleep in it.": "Ce n'est qu'une charpente pour l'instant. Mieux couverte, on pourrait y dormir.",
+"One person can sleep here.": "Une personne peut y dormir.",
+"{} people can sleep here.": "{} personnes peuvent y dormir.",
+"No rain comes in.": "La pluie n'entre pas.",
+"Rain comes in.": "La pluie entre.",
+"It keeps out {}% of the rain.": "Elle arrête {} % de la pluie.",
+"The wind can blow in at the open side, so turn that side away from it.": "Le vent peut entrer par le côté ouvert : tournez ce côté à l'abri.",
+"From real prehistory": "De la vraie préhistoire",
+"Show the next one": "Voir la suivante",
+"Next ▶": "Suivant ▶",
+"To the choice": "Passer au choix",
+"Everyone has spoken. The choice is yours, by the fire.": "Tout le monde a parlé. À vous de choisir, près du feu.",
+"Whisper to someone who does not agree": "Murmurer à quelqu'un qui n'est pas d'accord",
+"Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.": "Un clic gauche sélectionne une personne, Maj et glisser en sélectionnent plusieurs, et un clic sur le sol vide désélectionne. Clic droit sur une personne ou un lieu pour voir ce que vous pouvez y faire et ce qu'il contient.",
+"Right-click the ground to see what this place holds. Hold Shift and drag to select several people.": "Clic droit sur le sol pour voir ce que contient cet endroit. Maintenez Maj et glissez pour sélectionner plusieurs personnes.",
+"Select a person. Click empty ground to unselect": "Sélectionner une personne. Cliquez sur le sol vide pour désélectionner",
+"Left drag, or arrow keys": "Glisser à gauche, ou flèches",
+"Shift + left drag": "Maj + glisser à gauche",
+"Send the selected people, and see what the land holds": "Envoyer les personnes sélectionnées, et voir ce que contient le terrain",
+"Tap to select, drag to move the view, hold for the menu": "Touchez pour sélectionner, glissez pour déplacer la vue, maintenez pour le menu"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -6479,6 +6582,7 @@ const I18N = {"fr":{
 "Became the band's {}.": "Werd de {} van de groep.",
 "Became the partner of {}.": "Werd de partner van {}.",
 "Beer, sourdough, feasts": "Bier, zuurdesem, feestmalen",
+"Before the game was updated": "Voor de update van het spel",
 "Begin": "Beginnen",
 "Begin the work": "Aan het werk beginnen",
 "Being built": "In aanbouw",
@@ -6720,6 +6824,7 @@ const I18N = {"fr":{
 "Container, slow tinder": "Houder, trage tondel",
 "Containers": "Houders",
 "Contests": "Wedstrijden",
+"Continue": "Verder spelen",
 "Controlled burns": "Gecontroleerd branden",
 "Cooking": "Koken",
 "Cooking doubles starch energy": "Koken verdubbelt de energie uit zetmeel",
@@ -7699,6 +7804,7 @@ const I18N = {"fr":{
 "Nettle patch": "Brandnetelveld",
 "Nettle stems": "Brandnetelstengels",
 "New design · peak about": "Nieuw ontwerp · piek rond",
+"New game": "Nieuw spel",
 "Newgrange": "Newgrange",
 "News from {}": "Nieuws van {}",
 "Next council": "Volgende raad",
@@ -7724,6 +7830,7 @@ const I18N = {"fr":{
 "No plan yet. Put a storage corner inside a shelter: straw, food and finds stay dry there.": "Nog geen plan. Zet een opberghoek in een schuilplaats: stro, eten en vondsten blijven er droog.",
 "No real wood: a straight fibrous trunk. The fronds thatch roofs and weave baskets, the fibres twist into strong cord and make tinder.": "Geen echt hout: een rechte, vezelige stam. De bladeren dekken daken en vlechten manden, de vezels twijnen tot sterk touw en geven tondel.",
 "No river near the camp.": "Geen rivier bij het kamp.",
+"No saved game yet.": "Nog geen opgeslagen spel.",
 "No shelter stands here. Lay one out at the workbench, and bring it to the council.": "Hier staat geen schuilplaats. Ontwerp er een aan de werkbank en breng hem naar de raad.",
 "No single invention starts a new age. Your people are described by how they live and by what they are strong in.": "Geen enkele uitvinding alleen begint een nieuw tijdperk. Je mensen worden beschreven door hoe ze leven en waar ze sterk in zijn.",
 "No topics left tonight": "Geen onderwerpen meer vanavond",
@@ -7766,7 +7873,7 @@ const I18N = {"fr":{
 "Nobody remembers how it was made.": "Niemand weet nog hoe het gemaakt werd.",
 "Nobody sleeps under a roof": "Niemand slaapt onder een dak",
 "Nobody starves alone": "Niemand verhongert alleen",
-"Nobody survived. Reload the page to try another valley.": "Niemand heeft het overleefd. Laad de pagina opnieuw om een andere vallei te proberen.",
+"Nobody survived. Try another valley, or go back to a moment you saved.": "Niemand heeft het overleefd. Probeer een andere vallei, of ga terug naar een moment dat je hebt opgeslagen.",
 "Nobody suspects a thing.": "Niemand vermoedt iets.",
 "Nobody uses it. A drawing in the dirt fades if nobody remembers it.": "Niemand gebruikt het. Een tekening in het zand vervaagt als niemand het zich herinnert.",
 "Nobody yet. Experience in a kind of work may make someone see further one day.": "Nog niemand. Ervaring in een soort werk kan iemand ooit verder laten kijken.",
@@ -7872,6 +7979,7 @@ const I18N = {"fr":{
 "Open to the west wind": "Open voor de westenwind",
 "Open top": "Open bovenkant",
 "Open {}'s card": "Kaart van {} openen",
+"Opening the game…": "Het spel wordt geopend…",
 "Opens the fire pit and kiln designer.": "Opent de ontwerper voor vuurputten en ovens.",
 "Ordered": "Bevolen",
 "Orders": "Bevelen",
@@ -7933,6 +8041,8 @@ const I18N = {"fr":{
 "Pesse canoe, 10,000 years ago": "Kano van Pesse, 10.000 jaar geleden",
 "Philosophical questioning": "Filosofisch vragen",
 "Philosophy": "Filosofie",
+"Pick a game to go on with it.": "Kies een spel om verder te spelen.",
+"Pick a game to go on with it. The one you are playing is saved first.": "Kies een spel om verder te spelen. Het spel dat je nu speelt, wordt eerst opgeslagen.",
 "Pick a kind of thing on the left and click the ground to place it.": "Kies links een soort ding en klik op de grond om het te plaatsen.",
 "Pick a region": "Kies een streek",
 "Pick a stretch of river.": "Kies een stuk rivier.",
@@ -8094,6 +8204,10 @@ const I18N = {"fr":{
 "Rubbed on stone it smooths. With a hole, a cord could pass through it.": "Op steen gewreven wordt het glad. Met een gat erin kan er een touw door.",
 "Runners, logs, many people": "Sleeplatten, stammen, veel mensen",
 "Runny glue. You know this.": "Lopende lijm. Dit ken je.",
+"Save game": "Spel opslaan",
+"Save this game": "Dit spel opslaan",
+"Saved by itself": "Automatisch opgeslagen",
+"Saved games": "Opgeslagen spellen",
 "SELECT": "KIEZEN",
 "Sabre-toothed cat": "Sabeltandkat",
 "Saddened by a death in the band.": "Bedroefd door een sterfgeval in de groep.",
@@ -8447,6 +8561,7 @@ const I18N = {"fr":{
 "The best places are on the other side.": "De beste plekken liggen aan de overkant.",
 "The best tinder, and it carries a glowing ember for a day when camp moves.": "De beste tondel, en hij draagt een dag lang een gloeiend kooltje als het kamp verhuist.",
 "The bow is not strung yet.": "De boog is nog niet bespannen.",
+"The browser could not keep the game: its storage is full or switched off.": "De browser kon het spel niet bewaren: de opslag is vol of uitgeschakeld.",
 "The browser could not keep the method: its storage is full or switched off.": "De browser kon de methode niet bewaren: de opslag is vol of uitgeschakeld.",
 "The children cry for food at night.": "De kinderen huilen 's nachts van de honger.",
 "The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.": "De clan heeft een vuur, een paar werktuigen van steen en hout, en ouderen die zich dingen herinneren. Kijk een tijdje naar je mensen en roep dan de raad bijeen als je klaar bent. Hou de regen in het oog: de oude vallei droogt uit.",
@@ -8512,6 +8627,7 @@ const I18N = {"fr":{
 "The frame still falls over. With nothing to tie it, it takes five poles leaning together.": "Het geraamte valt nog om. Zonder iets om te binden zijn er vijf palen nodig die tegen elkaar leunen.",
 "The frame still falls over: take the lashing and tap where the tops meet.": "Het geraamte valt nog om: neem het touw en tik waar de toppen samenkomen.",
 "The fungus is still tough and raw. Its soft heart, dried and pounded, catches sparks far better.": "De zwam is nog taai en rauw. Het zachte hart, gedroogd en fijngestampt, vangt vonken veel beter.",
+"The game is saved.": "Het spel is opgeslagen.",
 "The gatherers fetch what is missing.": "De verzamelaars halen wat ontbreekt.",
 "The great work": "Het grote werk",
 "The green stone gave up its metal: {} lump{} of copper ran together in the charcoal.": "De groene steen gaf zijn metaal prijs: {} klomp{} koper vloeide samen in de houtskool.",
@@ -8622,6 +8738,7 @@ const I18N = {"fr":{
 "There is little left to pick.": "Er is weinig meer te plukken.",
 "There is little to pick here.": "Er is hier weinig te plukken.",
 "There is no cord to lash the tops of {}. It stands, but it will sway in a storm.": "Er is geen touw om de toppen vast te binden ({}). Het staat, maar het zal wiebelen in een storm.",
+"There is no game to save yet.": "Er is nog geen spel om op te slaan.",
 "There is no good ground for it near the fire.": "Er is geen goede grond voor bij het vuur.",
 "There is no method to save yet: lay something on the bench first.": "Er is nog geen methode om te bewaren: leg eerst iets op de werkbank.",
 "There is no side to cover yet: it takes at least two poles next to each other.": "Er is nog geen kant om te bedekken: daarvoor zijn minstens twee palen naast elkaar nodig.",
@@ -8687,8 +8804,11 @@ const I18N = {"fr":{
 "Things you made": "Dingen die je maakte",
 "Things your people made": "Dingen die je mensen maakten",
 "Thinking about {} question (\"{}\"),": "Denkt na over de vraag van {} (\"{}\"),",
+"This browser does not let the game keep anything.": "Deze browser laat het spel niets bewaren.",
 "This file holds no methods from this game.": "Dit bestand bevat geen methodes van dit spel.",
 "This file is too big to be a methods file.": "Dit bestand is te groot om een methodebestand te zijn.",
+"This game could not be opened.": "Dit spel kon niet worden geopend.",
+"This game was saved by a newer version. Reload the page to get that version.": "Dit spel is opgeslagen door een nieuwere versie. Herlaad de pagina om die versie te krijgen.",
 "This method has too many pieces to be saved.": "Deze methode heeft te veel onderdelen om te bewaren.",
 "This one is heavy.": "Deze is zwaar.",
 "This one is poor at it.": "Deze is er slecht in.",
@@ -9002,9 +9122,13 @@ const I18N = {"fr":{
 "Year 1": "Jaar 1",
 "Year {} · {}, day {} of 5 · {}": "Jaar {} · {}, dag {} van 5 · {}",
 "Year {} · {}, days {}–{} · {}": "Jaar {} · {}, dagen {}–{} · {}",
+"Year {}, {}": "Jaar {}, {}",
+"Year {}, {} · {} people": "Jaar {}, {} · {} mensen",
 "Year {}. Global air CO₂ {} ppm.": "Jaar {}. Wereldwijd CO₂ in de lucht {} ppm.",
 "You already have all the methods in this file.": "Je hebt alle methodes in dit bestand al.",
+"You already saved a game with this name. Saving replaces it.": "Je hebt al een spel met deze naam opgeslagen. Opslaan vervangt het.",
 "You already saved a method with this name here. Saving replaces it.": "Je hebt in deze categorie al een methode met deze naam bewaard. Bewaren vervangt ze.",
+"You can come back to this moment whenever you like. The game also saves itself every few seconds.": "Je kunt altijd naar dit moment terugkeren. Het spel slaat zichzelf ook om de paar seconden op.",
 "You chose these builders.": "Jij koos deze bouwers.",
 "You do not have that much of it.": "Zoveel heb je er niet van.",
 "You do not have that.": "Dat heb je niet.",
@@ -9030,6 +9154,7 @@ const I18N = {"fr":{
 "Your last {} broke after {} uses.": "Je laatste {} brak na {} keer gebruiken.",
 "Your people": "Je mensen",
 "Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.": "Je mensen verzamelen al uit zichzelf eten, takken en stenen. Tik op iemand om te volgen wat die doet.",
+"Your people are where you left them.": "Je mensen zijn waar je ze achterliet.",
 "Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).": "Je mensen kunnen er niet komen: er ligt een rivier in de weg. Zoek een ondiepe doorwaadplaats, of bouw een oversteek (rechtsklik op de rivier).",
 "Your people cannot reach this bank yet.": "Je mensen kunnen deze oever nog niet bereiken.",
 "Your people carried fire home from the wildfire.": "Je mensen namen vuur mee van de bosbrand.",
@@ -9045,6 +9170,7 @@ const I18N = {"fr":{
 "Your plans": "Je plannen",
 "Your quiet nudge turns one person. It comes back slowly, and someone might feel it.": "Je stille duwtje beïnvloedt één persoon. Het komt traag terug, en iemand zou het kunnen voelen.",
 "Your region runs tile by tile. Neighbouring regions run as one aggregated cell each, through the same interface a remote player would use later.": "Je streek draait vakje per vakje. Naburige streken draaien elk als één samengevoegde cel, via dezelfde koppeling die een speler op afstand later zou gebruiken.",
+"Your saved games": "Je opgeslagen spellen",
 "Your saved methods": "Je bewaarde methodes",
 "Your strength to whisper comes back slowly. Wait a few days.": "Je kracht om te fluisteren komt traag terug. Wacht een paar dagen.",
 "Your word for it": "Jouw woord ervoor",
@@ -11866,35 +11992,97 @@ const I18N = {"fr":{
 "Water has eaten it out of the pale rock.": "Water heeft haar uit het lichte gesteente gevreten.",
 "The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Het gesteente is hier licht, en de regen vreet het langzaam weg. Zulke grond kan grotten verbergen.",
 "Right-click any place on the map and choose “Look at this place”.": "Klik met rechts op een plek op de kaart en kies “Deze plek bekijken”.",
-"Left-click selects a person, a drag selects several, and a click on the ground sends them there. Right-click a person or a place for what you can do there and what it holds.": "Linksklik selecteert een persoon, slepen selecteert er meer, en een klik op de grond stuurt ze erheen. Rechtsklik op een persoon of plek voor wat je er kunt doen en wat ze bevat.",
 "{} people selected": "{} mensen geselecteerd",
 "{} people walk over there.": "{} mensen lopen erheen.",
 "{} people go to fetch {}.": "{} mensen gaan dit halen: {}.",
 "They will go once time runs again (press 1×).": "Ze gaan zodra de tijd weer loopt (druk op 1×).",
 "{} people will {} here every day, and get better at it.": "{} mensen doen dit hier elke dag ({}) en worden er beter in.",
-"{} comes back to camp.": "{} komt terug naar het kamp.",
-"{} people come back to camp.": "{} mensen komen terug naar het kamp.",
 "{} people come to help.": "{} mensen komen helpen.",
 "Hold your finger on the ground to see what this place holds.": "Houd je vinger op de grond om te zien wat deze plek bevat.",
-"Right-click the ground to see what this place holds. Drag with the left button to select people.": "Rechtsklik op de grond om te zien wat deze plek bevat. Sleep met de linkerknop om mensen te selecteren.",
 "Mouse and keys": "Muis en toetsen",
 "Left click": "Linksklik",
-"Left drag": "Slepen met links",
 "Right click": "Rechtsklik",
-"Right drag, or arrow keys": "Slepen met rechts, of pijltjes",
 "Wheel": "Muiswiel",
 "Esc": "Esc",
 "On a phone": "Op een telefoon",
-"Select a person, or send the selected people there": "Een persoon selecteren, of de geselecteerde mensen erheen sturen",
 "Select several people": "Meerdere mensen selecteren",
-"What can be done here, and what the land holds": "Wat je hier kunt doen, en wat het land bevat",
 "Move the view": "Het beeld verschuiven",
 "Zoom": "Zoomen",
 "Select nobody": "Niemand selecteren",
-"Tap to select or send, drag to move the view, hold for the menu": "Tik om te selecteren of te sturen, sleep om het beeld te verschuiven, houd vast voor het menu",
 "The ground is too wet to camp there. Pick a drier place.": "De grond is daar te nat om te kamperen. Kies een drogere plek.",
 "They are already as close to the water as they can camp and stay dry.": "Ze kamperen al zo dicht bij het water als kan zonder nat te worden.",
-"That place is too close to the water. Your people will camp on the nearest dry ground.": "Die plek ligt te dicht bij het water. Je mensen kamperen op de dichtstbijzijnde droge grond."
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Die plek ligt te dicht bij het water. Je mensen kamperen op de dichtstbijzijnde droge grond.",
+"The council accepted {}'s {}: {} of {} agreed. Open Buildings and press Build.": "De raad nam het voorstel van {0} aan ({1}): {2} van de {3} waren het eens. Open Gebouwen en druk op Bouwen.",
+"Accepted. It is ready to build, now or later from the Buildings list.": "Aangenomen. Je kunt het nu bouwen, of later vanuit de lijst met gebouwen.",
+"Choose where to build it": "Kies waar het komt",
+"Pick the spot on the map.": "Kies de plek op de kaart.",
+"The council agreed. Open Buildings and press Build.": "De raad is akkoord. Open Gebouwen en druk op Bouwen.",
+"The council agreed. The makers take it up.": "De raad is akkoord. De makers gaan ermee aan de slag.",
+"Under other tabs": "Onder andere tabbladen",
+"ready to build": "klaar om te bouwen",
+"Bring to the council": "Naar de raad brengen",
+"Not brought to the council yet.": "Nog niet naar de raad gebracht.",
+"The rain still comes in, so nobody could sleep dry in it. Cover every side first.": "De regen komt nog binnen, dus niemand kan er droog slapen. Bedek eerst alle kanten.",
+"It does not stand yet. Give the red pieces something to rest on first.": "Het staat nog niet. Geef de rode stukken eerst een steunpunt.",
+"The council agreed. They do it this way from now on.": "De raad is akkoord. Zo doen ze het voortaan.",
+"Let them settle it all": "Laat hen alles regelen",
+"What most of them agree on is accepted. The rest stays here for you.": "Wat de meesten goedkeuren, wordt aanvaard. De rest blijft hier voor jou liggen.",
+"They agreed on {} thing.": "Ze werden het eens over {} ding.",
+"They agreed on {} things.": "Ze werden het eens over {} dingen.",
+"They agreed on {} thing. Open Buildings and press Build.": "Ze werden het eens over {} ding. Open Gebouwen en druk op Bouwen.",
+"They agreed on {} things. Open Buildings and press Build.": "Ze werden het eens over {} dingen. Open Gebouwen en druk op Bouwen.",
+"They did not agree on anything tonight.": "Ze werden het vanavond nergens over eens.",
+"Nothing special lies inside, so it is a home: people sleep in it.": "Er ligt niets bijzonders in, dus het is een huis: mensen slapen er.",
+"Dry grass and plants lie inside, so it is a barn. What lies under the roof stays out of the rain, and grass that stays dry does not rot.": "Er liggen droog gras en planten in, dus het is een schuur. Wat onder het dak ligt, blijft uit de regen, en gras dat droog blijft, rot niet.",
+"Firewood lies inside, so it is a wood store. Wood that stays dry burns without smoke.": "Er ligt brandhout in, dus het is een houtschuur. Hout dat droog blijft, brandt zonder rook.",
+"Food lies inside, so it is a food store. Under a good roof it keeps for longer.": "Er ligt eten in, dus het is een voorraadhuis. Onder een goed dak blijft het langer goed.",
+"Food hangs beside a fire, so it is a smokehouse. In the smoke, food keeps much longer.": "Er hangt eten naast een vuur, dus het is een rokerij. In de rook blijft eten veel langer goed.",
+"Jars stand inside, so it is a store house. What lies beside a jar takes less room.": "Er staan potten in, dus het is een opslagplaats. Wat naast een pot ligt, neemt minder plaats in.",
+"A fire burns inside, so it is a fire house. Under a roof the rain cannot put it out.": "Er brandt een vuur in, dus het is een vuurhuis. Onder een dak kan de regen het niet doven.",
+"Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.": "Er liggen stenen in, dus het is een stenenvoorraad. Ze liggen klaar voor wie gereedschap maakt.",
+"Tools lie inside, so it is a workshop. The makers work better here.": "Er ligt gereedschap in, dus het is een werkplaats. De makers werken hier beter.",
+"Clay lies inside, so it is a pottery. Those who shape it work better here.": "Er ligt klei in, dus het is een pottenbakkerij. Wie de klei vormt, werkt hier beter.",
+"Hides lie inside, so it is a hide house. Those who work on them do it better here.": "Er liggen huiden in, dus het is een huidenhuis. Wie ze bewerkt, doet dat hier beter.",
+"Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.": "Er liggen wapens in, dus het is een jagershut. Ze jagen beter als hun wapens droog blijven.",
+"Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.": "Er liggen dingen in om muziek mee te maken, dus het is een zanghuis. 's Avonds leren mensen hier liederen en verhalen.",
+"Bones and colours lie inside, so it is a spirit house. On evenings here, people think about what they cannot see.": "Er liggen botten en kleuren in, dus het is een geestenhuis. 's Avonds denken mensen hier na over wat ze niet kunnen zien.",
+"Healing plants lie inside, so it is a house for the healers. On evenings here, people learn about healing.": "Er liggen geneeskrachtige planten in, dus het is een huis voor de genezers. 's Avonds leren mensen hier genezen.",
+"About 11,300 years ago, people at Dhra’ in Jordan built stores for wild grain. The floor was raised, so that air could pass under it and mice stayed out. They did this before anyone there farmed.": "Ongeveer 11.300 jaar geleden bouwden mensen in Dhra’ in Jordanië voorraadhuizen voor wild graan. De vloer lag hoger, zodat er lucht onderdoor kon en muizen buiten bleven. Niemand deed daar toen al aan landbouw.",
+"About 9,200 years ago, people at Norje Sunnansund in Sweden fermented large amounts of fish to keep it, without any salt. Some 200,000 fish bones were found there.": "Ongeveer 9.200 jaar geleden lieten mensen in Norje Sunnansund in Zweden veel vis gisten om hem te bewaren, zonder zout. Er zijn zo'n 200.000 visgraten gevonden.",
+"At Barnham in England, people made fire about 400,000 years ago by striking pyrite on flint. It is the oldest fire-making found so far.": "In Barnham in Engeland maakten mensen ongeveer 400.000 jaar geleden vuur door pyriet op vuursteen te slaan. Ouder vuur maken is tot nu toe niet gevonden.",
+"At Schöningen in Germany, hunters left wooden spears beside a lake about 200,000 years ago. They had hunted more than 50 horses there.": "In Schöningen in Duitsland lieten jagers ongeveer 200.000 jaar geleden houten speren achter bij een meer. Ze hadden er meer dan 50 paarden gejaagd.",
+"The oldest needles with an eye come from Denisova Cave in Siberia. They are about 40,000 years old.": "De oudste naalden met een oog komen uit de Denisova-grot in Siberië. Ze zijn ongeveer 40.000 jaar oud.",
+"The oldest known pots come from Xianrendong Cave in China. They are about 20,000 years old, thousands of years older than farming.": "De oudste potten die we kennen komen uit de Xianrendong-grot in China. Ze zijn ongeveer 20.000 jaar oud, duizenden jaren ouder dan de landbouw.",
+"At Blombos Cave in South Africa, people mixed paint in two big sea shells about 100,000 years ago: red ochre, charcoal and crushed seal bone.": "In de Blombos-grot in Zuid-Afrika mengden mensen ongeveer 100.000 jaar geleden verf in twee grote zeeschelpen: rode oker, houtskool en fijngemalen zeehondenbot.",
+"A flute from Hohle Fels cave in Germany is about 40,000 years old. It is made of a vulture’s wing bone and has five finger holes.": "Een fluit uit de grot Hohle Fels in Duitsland is ongeveer 40.000 jaar oud. Ze is gemaakt van een vleugelbot van een gier en heeft vijf vingergaten.",
+"About 15,000 years ago, people at Taforalt in Morocco buried a young man with ephedra, a plant that can slow bleeding.": "Ongeveer 15.000 jaar geleden begroeven mensen in Taforalt in Marokko een jonge man met ephedra, een plant die bloeden kan afremmen.",
+"Neanderthals already twisted cord. A piece found at Abri du Maras in France is more than 40,000 years old: three strands of inner bark, twisted together.": "Neanderthalers draaiden al touw. Een stukje uit Abri du Maras in Frankrijk is meer dan 40.000 jaar oud: drie strengen binnenbast, in elkaar gedraaid.",
+"The oldest known wooden structure is at Kalambo Falls in Zambia: two logs, notched to fit together, about 476,000 years ago. That is before our own species existed.": "Het oudste bouwsel van hout dat we kennen staat bij de Kalambo-watervallen in Zambia: twee stammen met inkepingen die in elkaar passen, ongeveer 476.000 jaar oud. Onze eigen soort bestond toen nog niet.",
+"At Border Cave in South Africa, people slept on beds of grass about 200,000 years ago. They laid the grass on ash, which may have kept crawling insects away.": "In Border Cave in Zuid-Afrika sliepen mensen ongeveer 200.000 jaar geleden op bedden van gras. Ze legden het gras op as, die misschien kruipende insecten weghield.",
+"About 23,000 years ago, people lived in brush huts beside the Sea of Galilee. They slept on grass, laid out around a fire in the middle.": "Ongeveer 23.000 jaar geleden woonden mensen in takkenhutten aan het Meer van Galilea. Ze sliepen op gras, rond een vuur in het midden.",
+"People also built with bones. At Mezhyrich in Ukraine, they made shelters of mammoth bones about 18,000 years ago.": "Mensen bouwden ook met botten. In Mezhyrich in Oekraïne maakten ze ongeveer 18.000 jaar geleden hutten van mammoetbotten.",
+"One of the oldest houses in Britain stood at Star Carr more than 10,000 years ago. It was round, 3.5 metres wide, with a soft floor of reeds.": "Een van de oudste huizen van Groot-Brittannië stond meer dan 10.000 jaar geleden in Star Carr. Het was rond, 3,5 meter breed, met een zachte vloer van riet.",
+"The council agreed. {} thought it up.": "De raad is akkoord. {} heeft het bedacht.",
+"It is only a frame for now. With more cover, people could sleep in it.": "Het is nu alleen een geraamte. Met meer bedekking kunnen mensen er slapen.",
+"One person can sleep here.": "Eén persoon kan hier slapen.",
+"{} people can sleep here.": "{} mensen kunnen hier slapen.",
+"No rain comes in.": "Er komt geen regen binnen.",
+"Rain comes in.": "De regen komt binnen.",
+"It keeps out {}% of the rain.": "Het houdt {}% van de regen tegen.",
+"The wind can blow in at the open side, so turn that side away from it.": "De wind kan aan de open kant naar binnen, dus draai die kant van de wind weg.",
+"From real prehistory": "Uit de echte prehistorie",
+"Show the next one": "Toon het volgende",
+"Next ▶": "Volgende ▶",
+"To the choice": "Naar de keuze",
+"Everyone has spoken. The choice is yours, by the fire.": "Iedereen heeft gesproken. De keuze is aan jou, bij het vuur.",
+"Whisper to someone who does not agree": "Fluister tegen iemand die het niet eens is",
+"Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.": "Linksklik selecteert een persoon, Shift en slepen selecteren er meer, en een klik op lege grond heft de selectie op. Rechtsklik op een persoon of plek voor wat je er kunt doen en wat ze bevat.",
+"Right-click the ground to see what this place holds. Hold Shift and drag to select several people.": "Rechtsklik op de grond om te zien wat deze plek bevat. Houd Shift ingedrukt en sleep om meerdere mensen te selecteren.",
+"Select a person. Click empty ground to unselect": "Een persoon selecteren. Klik op lege grond om de selectie op te heffen",
+"Left drag, or arrow keys": "Slepen met links, of pijltjes",
+"Shift + left drag": "Shift + slepen met links",
+"Send the selected people, and see what the land holds": "De geselecteerde mensen sturen, en zien wat het land bevat",
+"Tap to select, drag to move the view, hold for the menu": "Tik om te selecteren, sleep om het beeld te verschuiven, houd vast voor het menu"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -14801,7 +14989,7 @@ const CFG = {
   AIR_CO2: 742,      // tC of CO2-carbon above one 8x8 air cell at 280 ppm
 };
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
-function rng(seed) { let a = seed >>> 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function rng(seed) { let a = seed >>> 0; const f = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; f.state = v => v === undefined ? a : (a = v | 0); return f; } // state: read or set where the dice stand, for saved games
 function hash2(x, y, s) { let h = (x * 374761393 + y * 668265263 + s * 982451653) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
 function vnoise(x, y, s) {
   const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi;
@@ -18712,6 +18900,7 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 // ---------------------------------------------------------------- raising a topic: who speaks, and what they say
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
+  cSettle(R, b);
   if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
@@ -18765,6 +18954,7 @@ function cRaise(R, b, T) {
 }
 // a thing from the basket, looked at again (free) to suggest a use for it
 function cRaiseThing(R, b, k) {
+  cSettle(R, b);
   const r = examineThing(R, b, k); if (!r.ok) return r;
   const beats = r.D.lines.slice(-5).map(l => { const p = cByName(R, b, l.who); return { pid: p ? p.id : null, who: l.who, text: l.t, s: '' }; });
   b.cTalk = { id: 't' + k, k, met: b.metDay, beats, shown: 1, day: R.day }; return { ok: true, talk: b.cTalk };
@@ -18789,8 +18979,9 @@ function cDecideMethod(R, b, T, v) {
 function cDecideShelter(R, b, T, v) {
   const d = T.d, A = cAgree(R, b, T); if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
-  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
+  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Open Buildings and press Build.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
+  if (v === 'yes') (b.agreed = b.agreed || []).push(d.id); // shown to the player in a window of its own (builtui.js)
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecidePlan(R, b, T, v) {
@@ -18805,6 +18996,16 @@ function cDecideWorry(R, b, T, v) {
   else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
+// Agreement counts, also when nobody presses the choice: what most of the circle agrees on is accepted once the talk about it stops.
+// Where to go, other peoples, hardships and new finds stay with the player. cSettle gives the topic that was settled
+const cYes = { shelter: (R, b, T, v) => cDecideShelter(R, b, T, v), method: (R, b, T, v) => cDecideMethod(R, b, T, v), plan: (R, b, T, v) => cDecidePlan(R, b, T, v), carry: (R, b, T, v) => cDecideCarry(R, b, T, v), keep: (R, b, T, v) => cDecideKeep(R, b, T, v), herd: (R, b, T, v) => cDecideHerd(R, b, T, v) };
+function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || !cYes[T.kind]) return null;
+  const A = cAgree(R, b, T); return A.yes * 2 >= A.n && !cYes[T.kind](R, b, T, 'yes').why ? T : null; }
+// they settle what waits by the fire among themselves: on an evening without the player, or when the player leaves it to them
+function cAmong(R, b) { const done = [], now = cSettle(R, b); if (now) done.push(now);
+  for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) break; if (!cYes[T.kind]) continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind !== 'shelter') continue;
+    if (cRaise(R, b, T).ok && !cYes[T.kind](R, b, T, yes ? 'yes' : 'better').why && yes) done.push(T); }
+  return done; }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;
@@ -20685,7 +20886,7 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci; GAME = { id: mfNewId(), base: sgBase(R) }; SG.last = performance.now() - SG.every + 4000; /* kept for the first time after a few seconds */
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
     toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
@@ -21219,7 +21420,7 @@ function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Left-click selects a person, a drag selects several, and a click on the ground sends them there. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
+  const tl = { inspect: 'Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
@@ -21270,7 +21471,7 @@ function refreshPanels(force) {
 }
 function refreshBand(force) {
   const b = R.band, el = $('pBand');
-  if (b.gone) { el.innerHTML = '<h3>The band is gone</h3><p class="note">Nobody survived. Reload the page to try another valley.</p>'; return; }
+  if (b.gone) { if (htmlIf(el, '<h3>The band is gone</h3><p class="note">Nobody survived. Try another valley, or go back to a moment you saved.</p><div class="gr"><button class="primary" id="goneNew">New game</button><button id="goneOld">Saved games</button></div>')) { $('goneNew').onclick = sgNew; $('goneOld').onclick = sgList; } return; }
   const n = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), caps = b.caps || bestCaps(b);
   const foodDays = b.foodC / Math.max(b.people.length * FOOD_PER_DAY, 1e-9);
   if (force || !el.dataset.built) {
@@ -21537,13 +21738,14 @@ function drawHero(cv, b) {
 }
 // ------------------------------------------------------------- loop
 $('duskGo').onclick = () => { $('dusk').classList.remove('on'); ui.wasSpeedL = ui.duskSpeed || 1; openLab(); ui.wasSpeedL = ui.duskSpeed || 1; };
-$('duskNo').onclick = () => { $('dusk').classList.remove('on'); setSpeed(ui.duskSpeed || 1); };
+$('duskNo').onclick = () => { $('dusk').classList.remove('on'); cAmong(R, R.band); refreshPanels(true); setSpeed(ui.duskSpeed || 1); };
+function duskShow(n) { ui.duskN = n; $('duskT').textContent = `The band gathers around the ${R.band.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${n} ${n === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); }
 $('duskAuto').onchange = e => { ui.duskAuto = e.target.checked; };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
-  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
+  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('gs').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   const guard = (k, f) => { try { f(); } catch (e) { showErr(k, e); } }; // if one part fails, the rest of the game keeps running and the error is shown
   if (R && R.lastErr) { showErr('day', R.lastErr); R.lastErr = null; }
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) guard('time', () => {
@@ -21551,7 +21753,7 @@ function frame(now) {
     while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
-    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
+    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); duskShow(news.length); } else cAmong(R, b); }
   });
   if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); stepWild(dt); stepStrangers(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
@@ -22826,7 +23028,7 @@ function labInventory(b) {
   return out;
 }
 function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); cxState().seen = 1e9; renderLab(); }
-function closeLab() { $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
+function closeLab() { const T = R && R.band && cSettle(R, R.band); if (T) { if (T.kind !== 'shelter') toast(T.kind === 'method' ? 'The council agreed. The makers take it up.' : 'The council agreed. They do it this way from now on.'); } $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
 $('lClose').onclick = closeLab;
 function renderLab() { renderCircle(); } // the council is a scene around the fire now (circleui.js)
 const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
@@ -23026,8 +23228,8 @@ const MILES = [
     text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
   { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
     text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for on the making bench, and tell the band how many to keep.`; } },
-  { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
-    text: b => { const w = (b.wiseLog || [])[(b.wiseLog || []).length - 1]; return `${w ? w.text.split('. ').slice(0, 2).join('. ').replace(/\.$/, '') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the Population tab: through them you open the workbench and the fire designer.`; } },
+  { k: 'wise', test: b => (b.wiseLog || []).some(w => w.d), title: 'Someone sees further',
+    text: b => { const w = (b.wiseLog || []).filter(w => w.d).pop(); return `${w ? w.text.split('. ').slice(0, 2).join('. ').replace(/\.$/, '') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the Population tab: through them you open the workbench and the fire designer.`; } },
   { k: 'music', test: b => typeof musicLevel === 'function' && musicLevel(b) > 0, title: 'Music',
     text: () => 'The first instrument is played at the fire. Beat sticks, a drum or a flute: the evenings fill with song. Music lifts the mood when life is hard, makes the council stronger, and helps people learn from their work, so the wise appear sooner. Better instruments, and more of them, do more.' },
   { k: 'paint', test: b => knows(b, 'paint'), title: 'Pictures on the rock',
@@ -23056,8 +23258,8 @@ function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj'].some(id => $(id) && $(id).classList.contains('on'));
-  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
+  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj', 'built'].some(id => $(id) && $(id).classList.contains('on'));
+  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift()); else if (!busy) builtWatch();
 }
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
@@ -23280,7 +23482,7 @@ function drawProjMap(g, P, cx, cy, z) {
 // ------------------------------------------------------------- the camp close-up and the villager card
 // Scroll in close (or press "Close-up") to see the camp at the scale of its people. Click anyone to open
 // their card: face, family, character, aptitudes, skills and life story. Leave them on autopilot, keep them
-// on one job, or give an order: with someone selected, a click on the ground sends them there (mouse.js).
+// on one job, or give an order: with someone selected, right-click the ground (mouse.js).
 const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
 ui.vsel = null; ui.vPick = null; ui.watch = false;
 function villB() { return R && R.band && !R.band.gone ? R.band : null; }
@@ -23294,7 +23496,7 @@ function personAtScreen(mx, my) {
 }
 function mapXY(e) { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function selectVillager(p) {
-  const b = villB(); if (!b) return; ui.vgrp = []; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); folkBar(); ui.dirty = true; return; }
+  const b = villB(); if (!b) return; ui.selR = R; ui.vgrp = []; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); folkBar(); ui.dirty = true; return; }
   initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
   const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
   soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); folkBar(); ui.dirty = true;
@@ -23310,7 +23512,7 @@ function villClick(e, t) {
   if (q) { if (e.shiftKey) { const L = selFolk(); selectFolk(L.includes(q) ? L.filter(o => o !== q) : [...L, q]); } else selectVillager(q); return true; }
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
-  const s = shelterAtScreen(mx, my); if (s) { const A = selFolk().filter(q => q.age >= 12); if (A.length && b.shBuild && b.shBuild.uid === s.uid) { let n = 0, w = ''; for (const q of A) { const y = sbAdd(R, b, q); if (y) w = y; else n++; } toast(n ? n === 1 ? `${nameOf(R, A[0])} comes to help.` : `${n} people come to help.` : w); refreshBuild(true); folkBar(); } else openShelterCard(s); return true; }
+  const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
   const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
@@ -23328,6 +23530,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
   if (t >= 0 && !q) {
     if (G.length) { const nm = p && nameOf(R, p); head(p ? nm : `${G.length} people`);
       add(`Go here`, () => orderFolk(G, { kind: 'go', idx: t }));
+      const site = b.shBuild && shelterAtScreen(mx, my); if (site && site.uid === b.shBuild.uid) add('Help to build the shelter', () => { let n = 0, w = ''; for (const q of G) { const y = sbAdd(R, b, q); if (y) w = y; else n++; } toast(n ? n === 1 ? `${nameOf(R, G[0])} comes to help.` : `${n} people come to help.` : w); refreshBuild(true); folkBar(); });
       for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderFolk(o.sample ? G.slice(0, 1) : G, { kind: 'gather', idx: t, mat: o.k }), o.why);
       for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => areaFolk(G, j, t), areaWhy(G[0], j, t));
       if (p && p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); }); }
@@ -23566,13 +23769,13 @@ function showMoments() {
 }
 setInterval(() => { if (R) showMoments(); }, 700);
 // ------------------------------------------------------------- the mouse, as in a real-time strategy game
-// Left button acts: click a person to select them, drag a box round several, then click the ground to send them there
-// (or to gather or forage, when something they can use grows on that spot). Right button asks: a menu of what can be done with a
-// person or a place, and what the land holds. The view moves with the right or middle button held, or the arrow keys.
-// A finger has one button: a tap acts, a drag moves the view, and holding still opens the menu.
+// Left click selects a person, and empty ground selects nobody. Left drag moves the view, as do the arrow keys and the
+// other buttons; Shift + left drag draws a box round several people. Right click asks: a menu with what the selected
+// people can do there, what can be done with the place, and what the land holds.
+// A finger has one button: a tap selects, a drag moves the view, and holding still opens the menu.
 ui.vgrp = []; // ids of the selected people when there are several; one person alone is ui.vsel, with their card open
 const isSel = p => p.id === ui.vsel || ui.vgrp.includes(p.id);
-function selFolk() { const b = villB(); return b ? b.people.filter(isSel) : []; }
+function selFolk() { const b = villB(); if (ui.selR !== R) { ui.selR = R; ui.vgrp = []; ui.vsel = null; } return b ? b.people.filter(isSel) : []; } // another game: nobody is selected in it yet
 function selectFolk(L) { // none, one (their card opens) or several (a bar names them)
   if (L.length === 1) return selectVillager(L[0]);
   selectVillager(null); ui.vgrp = L.map(p => p.id); ui.vPick = null; folkBar(); ui.dirty = true; }
@@ -23590,16 +23793,11 @@ function orderFolk(L, o) { if (L.length === 1) return orderTo(L[0], o); const b 
   toast((o.kind === 'gather' ? `${n} people go to fetch ${itemName(o.mat).toLowerCase()}.` : `${n} people walk over there.`) + (ui.speed === 0 ? ' They will go once time runs again (press 1×).' : ''));
   folkBar(); refreshPanels(true); }
 function areaFolk(L, j, t) { L.forEach(p => setArea(p, j, t)); if (L.length > 1) { toast(`${L.length} people will ${AREA_VERB[j].toLowerCase()} here every day, and get better at it.`); folkBar(); } }
-// a left click on open ground
-function groundClick(t, touch) { const b = villB(); if (!b || t < 0) return; const L = selFolk(), A = L.filter(p => p.age >= 12);
-  if (!$('wTile').classList.contains('on')) ui.sel = -1; ui.dirty = true;
-  if (!A.length) { if (L.length) return selectFolk([]);
-    try { if (localStorage.getItem('anthro.mouse')) return; localStorage.setItem('anthro.mouse', '1'); } catch (e) { return; }
-    return toast(touch ? 'Hold your finger on the ground to see what this place holds.' : 'Right-click the ground to see what this place holds. Drag with the left button to select people.'); }
-  if (t === b.camp) { const B = A.filter(p => p.ord); B.forEach(callBack); if (B.length) toast(B.length === 1 ? `${nameOf(R, B[0])} comes back to camp.` : `${B.length} people come back to camp.`); return folkBar(); }
-  const sp = R.srcs && srcOf(R, t); if (sp && SRC_KINDS[sp.k].food && fog().explored[t] && !areaWhy(A[0], 'forage', t)) return areaFolk(A, 'forage', t); // food: they come back for it every day
-  const g = gatherOptions(R, b, t).find(o => !o.why && !o.sample);
-  orderFolk(A, g ? { kind: 'gather', idx: t, mat: g.k } : { kind: 'go', idx: t }); }
+// a left click on empty ground selects nobody; the first one ever says where to find the rest
+function groundClick(t, touch) { if (!villB()) return; if (!$('wTile').classList.contains('on')) ui.sel = -1; ui.dirty = true;
+  if (selFolk().length) return selectFolk([]); if (t < 0) return;
+  try { if (localStorage.getItem('anthro.mouse')) return; localStorage.setItem('anthro.mouse', '1'); } catch (e) { return; }
+  toast(touch ? 'Hold your finger on the ground to see what this place holds.' : 'Right-click the ground to see what this place holds. Hold Shift and drag to select several people.'); }
 
 // ---- the buttons
 const boxOn = () => ui.tool === 'inspect' && !ui.place && !ui.vPick && villB(); // otherwise a click is awaited, and a left drag moves the view
@@ -23608,7 +23806,7 @@ map.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault();
 map.addEventListener('pointerdown', e => {
   const touch = e.pointerType !== 'mouse'; clearTimeout(holdT); selBox(null);
   drag = lastDown = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch, btn: touch ? 0 : e.button, shift: e.shiftKey, id: e.pointerId };
-  drag.box = !touch && e.button === 0 && !!boxOn(); map.setPointerCapture(e.pointerId);
+  drag.box = !touch && e.button === 0 && e.shiftKey && !!boxOn(); map.setPointerCapture(e.pointerId);
   if (touch) { const d = drag; holdT = setTimeout(() => { if (drag === d && !d.moved && (ui.ctxAt || 0) < d.t0) openCtx(e); }, 600); } // browsers that send no menu event of their own
 });
 map.addEventListener('pointermove', e => {
@@ -23624,7 +23822,7 @@ map.addEventListener('pointerup', e => { const d = drag; drag = null; clearTimeo
   if (d.btn === 2) { if (!d.moved) openCtx(e); return; } if (d.btn === 1) return;
   if (d.moved) { if (d.box) boxSelect(d, e); return; }
   if (!ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
-  const t = tileAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return; if (t < 0) return; if (ui.tool === 'inspect') groundClick(t, d.touch); else clickTile(t); });
+  const t = tileAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return; if (ui.tool === 'inspect') groundClick(t, d.touch); else if (t >= 0) clickTile(t); });
 map.addEventListener('contextmenu', e => { e.preventDefault(); if (lastDown && !lastDown.touch && lastDown.btn === 2) return; openCtx(e); }); // the right button opens it when let go, so that it can also be held to move the view
 
 // ---- the selection box
@@ -23633,7 +23831,7 @@ function selBox(d, e) { const el = $('selBox'); if (!d) { el.style.display = 'no
 function boxSelect(d, e) { const b = villB(); if (!b) return; const r = map.getBoundingClientRect(), x0 = Math.min(d.x, e.clientX) - r.left, x1 = Math.max(d.x, e.clientX) - r.left, y0 = Math.min(d.y, e.clientY) - r.top, y1 = Math.max(d.y, e.clientY) - r.top;
   let L = b.people.filter(p => { if (!p.v) return false; const [px, py, s] = screenOf(p); return px > x0 - s && px < x1 + s && py > y0 && py - s * 3 < y1; });
   if (L.some(p => p.age >= 12)) L = L.filter(p => p.age >= 12); // children stay near the camp
-  if (d.shift) L = [...new Set([...selFolk(), ...L])]; selectFolk(L); }
+  L = [...new Set([...selFolk(), ...L])]; selectFolk(L); }
 
 // ---- the arrow keys (or W A S D, by their place on the keyboard) move the view
 const PAN = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }, panKeys = new Set(); let panT = 0;
@@ -24084,6 +24282,7 @@ function introInit() {
   el.addEventListener('keydown', e => { if ((e.key === 'Escape' || e.key === ' ') && !IN.hold && IN.k >= 0) { e.preventDefault(); introChoice(); } });
   IN.k = 0; IN.t0 = performance.now(); IN.hold = true; IN.raf = requestAnimationFrame(inFrame); $('inBegin').focus();
 }
+ui.introEnd = () => { IN.done = IN.hold = true; inAudioStop(); cancelAnimationFrame(IN.raf); $('intro').hidden = true; }; // a saved game opens instead (savegame.js)
 introInit();
 })();
 // ------------------------------------------------------------- the methods screen: a technique drawn as a strip of pictures, no words
@@ -25840,39 +26039,48 @@ function renderCircle() {
     seatsEl.appendChild(bt); }
   // what lies in the middle, and the speech bubble
   const mid = $('cxMid'); mid.innerHTML = ''; mid.style.top = 'calc(62% + 22px)'; if (T && open) { mid.appendChild(T.kind === 'find' ? iconCanvas(T.k, 44) : cxTopicIcon(T, 44)); }
-  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null;
-  if (beat && open) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
+  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null, choose = !!(open && all && judged && !S.wh); // everyone has spoken: the choice stands by the fire
+  scn.classList.toggle('choose', choose); $('cxGrid').classList.toggle('idle', !open);
+  if (beat && open && !choose) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
     if(!all){
-      const next=document.createElement('button');next.textContent='▶';next.setAttribute('aria-label',$('cxNext').textContent);
+      const next=document.createElement('button');next.textContent='Next ▶';next.setAttribute('aria-label',$('cxNext').textContent);
       next.onclick=()=>{$('cxNext').click();$('cxBubble').querySelector('button')?.focus();};bub.append(next);
+      if(judged){const end=document.createElement('button');end.textContent='To the choice';end.onclick=()=>{tk.shown=tk.beats.length;renderCircle();cxShowPick();};bub.append(end);}
     } } else bub.className = 'cxbub';
   const tt = T && open ? (T.kind === 'find' ? itemName(T.k) : T.title) : ''; // while they talk, the strip under the scene names the topic, clear of the people
   $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
-  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
+  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (b.tries || 0) > 0 && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
     bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
+  // one press for all of it, there only while it would settle something
+  $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
+  $('cxAll').onclick = () => { const L = cAmong(R, b), n = L.filter(x => x.kind !== 'shelter').length; S.T = null; S.wh = false; b.cTalk = null; renderCircle(); refreshTalk(true);
+    if (n || !L.length) toast(L.length ? `They agreed on ${L.length} ${L.length === 1 ? 'thing' : 'things'}.` : 'They did not agree on anything tonight.'); builtWatch(true); };
   const bk = $('cxBasket'); bk.innerHTML = '';
   for (const it of labInventory(b).filter(i => !i.sample && !i.untested && i.group !== 'Food')) { const bt = document.createElement('button'); bt.className = tk && tk.k === it.k ? 'on' : ''; bt.title = itemName(it.k); bt.setAttribute('aria-label', itemName(it.k)); bt.appendChild(iconCanvas(it.k, 36));
     bt.onclick = () => { const r = cRaiseThing(R, b, it.k); if (!r.ok) return toast(r.text); S.T = { id: 't' + it.k, kind: 'thing', k: it.k, title: itemName(it.k) }; S.wh = false; renderCircle(); }; bk.appendChild(bt); }
   if (!bk.children.length) bk.innerHTML = '<p class="note" style="margin:0">Empty.</p>';
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
-  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
+  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); if (tk.shown >= tk.beats.length) cxShowPick(); };
   const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
-  const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
-  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
+  const pk = $('cxPick'); pk.hidden = !choose; $('cxPickB').innerHTML = ''; $('cxChoices').innerHTML = '';
+  if (choose) { $('cxPickT').textContent = T.title[0].toUpperCase() + T.title.slice(1); $('cxPickQ').innerHTML = beat ? `<b>${esc(beat.who)}:</b> ${esc(beat.text)}` : ''; $('cxPickA').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxPickW').style.width = A ? A.yes / Math.max(1, A.n) * 100 + '%' : '0'; $('cxPickW').parentElement.hidden = !A; $('cxChoices').innerHTML = '<p class="note" style="margin:0">Everyone has spoken. The choice is yours, by the fire.</p>'; }
+  const ch = $(choose ? 'cxPickB' : 'cxChoices'), add = (label, what, f, dis) => { const bt = document.createElement('button'), top = choose && !ch.children.length; bt.className = 'cxch' + (top ? ' big' : ''); bt.innerHTML = `${esc(label)}<small>${esc(dis || what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
+  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); if (tk && tk.done && T.kind !== 'shelter') toast(cxDoneText(T, tk.done)); };
   if (!tk) ch.innerHTML = '<p class="note" style="margin:0">When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.</p>';
-  else if (tk.done) ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`;
+  else if (tk.done) { ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`; const d = tk.done === 'yes' && tk.id[0] === 's' && shDesigns(b).find(x => 's' + x.id === tk.id);
+    if (d && shState(d) === 'yes') { ui.theme = themeOf(d.fits); add('Choose where to build it', 'Pick the spot on the map.', () => { closeLab(); startPlacing(d); }).classList.add('go'); } }
   else if (!all) ch.innerHTML = '<p class="note" style="margin:0">Let everyone speak first. Then the band chooses together.</p>';
   else if (T && T.kind === 'method') { const need = Math.ceil(A.n / 2);
     add('Accept it', `${T.t.who}'s way becomes the band's: the makers do it, and those who know it show the others.`, () => { const r = cDecideMethod(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a surer way', 'Back to the bench. The drawing stays; bring it again once it works better.', () => { cDecideMethod(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody uses it. A drawing in the dirt fades if nobody remembers it.', () => { cDecideMethod(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'shelter') { const need = Math.ceil(A.n / 2);
-    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); builtWatch(true); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a better one', 'Back to the workbench. Change it and bring it again.', () => { cDecideShelter(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody builds it.', () => { cDecideShelter(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'plan') { const need = Math.ceil(A.n / 2);
@@ -25905,11 +26113,13 @@ function renderCircle() {
   const n = cWhispers(R, b), wb = $('cxWhisper'), canW = A && open && A.yes < A.n;
   wb.textContent = S.wh ? 'Pick someone…' : `Whisper (${n} left)`; wb.className = S.wh ? 'on' : ''; wb.disabled = !canW || n <= 0;
   wb.onclick = () => { S.wh = !S.wh; renderCircle(); };
+  if (choose && canW && n > 0) { const w = document.createElement('button'); w.className = 'cxch wh'; w.innerHTML = '<span>Whisper to someone who does not agree</span>'; w.onclick = () => { S.wh = true; renderCircle(); cxShowPick(); }; $('cxPickB').appendChild(w); }
   $('cxWhNote').textContent = S.wh ? 'Click someone who doubts or has no side.' : (b.spirits || 0) >= 1 ? `People have felt something in the dark ${b.spirits} time${b.spirits > 1 ? 's' : ''}. Whisper too often and they will believe the spirits sit with them.` : 'Your quiet nudge turns one person. It comes back slowly, and someone might feel it.';
   drawCircleScene($('lHero'), b);
 }
+const cxShowPick = () => $('cxScene').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // on a phone the scene may have scrolled away
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
-  if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
+  if (T.kind === 'shelter') return v === 'yes' ? 'Accepted. It is ready to build, now or later from the Buildings list.' : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'carry') return v === 'yes' ? 'Agreed. They will use it at the next move, if there are poles and cord.' : 'Set aside.';
   if (T.kind === 'keep' || T.kind === 'herd') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';
@@ -26038,9 +26248,9 @@ function drawPlan(theme) { const b = R.band, d = shDesigns(b).find(x => !x.parts
 function planCard(b, d) {
   const st = shState(d), { need } = shCost(d, b.caps), J = shJudge(d, b.caps), miss = Object.keys(shMissing(b, d)).length;
   const cost = Object.keys(need).filter(k => need[k] > 0).map(k => { const it = k === 'tie' ? shTieItem(b) : k, n = k === 'tie' ? Math.ceil(need.tie / 3) : Math.ceil(need[k]), have = Math.floor(it ? b.items[it] || 0 : 0); return `<span class="cst ${have >= n ? 'ok' : ''}" title="${esc(sbItemWord(b, k))}"><i data-ic="${esc(it || 'sinew')}"></i>${Math.min(have, 999)}/${n}</span>`; }).join('');
-  const state = { yes: miss ? 'Ready to build. People fetch what is missing.' : 'Ready to build: everything is at camp.', new: 'The council has not talked it over yet.', better: 'The council wants it better: change the plan.', draft: 'A sketch, not finished yet.' }[st] || '';
+  const state = { yes: miss ? 'Ready to build. People fetch what is missing.' : 'Ready to build: everything is at camp.', new: d.ready ? 'The council has not talked it over yet.' : 'Not brought to the council yet.', better: 'The council wants it better: change the plan.', draft: 'A sketch, not finished yet.' }[st] || '';
   const n = (b.shelters || []).filter(s => s.here && s.name === d.name && d.name).length;
-  return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => esc(thingName(f.f))).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
+  return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => esc(thingName(f.f))).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : st === 'new' || st === 'draft' ? `<button class="primary" data-br="${d.id}">Bring to the council</button>` : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
 function refreshBuildTab() {
   const b = R.band, el = $('pBuild'); if (b.gone) return; ui.theme = ui.theme || 'home'; const plans = shDesigns(b).filter(d => d.parts.length && !d.ext && shState(d) !== 'aside'), here = (b.shelters || []).filter(s => s.here), T = THEMES.find(t => t.k === ui.theme), kl = b.kilns || [];
   const cnt = k => plans.filter(d => themeOf(d.fits) === k).length + (k === 'fire' ? kl.length : 0);
@@ -26048,6 +26258,7 @@ function refreshBuildTab() {
   const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOfRole(shopRole(b, s)) === ui.theme);
   if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
+  const off = plans.filter(d => !mine.includes(d)); if (off.length) h += `<h3>Under other tabs</h3>` + off.map(d => { const t = THEMES.find(t => t.k === themeOf(d.fits)); return `<button class="uprow" data-t="${t.k}"><b>${esc(planName(d))}</b><small><span>${t.name}</span>${shState(d) === 'yes' ? ' · <span>ready to build</span>' : ''}</small></button>`; }).join('');
   if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
   if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
   h += `<button class="primary wide" id="bNew">Draw a new plan</button><button class="wide" id="bLib">Choose from your saved buildings</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
@@ -26055,10 +26266,12 @@ function refreshBuildTab() {
   el.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { ui.theme = x.dataset.t; refreshBuildTab(); });
   el.querySelectorAll('[data-th]').forEach(cv => shThumb(cv, plans.find(d => d.id == cv.dataset.th), 72));
   el.querySelectorAll('[data-bd]').forEach(x => x.onclick = () => { const d = plans.find(q => q.id == x.dataset.bd); if (smallScreen()) closeWins(); startPlacing(d); });
-  el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => openShelter(+x.dataset.ed)); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
+  el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => { closeWins(); openShelter(+x.dataset.ed); }); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
+  el.querySelectorAll('[data-br]').forEach(x => x.onclick = () => { const d = plans.find(q => q.id == x.dataset.br), J = shJudge(d, b.caps); if (!J.stands || J.rain < .5) { closeWins(); openShelter(d.id); return toast(J.stands ? 'The rain still comes in, so nobody could sleep dry in it. Cover every side first.' : 'It does not stand yet. Give the red pieces something to rest on first.'); }
+    d.who = d.who || shMaker(b); d.ready = true; toast(`${d.who} will bring it to the council tonight.`); refreshBuildTab(); });
   el.querySelectorAll('[data-up]').forEach(x => x.onclick = () => openShelterCard(here.find(s => s.uid == x.dataset.up)));
   el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m) return; ui.designer = nameOf(R, m); ui.designerId = m.id; openKiln(x.dataset.kn || undefined); });
-  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => drawPlan(ui.theme); $('bLib').onclick = () => pfOpen(); }
+  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => { closeWins(); drawPlan(ui.theme); }; $('bLib').onclick = () => pfOpen(); }
 // ---- the Research tab: council, ways of doing things, discoveries
 function resSub(k) { ui.rsub = k; document.querySelectorAll('#wRes [data-rs]').forEach(x => x.classList.toggle('on', x.dataset.rs === k)); document.querySelectorAll('#wRes .sub').forEach(x => x.classList.toggle('on', x.id === 'rs_' + k)); if (R) refreshPanels(true); }
 document.querySelectorAll('#wRes [data-rs]').forEach(x => x.onclick = () => resSub(x.dataset.rs));
@@ -26116,8 +26329,172 @@ $('gearBtn').onclick = e => { e.stopPropagation(); $('gear').classList.toggle('o
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#gear') && !e.target.closest('#gearBtn')) $('gear').classList.remove('on'); });
 resSub('council');
 Object.assign(window.__game, { openWin, resSub, drawPlan, focusNow, heapList, refreshPanels, setSpeed, openLab });
+// The window that opens once the council has agreed on a building: what it looks like, what it will do for the band,
+// and now and then something true from real prehistory. One press and it is gone.
+// ---- what each kind of place does. The things inside decide the kind (workshop.js), never the shape or the name
+const BUILT_SAYS = {
+  house: 'Nothing special lies inside, so it is a home: people sleep in it.',
+  barn: 'Dry grass and plants lie inside, so it is a barn. What lies under the roof stays out of the rain, and grass that stays dry does not rot.',
+  wood: 'Firewood lies inside, so it is a wood store. Wood that stays dry burns without smoke.',
+  larder: 'Food lies inside, so it is a food store. Under a good roof it keeps for longer.',
+  smoke: 'Food hangs beside a fire, so it is a smokehouse. In the smoke, food keeps much longer.',
+  store: 'Jars stand inside, so it is a store house. What lies beside a jar takes less room.',
+  fire: 'A fire burns inside, so it is a fire house. Under a roof the rain cannot put it out.',
+  stone: 'Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.',
+  make: 'Tools lie inside, so it is a workshop. The makers work better here.',
+  pots: 'Clay lies inside, so it is a pottery. Those who shape it work better here.',
+  hides: 'Hides lie inside, so it is a hide house. Those who work on them do it better here.',
+  hunt: 'Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.',
+  music: 'Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.',
+  spirit: 'Bones and colours lie inside, so it is a spirit house. On evenings here, people think about what they cannot see.',
+  heal: 'Healing plants lie inside, so it is a house for the healers. On evenings here, people learn about healing.' };
+// ---- from real prehistory. on(d, r, J): does it have to do with this building? Ages are rounded
+const BUILT_FACTS = [
+  { k: 'granary', on: (d, r) => ['barn', 'larder', 'store'].includes(r), t: 'About 11,300 years ago, people at Dhra’ in Jordan built stores for wild grain. The floor was raised, so that air could pass under it and mice stayed out. They did this before anyone there farmed.' },
+  { k: 'fish', on: (d, r) => ['larder', 'smoke', 'store'].includes(r), t: 'About 9,200 years ago, people at Norje Sunnansund in Sweden fermented large amounts of fish to keep it, without any salt. Some 200,000 fish bones were found there.' },
+  { k: 'fire', on: (d, r) => ['fire', 'smoke', 'wood'].includes(r) || (d.fits || []).some(x => fitIs(x, 'hearth')), t: 'At Barnham in England, people made fire about 400,000 years ago by striking pyrite on flint. It is the oldest fire-making found so far.' },
+  { k: 'spears', on: (d, r) => r === 'hunt', t: 'At Schöningen in Germany, hunters left wooden spears beside a lake about 200,000 years ago. They had hunted more than 50 horses there.' },
+  { k: 'needles', on: (d, r) => r === 'hides', t: 'The oldest needles with an eye come from Denisova Cave in Siberia. They are about 40,000 years old.' },
+  { k: 'pots', on: (d, r) => r === 'pots', t: 'The oldest known pots come from Xianrendong Cave in China. They are about 20,000 years old, thousands of years older than farming.' },
+  { k: 'ochre', on: (d, r) => r === 'spirit' || r === 'make' || r === 'stone', t: 'At Blombos Cave in South Africa, people mixed paint in two big sea shells about 100,000 years ago: red ochre, charcoal and crushed seal bone.' },
+  { k: 'flute', on: (d, r) => r === 'music', t: 'A flute from Hohle Fels cave in Germany is about 40,000 years old. It is made of a vulture’s wing bone and has five finger holes.' },
+  { k: 'ephedra', on: (d, r) => r === 'heal', t: 'About 15,000 years ago, people at Taforalt in Morocco buried a young man with ephedra, a plant that can slow bleeding.' },
+  { k: 'cord', on: d => d.parts.some(p => p.k === 'tie'), t: 'Neanderthals already twisted cord. A piece found at Abri du Maras in France is more than 40,000 years old: three strands of inner bark, twisted together.' },
+  { k: 'logs', on: d => d.parts.some(p => p.k === 'log' || p.k === 'ridge'), t: 'The oldest known wooden structure is at Kalambo Falls in Zambia: two logs, notched to fit together, about 476,000 years ago. That is before our own species existed.' },
+  { k: 'beds', on: (d, r, J) => J.places > 0, t: 'At Border Cave in South Africa, people slept on beds of grass about 200,000 years ago. They laid the grass on ash, which may have kept crawling insects away.' },
+  { k: 'huts', on: d => builtCov(d, ['grass', 'stick', 'reed']), t: 'About 23,000 years ago, people lived in brush huts beside the Sea of Galilee. They slept on grass, laid out around a fire in the middle.' },
+  { k: 'mammoth', on: (d, r, J) => J.places > 0, t: 'People also built with bones. At Mezhyrich in Ukraine, they made shelters of mammoth bones about 18,000 years ago.' },
+  { k: 'starcarr', on: (d, r, J) => J.places > 0, t: 'One of the oldest houses in Britain stood at Star Carr more than 10,000 years ago. It was round, 3.5 metres wide, with a soft floor of reeds.' }];
+const builtCov = (d, L) => Object.values(d.cov || {}).some(l => l.some(m => L.includes(m)));
+// a fact nobody has read yet in this game that has to do with the building, or none
+function builtFact(b, d, r, J) { const seen = b.facts = b.facts || [], F = BUILT_FACTS.find(f => !seen.includes(f.k) && f.on(d, r, J)); if (F) seen.push(F.k); return F; }
+// ---- when it opens: right after they agree, or as soon as nothing else is in the way
+const builtBusy = () => !!document.querySelector('.modal.on') || ['planet', 'dusk'].some(id => $(id) && $(id).classList.contains('on'));
+function builtWatch(now) {
+  const b = R && R.band; if (!b || b.gone || !b.agreed || !b.agreed.length || ui.place || (!now && builtBusy())) return;
+  const d = shDesigns(b).find(x => x.id === b.agreed[0]); b.agreed.shift(); if (!d || shState(d) !== 'yes') return builtWatch(now); openBuilt(d); }
+function openBuilt(d) {
+  const b = R.band, J = shJudge(d, b.caps), r = planRole(d.fits), { need } = shCost(d, b.caps), F = builtFact(b, d, r, J), pc = v => Math.round(v * 100);
+  if (!ui.built) ui.wasSpeedB = ui.speed; ui.built = { d, J, rot: .6 }; setSpeed(0); ui.theme = themeOf(d.fits);
+  $('builtT').textContent = planName(d); $('builtK').textContent = d.name ? ROLES[r].name : ''; $('builtS').textContent = `The council agreed. ${d.who} thought it up.`;
+  const says = [r === 'house' && !J.places ? 'It is only a frame for now. With more cover, people could sleep in it.' : BUILT_SAYS[r]];
+  if (J.places) says.push(J.places === 1 ? 'One person can sleep here.' : `${J.places} people can sleep here.`);
+  says.push(J.rain >= .995 ? 'No rain comes in.' : J.rain >= .3 ? `It keeps out ${pc(J.rain)}% of the rain.` : 'Rain comes in.'); if (J.windIn > .3) says.push('The wind can blow in at the open side, so turn that side away from it.');
+  $('builtL').innerHTML = says.map(s => `<li>${esc(s)}</li>`).join('');
+  const nd = $('builtN'); nd.innerHTML = ''; for (const k in need) { if (!need[k]) continue; const it = k === 'tie' ? shTieItem(b) || 'sinew' : k, el = document.createElement('span'); el.className = 'shn'; el.title = itemName(it); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${k === 'tie' ? Math.ceil(need.tie / 3) : Math.ceil(need[k])}</b>`); nd.appendChild(el); }
+  $('builtF').hidden = !F; $('builtFT').textContent = F ? F.t : ''; $('builtNo').textContent = b.agreed.length ? 'Show the next one' : 'Later';
+  $('built').classList.add('on'); $('built').scrollTop = 0; builtAnim(); }
+// the building, turning slowly
+function builtAnim() { const B = ui.built; if (!B || !$('built').classList.contains('on')) return; const cv = $('builtC'), W = cv.parentNode.clientWidth, H = Math.round(Math.min(W * .5, innerHeight * .34)), now = performance.now();
+  if (B.id && B.id !== builtAnim.id) return; if (!B.id) B.id = builtAnim.id = {}; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!B.t || now - B.t > 45) { B.rot += B.t && !still ? Math.min(.1, (now - B.t) / 1000) * .35 : 0; B.t = now; const was = ui.sh; ui.sh = { id: B.d.id, J: B.J, mode: '', drag: null, rot: B.rot, pitch: .4 }; try { svDraw(shCv(cv, W, H), { rot: B.rot, pitch: .4, zoom: svFit(B.d) }, W, H, true, 0); } finally { ui.sh = was; } }
+  if (!still) requestAnimationFrame(builtAnim); }
+function closeBuilt() { if (!ui.built) return; $('built').classList.remove('on'); ui.built = null; setSpeed(ui.wasSpeedB || 0); refreshPanels(true); }
+$('builtNo').onclick = () => { closeBuilt(); builtWatch(true); };
+$('builtGo').onclick = () => { const d = ui.built.d; closeBuilt(); if ($('lab').classList.contains('on')) closeLab(); startPlacing(d); };
+$('built').onclick = e => { if (e.target === $('built')) $('builtNo').onclick(); }; // a press beside it closes it too
+addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopImmediatePropagation(); $('builtNo').onclick(); } }, true);
+// ------------------------------------------------------------- saved games
+// The whole game is kept in the browser (IndexedDB), as it stands: the land, the band, the other peoples, the clock and the
+// dice, so a game that is opened again goes on exactly as it would have. It is kept by itself every fifteen seconds or so and whenever
+// the page is left; the player can also keep a moment under a name. Like the saved methods, the list belongs to one browser
+// and one web address.
+// The game changes often and an older game has to open in a newer version. BUILD (from build.py) says which version wrote it.
+// When that differs, a fresh region of the present version is made on the side, and whatever a new game now has and this one
+// never had is taken over from there (sgFill). GAME.base lists what the game has had, so things it lost while playing stay lost.
+const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
+let GAME = null; // { id, base } of the game being played
+// worked out again when needed: pictures, distances and paths that follow from the rest
+const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_wd', '_look', '_lookT', '_F', '_fk', 'img']);
+// a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
+function sgCopy(o, seen = new Map()) {
+  if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;
+  if (Array.isArray(o)) { q = new Array(o.length); seen.set(o, q); for (let i = 0; i < o.length; i++) q[i] = sgCopy(o[i], seen); return q; }
+  if (o instanceof Map) { q = new Map(); seen.set(o, q); for (const [k, v] of o) q.set(sgCopy(k, seen), sgCopy(v, seen)); return q; }
+  if (o instanceof Set) { q = new Set(); seen.set(o, q); for (const v of o) q.add(sgCopy(v, seen)); return q; }
+  const P = Object.getPrototypeOf(o); if (P !== Object.prototype && P !== null) return undefined; // a part of the page or a picture
+  q = {}; seen.set(o, q); for (const k of Object.keys(o)) { if (SG_DROP.has(k)) continue; const v = sgCopy(o[k], seen); if (v !== undefined) q[k] = v; } return q; }
+// ---- what a game has: the names of its parts, three levels deep, and of what every person has
+const sgPlain = o => !!o && typeof o === 'object' && Object.getPrototypeOf(o) === Object.prototype;
+function sgShape(o, depth, pre = '', out = []) { for (const k of Object.keys(o)) { if (SG_DROP.has(k)) continue; out.push(pre + k); if (depth > 1 && sgPlain(o[k])) sgShape(o[k], depth - 1, pre + k + '.', out); } return out; }
+const sgBase = r => ({ R: sgShape(r, 3), p: sgShape(r.band.people[0] || {}, 2) });
+function sgFill(old, fresh, had, depth, pre = '') {
+  for (const k of Object.keys(fresh)) { if (SG_DROP.has(k) || typeof fresh[k] === 'function') continue;
+    if (old[k] === undefined) { if (!had.has(pre + k)) old[k] = structuredClone(sgCopy(fresh[k])); } else if (depth > 1 && sgPlain(old[k]) && sgPlain(fresh[k])) sgFill(old[k], fresh[k], had, depth - 1, pre + k + '.'); } }
+// ---- the browser's store: "meta" for the list, "data" for the games themselves
+function sgDb() { return SG.db || (SG.db = new Promise((ok, no) => { const q = indexedDB.open('anthroposphere', 1); q.onupgradeneeded = () => { q.result.createObjectStore('meta', { keyPath: 'key' }); q.result.createObjectStore('data'); };
+  q.onsuccess = () => { q.result.onversionchange = () => { q.result.close(); SG.db = null; }; ok(q.result); }; q.onerror = () => no(q.error); q.onblocked = () => no(new Error('blocked')); }).catch(e => { SG.db = null; throw e; })); }
+function sgTx(mode, f) { return sgDb().then(db => new Promise((ok, no) => { const t = db.transaction(['meta', 'data'], mode), r = f(t.objectStore('meta'), t.objectStore('data')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => no(t.error || new Error('not kept')); })); }
+const sgAll = () => sgTx('readonly', m => m.getAll()).then(L => L.sort((a, b) => b.at - a.at));
+const sgDrop = keys => sgTx('readwrite', (m, d) => { for (const k of keys) { m.delete(k); d.delete(k); } });
+// ---- keeping a game
+const sgWhen = (day = R.day) => `Year ${Math.floor(day / 360) + 1}, ${SEASONS[Math.floor(day % 360 / 90)].toLowerCase()}`;
+function sgPic() { try { const c = document.createElement('canvas'), W = c.width = 320, H = c.height = 180, k = Math.max(W / map.width, H / map.height), w = map.width * k, h = map.height * k; c.getContext('2d').drawImage(map, (W - w) / 2, (H - h) / 2, w, h); return c.toDataURL('image/jpeg', .7); } catch (e) { return ''; } }
+function sgPack() { const r = map.getBoundingClientRect(), F = R._fog;
+  return { v: SG.v, build: BUILD, game: GAME, R: sgCopy(R), planet: sgCopy(planet), dice: R.rnd.state(), fog: F && F.band === R.band ? F.explored : null,
+    ui: { cam: [cam.x + r.width / 2, cam.y + r.height / 2, cam.z], acc: ui.acc % 1, path: ui.path, mv: ui.mvBand === R.band ? ui.mv : -1, seenMeet: ui.seenMeet, duskSeen: ui.duskSeen, duskAuto: !!ui.duskAuto, dusk: $('dusk').classList.contains('on') ? ui.duskN : 0 } }; }
+const sgPlaying = () => !!(R && R.band && !R.band.gone && GAME);
+function sgKeep(kind, name) {
+  const key = kind === 'auto' ? 'auto:' + GAME.id : name.key || 'own:' + mfNewId(), meta = { key, kind, game: GAME.id, name: kind === 'auto' ? '' : name.text, at: Date.now(), day: R.day, people: R.band.people.length, region: regionName(), build: BUILD, pic: sgPic() }, data = sgPack();
+  return sgTx('readwrite', (m, d) => { d.put(data, key); m.put(meta); if (m.transaction.commit) m.transaction.commit(); /* at once, because the page may be closing */ }).then(() => { SG.last = performance.now(); return meta; }); }
+function sgAuto() { if (!sgPlaying() || SG.busy || SG.off) return Promise.resolve(); SG.busy = true;
+  return sgKeep('auto').then(sgTidy).catch(e => { console.error(e); if (!SG.told) { SG.told = 1; toast('The browser could not keep the game: its storage is full or switched off.'); } }).then(() => { SG.busy = false; }); }
+// only the latest few games keep their own automatic save; what the player saved is never thrown away
+const sgTidy = () => sgAll().then(L => { const old = L.filter(x => x.kind === 'auto').slice(SG.autos).map(x => x.key), live = new Set(L.filter(x => x.kind === 'auto' && !old.includes(x.key)).map(x => x.game)); for (const x of L) if (x.kind === 'old' && !live.has(x.game)) old.push(x.key); if (old.length) return sgDrop(old); });
+setInterval(() => { if (performance.now() - SG.last > SG.every - 500 && document.visibilityState === 'visible') sgAuto(); }, 3000);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sgAuto(); }); addEventListener('pagehide', () => { sgAuto(); });
+// ---- opening a game. While another is being played the page starts again first, so nothing of that one is left behind
+function sgOpen(key) { if (!R) return sgLoad(key); return sgAuto().then(() => { SG.off = true; try { sessionStorage.setItem('anthro.open', key); } catch (e) { } location.reload(); }); }
+function sgNew() { sgAuto().then(() => { SG.off = true; location.reload(); }); }
+async function sgLoad(key) {
+  let meta, D; $('gsNote').textContent = 'Opening the game…';
+  try { meta = await sgTx('readonly', m => m.get(key)); D = await sgTx('readonly', (m, d) => d.get(key)); } catch (e) { console.error(e); }
+  if (!D || !D.R || !D.R.band) { toastIntro('This game could not be opened.'); return false; }
+  if (D.v > SG.v) { toastIntro('This game was saved by a newer version. Reload the page to get that version.'); return false; }
+  const was = planet;
+  try {
+    const r = D.R, G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD;
+    if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
+      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f); sgFill(r, f, new Set(G.base.R), 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
+      G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
+    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band);
+    if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
+    R = r; GAME = G; selCell = r.ci;
+  } catch (e) { console.error(e); planet = was; R = null; GAME = null; toastIntro('This game could not be opened.'); return false; }
+  const U = D.ui || {}, b = R.band; if (D.fog && D.fog.length === R.N) R._fog = { explored: D.fog, seen: new Uint8Array(R.N), band: b, t: -1e9 };
+  Object.assign(ui, { acc: U.acc || 0, path: U.path, mvBand: b, mv: U.mv == null ? -1 : U.mv, seenMeet: U.seenMeet, duskSeen: U.duskSeen, duskAuto: !!U.duskAuto, dirty: true }); $('duskAuto').checked = ui.duskAuto;
+  ui.introEnd(); sgClose(); $('planet').classList.remove('on'); $('hRegion').textContent = regionName(); $('vMoment').classList.remove('on');
+  centerOn(b.camp); if (U.cam) { const v = map.getBoundingClientRect(); cam.z = U.cam[2]; cam.x = U.cam[0] - v.width / 2; cam.y = U.cam[1] - v.height / 2; } ui.z0 = cam.z;
+  SG.last = performance.now(); setSpeed(1); if (U.dusk) { setSpeed(0); ui.duskSpeed = 1; duskShow(U.dusk); } toast('Your people are where you left them.'); return true;
+}
+function toastIntro(t) { $('gsNote').textContent = t; if ($('intro').hidden) toast(t); else if (!$('gs').classList.contains('on')) { sgList(); $('gsNote').textContent = t; } }
+// ---- the window: name a moment, or choose from the list
+function sgShow(mode) { SG.mode = mode; SG.del = null; $('toast').style.display = 'none'; $('gear').classList.remove('on'); $('gs').classList.add('on'); sgRender(); sgAll().then(L => { SG.list = L; sgRender(); if (mode === 'save') { $('gsName').value = L10N.tr(sgWhen()); $('gsName').select(); sgCheck(); } }).catch(() => { $('gsNote').textContent = 'This browser does not let the game keep anything.'; }); }
+const sgSave = () => { if (!sgPlaying()) return toast('There is no game to save yet.'); sgShow('save'); }, sgList = () => sgShow('list');
+function sgClose() { $('gs').classList.remove('on'); }
+const sgTwin = n => SG.list.find(x => x.kind === 'own' && x.name.toLowerCase() === n.toLowerCase());
+function sgCheck() { const n = mfName($('gsName').value), t = n && sgTwin(n); $('gsGo').disabled = !n; $('gsGo').textContent = t ? 'Replace it' : 'Save'; $('gsTwin').textContent = t ? 'You already saved a game with this name. Saving replaces it.' : ''; }
+function sgGo() { const n = mfName($('gsName').value); if (!n || !sgPlaying()) return; const t = sgTwin(n); $('gsGo').disabled = true; if (navigator.storage && navigator.storage.persist && window.chrome) navigator.storage.persist().catch(() => { }); // ask the browser not to clear it (others would show a question)
+  sgKeep('own', { text: n, key: t && t.key }).then(() => { sgClose(); toast('The game is saved.'); }).catch(e => { console.error(e); $('gsGo').disabled = false; $('gsNote').textContent = 'The browser could not keep the game: its storage is full or switched off.'; }); }
+const sgDate = at => new Date(at).toLocaleString(LANG === 'en' ? 'en-GB' : LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+function sgRender() { const save = SG.mode === 'save'; $('gsForm').hidden = $('gsGo').hidden = !save; $('gsList').hidden = save; $('gsTitle').textContent = save ? 'Save this game' : 'Your saved games'; $('gsNew').hidden = save || !R;
+  $('gsNote').textContent = save ? 'You can come back to this moment whenever you like. The game also saves itself every few seconds.' : 'Pick a game to go on with it. The one you are playing is saved first.'; if (!save && !R) $('gsNote').textContent = 'Pick a game to go on with it.'; if (save) return;
+  const el = $('gsList'); el.innerHTML = ''; if (!SG.list.length) { const p = document.createElement('p'); p.className = 'mfnone'; p.textContent = 'No saved game yet.'; el.appendChild(p); }
+  for (const x of SG.list) { const add = (tag, text, raw, to) => { const q = document.createElement(tag); if (raw) q.setAttribute('translate', 'no'); q.textContent = text; to.appendChild(q); return q; }, card = document.createElement('div'), pick = document.createElement('button'); card.className = 'mfcard'; pick.className = 'mfpick'; card.appendChild(pick);
+    const im = document.createElement('img'); im.alt = ''; if (/^data:image\/jpeg/.test(x.pic)) im.src = x.pic; pick.appendChild(im); if (x.kind === 'own') add('b', x.name, 1, pick); else add('b', x.kind === 'old' ? 'Before the game was updated' : 'Saved by itself', 0, pick);
+    add('small', `${sgWhen(x.day)} · ${x.people} people`, 0, pick); add('small', `${sgDate(x.at)}`, 1, pick); pick.onclick = () => { el.querySelectorAll('button').forEach(b => { b.disabled = true; }); $('gsNote').textContent = 'Opening the game…'; sgOpen(x.key); };
+    const del = add('button', SG.del === x.key ? 'Delete for good?' : 'Delete', 0, card); del.className = 'mfdel'; del.onclick = () => { if (SG.del !== x.key) { SG.del = x.key; return sgRender(); } SG.del = null; sgDrop([x.key]).then(sgAll).then(L => { SG.list = L; sgRender(); sgStart(L); }); }; el.appendChild(card); } }
+// ---- the opening screen: go on with the last game
+function sgStart(L) { const x = L[0]; $('inGo').hidden = $('inGames').hidden = !x; $('inBegin').classList.toggle('primary', !x); $('inBegin').textContent = x ? 'New game' : 'Begin'; if (!x) return; $('inGoB').textContent = 'Continue'; $('inGoS').textContent = `${sgWhen(x.day)} · ${x.people} people`; if (!$('inStart').hidden && document.activeElement === $('inBegin')) $('inGo').focus(); $('inGo').onclick = () => { $('inGo').disabled = true; sgLoad(x.key).then(ok => { if (!ok) $('inGo').disabled = false; }); }; }
+function sgInit() {
+  $('gsClose').onclick = $('gsCancel').onclick = sgClose; $('gsGo').onclick = sgGo; $('gsName').oninput = sgCheck; $('gsName').onkeydown = e => { if (e.key === 'Enter') sgGo(); }; $('gsNew').onclick = sgNew;
+  $('gSave').onclick = sgSave; $('gLoad').onclick = $('inGames').onclick = sgList; $('gNew').onclick = sgNew;
+  addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 's' || e.key === 'S')) { e.preventDefault(); if (sgPlaying() && !$('gs').classList.contains('on')) sgSave(); } else if (e.key === 'Escape' && $('gs').classList.contains('on')) { e.stopImmediatePropagation(); sgClose(); } }, true);
+  let go = null; try { go = sessionStorage.getItem('anthro.open'); sessionStorage.removeItem('anthro.open'); } catch (e) { } if (go) $('inStart').hidden = true;
+  sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
+if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); pfInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
 }
 

@@ -323,5 +323,6 @@ function introInit() {
   el.addEventListener('keydown', e => { if ((e.key === 'Escape' || e.key === ' ') && !IN.hold && IN.k >= 0) { e.preventDefault(); introChoice(); } });
   IN.k = 0; IN.t0 = performance.now(); IN.hold = true; IN.raf = requestAnimationFrame(inFrame); $('inBegin').focus();
 }
+ui.introEnd = () => { IN.done = IN.hold = true; inAudioStop(); cancelAnimationFrame(IN.raf); $('intro').hidden = true; }; // a saved game opens instead (savegame.js)
 introInit();
 })();

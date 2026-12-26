@@ -1,7 +1,7 @@
 // ------------------------------------------------------------- the camp close-up and the villager card
 // Scroll in close (or press "Close-up") to see the camp at the scale of its people. Click anyone to open
 // their card: face, family, character, aptitudes, skills and life story. Leave them on autopilot, keep them
-// on one job, or give an order: with someone selected, a click on the ground sends them there (mouse.js).
+// on one job, or give an order: with someone selected, right-click the ground (mouse.js).
 const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
 ui.vsel = null; ui.vPick = null; ui.watch = false;
 function villB() { return R && R.band && !R.band.gone ? R.band : null; }
@@ -15,7 +15,7 @@ function personAtScreen(mx, my) {
 }
 function mapXY(e) { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function selectVillager(p) {
-  const b = villB(); if (!b) return; ui.vgrp = []; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); folkBar(); ui.dirty = true; return; }
+  const b = villB(); if (!b) return; ui.selR = R; ui.vgrp = []; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); folkBar(); ui.dirty = true; return; }
   initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
   const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
   soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); folkBar(); ui.dirty = true;
@@ -31,7 +31,7 @@ function villClick(e, t) {
   if (q) { if (e.shiftKey) { const L = selFolk(); selectFolk(L.includes(q) ? L.filter(o => o !== q) : [...L, q]); } else selectVillager(q); return true; }
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
-  const s = shelterAtScreen(mx, my); if (s) { const A = selFolk().filter(q => q.age >= 12); if (A.length && b.shBuild && b.shBuild.uid === s.uid) { let n = 0, w = ''; for (const q of A) { const y = sbAdd(R, b, q); if (y) w = y; else n++; } toast(n ? n === 1 ? `${nameOf(R, A[0])} comes to help.` : `${n} people come to help.` : w); refreshBuild(true); folkBar(); } else openShelterCard(s); return true; }
+  const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
   const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
@@ -49,6 +49,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
   if (t >= 0 && !q) {
     if (G.length) { const nm = p && nameOf(R, p); head(p ? nm : `${G.length} people`);
       add(`Go here`, () => orderFolk(G, { kind: 'go', idx: t }));
+      const site = b.shBuild && shelterAtScreen(mx, my); if (site && site.uid === b.shBuild.uid) add('Help to build the shelter', () => { let n = 0, w = ''; for (const q of G) { const y = sbAdd(R, b, q); if (y) w = y; else n++; } toast(n ? n === 1 ? `${nameOf(R, G[0])} comes to help.` : `${n} people come to help.` : w); refreshBuild(true); folkBar(); });
       for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderFolk(o.sample ? G.slice(0, 1) : G, { kind: 'gather', idx: t, mat: o.k }), o.why);
       for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => areaFolk(G, j, t), areaWhy(G[0], j, t));
       if (p && p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); }); }
