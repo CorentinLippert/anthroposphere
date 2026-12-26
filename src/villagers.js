@@ -144,17 +144,28 @@ function gatherOptions(R, b, i) {
   return out;
 }
 function carryMult(b) { const c = b.caps || {}; return (c.contain || 0) >= 30 ? 2.5 : (hasCord(b) && knowsFlag(b, 'lash') ? 1.6 : 1); }
-// the person is back at camp with what they carried
+// one load: what a grown person holds in both arms. Dry grass weighs little but fills the arms; stones are the other way round.
+const ARMFUL = { stick: 6, pole: 2, log: 1, pebble: 4, flint: 3, grass: 5, bark: 6, reed: 6, clay: 2, resin: 3, seeds: 2 }, LONG = { stick: 1, pole: 1, log: 0 }; // LONG: too long for a basket, but it can be tied in a bundle
+function armful(b, k, p) { const m = LONG[k] == null ? carryMult(b) : LONG[k] ? Math.min(1.6, carryMult(b)) : 1; return Math.max(1, Math.round((ARMFUL[k] || 5) * m * (p ? strengthOf(p) * (.7 + .1 * aptScore(p, 'gather')) : 1))); }
+// how much slower the picking goes without the right tool
+function handSlow(b, k) { const g = GATHER[k]; if (g && g.need) for (const c in g.need) if (((b.caps || {})[c] || 0) < g.need[c]) return g.slow || 0; return 1; }
+// somebody sent to gather puts one load down at camp. They go back and forth for a day, or until the spot is empty: false means they stop
+function orderLoad(R, b, p) {
+  const o = p.ord; if (!o || o.kind !== 'gather' || !o.mat || !matState(b, o.mat)) return null; const had = o.got; o.got = false;
+  const n = had ? takeFromWorld(R, o.mat, o.idx, armful(b, o.mat, p)) : 0;
+  if (n > 0) { addItem(b, o.mat, n); if (typeof lotAdd === 'function') lotAdd(R, b, o.mat, o.idx, n); o.n = (o.n || 0) + n; o.loads = (o.loads || 0) + 1; xp(p, 'gather', .2 * xpMult(p, 'gather')); }
+  return { k: o.mat, n, again: n > 0 && !o.last && R.day - o.day < TICKS_PER_DAY && (typeof srcRoom !== 'function' || srcRoom(R, o.idx, o.mat) >= 1) };
+}
+// the person is back at camp for good
 function deliverOrder(R, b, p) {
   const o = p.ord; if (!o) return '';
   const nm = nameOf(R, p); let text = '';
   if (o.kind === 'gather' && o.mat) {
     const ms = matState(b, o.mat);
-    if (!ms) { if (takeFromWorld(R, o.mat, o.idx, 1) >= 1) { addItem(b, o.mat, 1); noticeSample(R, b, o.mat, nm); text = `${nm} brought back a sample of something new.`; lifeLog(R, p, `Brought the band its first ${SAMPLE[o.mat] ? SAMPLE[o.mat].look : o.mat}.`); } }
-    else { const g = GATHER[o.mat]; let got = g.rate * 2.5 * carryMult(b) * (.7 + .1 * aptScore(p, 'gather'));
-      if (g.need) for (const c in g.need) if (((b.caps || {})[c] || 0) < g.need[c]) got *= g.slow || 0;
-      got = takeFromWorld(R, o.mat, o.idx, Math.round(got * 10) / 10); if (got > 0) { addItem(b, o.mat, got); text = `${nm} brought back ${Math.round(got * 10) / 10} ${typeof itemName === 'function' ? itemName(o.mat).toLowerCase() : o.mat}.`; xp(p, 'gather', .5 * xpMult(p, 'gather')); }
-      else text = `${nm} found nothing left to take there.`; }
+    if (!ms) { if (o.got && takeFromWorld(R, o.mat, o.idx, 1) >= 1) { addItem(b, o.mat, 1); noticeSample(R, b, o.mat, nm); text = `${nm} brought back a sample of something new.`; lifeLog(R, p, `Brought the band its first ${SAMPLE[o.mat] ? SAMPLE[o.mat].look : o.mat}.`); } }
+    else { const n = Math.round((o.n || 0) * 10) / 10, w = typeof itemName === 'function' ? itemName(o.mat).toLowerCase() : o.mat;
+      if (n > 0) text = o.loads > 1 ? `${nm} brought back ${n} ${w} in ${o.loads} loads.` : `${nm} brought back ${n} ${w}.`;
+      else if (!o.last) text = `${nm} found nothing left to take there.`; }
   }
   if ((o.kind === 'scout' || o.kind === 'go') && typeof reveal === 'function') { const n = o.idx >= 0 ? reveal(R, b, o.idx, o.kind === 'scout' ? 9 : 4) : scoutOut(R, b, null, 8) >= 0 ? 1 : 0; if (o.kind === 'scout' && n > 0) text = `${nm} is back from scouting and tells of new land.`; }
   if (o.kind === 'scout') { xp(p, 'nature', (o.kind === 'scout' ? 1.5 : .5) * xpMult(p, 'nature'));
