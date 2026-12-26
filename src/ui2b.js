@@ -28,7 +28,7 @@ new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
 function canvasWiped() {
-  ui.cache = ui.job = ui.spare = null; FOREST.m.clear(); TREES.m.clear(); HID.dots = null; ui.dirty = true;
+  ui.cache = ui.job = ui.spare = GND.fog = null; forestLight = new WeakMap(); forestContact = null; FOREST.m.clear(); TREES.m.clear(); HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
 map.addEventListener('contextrestored', canvasWiped);
@@ -59,7 +59,7 @@ function vpt(vx, vy) { return [(vx - vy) * cam.z - cam.x, (vx + vy) * cam.z * .5
 function centerOn(i) { vertexHeights(); const r = map.getBoundingClientRect(), x = i % R.S + .5, y = ((i / R.S) | 0) + .5; cam.x = (x - y) * cam.z - r.width / 2; cam.y = (x + y) * cam.z * .5 - hPx(i) - r.height / 2; }
 function shadeRGB(c, k) { return `rgb(${clamp(c[0] * k, 0, 255) | 0},${clamp(c[1] * k, 0, 255) | 0},${clamp(c[2] * k, 0, 255) | 0})`; }
 function nearSea(i) { for (const j of nbrs8(R, i)) if (R.type[j] === 1) return true; return false; }
-function groundCol(i) {
+function groundCol(i, noShore) {
   if (R.field[i]) return [138, 102, 64];
   const m = clamp(R.soilW[i] / CFG.SOIL_CAP, 0, 1), herb = clamp(R.herbC[i] / 1.2, 0, 1), forest = clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
   let c = mix([176, 164, 102], [104, 146, 62], Math.max(herb, m * .75));
@@ -70,7 +70,7 @@ function groundCol(i) {
   if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
   const snowLine = 1.25 + (R.climate ? R.climate.baseT - 8 : 0) * .03 + (R.T > 8 ? .15 : R.T < 2 ? -.2 : 0);
   if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
-  if (nearSea(i)) c = mix(c, [214, 198, 146], .65);
+  if (!noShore && nearSea(i)) c = mix(c, [214, 198, 146], .65);
   if (R.dug[i]) c = mix(c, [110, 80, 52], .5);
   const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
@@ -134,12 +134,12 @@ function waterChains() {
   chains.sort((a, b) => R.acc[a.tiles[a.tiles.length - 2] ?? a.tiles[0]] - R.acc[b.tiles[b.tiles.length - 2] ?? b.tiles[0]]);
   R._chains = chains; R._chainsSeed = R.seed; return chains;
 }
-function waterWidth(i, z) {
+function waterWidth(i, z, usual) {
   const a = R.acc[i];
   const wob = .85 + .3 * fbm(i % R.S / 3, ((i / R.S) | 0) / 3, 977, 2) * 1.2; // pools and narrows along the course
   if (R.type[i] !== 2) return z * (.06 + .06 * clamp((a - BROOK_ACC) / 200, 0, 1)) * wob;
   if (!R._swRef) { const v = []; for (let j = 0; j < R.N; j++) if (R.type[j] === 2 && !isLake(j)) v.push(R.sw[j] / R.acc[j]); v.sort((p, q) => p - q); R._swRef = v[v.length >> 1] || 1; }
-  const flow = clamp(Math.pow(Math.max(R.sw[i] / a, 1e-6) / R._swRef, .3), .6, 1.35); // seasons and droughts
+  const flow = usual || clamp(Math.pow(Math.max(R.sw[i] / a, 1e-6) / R._swRef, .3), .6, 1.35); // seasons and droughts
   return z * clamp(.16 + .22 * Math.log2(a / CFG.WIDTH_ACC + 1), .16, 1.3) * flow * wob; // a stream to a broad river, in step with trees and people
 }
 function waterStory(i) { // where this water comes from, told plainly
@@ -176,6 +176,7 @@ function drawHiddenOutlines(g, list, t) {
 // the current, drawn every frame over the cached map: light streaks that slide downstream, faster in big rivers.
 // They are left out where trees in front would hide the water, since the trees are part of the cached picture.
 function drawFlow(g, W, H, t) {
+  if (ui.cache && ui.cache.soft) return drawGlints(g, W, H, t);
   const z = cam.z; if (z < 10 || frozen()) return; const S = R.S, chains = waterChains();
   const pt = i => { const x = i % S, y = (i / S) | 0, j = isLake(i) ? 0 : .34; return iso(x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j, i); };
   const hidden = i => { const x = i % S, y = (i / S) | 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const j = (y + dy) * S + x + dx; if (x + dx < S && y + dy < S && R.type[j] === 0 && R.bioC[j] > 9) return true; } return false; };
@@ -195,7 +196,7 @@ function drawFlow(g, W, H, t) {
   }
   g.setLineDash([]); g.restore();
 }
-function drawWaters(g, r, z) {
+function drawWaters(g, r, z, soft) { // soft: ground.js has painted the water already, only the springs are left to draw
   const S = R.S, chains = waterChains(), ice = frozen();
   const pt = (i, jit) => { const x = i % S, y = (i / S) | 0, j = jit && !isLake(i) ? .34 : 0; return iso(x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j, i); };
   const lines = [];
@@ -218,6 +219,7 @@ function drawWaters(g, r, z) {
   const strokeOne = (L, col, wf, dy = 0) => { if (L.P.length < 2) return; const wm = L.W.reduce((a, b) => a + b, 0) / L.W.length, w = wf(wm); if (w <= .3) return; g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(L.P[0][0], L.P[0][1] + dy);
     for (let k = 0; k < L.P.length - 1; k++) { const [, b, c2, d] = seg(L.P, k); g.bezierCurveTo(b[0], b[1] + dy, c2[0], c2[1] + dy, d[0], d[1] + dy); } g.stroke(); };
   g.lineCap = 'round'; g.lineJoin = 'round';
+  if (!soft) {
   // lakes: soft rounded shapes laid over the hollow, a pale shore, darker where deep
   const lk = []; for (let i = 0; i < R.N; i++) if (isLake(i)) { const [x, y] = pt(i, false); if (x > -z * 3 && x < r.width + z * 3 && y > -z * 3 && y < r.height + z * 3) lk.push([i, x + (hash2(i, 1, 93) - .5) * z * .3, y + (hash2(i, 2, 93) - .5) * z * .15, lakeDepth(i)]); }
   const blob = (col, rf, only) => { g.fillStyle = col; g.beginPath(); for (const [i, x, y, d] of lk) { if (only && d < only) continue; const rr = z * rf * (.9 + hash2(i, 3, 93) * .25); g.moveTo(x + rr, y); g.ellipse(x, y, rr, rr * .5, 0, 0, 7); } g.fill(); };
@@ -254,6 +256,7 @@ function drawWaters(g, r, z) {
     for (const L of lines) if (L.river) for (let k = 0; k < L.P.length - 1; k++) { const i = L.c.tiles[k]; if (hash2(i, 5, 3) < .55) continue; const [a, b] = [L.P[k], L.P[k + 1]], t = .3 + hash2(i, 6, 3) * .4, mx = a[0] + (b[0] - a[0]) * t, my = a[1] + (b[1] - a[1]) * t, dx = (b[0] - a[0]) * .12, dy = (b[1] - a[1]) * .12, o = (hash2(i, 7, 3) - .5) * L.W[k] * .5;
       g.beginPath(); g.moveTo(mx - dx + o * .5, my - dy + o); g.lineTo(mx + dx + o * .5, my + dy + o); g.stroke(); } }
   lakeWater(); // rivers run in under the lake's surface and vanish into it
+  }
   // springs: where the hillside gives up its water, a small pool among stones
   if (z > 7) for (const L of lines) { if (!L.c.spring) continue; const [x, y] = L.P[0], s = z * .17;
     g.fillStyle = ice ? '#cfe0e8' : '#2f6a8a'; g.beginPath(); g.ellipse(x, y, s * 1.3, s * .7, 0, 0, 7); g.fill();
@@ -297,6 +300,7 @@ function drawStatic(g, r, t) {
   // ground colour per tile corner, so neighbouring tiles blend instead of making a chessboard
   const VC = new Array((S + 1) * (S + 1)); const TC = new Array(R.N); const SV = new Array((S + 1) * (S + 1));
   const vcol = (vx, vy) => { const k = vy * (S + 1) + vx; if (VC[k]) return VC[k]; let c = [0, 0, 0], n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const xx = vx + dx, yy = vy + dy; if (xx < 0 || yy < 0 || xx >= S || yy >= S) continue; const j = yy * S + xx; if (R.type[j] === 1) continue; const cc = TC[j] || (TC[j] = groundCol(j)); c[0] += cc[0]; c[1] += cc[1]; c[2] += cc[2]; n++; } return VC[k] = n ? [c[0] / n, c[1] / n, c[2] / n] : [214, 198, 146]; };
+  const soft = ui.overlay === 'none' && drawGround(g, r); cam.soft = soft; // ground.js; the coloured maps keep their tiles
   // pass 1: ground and sea, back to front
   for (let s = 0; s <= 2 * S - 2; s++) {
     const xa = Math.max(0, s - S + 1), xb = Math.min(S - 1, s);
@@ -306,7 +310,8 @@ function drawStatic(g, r, t) {
       if (p1[0] < -z || p3[0] > r.width + z || p2[1] < -z * 2 || p0[1] > r.height + z * 2) continue;
       vis.push(i);
       let fill;
-      if (R.type[i] === 1) { // the sea blends from corner to corner like the land, so its depth shades softly with no tile edges
+      if (soft) { }
+      else if (R.type[i] === 1) { // the sea blends from corner to corner like the land, so its depth shades softly with no tile edges
         const sc = (vx, vy) => { const k = vy * (S + 1) + vx; if (SV[k]) return SV[k]; let c = [0, 0, 0], n = 0; for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const xx = vx + dx, yy = vy + dy; if (xx < 0 || yy < 0 || xx >= S || yy >= S) continue; const j = yy * S + xx, cc = R.type[j] === 1 ? seaCol(j, xx, yy) : [104, 182, 184]; c[0] += cc[0]; c[1] += cc[1]; c[2] += cc[2]; n++; } return SV[k] = [c[0] / n, c[1] / n, c[2] / n]; };
         const cL = sc(x, y + 1), cR = sc(x + 1, y), cT = sc(x, y), cB = sc(x + 1, y + 1), gr = g.createLinearGradient(p3[0], (p0[1] + p2[1]) / 2, p1[0], (p0[1] + p2[1]) / 2);
         gr.addColorStop(0, shadeRGB(mix(cL, mix(cT, cB, .5), .3), 1)); gr.addColorStop(1, shadeRGB(mix(cR, mix(cT, cB, .5), .3), 1)); fill = gr; }
@@ -322,29 +327,30 @@ function drawStatic(g, r, t) {
           fill = gr;
         }
       }
-      g.fillStyle = fill; g.strokeStyle = fill; g.lineWidth = 1;
-      g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill(); g.stroke();
+      if (!soft) { g.fillStyle = fill; g.strokeStyle = fill; g.lineWidth = 1;
+        g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill(); g.stroke(); }
       if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i);
-        for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
+        if (soft) riverStones(g, i, x, y, cx, cy, z);
+        else for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
         if (R.marsh && R.marsh[i]) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
         forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
         if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
       }
-      if (R.type[i] === 1) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
+      if (R.type[i] === 1 && !soft) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
-  drawWaters(g, r, z);
+  drawWaters(g, r, z, soft);
   // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
-  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
+  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, rp = soft && riverAt(i), [cx, cy] = rp ? iso(rp.x, rp.y, i) : C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
     let up = -1; for (const j of nbrs8(R, i)) if (R.down[j] === i && (up < 0 || R.acc[j] > R.acc[up])) up = j; // the course through this tile: from the main inflow to the outflow, so bends are crossed straight
     const ex = d >= 0 ? d % S : x - 1, ey = d >= 0 ? (d / S) | 0 : y, fx = up >= 0 ? up % S : 2 * x - ex, fy = up >= 0 ? (up / S) | 0 : 2 * y - ey;
-    const gx = ex - fx || ex - x, gy = ey - fy || (ex - fx ? 0 : ey - y), gl = Math.hypot(gx, gy) || 1, scr = (u, v) => [(u - v), (u + v) * .5]; // directions on the ground, then turned to the screen
-    const [ux, uy] = scr(gx / gl, gy / gl), [px0, py0] = scr(-gy / gl, gx / gl), w = waterWidth(i, z); // along the flow, and across it (one tile unit = z)
+    const gx = rp ? rp.tx : ex - fx || ex - x, gy = rp ? rp.ty : ey - fy || (ex - fx ? 0 : ey - y), gl = Math.hypot(gx, gy) || 1, scr = (u, v) => [(u - v), (u + v) * .5]; // directions on the ground, then turned to the screen
+    const [ux, uy] = scr(gx / gl, gy / gl), [px0, py0] = scr(-gy / gl, gx / gl), w = rp ? rp.hw * 2 * riverFlow() * z : waterWidth(i, z); // along the flow, and across it (one tile unit = z)
     if (R.cross && R.cross[i]) drawCrossing(g, cx, cy, px0, py0, ux, uy, w, z, x, y);
     else if (isFord(R, i)) drawFord(g, cx, cy, ux, uy, px0, py0, w, z, x, y); }
   return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
@@ -358,7 +364,7 @@ function startCache(now, W, H) {
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
-  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000); });
+  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000); }); J.soft = cam.soft;
   ui.job = J; return J;
 }
 function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
@@ -393,7 +399,7 @@ function drawIso(now) {
     for (let a = 0; a <= 4; a++) for (let b2 = 0; b2 <= 4; b2++) { if (a + b2 < 1 || a + b2 > 5 || Math.abs(a - b2) > 1 || px + a >= S || py + b2 >= S) continue; const j = (py + b2) * S + px + a; if (R.type[j] !== 0) continue; front.add(j); if (R.bioC[j] > 3 || (R.srcs && srcOf(R, j))) cov = true; }
     if (cov) for (const p of list) hidden.push([p, px, py]); }
   ui.cacheHeaps = []; // filled again by drawCache (packui.js)
-  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (front.has(i)) drawTileThings(g, i, x, y, cx, cy, z, t); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
+  for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (front.has(i)) { cam.noShade = true; drawTileThings(g, i, x, y, cx, cy, z, t); cam.noShade = false; } if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
   if (hidden.length) drawHiddenOutlines(g, hidden, t);
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
@@ -401,7 +407,7 @@ function drawIso(now) {
     for (let i = 0; i < R.N; i++) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1); if (p1[0] < -z || p3[0] > W + z || p2[1] < -z * 2 || p0[1] - z * 2 > H) continue;
       if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
       else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
-    g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
+    softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = '#0b100d'; c.fill(dark); }); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
   drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t);
