@@ -10,8 +10,8 @@ const caveBlocks = (u, v) => u + v < CAVE.front + CAVE.gap && Math.abs(u - v) < 
 function drawCaveRock(g, cx, cy, z) { const [px, py] = tp(cx, cy, z, CAVE.at, CAVE.at); stampRes(g, 'cave', px, py, z); }
 function drawCaveGlow(g, px, py, z, t) { // firelight on the first metres of the floor and walls
   const f = .85 + .15 * Math.sin(t * 6), y = py - z * .16, r = z * .3, q = g.createRadialGradient(px, y, 0, px, y, r); q.addColorStop(0, `rgba(255,150,64,${.34 * f})`); q.addColorStop(1, 'rgba(255,130,50,0)'); g.fillStyle = q; g.beginPath(); g.ellipse(px, y, z * .27, z * .2, 0, 0, 7); g.fill(); }
-// somewhere to stroll or play that is not under the rock
-function caveOff(b, x, y) { if (!inCave(b)) return [x, y]; const u = x - b.camp % R.S, v = y - ((b.camp / R.S) | 0); if (!caveBlocks(u, v)) return [x, y]; const d = (CAVE.front + CAVE.gap * 2 - u - v) / 2; return [x + d, y + d]; }
+// somewhere to stroll or play that is not under the rock, nor in the water
+function caveOff(b, x, y) { if (wetSpot(x, y)) return [b.camp % R.S + .8, ((b.camp / R.S) | 0) + .8]; if (!inCave(b)) return [x, y]; const u = x - b.camp % R.S, v = y - ((b.camp / R.S) | 0); if (!caveBlocks(u, v)) return [x, y]; const d = (CAVE.front + CAVE.gap * 2 - u - v) / 2; return [x + d, y + d]; }
 // the next point on the way from (x, y) to (tx, ty), round the corners of the rock when it stands between them
 function caveRound(b, x, y, tx, ty) {
   if (!inCave(b)) return [tx, ty]; const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, C = CAVE, to = (x, y) => [x - cx - y + cy, x - cx + y - cy], un = ([s, q]) => [cx + (s + q) / 2, cy + (q - s) / 2], a = to(x, y), t = to(tx, ty);

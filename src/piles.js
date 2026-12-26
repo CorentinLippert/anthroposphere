@@ -8,7 +8,7 @@ const HEAP_AT = [[1.25, .1], [.1, 1.2], [1.35, .75], [.75, 1.4], [-.3, .8], [.75
 const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 'clay'];
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands
   if (!b._heapAt || b._heapAt.camp !== b.camp) b._heapAt = { camp: b.camp, at: {}, used: {} }; const M = b._heapAt, x = b.camp % R.S, y = (b.camp / R.S) | 0;
-  const rock = inCave(b), ok = ([u, v]) => { const j = campTileOf(x + u, y + v); return !(rock && caveBlocks(u, v)) && R.type[j] === 0 && !(typeof isBrook === 'function' && isBrook(j)) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .18); };
+  const rock = inCave(b), ok = ([u, v]) => { const j = campTileOf(x + u, y + v); return !(rock && caveBlocks(u, v)) && R.type[j] === 0 && !wetSpot(x + u, y + v, .2) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .18); };
   const want = heapOut(b).map(h => h.k);
   for (const k in M.at) { if (!want.includes(k) || !ok(HEAP_AT[M.at[k]])) { delete M.used[M.at[k]]; delete M.at[k]; } }
   for (const k of want) if (M.at[k] == null) { const p = HEAP_FIRST.indexOf(k), order = (p >= 0 ? [p] : []).concat(HEAP_AT.map((_, i) => i).filter(i => i >= HEAP_FIRST.length), HEAP_AT.map((_, i) => i)); const i = order.find(i => !M.used[i] && ok(HEAP_AT[i])); if (i != null) { M.at[k] = i; M.used[i] = 1; } }

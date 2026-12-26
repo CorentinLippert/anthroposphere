@@ -6,7 +6,7 @@ const vShown = e => Math.max(.015, e - .12 + Math.pow(Math.max(0, e - .8), 1.3) 
 const gNoise = (u, v, k, o) => fbm(u + 40, v + 40, 900 + k, o) - .5;
 // every watercourse as a winding line of close points, in tiles: place, direction, distance run, half width, how hard it bends
 function riverLines() {
-  if (R._rl && R._rlSeed === R.seed) return R._rl; const S = R.S, lines = [], at = new Map(); let id = 0;
+  if (R._rl && R._rlSeed === R.seed) return R._rl; const S = R.S, lines = [], at = new Map(), caves = []; let id = 0; for (let i = 0; i < R.N; i++) if (R.cave && R.cave[i]) caves.push([i % S + .6, ((i / S) | 0) + .6]);
   for (const c of waterChains()) { id++; const T = c.tiles, P = T.map(i => { const x = i % S, y = (i / S) | 0, j = isLake(i) ? 0 : .34; return [x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j]; });
     const W = T.map(i => R.type[i] === 1 || isLake(i) ? -1 : waterWidth(i, 1, 1)); for (let k = 0; k < W.length; k++) if (W[k] < 0) W[k] = Math.max(W[k - 1] || 0, W[k + 1] || 0) * (R.type[T[k]] === 1 ? 1.7 : 1); // a river opens out into the sea
     if (c.end === 'join' && T.length > 1) W[W.length - 1] = W[W.length - 2];
@@ -15,7 +15,9 @@ function riverLines() {
       for (let q = 0; q < 20; q++) { const t = q / 20, t2 = t * t, t3 = t2 * t, f = d => .5 * (2 * p1[d] + (p2[d] - p0[d]) * t + (2 * p0[d] - 5 * p1[d] + 4 * p2[d] - p3[d]) * t2 + (3 * p1[d] - p0[d] - 3 * p2[d] + p3[d]) * t3); Q.push([f(0), f(1), W[k] + (W[k + 1] - W[k]) * t]); } }
     if (Q.length < 5) continue; let s = 0;
     const M = Q.map((q, k) => { const a = Q[Math.max(0, k - 4)], b = Q[Math.min(Q.length - 1, k + 4)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (k) s += Math.hypot(q[0] - Q[k - 1][0], q[1] - Q[k - 1][1]);
-      const o = (gNoise(s * .42, id * 7.3, 20, 2) * 1.5 + gNoise(s * 1.3, id * 3.1, 21, 2) * .4) * clamp(q[2] * 3, .35, 1) * Math.min(1, s / 1.2, (Q.length - 1 - k) * .06); return [q[0] - (b[1] - a[1]) / l * o, q[1] + (b[0] - a[0]) / l * o, s, q[2]]; });
+      const o = (gNoise(s * .42, id * 7.3, 20, 2) * 1.5 + gNoise(s * 1.3, id * 3.1, 21, 2) * .4) * clamp(q[2] * 3, .35, 1) * Math.min(1, s / 1.2, (Q.length - 1 - k) * .06); let x = q[0] - (b[1] - a[1]) / l * o, y = q[1] + (b[0] - a[0]) / l * o;
+      for (const [cx, cy] of caves) { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1e-6, need = q[2] * .75 + .8; if (d < need) { x = cx + dx / d * need; y = cy + dy / d * need; } } // the river bends round the ground before a cave
+      return [x, y, s, q[2]]; });
     const L = M.map((m, k) => { const a = M[Math.max(0, k - 6)], b = M[Math.min(M.length - 1, k + 6)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
       return { x: m[0], y: m[1], tx, ty, s: m[2], hw: Math.max(.032, m[3] * .43 * (1 + gNoise(m[2] * .8, id * 5.7, 22, 2) * 1.3)), bend: clamp(((m[1] - (a[1] + b[1]) / 2) * tx - (m[0] - (a[0] + b[0]) / 2) * ty) * 9, -1, 1), big: m[3] > .14 }; });
     lines.push(L); for (const p of L) { const x = Math.floor(p.x), y = Math.floor(p.y); if (x < 0 || y < 0 || x >= S || y >= S) continue; const k = y * S + x; if (!at.has(k)) at.set(k, []); at.get(k).push(p); } }
@@ -23,6 +25,14 @@ function riverLines() {
 }
 function riverPts(x, y) { const S = R.S, { at } = riverLines(), out = []; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) { if (x + a < 0 || y + b < 0 || x + a >= S || y + b >= S) continue; const l = at.get((y + b) * S + x + a); if (l) out.push(...l); } return out; }
 function riverAt(i) { const x = i % R.S + .5, y = ((i / R.S) | 0) + .5; let best = null, bd = 1; for (const p of riverPts(x | 0, y | 0)) { const d = Math.hypot(p.x - x, p.y - y); if (p.big && d < bd) { bd = d; best = p; } } return best; } // the middle of the river by this tile
+// is this place under the water as it is drawn, or right at its edge? Camps, beds, heaps and trees keep off it
+function wetSpot(x, y, gap = .1) {
+  const S = R.S; if (x < 0 || y < 0 || x >= S || y >= S) return true; const fl = riverFlow(), key = gap + '|' + fl.toFixed(2); if (!R._wet || R._wetK !== key) { R._wet = new Map(); R._wetK = key; } const k = Math.round(y * 32) * 4096 + Math.round(x * 32), c = R._wet.get(k); if (c !== undefined) return c;
+  const a = Math.floor(x), b = Math.floor(y), s = x - a - .5, t = y - b - .5, wx = [.5 * (.5 - s) ** 2, .75 - s * s, .5 * (.5 + s) ** 2], wy = [.5 * (.5 - t) ** 2, .75 - t * t, .5 * (.5 + t) ** 2]; let sea = 0, lake = 0, wet = false;
+  for (let q = 0; q < 3; q++) for (let p = 0; p < 3; p++) { const j = clamp(b + q - 1, 0, S - 1) * S + clamp(a + p - 1, 0, S - 1), w = wx[p] * wy[q]; if (R.type[j] === 1) sea += w; else if (isLake(j)) lake += w; }
+  if (gap && R.marsh && R.marsh[b * S + a]) wet = true; // the pools of a bog
+  else if (sea > .4 - gap * .3 || lake > .4 - gap * .3) wet = true; else for (const p of riverPts(a, b)) if (Math.hypot(x - p.x, y - p.y) < p.hw * fl * 1.2 + (p.big ? gap : gap * .4)) { wet = true; break; }
+  R._wet.set(k, wet); return wet; }
 let _flowK = [null, -1, 1];
 function riverFlow() { // how full the rivers run now, 1 = as usual: seasons and droughts
   if (_flowK[0] === R && _flowK[1] === R.day) return _flowK[2]; let t = 0, n = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 2 && !isLake(i)) { t += waterWidth(i, 1) / waterWidth(i, 1, 1); n++; } _flowK = [R, R.day, n ? t / n : 1]; return _flowK[2]; }
@@ -41,7 +51,7 @@ in vec3 p; uniform vec2 cam, size; uniform float z; out vec2 w;
 void main() { w = p.xy; vec2 s = vec2((p.x - p.y) * z, (p.x + p.y) * z * .5 - p.z * z * 2.4) - cam; gl_Position = vec4(s.x / size.x * 2. - 1., 1. - s.y / size.y * 2., 0., 1.); }`;
 const GND_FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-in vec2 w; out vec4 o; uniform sampler2D tH, tG, tS, tR; uniform float z, S, seed, flow, ice;
+in vec2 w; out vec4 o; uniform sampler2D tH, tG, tS, tR; uniform sampler2D tM; uniform float z, S, seed, flow, ice, anim, T; uniform vec4 mk; uniform vec2 px2;
 float hsh(ivec2 p, int s) { int h = p.x * 374761393 + p.y * 668265263 + (s + int(seed)) * 982451653; h = (h ^ int(uint(h) >> 13)) * 1274126177; return float(uint(h ^ int(uint(h) >> 16)) >> 8) / 16777216.; }
 float vn(vec2 p, int s) { vec2 f = floor(p), t = p - f; t = t * t * (3. - 2. * t); ivec2 i = ivec2(f); return mix(mix(hsh(i, s), hsh(i + ivec2(1, 0), s), t.x), mix(hsh(i + ivec2(0, 1), s), hsh(i + ivec2(1, 1), s), t.x), t.y); }
 float nz(vec2 p, int s, int oct) { float t = 0., a = .5, n = 0.; for (int k = 0; k < oct; k++) { t += a * vn(p, s + k * 17); n += a; a *= .5; p = p * 2. + 3.7; } return t / n - .5; }
@@ -58,22 +68,27 @@ vec4 river(vec2 p) { vec2 q = p * ${RIV_K}. - .5; ivec2 a = ivec2(floor(q)), m =
 const vec3 ICE = vec3(214., 230., 238.);
 void main() {
   float det = K(8., 34., z), px = 1. / z; vec2 u = w; ivec2 a = ivec2(floor(u)); vec2 s = fract(u) - .5; vec3 wx = bw(s.x), wy = bw(s.y), gx = vec3(s.x - .5, -2. * s.x, s.x + .5), gy = vec3(s.y - .5, -2. * s.y, s.y + .5);
-  float land = 0., lake = 0.; vec2 sl = vec2(0.);
-  for (int q = 0; q < 3; q++) for (int k = 0; k < 3; k++) { vec4 c = texelFetch(tH, cl(a + ivec2(k - 1, q - 1)), 0); land += c.y * wx[k] * wy[q]; lake += c.z * wx[k] * wy[q]; sl += c.x * vec2(gx[k] * wy[q], wx[k] * gy[q]); }
-  bool shore = land < .999 && land > .001; float bL = nz(u * .8, 5, 3) * .35 + nz(u * 3.5, 6, 2) * .12, L = shore ? land + bL : land, W = lake > .001 ? lake + bL * .8 : 0.;
+  float land = 0., lake = 0., firm = 0.; vec2 sl = vec2(0.);
+  for (int q = 0; q < 3; q++) for (int k = 0; k < 3; k++) { vec4 c = texelFetch(tH, cl(a + ivec2(k - 1, q - 1)), 0); land += c.y * wx[k] * wy[q]; firm += c.w * wx[k] * wy[q]; lake += c.z * wx[k] * wy[q]; sl += c.x * vec2(gx[k] * wy[q], wx[k] * gy[q]); }
+  bool shore = land < .999 && land > .001; float bL = nz(u * .8, 5, 3) * .35 + nz(u * 3.5, 6, 2) * .12, L = shore ? land + bL + firm * .5 : land, W = lake > .001 ? lake + bL * .8 - firm * .5 : 0.;
+  bool mv = anim > .5; float cover = mv ? texture(tM, vec2(gl_FragCoord.x * px2.x, px2.y - gl_FragCoord.y * px2.x) * mk.zw + mk.xy).a : 0.; // what stands before the water
+  if (mv && (cover > .97 || (L >= .5 && W < .45 && abs(river(u).x) > 8.))) { o = vec4(0.); return; }
   vec3 c;
   if (L < .5) {
     c = soft(tS, u, vec3(104., 182., 184.));
     if (shore) { c = mix(c, vec3(128., 196., 186.), K(.12, .46, L) * .75); c = mix(c, vec3(196., 206., 168.), K(.4, .5, L) * .5); }
-    c *= 1. + nz(vec2(u.x * 2.2 + u.y, u.y * 5. - u.x * 2.), 7, 2) * .1 * det; c = mix(c, ICE, ice * .7);
-    if (shore) { float e = L + nz(u * 5., 8, 2) * .05, f = max(smoothstep(.455, .475, e) * .85, smoothstep(.37, .38, e) * smoothstep(.405, .395, e) * smoothstep(-.05, .03, nz(u * 1.7, 9, 2)) * .45); c = mix(c, vec3(240., 249., 247.), f); }
+    c *= 1. + nz(vec2(u.x * 2.2 + u.y - T * .35, u.y * 5. - u.x * 2. + T * .2), 7, 2) * .1 * det; // swell running in from the west, and glints where crests cross
+    float cr = nz(vec2((u.x - u.y * .3) * 1.1 - T * .3, (u.y + u.x * .3) * 3.2), 50, 2) + nz(vec2((u.x + u.y * .4) * 1.6 - T * .2, (u.y - u.x * .4) * 4. + T * .1), 51, 2); c = mix(c, vec3(190., 226., 230.), K(.2, .42, cr) * .4 * det * (1. - ice)); c = mix(c, vec3(24., 74., 104.), K(.2, .5, -cr) * .16 * det); c = mix(c, ICE, ice * .7);
+    if (shore) { float e = L + nz(u * 5., 8, 2) * .05, br = sin(T * .9 + nz(u * .7, 52, 2) * 9.), ph = fract(T * .11 + nz(u * .45, 53, 2) * 1.6), at = mix(.2, .45, ph); // the wash at the edge breathes; breakers roll in one after the other
+      float f = max(smoothstep(.452, .478, e + br * .016) * .85, smoothstep(at - .022, at, e) * smoothstep(at + .02, at + .004, e) * smoothstep(-.1, .02, nz(u * 1.7 + 9., 9, 2)) * .6 * sin(ph * 3.14)); c = mix(c, vec3(240., 249., 247.), f * (1. - ice)); }
+    if (mv) { o = vec4(clamp(c, 0., 255.) / 255., 1.) * (1. - cover) * smoothstep(.5, .49, L); return; }
   } else {
     vec2 wa = u + vec2(nz(u * .9, 1, 3), nz(u * .9, 3, 3)) * 1.5 + vec2(nz(u * 4., 2, 2), nz(u * 4., 4, 2)) * .5; c = soft(tG, clamp(wa, vec2(0.), vec2(S - .01)), vec3(214., 198., 146.));
     float big = nz(u * .28, 10, 3); c = mix(c, mix(c, big > 0. ? vec3(186., 170., 104.) : vec3(78., 112., 54.), .8), min(.36, abs(big) * 1.6) * (1. - K(150., 215., min(c.r, c.b)))); // dry and lush stretches, but snow stays white
     float l = tanh((-sl.x * 16. - sl.y * 6.) * 1.25) * .27; c *= 1. + l * (l < 0. ? vec3(1.1, 1., .82) : vec3(1.05, 1., .85));
     c *= 1. + (nz(u * 6., 11, 2) * .17 + nz(u * 23., 12, 2) * .1 * K(30., 70., z)) * det;
     if (shore) { float b = clamp(1. - (L - .5) / .33 + nz(u * 2., 14, 2) * .5, 0., 1.); c = mix(c, mix(vec3(226., 208., 156.), vec3(228., 232., 232.), ice), min(.9, b * 1.25)); if (L < .535) c = mix(c, vec3(168., 148., 108.), .6); }
-    vec4 r = river(u); float d = abs(r.x);
+    float wet = 0.; vec4 r = river(u); float d = abs(r.x);
     if (r.x < 8. && d - r.y < .75) { bool B = r.w > 5.; float bend = B ? r.w - 10. : r.w, sg = r.x < 0. ? -1. : 1., al = r.z;
       float hw = max(r.y * flow * (1. + nz(vec2(al * 1.6, sg * 9. + 3.), 23, 2) * .5) + nz(u * 6., 24, 2) * .05 * min(1., r.y * 5.), px * .8), e = d - hw;
       float inn = B ? clamp(-sg * bend + nz(vec2(al * .5, sg * 4.), 25, 2) * .9, 0., 1.) : 0., bar = B ? .03 + inn * .26 : .012, fr = nz(u * 7., 26, 2);
@@ -83,13 +98,14 @@ void main() {
       float t = clamp(r.x / hw, -1., 1.), th = clamp(bend * .5 + nz(vec2(al * .6, 2.), 28, 2) * .5, -.55, .55), dep = clamp(1. - abs(t - th) / (1. + abs(th)) - inn * .15, 0., 1.);
       float dp = clamp(pow(dep, .8) * (B ? 1.15 : .55) + nz(vec2(al * .9, r.x * 2.2), 29, 3) * .55, 0., 1.);
       vec3 q = dp < .35 ? mix(vec3(148., 166., 128.), vec3(98., 156., 152.), dp / .35) : mix(vec3(98., 156., 152.), vec3(58., 118., 134.), (dp - .35) / .65);
-      q *= 1. + nz(vec2(al * 1.5, r.x * 9.), 30, 3) * .28 * det;
-      if (B) { float rf = nz(vec2(al * .55, 6.), 31, 2), sp = nz(vec2(al * 5., r.x * 16.), 32, 2); q = mix(q, vec3(222., 238., 236.), K(.16, .3, rf) * .55 * K(.05, .19, sp) * det); q = mix(q, vec3(196., 224., 228.), clamp((sp - .16) * 4., 0., .28) * det); }
+      float run = al - T * (B ? .62 : .4); q *= 1. + nz(vec2(run * 1.5, r.x * 9.), 30, 3) * .32 * det; // run: the pattern slides downstream
+      if (B) { float rf = nz(vec2(al * .55, 6.), 31, 2), sp = nz(vec2(run * 4., r.x * 15.), 32, 2); q = mix(q, vec3(222., 238., 236.), K(.16, .3, rf) * .55 * K(.05, .19, sp) * det); q = mix(q, vec3(200., 228., 232.), clamp((sp - .1) * 4., 0., .42) * det); }
       if (shore) q = mix(q, vec3(118., 188., 182.), K(.8, .5, L) * .8);
       q = mix(mix(q, vec3(196., 206., 178.), K(-.018, 0., e) * .35), ICE, ice * .75);
-      c = mix(q, g, smoothstep(-.6 * px, .6 * px, e)); }
-    if (W > .34) { float d2 = K(.5, 1., W) + nz(u * 1.3, 40, 2) * .3; vec3 q = mix(vec3(138., 178., 150.), vec3(84., 150., 160.), K(0., .3, d2)); q = mix(q, vec3(52., 112., 134.), K(.3, 1., d2)); q *= 1. + nz(vec2(u.x + u.y * .4, u.y * 4. - u.x * 2.), 41, 2) * .12 * det; q = mix(q, ICE, ice * .75);
-      c = mix(c, vec3(86., 122., 60.), K(.34, .42, W) * .5 * (1. - ice)); c = mix(c, vec3(182., 170., 130.), K(.43, .47, W) * .8); c = mix(c, vec3(110., 104., 76.), K(.48, .5, W) * .5); c = mix(c, q, smoothstep(-.6, .6, (W - .5) * z * 1.6)); }
+      float ed = smoothstep(-.6 * px, .6 * px, e); wet = 1. - ed; c = mv ? q : mix(q, g, ed); }
+    if (W > .34) { float d2 = K(.5, 1., W) + nz(u * 1.3, 40, 2) * .3; vec3 q = mix(vec3(138., 178., 150.), vec3(84., 150., 160.), K(0., .3, d2)); q = mix(q, vec3(52., 112., 134.), K(.3, 1., d2)); q *= 1. + nz(vec2(u.x + u.y * .4 - T * .2, u.y * 4. - u.x * 2. + T * .12), 41, 2) * .14 * det; float lr = nz(vec2(u.x * 1.4 - T * .16, u.y * 4.), 42, 2) + nz(vec2(u.x * 1.8 + T * .1, u.y * 5. + u.x), 43, 2); q = mix(q, vec3(178., 214., 220.), K(.2, .44, lr) * .32 * det); q = mix(q, ICE, ice * .75);
+      c = mix(c, vec3(86., 122., 60.), K(.34, .42, W) * .5 * (1. - ice)); c = mix(c, vec3(182., 170., 130.), K(.43, .47, W) * .8); c = mix(c, vec3(110., 104., 76.), K(.48, .5, W) * .5); float lw = smoothstep(-.6, .6, (W - .5) * z * 1.6); c = mv ? (lw > 0. ? mix(wet > 0. ? c : q, q, lw) : c) : mix(c, q, lw); wet = max(wet, lw); }
+    if (mv) { o = vec4(clamp(c, 0., 255.) / 255., 1.) * wet * (1. - cover); return; }
   }
   o = vec4(clamp(c, 0., 255.) / 255., 1.);
 }`;
@@ -98,8 +114,8 @@ function groundInit() {
   try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true }); if (!gl) throw 0;
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, GND_VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, GND_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); gl.useProgram(P);
-    GND.u = {}; for (const n of ['cam', 'size', 'z', 'S', 'seed', 'flow', 'ice']) GND.u[n] = gl.getUniformLocation(P, n);
-    GND.tex = ['tH', 'tG', 'tS', 'tR'].map((n, k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(gl.getUniformLocation(P, n), k); return t; });
+    GND.u = {}; for (const n of ['cam', 'size', 'z', 'S', 'seed', 'flow', 'ice', 'anim', 'T', 'mk', 'px2']) GND.u[n] = gl.getUniformLocation(P, n);
+    GND.tex = ['tH', 'tG', 'tS', 'tR', 'tM'].map((n, k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(gl.getUniformLocation(P, n), k); return t; });
     const loc = gl.getAttribLocation(P, 'p'); GND.vb = gl.createBuffer(); GND.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, GND.vb); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, GND.ib);
     GND.max = gl.getParameter(gl.MAX_TEXTURE_SIZE); GND.seed = -1; return GND.gl = gl; } catch (e) { GND.off = true; GND.err = String(e && e.message || e); return null; }
 }
@@ -111,12 +127,13 @@ function drawGround(g, r) {
     const V = new Float32Array((S + 1) * (S + 1) * 3), I = new Uint16Array(S * S * 6), H = new Float32Array(R.N * 4), C = new Uint8Array(R.N * 4); let q = 0;
     for (let y = 0; y <= S; y++) for (let x = 0; x <= S; x++) { const k = y * (S + 1) + x; V[k * 3] = x; V[k * 3 + 1] = y; V[k * 3 + 2] = VH[k]; }
     for (let s = 0; s <= 2 * S - 2; s++) for (let x = Math.max(0, s - S + 1); x <= Math.min(S - 1, s); x++) { const a = (s - x) * (S + 1) + x; I.set([a, a + 1, a + S + 2, a, a + S + 2, a + S + 1], q); q += 6; } // back to front: hills hide what lies behind
-    for (let i = 0; i < R.N; i++) { const sea = R.type[i] === 1; H[i * 4] = sea ? 0 : vShown(R.elev[i]); H[i * 4 + 1] = sea ? 0 : 1; H[i * 4 + 2] = isLake(i) ? 1 : 0; if (sea) { const c = seaCol(i, i % S, (i / S) | 0); C.set([c[0], c[1], c[2], 255], i * 4); } }
+    for (let i = 0; i < R.N; i++) { const sea = R.type[i] === 1; H[i * 4] = sea ? 0 : vShown(R.elev[i]); H[i * 4 + 1] = sea ? 0 : 1; H[i * 4 + 2] = isLake(i) ? 1 : 0; H[i * 4 + 3] = R.cave && R.cave[i] ? 1 : 0; /* the shore does not eat into a cave */ if (sea) { const c = seaCol(i, i % S, (i / S) | 0); C.set([c[0], c[1], c[2], 255], i * 4); } }
     gl.bufferData(gl.ARRAY_BUFFER, V, gl.STATIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, I, gl.STATIC_DRAW); GND.n = q; groundTex(gl, 0, S, H); groundTex(gl, 2, S, C); groundTex(gl, 3, S * RIV_K, riverMap()); GND.seed = R.seed; GND.R = R; }
   const G = new Uint8Array(R.N * 4); for (let i = 0; i < R.N; i++) if (R.type[i] !== 1) { const c = groundCol(i, true); G[i * 4] = clamp(c[0], 0, 255); G[i * 4 + 1] = clamp(c[1], 0, 255); G[i * 4 + 2] = clamp(c[2], 0, 255); G[i * 4 + 3] = 255; } groundTex(gl, 1, S, G);
   const cv = gl.canvas, q = Math.min(g.getTransform().a || 1, Math.sqrt((GND.px || 3.5e6) / (r.width * r.height)), GND.max / r.width, GND.max / r.height), w = Math.round(r.width * q), h = Math.round(r.height * q); // soft colours need no more than 3.5 million points, slow cards get fewer
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-  const t0 = performance.now(); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  const t0 = performance.now(); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+  gl.disable(gl.SCISSOR_TEST); gl.uniform1f(U.anim, 0); gl.uniform1f(U.T, 0);
   gl.uniform2f(U.cam, cam.x, cam.y); gl.uniform2f(U.size, r.width, r.height); gl.uniform1f(U.z, z); gl.uniform1f(U.S, S); gl.uniform1f(U.seed, R.seed % 9973); gl.uniform1f(U.flow, riverFlow()); gl.uniform1f(U.ice, frozen() ? 1 : 0);
   gl.drawElements(gl.TRIANGLES, GND.n, gl.UNSIGNED_SHORT, 0); if (gl.isContextLost()) return false;
   g.drawImage(cv, 0, 0, r.width, r.height); if (performance.now() - t0 > 90) GND.px = Math.max(6e5, (GND.px || 3.5e6) * .6); return true;
@@ -128,7 +145,30 @@ function riverStones(g, i, x, y, cx, cy, z) {
     const [px, py] = tp(cx, cy, z, u, v), rr = z * (.025 + h * .16);
     g.fillStyle = 'rgba(28,44,44,.35)'; g.beginPath(); g.ellipse(px + rr * .15, py + rr * .3, rr * 1.3, rr * .7, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, rr * 1.1, rr * .72, h * 2, 0, 7); g.fill(); g.fillStyle = '#aaa597'; g.beginPath(); g.ellipse(px - rr * .15, py - rr * .2, rr * .8, rr * .42, h * 2, 0, 7); g.fill(); }
 }
-// the current, every frame: short glints that drift downstream, light up and fade
+// ---- the water in motion. Several times a second only the water is painted again, a little further on, and laid over the picture.
+// A small mask (J.mask) knows what stands before the water: trees, stones, fords. It is drawn along with the landscape.
+const MASK_Q = .5, WAVE = { q: 1, gap: 45, slow: 0, on: true, last: 0, n: 0 }; // q: sharpness, gap: ms between two pictures; both give way on slow devices
+function maskStart(J, w, h) { if (!WAVE.on || GND.off) return null; let cv = ui.maskSpare; ui.maskSpare = null; if (!cv) cv = document.createElement('canvas'); const mw = Math.ceil(w * MASK_Q), mh = Math.ceil(h * MASK_Q); if (cv.width !== mw || cv.height !== mh) { cv.width = mw; cv.height = mh; } const m = cv.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.clearRect(0, 0, mw, mh); m.setTransform(MASK_Q, 0, 0, MASK_Q, 0, 0); J.maskG = m; J.mask = cv; return m; }
+function byWater(i) { // can something on this tile stand before water?
+  if (!R._byW || R._byWSeed !== R.seed) { const S = R.S, F = new Uint8Array(R.N), { at } = riverLines(); for (let k = 0; k < R.N; k++) { if (R.type[k] === 0 && !at.has(k)) continue; const x = k % S, y = (k / S) | 0; for (let b = -1; b <= 5; b++) for (let a = -1; a <= 5; a++) if (Math.abs(a - b) < 4 && x + a >= 0 && y + b >= 0 && x + a < S && y + b < S) F[(y + b) * S + x + a] = 1; } R._byW = F; R._byWSeed = R.seed; }
+  return R._byW[i]; }
+function drawWaves(g, W, H, now) {
+  const C = ui.cache, gl = GND.gl; if (!WAVE.on || !gl || !C || !C.soft || !C.mask || frozen() || GND.R !== R || cam.z < 9 || gl.isContextLost()) return false;
+  const dt = now - (WAVE.prev || now); WAVE.prev = now; if (dt > 0 && dt < 400) { WAVE.slow = WAVE.slow * .97 + dt * .03; if (++WAVE.n > 90 && WAVE.slow > 55) { WAVE.n = 0; WAVE.slow = 30; if (WAVE.q > .5) WAVE.q = .5; else if (WAVE.gap < 90) WAVE.gap = 120; else { WAVE.on = false; return false; } } }
+  const z = cam.z, k = z / C.cz, q = Math.min(WAVE.q * Math.min(1.25, devicePixelRatio || 1), Math.sqrt(1.4e6 / (W * H))), w = Math.round(W * q), h = Math.round(H * q), cv = gl.canvas, U = GND.u;
+  if (cv.width < w || cv.height < h) { cv.width = Math.max(cv.width, w); cv.height = Math.max(cv.height, h); }
+  const L = WAVE.pic, still = L && L.z === z && L.C === C && L.W === W && L.H === H && L.x === cam.x && L.y === cam.y;
+  if (!still || now - WAVE.last > WAVE.gap) {
+    if (WAVE.mask !== C) { gl.activeTexture(gl.TEXTURE4); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, C.mask); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR); WAVE.mask = C; }
+    gl.enable(gl.SCISSOR_TEST); gl.scissor(0, 0, w, h); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(U.anim, 1); gl.uniform1f(U.T, now / 1000 % 5000); gl.uniform2f(U.cam, cam.x, cam.y); gl.uniform2f(U.size, W, H); gl.uniform1f(U.z, z); gl.uniform1f(U.S, R.S); gl.uniform1f(U.seed, R.seed % 9973); gl.uniform1f(U.flow, riverFlow()); gl.uniform1f(U.ice, 0);
+    const mw = C.W * CACHE_M * k, mh = C.H * CACHE_M * k; gl.uniform2f(U.px2, 1 / q, H); gl.uniform4f(U.mk, (cam.x - C.cx * k) / mw, (cam.y - C.cy * k) / mh, 1 / mw, 1 / mh);
+    gl.drawElements(gl.TRIANGLES, GND.n, gl.UNSIGNED_SHORT, 0); if (gl.isContextLost()) return false;
+    const P = GND.wave || (GND.wave = document.createElement('canvas')); if (P.width !== w || P.height !== h) { P.width = w; P.height = h; } const p = P.getContext('2d'); p.globalCompositeOperation = 'copy'; p.drawImage(cv, 0, cv.height - h, w, h, 0, 0, w, h);
+    WAVE.last = now; WAVE.pic = { z, C, W, H, x: cam.x, y: cam.y }; }
+  g.drawImage(GND.wave, 0, 0, W, H); return true;
+}
+// where the water cannot be painted again that often: short glints that drift downstream, light up and fade
 function drawGlints(g, W, H, t) {
   const z = cam.z, S = R.S; if (z < 14 || frozen()) return; const fl = riverFlow();
   const hidden = i => { const x = i % S, y = (i / S) | 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const j = (y + dy) * S + x + dx; if (x + dx < S && y + dy < S && R.type[j] === 0 && R.bioC[j] > 9) return true; } return false; };

@@ -34,7 +34,7 @@ function sbWhyNot(R, b, d, x, y, skip) {
   if (x < 0 || y < 0 || x >= S || y >= S) return 'Outside the valley.';
   if (Math.hypot(x - cx, y - cy) > SB.reach) return 'Too far from the fire.';
   if (Math.hypot(x - cx, y - cy) < SB.hearth + r * .5) return 'Too close to the fire: sparks would set it alight.';
-  if (wet(i)) return 'The ground is under water.'; for (let k = 0; k < 8; k++) if (R.type[sbTile(R, x + Math.cos(k * .785) * r, y + Math.sin(k * .785) * r)] !== 0) return 'Part of it would stand in the water.';
+  if (wet(i)) return 'The ground is under water.'; for (let k = 0; k < 8; k++) if (R.type[sbTile(R, x + Math.cos(k * .785) * (r + .4), y + Math.sin(k * .785) * (r + .4))] !== 0) return 'Part of it would stand in the water.';
   for (const s of b.shelters || []) if (s.uid !== skip && Math.hypot(s.x - x, s.y - y) < (r + sbRadius(s) * SB.m) * .85) return 'Another shelter stands there.';
   if (sbSite(R, x, y).slope > .92) return 'Too steep to build on.'; return ''; }
 const sbScore = g => g.shield + (1 - g.damp) * 1.1 + (1 - g.slope) * .6 + (1 - g.shade) * .35;

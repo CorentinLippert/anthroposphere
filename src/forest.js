@@ -225,7 +225,7 @@ function stampTree(g, sp, age, vr, px, py, z, sc) {
   g.drawImage(cv, px - U * .65 * f, py - U * 2.05 * f, cv.width / dp * f, cv.height / dp * f);
 }
 function drawForest(g, i, x, y, cx, cy, z, bio, spot, clear) {
-  let st = standOf(i, bio, spot);
+  let st = standOf(i, bio, spot).filter(([u, v]) => !wetSpot(x + u, y + v, 0)); // no trunk stands in the river
   if (clear) st = st.filter(([u, v]) => clear.every(([cu, cv, r]) => Math.hypot(u - cu, v - cv) > r * (u + v > cu + cv ? 2 : 1) * (.8 + .4 * hash2(Math.round(u * 50), Math.round(v * 50), 990)))) // a camp clearing: the trees step back from the hearth (further in front, so the camp can be seen)
     .map(t => clear.some(([cu, cv, r]) => Math.hypot(t[0] - cu, t[1] - cv) < r * (t[0] + t[1] > cu + cv ? 3 : 1.6)) && t[3] > 1 ? [t[0], t[1], t[2], 1, t[4], t[5]] : t); // and only young growth at its edge
   if (z < 16) st = st.filter((t, n) => n % 2 === 0 || t[3] >= 2); // far away: fewer, so it stays light and readable

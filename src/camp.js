@@ -27,7 +27,7 @@ function campGround(g, z) {
     const nb = 6 + Math.round(life * 10);
     for (let k = 0; k < nb; k++) {
       const a = hash2(x, y, k + 900) * 6.283, d = Math.sqrt(hash2(y, x, k + 901)) * rad * .75, ux = fx + Math.cos(a) * d, uy = fy + Math.sin(a) * d, j = campTileOf(ux, uy);
-      if (R.type[j] !== 0) continue; const [px, py] = iso(ux, uy, j), r = z * (.2 + hash2(x, k, 902) * .18) * (.6 + .5 * life);
+      if (R.type[j] !== 0 || wetSpot(ux, uy, .25)) continue; const [px, py] = iso(ux, uy, j), r = z * (.2 + hash2(x, k, 902) * .18) * (.6 + .5 * life);
       softPatch(g, px, py, r, r * .5, old ? '120,100,72' : '138,110,76', (old ? .3 : .38) * (.4 + .6 * life), x * 31 + y + k);
     }
     { const [px, py] = iso(fx, fy, i); softPatch(g, px, py, z * .34, z * .17, '112,88,60', .35 * life + .1, x + y * 7); } // the most worn: round the fire
@@ -46,7 +46,7 @@ function campGround(g, z) {
       g.lineCap = 'round'; g.lineJoin = 'round';
       for (const [lw, col] of [[.16, `rgba(140,112,78,${.3 * life})`], [.07, `rgba(120,96,64,${.35 * life})`]]) {
         g.strokeStyle = col; g.lineWidth = z * lw; g.beginPath();
-        for (let k = 0; k <= n; k++) { const s = k / n, wob = Math.sin(s * 6.283 * 1.3 + x) * .12 * Math.sin(s * Math.PI), ux = fx + (wx - fx) * s + nx * wob, uy = fy + (wy - fy) * s + ny * wob, j = campTileOf(ux, uy), [px, py] = iso(ux, uy, j); if (k) g.lineTo(px, py); else g.moveTo(px, py); }
+        for (let k = 0; k <= n; k++) { const s = k / n, wob = Math.sin(s * 6.283 * 1.3 + x) * .12 * Math.sin(s * Math.PI), ux = fx + (wx - fx) * s + nx * wob, uy = fy + (wy - fy) * s + ny * wob, j = campTileOf(ux, uy), [px, py] = iso(ux, uy, j); if (k && wetSpot(ux, uy, 0)) break; if (k) g.lineTo(px, py); else g.moveTo(px, py); }
         g.stroke(); }
     } }
   }
@@ -63,7 +63,7 @@ function drawCamp(g, cx, cy, z, t) {
   const b = R.band, site = b.tiles[b.camp] || {}, life = campLife(b), n = b.people.length, it = b.items, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const P = (u, v) => tp(cx, cy, z, u, v), FU = .55, FV = .45, list = [];
   const add = (u, v, f) => list.push([u + v, f]);
-  const dry1 = (u, v) => { const j = campTileOf(x + u, y + v); return R.type[j] === 0 && !(typeof isBrook === 'function' && isBrook(j)); };
+  const dry1 = (u, v) => !wetSpot(x + u, y + v); // ground.js: the water as it is drawn
   const land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3); // shores are drawn rounded: keep clear of them
   const spot = (...c) => c.find(([u, v]) => land(u, v)); // the first of these places that is dry ground
   // hearth: ash bed, charred wood, a stone ring if there are stones, the flame

@@ -28,7 +28,7 @@ new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
 function canvasWiped() {
-  ui.cache = ui.job = ui.spare = GND.fog = null; forestLight = new WeakMap(); forestContact = null; FOREST.m.clear(); TREES.m.clear(); HID.dots = null; ui.dirty = true;
+  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestLight = new WeakMap(); forestContact = null; FOREST.m.clear(); TREES.m.clear(); HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
 map.addEventListener('contextrestored', canvasWiped);
@@ -176,7 +176,7 @@ function drawHiddenOutlines(g, list, t) {
 // the current, drawn every frame over the cached map: light streaks that slide downstream, faster in big rivers.
 // They are left out where trees in front would hide the water, since the trees are part of the cached picture.
 function drawFlow(g, W, H, t) {
-  if (ui.cache && ui.cache.soft) return drawGlints(g, W, H, t);
+  if (ui.cache && ui.cache.soft) return drawWaves(g, W, H, performance.now()) || drawGlints(g, W, H, t);
   const z = cam.z; if (z < 10 || frozen()) return; const S = R.S, chains = waterChains();
   const pt = i => { const x = i % S, y = (i / S) | 0, j = isLake(i) ? 0 : .34; return iso(x + .5 + (hash2(x, y, 91) - .5) * j, y + .5 + (hash2(x, y, 92) - .5) * j, i); };
   const hidden = i => { const x = i % S, y = (i / S) | 0; for (const [dx, dy] of [[1, 0], [0, 1], [1, 1]]) { const j = (y + dy) * S + x + dx; if (x + dx < S && y + dy < S && R.type[j] === 0 && R.bioC[j] > 9) return true; } return false; };
@@ -293,7 +293,7 @@ function drawCrossing(g, cx, cy, px0, py0, ux, uy, w, z, x, y) {
   for (const t of [-.8, .8]) { const bx = cx + ax * L * t, by = cy + ay * L * t; g.beginPath(); g.moveTo(bx - sx * z * .1, by - sy * z * .1 - z * .03); g.lineTo(bx + sx * z * .1, by + sy * z * .1 - z * .03); g.stroke(); // lashing
     for (const o of [-1, 1]) { const qx = bx + sx * z * .12 * o + ax * z * .06 * Math.sign(t), qy = by + sy * z * .12 * o + ay * z * .06 * Math.sign(t); g.strokeStyle = '#5a4028'; g.lineWidth = Math.max(1, z * .02); g.beginPath(); g.moveTo(qx, qy + z * .02); g.lineTo(qx, qy - z * .09); g.stroke(); g.strokeStyle = '#b89a62'; g.lineWidth = Math.max(1, z * .014); } } // stakes
 }
-function drawStatic(g, r, t) {
+function drawStatic(g, r, t, m) { // m: the mask of what stands before moving water (ground.js)
   const z = cam.z, S = R.S;
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, r.width, r.height);
   const vis = [];
@@ -330,13 +330,14 @@ function drawStatic(g, r, t) {
       if (!soft) { g.fillStyle = fill; g.strokeStyle = fill; g.lineWidth = 1;
         g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill(); g.stroke(); }
       if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
-        const [cx, cy] = iso(x + .5, y + .5, i);
+        const [cx, cy] = iso(x + .5, y + .5, i); for (const G of soft && m && byWater(i) ? [g, m] : [g]) { const g = G;
         if (soft) riverStones(g, i, x, y, cx, cy, z);
         else for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
         if (R.marsh && R.marsh[i]) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
         forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
         if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
+        }
       }
       if (R.type[i] === 1 && !soft) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
@@ -344,15 +345,15 @@ function drawStatic(g, r, t) {
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
-  drawWaters(g, r, z, soft);
+  drawWaters(g, r, z, soft); if (soft && m) drawWaters(m, r, z, true);
   // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
   if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, rp = soft && riverAt(i), [cx, cy] = rp ? iso(rp.x, rp.y, i) : C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
     let up = -1; for (const j of nbrs8(R, i)) if (R.down[j] === i && (up < 0 || R.acc[j] > R.acc[up])) up = j; // the course through this tile: from the main inflow to the outflow, so bends are crossed straight
     const ex = d >= 0 ? d % S : x - 1, ey = d >= 0 ? (d / S) | 0 : y, fx = up >= 0 ? up % S : 2 * x - ex, fy = up >= 0 ? (up / S) | 0 : 2 * y - ey;
     const gx = rp ? rp.tx : ex - fx || ex - x, gy = rp ? rp.ty : ey - fy || (ex - fx ? 0 : ey - y), gl = Math.hypot(gx, gy) || 1, scr = (u, v) => [(u - v), (u + v) * .5]; // directions on the ground, then turned to the screen
     const [ux, uy] = scr(gx / gl, gy / gl), [px0, py0] = scr(-gy / gl, gx / gl), w = rp ? rp.hw * 2 * riverFlow() * z : waterWidth(i, z); // along the flow, and across it (one tile unit = z)
-    if (R.cross && R.cross[i]) drawCrossing(g, cx, cy, px0, py0, ux, uy, w, z, x, y);
-    else if (isFord(R, i)) drawFord(g, cx, cy, ux, uy, px0, py0, w, z, x, y); }
+    for (const G of soft && m ? [g, m] : [g]) if (R.cross && R.cross[i]) drawCrossing(G, cx, cy, px0, py0, ux, uy, w, z, x, y);
+    else if (isFord(R, i)) drawFord(G, cx, cy, ux, uy, px0, py0, w, z, x, y); }
   return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
 }
 // The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
@@ -364,14 +365,14 @@ function startCache(now, W, H) {
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
-  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000); }); J.soft = cam.soft;
+  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000, maskStart(J, W * M, H * M)); }); J.soft = cam.soft;
   ui.job = J; return J;
 }
 function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
 function stepCache(now, budget) {
   const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
-  withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
-  if (J.pos >= J.list.length) { if (ui.cache) ui.spare = ui.cache.cv; ui.cache = J; ui.job = null; }
+  withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && byWater(i)) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } });
+  if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; } ui.cache = J; ui.job = null; }
 }
 const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
