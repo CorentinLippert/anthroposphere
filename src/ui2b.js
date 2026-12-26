@@ -635,6 +635,8 @@ function refreshTile() {
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && !o.trek) h += `<p>${o.met ? `<b>${esc(o.name)}</b> live here.` : '<b>Strangers</b> live here.'} ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
+  if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">${['', 'The waves have hollowed it out of the cliff.', 'The river has cut it into its bank.', 'It is a deep crack in the mountain.', 'Water has eaten it out of the pale rock.'][R.cave[i]]}</p>`;
+  else if (R.lime && R.lime[i] && R.type[i] === 0) h += `<p class="note">The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.</p>`;
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
   if (R.type[i] === 2 || isBrook(i)) h += `<p class="note" style="color:var(--ink)">${waterStory(i)}</p>`;
