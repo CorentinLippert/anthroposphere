@@ -23,9 +23,12 @@ function rimTufts(g, px, py, rx, ry, z, salt) { // grass reaching over the edge,
   g.stroke();
 }
 // the flat part of a spot (earth, crust, stones), drawn with the ground so trees and people stand on it, not under it
+// a spot whose tile is partly under the winding river is drawn on its dry side
+function srcShift(i, k) { if (!byWater(i) || ['gravel', 'reeds', 'willows'].includes(k)) return [0, 0]; const M = R._srcSh || (R._srcSh = new Map()), c = M.get(i); if (c) return c; const x = i % R.S + .5, y = ((i / R.S) | 0) + .5; let best = [0, 0], bn = 1e9;
+  for (let q = 0; q < 33; q++) { const r = Math.ceil(q / 8) * .2, a = q * .785, u = Math.cos(a) * r, v = Math.sin(a) * r; let n = r * .1; for (let e = 0; e < 9; e++) n += wetSpot(x + u + (e % 3 - 1) * .3, y + v + (Math.floor(e / 3) - 1) * .3, .05); if (n < bn) { bn = n; best = [u, v]; } } M.set(i, best); return best; }
 function srcGround(g, i, x, y, cx, cy, z) {
-  const s = srcOf(R, i); if (!s || z < 9) return; const f = clamp(srcFull(R, s), 0, 1), P = (u, v) => tp(cx, cy, z, u, v), Z = z * 1.6, sl = x * 31 + y;
-  const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
+  const s = srcOf(R, i); if (!s || z < 9) return; const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;
+  const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (s.k !== 'gravel' && byWater(i) && wetSpot(x + u + du, y + v + dv, .05)) continue; const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
   if (RESIM.ready) { const [px, py] = P(.5, .5); switch (s.k) {
     case 'flintbed': softPatch(g, px, py, Z * .45, Z * .2, '222,216,198', .7, sl); lie('stone', 3, 60, .7, .2, .8); lie('flint', 2 + Math.round(8 * f), 61, 1.15, .24, .76); rimTufts(g, px, py, Z * .42, Z * .19, z, sl); return;
     case 'claybank': softPatch(g, px, py, Z * .46, Z * .2, '132,100,70', .6, sl); softPatch(g, px, py, Z * .3 * (.5 + .5 * f), Z * .12 * (.5 + .5 * f), '170,122,88', .7, sl + 7); lie('clod', 2 + Math.round(9 * f), 62, 1.6, .2, .8); rimTufts(g, px, py, Z * .44, Z * .19, z, sl); return;
@@ -46,10 +49,10 @@ function srcGround(g, i, x, y, cx, cy, z) {
 }
 // the spots that stand up from the ground, from the 3D models; false = this kind has none and is drawn below
 const K0 = s => SRC_KINDS[s.k], seasonFull = (K, q) => foodSeason(K, q) >= .6 || (q === 2 && foodSeason(K, 1) >= .6);
-function drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter }) {
+function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
   const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
-  const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (n > 1 && taken(u, v)) continue; const [qx, qy] = P(u, v); stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc); } return true; };
-  const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stampRes(g, name, px, py, z, sc); return true; };
+  const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const X = x + u + sh[0], Y = y + v + sh[1]; if (n > 1 && (taken(u + sh[0], v + sh[1]) || (!['reeds', 'willows'].includes(s.k) && byWater(y * R.S + x) && wetSpot(X, Y, .05)))) continue; const [qx, qy] = footAt(X, Y); stand(g, X + Y, g => stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc), qx, qy, z * .3, z * .7); } return true; };
+  const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stand(g, x + y + u + v + sh[0] + sh[1], g => stampRes(g, name, px, py, z, sc), px, py, z * .6, z * 1.2); return true; };
   switch (s.k) {
     case 'pyrite': case 'malachite': return one(s.k, .5, .5, .85 + .4 * f);
     case 'reeds': return many(winter ? 'reedsdry' : 'reeds', 2, 3 + Math.round(4 * f), 69, .82);
@@ -68,8 +71,9 @@ function drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter }) {
 }
 function drawSource(g, i, x, y, cx, cy, z) {
   const s = srcOf(R, i); if (!s || z < 9) return; const K = SRC_KINDS[s.k], f = clamp(srcFull(R, s), 0, 1), se = seasonOf(R), d = R.day % 360, autumn = d > 200 && d < 270, winter = se === 3;
-  const P = (u, v) => tp(cx, cy, z, u, v), Z = z * 1.6, lw = Math.max(1, Z / 40); // drawn a bit larger than life so they read at the usual zoom
-  if (RESIM.ready && drawSourceBaked(g, s, x, y, P, z, f, { se, d, winter })) return;
+  const [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, lw = Math.max(1, Z / 40); // drawn a bit larger than life so they read at the usual zoom
+  if (RESIM.ready && drawSourceBaked(g, s, x, y, P, z, f, [du, dv], { se, d, winter })) return;
+  { const [px, py] = P(.5, .5); stand(g, x + y + 1 + du + dv, g => {
   g.lineWidth = lw;
   switch (s.k) {
     case 'flintbed': break; // drawn with the ground (srcGround)
@@ -100,6 +104,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
     case 'tubers': { for (const [u, v, k] of srcPts(x, y, 1 + Math.round(3 * f), 86)) { const [qx, qy] = P(u, v); g.strokeStyle = winter ? '#8a7a4a' : '#6a9a3a'; g.lineWidth = Math.max(1, Z * .015); g.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * 6.28; g.moveTo(qx, qy); g.lineTo(qx + Math.cos(a) * Z * .09, qy - Z * .05 + Math.sin(a) * Z * .03); } g.stroke(); if (!winter) dot(g, qx, qy - Z * .1, Z * .02, '#f0ecd8'); } break; } // feathery rosettes with a white umbel
     case 'greens': { if (winter) break; for (const [u, v, k] of srcPts(x, y, 1 + Math.round(4 * f), 87)) { const [qx, qy] = P(u, v); for (let j = 0; j < 3; j++) ell(g, qx + (j - 1) * Z * .035, qy - Z * .03, Z * .035, Z * .018, se === 0 ? '#9ad05a' : '#78b048', (j - 1) * .6); } break; }
   }
+  }, px, py + z * .4, z * 1.1, z * 2); }
 }
 // what the people call a spot, shown when the pointer rests on it
 function srcTipAt(e, t) {

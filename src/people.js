@@ -42,7 +42,7 @@ function stepPeople(dt) {
     v.t -= dt * rush;
     if (moving) v.mv = v.up = false; // mv: really walking this moment; up: getting to their feet first
     const goRaw = (gx, gy, sp) => { if (Math.hypot(gx - v.x, gy - v.y) < .05) return true; if (!(sp > 0)) return false; if (v.sitA > 0) { v.sitA -= dt * rush / SIT_T; v.up = true; return false; }
-      const [tx, ty] = b.trek ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+      const [cx, cy] = b.trek ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), [tx, ty] = b.trek ? [gx, gy] : goRound(b, v, cx, cy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
     if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
@@ -80,8 +80,9 @@ function personLook(b, p, k) {
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
-  list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (isSel(p)) drawSelRing(g, p); drawPerson(g, p, t); }
+  for (const p of list) { const [px, py] = footAt(p.v.x, p.v.y), d = p.v.x + p.v.y, z = cam.z, big = p.wild || p.k ? z * .3 * (WILD_SIZE[p.k] || (ANIMALS[p.k] || {}).size || 1) : 0; // the exact place of their feet decides who is in front
+    if (isSel(p) && !p.wild && !p.str && !p.k) stand(g, FLAT + d + 1, g => drawSelRing(g, p), px, py, 0, 0);
+    stand(g, d, g => { if (p.wild) drawWildOne(g, p, i); else if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); } else if (p.k) drawAnimal(g, p, t); else drawPerson(g, p, t); }, px, py, big ? big * 1.5 : z * .35, big ? big * 2 : z * .6); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();

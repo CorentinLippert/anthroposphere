@@ -96,7 +96,14 @@ function foodAround(R) { if (R._foodAround) return R._foodAround; const S = R.S,
 // dead wood within a day's gathering of a tile, 0 (none) .. 1 (close by): a camp with none never keeps a fire
 const WOOD_REACH = 9;
 function woodNear(R, i, seen) { if (!R.srcs) return 1; if (!R._dead) R._dead = R.srcs.filter(s => s.k === 'deadwood' || s.k === 'snag'); let bd = 1e9; for (const s of R._dead) { if (s.n < 4 || (seen && !seen[s.idx])) continue; const d = dist(R, s.idx, i); if (d < bd) bd = d; } return bd > WOOD_REACH ? 0 : 1 - .5 * Math.max(0, bd - 3) / (WOOD_REACH - 3); }
-function campScore(R, i) { if (R.type[i] !== 0 || (R.marsh && R.marsh[i]) || R.acc[i] >= CFG.BROOK_ACC) return -1e9;
+// nobody camps in the water: rivers and shores are wider than their tiles, so a camp keeps one tile clear of them all round.
+// A cave by a river or the sea is dry inside, and the river is drawn clear of it (ground.js)
+function campDry(R, i) { if (R.type[i] !== 0) return false; if (R.cave && R.cave[i]) return true; return !(R.marsh && R.marsh[i]) && R.acc[i] < CFG.BROOK_ACC && !nbrs8(R, i).some(j => R.type[j] !== 0 || R.acc[j] >= CFG.BROOK_ACC); }
+// the dry place nearest to where the player pointed, that people can walk to; -1 if it is wet all around
+function campDrySpot(R, i) { if (campDry(R, i)) return i; const S = R.S, x0 = i % S, y0 = (i / S) | 0, D = 4; let best = -1, bd = 1e9;
+  for (let dy = -D; dy <= D; dy++) for (let dx = -D; dx <= D; dx++) { const x = x0 + dx, y = y0 + dy, d = Math.hypot(dx, dy); if (x < 0 || y < 0 || x >= S || y >= S || d >= bd) continue; const j = y * S + x; if (campDry(R, j) && (typeof reachable !== 'function' || reachable(R, j))) { bd = d; best = j; } }
+  return best; }
+function campScore(R, i) { if (!campDry(R, i)) return -1e9;
   const w = waterNear(R, i, 3); return (w < 0 ? -20 : 10 - dist(R, i, w) * 2) + foodAround(R)[i] * .25 + woodNear(R, i) * 12 + (R.bioC[i] > 20 ? -3 : 0) - R.elev[i] * 10; }
 function bandInit(R, planet) {
   const S = R.S; let best = -1, bs = -1e9;
@@ -475,6 +482,7 @@ function moveCamp(R, b, i) {
   if (b.trek) return 'They are still walking. Wait until they have made camp.';
   if (i === b.camp) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
+  const asked = i; i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp) return 'They are already as close to the water as they can camp and stay dry.';
   const from = b.camp, hadFire = b.fire.lit, carryFire = carriesFire(b);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
@@ -486,6 +494,7 @@ function moveCamp(R, b, i) {
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
   trekStart(R, b, from, i);
+  if (i !== asked) msg(R, 'That place is too close to the water. Your people will camp on the nearest dry ground.', 'info');
   return carryFire ? 'Your people pack up and set off, carrying the embers.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
 }
 function harvestField(R, i) {

@@ -5707,5 +5707,8 @@
 "Move the view": "Déplacer la vue",
 "Zoom": "Zoomer",
 "Select nobody": "Ne sélectionner personne",
-"Tap to select or send, drag to move the view, hold for the menu": "Touchez pour sélectionner ou envoyer, glissez pour déplacer la vue, maintenez pour le menu"
+"Tap to select or send, drag to move the view, hold for the menu": "Touchez pour sélectionner ou envoyer, glissez pour déplacer la vue, maintenez pour le menu",
+"The ground is too wet to camp there. Pick a drier place.": "Le sol est trop mouillé pour camper là. Choisissez un endroit plus sec.",
+"They are already as close to the water as they can camp and stay dry.": "Ils campent déjà aussi près de l'eau que possible en restant au sec.",
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche."
 }
