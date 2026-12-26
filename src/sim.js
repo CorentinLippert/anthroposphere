@@ -617,14 +617,29 @@ function prehistoryInit(R) {
   R.snakes = R.climate ? clamp((R.climate.baseT - 4) / 12, 0, 2) : .5; // 0 none, 1 adders in summer, 2 vipers most of the year
   // how picked-over the wild food on each tile is (0 fresh, 1 stripped); it grows back over a season or two
   R.picked = new Float32Array(R.N);
-  // caves: in steep rock faces and in cliffs above the sea
-  R.cave = new Uint8Array(R.N); const cc = [];
-  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; let steep = 0, sea = false; for (const j of nbrs8(R, i)) { steep = Math.max(steep, R.elev[i] - R.elev[j]); if (R.type[j] === 1) sea = true; }
-    if ((steep > .09 && R.elev[i] > .45) || (sea && R.elev[i] > .22 && steep > .1)) cc.push([hash2(i, 31, R.seed), i]); }
-  cc.sort((a, b) => a[0] - b[0]); const caves = [];
-  for (const [, i] of cc) { if (caves.length >= 7) break; if (caves.some(j => dist(R, i, j) < 6)) continue; caves.push(i); R.cave[i] = 1; }
+  caveInit(R);
   flatInit(R);
   if (typeof srcInit === 'function') srcInit(R); // real spots for every material, find and wild food (sources.js)
+}
+// Caves are rare, and only where rock really opens: a cliff the sea beats on, a river's cut bank, a mountain face, or
+// limestone that water dissolves (the chalk with flint in it is limestone too). R.cave holds which of these made it.
+const CAVE_SEA = 1, CAVE_RIVER = 2, CAVE_ROCK = 3, CAVE_LIME = 4;
+function caveInit(R) {
+  const S = R.S; R.cave = new Uint8Array(R.N); R.lime = new Uint8Array(R.N); let lime = 0, land = 0; const cc = [];
+  for (let i = 0; i < R.N; i++) if (R.flint[i]) { const x0 = i % S, y0 = (i / S) | 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const x = x0 + dx, y = y0 + dy; if (x >= 0 && y >= 0 && x < S && y < S && R.type[y * S + x] === 0) R.lime[y * S + x] = 1; } }
+  for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0) continue; land++; if (R.elev[i] > .3 && fbm((i % S) / 14, ((i / S) | 0) / 14, R.seed + 77, 3) > .56) R.lime[i] = 1; lime += R.lime[i]; }
+  for (let i = 0; i < R.N; i++) { const x = i % S, y = (i / S) | 0;
+    if (R.type[i] !== 0 || (R.marsh && R.marsh[i]) || x < 3 || y < 3 || x > S - 4 || y > S - 4) continue; // not on the edge of the map
+    if (R.type[i - S - 1] || R.type[i - 1] === 2 || R.type[i - S] === 2) continue; // the rock rises at the back of the tile: no water there
+    let steep = 0, sea = 0, river = 0;
+    for (const j of nbrs8(R, i)) { const d = R.elev[i] - R.elev[j]; steep = Math.max(steep, d); if (R.type[j] === 1) sea = Math.max(sea, d); if (R.type[j] === 2 && !(R.lake && R.lake[j])) river = Math.max(river, d); }
+    // the share of such places that really holds a cave: limestone is full of them, hard mountain rock has few
+    const k = sea > .07 ? CAVE_SEA : river > .06 ? CAVE_RIVER : R.lime[i] && steep > .07 ? CAVE_LIME : R.elev[i] > .72 && steep > .13 ? CAVE_ROCK : 0;
+    if (k) cc.push([hash2(i, 31, R.seed) / [0, 120, 6, 2, 1][k], i, k]); }
+  // none to three in a whole valley, more where there is much limestone, and far apart
+  const want = Math.min(3, Math.floor(hash2(5, 31, R.seed) * 1.8 + (land ? lime / land : 0) * 3)), got = [];
+  cc.sort((a, b) => a[0] - b[0]);
+  for (const [, i, k] of cc) { if (got.length >= want) break; if (got.some(g => dist(R, i, g[0]) < 12) || got.filter(g => g[1] === k).length >= 2) continue; got.push([i, k]); R.cave[i] = k; }
 }
 // big flat stones to work on: in every cave, and here and there among rocks (hash only: the world's dice stay untouched)
 function flatInit(R) {
