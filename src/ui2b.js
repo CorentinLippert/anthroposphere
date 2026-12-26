@@ -3,7 +3,7 @@ function startRegion(ci) {
   const c = planet.cells[ci]; if (!c.land || c.ice) return;
   $('pinfo').innerHTML = '<p>The land settles: rain, rivers and growth run for a quiet year before your people arrive…</p>';
   setTimeout(() => {
-    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci;
+    R = makeRegion(planet, ci, { prehistory: true, path: 'visionary' }); selCell = ci; GAME = { id: mfNewId(), base: sgBase(R) }; SG.last = performance.now() - SG.every + 4000; /* kept for the first time after a few seconds */
     $('planet').classList.remove('on'); $('hRegion').textContent = regionName();
     cam.z = 72; centerOn(R.band.camp); ui.z0 = cam.z; ui.dirty = true; $('vMoment').classList.remove('on');
     toast(R.band.path === 'clan' ? 'The clan has a fire, a few tools of stone and wood, and elders who remember. Watch your people for a while, then gather the council when you are ready. Keep an eye on the rain: the old valley is drying.' : 'The valley of the vision, and no fire. Watch your people for a while. Research, below, is where you work out how to make fire.');
@@ -597,7 +597,7 @@ function refreshPanels(force) {
 }
 function refreshBand(force) {
   const b = R.band, el = $('pBand');
-  if (b.gone) { el.innerHTML = '<h3>The band is gone</h3><p class="note">Nobody survived. Reload the page to try another valley.</p>'; return; }
+  if (b.gone) { if (htmlIf(el, '<h3>The band is gone</h3><p class="note">Nobody survived. Try another valley, or go back to a moment you saved.</p><div class="gr"><button class="primary" id="goneNew">New game</button><button id="goneOld">Saved games</button></div>')) { $('goneNew').onclick = sgNew; $('goneOld').onclick = sgList; } return; }
   const n = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), caps = b.caps || bestCaps(b);
   const foodDays = b.foodC / Math.max(b.people.length * FOOD_PER_DAY, 1e-9);
   if (force || !el.dataset.built) {
@@ -865,12 +865,13 @@ function drawHero(cv, b) {
 // ------------------------------------------------------------- loop
 $('duskGo').onclick = () => { $('dusk').classList.remove('on'); ui.wasSpeedL = ui.duskSpeed || 1; openLab(); ui.wasSpeedL = ui.duskSpeed || 1; };
 $('duskNo').onclick = () => { $('dusk').classList.remove('on'); cAmong(R, R.band); refreshPanels(true); setSpeed(ui.duskSpeed || 1); };
+function duskShow(n) { ui.duskN = n; $('duskT').textContent = `The band gathers around the ${R.band.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${n} ${n === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); }
 $('duskAuto').onchange = e => { ui.duskAuto = e.target.checked; };
 function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
-  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
+  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('gs').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   const guard = (k, f) => { try { f(); } catch (e) { showErr(k, e); } }; // if one part fails, the rest of the game keeps running and the error is shown
   if (R && R.lastErr) { showErr('day', R.lastErr); R.lastErr = null; }
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) guard('time', () => {
@@ -878,7 +879,7 @@ function frame(now) {
     while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
-    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } else cAmong(R, b); }
+    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); duskShow(news.length); } else cAmong(R, b); }
   });
   if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); stepWild(dt); stepStrangers(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }

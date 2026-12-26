@@ -298,6 +298,8 @@ details.obs{margin-top:10px;border:1px dashed #3d6b5a;border-radius:8px;padding:
 #bRes section{margin-bottom:6px}.rtab{width:100%;border-collapse:collapse;font-size:14px}.rtab td,.rtab th{padding:3px 6px;border-bottom:1px dotted var(--line);vertical-align:middle}.rtab td:first-child{width:26px}.rtab small{display:block;color:var(--mute);font-size:12px}.rtab.fix{table-layout:fixed}.rtab .c1{width:30px}.rtab .c3{width:56px}.rtab .c4{width:120px}.rtab .c5{width:64px}.rtab .c7{width:30px}.rtab td.n small{display:inline}.rtab th{color:var(--mute);font-weight:normal;text-align:left}
 .rin{color:var(--good)}.rout{color:#e0a070}.rup{color:var(--good)}.rdn{color:var(--bad)}.rst{color:var(--mute)}.tier{letter-spacing:1px;font-size:11px;color:#c9a56e;white-space:nowrap}.rkey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12.5px;color:var(--mute);margin:4px 0 8px}
 @media(max-width:900px){.rb{padding:2px 5px;gap:2px 4px;flex-wrap:wrap;min-height:40px}.rb .ri{font-size:13px}.rb .rbar{min-width:20px;height:6px;max-width:none}.rb b{flex-basis:100%;font-size:10.5px;font-weight:500;overflow:hidden;text-overflow:ellipsis;text-align:center}.rb .rn{display:none}.rtab{font-size:13px}.rtab td,.rtab th{padding:3px 3px}.rtab .c1{width:26px}.rtab .c3{width:36px}.rtab .c4{width:58px}.rtab .c5{width:40px}.rtab .c7{width:16px}.tier{font-size:8px;letter-spacing:0}}
+#gs{z-index:70}#gs .mfbox{max-width:900px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0;padding:14px 16px}#gs p{margin:8px 0 0;color:#c9c3b0;max-width:68ch}#gs p:empty,#gs [hidden],#inStart [hidden]{display:none!important}#gsForm{padding:14px 2px}#gsName{width:100%;box-sizing:border-box;margin-top:6px;min-height:44px;padding:6px 10px;font-size:16px}#gs #gsTwin{color:#f2b24a}#gsClose{font-size:20px;min-width:44px;min-height:40px}#gs .mfpick img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#0e1512;display:block}
+#inGo{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:6px 30px!important}#inGo small{font-size:13px;opacity:.8}.gear .gr2 button{flex:1}@media(max-width:900px){#gs{padding:0}#gs .mfbox{height:100%;border-radius:0;border:0;padding:10px}}
 /* the tabs under the map, their panels, and the one-thing-at-a-time card */
 header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:var(--mute);max-width:190px;line-height:1.25}@media(max-width:1750px){.rb .rn{display:none}}@media(max-width:1600px){header h1{display:none}}.rb .rbar{max-width:70px}.rb b{overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}.plc.on~.focus{display:none}
 #gearBtn{font-size:18px;padding:4px 11px}.gear{position:absolute;right:8px;top:calc(100% + 6px);width:290px;display:none;flex-direction:column;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.6);z-index:50}.gear.on{display:flex}.gear label{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:14px}.gear select{max-width:165px}.gl{margin:0;font-size:13px;color:var(--mute)}.gl.warn{color:#f0a988}.gr{display:flex;gap:10px;align-items:center}
@@ -351,7 +353,8 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <label>Show on the map <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></label>
     <label>Language <select class="langSel" aria-label="Language" title="Language / Langue / Taal"></select></label>
     <div class="gr"><button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume"></div>
-    <button id="toPlanet">Planet</button>
+    <div class="gr gr2"><button id="gSave" title="Ctrl + S">Save game</button><button id="gLoad">Saved games</button></div>
+    <div class="gr gr2"><button id="toPlanet">Planet</button><button id="gNew">New game</button></div>
   </div>
 </header>
 <div class="game">
@@ -388,7 +391,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 <div id="intro" hidden tabindex="-1" role="dialog" aria-label="Opening: the visionary">
   <canvas id="inCanvas" aria-hidden="true"></canvas><p id="inSub" aria-live="polite"></p><div id="inBarW"><div id="inBar"></div></div>
   <button id="inSkip" hidden>Skip intro</button>
-  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><p><select class="langSel" aria-label="Language" style="font-size:14px"></select></p><div class="row"><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button></div></div>
+  <div id="inStart"><h1>ANTHROPOSPHERE</h1><p>A small band by a fire, long ago. One of them has eaten something strange tonight.</p><p style="font-size:14px;opacity:.75">Best with sound on.</p><p><select class="langSel" aria-label="Language" style="font-size:14px"></select></p><div class="row"><button class="primary" id="inGo" hidden><span id="inGoB"></span><small id="inGoS"></small></button><button class="primary" id="inBegin">Begin</button><button id="inStartSkip">Skip the intro</button><button id="inGames" hidden>Saved games</button></div></div>
   <div id="inChoice" hidden><div class="inBox">
     <h2>A few stand up. The rest look away.</h2><p class="inQ">Who do you follow?</p>
     <div class="inCards">
@@ -439,6 +442,12 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div id="pfPick"><div id="pfList" class="mflist"></div><div class="mffile"><span>For another device or a friend:</span><button id="pfOut">Copy them all to a file</button><button id="pfIn">Add from a file</button><input type="file" id="pfFile" accept=".json,application/json" hidden></div></div>
   <div class="mfbot"><span class="spacer"></span><button id="pfCancel">Cancel</button><button id="pfGo" class="primary"></button></div>
 </div></div>
+<div class="modal" id="gs" role="dialog" aria-modal="true" aria-labelledby="gsTitle"><div class="mfbox">
+  <div class="mftop"><h2 id="gsTitle"></h2><button id="gsClose" title="close">✕</button></div><p id="gsNote" role="status"></p>
+  <div id="gsForm" class="mfform"><label for="gsName">Name</label><input id="gsName" type="text" maxlength="60" autocomplete="off"><p id="gsTwin" role="status"></p></div>
+  <div id="gsList" class="mflist"></div>
+  <div class="mfbot"><button id="gsNew">New game</button><span class="spacer"></span><button id="gsCancel">Cancel</button><button id="gsGo" class="primary"></button></div>
+</div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">
     <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="cxAll" title="What most of them agree on is accepted. The rest stays here for you.">Let them settle it all</button><button id="lClose">Close</button></div>
@@ -470,6 +479,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
+const BUILD = '/*BUILD*/';
 /*SIM*/
 </script>
 <script>
