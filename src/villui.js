@@ -32,7 +32,7 @@ function villClick(e, t) {
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
-  const wk = wkAtScreen(mx, my); if (wk) { openProj(wk.P.id); proj.sel = wk.e.id; if (wk.e.st === 2) proj.tab = 'plan'; renderProj(); return true; }
+  const wk = wkAtScreen(mx, my); if (wk) { setTimeout(() => { openProj(wk.P.id); proj.sel = wk.e.id; proj.tab = 'plan'; renderProj(); }, 60); return true; } // a moment later, so that the same tap does not also press what appears under the finger
   const hp = heapAtScreen(mx, my); if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
