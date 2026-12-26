@@ -229,7 +229,7 @@ function drawForest(g, i, x, y, cx, cy, z, bio, spot, clear) {
   if (clear) st = st.filter(([u, v]) => clear.every(([cu, cv, r]) => Math.hypot(u - cu, v - cv) > r * (u + v > cu + cv ? 2 : 1) * (.8 + .4 * hash2(Math.round(u * 50), Math.round(v * 50), 990)))) // a camp clearing: the trees step back from the hearth (further in front, so the camp can be seen)
     .map(t => clear.some(([cu, cv, r]) => Math.hypot(t[0] - cu, t[1] - cv) < r * (t[0] + t[1] > cu + cv ? 3 : 1.6)) && t[3] > 1 ? [t[0], t[1], t[2], 1, t[4], t[5]] : t); // and only young growth at its edge
   if (z < 16) st = st.filter((t, n) => n % 2 === 0 || t[3] >= 2); // far away: fewer, so it stays light and readable
-  for (const [u, v, sp, age, vr, sc] of st) { const [px, py] = tp(cx, cy, z, u, v); stampTree(g, sp, age, vr, px, py, z, sc * (z < 16 ? 1.15 : 1)); }
+  for (const [u, v, sp, age, vr, sc] of st) { const [px, py] = footAt(x + u, y + v), k = sc * (z < 16 ? 1.15 : 1), L = TREE_LOOK[sp] || TREE_LOOK.oak, hh = (L.shrub ? .8 : AGE_H[age] * L.h * TREE_SCALE * 1.35) * z * k; stand(g, x + u + y + v, g => stampTree(g, sp, age, vr, px, py, z, k), px, py, hh * .55 + z * .1, hh); }
 }
 // the forest floor, drawn with the ground: leaf litter, moss, ferns and fallen trunks under the canopy
 function forestFloor(g, i, x, y, cx, cy, z) {
