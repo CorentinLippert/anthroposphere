@@ -330,6 +330,11 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 .cxseat.speaking b,.cxseat:hover b,.cxseat:focus-visible b{background:#ffcf80;color:#302011}
 .cxbub{top:8px;left:50%;transform:translateX(-50%);width:min(520px,74%);max-height:38%;overflow:auto}
 .cxbub button{padding:3px 9px;margin-left:8px;min-height:26px;font-size:13px;background:#52391f;color:#fff4d8}
+/* the choice, by the fire, once everyone has spoken */
+.cxpick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92%);max-height:96%;overflow:auto;box-sizing:border-box;z-index:3;background:#17211cf2;border:1px solid var(--fire);border-radius:16px;padding:14px 16px;box-shadow:0 8px 34px #000a}.cxpick[hidden]{display:none}.cxpick>b{font-size:18px}.cxpick p{margin:4px 0 8px;font-size:14px;line-height:1.4;color:#d9d2bd}.cxpa{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:600;color:var(--good)}.cxpa .cxbar{flex:1;width:auto}.cxpa [hidden]{display:none}
+#cxPickB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cxPickB .cxch{margin:0;min-height:48px}#cxPickB .cxch.big,#cxPickB .cxch.wh{grid-column:1/-1}#cxPickB .cxch.big{text-align:center;font-size:19px;font-weight:700;padding:12px;background:var(--fire);border-color:#ffd99a;color:#20140a}#cxPickB .cxch.big small{color:#3b2712;font-size:13px;font-weight:400}#cxPickB .cxch.big:not(:disabled){animation:cxglow 1.8s ease-in-out infinite}#cxPickB .cxch.big:disabled{background:var(--panel2);color:var(--ink);border-color:var(--line);opacity:.8}#cxPickB .cxch.big:disabled small{color:#f0c27a}#cxPickB .cxch.wh{min-height:44px;text-align:center;background:#2a2f45;border-color:#8a7ad0}
+@keyframes cxglow{50%{box-shadow:0 0 22px 4px #f2a43a99}}.choose #cxSeats,.choose #cxMid{opacity:.35;pointer-events:none}.choose #lHero{filter:brightness(.6)}
+.cxtopic.ask{border-color:var(--fire);background:#2f2718}.cxtopic.ask:hover{background:#43341c}@media(max-width:900px){.cxgrid.idle>.cxcol:first-child{order:0}.cxgrid.idle .cxcol{border-top:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){#cxPickB .cxch.big{animation:none!important}}
 @media(max-width:600px){.cxseat b{padding:2px 4px}.cxseat::before{width:37px;height:53px}.cxbub{font-size:13px;width:92%;padding:7px 11px;line-height:1.35}.cxscene.crowd{height:clamp(440px,60vh,560px)}.crowd .cxseat.quiet small{display:none}.crowd .cxseat b{font-size:10.5px}.crowd .cxseat{min-width:0}.crowd .cxseat::before{width:34px;height:40px}}
 </style>
 </head>
@@ -436,9 +441,9 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 </div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">
-    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="cxAll" class="primary" title="What most of them agree on is accepted. The rest stays here for you.">Let them settle it all</button><button id="lClose">Close</button></div>
-    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div></div><div id="cxHelp" class="cxhelp"></div>
-    <div class="cxgrid">
+    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="cxAll" title="What most of them agree on is accepted. The rest stays here for you.">Let them settle it all</button><button id="lClose">Close</button></div>
+    <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div><div id="cxPick" class="cxpick" hidden><b id="cxPickT"></b><p id="cxPickQ"></p><div class="cxpa"><span id="cxPickA"></span><span class="cxbar"><i id="cxPickW"></i></span></div><div id="cxPickB"></div></div></div><div id="cxHelp" class="cxhelp"></div>
+    <div class="cxgrid" id="cxGrid">
       <div class="cxcol"><h3>Laid by the fire</h3><div id="cxTopics"></div><h3 style="margin-top:12px">In the basket</h3><p class="note" style="margin:0 0 6px">What the band holds. Pick one to wonder what else it could be good for.</p><div id="cxBasket" class="cxbasket"></div></div>
       <div class="cxcol"><div class="cxsaidh"><h3>What is being said</h3><span class="spacer"></span><span class="note" id="cxAgreeT"></span><span class="cxbar"><i id="cxAgree"></i></span></div><div id="cxLog" class="cxlog"></div><button class="primary" id="cxNext">Let the next one speak</button></div>
       <div class="cxcol"><h3>The band decides</h3><div id="cxChoices"></div><div class="cxwh"><button id="cxWhisper"></button><span class="note" id="cxWhNote"></span></div></div>
@@ -6213,7 +6218,11 @@ const I18N = {"fr":{
 "It keeps out {}% of the rain.": "Elle arrête {} % de la pluie.",
 "The wind can blow in at the open side, so turn that side away from it.": "Le vent peut entrer par le côté ouvert : tournez ce côté à l'abri.",
 "From real prehistory": "De la vraie préhistoire",
-"Show the next one": "Voir la suivante"
+"Show the next one": "Voir la suivante",
+"Next ▶": "Suivant ▶",
+"To the choice": "Passer au choix",
+"Everyone has spoken. The choice is yours, by the fire.": "Tout le monde a parlé. À vous de choisir, près du feu.",
+"Whisper to someone who does not agree": "Murmurer à quelqu'un qui n'est pas d'accord"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -11963,7 +11972,11 @@ const I18N = {"fr":{
 "It keeps out {}% of the rain.": "Het houdt {}% van de regen tegen.",
 "The wind can blow in at the open side, so turn that side away from it.": "De wind kan aan de open kant naar binnen, dus draai die kant van de wind weg.",
 "From real prehistory": "Uit de echte prehistorie",
-"Show the next one": "Toon het volgende"
+"Show the next one": "Toon het volgende",
+"Next ▶": "Volgende ▶",
+"To the choice": "Naar de keuze",
+"Everyone has spoken. The choice is yours, by the fire.": "Iedereen heeft gesproken. De keuze is aan jou, bij het vuur.",
+"Whisper to someone who does not agree": "Fluister tegen iemand die het niet eens is"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -25851,17 +25864,19 @@ function renderCircle() {
     seatsEl.appendChild(bt); }
   // what lies in the middle, and the speech bubble
   const mid = $('cxMid'); mid.innerHTML = ''; mid.style.top = 'calc(62% + 22px)'; if (T && open) { mid.appendChild(T.kind === 'find' ? iconCanvas(T.k, 44) : cxTopicIcon(T, 44)); }
-  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null;
-  if (beat && open) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
+  const bub = $('cxBubble'), beat = tk && tk.shown ? tk.beats[tk.shown - 1] : null, choose = !!(open && all && judged && !S.wh); // everyone has spoken: the choice stands by the fire
+  scn.classList.toggle('choose', choose); $('cxGrid').classList.toggle('idle', !open);
+  if (beat && open && !choose) { bub.className = 'cxbub on' + (beat.whisper ? ' cxw' : ''); bub.innerHTML = `<b>${esc(beat.who)}${beat.whisper ? ' (after your whisper)' : ''}</b>${esc(beat.text)}`;
     if(!all){
-      const next=document.createElement('button');next.textContent='▶';next.setAttribute('aria-label',$('cxNext').textContent);
+      const next=document.createElement('button');next.textContent='Next ▶';next.setAttribute('aria-label',$('cxNext').textContent);
       next.onclick=()=>{$('cxNext').click();$('cxBubble').querySelector('button')?.focus();};bub.append(next);
+      if(judged){const end=document.createElement('button');end.textContent='To the choice';end.onclick=()=>{tk.shown=tk.beats.length;renderCircle();cxShowPick();};bub.append(end);}
     } } else bub.className = 'cxbub';
   const tt = T && open ? (T.kind === 'find' ? itemName(T.k) : T.title) : ''; // while they talk, the strip under the scene names the topic, clear of the people
   $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
-  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
+  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (b.tries || 0) > 0 && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
     bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
   // one press for all of it, there only while it would settle something
@@ -25874,11 +25889,13 @@ function renderCircle() {
   if (!bk.children.length) bk.innerHTML = '<p class="note" style="margin:0">Empty.</p>';
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
-  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); if (tk.shown >= tk.beats.length) $('cxChoices').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; // on a phone the choices lie below the edge
+  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); if (tk.shown >= tk.beats.length) cxShowPick(); };
   const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
-  const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
-  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
+  const pk = $('cxPick'); pk.hidden = !choose; $('cxPickB').innerHTML = ''; $('cxChoices').innerHTML = '';
+  if (choose) { $('cxPickT').textContent = T.title[0].toUpperCase() + T.title.slice(1); $('cxPickQ').innerHTML = beat ? `<b>${esc(beat.who)}:</b> ${esc(beat.text)}` : ''; $('cxPickA').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxPickW').style.width = A ? A.yes / Math.max(1, A.n) * 100 + '%' : '0'; $('cxPickW').parentElement.hidden = !A; $('cxChoices').innerHTML = '<p class="note" style="margin:0">Everyone has spoken. The choice is yours, by the fire.</p>'; }
+  const ch = $(choose ? 'cxPickB' : 'cxChoices'), add = (label, what, f, dis) => { const bt = document.createElement('button'), top = choose && !ch.children.length; bt.className = 'cxch' + (top ? ' big' : ''); bt.innerHTML = `${esc(label)}<small>${esc(dis || what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
+  const after = () => { S.wh = false; renderCircle(); refreshTalk(true); if (tk && tk.done && T.kind !== 'shelter') toast(cxDoneText(T, tk.done)); };
   if (!tk) ch.innerHTML = '<p class="note" style="margin:0">When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.</p>';
   else if (tk.done) { ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`; const d = tk.done === 'yes' && tk.id[0] === 's' && shDesigns(b).find(x => 's' + x.id === tk.id);
     if (d && shState(d) === 'yes') { ui.theme = themeOf(d.fits); add('Choose where to build it', 'Pick the spot on the map.', () => { closeLab(); startPlacing(d); }).classList.add('go'); } }
@@ -25921,9 +25938,11 @@ function renderCircle() {
   const n = cWhispers(R, b), wb = $('cxWhisper'), canW = A && open && A.yes < A.n;
   wb.textContent = S.wh ? 'Pick someone…' : `Whisper (${n} left)`; wb.className = S.wh ? 'on' : ''; wb.disabled = !canW || n <= 0;
   wb.onclick = () => { S.wh = !S.wh; renderCircle(); };
+  if (choose && canW && n > 0) { const w = document.createElement('button'); w.className = 'cxch wh'; w.innerHTML = '<span>Whisper to someone who does not agree</span>'; w.onclick = () => { S.wh = true; renderCircle(); cxShowPick(); }; $('cxPickB').appendChild(w); }
   $('cxWhNote').textContent = S.wh ? 'Click someone who doubts or has no side.' : (b.spirits || 0) >= 1 ? `People have felt something in the dark ${b.spirits} time${b.spirits > 1 ? 's' : ''}. Whisper too often and they will believe the spirits sit with them.` : 'Your quiet nudge turns one person. It comes back slowly, and someone might feel it.';
   drawCircleScene($('lHero'), b);
 }
+const cxShowPick = () => $('cxScene').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); // on a phone the scene may have scrolled away
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
   if (T.kind === 'shelter') return v === 'yes' ? 'Accepted. It is ready to build, now or later from the Buildings list.' : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
