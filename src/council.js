@@ -156,6 +156,7 @@ function cDecideShelter(R, b, T, v) {
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
   const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Open Buildings and press Build.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
+  if (v === 'yes') (b.agreed = b.agreed || []).push(d.id); // shown to the player in a window of its own (builtui.js)
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecidePlan(R, b, T, v) {
@@ -170,13 +171,16 @@ function cDecideWorry(R, b, T, v) {
   else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
-// Agreement counts, also when nobody presses the choice: a building or a method that most of the circle agrees on is accepted once
-// the talk about it stops. Gives the topic that was settled
-function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || (T.kind !== 'shelter' && T.kind !== 'method')) return null;
-  const A = cAgree(R, b, T); if (A.yes * 2 < A.n) return null; const r = T.kind === 'shelter' ? cDecideShelter(R, b, T, 'yes') : cDecideMethod(R, b, T, 'yes'); return r.ok ? T : null; }
-// an evening without the player: they settle the buildings and methods that wait by the fire among themselves
-function cAmong(R, b) { for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) return; if (T.kind !== 'shelter' && T.kind !== 'method') continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind === 'method') continue;
-  if (!cRaise(R, b, T).ok) continue; if (T.kind === 'shelter') cDecideShelter(R, b, T, yes ? 'yes' : 'better'); else cDecideMethod(R, b, T, 'yes'); } }
+// Agreement counts, also when nobody presses the choice: what most of the circle agrees on is accepted once the talk about it stops.
+// Where to go, other peoples, hardships and new finds stay with the player. cSettle gives the topic that was settled
+const cYes = { shelter: (R, b, T, v) => cDecideShelter(R, b, T, v), method: (R, b, T, v) => cDecideMethod(R, b, T, v), plan: (R, b, T, v) => cDecidePlan(R, b, T, v), carry: (R, b, T, v) => cDecideCarry(R, b, T, v), keep: (R, b, T, v) => cDecideKeep(R, b, T, v), herd: (R, b, T, v) => cDecideHerd(R, b, T, v) };
+function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || !cYes[T.kind]) return null;
+  const A = cAgree(R, b, T); return A.yes * 2 >= A.n && !cYes[T.kind](R, b, T, 'yes').why ? T : null; }
+// they settle what waits by the fire among themselves: on an evening without the player, or when the player leaves it to them
+function cAmong(R, b) { const done = [], now = cSettle(R, b); if (now) done.push(now);
+  for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) break; if (!cYes[T.kind]) continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind !== 'shelter') continue;
+    if (cRaise(R, b, T).ok && !cYes[T.kind](R, b, T, yes ? 'yes' : 'better').why && yes) done.push(T); }
+  return done; }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;

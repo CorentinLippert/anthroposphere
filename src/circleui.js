@@ -167,6 +167,10 @@ function renderCircle() {
   for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
     bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
+  // one press for all of it, there only while it would settle something
+  $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
+  $('cxAll').onclick = () => { const L = cAmong(R, b), n = L.filter(x => x.kind !== 'shelter').length; S.T = null; S.wh = false; b.cTalk = null; renderCircle(); refreshTalk(true);
+    if (n || !L.length) toast(L.length ? `They agreed on ${L.length} ${L.length === 1 ? 'thing' : 'things'}.` : 'They did not agree on anything tonight.'); builtWatch(true); };
   const bk = $('cxBasket'); bk.innerHTML = '';
   for (const it of labInventory(b).filter(i => !i.sample && !i.untested && i.group !== 'Food')) { const bt = document.createElement('button'); bt.className = tk && tk.k === it.k ? 'on' : ''; bt.title = itemName(it.k); bt.setAttribute('aria-label', itemName(it.k)); bt.appendChild(iconCanvas(it.k, 36));
     bt.onclick = () => { const r = cRaiseThing(R, b, it.k); if (!r.ok) return toast(r.text); S.T = { id: 't' + it.k, kind: 'thing', k: it.k, title: itemName(it.k) }; S.wh = false; renderCircle(); }; bk.appendChild(bt); }
@@ -187,7 +191,7 @@ function renderCircle() {
     add('Ask for a surer way', 'Back to the bench. The drawing stays; bring it again once it works better.', () => { cDecideMethod(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody uses it. A drawing in the dirt fades if nobody remembers it.', () => { cDecideMethod(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'shelter') { const need = Math.ceil(A.n / 2);
-    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); builtWatch(true); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a better one', 'Back to the workbench. Change it and bring it again.', () => { cDecideShelter(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody builds it.', () => { cDecideShelter(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'plan') { const need = Math.ceil(A.n / 2);

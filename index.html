@@ -75,6 +75,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .modal{position:fixed;inset:0;background:rgba(5,8,7,.78);display:none;z-index:30;padding:18px;overflow:auto}
 .modal.on{display:block}
 .pjgrid{display:grid;grid-template-columns:380px 1fr 320px;gap:18px;padding:14px 18px 18px}#pjGrid{width:360px;height:360px;border-radius:10px;cursor:crosshair;margin:8px 0;display:block}.pjd div{padding:3px 0}.pjd .ok{color:var(--good)}.pjd .miss{color:var(--bad)}.pjteam{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}.pjp{text-align:left;padding:5px 9px;min-height:0;height:auto;flex:none;display:block;width:100%}.pjp small{display:block;color:var(--mute)}.pjp.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.pjp.on small{color:#3a2410}
+#built .built{max-width:560px;margin:5vh auto}#cxAll{margin-left:auto}.builtc canvas{display:block;width:100%}.builtb{padding:14px 18px 18px}.builtb h2{font-size:24px;margin:2px 0 8px}.builtb h2 small{font-size:14px;color:#f2c46b;font-weight:600;margin-left:6px}.builtb .note{margin:0}.builtb ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.5}.builtf{border-left:3px solid var(--fire);background:var(--panel2);border-radius:0 10px 10px 0;padding:10px 13px;margin:12px 0}.builtf[hidden]{display:none}.builtf p{margin:4px 0 0;font-size:14.5px;line-height:1.5}.builta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.builta button{flex:1 1 180px;min-height:44px}#built{z-index:31}@media(max-width:700px){#built{padding:10px}#built .built{margin:0 auto}#cxAll{margin-left:0}}
 #mile .mile{max-width:760px;margin:6vh auto;padding:18px 20px;text-align:left}#mileC{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}#mile h2{font-size:26px;margin:4px 0 8px}#mile p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
 .sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -435,7 +436,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 </div></div>
 <div class="modal" id="lab">
   <div class="sheet circ">
-    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="lClose">Close</button></div>
+    <div class="shead"><h2>The council</h2><span class="note" id="cxSub">Night falls. The band sits around the fire and talks over what the day brought.</span><span class="spacer"></span><span class="note" id="lTries"></span><span id="cxMoons" class="cxmoons" aria-hidden="true"></span><button id="cxAll" class="primary" title="What most of them agree on is accepted. The rest stays here for you.">Let them settle it all</button><button id="lClose">Close</button></div>
     <div class="cxscene" id="cxScene"><canvas id="lHero" aria-label="Your people sitting around the fire"></canvas><div id="cxSeats"></div><div id="cxMid" class="cxmid"></div><div id="cxBubble" class="cxbub" aria-live="polite"></div></div><div id="cxHelp" class="cxhelp"></div>
     <div class="cxgrid">
       <div class="cxcol"><h3>Laid by the fire</h3><div id="cxTopics"></div><h3 style="margin-top:12px">In the basket</h3><p class="note" style="margin:0 0 6px">What the band holds. Pick one to wonder what else it could be good for.</p><div id="cxBasket" class="cxbasket"></div></div>
@@ -450,6 +451,8 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div><h3>What it takes</h3><div id="pjNeeds"></div></div>
   <div><h3>Who works on it</h3><div id="pjTeam" class="pjteam"></div><button class="primary" id="pjGo" style="margin-top:10px;width:100%">Begin the work</button></div></div></div></div>
 <div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button></div></div>
+
+<div class="modal" id="built" role="dialog" aria-modal="true" aria-labelledby="builtT"><div class="sheet built"><div class="builtc"><canvas id="builtC"></canvas></div><div class="builtb"><p class="note" id="builtS"></p><h2><span id="builtT"></span> <small id="builtK"></small></h2><ul id="builtL"></ul><p class="note">What it takes</p><div class="shneed" id="builtN"></div><div id="builtF" class="builtf"><b>From real prehistory</b><p id="builtFT"></p></div><div class="builta"><button class="primary" id="builtGo">Choose where to build it</button><button id="builtNo">Later</button></div></div></div></div>
 
 <div class="modal" id="kiln">
   <div class="sheet">
@@ -6162,7 +6165,55 @@ const I18N = {"fr":{
 "Bring to the council": "Présenter au conseil",
 "Not brought to the council yet.": "Pas encore présenté au conseil.",
 "The rain still comes in, so nobody could sleep dry in it. Cover every side first.": "La pluie entre encore, donc personne n'y dormirait au sec. Couvrez d'abord tous les côtés.",
-"It does not stand yet. Give the red pieces something to rest on first.": "Ça ne tient pas encore. Donnez d'abord un appui aux pièces rouges."
+"It does not stand yet. Give the red pieces something to rest on first.": "Ça ne tient pas encore. Donnez d'abord un appui aux pièces rouges.",
+"The council agreed. They do it this way from now on.": "Le conseil est d'accord. Ils font ainsi désormais.",
+"Let them settle it all": "Les laisser tout régler",
+"What most of them agree on is accepted. The rest stays here for you.": "Ce que la plupart approuvent est accepté. Le reste vous attend ici.",
+"They agreed on {} thing.": "Ils se sont mis d'accord sur {} chose.",
+"They agreed on {} things.": "Ils se sont mis d'accord sur {} choses.",
+"They agreed on {} thing. Open Buildings and press Build.": "Ils se sont mis d'accord sur {} chose. Ouvrez Constructions et appuyez sur Construire.",
+"They agreed on {} things. Open Buildings and press Build.": "Ils se sont mis d'accord sur {} choses. Ouvrez Constructions et appuyez sur Construire.",
+"They did not agree on anything tonight.": "Ils ne se sont mis d'accord sur rien ce soir.",
+"Nothing special lies inside, so it is a home: people sleep in it.": "Rien de particulier à l'intérieur : c'est une maison, on y dort.",
+"Dry grass and plants lie inside, so it is a barn. What lies under the roof stays out of the rain, and grass that stays dry does not rot.": "Il y a de l'herbe sèche et des plantes à l'intérieur : c'est une grange. Ce qui est sous le toit reste à l'abri de la pluie, et l'herbe qui reste sèche ne pourrit pas.",
+"Firewood lies inside, so it is a wood store. Wood that stays dry burns without smoke.": "Il y a du bois à l'intérieur : c'est une réserve de bois. Le bois qui reste sec brûle sans fumée.",
+"Food lies inside, so it is a food store. Under a good roof it keeps for longer.": "Il y a de la nourriture à l'intérieur : c'est un garde-manger. Sous un bon toit, elle se garde plus longtemps.",
+"Food hangs beside a fire, so it is a smokehouse. In the smoke, food keeps much longer.": "De la nourriture pend à côté d'un feu : c'est un fumoir. Dans la fumée, elle se garde bien plus longtemps.",
+"Jars stand inside, so it is a store house. What lies beside a jar takes less room.": "Il y a des jarres à l'intérieur : c'est un entrepôt. Ce qui est posé à côté d'une jarre prend moins de place.",
+"A fire burns inside, so it is a fire house. Under a roof the rain cannot put it out.": "Un feu brûle à l'intérieur : c'est une maison du feu. Sous un toit, la pluie ne peut pas l'éteindre.",
+"Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.": "Il y a des pierres à l'intérieur : c'est une réserve de pierres. Elles sont à portée de main de ceux qui font les outils.",
+"Tools lie inside, so it is a workshop. The makers work better here.": "Il y a des outils à l'intérieur : c'est un atelier. Les artisans y travaillent mieux.",
+"Clay lies inside, so it is a pottery. Those who shape it work better here.": "Il y a de l'argile à l'intérieur : c'est une poterie. Ceux qui la façonnent y travaillent mieux.",
+"Hides lie inside, so it is a hide house. Those who work on them do it better here.": "Il y a des peaux à l'intérieur : c'est une maison des peaux. Ceux qui les travaillent le font mieux ici.",
+"Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.": "Il y a des armes à l'intérieur : c'est la loge des chasseurs. Ils chassent mieux quand leurs armes restent au sec.",
+"Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.": "Il y a de quoi faire de la musique à l'intérieur : c'est une maison des chants. Le soir, on y apprend des chants et des histoires.",
+"Bones and colours lie inside, so it is a spirit house. On evenings here, people think about what they cannot see.": "Il y a des os et des couleurs à l'intérieur : c'est une maison des esprits. Le soir, on y pense à ce qu'on ne peut pas voir.",
+"Healing plants lie inside, so it is a house for the healers. On evenings here, people learn about healing.": "Il y a des plantes qui soignent à l'intérieur : c'est la maison des guérisseurs. Le soir, on y apprend à soigner.",
+"About 11,300 years ago, people at Dhra’ in Jordan built stores for wild grain. The floor was raised, so that air could pass under it and mice stayed out. They did this before anyone there farmed.": "Il y a environ 11 300 ans, à Dhra’ en Jordanie, on construisait des greniers pour les grains sauvages. Le plancher était surélevé : l'air passait dessous et les souris restaient dehors. Personne n'y cultivait encore la terre.",
+"About 9,200 years ago, people at Norje Sunnansund in Sweden fermented large amounts of fish to keep it, without any salt. Some 200,000 fish bones were found there.": "Il y a environ 9 200 ans, à Norje Sunnansund en Suède, on faisait fermenter de grandes quantités de poisson pour le garder, sans sel. On y a trouvé quelque 200 000 arêtes.",
+"At Barnham in England, people made fire about 400,000 years ago by striking pyrite on flint. It is the oldest fire-making found so far.": "À Barnham en Angleterre, on allumait du feu il y a environ 400 000 ans en frappant de la pyrite sur du silex. C'est la plus ancienne trace connue de feu allumé par l'homme.",
+"At Schöningen in Germany, hunters left wooden spears beside a lake about 200,000 years ago. They had hunted more than 50 horses there.": "À Schöningen en Allemagne, des chasseurs ont laissé des lances en bois au bord d'un lac il y a environ 200 000 ans. Ils y avaient chassé plus de 50 chevaux.",
+"The oldest needles with an eye come from Denisova Cave in Siberia. They are about 40,000 years old.": "Les plus anciennes aiguilles à chas viennent de la grotte de Denisova, en Sibérie. Elles ont environ 40 000 ans.",
+"The oldest known pots come from Xianrendong Cave in China. They are about 20,000 years old, thousands of years older than farming.": "Les plus anciens pots connus viennent de la grotte de Xianrendong, en Chine. Ils ont environ 20 000 ans, des milliers d'années de plus que l'agriculture.",
+"At Blombos Cave in South Africa, people mixed paint in two big sea shells about 100,000 years ago: red ochre, charcoal and crushed seal bone.": "À la grotte de Blombos, en Afrique du Sud, on mélangeait de la peinture dans deux grands coquillages il y a environ 100 000 ans : ocre rouge, charbon de bois et os de phoque écrasés.",
+"A flute from Hohle Fels cave in Germany is about 40,000 years old. It is made of a vulture’s wing bone and has five finger holes.": "Une flûte de la grotte de Hohle Fels, en Allemagne, a environ 40 000 ans. Elle est faite dans un os d'aile de vautour et a cinq trous pour les doigts.",
+"About 15,000 years ago, people at Taforalt in Morocco buried a young man with ephedra, a plant that can slow bleeding.": "Il y a environ 15 000 ans, à Taforalt au Maroc, on a enterré un jeune homme avec de l'éphédra, une plante qui peut ralentir les saignements.",
+"Neanderthals already twisted cord. A piece found at Abri du Maras in France is more than 40,000 years old: three strands of inner bark, twisted together.": "Les Néandertaliens tordaient déjà de la corde. Un morceau trouvé à l'Abri du Maras, en France, a plus de 40 000 ans : trois brins d'écorce intérieure tordus ensemble.",
+"The oldest known wooden structure is at Kalambo Falls in Zambia: two logs, notched to fit together, about 476,000 years ago. That is before our own species existed.": "La plus ancienne structure en bois connue est aux chutes de Kalambo, en Zambie : deux troncs entaillés pour s'emboîter, il y a environ 476 000 ans. Notre espèce n'existait pas encore.",
+"At Border Cave in South Africa, people slept on beds of grass about 200,000 years ago. They laid the grass on ash, which may have kept crawling insects away.": "À Border Cave, en Afrique du Sud, on dormait sur des lits d'herbe il y a environ 200 000 ans. L'herbe était posée sur de la cendre, qui éloignait peut-être les insectes rampants.",
+"About 23,000 years ago, people lived in brush huts beside the Sea of Galilee. They slept on grass, laid out around a fire in the middle.": "Il y a environ 23 000 ans, des gens vivaient dans des huttes de branchages au bord du lac de Tibériade. Ils dormaient sur de l'herbe, étalée autour d'un feu au milieu.",
+"People also built with bones. At Mezhyrich in Ukraine, they made shelters of mammoth bones about 18,000 years ago.": "On construisait aussi avec des os. À Mezhyrich, en Ukraine, on a fait des abris en os de mammouth il y a environ 18 000 ans.",
+"One of the oldest houses in Britain stood at Star Carr more than 10,000 years ago. It was round, 3.5 metres wide, with a soft floor of reeds.": "L'une des plus anciennes maisons de Grande-Bretagne se trouvait à Star Carr il y a plus de 10 000 ans. Elle était ronde, large de 3,5 mètres, avec un sol moelleux de roseaux.",
+"The council agreed. {} thought it up.": "Le conseil est d'accord. L'idée vient de {}.",
+"It is only a frame for now. With more cover, people could sleep in it.": "Ce n'est qu'une charpente pour l'instant. Mieux couverte, on pourrait y dormir.",
+"One person can sleep here.": "Une personne peut y dormir.",
+"{} people can sleep here.": "{} personnes peuvent y dormir.",
+"No rain comes in.": "La pluie n'entre pas.",
+"Rain comes in.": "La pluie entre.",
+"It keeps out {}% of the rain.": "Elle arrête {} % de la pluie.",
+"The wind can blow in at the open side, so turn that side away from it.": "Le vent peut entrer par le côté ouvert : tournez ce côté à l'abri.",
+"From real prehistory": "De la vraie préhistoire",
+"Show the next one": "Voir la suivante"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -11864,7 +11915,55 @@ const I18N = {"fr":{
 "Bring to the council": "Naar de raad brengen",
 "Not brought to the council yet.": "Nog niet naar de raad gebracht.",
 "The rain still comes in, so nobody could sleep dry in it. Cover every side first.": "De regen komt nog binnen, dus niemand kan er droog slapen. Bedek eerst alle kanten.",
-"It does not stand yet. Give the red pieces something to rest on first.": "Het staat nog niet. Geef de rode stukken eerst een steunpunt."
+"It does not stand yet. Give the red pieces something to rest on first.": "Het staat nog niet. Geef de rode stukken eerst een steunpunt.",
+"The council agreed. They do it this way from now on.": "De raad is akkoord. Zo doen ze het voortaan.",
+"Let them settle it all": "Laat hen alles regelen",
+"What most of them agree on is accepted. The rest stays here for you.": "Wat de meesten goedkeuren, wordt aanvaard. De rest blijft hier voor jou liggen.",
+"They agreed on {} thing.": "Ze werden het eens over {} ding.",
+"They agreed on {} things.": "Ze werden het eens over {} dingen.",
+"They agreed on {} thing. Open Buildings and press Build.": "Ze werden het eens over {} ding. Open Gebouwen en druk op Bouwen.",
+"They agreed on {} things. Open Buildings and press Build.": "Ze werden het eens over {} dingen. Open Gebouwen en druk op Bouwen.",
+"They did not agree on anything tonight.": "Ze werden het vanavond nergens over eens.",
+"Nothing special lies inside, so it is a home: people sleep in it.": "Er ligt niets bijzonders in, dus het is een huis: mensen slapen er.",
+"Dry grass and plants lie inside, so it is a barn. What lies under the roof stays out of the rain, and grass that stays dry does not rot.": "Er liggen droog gras en planten in, dus het is een schuur. Wat onder het dak ligt, blijft uit de regen, en gras dat droog blijft, rot niet.",
+"Firewood lies inside, so it is a wood store. Wood that stays dry burns without smoke.": "Er ligt brandhout in, dus het is een houtschuur. Hout dat droog blijft, brandt zonder rook.",
+"Food lies inside, so it is a food store. Under a good roof it keeps for longer.": "Er ligt eten in, dus het is een voorraadhuis. Onder een goed dak blijft het langer goed.",
+"Food hangs beside a fire, so it is a smokehouse. In the smoke, food keeps much longer.": "Er hangt eten naast een vuur, dus het is een rokerij. In de rook blijft eten veel langer goed.",
+"Jars stand inside, so it is a store house. What lies beside a jar takes less room.": "Er staan potten in, dus het is een opslagplaats. Wat naast een pot ligt, neemt minder plaats in.",
+"A fire burns inside, so it is a fire house. Under a roof the rain cannot put it out.": "Er brandt een vuur in, dus het is een vuurhuis. Onder een dak kan de regen het niet doven.",
+"Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.": "Er liggen stenen in, dus het is een stenenvoorraad. Ze liggen klaar voor wie gereedschap maakt.",
+"Tools lie inside, so it is a workshop. The makers work better here.": "Er ligt gereedschap in, dus het is een werkplaats. De makers werken hier beter.",
+"Clay lies inside, so it is a pottery. Those who shape it work better here.": "Er ligt klei in, dus het is een pottenbakkerij. Wie de klei vormt, werkt hier beter.",
+"Hides lie inside, so it is a hide house. Those who work on them do it better here.": "Er liggen huiden in, dus het is een huidenhuis. Wie ze bewerkt, doet dat hier beter.",
+"Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.": "Er liggen wapens in, dus het is een jagershut. Ze jagen beter als hun wapens droog blijven.",
+"Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.": "Er liggen dingen in om muziek mee te maken, dus het is een zanghuis. 's Avonds leren mensen hier liederen en verhalen.",
+"Bones and colours lie inside, so it is a spirit house. On evenings here, people think about what they cannot see.": "Er liggen botten en kleuren in, dus het is een geestenhuis. 's Avonds denken mensen hier na over wat ze niet kunnen zien.",
+"Healing plants lie inside, so it is a house for the healers. On evenings here, people learn about healing.": "Er liggen geneeskrachtige planten in, dus het is een huis voor de genezers. 's Avonds leren mensen hier genezen.",
+"About 11,300 years ago, people at Dhra’ in Jordan built stores for wild grain. The floor was raised, so that air could pass under it and mice stayed out. They did this before anyone there farmed.": "Ongeveer 11.300 jaar geleden bouwden mensen in Dhra’ in Jordanië voorraadhuizen voor wild graan. De vloer lag hoger, zodat er lucht onderdoor kon en muizen buiten bleven. Niemand deed daar toen al aan landbouw.",
+"About 9,200 years ago, people at Norje Sunnansund in Sweden fermented large amounts of fish to keep it, without any salt. Some 200,000 fish bones were found there.": "Ongeveer 9.200 jaar geleden lieten mensen in Norje Sunnansund in Zweden veel vis gisten om hem te bewaren, zonder zout. Er zijn zo'n 200.000 visgraten gevonden.",
+"At Barnham in England, people made fire about 400,000 years ago by striking pyrite on flint. It is the oldest fire-making found so far.": "In Barnham in Engeland maakten mensen ongeveer 400.000 jaar geleden vuur door pyriet op vuursteen te slaan. Ouder vuur maken is tot nu toe niet gevonden.",
+"At Schöningen in Germany, hunters left wooden spears beside a lake about 200,000 years ago. They had hunted more than 50 horses there.": "In Schöningen in Duitsland lieten jagers ongeveer 200.000 jaar geleden houten speren achter bij een meer. Ze hadden er meer dan 50 paarden gejaagd.",
+"The oldest needles with an eye come from Denisova Cave in Siberia. They are about 40,000 years old.": "De oudste naalden met een oog komen uit de Denisova-grot in Siberië. Ze zijn ongeveer 40.000 jaar oud.",
+"The oldest known pots come from Xianrendong Cave in China. They are about 20,000 years old, thousands of years older than farming.": "De oudste potten die we kennen komen uit de Xianrendong-grot in China. Ze zijn ongeveer 20.000 jaar oud, duizenden jaren ouder dan de landbouw.",
+"At Blombos Cave in South Africa, people mixed paint in two big sea shells about 100,000 years ago: red ochre, charcoal and crushed seal bone.": "In de Blombos-grot in Zuid-Afrika mengden mensen ongeveer 100.000 jaar geleden verf in twee grote zeeschelpen: rode oker, houtskool en fijngemalen zeehondenbot.",
+"A flute from Hohle Fels cave in Germany is about 40,000 years old. It is made of a vulture’s wing bone and has five finger holes.": "Een fluit uit de grot Hohle Fels in Duitsland is ongeveer 40.000 jaar oud. Ze is gemaakt van een vleugelbot van een gier en heeft vijf vingergaten.",
+"About 15,000 years ago, people at Taforalt in Morocco buried a young man with ephedra, a plant that can slow bleeding.": "Ongeveer 15.000 jaar geleden begroeven mensen in Taforalt in Marokko een jonge man met ephedra, een plant die bloeden kan afremmen.",
+"Neanderthals already twisted cord. A piece found at Abri du Maras in France is more than 40,000 years old: three strands of inner bark, twisted together.": "Neanderthalers draaiden al touw. Een stukje uit Abri du Maras in Frankrijk is meer dan 40.000 jaar oud: drie strengen binnenbast, in elkaar gedraaid.",
+"The oldest known wooden structure is at Kalambo Falls in Zambia: two logs, notched to fit together, about 476,000 years ago. That is before our own species existed.": "Het oudste bouwsel van hout dat we kennen staat bij de Kalambo-watervallen in Zambia: twee stammen met inkepingen die in elkaar passen, ongeveer 476.000 jaar oud. Onze eigen soort bestond toen nog niet.",
+"At Border Cave in South Africa, people slept on beds of grass about 200,000 years ago. They laid the grass on ash, which may have kept crawling insects away.": "In Border Cave in Zuid-Afrika sliepen mensen ongeveer 200.000 jaar geleden op bedden van gras. Ze legden het gras op as, die misschien kruipende insecten weghield.",
+"About 23,000 years ago, people lived in brush huts beside the Sea of Galilee. They slept on grass, laid out around a fire in the middle.": "Ongeveer 23.000 jaar geleden woonden mensen in takkenhutten aan het Meer van Galilea. Ze sliepen op gras, rond een vuur in het midden.",
+"People also built with bones. At Mezhyrich in Ukraine, they made shelters of mammoth bones about 18,000 years ago.": "Mensen bouwden ook met botten. In Mezhyrich in Oekraïne maakten ze ongeveer 18.000 jaar geleden hutten van mammoetbotten.",
+"One of the oldest houses in Britain stood at Star Carr more than 10,000 years ago. It was round, 3.5 metres wide, with a soft floor of reeds.": "Een van de oudste huizen van Groot-Brittannië stond meer dan 10.000 jaar geleden in Star Carr. Het was rond, 3,5 meter breed, met een zachte vloer van riet.",
+"The council agreed. {} thought it up.": "De raad is akkoord. {} heeft het bedacht.",
+"It is only a frame for now. With more cover, people could sleep in it.": "Het is nu alleen een geraamte. Met meer bedekking kunnen mensen er slapen.",
+"One person can sleep here.": "Eén persoon kan hier slapen.",
+"{} people can sleep here.": "{} mensen kunnen hier slapen.",
+"No rain comes in.": "Er komt geen regen binnen.",
+"Rain comes in.": "De regen komt binnen.",
+"It keeps out {}% of the rain.": "Het houdt {}% van de regen tegen.",
+"The wind can blow in at the open side, so turn that side away from it.": "De wind kan aan de open kant naar binnen, dus draai die kant van de wind weg.",
+"From real prehistory": "Uit de echte prehistorie",
+"Show the next one": "Toon het volgende"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -18763,6 +18862,7 @@ function cDecideShelter(R, b, T, v) {
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
   const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Open Buildings and press Build.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
+  if (v === 'yes') (b.agreed = b.agreed || []).push(d.id); // shown to the player in a window of its own (builtui.js)
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecidePlan(R, b, T, v) {
@@ -18777,13 +18877,16 @@ function cDecideWorry(R, b, T, v) {
   else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
-// Agreement counts, also when nobody presses the choice: a building or a method that most of the circle agrees on is accepted once
-// the talk about it stops. Gives the topic that was settled
-function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || (T.kind !== 'shelter' && T.kind !== 'method')) return null;
-  const A = cAgree(R, b, T); if (A.yes * 2 < A.n) return null; const r = T.kind === 'shelter' ? cDecideShelter(R, b, T, 'yes') : cDecideMethod(R, b, T, 'yes'); return r.ok ? T : null; }
-// an evening without the player: they settle the buildings and methods that wait by the fire among themselves
-function cAmong(R, b) { for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) return; if (T.kind !== 'shelter' && T.kind !== 'method') continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind === 'method') continue;
-  if (!cRaise(R, b, T).ok) continue; if (T.kind === 'shelter') cDecideShelter(R, b, T, yes ? 'yes' : 'better'); else cDecideMethod(R, b, T, 'yes'); } }
+// Agreement counts, also when nobody presses the choice: what most of the circle agrees on is accepted once the talk about it stops.
+// Where to go, other peoples, hardships and new finds stay with the player. cSettle gives the topic that was settled
+const cYes = { shelter: (R, b, T, v) => cDecideShelter(R, b, T, v), method: (R, b, T, v) => cDecideMethod(R, b, T, v), plan: (R, b, T, v) => cDecidePlan(R, b, T, v), carry: (R, b, T, v) => cDecideCarry(R, b, T, v), keep: (R, b, T, v) => cDecideKeep(R, b, T, v), herd: (R, b, T, v) => cDecideHerd(R, b, T, v) };
+function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || !cYes[T.kind]) return null;
+  const A = cAgree(R, b, T); return A.yes * 2 >= A.n && !cYes[T.kind](R, b, T, 'yes').why ? T : null; }
+// they settle what waits by the fire among themselves: on an evening without the player, or when the player leaves it to them
+function cAmong(R, b) { const done = [], now = cSettle(R, b); if (now) done.push(now);
+  for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) break; if (!cYes[T.kind]) continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind !== 'shelter') continue;
+    if (cRaise(R, b, T).ok && !cYes[T.kind](R, b, T, yes ? 'yes' : 'better').why && yes) done.push(T); }
+  return done; }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;
@@ -22814,7 +22917,7 @@ function labInventory(b) {
   return out;
 }
 function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); cxState().seen = 1e9; renderLab(); }
-function closeLab() { const T = R && R.band && cSettle(R, R.band); if (T) { if (T.kind === 'shelter') ui.theme = themeOf(T.d.fits); toast(T.kind === 'shelter' ? 'The council agreed. Open Buildings and press Build.' : 'The council agreed. The makers take it up.'); } $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
+function closeLab() { const T = R && R.band && cSettle(R, R.band); if (T) { if (T.kind !== 'shelter') toast(T.kind === 'method' ? 'The council agreed. The makers take it up.' : 'The council agreed. They do it this way from now on.'); } $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
 $('lClose').onclick = closeLab;
 function renderLab() { renderCircle(); } // the council is a scene around the fire now (circleui.js)
 const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
@@ -23044,8 +23147,8 @@ function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj'].some(id => $(id) && $(id).classList.contains('on'));
-  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
+  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj', 'built'].some(id => $(id) && $(id).classList.contains('on'));
+  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift()); else if (!busy) builtWatch();
 }
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
@@ -25761,6 +25864,10 @@ function renderCircle() {
   for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
     bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
+  // one press for all of it, there only while it would settle something
+  $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
+  $('cxAll').onclick = () => { const L = cAmong(R, b), n = L.filter(x => x.kind !== 'shelter').length; S.T = null; S.wh = false; b.cTalk = null; renderCircle(); refreshTalk(true);
+    if (n || !L.length) toast(L.length ? `They agreed on ${L.length} ${L.length === 1 ? 'thing' : 'things'}.` : 'They did not agree on anything tonight.'); builtWatch(true); };
   const bk = $('cxBasket'); bk.innerHTML = '';
   for (const it of labInventory(b).filter(i => !i.sample && !i.untested && i.group !== 'Food')) { const bt = document.createElement('button'); bt.className = tk && tk.k === it.k ? 'on' : ''; bt.title = itemName(it.k); bt.setAttribute('aria-label', itemName(it.k)); bt.appendChild(iconCanvas(it.k, 36));
     bt.onclick = () => { const r = cRaiseThing(R, b, it.k); if (!r.ok) return toast(r.text); S.T = { id: 't' + it.k, kind: 'thing', k: it.k, title: itemName(it.k) }; S.wh = false; renderCircle(); }; bk.appendChild(bt); }
@@ -25781,7 +25888,7 @@ function renderCircle() {
     add('Ask for a surer way', 'Back to the bench. The drawing stays; bring it again once it works better.', () => { cDecideMethod(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody uses it. A drawing in the dirt fades if nobody remembers it.', () => { cDecideMethod(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'shelter') { const need = Math.ceil(A.n / 2);
-    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
+    add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); builtWatch(true); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Ask for a better one', 'Back to the workbench. Change it and bring it again.', () => { cDecideShelter(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody builds it.', () => { cDecideShelter(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'plan') { const need = Math.ceil(A.n / 2);
@@ -26028,6 +26135,71 @@ $('gearBtn').onclick = e => { e.stopPropagation(); $('gear').classList.toggle('o
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#gear') && !e.target.closest('#gearBtn')) $('gear').classList.remove('on'); });
 resSub('council');
 Object.assign(window.__game, { openWin, resSub, drawPlan, focusNow, heapList, refreshPanels, setSpeed, openLab });
+// The window that opens once the council has agreed on a building: what it looks like, what it will do for the band,
+// and now and then something true from real prehistory. One press and it is gone.
+// ---- what each kind of place does. The things inside decide the kind (workshop.js), never the shape or the name
+const BUILT_SAYS = {
+  house: 'Nothing special lies inside, so it is a home: people sleep in it.',
+  barn: 'Dry grass and plants lie inside, so it is a barn. What lies under the roof stays out of the rain, and grass that stays dry does not rot.',
+  wood: 'Firewood lies inside, so it is a wood store. Wood that stays dry burns without smoke.',
+  larder: 'Food lies inside, so it is a food store. Under a good roof it keeps for longer.',
+  smoke: 'Food hangs beside a fire, so it is a smokehouse. In the smoke, food keeps much longer.',
+  store: 'Jars stand inside, so it is a store house. What lies beside a jar takes less room.',
+  fire: 'A fire burns inside, so it is a fire house. Under a roof the rain cannot put it out.',
+  stone: 'Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.',
+  make: 'Tools lie inside, so it is a workshop. The makers work better here.',
+  pots: 'Clay lies inside, so it is a pottery. Those who shape it work better here.',
+  hides: 'Hides lie inside, so it is a hide house. Those who work on them do it better here.',
+  hunt: 'Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.',
+  music: 'Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.',
+  spirit: 'Bones and colours lie inside, so it is a spirit house. On evenings here, people think about what they cannot see.',
+  heal: 'Healing plants lie inside, so it is a house for the healers. On evenings here, people learn about healing.' };
+// ---- from real prehistory. on(d, r, J): does it have to do with this building? Ages are rounded
+const BUILT_FACTS = [
+  { k: 'granary', on: (d, r) => ['barn', 'larder', 'store'].includes(r), t: 'About 11,300 years ago, people at Dhra’ in Jordan built stores for wild grain. The floor was raised, so that air could pass under it and mice stayed out. They did this before anyone there farmed.' },
+  { k: 'fish', on: (d, r) => ['larder', 'smoke', 'store'].includes(r), t: 'About 9,200 years ago, people at Norje Sunnansund in Sweden fermented large amounts of fish to keep it, without any salt. Some 200,000 fish bones were found there.' },
+  { k: 'fire', on: (d, r) => ['fire', 'smoke', 'wood'].includes(r) || (d.fits || []).some(x => fitIs(x, 'hearth')), t: 'At Barnham in England, people made fire about 400,000 years ago by striking pyrite on flint. It is the oldest fire-making found so far.' },
+  { k: 'spears', on: (d, r) => r === 'hunt', t: 'At Schöningen in Germany, hunters left wooden spears beside a lake about 200,000 years ago. They had hunted more than 50 horses there.' },
+  { k: 'needles', on: (d, r) => r === 'hides', t: 'The oldest needles with an eye come from Denisova Cave in Siberia. They are about 40,000 years old.' },
+  { k: 'pots', on: (d, r) => r === 'pots', t: 'The oldest known pots come from Xianrendong Cave in China. They are about 20,000 years old, thousands of years older than farming.' },
+  { k: 'ochre', on: (d, r) => r === 'spirit' || r === 'make' || r === 'stone', t: 'At Blombos Cave in South Africa, people mixed paint in two big sea shells about 100,000 years ago: red ochre, charcoal and crushed seal bone.' },
+  { k: 'flute', on: (d, r) => r === 'music', t: 'A flute from Hohle Fels cave in Germany is about 40,000 years old. It is made of a vulture’s wing bone and has five finger holes.' },
+  { k: 'ephedra', on: (d, r) => r === 'heal', t: 'About 15,000 years ago, people at Taforalt in Morocco buried a young man with ephedra, a plant that can slow bleeding.' },
+  { k: 'cord', on: d => d.parts.some(p => p.k === 'tie'), t: 'Neanderthals already twisted cord. A piece found at Abri du Maras in France is more than 40,000 years old: three strands of inner bark, twisted together.' },
+  { k: 'logs', on: d => d.parts.some(p => p.k === 'log' || p.k === 'ridge'), t: 'The oldest known wooden structure is at Kalambo Falls in Zambia: two logs, notched to fit together, about 476,000 years ago. That is before our own species existed.' },
+  { k: 'beds', on: (d, r, J) => J.places > 0, t: 'At Border Cave in South Africa, people slept on beds of grass about 200,000 years ago. They laid the grass on ash, which may have kept crawling insects away.' },
+  { k: 'huts', on: d => builtCov(d, ['grass', 'stick', 'reed']), t: 'About 23,000 years ago, people lived in brush huts beside the Sea of Galilee. They slept on grass, laid out around a fire in the middle.' },
+  { k: 'mammoth', on: (d, r, J) => J.places > 0, t: 'People also built with bones. At Mezhyrich in Ukraine, they made shelters of mammoth bones about 18,000 years ago.' },
+  { k: 'starcarr', on: (d, r, J) => J.places > 0, t: 'One of the oldest houses in Britain stood at Star Carr more than 10,000 years ago. It was round, 3.5 metres wide, with a soft floor of reeds.' }];
+const builtCov = (d, L) => Object.values(d.cov || {}).some(l => l.some(m => L.includes(m)));
+// a fact nobody has read yet in this game that has to do with the building, or none
+function builtFact(b, d, r, J) { const seen = b.facts = b.facts || [], F = BUILT_FACTS.find(f => !seen.includes(f.k) && f.on(d, r, J)); if (F) seen.push(F.k); return F; }
+// ---- when it opens: right after they agree, or as soon as nothing else is in the way
+const builtBusy = () => !!document.querySelector('.modal.on') || ['planet', 'dusk'].some(id => $(id) && $(id).classList.contains('on'));
+function builtWatch(now) {
+  const b = R && R.band; if (!b || b.gone || !b.agreed || !b.agreed.length || ui.place || (!now && builtBusy())) return;
+  const d = shDesigns(b).find(x => x.id === b.agreed[0]); b.agreed.shift(); if (!d || shState(d) !== 'yes') return builtWatch(now); openBuilt(d); }
+function openBuilt(d) {
+  const b = R.band, J = shJudge(d, b.caps), r = planRole(d.fits), { need } = shCost(d, b.caps), F = builtFact(b, d, r, J), pc = v => Math.round(v * 100);
+  if (!ui.built) ui.wasSpeedB = ui.speed; ui.built = { d, J, rot: .6 }; setSpeed(0); ui.theme = themeOf(d.fits);
+  $('builtT').textContent = planName(d); $('builtK').textContent = d.name ? ROLES[r].name : ''; $('builtS').textContent = `The council agreed. ${d.who} thought it up.`;
+  const says = [r === 'house' && !J.places ? 'It is only a frame for now. With more cover, people could sleep in it.' : BUILT_SAYS[r]];
+  if (J.places) says.push(J.places === 1 ? 'One person can sleep here.' : `${J.places} people can sleep here.`);
+  says.push(J.rain >= .995 ? 'No rain comes in.' : J.rain >= .3 ? `It keeps out ${pc(J.rain)}% of the rain.` : 'Rain comes in.'); if (J.windIn > .3) says.push('The wind can blow in at the open side, so turn that side away from it.');
+  $('builtL').innerHTML = says.map(s => `<li>${esc(s)}</li>`).join('');
+  const nd = $('builtN'); nd.innerHTML = ''; for (const k in need) { if (!need[k]) continue; const it = k === 'tie' ? shTieItem(b) || 'sinew' : k, el = document.createElement('span'); el.className = 'shn'; el.title = itemName(it); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${k === 'tie' ? Math.ceil(need.tie / 3) : Math.ceil(need[k])}</b>`); nd.appendChild(el); }
+  $('builtF').hidden = !F; $('builtFT').textContent = F ? F.t : ''; $('builtNo').textContent = b.agreed.length ? 'Show the next one' : 'Later';
+  $('built').classList.add('on'); $('built').scrollTop = 0; builtAnim(); }
+// the building, turning slowly
+function builtAnim() { const B = ui.built; if (!B || !$('built').classList.contains('on')) return; const cv = $('builtC'), W = cv.parentNode.clientWidth, H = Math.round(Math.min(W * .5, innerHeight * .34)), now = performance.now();
+  if (B.id && B.id !== builtAnim.id) return; if (!B.id) B.id = builtAnim.id = {}; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!B.t || now - B.t > 45) { B.rot += B.t && !still ? Math.min(.1, (now - B.t) / 1000) * .35 : 0; B.t = now; const was = ui.sh; ui.sh = { id: B.d.id, J: B.J, mode: '', drag: null, rot: B.rot, pitch: .4 }; try { svDraw(shCv(cv, W, H), { rot: B.rot, pitch: .4, zoom: svFit(B.d) }, W, H, true, 0); } finally { ui.sh = was; } }
+  if (!still) requestAnimationFrame(builtAnim); }
+function closeBuilt() { if (!ui.built) return; $('built').classList.remove('on'); ui.built = null; setSpeed(ui.wasSpeedB || 0); refreshPanels(true); }
+$('builtNo').onclick = () => { closeBuilt(); builtWatch(true); };
+$('builtGo').onclick = () => { const d = ui.built.d; closeBuilt(); if ($('lab').classList.contains('on')) closeLab(); startPlacing(d); };
+$('built').onclick = e => { if (e.target === $('built')) $('builtNo').onclick(); }; // a press beside it closes it too
+addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopImmediatePropagation(); $('builtNo').onclick(); } }, true);
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); pfInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 

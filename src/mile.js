@@ -38,8 +38,8 @@ function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj'].some(id => $(id) && $(id).classList.contains('on'));
-  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
+  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj', 'built'].some(id => $(id) && $(id).classList.contains('on'));
+  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift()); else if (!busy) builtWatch();
 }
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
