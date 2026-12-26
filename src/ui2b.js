@@ -550,7 +550,7 @@ function setLegend() {
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
-function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
+function setSpeed(k) { if (!k && ui.speed && R) sgPause(); ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 

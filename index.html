@@ -479,7 +479,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '6232c52583cd';
+const BUILD = '3f45010a3021';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
@@ -3326,7 +3326,7 @@ const I18N = {"fr":{
 "You already have all the methods in this file.": "Vous avez déjà toutes les méthodes de ce fichier.",
 "You already saved a game with this name. Saving replaces it.": "Vous avez déjà une partie sauvegardée sous ce nom. Sauvegarder la remplace.",
 "You already saved a method with this name here. Saving replaces it.": "Vous avez déjà enregistré une méthode sous ce nom dans cette catégorie. L'enregistrer la remplacera.",
-"You can come back to this moment whenever you like. The game also saves itself every few seconds.": "Vous pourrez revenir à ce moment quand vous voudrez. Le jeu se sauvegarde aussi tout seul toutes les quelques secondes.",
+"You can come back to this moment whenever you like. The game also saves itself about once a minute and when you pause.": "Vous pourrez revenir à ce moment quand vous voudrez. Le jeu se sauvegarde aussi tout seul, environ une fois par minute et quand vous mettez en pause.",
 "You chose these builders.": "Vous avez choisi ces bâtisseurs.",
 "You do not have that much of it.": "Vous n'en avez pas autant.",
 "You do not have that.": "Vous n'avez pas ça.",
@@ -9103,7 +9103,7 @@ const I18N = {"fr":{
 "You already have all the methods in this file.": "Je hebt alle methodes in dit bestand al.",
 "You already saved a game with this name. Saving replaces it.": "Je hebt al een spel met deze naam opgeslagen. Opslaan vervangt het.",
 "You already saved a method with this name here. Saving replaces it.": "Je hebt in deze categorie al een methode met deze naam bewaard. Bewaren vervangt ze.",
-"You can come back to this moment whenever you like. The game also saves itself every few seconds.": "Je kunt altijd naar dit moment terugkeren. Het spel slaat zichzelf ook om de paar seconden op.",
+"You can come back to this moment whenever you like. The game also saves itself about once a minute and when you pause.": "Je kunt altijd naar dit moment terugkeren. Het spel slaat zichzelf ook op, ongeveer elke minuut en als je pauzeert.",
 "You chose these builders.": "Jij koos deze bouwers.",
 "You do not have that much of it.": "Zoveel heb je er niet van.",
 "You do not have that.": "Dat heb je niet.",
@@ -21383,7 +21383,7 @@ function setLegend() {
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
-function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
+function setSpeed(k) { if (!k && ui.speed && R) sgPause(); ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
@@ -26279,13 +26279,13 @@ $('built').onclick = e => { if (e.target === $('built')) $('builtNo').onclick();
 addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopImmediatePropagation(); $('builtNo').onclick(); } }, true);
 // ------------------------------------------------------------- saved games
 // The whole game is kept in the browser (IndexedDB), as it stands: the land, the band, the other peoples, the clock and the
-// dice, so a game that is opened again goes on exactly as it would have. It is kept by itself every fifteen seconds or so and whenever
+// dice, so a game that is opened again goes on exactly as it would have. It is kept by itself about once a minute, at every pause and whenever
 // the page is left; the player can also keep a moment under a name. Like the saved methods, the list belongs to one browser
 // and one web address.
 // The game changes often and an older game has to open in a newer version. BUILD (from build.py) says which version wrote it.
 // When that differs, a fresh region of the present version is made on the side, and whatever a new game now has and this one
 // never had is taken over from there (sgFill). GAME.base lists what the game has had, so things it lost while playing stay lost.
-const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
+const SG = { v: 1, db: null, every: 60000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
 const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_wd', '_look', '_lookT', '_F', '_fk', 'img']);
@@ -26325,6 +26325,8 @@ function sgAuto() { if (!sgPlaying() || SG.busy || SG.off) return Promise.resolv
 // only the latest few games keep their own automatic save; what the player saved is never thrown away
 const sgTidy = () => sgAll().then(L => { const old = L.filter(x => x.kind === 'auto').slice(SG.autos).map(x => x.key), live = new Set(L.filter(x => x.kind === 'auto' && !old.includes(x.key)).map(x => x.game)); for (const x of L) if (x.kind === 'old' && !live.has(x.game)) old.push(x.key); if (old.length) return sgDrop(old); });
 setInterval(() => { if (performance.now() - SG.last > SG.every - 500 && document.visibilityState === 'visible') sgAuto(); }, 3000);
+// at a pause, once whatever paused the game is on the screen too (the dusk question belongs in the save); not twice within ten seconds
+const sgPause = () => setTimeout(() => { if (R && !ui.speed && performance.now() - SG.last > 10000) sgAuto(); }, 0);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') sgAuto(); }); addEventListener('pagehide', () => { sgAuto(); });
 // ---- opening a game. While another is being played the page starts again first, so nothing of that one is left behind
 function sgOpen(key) { if (!R) return sgLoad(key); return sgAuto().then(() => { SG.off = true; try { sessionStorage.setItem('anthro.open', key); } catch (e) { } location.reload(); }); }
@@ -26361,7 +26363,7 @@ function sgGo() { const n = mfName($('gsName').value); if (!n || !sgPlaying()) r
   sgKeep('own', { text: n, key: t && t.key }).then(() => { sgClose(); toast('The game is saved.'); }).catch(e => { console.error(e); $('gsGo').disabled = false; $('gsNote').textContent = 'The browser could not keep the game: its storage is full or switched off.'; }); }
 const sgDate = at => new Date(at).toLocaleString(LANG === 'en' ? 'en-GB' : LANG, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 function sgRender() { const save = SG.mode === 'save'; $('gsForm').hidden = $('gsGo').hidden = !save; $('gsList').hidden = save; $('gsTitle').textContent = save ? 'Save this game' : 'Your saved games'; $('gsNew').hidden = save || !R;
-  $('gsNote').textContent = save ? 'You can come back to this moment whenever you like. The game also saves itself every few seconds.' : 'Pick a game to go on with it. The one you are playing is saved first.'; if (!save && !R) $('gsNote').textContent = 'Pick a game to go on with it.'; if (save) return;
+  $('gsNote').textContent = save ? 'You can come back to this moment whenever you like. The game also saves itself about once a minute and when you pause.' : 'Pick a game to go on with it. The one you are playing is saved first.'; if (!save && !R) $('gsNote').textContent = 'Pick a game to go on with it.'; if (save) return;
   const el = $('gsList'); el.innerHTML = ''; if (!SG.list.length) { const p = document.createElement('p'); p.className = 'mfnone'; p.textContent = 'No saved game yet.'; el.appendChild(p); }
   for (const x of SG.list) { const add = (tag, text, raw, to) => { const q = document.createElement(tag); if (raw) q.setAttribute('translate', 'no'); q.textContent = text; to.appendChild(q); return q; }, card = document.createElement('div'), pick = document.createElement('button'); card.className = 'mfcard'; pick.className = 'mfpick'; card.appendChild(pick);
     const im = document.createElement('img'); im.alt = ''; if (/^data:image\/jpeg/.test(x.pic)) im.src = x.pic; pick.appendChild(im); if (x.kind === 'own') add('b', x.name, 1, pick); else add('b', x.kind === 'old' ? 'Before the game was updated' : 'Saved by itself', 0, pick);
