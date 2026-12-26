@@ -81,7 +81,7 @@ function personLook(b, p, k) {
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
   list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
+  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (isSel(p)) drawSelRing(g, p); drawPerson(g, p, t); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();
@@ -163,7 +163,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
     if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : (4 + 10 / (1 + aptScore(p, 'gather'))) / Math.max(.2, handSlow(b, o.mat)); } return; }
     if (o.st === 'work') { o.t -= dt; const forest = o.mat && GATHER[o.mat] && (GATHER[o.mat].src === 'forest' || GATHER[o.mat].src === 'conifer');
       v.opose = o.kind === 'go' ? 'stand' : forest && o.mat !== 'stick' ? 'chop' : 'bend'; v.st = 'work';
-      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else { o.st = 'home'; o.got = true; } } return; }
+      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t && !(o.mute && t.includes('looking around'))) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else { o.st = 'home'; o.got = true; } } return; }
     if (o.st === 'stay') { v.opose = 'stand'; if (R.day - o.day > TICKS_PER_DAY * 2) o.st = 'home'; return; } // they wait there until you call them back or give a new order
     if (o.st === 'home') { v.st = 'oret'; home(); }
     return;

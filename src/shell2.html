@@ -32,7 +32,10 @@ header h1{font-size:22px;color:var(--fire);letter-spacing:.5px}
 .speed{display:flex;gap:4px}.speed button{min-width:44px;padding:6px 8px}
 .game{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
 .mapwrap{position:relative;min-height:0;overflow:hidden;background:#0b120f}
-#map{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:default;touch-action:none}
+#selBox{position:absolute;display:none;border:1.5px solid #f3d9a4;background:rgba(243,217,164,.14);pointer-events:none;z-index:3}
+.folkbar{position:absolute;left:130px;top:10px;display:none;align-items:center;gap:10px;background:rgba(14,21,18,.94);border:1px solid var(--fire);border-radius:10px;padding:5px 6px 5px 12px;font-size:13.5px;z-index:5;max-width:calc(100% - 460px)}@media(max-width:900px){.folkbar{left:6px;right:6px;top:6px;max-width:none}}.folkbar.on{display:flex}.folkbar b{white-space:nowrap}.fbf{display:flex;gap:3px;overflow-x:auto}.folkbar button{padding:3px 8px;min-height:36px;white-space:nowrap}.fbf button{padding:0;border:0;background:none;line-height:0;flex:none}.fbf canvas{border-radius:50%}.fba{display:flex;gap:4px}
+.keys summary{cursor:pointer;min-height:30px;color:var(--fire)}.keys dl{margin:4px 0;font-size:13px}.keys dt{font-weight:600}.keys dd{margin:0 0 6px;color:var(--mute)}
 .tools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 220px)}
 .tools button{background:rgba(27,39,33,.92);font-size:14px}.tools button.primary{background:var(--fire)}
 .scroll{overflow-x:auto}
@@ -345,12 +348,15 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <label>Show on the map <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></label>
     <label>Language <select class="langSel" aria-label="Language" title="Language / Langue / Taal"></select></label>
     <div class="gr"><button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume"></div>
+    <details class="keys"><summary>Mouse and keys</summary><dl><dt>Left click</dt><dd>Select a person, or send the selected people there</dd><dt>Left drag</dt><dd>Select several people</dd><dt>Right click</dt><dd>What can be done here, and what the land holds</dd><dt>Right drag, or arrow keys</dt><dd>Move the view</dd><dt>Wheel</dt><dd>Zoom</dd><dt>Esc</dt><dd>Select nobody</dd><dt>On a phone</dt><dd>Tap to select or send, drag to move the view, hold for the menu</dd></dl></details>
     <button id="toPlanet">Planet</button>
   </div>
 </header>
 <div class="game">
   <section class="mapwrap">
     <canvas id="map"></canvas>
+    <div id="selBox"></div>
+    <div class="folkbar" id="folkBar"></div>
     <div class="tools" id="tools">
       <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
@@ -358,7 +364,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="vmoment" id="vMoment" role="status"></div>
     <div class="focus" id="focus" role="status"></div>
     <div class="srctip" id="srcTip"></div>
-    <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
+    <div class="legend" id="legend"></div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
     <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div id="roamD"></div><div id="roamLeft" class="pkleft"></div><div class="acts"><button class="primary" id="roamGo">Set off</button><button id="roamPack">What comes along</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay here</button><button id="roamSee">Show me</button></div></div>

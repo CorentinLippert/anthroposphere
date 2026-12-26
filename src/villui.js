@@ -1,7 +1,7 @@
 // ------------------------------------------------------------- the camp close-up and the villager card
 // Scroll in close (or press "Close-up") to see the camp at the scale of its people. Click anyone to open
 // their card: face, family, character, aptitudes, skills and life story. Leave them on autopilot, keep them
-// on one job, or give an order: right-click the ground sends the selected person there.
+// on one job, or give an order: with someone selected, a click on the ground sends them there (mouse.js).
 const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
 ui.vsel = null; ui.vPick = null; ui.watch = false;
 function villB() { return R && R.band && !R.band.gone ? R.band : null; }
@@ -15,10 +15,10 @@ function personAtScreen(mx, my) {
 }
 function mapXY(e) { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function selectVillager(p) {
-  const b = villB(); if (!b) return; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); renderStrip(); return; }
+  const b = villB(); if (!b) return; ui.vgrp = []; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); folkBar(); ui.dirty = true; return; }
   initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
   const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
-  soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); renderStrip(); ui.dirty = true;
+  soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); folkBar(); ui.dirty = true;
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
@@ -28,16 +28,16 @@ function villClick(e, t) {
     if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
     setLegend(); return true; }
   const [mx, my] = mapXY(e), q = personAtScreen(mx, my);
-  if (q) { selectVillager(q); return true; }
+  if (q) { if (e.shiftKey) { const L = selFolk(); selectFolk(L.includes(q) ? L.filter(o => o !== q) : [...L, q]); } else selectVillager(q); return true; }
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
-  const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
+  const s = shelterAtScreen(mx, my); if (s) { const A = selFolk().filter(q => q.age >= 12); if (A.length && b.shBuild && b.shBuild.uid === s.uid) { let n = 0, w = ''; for (const q of A) { const y = sbAdd(R, b, q); if (y) w = y; else n++; } toast(n ? n === 1 ? `${nameOf(R, A[0])} comes to help.` : `${n} people come to help.` : w); refreshBuild(true); folkBar(); } else openShelterCard(s); return true; }
   const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
+function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), G = selFolk().filter(p => p.age >= 12), p = G.length === 1 ? G[0] : null, items = []; clearTimeout(holdT);
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
@@ -47,12 +47,13 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (q.ord) add('Call back', () => { selectVillager(q); callBack(q); });
     if (p && p !== q && p.age >= 12) { const best = Object.keys(q.xp || {}).sort((x, y) => q.xp[y] - q.xp[x])[0]; if (best && q.xp[best] > 3) add(`${nameOf(R, p)}: learn ${DISC[best].name.toLowerCase()} from ${nm}`, () => orderTo(p, { kind: 'learn', idx: -1, master: q.id, disc: best })); } }
   if (t >= 0 && !q) {
-    if (p && p.age >= 12) { const nm = nameOf(R, p); head(nm);
-      add(`Go here`, () => orderTo(p, { kind: 'go', idx: t }));
-      for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => setArea(p, j, t), areaWhy(p, j, t));
-      if (p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); });
-      for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderTo(p, { kind: 'gather', idx: t, mat: o.k }), o.why); }
+    if (G.length) { const nm = p && nameOf(R, p); head(p ? nm : `${G.length} people`);
+      add(`Go here`, () => orderFolk(G, { kind: 'go', idx: t }));
+      for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderFolk(o.sample ? G.slice(0, 1) : G, { kind: 'gather', idx: t, mat: o.k }), o.why);
+      for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => areaFolk(G, j, t), areaWhy(G[0], j, t));
+      if (p && p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); }); }
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
+    add('Look at this place', () => { ui.sel = t; openWin('wTile', true); ui.dirty = true; });
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
     else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
     if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter()); }
@@ -66,15 +67,14 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing');
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });
     if (R.type[t] === 0 && dist(R, t, b.camp) <= 3 && Object.keys(b.items).some(k => (b.items[k] || 0) >= 1)) add('Put things down here…', () => { ui.sel = t; openWin('wTile', true); });
-    add('Look at this place', () => { ui.sel = t; openWin('wTile', true); ui.dirty = true; }); }
+  }
   if (!items.length) return;
   const m = $('ctx'); m.innerHTML = ''; for (const it of items) { if (it.head) { const h = document.createElement('div'); h.className = 'ctxh'; h.textContent = it.head; m.appendChild(h); continue; }
     const bt = document.createElement('button'); bt.textContent = it.label; if (it.why) { bt.disabled = true; const sm = document.createElement('small'); sm.textContent = ' (' + it.why + ')'; bt.appendChild(sm); } bt.onclick = () => { ctxClose(); it.fn(); }; m.appendChild(bt); }
   const wr = map.parentElement.getBoundingClientRect(); m.classList.add('on'); const mw = m.offsetWidth, mh = m.offsetHeight;
-  m.style.left = Math.min(e.clientX - wr.left, wr.width - mw - 6) + 'px'; m.style.top = Math.min(e.clientY - wr.top, wr.height - mh - 6) + 'px'; m.focus && m.querySelector('button:not([disabled])') && m.querySelector('button:not([disabled])').focus(); });
+  m.style.left = Math.min(e.clientX - wr.left, wr.width - mw - 6) + 'px'; m.style.top = Math.min(e.clientY - wr.top, wr.height - mh - 6) + 'px'; m.focus && m.querySelector('button:not([disabled])') && m.querySelector('button:not([disabled])').focus();  }
 addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#ctx')) ctxClose(); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); });
-map.addEventListener('pointermove', () => { if (drag && drag.moved && ui.watch) { ui.watch = false; ui._vSig = null; } });
 function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrder(R, b, p, o); if (why) return toast(why);
   const nm = nameOf(R, p), stub = (p.traits || []).includes('stubborn') ? ` ${nm} grumbles a little first.` : '';
   toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
@@ -90,13 +90,14 @@ function closeUp(on) { const b = villB(); if (!b) return; const r = map.getBound
   if (p && p.v) { const [px, py] = screenOf(p); cam.x += px - r.width / 2; cam.y += py - r.height / 2; } else centerOn(b.camp);
   ui.zoomT = performance.now(); ui.dirty = true; renderStrip(); }
 // drawn over the map: the selected person's name, where their order takes them
-function drawVillOverlay(g) {
-  const p = selPerson(); const b = villB(); if (!p || !p.v || !b) return;
+function drawVillOverlay(g) { const L = selFolk(); for (const p of L) drawSelOf(g, p, L.length === 1); }
+function drawSelOf(g, p, one) {
+  const b = villB(); if (!p || !p.v || !b) return;
   const [px, py, s] = screenOf(p), o = p.ord, z = cam.z;
   if (o && (o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') { const [tx, ty] = iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
     g.setLineDash([6, 6]); g.strokeStyle = 'rgba(243,217,164,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + tx) / 2, Math.min(py, ty) - z * .6, tx, ty); g.stroke(); g.setLineDash([]); outline(o.idx, '#f3d9a4'); }
   if (o && o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); if (m && m.v) { const [mx, my] = screenOf(m); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,217,164,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py - s * 2); g.lineTo(mx, my - s * 2); g.stroke(); g.setLineDash([]); } }
-  const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
+  if (!one) return; const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
   g.fillStyle = 'rgba(14,21,18,.88)'; g.strokeStyle = '#f3d9a4'; g.lineWidth = 1; g.beginPath(); g.roundRect(px - w / 2, ly - 10, w, 20, 5); g.fill(); g.stroke(); g.fillStyle = '#f3d9a4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, px, ly); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
 // ---- the face, drawn from what we know of them
@@ -156,13 +157,13 @@ function setArea(p, j, t) { const b = R.band; pinPerson(R, b, p, j); p.area = { 
   toast(`${nameOf(R, p)} will ${AREA_VERB[j].toLowerCase()} here every day, and get better at it.`); ui._vSig = null; renderVill(true); refreshPanels(true); ui.dirty = true; }
 // the areas drawn on the ground: dashed for everyone, bright for the person whose card is open
 const gpt = (x, y) => [(x - y) * cam.z - cam.x, (x + y) * cam.z * .5 - hAt(Math.min(x, R.S - .01), Math.min(y, R.S - .01)) - cam.y]; // any point on the ground
-function drawWorkAreas(g, t) { const b = R.band; if (!b) return; const z = cam.z;
-  for (const p of b.people) { const A = p.mode === 'pin' && p.area; if (!A) continue; const sel = p.id === ui.vsel; if (!sel && z > 70) continue;
+function drawWorkAreas(g, t) { const b = R.band; if (!b) return; const z = cam.z, done = new Set();
+  for (const p of b.people) { const A = p.mode === 'pin' && p.area; if (!A) continue; const sel = isSel(p); if (!sel && z > 70) continue; const same = A.c + '|' + (A.job || p.pin) + sel; if (done.has(same)) continue; done.add(same); const more = b.people.filter(q => q !== p && q.mode === 'pin' && q.area && q.area.c === A.c && (q.area.job || q.pin) === (A.job || p.pin) && isSel(q) === sel).length; // shared ground is drawn once
     const cx = A.c % R.S + .5, cy = ((A.c / R.S) | 0) + .5, pts = []; for (let k = 0; k <= 36; k++) { const a = k / 36 * 6.283, x = clamp(cx + Math.cos(a) * A.r, 0, R.S), y = clamp(cy + Math.sin(a) * A.r, 0, R.S); pts.push(gpt(x, y)); }
     g.save(); g.setLineDash(sel ? [z * .25, z * .15] : [z * .12, z * .18]); g.lineWidth = sel ? Math.max(2.5, z / 18) : Math.max(1.5, z / 30);
     g.strokeStyle = sel ? 'rgba(255,228,170,1)' : 'rgba(243,217,164,.7)'; g.fillStyle = sel ? 'rgba(255,228,170,.14)' : 'rgba(243,217,164,.06)';
     g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.stroke(); g.setLineDash([]);
-    if (sel || z < 40) { const [lx, ly] = gpt(cx, Math.max(0, cy - A.r)); g.font = `600 ${Math.max(11, Math.min(15, z / 3.5))}px sans-serif`; g.textAlign = 'center'; const txt = `${nameOf(R, p)}: ${JOB_NAME[A.job || p.pin].toLowerCase()}`;
+    if (sel || z < 40) { const [lx, ly] = gpt(cx, Math.max(0, cy - A.r)); g.font = `600 ${Math.max(11, Math.min(15, z / 3.5))}px sans-serif`; g.textAlign = 'center'; const txt = `${nameOf(R, p)}${more ? ' +' + more : ''}: ${JOB_NAME[A.job || p.pin].toLowerCase()}`;
       g.fillStyle = 'rgba(20,24,18,.7)'; const w = g.measureText(txt).width + 10; g.fillRect(lx - w / 2, ly - 16, w, 18); g.fillStyle = '#f3d9a4'; g.fillText(txt, lx, ly - 3); }
     g.restore(); } }
 const MODE_HELP = { auto: '{n} follows {their} own will: {they} takes the open job {they} suits best and works round camp. Right-click the map with this card open to give {them} a work area of {their} own.', pin: 'Kept on one job, day after day, so {they} learns it faster. Hunger, cold and danger still send {them} home. Right-click the map to give {them} a work area.', order: 'Following your order. When it is done, {they} goes back to {their} job.' };
@@ -230,6 +231,7 @@ function updVill(b, p) {
 // ---- the strip of faces at the bottom of the close-up
 function renderStrip() { } // the People window lists everyone; click a name there
 $('wVill').querySelector('.wx').addEventListener('click', () => selectVillager(null));
+$('wTile').querySelector('.wx').addEventListener('click', () => { ui.sel = -1; ui.dirty = true; });
 $('closeBtn').onclick = () => closeUp(cam.z < CLOSE_Z);
 setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').textContent = cam.z >= CLOSE_Z ? 'Region view' : 'Close-up'; $('closeBtn').classList.toggle('on', cam.z >= CLOSE_Z); }, 400);
 

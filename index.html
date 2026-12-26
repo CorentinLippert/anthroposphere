@@ -32,7 +32,10 @@ header h1{font-size:22px;color:var(--fire);letter-spacing:.5px}
 .speed{display:flex;gap:4px}.speed button{min-width:44px;padding:6px 8px}
 .game{display:grid;grid-template-columns:minmax(0,1fr);min-height:0}
 .mapwrap{position:relative;min-height:0;overflow:hidden;background:#0b120f}
-#map{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#map{position:absolute;inset:0;width:100%;height:100%;cursor:default;touch-action:none}
+#selBox{position:absolute;display:none;border:1.5px solid #f3d9a4;background:rgba(243,217,164,.14);pointer-events:none;z-index:3}
+.folkbar{position:absolute;left:130px;top:10px;display:none;align-items:center;gap:10px;background:rgba(14,21,18,.94);border:1px solid var(--fire);border-radius:10px;padding:5px 6px 5px 12px;font-size:13.5px;z-index:5;max-width:calc(100% - 460px)}@media(max-width:900px){.folkbar{left:6px;right:6px;top:6px;max-width:none}}.folkbar.on{display:flex}.folkbar b{white-space:nowrap}.fbf{display:flex;gap:3px;overflow-x:auto}.folkbar button{padding:3px 8px;min-height:36px;white-space:nowrap}.fbf button{padding:0;border:0;background:none;line-height:0;flex:none}.fbf canvas{border-radius:50%}.fba{display:flex;gap:4px}
+.keys summary{cursor:pointer;min-height:30px;color:var(--fire)}.keys dl{margin:4px 0;font-size:13px}.keys dt{font-weight:600}.keys dd{margin:0 0 6px;color:var(--mute)}
 .tools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 220px)}
 .tools button{background:rgba(27,39,33,.92);font-size:14px}.tools button.primary{background:var(--fire)}
 .scroll{overflow-x:auto}
@@ -345,12 +348,15 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <label>Show on the map <select id="overlay"><option value="none">None</option><option value="sources">What can be taken</option><option value="picked">Food left for foragers</option><option value="herbC">Grasses and herbs</option><option value="bioC">Trees</option><option value="soilW">Soil water</option><option value="gw">Groundwater</option><option value="minN">Soil nitrogen</option><option value="rain">Rain today</option></select></label>
     <label>Language <select class="langSel" aria-label="Language" title="Language / Langue / Taal"></select></label>
     <div class="gr"><button id="sndBtn" title="Sounds made by the game itself">Sound on</button><input type="range" id="sndVol" min="0" max="1" step="0.05" aria-label="Volume"></div>
+    <details class="keys"><summary>Mouse and keys</summary><dl><dt>Left click</dt><dd>Select a person, or send the selected people there</dd><dt>Left drag</dt><dd>Select several people</dd><dt>Right click</dt><dd>What can be done here, and what the land holds</dd><dt>Right drag, or arrow keys</dt><dd>Move the view</dd><dt>Wheel</dt><dd>Zoom</dd><dt>Esc</dt><dd>Select nobody</dd><dt>On a phone</dt><dd>Tap to select or send, drag to move the view, hold for the menu</dd></dl></details>
     <button id="toPlanet">Planet</button>
   </div>
 </header>
 <div class="game">
   <section class="mapwrap">
     <canvas id="map"></canvas>
+    <div id="selBox"></div>
+    <div class="folkbar" id="folkBar"></div>
     <div class="tools" id="tools">
       <button id="closeBtn" title="Zoom in on the camp and its people">Close-up</button>
     </div>
@@ -358,7 +364,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="vmoment" id="vMoment" role="status"></div>
     <div class="focus" id="focus" role="status"></div>
     <div class="srctip" id="srcTip"></div>
-    <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
+    <div class="legend" id="legend"></div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
     <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div id="roamD"></div><div id="roamLeft" class="pkleft"></div><div class="acts"><button class="primary" id="roamGo">Set off</button><button id="roamPack">What comes along</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay here</button><button id="roamSee">Show me</button></div></div>
@@ -974,7 +980,6 @@ const I18N = {"fr":{
 "Click a thing below, or drag it here": "Cliquez sur un objet ci-dessous, ou glissez-le ici",
 "Click a tile to have your gatherers dig a pit there.": "Cliquez sur une case pour que vos cueilleurs y creusent une fosse.",
 "Click an open or worn side to have it mended": "Cliquez sur un côté ouvert ou usé pour le faire réparer",
-"Click any tile on the map.": "Cliquez sur n'importe quelle case de la carte.",
 "Click dry land to move camp there. A fire is left behind unless you can carry embers.": "Cliquez sur une terre sèche pour y déplacer le camp. Le feu reste derrière, sauf si vous pouvez porter des braises.",
 "Click open land near camp to plant seed.": "Cliquez sur une terre dégagée près du camp pour semer.",
 "Click someone who doubts or has no side.": "Cliquez sur quelqu'un qui doute ou n'a pas d'avis.",
@@ -1119,7 +1124,6 @@ const I18N = {"fr":{
 "Drag from one end of the bent sapling to the other.": "Glissez d'un bout du jeune arbre courbé à l'autre.",
 "Drag from one support to another.": "Glissez d'un support à un autre.",
 "Drag from the foot of the pole to where it leans.": "Glissez du pied de la perche jusqu'à l'endroit où elle s'appuie.",
-"Drag to pan, scroll to zoom. Click a tile to inspect its stores.": "Glissez pour vous déplacer, molette pour zoomer. Cliquez sur une case pour voir ses réserves.",
 "Draped hide": "Peau drapée",
 "Draw a fire pit with {}": "Dessiner un foyer creusé avec {}",
 "Draw a first shelter. Straw and food stay dry in it too.": "Dessinez un premier abri. La paille et la nourriture y restent aussi au sec.",
@@ -1806,7 +1810,6 @@ const I18N = {"fr":{
 "Leather, cord": "Cuir, corde",
 "Leave now": "Partir maintenant",
 "Left a long time in water, the stems might give up their threads.": "Laissées longtemps dans l'eau, les tiges pourraient livrer leurs fils.",
-"Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.": "Clic gauche sur une personne pour ouvrir sa fiche, ou sur un lieu pour voir ce qu'il contient. Clic droit sur une personne ou un lieu pour ce que vous pouvez y faire. Glissez pour vous déplacer, molette pour zoomer.",
 "Less bleeding": "Moins de saignements",
 "Less cold": "Moins de froid",
 "Let everyone speak first. Then the band chooses together.": "Laissez tout le monde parler d'abord. Puis la bande choisit ensemble.",
@@ -6147,7 +6150,34 @@ const I18N = {"fr":{
 "The river has cut it into its bank.": "La rivière l'a creusée dans sa berge.",
 "It is a deep crack in the mountain.": "C'est une faille profonde dans la montagne.",
 "Water has eaten it out of the pale rock.": "L'eau l'a rongée dans la roche claire.",
-"The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Ici la roche est claire, et la pluie la ronge lentement. Un tel terrain peut cacher des grottes."
+"The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Ici la roche est claire, et la pluie la ronge lentement. Un tel terrain peut cacher des grottes.",
+"Right-click any place on the map and choose “Look at this place”.": "Clic droit sur un endroit de la carte, puis « Regarder cet endroit ».",
+"Left-click selects a person, a drag selects several, and a click on the ground sends them there. Right-click a person or a place for what you can do there and what it holds.": "Un clic gauche sélectionne une personne, un cadre en sélectionne plusieurs, et un clic sur le sol les y envoie. Clic droit sur une personne ou un lieu pour voir ce que vous pouvez y faire et ce qu'il contient.",
+"{} people selected": "{} personnes sélectionnées",
+"{} people walk over there.": "{} personnes marchent jusque là-bas.",
+"{} people go to fetch {}.": "{} personnes vont chercher : {}.",
+"They will go once time runs again (press 1×).": "Ils partiront quand le temps reprendra (appuyez sur 1×).",
+"{} people will {} here every day, and get better at it.": "{} personnes viendront ici chaque jour ({}) et progresseront.",
+"{} comes back to camp.": "{} revient au camp.",
+"{} people come back to camp.": "{} personnes reviennent au camp.",
+"{} people come to help.": "{} personnes viennent aider.",
+"Hold your finger on the ground to see what this place holds.": "Gardez le doigt sur le sol pour voir ce que contient cet endroit.",
+"Right-click the ground to see what this place holds. Drag with the left button to select people.": "Clic droit sur le sol pour voir ce que contient cet endroit. Glissez avec le bouton gauche pour sélectionner des gens.",
+"Mouse and keys": "Souris et touches",
+"Left click": "Clic gauche",
+"Left drag": "Glisser à gauche",
+"Right click": "Clic droit",
+"Right drag, or arrow keys": "Glisser à droite, ou flèches",
+"Wheel": "Molette",
+"Esc": "Échap",
+"On a phone": "Sur téléphone",
+"Select a person, or send the selected people there": "Sélectionner une personne, ou envoyer là les personnes sélectionnées",
+"Select several people": "Sélectionner plusieurs personnes",
+"What can be done here, and what the land holds": "Ce qu'on peut faire ici, et ce que contient le terrain",
+"Move the view": "Déplacer la vue",
+"Zoom": "Zoomer",
+"Select nobody": "Ne sélectionner personne",
+"Tap to select or send, drag to move the view, hold for the menu": "Touchez pour sélectionner ou envoyer, glissez pour déplacer la vue, maintenez pour le menu"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -6661,7 +6691,6 @@ const I18N = {"fr":{
 "Click a thing below, or drag it here": "Klik hieronder op iets, of sleep het hierheen",
 "Click a tile to have your gatherers dig a pit there.": "Klik op een vakje om je verzamelaars er een kuil te laten graven.",
 "Click an open or worn side to have it mended": "Klik op een open of versleten kant om die te laten herstellen",
-"Click any tile on the map.": "Klik op eender welk vakje op de kaart.",
 "Click dry land to move camp there. A fire is left behind unless you can carry embers.": "Klik op droog land om het kamp daarheen te verplaatsen. Het vuur blijft achter, tenzij je gloeiende kolen kunt dragen.",
 "Click open land near camp to plant seed.": "Klik op open land bij het kamp om te zaaien.",
 "Click someone who doubts or has no side.": "Klik op iemand die twijfelt of geen kant kiest.",
@@ -6806,7 +6835,6 @@ const I18N = {"fr":{
 "Drag from one end of the bent sapling to the other.": "Sleep van het ene uiteinde van het gebogen boompje naar het andere.",
 "Drag from one support to another.": "Sleep van de ene steun naar de andere.",
 "Drag from the foot of the pole to where it leans.": "Sleep van de voet van de paal naar waar hij tegen leunt.",
-"Drag to pan, scroll to zoom. Click a tile to inspect its stores.": "Sleep om te verschuiven, scroll om te zoomen. Klik op een vakje om de voorraden te bekijken.",
 "Draped hide": "Omgeslagen huid",
 "Draw a fire pit with {}": "Teken een vuurkuil met {}",
 "Draw a first shelter. Straw and food stay dry in it too.": "Teken een eerste schuilplaats. Stro en eten blijven er ook droog.",
@@ -7493,7 +7521,6 @@ const I18N = {"fr":{
 "Leather, cord": "Leer, touw",
 "Leave now": "Nu vertrekken",
 "Left a long time in water, the stems might give up their threads.": "Lang in water gelaten, zouden de stengels hun draden kunnen loslaten.",
-"Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.": "Linksklik op een persoon om de kaart te openen, of op een plek om te zien wat ze bevat. Rechtsklik op een persoon of plek voor wat je er kunt doen. Sleep om te verschuiven, scroll om te zoomen.",
 "Less bleeding": "Minder bloedverlies",
 "Less cold": "Minder koud",
 "Let everyone speak first. Then the band chooses together.": "Laat eerst iedereen spreken. Daarna kiest de groep samen.",
@@ -11834,7 +11861,34 @@ const I18N = {"fr":{
 "The river has cut it into its bank.": "De rivier heeft haar in de oever uitgesleten.",
 "It is a deep crack in the mountain.": "Het is een diepe spleet in de berg.",
 "Water has eaten it out of the pale rock.": "Water heeft haar uit het lichte gesteente gevreten.",
-"The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Het gesteente is hier licht, en de regen vreet het langzaam weg. Zulke grond kan grotten verbergen."
+"The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Het gesteente is hier licht, en de regen vreet het langzaam weg. Zulke grond kan grotten verbergen.",
+"Right-click any place on the map and choose “Look at this place”.": "Klik met rechts op een plek op de kaart en kies “Deze plek bekijken”.",
+"Left-click selects a person, a drag selects several, and a click on the ground sends them there. Right-click a person or a place for what you can do there and what it holds.": "Linksklik selecteert een persoon, slepen selecteert er meer, en een klik op de grond stuurt ze erheen. Rechtsklik op een persoon of plek voor wat je er kunt doen en wat ze bevat.",
+"{} people selected": "{} mensen geselecteerd",
+"{} people walk over there.": "{} mensen lopen erheen.",
+"{} people go to fetch {}.": "{} mensen gaan dit halen: {}.",
+"They will go once time runs again (press 1×).": "Ze gaan zodra de tijd weer loopt (druk op 1×).",
+"{} people will {} here every day, and get better at it.": "{} mensen doen dit hier elke dag ({}) en worden er beter in.",
+"{} comes back to camp.": "{} komt terug naar het kamp.",
+"{} people come back to camp.": "{} mensen komen terug naar het kamp.",
+"{} people come to help.": "{} mensen komen helpen.",
+"Hold your finger on the ground to see what this place holds.": "Houd je vinger op de grond om te zien wat deze plek bevat.",
+"Right-click the ground to see what this place holds. Drag with the left button to select people.": "Rechtsklik op de grond om te zien wat deze plek bevat. Sleep met de linkerknop om mensen te selecteren.",
+"Mouse and keys": "Muis en toetsen",
+"Left click": "Linksklik",
+"Left drag": "Slepen met links",
+"Right click": "Rechtsklik",
+"Right drag, or arrow keys": "Slepen met rechts, of pijltjes",
+"Wheel": "Muiswiel",
+"Esc": "Esc",
+"On a phone": "Op een telefoon",
+"Select a person, or send the selected people there": "Een persoon selecteren, of de geselecteerde mensen erheen sturen",
+"Select several people": "Meerdere mensen selecteren",
+"What can be done here, and what the land holds": "Wat je hier kunt doen, en wat het land bevat",
+"Move the view": "Het beeld verschuiven",
+"Zoom": "Zoomen",
+"Select nobody": "Niemand selecteren",
+"Tap to select or send, drag to move the view, hold for the menu": "Tik om te selecteren of te sturen, sleep om het beeld te verschuiven, houd vast voor het menu"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -21134,15 +21188,7 @@ function tileAt(e) {
   return -1;
 }
 let drag = null;
-map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch: e.pointerType !== 'mouse' }; map.setPointerCapture(e.pointerId); });
-map.addEventListener('pointermove', e => {
-  if (!R) return;
-  if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > (drag.touch ? 12 : 4)) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
-  else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
-  if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
-});
-map.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') srcTipAt(e, -1); }); // a finger always leaves: what it tapped stays readable for a while
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+// the buttons, the selection box and moving the view are in mouse.js
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -21150,19 +21196,18 @@ function clickTile(i) {
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
   else if (ui.tool === 'cross') { const m = planCrossing(R, b, i); toast(m || 'Your gatherers will build a crossing here.'); if (!m) setTool('inspect'); }
   else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }
-  else { ui.sel = i; openWin('wTile', true); }
   ui.dirty = true; refreshPanels(true);
 }
 function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === t)); setLegend(); ui.dirty = true; }
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Left-click a person to open their card, or a place to see what it holds. Right-click a person or a place for what you can do there. Drag to pan, scroll to zoom.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
+  const tl = { inspect: 'Left-click selects a person, a drag selects several, and a click on the ground sends them there. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else { setTool('inspect'); if (!$('ctx').classList.contains('on') && !panBusy()) selectFolk([]); } } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
 // ------------------------------------------------------------- panels
@@ -21246,7 +21291,7 @@ function refreshBand(force) {
   $('bCaps').innerHTML = cs.length ? cs.map(([k, n, v]) => `<div class="cap"><span>${n}</span><div class="bar"><i style="width:${v}%;background:var(--fire)"></i></div><output>${v}</output></div>`).join('') : '<p class="note">Bare hands only.</p>';
 }
 function refreshTile() {
-  const i = ui.sel, b = R.band; if (i < 0) { $('pTile').innerHTML = '<p class="note">Click any tile on the map.</p>'; return; }
+  const i = ui.sel, b = R.band; if (i < 0) { $('pTile').innerHTML = '<p class="note">Right-click any place on the map and choose “Look at this place”.</p>'; return; }
   if (!fog().explored[i]) { $('pTile').innerHTML = `<h3>Unexplored</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp. Nobody in the band has been here yet. Move camp toward it to find out what lies there.</p>`; return; }
   const S = R.S, row = (a, v, u) => `<tr><td>${a}</td><td class="n">${v}</td><td>${u}</td></tr>`;
   const tags = tileTags(R, i), kind = R.type[i] === 1 ? 'Sea' : isLake(i) ? 'Lake' : R.type[i] === 2 ? 'River' : isBrook(i) ? (waterChains().some(c => c.spring && c.tiles[0] === i) ? 'A spring' : 'A brook') : R.marsh && R.marsh[i] ? 'A bog: sodden ground and dark pools' : R.cave[i] ? 'A cave in the rock' : R.field[i] ? 'Sown field' : R.bioC[i] > 20 ? 'Woodland' : R.bioC[i] > 5 ? 'Scrub and young trees' : 'Open ground';
@@ -21651,7 +21696,7 @@ function personLook(b, p, k) {
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
   list.sort((a, c) => (a.v.x + a.v.y) - (c.v.x + c.v.y));
-  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (p.id === ui.vsel) drawSelRing(g, p); drawPerson(g, p, t); }
+  for (const p of list) { if (p.wild) { drawWildOne(g, p, i); continue; } if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); continue; } if (p.k) { drawAnimal(g, p, t); continue; } if (isSel(p)) drawSelRing(g, p); drawPerson(g, p, t); }
 }
 function bucketPeople() {
   const b = R.band; if (!b) return; const m = new Map();
@@ -21733,7 +21778,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
     if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : (4 + 10 / (1 + aptScore(p, 'gather'))) / Math.max(.2, handSlow(b, o.mat)); } return; }
     if (o.st === 'work') { o.t -= dt; const forest = o.mat && GATHER[o.mat] && (GATHER[o.mat].src === 'forest' || GATHER[o.mat].src === 'conifer');
       v.opose = o.kind === 'go' ? 'stand' : forest && o.mat !== 'stick' ? 'chop' : 'bend'; v.st = 'work';
-      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else { o.st = 'home'; o.got = true; } } return; }
+      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t && !(o.mute && t.includes('looking around'))) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else { o.st = 'home'; o.got = true; } } return; }
     if (o.st === 'stay') { v.opose = 'stand'; if (R.day - o.day > TICKS_PER_DAY * 2) o.st = 'home'; return; } // they wait there until you call them back or give a new order
     if (o.st === 'home') { v.st = 'oret'; home(); }
     return;
@@ -23129,7 +23174,7 @@ function drawProjMap(g, P, cx, cy, z) {
 // ------------------------------------------------------------- the camp close-up and the villager card
 // Scroll in close (or press "Close-up") to see the camp at the scale of its people. Click anyone to open
 // their card: face, family, character, aptitudes, skills and life story. Leave them on autopilot, keep them
-// on one job, or give an order: right-click the ground sends the selected person there.
+// on one job, or give an order: with someone selected, a click on the ground sends them there (mouse.js).
 const CLOSE_Z = 60; // from this zoom on, the map is the camp close-up
 ui.vsel = null; ui.vPick = null; ui.watch = false;
 function villB() { return R && R.band && !R.band.gone ? R.band : null; }
@@ -23143,10 +23188,10 @@ function personAtScreen(mx, my) {
 }
 function mapXY(e) { const r = map.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
 function selectVillager(p) {
-  const b = villB(); if (!b) return; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); renderStrip(); return; }
+  const b = villB(); if (!b) return; ui.vgrp = []; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); folkBar(); ui.dirty = true; return; }
   initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
   const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
-  soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); renderStrip(); ui.dirty = true;
+  soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); folkBar(); ui.dirty = true;
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
@@ -23156,16 +23201,16 @@ function villClick(e, t) {
     if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
     setLegend(); return true; }
   const [mx, my] = mapXY(e), q = personAtScreen(mx, my);
-  if (q) { selectVillager(q); return true; }
+  if (q) { if (e.shiftKey) { const L = selFolk(); selectFolk(L.includes(q) ? L.filter(o => o !== q) : [...L, q]); } else selectVillager(q); return true; }
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
-  const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
+  const s = shelterAtScreen(mx, my); if (s) { const A = selFolk().filter(q => q.age >= 12); if (A.length && b.shBuild && b.shBuild.uid === s.uid) { let n = 0, w = ''; for (const q of A) { const y = sbAdd(R, b, q); if (y) w = y; else n++; } toast(n ? n === 1 ? `${nameOf(R, A[0])} comes to help.` : `${n} people come to help.` : w); refreshBuild(true); folkBar(); } else openShelterCard(s); return true; }
   const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
+function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), G = selFolk().filter(p => p.age >= 12), p = G.length === 1 ? G[0] : null, items = []; clearTimeout(holdT);
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
@@ -23175,12 +23220,13 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (q.ord) add('Call back', () => { selectVillager(q); callBack(q); });
     if (p && p !== q && p.age >= 12) { const best = Object.keys(q.xp || {}).sort((x, y) => q.xp[y] - q.xp[x])[0]; if (best && q.xp[best] > 3) add(`${nameOf(R, p)}: learn ${DISC[best].name.toLowerCase()} from ${nm}`, () => orderTo(p, { kind: 'learn', idx: -1, master: q.id, disc: best })); } }
   if (t >= 0 && !q) {
-    if (p && p.age >= 12) { const nm = nameOf(R, p); head(nm);
-      add(`Go here`, () => orderTo(p, { kind: 'go', idx: t }));
-      for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => setArea(p, j, t), areaWhy(p, j, t));
-      if (p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); });
-      for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderTo(p, { kind: 'gather', idx: t, mat: o.k }), o.why); }
+    if (G.length) { const nm = p && nameOf(R, p); head(p ? nm : `${G.length} people`);
+      add(`Go here`, () => orderFolk(G, { kind: 'go', idx: t }));
+      for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderFolk(o.sample ? G.slice(0, 1) : G, { kind: 'gather', idx: t, mat: o.k }), o.why);
+      for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => areaFolk(G, j, t), areaWhy(G[0], j, t));
+      if (p && p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); }); }
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
+    add('Look at this place', () => { ui.sel = t; openWin('wTile', true); ui.dirty = true; });
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
     else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
     if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter()); }
@@ -23194,15 +23240,14 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing');
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });
     if (R.type[t] === 0 && dist(R, t, b.camp) <= 3 && Object.keys(b.items).some(k => (b.items[k] || 0) >= 1)) add('Put things down here…', () => { ui.sel = t; openWin('wTile', true); });
-    add('Look at this place', () => { ui.sel = t; openWin('wTile', true); ui.dirty = true; }); }
+  }
   if (!items.length) return;
   const m = $('ctx'); m.innerHTML = ''; for (const it of items) { if (it.head) { const h = document.createElement('div'); h.className = 'ctxh'; h.textContent = it.head; m.appendChild(h); continue; }
     const bt = document.createElement('button'); bt.textContent = it.label; if (it.why) { bt.disabled = true; const sm = document.createElement('small'); sm.textContent = ' (' + it.why + ')'; bt.appendChild(sm); } bt.onclick = () => { ctxClose(); it.fn(); }; m.appendChild(bt); }
   const wr = map.parentElement.getBoundingClientRect(); m.classList.add('on'); const mw = m.offsetWidth, mh = m.offsetHeight;
-  m.style.left = Math.min(e.clientX - wr.left, wr.width - mw - 6) + 'px'; m.style.top = Math.min(e.clientY - wr.top, wr.height - mh - 6) + 'px'; m.focus && m.querySelector('button:not([disabled])') && m.querySelector('button:not([disabled])').focus(); });
+  m.style.left = Math.min(e.clientX - wr.left, wr.width - mw - 6) + 'px'; m.style.top = Math.min(e.clientY - wr.top, wr.height - mh - 6) + 'px'; m.focus && m.querySelector('button:not([disabled])') && m.querySelector('button:not([disabled])').focus();  }
 addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#ctx')) ctxClose(); }, true);
 addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); });
-map.addEventListener('pointermove', () => { if (drag && drag.moved && ui.watch) { ui.watch = false; ui._vSig = null; } });
 function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrder(R, b, p, o); if (why) return toast(why);
   const nm = nameOf(R, p), stub = (p.traits || []).includes('stubborn') ? ` ${nm} grumbles a little first.` : '';
   toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
@@ -23218,13 +23263,14 @@ function closeUp(on) { const b = villB(); if (!b) return; const r = map.getBound
   if (p && p.v) { const [px, py] = screenOf(p); cam.x += px - r.width / 2; cam.y += py - r.height / 2; } else centerOn(b.camp);
   ui.zoomT = performance.now(); ui.dirty = true; renderStrip(); }
 // drawn over the map: the selected person's name, where their order takes them
-function drawVillOverlay(g) {
-  const p = selPerson(); const b = villB(); if (!p || !p.v || !b) return;
+function drawVillOverlay(g) { const L = selFolk(); for (const p of L) drawSelOf(g, p, L.length === 1); }
+function drawSelOf(g, p, one) {
+  const b = villB(); if (!p || !p.v || !b) return;
   const [px, py, s] = screenOf(p), o = p.ord, z = cam.z;
   if (o && (o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') { const [tx, ty] = iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
     g.setLineDash([6, 6]); g.strokeStyle = 'rgba(243,217,164,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + tx) / 2, Math.min(py, ty) - z * .6, tx, ty); g.stroke(); g.setLineDash([]); outline(o.idx, '#f3d9a4'); }
   if (o && o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); if (m && m.v) { const [mx, my] = screenOf(m); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,217,164,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py - s * 2); g.lineTo(mx, my - s * 2); g.stroke(); g.setLineDash([]); } }
-  const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
+  if (!one) return; const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
   g.fillStyle = 'rgba(14,21,18,.88)'; g.strokeStyle = '#f3d9a4'; g.lineWidth = 1; g.beginPath(); g.roundRect(px - w / 2, ly - 10, w, 20, 5); g.fill(); g.stroke(); g.fillStyle = '#f3d9a4'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(nm, px, ly); g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
 // ---- the face, drawn from what we know of them
@@ -23284,13 +23330,13 @@ function setArea(p, j, t) { const b = R.band; pinPerson(R, b, p, j); p.area = { 
   toast(`${nameOf(R, p)} will ${AREA_VERB[j].toLowerCase()} here every day, and get better at it.`); ui._vSig = null; renderVill(true); refreshPanels(true); ui.dirty = true; }
 // the areas drawn on the ground: dashed for everyone, bright for the person whose card is open
 const gpt = (x, y) => [(x - y) * cam.z - cam.x, (x + y) * cam.z * .5 - hAt(Math.min(x, R.S - .01), Math.min(y, R.S - .01)) - cam.y]; // any point on the ground
-function drawWorkAreas(g, t) { const b = R.band; if (!b) return; const z = cam.z;
-  for (const p of b.people) { const A = p.mode === 'pin' && p.area; if (!A) continue; const sel = p.id === ui.vsel; if (!sel && z > 70) continue;
+function drawWorkAreas(g, t) { const b = R.band; if (!b) return; const z = cam.z, done = new Set();
+  for (const p of b.people) { const A = p.mode === 'pin' && p.area; if (!A) continue; const sel = isSel(p); if (!sel && z > 70) continue; const same = A.c + '|' + (A.job || p.pin) + sel; if (done.has(same)) continue; done.add(same); const more = b.people.filter(q => q !== p && q.mode === 'pin' && q.area && q.area.c === A.c && (q.area.job || q.pin) === (A.job || p.pin) && isSel(q) === sel).length; // shared ground is drawn once
     const cx = A.c % R.S + .5, cy = ((A.c / R.S) | 0) + .5, pts = []; for (let k = 0; k <= 36; k++) { const a = k / 36 * 6.283, x = clamp(cx + Math.cos(a) * A.r, 0, R.S), y = clamp(cy + Math.sin(a) * A.r, 0, R.S); pts.push(gpt(x, y)); }
     g.save(); g.setLineDash(sel ? [z * .25, z * .15] : [z * .12, z * .18]); g.lineWidth = sel ? Math.max(2.5, z / 18) : Math.max(1.5, z / 30);
     g.strokeStyle = sel ? 'rgba(255,228,170,1)' : 'rgba(243,217,164,.7)'; g.fillStyle = sel ? 'rgba(255,228,170,.14)' : 'rgba(243,217,164,.06)';
     g.beginPath(); pts.forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); g.stroke(); g.setLineDash([]);
-    if (sel || z < 40) { const [lx, ly] = gpt(cx, Math.max(0, cy - A.r)); g.font = `600 ${Math.max(11, Math.min(15, z / 3.5))}px sans-serif`; g.textAlign = 'center'; const txt = `${nameOf(R, p)}: ${JOB_NAME[A.job || p.pin].toLowerCase()}`;
+    if (sel || z < 40) { const [lx, ly] = gpt(cx, Math.max(0, cy - A.r)); g.font = `600 ${Math.max(11, Math.min(15, z / 3.5))}px sans-serif`; g.textAlign = 'center'; const txt = `${nameOf(R, p)}${more ? ' +' + more : ''}: ${JOB_NAME[A.job || p.pin].toLowerCase()}`;
       g.fillStyle = 'rgba(20,24,18,.7)'; const w = g.measureText(txt).width + 10; g.fillRect(lx - w / 2, ly - 16, w, 18); g.fillStyle = '#f3d9a4'; g.fillText(txt, lx, ly - 3); }
     g.restore(); } }
 const MODE_HELP = { auto: '{n} follows {their} own will: {they} takes the open job {they} suits best and works round camp. Right-click the map with this card open to give {them} a work area of {their} own.', pin: 'Kept on one job, day after day, so {they} learns it faster. Hunger, cold and danger still send {them} home. Right-click the map to give {them} a work area.', order: 'Following your order. When it is done, {they} goes back to {their} job.' };
@@ -23358,6 +23404,7 @@ function updVill(b, p) {
 // ---- the strip of faces at the bottom of the close-up
 function renderStrip() { } // the People window lists everyone; click a name there
 $('wVill').querySelector('.wx').addEventListener('click', () => selectVillager(null));
+$('wTile').querySelector('.wx').addEventListener('click', () => { ui.sel = -1; ui.dirty = true; });
 $('closeBtn').onclick = () => closeUp(cam.z < CLOSE_Z);
 setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').textContent = cam.z >= CLOSE_Z ? 'Region view' : 'Close-up'; $('closeBtn').classList.toggle('on', cam.z >= CLOSE_Z); }, 400);
 
@@ -23412,6 +23459,84 @@ function showMoments() {
   if (m.ani) momAni(b, m, el); // an animal beside the face, and the choice that goes with it (herdui.js)
 }
 setInterval(() => { if (R) showMoments(); }, 700);
+// ------------------------------------------------------------- the mouse, as in a real-time strategy game
+// Left button acts: click a person to select them, drag a box round several, then click the ground to send them there
+// (or to gather or forage, when something they can use grows on that spot). Right button asks: a menu of what can be done with a
+// person or a place, and what the land holds. The view moves with the right or middle button held, or the arrow keys.
+// A finger has one button: a tap acts, a drag moves the view, and holding still opens the menu.
+ui.vgrp = []; // ids of the selected people when there are several; one person alone is ui.vsel, with their card open
+const isSel = p => p.id === ui.vsel || ui.vgrp.includes(p.id);
+function selFolk() { const b = villB(); return b ? b.people.filter(isSel) : []; }
+function selectFolk(L) { // none, one (their card opens) or several (a bar names them)
+  if (L.length === 1) return selectVillager(L[0]);
+  selectVillager(null); ui.vgrp = L.map(p => p.id); ui.vPick = null; folkBar(); ui.dirty = true; }
+const busyFolk = p => p.ord || (p.mode === 'pin' && p.area); // at something the player asked for
+function folkBar() { const b = villB(), el = $('folkBar'), L = ui.vgrp.length ? selFolk() : [], sig = L.map(p => p.id + (busyFolk(p) ? 'o' : '')).join(); if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', L.length > 0); if (!L.length) return;
+  el.innerHTML = `<b>${L.length} people selected</b><div class="fbf"></div><div class="fba">${L.some(busyFolk) ? '<button id="fbHome">Call back</button>' : ''}<button id="fbX" aria-label="Close" title="Close">×</button></div>`;
+  for (const p of L) { const bt = document.createElement('button'); bt.title = nameOf(R, p); bt.setAttribute('aria-label', nameOf(R, p)); bt.appendChild(faceCanvas(p, 34)); bt.onclick = () => selectVillager(p); el.querySelector('.fbf').appendChild(bt); }
+  if ($('fbHome')) $('fbHome').onclick = () => { selFolk().forEach(p => { if (p.ord) callBack(p); else if (busyFolk(p)) pinPerson(R, b, p, null); }); folkBar(); refreshPanels(true); ui.dirty = true; };
+  $('fbX').onclick = () => selectFolk([]); }
+setInterval(() => { if (R && $('folkBar').dataset.sig) folkBar(); }, 500);
+// the same order for everyone selected (one of them says when they arrive, not all)
+function orderFolk(L, o) { if (L.length === 1) return orderTo(L[0], o); const b = villB(); if (!b || !L.length) return; let n = 0, why = '';
+  for (const p of L) { const w = giveOrder(R, b, p, Object.assign({ mute: n > 0 }, o)); if (w) why = w; else n++; }
+  if (!n) return toast(why);
+  toast((o.kind === 'gather' ? `${n} people go to fetch ${itemName(o.mat).toLowerCase()}.` : `${n} people walk over there.`) + (ui.speed === 0 ? ' They will go once time runs again (press 1×).' : ''));
+  folkBar(); refreshPanels(true); }
+function areaFolk(L, j, t) { L.forEach(p => setArea(p, j, t)); if (L.length > 1) { toast(`${L.length} people will ${AREA_VERB[j].toLowerCase()} here every day, and get better at it.`); folkBar(); } }
+// a left click on open ground
+function groundClick(t, touch) { const b = villB(); if (!b || t < 0) return; const L = selFolk(), A = L.filter(p => p.age >= 12);
+  if (!$('wTile').classList.contains('on')) ui.sel = -1; ui.dirty = true;
+  if (!A.length) { if (L.length) return selectFolk([]);
+    try { if (localStorage.getItem('anthro.mouse')) return; localStorage.setItem('anthro.mouse', '1'); } catch (e) { return; }
+    return toast(touch ? 'Hold your finger on the ground to see what this place holds.' : 'Right-click the ground to see what this place holds. Drag with the left button to select people.'); }
+  if (t === b.camp) { const B = A.filter(p => p.ord); B.forEach(callBack); if (B.length) toast(B.length === 1 ? `${nameOf(R, B[0])} comes back to camp.` : `${B.length} people come back to camp.`); return folkBar(); }
+  const sp = R.srcs && srcOf(R, t); if (sp && SRC_KINDS[sp.k].food && fog().explored[t] && !areaWhy(A[0], 'forage', t)) return areaFolk(A, 'forage', t); // food: they come back for it every day
+  const g = gatherOptions(R, b, t).find(o => !o.why && !o.sample);
+  orderFolk(A, g ? { kind: 'gather', idx: t, mat: g.k } : { kind: 'go', idx: t }); }
+
+// ---- the buttons
+const boxOn = () => ui.tool === 'inspect' && !ui.place && !ui.vPick && villB(); // otherwise a click is awaited, and a left drag moves the view
+let lastDown = null, holdT = 0;
+map.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no browser autoscroll
+map.addEventListener('pointerdown', e => {
+  const touch = e.pointerType !== 'mouse'; clearTimeout(holdT); selBox(null);
+  drag = lastDown = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch, btn: touch ? 0 : e.button, shift: e.shiftKey, id: e.pointerId };
+  drag.box = !touch && e.button === 0 && !!boxOn(); map.setPointerCapture(e.pointerId);
+  if (touch) { const d = drag; holdT = setTimeout(() => { if (drag === d && !d.moved && (ui.ctxAt || 0) < d.t0) openCtx(e); }, 600); } // browsers that send no menu event of their own
+});
+map.addEventListener('pointermove', e => {
+  if (!R) return; const d = drag; if (d && d.touch && (ui.ctxAt || 0) >= d.t0) return; // the menu is open under the finger
+  if (d) { const dx = e.clientX - d.x, dy = e.clientY - d.y; if (!d.moved && Math.abs(dx) + Math.abs(dy) > (d.touch ? 12 : 4)) { d.moved = true; clearTimeout(holdT); ctxClose(); }
+    if (d.moved && d.box) selBox(d, e); else if (d.moved) { cam.x = d.cx - dx; cam.y = d.cy - dy; ui.dirty = true; if (ui.watch) { ui.watch = false; ui._vSig = null; } } }
+  else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
+  srcTipAt(e, d ? -1 : tileAt(e));
+});
+map.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') srcTipAt(e, -1); }); // a finger always leaves: what it tapped stays readable for a while
+map.addEventListener('pointercancel', () => { drag = null; clearTimeout(holdT); selBox(null); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; clearTimeout(holdT); selBox(null); if (!R || !d) return;
+  if (d.btn === 2) { if (!d.moved) openCtx(e); return; } if (d.btn === 1) return;
+  if (d.moved) { if (d.box) boxSelect(d, e); return; }
+  if (!ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
+  const t = tileAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return; if (t < 0) return; if (ui.tool === 'inspect') groundClick(t, d.touch); else clickTile(t); });
+map.addEventListener('contextmenu', e => { e.preventDefault(); if (lastDown && !lastDown.touch && lastDown.btn === 2) return; openCtx(e); }); // the right button opens it when let go, so that it can also be held to move the view
+
+// ---- the selection box
+function selBox(d, e) { const el = $('selBox'); if (!d) { el.style.display = 'none'; return; } const r = map.getBoundingClientRect(), x = clamp(e.clientX, r.left, r.right), y = clamp(e.clientY, r.top, r.bottom);
+  el.style.cssText = `display:block;left:${Math.min(x, d.x) - r.left}px;top:${Math.min(y, d.y) - r.top}px;width:${Math.abs(x - d.x)}px;height:${Math.abs(y - d.y)}px`; }
+function boxSelect(d, e) { const b = villB(); if (!b) return; const r = map.getBoundingClientRect(), x0 = Math.min(d.x, e.clientX) - r.left, x1 = Math.max(d.x, e.clientX) - r.left, y0 = Math.min(d.y, e.clientY) - r.top, y1 = Math.max(d.y, e.clientY) - r.top;
+  let L = b.people.filter(p => { if (!p.v) return false; const [px, py, s] = screenOf(p); return px > x0 - s && px < x1 + s && py > y0 && py - s * 3 < y1; });
+  if (L.some(p => p.age >= 12)) L = L.filter(p => p.age >= 12); // children stay near the camp
+  if (d.shift) L = [...new Set([...selFolk(), ...L])]; selectFolk(L); }
+
+// ---- the arrow keys (or W A S D, by their place on the keyboard) move the view
+const PAN = { ArrowLeft: [-1, 0], KeyA: [-1, 0], ArrowRight: [1, 0], KeyD: [1, 0], ArrowUp: [0, -1], KeyW: [0, -1], ArrowDown: [0, 1], KeyS: [0, 1] }, panKeys = new Set(); let panT = 0;
+const panBusy = () => !R || !$('intro').hidden || document.querySelector('.modal.on, .planet.on') || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+function panStep(now) { if (!panKeys.size || panBusy()) { panKeys.clear(); panT = 0; return; } const dt = Math.min(50, panT ? now - panT : 16); panT = now; let x = 0, y = 0; for (const k of panKeys) { x += PAN[k][0]; y += PAN[k][1]; }
+  if (x || y) { cam.x += Math.sign(x) * dt * .9; cam.y += Math.sign(y) * dt * .9; ui.watch = false; ui.dirty = true; } requestAnimationFrame(panStep); }
+addEventListener('keydown', e => { if (!PAN[e.code] || e.ctrlKey || e.metaKey || e.altKey || panBusy()) return; e.preventDefault(); const go = !panKeys.size; panKeys.add(e.code); if (go) requestAnimationFrame(panStep); });
+addEventListener('keyup', e => panKeys.delete(e.code)); addEventListener('blur', () => panKeys.clear());
+if (window.__game) Object.assign(window.__game, { selFolk, selectFolk, screenOf, tileAt }); // for tests
 // ------------------------------------------------------------- sound, made by code (Web Audio, no files)
 // Ambience follows the view: wind over the land, the river, birds by day and crickets at night, rain;
 // close to camp the fire crackles, people murmur, flint is knapped and wood chopped. Events have their own
