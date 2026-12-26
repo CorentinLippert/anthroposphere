@@ -173,13 +173,14 @@ function renderCircle() {
   if (!bk.children.length) bk.innerHTML = '<p class="note" style="margin:0">Empty.</p>';
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
-  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
+  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); if (tk.shown >= tk.beats.length) $('cxChoices').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; // on a phone the choices lie below the edge
   const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
   const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
   const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
   if (!tk) ch.innerHTML = '<p class="note" style="margin:0">When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.</p>';
-  else if (tk.done) ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`;
+  else if (tk.done) { ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`; const d = tk.done === 'yes' && tk.id[0] === 's' && shDesigns(b).find(x => 's' + x.id === tk.id);
+    if (d && shState(d) === 'yes') { ui.theme = themeOf(d.fits); add('Choose where to build it', 'Pick the spot on the map.', () => { closeLab(); startPlacing(d); }).classList.add('go'); } }
   else if (!all) ch.innerHTML = '<p class="note" style="margin:0">Let everyone speak first. Then the band chooses together.</p>';
   else if (T && T.kind === 'method') { const need = Math.ceil(A.n / 2);
     add('Accept it', `${T.t.who}'s way becomes the band's: the makers do it, and those who know it show the others.`, () => { const r = cDecideMethod(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
@@ -223,7 +224,7 @@ function renderCircle() {
   drawCircleScene($('lHero'), b);
 }
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
-  if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
+  if (T.kind === 'shelter') return v === 'yes' ? 'Accepted. It is ready to build, now or later from the Buildings list.' : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'carry') return v === 'yes' ? 'Agreed. They will use it at the next move, if there are poles and cord.' : 'Set aside.';
   if (T.kind === 'keep' || T.kind === 'herd') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';

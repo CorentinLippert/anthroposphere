@@ -75,6 +75,7 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 // ---------------------------------------------------------------- raising a topic: who speaks, and what they say
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
+  cSettle(R, b);
   if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
@@ -128,6 +129,7 @@ function cRaise(R, b, T) {
 }
 // a thing from the basket, looked at again (free) to suggest a use for it
 function cRaiseThing(R, b, k) {
+  cSettle(R, b);
   const r = examineThing(R, b, k); if (!r.ok) return r;
   const beats = r.D.lines.slice(-5).map(l => { const p = cByName(R, b, l.who); return { pid: p ? p.id : null, who: l.who, text: l.t, s: '' }; });
   b.cTalk = { id: 't' + k, k, met: b.metDay, beats, shown: 1, day: R.day }; return { ok: true, talk: b.cTalk };
@@ -152,7 +154,7 @@ function cDecideMethod(R, b, T, v) {
 function cDecideShelter(R, b, T, v) {
   const d = T.d, A = cAgree(R, b, T); if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
-  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
+  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Open Buildings and press Build.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
   cEnd(R, b, T, v); return { ok: true };
 }
@@ -168,6 +170,13 @@ function cDecideWorry(R, b, T, v) {
   else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
+// Agreement counts, also when nobody presses the choice: a building or a method that most of the circle agrees on is accepted once
+// the talk about it stops. Gives the topic that was settled
+function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || (T.kind !== 'shelter' && T.kind !== 'method')) return null;
+  const A = cAgree(R, b, T); if (A.yes * 2 < A.n) return null; const r = T.kind === 'shelter' ? cDecideShelter(R, b, T, 'yes') : cDecideMethod(R, b, T, 'yes'); return r.ok ? T : null; }
+// an evening without the player: they settle the buildings and methods that wait by the fire among themselves
+function cAmong(R, b) { for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) return; if (T.kind !== 'shelter' && T.kind !== 'method') continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind === 'method') continue;
+  if (!cRaise(R, b, T).ok) continue; if (T.kind === 'shelter') cDecideShelter(R, b, T, yes ? 'yes' : 'better'); else cDecideMethod(R, b, T, 'yes'); } }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;

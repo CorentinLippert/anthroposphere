@@ -5686,5 +5686,13 @@
 "The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Het gesteente is hier licht, en de regen vreet het langzaam weg. Zulke grond kan grotten verbergen.",
 "The ground is too wet to camp there. Pick a drier place.": "De grond is daar te nat om te kamperen. Kies een drogere plek.",
 "They are already as close to the water as they can camp and stay dry.": "Ze kamperen al zo dicht bij het water als kan zonder nat te worden.",
-"That place is too close to the water. Your people will camp on the nearest dry ground.": "Die plek ligt te dicht bij het water. Je mensen kamperen op de dichtstbijzijnde droge grond."
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Die plek ligt te dicht bij het water. Je mensen kamperen op de dichtstbijzijnde droge grond.",
+"The council accepted {}'s {}: {} of {} agreed. Open Buildings and press Build.": "De raad nam het voorstel van {0} aan ({1}): {2} van de {3} waren het eens. Open Gebouwen en druk op Bouwen.",
+"Accepted. It is ready to build, now or later from the Buildings list.": "Aangenomen. Je kunt het nu bouwen, of later vanuit de lijst met gebouwen.",
+"Choose where to build it": "Kies waar het komt",
+"Pick the spot on the map.": "Kies de plek op de kaart.",
+"The council agreed. Open Buildings and press Build.": "De raad is akkoord. Open Gebouwen en druk op Bouwen.",
+"The council agreed. The makers take it up.": "De raad is akkoord. De makers gaan ermee aan de slag.",
+"Under other tabs": "Onder andere tabbladen",
+"ready to build": "klaar om te bouwen"
 }

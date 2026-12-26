@@ -78,7 +78,7 @@ function labInventory(b) {
   return out;
 }
 function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); cxState().seen = 1e9; renderLab(); }
-function closeLab() { $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
+function closeLab() { const T = R && R.band && cSettle(R, R.band); if (T) { if (T.kind === 'shelter') ui.theme = themeOf(T.d.fits); toast(T.kind === 'shelter' ? 'The council agreed. Open Buildings and press Build.' : 'The council agreed. The makers take it up.'); } $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
 $('lClose').onclick = closeLab;
 function renderLab() { renderCircle(); } // the council is a scene around the fire now (circleui.js)
 const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench

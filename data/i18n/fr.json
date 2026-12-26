@@ -5686,5 +5686,13 @@
 "The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Ici la roche est claire, et la pluie la ronge lentement. Un tel terrain peut cacher des grottes.",
 "The ground is too wet to camp there. Pick a drier place.": "Le sol est trop mouillé pour camper là. Choisissez un endroit plus sec.",
 "They are already as close to the water as they can camp and stay dry.": "Ils campent déjà aussi près de l'eau que possible en restant au sec.",
-"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche."
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche.",
+"The council accepted {}'s {}: {} of {} agreed. Open Buildings and press Build.": "Le conseil a accepté la proposition de {0} ({1}) : {2} sur {3} étaient d'accord. Ouvrez Constructions et appuyez sur Construire.",
+"Accepted. It is ready to build, now or later from the Buildings list.": "Accepté. On peut le construire maintenant, ou plus tard depuis la liste des constructions.",
+"Choose where to build it": "Choisir où le construire",
+"Pick the spot on the map.": "Choisissez l'endroit sur la carte.",
+"The council agreed. Open Buildings and press Build.": "Le conseil est d'accord. Ouvrez Constructions et appuyez sur Construire.",
+"The council agreed. The makers take it up.": "Le conseil est d'accord. Les artisans s'y mettent.",
+"Under other tabs": "Dans les autres onglets",
+"ready to build": "prêt à construire"
 }

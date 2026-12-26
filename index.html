@@ -6150,7 +6150,15 @@ const I18N = {"fr":{
 "The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Ici la roche est claire, et la pluie la ronge lentement. Un tel terrain peut cacher des grottes.",
 "The ground is too wet to camp there. Pick a drier place.": "Le sol est trop mouillé pour camper là. Choisissez un endroit plus sec.",
 "They are already as close to the water as they can camp and stay dry.": "Ils campent déjà aussi près de l'eau que possible en restant au sec.",
-"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche."
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Cet endroit est trop près de l'eau. Vos gens camperont sur le terrain sec le plus proche.",
+"The council accepted {}'s {}: {} of {} agreed. Open Buildings and press Build.": "Le conseil a accepté la proposition de {0} ({1}) : {2} sur {3} étaient d'accord. Ouvrez Constructions et appuyez sur Construire.",
+"Accepted. It is ready to build, now or later from the Buildings list.": "Accepté. On peut le construire maintenant, ou plus tard depuis la liste des constructions.",
+"Choose where to build it": "Choisir où le construire",
+"Pick the spot on the map.": "Choisissez l'endroit sur la carte.",
+"The council agreed. Open Buildings and press Build.": "Le conseil est d'accord. Ouvrez Constructions et appuyez sur Construire.",
+"The council agreed. The makers take it up.": "Le conseil est d'accord. Les artisans s'y mettent.",
+"Under other tabs": "Dans les autres onglets",
+"ready to build": "prêt à construire"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -11840,7 +11848,15 @@ const I18N = {"fr":{
 "The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.": "Het gesteente is hier licht, en de regen vreet het langzaam weg. Zulke grond kan grotten verbergen.",
 "The ground is too wet to camp there. Pick a drier place.": "De grond is daar te nat om te kamperen. Kies een drogere plek.",
 "They are already as close to the water as they can camp and stay dry.": "Ze kamperen al zo dicht bij het water als kan zonder nat te worden.",
-"That place is too close to the water. Your people will camp on the nearest dry ground.": "Die plek ligt te dicht bij het water. Je mensen kamperen op de dichtstbijzijnde droge grond."
+"That place is too close to the water. Your people will camp on the nearest dry ground.": "Die plek ligt te dicht bij het water. Je mensen kamperen op de dichtstbijzijnde droge grond.",
+"The council accepted {}'s {}: {} of {} agreed. Open Buildings and press Build.": "De raad nam het voorstel van {0} aan ({1}): {2} van de {3} waren het eens. Open Gebouwen en druk op Bouwen.",
+"Accepted. It is ready to build, now or later from the Buildings list.": "Aangenomen. Je kunt het nu bouwen, of later vanuit de lijst met gebouwen.",
+"Choose where to build it": "Kies waar het komt",
+"Pick the spot on the map.": "Kies de plek op de kaart.",
+"The council agreed. Open Buildings and press Build.": "De raad is akkoord. Open Gebouwen en druk op Bouwen.",
+"The council agreed. The makers take it up.": "De raad is akkoord. De makers gaan ermee aan de slag.",
+"Under other tabs": "Onder andere tabbladen",
+"ready to build": "klaar om te bouwen"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -18658,6 +18674,7 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 // ---------------------------------------------------------------- raising a topic: who speaks, and what they say
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
+  cSettle(R, b);
   if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
@@ -18711,6 +18728,7 @@ function cRaise(R, b, T) {
 }
 // a thing from the basket, looked at again (free) to suggest a use for it
 function cRaiseThing(R, b, k) {
+  cSettle(R, b);
   const r = examineThing(R, b, k); if (!r.ok) return r;
   const beats = r.D.lines.slice(-5).map(l => { const p = cByName(R, b, l.who); return { pid: p ? p.id : null, who: l.who, text: l.t, s: '' }; });
   b.cTalk = { id: 't' + k, k, met: b.metDay, beats, shown: 1, day: R.day }; return { ok: true, talk: b.cTalk };
@@ -18735,7 +18753,7 @@ function cDecideMethod(R, b, T, v) {
 function cDecideShelter(R, b, T, v) {
   const d = T.d, A = cAgree(R, b, T); if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
-  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
+  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Open Buildings and press Build.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
   cEnd(R, b, T, v); return { ok: true };
 }
@@ -18751,6 +18769,13 @@ function cDecideWorry(R, b, T, v) {
   else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
+// Agreement counts, also when nobody presses the choice: a building or a method that most of the circle agrees on is accepted once
+// the talk about it stops. Gives the topic that was settled
+function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || (T.kind !== 'shelter' && T.kind !== 'method')) return null;
+  const A = cAgree(R, b, T); if (A.yes * 2 < A.n) return null; const r = T.kind === 'shelter' ? cDecideShelter(R, b, T, 'yes') : cDecideMethod(R, b, T, 'yes'); return r.ok ? T : null; }
+// an evening without the player: they settle the buildings and methods that wait by the fire among themselves
+function cAmong(R, b) { for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) return; if (T.kind !== 'shelter' && T.kind !== 'method') continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind === 'method') continue;
+  if (!cRaise(R, b, T).ok) continue; if (T.kind === 'shelter') cDecideShelter(R, b, T, yes ? 'yes' : 'better'); else cDecideMethod(R, b, T, 'yes'); } }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;
@@ -21492,7 +21517,7 @@ function drawHero(cv, b) {
 }
 // ------------------------------------------------------------- loop
 $('duskGo').onclick = () => { $('dusk').classList.remove('on'); ui.wasSpeedL = ui.duskSpeed || 1; openLab(); ui.wasSpeedL = ui.duskSpeed || 1; };
-$('duskNo').onclick = () => { $('dusk').classList.remove('on'); setSpeed(ui.duskSpeed || 1); };
+$('duskNo').onclick = () => { $('dusk').classList.remove('on'); cAmong(R, R.band); refreshPanels(true); setSpeed(ui.duskSpeed || 1); };
 $('duskAuto').onchange = e => { ui.duskAuto = e.target.checked; };
 function frame(now) {
   requestAnimationFrame(frame);
@@ -21506,7 +21531,7 @@ function frame(now) {
     while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
-    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } }
+    if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); $('duskT').textContent = `The band gathers around the ${b.fire.lit ? 'fire' : 'cold hearth'}. They can talk over ${news.length} ${news.length === 1 ? 'thing' : 'things'} tonight.`; $('dusk').classList.add('on'); } else cAmong(R, b); }
   });
   if (R && R.band && !busy) guard('people', () => { stepPeople(dt); stepAnimals(dt); stepWild(dt); stepStrangers(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
@@ -22781,7 +22806,7 @@ function labInventory(b) {
   return out;
 }
 function openLab() { if (!R) return; if (!$('lab').classList.contains('on')) { ui.wasSpeedL = ui.speed; setSpeed(0); } ui.lab = ui.lab || { a: null, v: null, c: null }; $('lab').classList.add('on'); cxState().seen = 1e9; renderLab(); }
-function closeLab() { $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
+function closeLab() { const T = R && R.band && cSettle(R, R.band); if (T) { if (T.kind === 'shelter') ui.theme = themeOf(T.d.fits); toast(T.kind === 'shelter' ? 'The council agreed. Open Buildings and press Build.' : 'The council agreed. The makers take it up.'); } $('lab').classList.remove('on'); setSpeed(ui.wasSpeedL || 1); refreshPanels(true); }
 $('lClose').onclick = closeLab;
 function renderLab() { renderCircle(); } // the council is a scene around the fire now (circleui.js)
 const LAB_GONE = new Set(['glance', 'scrape', 'press', 'push', 'across', 'bend', 'twist', 'weave', 'pinch']); // tool work moved to the making bench
@@ -22981,8 +23006,8 @@ const MILES = [
     text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
   { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
     text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for on the making bench, and tell the band how many to keep.`; } },
-  { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
-    text: b => { const w = (b.wiseLog || [])[(b.wiseLog || []).length - 1]; return `${w ? w.text.split('. ').slice(0, 2).join('. ').replace(/\.$/, '') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the Population tab: through them you open the workbench and the fire designer.`; } },
+  { k: 'wise', test: b => (b.wiseLog || []).some(w => w.d), title: 'Someone sees further',
+    text: b => { const w = (b.wiseLog || []).filter(w => w.d).pop(); return `${w ? w.text.split('. ').slice(0, 2).join('. ').replace(/\.$/, '') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the Population tab: through them you open the workbench and the fire designer.`; } },
   { k: 'music', test: b => typeof musicLevel === 'function' && musicLevel(b) > 0, title: 'Music',
     text: () => 'The first instrument is played at the fire. Beat sticks, a drum or a flute: the evenings fill with song. Music lifts the mood when life is hard, makes the council stronger, and helps people learn from their work, so the wise appear sooner. Better instruments, and more of them, do more.' },
   { k: 'paint', test: b => knows(b, 'paint'), title: 'Pictures on the rock',
@@ -25734,13 +25759,14 @@ function renderCircle() {
   if (!bk.children.length) bk.innerHTML = '<p class="note" style="margin:0">Empty.</p>';
   // what is being said
   const lg = $('cxLog'); lg.innerHTML = tk ? tk.beats.slice(0, tk.shown).map((x, i) => `<p class="${x.s === 'doubt' ? 'doubt' : ''} ${x.whisper ? 'cxw' : ''} ${i >= S.seen ? 'new' : ''}"><b>${esc(x.who)}:</b> ${esc(x.text)}</p>`).join('') : '<p class="note">Nothing is being talked over yet.</p>'; S.seen = tk ? tk.shown : 0; lg.scrollTop = lg.scrollHeight;
-  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); };
+  $('cxNext').hidden = !(tk && open && !all); $('cxNext').onclick = () => { tk.shown++; renderCircle(); if (tk.shown >= tk.beats.length) $('cxChoices').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }; // on a phone the choices lie below the edge
   const A = T && (T.kind === 'method' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round') && all ? cAgree(R, b, T) : null; $('cxAgreeT').textContent = A ? `${A.yes} of ${A.n} agree` : ''; $('cxAgree').style.width = A ? (A.yes / Math.max(1, A.n) * 100) + '%' : '0'; $('cxAgree').parentElement.style.visibility = A ? '' : 'hidden';
   // the band decides
   const ch = $('cxChoices'); ch.innerHTML = ''; const add = (label, what, f, dis) => { const bt = document.createElement('button'); bt.className = 'cxch'; bt.innerHTML = `${esc(label)}<small>${esc(what)}</small>`; if (dis) { bt.disabled = true; bt.title = dis; } bt.onclick = f; ch.appendChild(bt); return bt; };
   const after = () => { S.wh = false; renderCircle(); refreshTalk(true); };
   if (!tk) ch.innerHTML = '<p class="note" style="margin:0">When the talk is over, the choices appear here. The more people agree, the faster a new way spreads through the band.</p>';
-  else if (tk.done) ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`;
+  else if (tk.done) { ch.innerHTML = `<p class="note" style="margin:0">${esc(cxDoneText(T, tk.done))}</p>`; const d = tk.done === 'yes' && tk.id[0] === 's' && shDesigns(b).find(x => 's' + x.id === tk.id);
+    if (d && shState(d) === 'yes') { ui.theme = themeOf(d.fits); add('Choose where to build it', 'Pick the spot on the map.', () => { closeLab(); startPlacing(d); }).classList.add('go'); } }
   else if (!all) ch.innerHTML = '<p class="note" style="margin:0">Let everyone speak first. Then the band chooses together.</p>';
   else if (T && T.kind === 'method') { const need = Math.ceil(A.n / 2);
     add('Accept it', `${T.t.who}'s way becomes the band's: the makers do it, and those who know it show the others.`, () => { const r = cDecideMethod(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
@@ -25784,7 +25810,7 @@ function renderCircle() {
   drawCircleScene($('lHero'), b);
 }
 function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') return v === 'yes' ? `Accepted. ${T.t.who}'s way is now the band's.` : v === 'better' ? `They asked ${T.t.who} for a surer way. Change it at the bench and bring it again.` : 'Set aside.';
-  if (T.kind === 'shelter') return v === 'yes' ? `Accepted. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
+  if (T.kind === 'shelter') return v === 'yes' ? 'Accepted. It is ready to build, now or later from the Buildings list.' : v === 'better' ? `They asked ${T.d.who} for a better shelter.` : 'Set aside.';
   if (T.kind === 'plan') return v === 'yes' ? `Agreed. The hunters will ${HUNT_WAYS[T.x.w].short.toLowerCase()}.` : 'Set aside.';
   if (T.kind === 'carry') return v === 'yes' ? 'Agreed. They will use it at the next move, if there are poles and cord.' : 'Set aside.';
   if (T.kind === 'keep' || T.kind === 'herd') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';
@@ -25923,6 +25949,7 @@ function refreshBuildTab() {
   const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOfRole(shopRole(b, s)) === ui.theme);
   if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
+  const off = plans.filter(d => !mine.includes(d)); if (off.length) h += `<h3>Under other tabs</h3>` + off.map(d => { const t = THEMES.find(t => t.k === themeOf(d.fits)); return `<button class="uprow" data-t="${t.k}"><b>${esc(planName(d))}</b><small><span>${t.name}</span>${shState(d) === 'yes' ? ' · <span>ready to build</span>' : ''}</small></button>`; }).join('');
   if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
   if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
   h += `<button class="primary wide" id="bNew">Draw a new plan</button><button class="wide" id="bLib">Choose from your saved buildings</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
@@ -25930,10 +25957,10 @@ function refreshBuildTab() {
   el.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { ui.theme = x.dataset.t; refreshBuildTab(); });
   el.querySelectorAll('[data-th]').forEach(cv => shThumb(cv, plans.find(d => d.id == cv.dataset.th), 72));
   el.querySelectorAll('[data-bd]').forEach(x => x.onclick = () => { const d = plans.find(q => q.id == x.dataset.bd); if (smallScreen()) closeWins(); startPlacing(d); });
-  el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => openShelter(+x.dataset.ed)); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
+  el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => { closeWins(); openShelter(+x.dataset.ed); }); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
   el.querySelectorAll('[data-up]').forEach(x => x.onclick = () => openShelterCard(here.find(s => s.uid == x.dataset.up)));
   el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m) return; ui.designer = nameOf(R, m); ui.designerId = m.id; openKiln(x.dataset.kn || undefined); });
-  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => drawPlan(ui.theme); $('bLib').onclick = () => pfOpen(); }
+  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => { closeWins(); drawPlan(ui.theme); }; $('bLib').onclick = () => pfOpen(); }
 // ---- the Research tab: council, ways of doing things, discoveries
 function resSub(k) { ui.rsub = k; document.querySelectorAll('#wRes [data-rs]').forEach(x => x.classList.toggle('on', x.dataset.rs === k)); document.querySelectorAll('#wRes .sub').forEach(x => x.classList.toggle('on', x.id === 'rs_' + k)); if (R) refreshPanels(true); }
 document.querySelectorAll('#wRes [data-rs]').forEach(x => x.onclick = () => resSub(x.dataset.rs));

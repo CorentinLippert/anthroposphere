@@ -29,6 +29,7 @@ function refreshBuildTab() {
   const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOfRole(shopRole(b, s)) === ui.theme);
   if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
+  const off = plans.filter(d => !mine.includes(d)); if (off.length) h += `<h3>Under other tabs</h3>` + off.map(d => { const t = THEMES.find(t => t.k === themeOf(d.fits)); return `<button class="uprow" data-t="${t.k}"><b>${esc(planName(d))}</b><small><span>${t.name}</span>${shState(d) === 'yes' ? ' · <span>ready to build</span>' : ''}</small></button>`; }).join('');
   if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
   if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
   h += `<button class="primary wide" id="bNew">Draw a new plan</button><button class="wide" id="bLib">Choose from your saved buildings</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
@@ -36,10 +37,10 @@ function refreshBuildTab() {
   el.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { ui.theme = x.dataset.t; refreshBuildTab(); });
   el.querySelectorAll('[data-th]').forEach(cv => shThumb(cv, plans.find(d => d.id == cv.dataset.th), 72));
   el.querySelectorAll('[data-bd]').forEach(x => x.onclick = () => { const d = plans.find(q => q.id == x.dataset.bd); if (smallScreen()) closeWins(); startPlacing(d); });
-  el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => openShelter(+x.dataset.ed)); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
+  el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => { closeWins(); openShelter(+x.dataset.ed); }); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
   el.querySelectorAll('[data-up]').forEach(x => x.onclick = () => openShelterCard(here.find(s => s.uid == x.dataset.up)));
   el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m) return; ui.designer = nameOf(R, m); ui.designerId = m.id; openKiln(x.dataset.kn || undefined); });
-  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => drawPlan(ui.theme); $('bLib').onclick = () => pfOpen(); }
+  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => { closeWins(); drawPlan(ui.theme); }; $('bLib').onclick = () => pfOpen(); }
 // ---- the Research tab: council, ways of doing things, discoveries
 function resSub(k) { ui.rsub = k; document.querySelectorAll('#wRes [data-rs]').forEach(x => x.classList.toggle('on', x.dataset.rs === k)); document.querySelectorAll('#wRes .sub').forEach(x => x.classList.toggle('on', x.id === 'rs_' + k)); if (R) refreshPanels(true); }
 document.querySelectorAll('#wRes [data-rs]').forEach(x => x.onclick = () => resSub(x.dataset.rs));
