@@ -5661,5 +5661,12 @@
 "smokehouse": "rookhuis",
 "stone store": "steenopslag",
 "hide house": "huidenhuis",
-"healers' house": "huis van de genezers"
+"healers' house": "huis van de genezers",
+"Every side is covered: no rain comes in.": "Alle kanten zijn bedekt: er komt geen regen binnen.",
+"as many layers as it takes to keep the rain out": "zoveel lagen als nodig zijn om de regen buiten te houden",
+"There are enough layers.": "Er zijn genoeg lagen.",
+"The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.": "De regen komt nog binnen, dus niemand zou er droog slapen. Bedek eerst alle kanten, of druk nog eens om het toch aan de raad te vragen.",
+"Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.": "Tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Sleep om de andere kanten te zien.",
+"The rain still comes in: press Cover every side.": "De regen komt nog binnen: druk op Alle kanten bedekken.",
+"Nobody would sleep dry in it yet": "Niemand zou er al droog in slapen"
 }

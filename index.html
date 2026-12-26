@@ -1567,7 +1567,7 @@ const I18N = {"fr":{
 "I have seen it in the tracks. It can work.": "Je l'ai vu dans les traces. Ça peut marcher.",
 "I know good work when I see it. This is good work.": "Je reconnais le bon travail quand je le vois. C'est du bon travail.",
 "I know my own way.": "Je connais ma propre façon.",
-"I laid it out with sticks in the dirt. It stands. {}, and it keeps out {}.": "Je l'ai tracé avec des bâtons dans la terre. Ça tient. {}, et ça protège {}.",
+"I laid it out with sticks in the dirt. It stands. {}, and it keeps out {}.": "Je l'ai tracé avec des bâtons dans la terre. Ça tient. {}, et ça arrête {}.",
 "I laid it out with sticks in the dirt. Some of it does not stand yet, but look at the idea.": "Je l'ai tracé avec des bâtons dans la terre. Une partie ne tient pas encore, mais regardez l'idée.",
 "I miss {}…": "{} me manque…",
 "I need to lie down…": "J'ai besoin de m'allonger…",
@@ -6123,7 +6123,14 @@ const I18N = {"fr":{
 "smokehouse": "fumoir",
 "stone store": "réserve de pierres",
 "hide house": "maison des peaux",
-"healers' house": "maison des guérisseurs"
+"healers' house": "maison des guérisseurs",
+"Every side is covered: no rain comes in.": "Tous les côtés sont couverts : la pluie n'entre pas.",
+"as many layers as it takes to keep the rain out": "autant de couches qu'il en faut pour arrêter la pluie",
+"There are enough layers.": "Il y a assez de couches.",
+"The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.": "La pluie entre encore, donc personne n'y dormirait au sec. Couvrez d'abord tous les côtés, ou appuyez encore pour demander quand même au conseil.",
+"Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.": "Touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Glissez pour voir les autres côtés.",
+"The rain still comes in: press Cover every side.": "La pluie entre encore : appuyez sur Couvrir tous les côtés.",
+"Nobody would sleep dry in it yet": "Personne n'y dormirait au sec pour l'instant"
 },"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
@@ -11787,7 +11794,14 @@ const I18N = {"fr":{
 "smokehouse": "rookhuis",
 "stone store": "steenopslag",
 "hide house": "huidenhuis",
-"healers' house": "huis van de genezers"
+"healers' house": "huis van de genezers",
+"Every side is covered: no rain comes in.": "Alle kanten zijn bedekt: er komt geen regen binnen.",
+"as many layers as it takes to keep the rain out": "zoveel lagen als nodig zijn om de regen buiten te houden",
+"There are enough layers.": "Er zijn genoeg lagen.",
+"The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.": "De regen komt nog binnen, dus niemand zou er droog slapen. Bedek eerst alle kanten, of druk nog eens om het toch aan de raad te vragen.",
+"Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.": "Tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Sleep om de andere kanten te zien.",
+"The rain still comes in: press Cover every side.": "De regen komt nog binnen: druk op Alle kanten bedekken.",
+"Nobody would sleep dry in it yet": "Niemand zou er al droog in slapen"
 }};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
@@ -18583,9 +18597,9 @@ function cRaise(R, b, T) {
     if (!fan && !doubters.length) { const any = pick(p => p !== finder, 3); if (any) say(any, 'I do not know. Show me again some day.', 'calm'); }
   } else if (T.kind === 'shelter') {
     b.tries--; const d = T.d, J = T.J = shJudge(d, b.caps), st = cStances(R, b, T), me = cByName(R, b, d.who) || pick(p => st[p.id] === 'yes', 1);
-    say(me, J.stands ? `I laid it out with sticks in the dirt. It stands. ${J.places ? `${J.places} of us can sleep in it` : 'Nobody fits in it yet'}, and it keeps out ${J.rain >= .8 ? 'the rain' : J.rain >= .4 ? 'some of the rain' : 'little of the rain'}.` : 'I laid it out with sticks in the dirt. Some of it does not stand yet, but look at the idea.', 'yes');
+    say(me, J.stands ? `I laid it out with sticks in the dirt. It stands. ${J.places ? `${J.places} of us can sleep in it` : J.rain < .5 && J.sleepers ? 'Nobody would sleep dry in it yet' : 'Nobody fits in it yet'}, and it keeps out ${J.rain >= .8 ? 'the rain' : J.rain >= .4 ? 'some of the rain' : 'little of the rain'}.` : 'I laid it out with sticks in the dirt. Some of it does not stand yet, but look at the idea.', 'yes');
     const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, J.warm > .5 ? 'Warm and dry at night. My old bones would thank you.' : 'A roof over the children when it pours. That alone is worth it.', 'yes');
-    const why = []; if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
+    const why = []; if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places && J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
     if (J.windIn > .3) why.push('It opens to the west. The wind comes from there.'); if (J.wob) why.push('The tops are not lashed. One storm and it is down.'); why.push('We move on so often. Is it worth the work?');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, why[i] || why[why.length - 1], 'doubt'));
   } else if (T.kind === 'plan') {
@@ -18791,6 +18805,10 @@ function shFrame(d, caps) {
 }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
 function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / (coverOf(m).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
+const SH_LAYERS = 5; // the most layers one side takes: enough for thatch on a nearly flat roof
+// covering a side goes on until it keeps the rain out, however many layers that takes; on a side that is tight already it adds one more, for warmth. Gives the layers laid
+function shLay(L, m, slope, more) { let n = 0; const net = coverOf(m).kind === 'net'; while (L.length < SH_LAYERS && !(net && (n || !L.length)) && (shTight(L, slope) < .999 || net || (more && !n))) { L.push(m); n++; if (more && shTight(L, slope) >= .999) break; } return n; }
+function shWrap(d, faces, m) { const open = faces.filter(f => !f.over.length), done = open.every(f => shTight(d.cov[f.key], f.slope) >= .999); let n = 0; for (const f of open) n += shLay(d.cov[f.key] || (d.cov[f.key] = []), m, f.slope, done); return n; }
 function shJudge(d, caps, site) { // d.fc: how whole each covered face still is (1 when new); site: the ground it stands on
   const F = shFrame(d, caps), standing = d.parts.filter(p => p.k !== 'tie' && F.stand.get(p)), frameN = d.parts.filter(p => p.k !== 'tie').length;
   const pts = []; for (const p of standing) { if (p.k === 'hoop') pts.push([p.x, p.y], [p.x2, p.y2]); else if (p.k === 'ridge') { for (const e of [p.a, p.b]) if (e[2] < .25) pts.push([e[0], e[1]]); } else pts.push([p.x, p.y]); }
@@ -24145,7 +24163,7 @@ function renderShelter() {
   if (S.mode === 'fit') { const m = kilnMaster(b), bt = document.createElement('button'); bt.className = 'tqi shm own' + (m ? '' : ' unk'); bt.appendChild(fitIconCv('fire', 40)); bt.insertAdjacentHTML('beforeend', '<small>Own fire pit</small>'); bt.title = 'draw a fire pit of your own, to put inside'; bt.onclick = () => { if (!m) return toast('Hotter fire pits and kilns come later, once someone knows fire better than the rest.'); closeShelter(); openKiln(null); ui.kiln.back = d.id; renderKiln(); }; sh.appendChild(bt); }
   if (S.mode === 'cover') { for (const m of madeList(b, 'cov').concat(Object.keys(SH_COVER))) { const own = !SH_COVER[m], C = coverOf(m), known = coverKnown(b, m), bt = document.createElement('button'), n = b.items[m] || 0; bt.className = 'tqi shm' + (S.mat === m && S.mode === 'cover' ? ' on' : ''); bt.appendChild(iconCanvas(m, 40, !known)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(n)}</b>`); // seen once is enough to plan with; the pile only matters on the building site
       const nm = m === 'stick' ? 'Leafy boughs' : itemName(m); bt.insertAdjacentHTML('beforeend', `<small>${nm}</small>`); bt.classList.toggle('unk', !known); bt.title = known ? `${nm}: ${C.kind === 'net' ? 'holds down what lies under it when a storm comes' : `${C.need} layer${C.need > 1 ? 's' : ''} keep rain out`}` : own ? 'the council has not accepted the way to do it yet' : 'nobody has seen this yet'; bt.classList.toggle('own', own); bt.onclick = () => { if (!known) return toast(own ? 'They can make this, but the council has not accepted the way to do it yet.' : m === 'hide' ? 'Nobody has held a hide yet. Send someone hunting first.' : 'Nobody has brought this back yet. The foragers find new things on their way.'); S.mat = m; S.mode = 'cover'; renderShelter(); }; sh.appendChild(bt); }
-    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'one more layer on every side'; bt.onclick = () => { shPush(d); for (const f of J.F.faces) { if (f.over.length) continue; const L = d.cov[f.key] || (d.cov[f.key] = []); if (L.length < 4 && !(coverOf(S.mat).kind === 'net' && !L.length)) L.push(S.mat); } clackSound && clackSound(); renderShelter(); }; sh.prepend(bt); } }
+    if (S.mode === 'cover' && J.F.faces.length) { const bt = document.createElement('button'); bt.className = 'shall'; bt.textContent = 'Cover every side'; bt.title = 'as many layers as it takes to keep the rain out'; bt.onclick = () => { if (!coverKnown(b, S.mat)) return toast(SH_COVER[S.mat] ? 'nobody has seen this yet' : 'the council has not accepted the way to do it yet'); shPush(d); if (!shWrap(d, J.F.faces, S.mat)) { d.hist.pop(); return toast(coverOf(S.mat).kind === 'net' ? 'A net keeps no rain out. Lay it over another cover, to hold it down in a storm.' : 'There are enough layers.'); } clackSound && clackSound(); renderShelter(); if (ui.sh.J.rain >= .999) toast('Every side is covered: no rain comes in.'); }; sh.prepend(bt); } }
   const tip = $('shTip'), nt = shNextTip(b, d, J, S); tip.textContent = nt; const own = d.ext && sbById(b, d.ext), role = ROLES[own ? shopRole(b, own) : planRole(d.fits)].name; if (S.mode === 'fit') { const el = document.createElement('b'); el.className = 'shrole'; el.textContent = role; tip.prepend(el); }
   // what it takes
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
@@ -24159,7 +24177,7 @@ function renderShelter() {
   const name = document.createElement('input'); name.placeholder = 'name it'; name.value = d.name || ''; name.onchange = () => { d.name = name.value.trim().slice(0, 30); renderShelter(); }; who.appendChild(name);
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
-  cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; if (!d.ext) who.appendChild(cb);
+  cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { if (J.stands && J.F.faces.length && J.rain < .5 && S.warned !== d.id) { S.warned = d.id; S.mode = 'cover'; renderShelter(); return toast('The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.'); } d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; if (!d.ext) who.appendChild(cb);
   const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); 
   bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
   bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
@@ -24168,7 +24186,7 @@ function renderShelter() {
 }
 // a cover goes on the side under the finger, or the nearest one when it lands just beside
 function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'There is no side to cover yet: join two posts with a beam first.' : 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.');
-  if (!coverKnown(b, S.mat)) return toast(SH_COVER[S.mat] ? 'nobody has seen this yet' : 'the council has not accepted the way to do it yet'); const L = d.cov[f.key] || []; if (coverOf(S.mat).kind === 'net' && !L.length) return toast('A net keeps no rain out. Lay it over another cover, to hold it down in a storm.'); if (L.length >= 4) return toast('Four layers are enough.'); shPush(d); (d.cov[f.key] = L).push(S.mat); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
+  if (!coverKnown(b, S.mat)) return toast(SH_COVER[S.mat] ? 'nobody has seen this yet' : 'the council has not accepted the way to do it yet'); const L = d.cov[f.key] || []; if (coverOf(S.mat).kind === 'net' && !L.length) return toast('A net keeps no rain out. Lay it over another cover, to hold it down in a storm.'); if (L.length >= SH_LAYERS) return toast('There are enough layers.'); shPush(d); shLay(d.cov[f.key] = L, S.mat, f.slope, shTight(L, f.slope) >= .999); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
 const shCurFaces = () => ui.sh.J.F.faces;
 function shTexture(g, pts, m, n) { // marks that say what the cover is: fur, bark strips, thatch, reed, leaves
   g.save(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), c = (SH_COL[m] || SH_COL.stick)[1];
@@ -24450,12 +24468,12 @@ function shNextTip(b, d, J, S) { const W = d.parts.filter(p => p.k !== 'tie'), p
   if (S.mode === 'part') return { room: 'Drag on the ground from corner to corner to set a room.', wall: 'Drag along the ground to set a wall.', roof: 'Tap a bright top to put a roof on it.', floor: 'Tap a bright top to put another floor on it.', porch: 'Press on a bright beam and drag outwards for a porch.', side: 'Press on a bright beam and drag outwards for a side room.' }[S.part];
   if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return (d.fits || []).length ? 'What lies inside decides what the building is. Tap the floor to put more in.' : 'Empty, it is a house. Pick a thing below and tap the floor to put it inside.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
   if (!W.length) return 'Tap the ground to set a post. Drag beside it to turn the picture.';
-  if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: cover the top too, or add layers.';
-  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'Tap a side to cover it. Drag to turn to the other sides.' : 'There is no side to cover yet: join two posts with a beam first.';
+  if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: press Cover every side.';
+  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.' : 'There is no side to cover yet: join two posts with a beam first.';
   if (!J.stands) return 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.';
   if (!J.F.faces.length) return posts.length > 1 ? 'Join the tops of two posts: drag from one light dot to another.' : 'Set a second post, or drag from the top of the first to the ground.';
   if (!cov) return 'It stands. Build on, or press the cover button and tap the sides.';
-  if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: cover the top too, or add layers.';
+  if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: press Cover every side.';
   if (st === 'yes') return d.ext ? 'Press the hammer to add this on.' : 'The council agreed. Press the hammer to choose where it goes.'; if (st === 'better') return 'The council wants a better one: change something, then bring it again.';
   return d.ready ? 'It will be talked over at the next council, by the fire.' : 'Bring it to the council with the button at the bottom.'; }
 // ---------------------------------------------------------------- building on the map: choosing the spot, the builders, the leaks
@@ -24575,7 +24593,7 @@ function pfPlan(o) {
     if (p.k === 'ridge') { if (!(q.a = pt(p.a)) || !(q.b = pt(p.b))) return null; q.m = p.m === 'log' ? 'log' : 'pole'; } else if (p.k === 'hoop') { if (!num(['x', 'y', 'x2', 'y2'])) return null; } else if (p.k === 'tie') { if (!num(['x', 'y', 'z'])) return null; }
     else if (p.k === 'pole' || p.k === 'log') { if (!num(['x', 'y', 'tx', 'ty'])) return null; if (p.ap && !(q.ap = pt(p.ap))) return null; if (p.cut) q.cut = true; } else return null; parts.push(q); }
   const cov = {}, keys = Object.keys(o.cov || {}); if (keys.length > PF_MAX.covers) return null;
-  for (const k of keys) { const L = o.cov[k]; if (!/^[a-z][\w:.,+-]{0,60}$/.test(k) || !Array.isArray(L) || L.length > 4 || !L.every(m => Object.prototype.hasOwnProperty.call(SH_COVER, m) || ['made:mat', 'made:hide', 'made:net'].includes(m))) return null; cov[k] = L.slice(); }
+  for (const k of keys) { const L = o.cov[k]; if (!/^[a-z][\w:.,+-]{0,60}$/.test(k) || !Array.isArray(L) || L.length > SH_LAYERS || !L.every(m => Object.prototype.hasOwnProperty.call(SH_COVER, m) || ['made:mat', 'made:hide', 'made:net'].includes(m))) return null; cov[k] = L.slice(); }
   const fits = []; for (const x of (Array.isArray(o.fits) ? o.fits : []).slice(0, FIT_MAX)) { const q = x && { f: x.f, x: at(x.x), y: at(x.y) }; if (!q || q.x === null || q.y === null) return null;
     if (x.f === 'pit') { const S = kSpec0(); for (const k in S) if (x.spec && typeof x.spec[k] === typeof S[k]) S[k] = typeof S[k] === 'number' ? clamp(Math.round(x.spec[k]) || 0, 0, 4) : typeof S[k] === 'string' ? String(x.spec[k]).slice(0, 12) : x.spec[k]; if (!['ring', 'pit', 'open'].includes(S.base) || !['none', 'stone', 'clay'].includes(S.wall) || !['none', 'dome', 'chimney'].includes(S.top) || !Object.prototype.hasOwnProperty.call(RAW, S.fuel)) return null; q.spec = S; q.name = mfName(x.name); } else if (x.f !== 'fire' && !thingOk(x.f)) continue; fits.push(q); }
   const d = { name: mfName(o.name).slice(0, 30), parts, cov, fits, nid: Math.max(...ids) }; try { shJudge(pfDress(d), R.band.caps); } catch (e) { return null; } return d; }

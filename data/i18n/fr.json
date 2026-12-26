@@ -1105,7 +1105,7 @@
 "I have seen it in the tracks. It can work.": "Je l'ai vu dans les traces. Ça peut marcher.",
 "I know good work when I see it. This is good work.": "Je reconnais le bon travail quand je le vois. C'est du bon travail.",
 "I know my own way.": "Je connais ma propre façon.",
-"I laid it out with sticks in the dirt. It stands. {}, and it keeps out {}.": "Je l'ai tracé avec des bâtons dans la terre. Ça tient. {}, et ça protège {}.",
+"I laid it out with sticks in the dirt. It stands. {}, and it keeps out {}.": "Je l'ai tracé avec des bâtons dans la terre. Ça tient. {}, et ça arrête {}.",
 "I laid it out with sticks in the dirt. Some of it does not stand yet, but look at the idea.": "Je l'ai tracé avec des bâtons dans la terre. Une partie ne tient pas encore, mais regardez l'idée.",
 "I miss {}…": "{} me manque…",
 "I need to lie down…": "J'ai besoin de m'allonger…",
@@ -5661,5 +5661,12 @@
 "smokehouse": "fumoir",
 "stone store": "réserve de pierres",
 "hide house": "maison des peaux",
-"healers' house": "maison des guérisseurs"
+"healers' house": "maison des guérisseurs",
+"Every side is covered: no rain comes in.": "Tous les côtés sont couverts : la pluie n'entre pas.",
+"as many layers as it takes to keep the rain out": "autant de couches qu'il en faut pour arrêter la pluie",
+"There are enough layers.": "Il y a assez de couches.",
+"The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.": "La pluie entre encore, donc personne n'y dormirait au sec. Couvrez d'abord tous les côtés, ou appuyez encore pour demander quand même au conseil.",
+"Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.": "Touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Glissez pour voir les autres côtés.",
+"The rain still comes in: press Cover every side.": "La pluie entre encore : appuyez sur Couvrir tous les côtés.",
+"Nobody would sleep dry in it yet": "Personne n'y dormirait au sec pour l'instant"
 }
