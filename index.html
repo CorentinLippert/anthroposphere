@@ -35,7 +35,7 @@ header h1{font-size:22px;color:var(--fire);letter-spacing:.5px}
 #map{position:absolute;inset:0;width:100%;height:100%;cursor:default;touch-action:none}
 #selBox{position:absolute;display:none;border:1.5px solid #f3d9a4;background:rgba(243,217,164,.14);pointer-events:none;z-index:3}
 .folkbar{position:absolute;left:130px;top:10px;display:none;align-items:center;gap:10px;background:rgba(14,21,18,.94);border:1px solid var(--fire);border-radius:10px;padding:5px 6px 5px 12px;font-size:13.5px;z-index:5;max-width:calc(100% - 460px)}@media(max-width:900px){.folkbar{left:6px;right:6px;top:6px;max-width:none}}.folkbar.on{display:flex}.folkbar b{white-space:nowrap}.fbf{display:flex;gap:3px;overflow-x:auto}.folkbar button{padding:3px 8px;min-height:36px;white-space:nowrap}.fbf button{padding:0;border:0;background:none;line-height:0;flex:none}.fbf canvas{border-radius:50%}.fba{display:flex;gap:4px}
-.keys summary{cursor:pointer;min-height:30px;color:var(--fire)}.keys dl{margin:4px 0;font-size:13px}.keys dt{font-weight:600}.keys dd{margin:0 0 6px;color:var(--mute)}
+.gear{max-height:calc(100dvh - 110px);overflow-y:auto}.keys summary{cursor:pointer;min-height:30px;color:var(--fire)}.keys dl{margin:4px 0;font-size:13px}.keys dt{font-weight:600}.keys dd{margin:0 0 6px;color:var(--mute)}
 .tools{position:absolute;left:10px;top:10px;display:flex;gap:6px;flex-wrap:wrap;max-width:calc(100% - 220px)}
 .tools button{background:rgba(27,39,33,.92);font-size:14px}.tools button.primary{background:var(--fire)}
 .scroll{overflow-x:auto}
@@ -485,7 +485,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '2e5c2b44e659';
+const BUILD = '3b518047f23c';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
