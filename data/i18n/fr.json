@@ -5106,7 +5106,6 @@
 "Drag a light dot: every piece that ends there comes along.": "Glissez un point clair : toutes les pièces qui s'y rejoignent suivent.",
 "Drag along the ground, from one end of the bent sapling to the other.": "Glissez sur le sol, d'un bout de l'arceau à l'autre.",
 "It cannot lie on the ground.": "Ce point ne peut pas toucher le sol.",
-"It stands. Build on, or press the cover button and tap the sides.": "Ça tient. Continuez, ou appuyez sur « Couvrir » puis touchez les côtés.",
 "Join the tops of two posts: drag from one light dot to another.": "Reliez le haut de deux poteaux : glissez d'un point clair à l'autre.",
 "Press on one of the light dots and drag it.": "Posez le doigt sur un point clair et glissez-le.",
 "Tap a joint to lash it: it then holds better in a storm.": "Touchez un assemblage pour le lier : il résiste mieux aux tempêtes.",
@@ -5666,7 +5665,8 @@
 "as many layers as it takes to keep the rain out": "autant de couches qu'il en faut pour arrêter la pluie",
 "There are enough layers.": "Il y a assez de couches.",
 "The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.": "La pluie entre encore, donc personne n'y dormirait au sec. Couvrez d'abord tous les côtés, ou appuyez encore pour demander quand même au conseil.",
-"Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.": "Touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Glissez pour voir les autres côtés.",
 "The rain still comes in: press Cover every side.": "La pluie entre encore : appuyez sur Couvrir tous les côtés.",
-"Nobody would sleep dry in it yet": "Personne n'y dormirait au sec pour l'instant"
+"Nobody would sleep dry in it yet": "Personne n'y dormirait au sec pour l'instant",
+"It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.": "Ça tient, mais il n'y a pas encore de parois : c'est à vous de les poser. Appuyez sur « Couvrir », puis touchez chaque côté, ou continuez à construire.",
+"You put the walls on: tap a side to cover it, or press Cover every side. For a doorway, set a bar between two poles: the part under it can stay open.": "C'est à vous de poser les parois : touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Pour une entrée, mettez une barre entre deux perches : la partie du dessous peut rester ouverte."
 }

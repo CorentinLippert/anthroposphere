@@ -19,15 +19,18 @@ function svJoints(d, skip) { const o = [], add = q => { if (!o.some(r => shD3(r,
   for (const p of d.parts) { if (p === skip) continue; if (p.k === 'pole' || p.k === 'log') { add(shTop(p)); add([p.x, p.y, 0]); } else if (p.k === 'ridge') { add(p.a); add(p.b); } else if (p.k === 'hoop') { add([p.x, p.y, 0]); add([p.x2, p.y2, 0]); add(shHoopPt(p, .5)); } } return o; }
 const svEnds = p => p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, 0], shTop(p)];
 // the light point under the finger, or else the point of a pole under it, in steps of 20 cm and with a catch at the middle
-function svSnap(d, F, px, py, o = {}) { let best = null, bd = 1e9; const R0 = o.start ? 24 : 26;
-  for (const q of svJoints(d)) { if (o.not && shD3(q, o.not) < .12) continue; if (o.high && q[2] < .3) continue; const [x, y, n] = F.P(q), r = Math.hypot(x - px, y - py); if (r > R0) continue; const v = r - n * 3; if (v < bd) { bd = v; best = q; } }
-  if (best || o.joint) return best;
+function svSnap(d, F, px, py, o = {}) { let best = null, bd = 1e9, br = 0, bn = 0; const R0 = o.start ? 24 : 26;
+  for (const q of svJoints(d)) { if (o.not && shD3(q, o.not) < .12) continue; if (o.high && q[2] < .3) continue; const [x, y, n] = F.P(q), r = Math.hypot(x - px, y - py); if (r > R0) continue; const v = r - n * 3; if (v < bd) { bd = v; best = q; br = r; bn = n; } }
+  if (o.joint || (best && br < 9)) return best; const jt = best; best = null; bd = 1e9; // a pole right under the finger wins from a light point further off that lies well behind it
   for (const p of d.parts) { if (p.k !== 'pole' && p.k !== 'log' && p.k !== 'ridge') continue; const [a, b] = svEnds(p), A = F.P(a), B = F.P(b), dx = B[0] - A[0], dy = B[1] - A[1], L2 = dx * dx + dy * dy; if (L2 < 100 || (o.not && shSegDist(o.not, a, b)[0] < .1)) continue; let t = clamp(((px - A[0]) * dx + (py - A[1]) * dy) / L2, 0, 1); if (Math.hypot(A[0] + dx * t - px, A[1] + dy * t - py) > 12) continue;
-    const L = shD3(a, b); t = Math.abs(t - .5) * L < .16 ? .5 : clamp(Math.round(t * L * 5) / 5 / L, 0, 1); const q = [0, 1, 2].map(k => Math.round((a[k] + (b[k] - a[k]) * t) * 100) / 100); if (q[2] < .3) continue; const v = -F.P(q)[2]; if (v < bd) { bd = v; best = q; } }
-  return best; }
+    const L = shD3(a, b); t = Math.abs(t - .5) * L < .16 ? .5 : clamp(Math.round(t * L * 5) / 5 / L, 0, 1); const q = [0, 1, 2].map(k => Math.round((a[k] + (b[k] - a[k]) * t) * 100) / 100); if (q[2] < .3 || (jt && F.P(q)[2] < bn + .5)) continue; const v = -F.P(q)[2]; if (v < bd) { bd = v; best = q; } }
+  return best || jt; }
 const svGrid = v => Math.round(v * 5) / 5; // 20 cm steps, so walls come out straight
 const svIn = q => Math.hypot(q[0], q[1]) < 3.4;
 function svGround(F, px, py) { const q = F.ground(px, py); return q && svIn(q) ? [svGrid(q[0]), svGrid(q[1]), 0] : null; }
+// a bar across one side, from a point on one of its edges to a point on the other: it comes out level when it is nearly so
+function svAcross(S, a, h) { if (a[2] < .25 || h[2] < .25) return null; const on = (q, e) => shSegDist(q, e[0], e[1])[0] < .12; for (const f of S.J ? S.J.F.faces : []) { const p = f.pts, L = [p[0], p[p.length - 1]], Q = [p[1], p[2]], e = on(a, L) && on(h, Q) ? Q : on(a, Q) && on(h, L) ? L : null; if (!e) continue;
+  const dz = e[1][2] - e[0][2], t = Math.abs(dz) > .3 ? (a[2] - e[0][2]) / dz : -1; return t >= 0 && t <= 1 && Math.abs(h[2] - a[2]) < .3 ? e[0].map((v, k) => Math.round((v + (e[1][k] - v) * t) * 100) / 100) : h; } return null; }
 // where a piece drawn from point a to the finger ends: on a light point; along one of the three directions; down to the ground;
 // or else in the upright plane that faces the eye. Returns { a, b, m } or with why it cannot be
 function svAim(d, S, F, a, px, py) {
@@ -36,6 +39,7 @@ function svAim(d, S, F, a, px, py) {
   if (far < 16) return { tap: true, a, b: a };
   { let ba = .22; for (const k of [2, 0, 1]) { if (k < 2 && a[2] < .25) continue; const e = F.dir([k === 0 ? 1 : 0, k === 1 ? 1 : 0, k === 2 ? 1 : 0]), l = Math.hypot(...e); if (l < F.s * .3) continue; const t = (vx * e[0] + vy * e[1]) / (l * l), off = Math.abs(vx * e[1] - vy * e[0]) / l / far - (k === 2 ? .06 : 0); if (off < ba) { ba = off; axis = k; q = a.slice(); q[k] = svGrid(a[k] + clamp(t, -max, max)); } }
     const h = svSnap(d, F, px, py, { not: a }); // a light point wins, unless the finger follows a direction and that point lies elsewhere in depth
+    const bar = h && svAcross(S, a, h); if (bar) { const L = shD3(a, bar); if (L >= .35 && L <= max + .03) return { a, b: bar, L, hit: true, axis: -1, m: S.mode === 'log' || L > SH_LEN.pole + .03 ? 'log' : 'pole' }; }
     if (h && !(axis >= 0 && [0, 1, 2].some(k => k !== axis && Math.abs(h[k] - a[k]) > .25) && ((H => Math.hypot(H[0] - px, H[1] - py) > 11)(F.P(h)) || !svJoints(d).some(j => shD3(j, h) < .05)))) { const L = shD3(a, h); return L < .35 ? { tap: true, a, b: h } : a[2] < .25 && h[2] < .25 ? { why: 'flat', a, b: h } : L > max + .03 ? { why: 'too long', a, b: h, L } : { a, b: h, L, hit: true, axis: -1, m: S.mode === 'log' || L > SH_LEN.pole + .03 ? 'log' : 'pole' }; }
     if (axis === 2) { q[2] = clamp(q[2], 0, SV_ZMAX); if (q[2] < .3) q[2] = 0; }
     if (axis < 0 && a[2] > .3 && vy > 0) q = svGround(F, px, py); // from a top down to the open ground: a leg
@@ -140,7 +144,7 @@ function svPartList(d, S, F, D, px, py) { const G = svGround(F, px, py), k = S.p
   if (k === 'wall') { let b = G || D.last || D.a; D.last = b; if (Math.abs(b[0] - D.a[0]) < .3) b = [D.a[0], b[1], 0]; else if (Math.abs(b[1] - D.a[1]) < .3) b = [b[0], D.a[1], 0]; const l = shD3(D.a, b); if (l < .5) return []; D.note = svFmt(l) + ' m'; return svWall(D.a, b, S.h); }
   return svOut(d, S, F, D.p, D, px, py); }
 function shTopInput() {
-  const el = $('shTopV'), fin = new Map(), xy = e => { const r = el.getBoundingClientRect(); return [svEye(), e.clientX - r.left, e.clientY - r.top]; }, done = () => { const d = shCur(); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); renderShelter(); };
+  const el = $('shTopV'), fin = new Map(), xy = e => { const r = el.getBoundingClientRect(); return [svEye(), e.clientX - r.left, e.clientY - r.top]; }, done = () => { const d = shCur(), was = d.hist && d.hist.length && JSON.parse(d.hist[d.hist.length - 1]); if (was) shCarry(shParted(was.parts, d.parts, R.band.caps), d.cov, d.base && d.base.cov); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); renderShelter(); };
   const put = (d, L) => { if (L.why) { toast(L.why); return renderShelter(); } const N = svNewOnes(d, L); if (!N.length) return renderShelter(); shPush(d); for (const [a, b] of N) svAddPiece(d, a, b, shD3(a, b) > SH_LEN.pole + .03 ? 'log' : 'pole'); done(); };
   const undoMove = D => { if (D && D.move) shCur().parts = JSON.parse(D.was).parts; };
   el.addEventListener('pointerdown', e => { const S = ui.sh, d = shCur(); if (!d) return; e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} const [F, px, py] = xy(e); fin.set(e.pointerId, [px, py]); S.turn = null;
@@ -191,10 +195,10 @@ function shNextTip(b, d, J, S) { const W = d.parts.filter(p => p.k !== 'tie'), p
   if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return (d.fits || []).length ? 'What lies inside decides what the building is. Tap the floor to put more in.' : 'Empty, it is a house. Pick a thing below and tap the floor to put it inside.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
   if (!W.length) return 'Tap the ground to set a post. Drag beside it to turn the picture.';
   if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: press Cover every side.';
-  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.' : 'There is no side to cover yet: join two posts with a beam first.';
+  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'You put the walls on: tap a side to cover it, or press Cover every side. For a doorway, set a bar between two poles: the part under it can stay open.' : 'There is no side to cover yet: join two posts with a beam first.';
   if (!J.stands) return 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.';
   if (!J.F.faces.length) return posts.length > 1 ? 'Join the tops of two posts: drag from one light dot to another.' : 'Set a second post, or drag from the top of the first to the ground.';
-  if (!cov) return 'It stands. Build on, or press the cover button and tap the sides.';
+  if (!cov) return 'It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.';
   if (J.rain < .6 && st !== 'yes') return 'The rain still comes in: press Cover every side.';
   if (st === 'yes') return d.ext ? 'Press the hammer to add this on.' : 'The council agreed. Press the hammer to choose where it goes.'; if (st === 'better') return 'The council wants a better one: change something, then bring it again.';
   return d.ready ? 'It will be talked over at the next council, by the fire.' : 'Bring it to the council with the button at the bottom.'; }

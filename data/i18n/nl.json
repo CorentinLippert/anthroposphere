@@ -5106,7 +5106,6 @@
 "Drag a light dot: every piece that ends there comes along.": "Sleep een lichte stip: alle stukken die daar samenkomen gaan mee.",
 "Drag along the ground, from one end of the bent sapling to the other.": "Sleep over de grond, van het ene eind van de boog naar het andere.",
 "It cannot lie on the ground.": "Dit punt kan niet op de grond liggen.",
-"It stands. Build on, or press the cover button and tap the sides.": "Het staat. Bouw verder, of druk op “Bedekken” en tik op de kanten.",
 "Join the tops of two posts: drag from one light dot to another.": "Verbind de toppen van twee palen: sleep van de ene lichte stip naar de andere.",
 "Press on one of the light dots and drag it.": "Druk op een lichte stip en versleep die.",
 "Tap a joint to lash it: it then holds better in a storm.": "Tik op een verbinding om ze te binden: ze houdt dan beter in een storm.",
@@ -5666,7 +5665,8 @@
 "as many layers as it takes to keep the rain out": "zoveel lagen als nodig zijn om de regen buiten te houden",
 "There are enough layers.": "Er zijn genoeg lagen.",
 "The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.": "De regen komt nog binnen, dus niemand zou er droog slapen. Bedek eerst alle kanten, of druk nog eens om het toch aan de raad te vragen.",
-"Tap a side to cover it, or press Cover every side. Drag to turn to the other sides.": "Tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Sleep om de andere kanten te zien.",
 "The rain still comes in: press Cover every side.": "De regen komt nog binnen: druk op Alle kanten bedekken.",
-"Nobody would sleep dry in it yet": "Niemand zou er al droog in slapen"
+"Nobody would sleep dry in it yet": "Niemand zou er al droog in slapen",
+"It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.": "Het staat, maar er zijn nog geen wanden: die breng je zelf aan. Druk op “Bedekken” en tik op elke kant, of bouw verder.",
+"You put the walls on: tap a side to cover it, or press Cover every side. For a doorway, set a bar between two poles: the part under it can stay open.": "Je brengt de wanden zelf aan: tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Voor een ingang zet je een dwarslat tussen twee palen: het deel eronder kan open blijven."
 }

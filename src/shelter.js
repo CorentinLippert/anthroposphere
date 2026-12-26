@@ -85,14 +85,31 @@ function shFrame(d, caps) {
     if (hs.some(c => c !== a && c !== b && (() => { const mc = hmid(c), t = ((mc[0] - ma[0]) * (mb[0] - ma[0]) + (mc[1] - ma[1]) * (mb[1] - ma[1])) / ((mb[0] - ma[0]) ** 2 + (mb[1] - ma[1]) ** 2 || 1); return t > .05 && t < .95 && Math.abs(hdir(c) - hdir(a)) % Math.PI < .5; })())) continue; // only next neighbours
     const flip = Math.cos(hdir(a) - hdir(b)) < 0, B = f => shHoopPt(b, flip ? 1 - f : f);
     for (let s = 0; s < 4; s++) { const f0 = s / 4, f1 = (s + 1) / 4; faces.push({ key: 'h' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id) + ':' + s, pts: [shHoopPt(a, f0), shHoopPt(a, f1), B(f1), B(f0)] }); } }
+  shSplit(faces, air);
   for (const f of faces) { const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
-    f.area = nl / 2 * (p.length === 4 ? 2 : 1); f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
+    f.area = p.length === 4 ? nl / 2 + shTri(p[1], p[2], p[3]) : nl / 2; f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
     f.proj = shArea(p.map(q => [q[0], q[1]])); f.base = p.filter(q => q[2] < .2).map(q => [q[0], q[1]]);
     f.mid = [0, 1, 2].map(k => p.reduce((a, q) => a + q[k], 0) / p.length); f.hmax = Math.max(...p.map(q => q[2])); }
   for (const f of faces) f.over = faces.filter(g => g !== f && g.mid[2] > f.mid[2] + .15 && f.slope < 1.2 && g.proj > .1 && f.proj > .1 && shInside([f.mid[0], f.mid[1]], shHull(g.pts))); // a ceiling: what lies under another roof
   return { stand, why, faces, cl, top };
 }
+const shTri = (a, b, c) => { const u = [0, 1, 2].map(k => b[k] - a[k]), v = [0, 1, 2].map(k => c[k] - a[k]); return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2; };
+// a bar that runs across a side, from one of its edges to the other, cuts it in two: each part is covered or left open by itself, so a
+// doorway can stay open under a covered top. The lowest part keeps the key of the whole side; the part above a bar is called key+bar
+function shSplit(faces, bars) { const mid = q => [0, 1, 2].map(k => q.reduce((a, v) => a + v[k], 0) / q.length);
+  const big = f => shTri(...f.pts) + (f.pts[3] ? shTri(f.pts[0], f.pts[2], f.pts[3]) : 0);
+  for (const f of faces.slice().sort((a, b) => big(b) - big(a))) { if (f.key[0] === 'h' || !faces.includes(f)) continue; const p = f.pts, L = [p[0], p[p.length - 1]], Q = [p[1], p[2]], at = ([a, b], t) => [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t), cuts = [];
+    for (const s of bars) { let c = null; for (const [u, v] of [[s.lo, s.hi], [s.hi, s.lo]]) { const l = shSegDist(u, ...L), r = shSegDist(v, ...Q); if (l[0] < .15 && r[0] < .15 && (!c || l[0] + r[0] < c.d)) c = { id: s.p.id, l: l[1], r: r[1], d: l[0] + r[0] }; } if (c && Math.min(c.l, c.r) > .08 && Math.max(c.l, c.r) < .92) cuts.push(c); }
+    cuts.sort((a, b) => a.l + a.r - b.l - b.r); const use = []; for (const c of cuts) { const q = use[use.length - 1]; if (!q || (c.l > q.l + .06 && c.r > q.r + .06)) use.push(c); }
+    if (!use.length) continue; f.pts = [p[0], p[1], at(Q, use[0].r), at(L, use[0].l)];
+    const twin = pts => { const m = mid(pts), i = faces.findIndex(g => g !== f && g.pts.length === pts.length && shD3(mid(g.pts), m) < .15); return i < 0 ? null : faces.splice(i, 1)[0].key; }; twin(f.pts); // between two rafters the same piece may have been found already
+    const mine = [f];    let under = f.key; use.forEach((c, i) => { const n = use[i + 1], low = [at(L, c.l), at(Q, c.r)], pts = n ? [...low, at(Q, n.r), at(L, n.l)] : p.length === 4 ? [...low, p[2], p[3]] : [...low, p[2]], key = twin(pts) || f.key + '+' + c.id; mine.push({ key, under, root: f.key, pts }); under = key; });
+    for (let i = faces.length - 1; i >= 0; i--) if (faces[i] === f || (faces[i].key[0] === 'q' && faces[i].pts.every(q => shSegDist(q, ...L)[0] < .12 || shSegDist(q, ...Q)[0] < .12))) faces.splice(i, 1); // odd pieces across the same side would lie double
+    faces.push(...mine); } }
+// a new bar across a covered side leaves the cover on both parts: says which new part takes over from which old one
+function shParted(was, now, caps) { const old = new Set(shFrame({ parts: was }, caps).faces.map(f => f.key)), from = {}; for (const f of shFrame({ parts: now }, caps).faces) if (f.under && !old.has(f.key)) { const k = from[f.under] || f.under; if (old.has(k)) from[f.key] = k; } return from; }
+function shCarry(from, ...maps) { for (const k in from) for (const m of maps) if (m && m[from[k]] != null && (!m[k] || !m[k].length)) m[k] = Array.isArray(m[from[k]]) ? m[from[k]].slice() : m[from[k]]; }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
 function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / (coverOf(m).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
 const SH_LAYERS = 5; // the most layers one side takes: enough for thatch on a nearly flat roof
