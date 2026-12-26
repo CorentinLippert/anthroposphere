@@ -5661,5 +5661,9 @@
 "smokehouse": "fumoir",
 "stone store": "réserve de pierres",
 "hide house": "maison des peaux",
-"healers' house": "maison des guérisseurs"
+"healers' house": "maison des guérisseurs",
+"In the cave": "Dans la grotte",
+"{} people sleep here": "{} personnes dorment ici",
+"1 person sleeps here": "1 personne dort ici",
+"{} brought back {} {} in {} loads.": "{} a rapporté {} {} en {} voyages."
 }

@@ -28,6 +28,7 @@ function workSpot(b, p) {
   return [cx + .5, cy + .5];
 }
 // A calm walk covers a bit less than one body height a second. Faster game speeds hurry it along, and the pauses with it.
+const SIT_T = .7; // seconds to sit down or get up
 const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
   const b = R.band; if (!b || b.gone) return; assignRoles(b);
@@ -39,7 +40,9 @@ function stepPeople(dt) {
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     const walk = WALK * rush * (.9 + hash2(p.id, 28, 1) * .2); // everybody has a pace of their own
     v.t -= dt * rush;
-    const goRaw = (tx, ty, sp) => { const dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy); if (d < .05) return true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    if (moving) v.mv = v.up = false; // mv: really walking this moment; up: getting to their feet first
+    const goRaw = (gx, gy, sp) => { if (Math.hypot(gx - v.x, gy - v.y) < .05) return true; if (!(sp > 0)) return false; if (v.sitA > 0) { v.sitA -= dt * rush / SIT_T; v.up = true; return false; }
+      const [tx, ty] = b.trek ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
     if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
@@ -52,12 +55,12 @@ function stepPeople(dt) {
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
     if (v.carry === 'build' || v.carry === 'trek') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
-      if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 4 + Math.random() * 6; const [fx, fy] = firePos(); v.tx = fx + (Math.random() - .5) * 2.4; v.ty = fy + (Math.random() - .5) * 2.4; }
+      if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 4 + Math.random() * 6; const [fx, fy] = firePos(); [v.tx, v.ty] = caveOff(b, fx + (Math.random() - .5) * 2.4, fy + (Math.random() - .5) * 2.4); }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
     }
     if (p.role === 'craft' || p.role === 'fire' || p.role === 'idle') {
       if (v.st === 'stroll') { if (!moving || goTo(v.tx, v.ty, walk * .6)) { if (v.t <= 0) v.st = 'back'; } return; }
-      if (goTo(seat[0], seat[1], walk) || !moving) { v.st = p.role === 'idle' ? 'rest' : 'work'; if (p.role === 'idle' && v.t <= 0 && Math.random() < .3) { v.st = 'stroll'; v.t = 3; v.tx = seat[0] + (Math.random() - .5) * 2; v.ty = seat[1] + (Math.random() - .5) * 2; } else if (v.t <= 0) v.t = 3 + Math.random() * 4; }
+      if (goTo(seat[0], seat[1], walk) || !moving) { v.st = p.role === 'idle' ? 'rest' : 'work'; if (p.role === 'idle' && v.t <= 0 && Math.random() < .3) { v.st = 'stroll'; v.t = 3; [v.tx, v.ty] = caveOff(b, seat[0] + (Math.random() - .5) * 2, seat[1] + (Math.random() - .5) * 2); } else if (v.t <= 0) v.t = 3 + Math.random() * 4; }
       return;
     }
     // workers who go out: go → work → back → rest
@@ -66,6 +69,8 @@ function stepPeople(dt) {
     if (v.st === 'work') { if (v.t <= 0) { v.st = 'back'; v.carry = p.role; } return; }
     if (v.st === 'back') { const to = v.carry && dropSpot(b, p) || seat; if (moving && goTo(to[0], to[1], walk * .85)) { if (v.carry) carryHome(b, p); v.st = 'rest'; v.carry = null; v.t = 3 + Math.random() * 5; } }
   });
+  if (moving) for (const p of b.people) { const v = p.v; if (v.mv || v.up || !v.low) { if (!v.up) v.sitA = 0; continue; } // low: the pose they want is a sitting one (drawPerson)
+    v.sitA = Math.min(1, (v.sitA || 0) + dt * rush / SIT_T); const [fx, fy] = firePos(), s = fx - v.x - fy + v.y; if (Math.hypot(fx - v.x, fy - v.y) < .6 && Math.abs(s) > .03) v.dir = s > 0 ? 1 : -1; } // they sit facing the fire
 }
 function personLook(b, p, k) {
   const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
@@ -102,12 +107,14 @@ function drawPerson(g, p, t) {
   else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
   else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
   if (p.role === 'order' && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
+  // nobody slides along the ground: whoever moves walks, and sitting down or getting up takes a moment
+  if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // the picture for this moment, and where its hands, shoulders and head are
   const way = v.carry && v.carry !== 'build' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b) : null, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
   const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || v.carry === 'build'; let fr = 'stand', bob = 0;
   if (pose === 'walk' || pose === 'run') fr = (full ? 'hold' : 'walk') + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4;
-  else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
+  else if (pose === 'crouch') fr = 'benda'; else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
   else if (pose === 'heave' || pose === 'reach') { fr = 'push'; bob = Math.sin(tt * 3) * s * .04; } else if (pose === 'throw' || pose === 'spear') fr = two('throw', (tt * .7) % 1 > .72);
   else if (pose === 'sit') fr = 'sit'; else if (pose === 'knap') fr = two('knap', Math.sin(tt * 7) > 0); else if (pose === 'drill') fr = two('knap', Math.sin(tt * 12) > 0); else if (full) fr = 'hold0';
   const sit = pose === 'sit' || pose === 'knap' || pose === 'drill', thr = pose === 'throw' || pose === 'spear';
@@ -149,12 +156,14 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
   if (o.kind === 'build') { stepBuilder(b, p, v, seat, goTo, walk * (p.age >= 55 ? .85 : 1)); return; }
   const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
   const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
-  const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.mat ? 'gather' : null; p.fetch = o.mat; if (goTo(seat[0], seat[1], sp * .9)) { const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); moment(R, b, p, 'news', `${nameOf(R, p)} is back`, t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };
+  const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.got ? 'gather' : null; p.fetch = o.mat; const to = v.carry && dropSpot(b, p, o.mat) || seat; if (goTo(to[0], to[1], sp * .9)) {
+    const L = orderLoad(R, b, p); if (L && L.n > 0) floatOver(b, L.k, `+${Math.round(L.n)}`); if (L && L.again) { o.st = 'start'; v.st = 'ord'; v.carry = null; v.wait = 1; return; } // and off again for the next armful
+    const t = deliverOrder(R, b, p); if (t) { msg(R, t, 'info'); moment(R, b, p, 'news', `${nameOf(R, p)} is back`, t); } v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; } };
   if (o.kind === 'go' || o.kind === 'gather') {
-    if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : 3 + 6 / (1 + aptScore(p, 'gather')); } return; }
+    if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.opose = 'walk'; const [tx, ty] = centre(o.idx); if (goTo(tx, ty, sp)) { o.st = 'work'; o.t = o.kind === 'go' ? 4 : (4 + 10 / (1 + aptScore(p, 'gather'))) / Math.max(.2, handSlow(b, o.mat)); } return; }
     if (o.st === 'work') { o.t -= dt; const forest = o.mat && GATHER[o.mat] && (GATHER[o.mat].src === 'forest' || GATHER[o.mat].src === 'conifer');
       v.opose = o.kind === 'go' ? 'stand' : forest && o.mat !== 'stick' ? 'chop' : 'bend'; v.st = 'work';
-      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else o.st = 'home'; } return; }
+      if (o.t <= 0) { if (o.kind === 'go') { o.st = 'stay'; const t = deliverOrderLook(p); if (t) moment(R, b, p, 'news', `News from ${nameOf(R, p)}`, t); } else { o.st = 'home'; o.got = true; } } return; }
     if (o.st === 'stay') { v.opose = 'stand'; if (R.day - o.day > TICKS_PER_DAY * 2) o.st = 'home'; return; } // they wait there until you call them back or give a new order
     if (o.st === 'home') { v.st = 'oret'; home(); }
     return;
