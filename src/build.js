@@ -53,7 +53,8 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
     if (p.k === 'tie') { add({ t: 'part', p, w, ph: 4, need: ties++ % 3 ? {} : { tie: 1 } }); continue; } // one length of cord lashes three joints
     const onRidge = (p.k === 'pole' || p.k === 'log') && p.ap && ridges.some(r => shSegDist(p.ap, r.a, r.b)[0] < .4);
     add({ t: 'part', p, w, ph: p.k === 'ridge' ? 2 + Math.min(.9, Math.min(p.a[2], p.b[2]) * .2) : onRidge ? 3 : 1, need: { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } }); }
-  F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = ((from.cov || {})[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / coverOf(L[k]).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
+  const laid = Object.assign({}, from.cov); if (has.size) shCarry(shParted(from.parts, d.parts, caps), laid);
+  F.faces.slice().sort((a, c) => a.mid[2] - c.mid[2]).forEach(f => { const L = (d.cov || {})[f.key] || [], n0 = (laid[f.key] || []).length; for (let k = n0; k < L.length; k++) { const n = Math.max(1, Math.ceil(f.area / coverOf(L[k]).area)); add({ t: 'cov', key: f.key, m: L[k], n, w: .2 * n, ph: 5 + k, need: { [L[k]]: n } }); } });
   (d.fits || []).slice((from.fits || []).length).forEach(f => { const T = fitOf(f.f); if (T) add({ t: 'fit', f, w: T.work, ph: 10, need: Object.assign({}, T.need) }); });
   return out.sort((a, c) => a.ph - c.ph); }
 // what mending takes: only the open or worn faces (all of them, or the ones asked for), and poles that fell
@@ -143,7 +144,7 @@ function sbWork(R, b) {
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
-  if (t.t === 'part') s.parts.push(t.p); else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
+  if (t.t === 'part') { const was = s.parts.slice(); s.parts.push(t.p); if (t.p.k === 'ridge' && Object.keys(s.cov).length) shCarry(shParted(was, s.parts, b.caps), s.cov, s.fc); } else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {

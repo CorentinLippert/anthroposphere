@@ -27,14 +27,14 @@ function takeFood(b, c, rotFirst) {
   const took = c - Math.max(0, left); b.foodC -= took; b.C -= took; return took;
 }
 const GATHER = { // what one gatherer could bring back in a long day beside the source (times GATHER_PACE each tick), where it comes from, and what it needs
-  stick:  { rate: 10, src: 'forest', need: null },
+  stick:  { rate: 8, src: 'forest', need: null },
   pole:   { rate: 2, src: 'forest', need: { cut: 15 }, slow: .4 },
   log:    { rate: .5, src: 'forest', need: { chop: 30 } },
-  pebble: { rate: 12, src: 'stony', need: null },
+  pebble: { rate: 6, src: 'stony', need: null },
   flint:  { rate: 3, src: 'flint', need: null },
-  grass:  { rate: 12, src: 'open', need: null, season: 'dry' },
+  grass:  { rate: 7, src: 'open', need: null, season: 'dry' },
   bark:   { rate: 5, src: 'forest', need: { cut: 10 }, slow: .3 },
-  reed:   { rate: 10, src: 'wet', need: null },
+  reed:   { rate: 7, src: 'wet', need: null },
   clay:   { rate: 4, src: 'clay', need: { dig: 25 } },
   resin:  { rate: 2, src: 'conifer', need: { cut: 10 }, slow: .4 },
   seeds:  { rate: 4, src: 'open', need: null, season: 'seed' },

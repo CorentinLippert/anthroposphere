@@ -3,7 +3,10 @@
 // kind of worker is bringing, until one of them reaches camp: only then does the heap grow and a "+3" show.
 const HAUL_LATE = 24; // ticks: whatever nobody was seen carrying by then is simply there
 function haulAdd(R, b, role, k, n) { if (!(n > 0)) return; const h = b.haul || (b.haul = {}), r = h[role] || (h[role] = { t: R.day, it: {} }); r.it[k] = (r.it[k] || 0) + n; }
-function haulTake(b, role) { const r = b.haul && b.haul[role]; if (!r) return null; delete b.haul[role]; return r.it; }
+// one person's load out of it: no more than room(k) of anything; the rest is still on its way with the others
+function haulTake(b, role, room) { const r = b.haul && b.haul[role]; if (!r) return null; const it = {}; let left = 0;
+  for (const k in r.it) { const n = room ? Math.min(r.it[k], room(k)) : r.it[k]; it[k] = n; r.it[k] -= n; if (r.it[k] <= n * .05) { it[k] += r.it[k]; delete r.it[k]; } else left++; }
+  if (!left) delete b.haul[role]; return it; }
 function haulStep(R, b) { for (const k in b.haul || {}) if (R.day - b.haul[k].t > HAUL_LATE || b.trek) delete b.haul[k]; }
 // what lies at camp for all to see: the stock, less what is still on somebody's back
 function heapOf(b, k) { let n = b.items[k] || 0; for (const r in b.haul || {}) n -= b.haul[r].it[k] || 0; return Math.max(0, n); }

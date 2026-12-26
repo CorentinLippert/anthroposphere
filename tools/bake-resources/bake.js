@@ -81,6 +81,26 @@ SZ.forEach((n, q) => {
   A['h_coil_' + q] = () => { const c = [1, 2, 3, 4][q]; for (let j = 0; j < c; j++) for (let k = 0; k < 4; k++) { const m = put(new THREE.TorusGeometry(.045 + rr(-.004, .004), .008, 7, 22), pick(['#d9c39a', '#c5ab7e', '#e6d6b4'])); m.rotation.x = Math.PI / 2 + rr(-.08, .08); m.position.set((j % 2) * .11 - .05 * (c > 1), .009 + k * .013, (j >> 1) * .11 - .03); } };
   A['h_mat_' + q] = () => { const R = [.09, .13, .17, .21][q]; for (let i = 0; i < 9; i++) { const a = i / 9 * 6.283; leaf(V(Math.cos(a) * R * .1, .006 + (i % 2) * .005, Math.sin(a) * R * .1), V(Math.cos(a), .06, Math.sin(a)), R * 1.05, R * .75, pick(['#5f8f3c', '#6fa048', '#527f34'])); } };
 });
+// ---- a cave: an outcrop of layered rock with a real opening towards the viewer. It stands with its foot at the origin and reaches back from there.
+A.cave = () => {
+  const g = new THREE.Group(), K = G; K.add(g); G = g; g.rotation.y = Math.PI / 4; // local x: right on screen, z: towards the viewer
+  const n3 = (x, y, z) => Math.sin(x * 7.1 + 1.3) * Math.sin(y * 6.3 + z * 4.1 + .4) * .5 + Math.sin(x * 13.7 + z * 11.3 + 2) * Math.sin(y * 15.1 + .9) * .25;
+  const MX = -.02, MW = .25, MH = .44, inMouth = (x, y, k = 1) => y < MH * k && Math.abs(x - MX) < MW * k * Math.sqrt(Math.max(0, 1 - Math.pow(y / (MH * k), 2.6))) * (1 + .1 * Math.sin(y * 21));
+  const geo = new THREE.IcosahedronGeometry(1, 13), p = geo.attributes.position, keep = [], q = [];
+  for (let i = 0; i < p.count; i++) { let x = p.getX(i), y = p.getY(i), z = p.getZ(i); const w = 1 + .16 * n3(x, y, z) + .05 * Math.sign(Math.sin(y * 17 + x * 2)); // ledges
+    x = Math.sign(x) * Math.pow(Math.abs(x), .86) * .64 * w + .1 * y; const h = Math.max(-.02, y) * (.7 + .09 * Math.sin(x * 5 + 1.1)) * w; z = Math.sign(z) * Math.pow(Math.abs(z), .7) * .4 * w - .43; q.push([x, h, z]); }
+  for (let i = 0; i < p.count; i += 3) { const T = [q[i], q[i + 1], q[i + 2]], c = [0, 1, 2].map(k => (T[0][k] + T[1][k] + T[2][k]) / 3); if (c[2] > -.43 && inMouth(c[0], c[1])) continue; keep.push(T); }
+  const tone = ['#9b9486', '#8b8477', '#a8a192', '#7d776b'], by = tone.map(() => []); for (const T of keep) { const y = (T[0][1] + T[1][1] + T[2][1]) / 3, x = T[0][0]; by[Math.floor(Math.abs(Math.sin(Math.floor(y * 11 + x * 1.3) * 5.3)) * 3.99)].push(...T.flat()); }
+  by.forEach((a, i) => { const b = new THREE.BufferGeometry(); b.setAttribute('position', new THREE.Float32BufferAttribute(a, 3)); b.computeVertexNormals(); put(b, tone[i]); });
+  const dark = (geo2, c) => { const m = new THREE.Mesh(geo2, new THREE.MeshBasicMaterial({ color: c, side: THREE.DoubleSide })); G.add(m); return m; };
+  // the hollow behind the opening: walls that lose the light, a floor of trodden earth
+  for (let k = 0; k < 7; k++) { const t = k / 6, s = new THREE.Shape(), r = 1.08 - t * .22; s.moveTo(MX + MW * r, -.05); for (let j = 0; j <= 24; j++) { const a = Math.PI * j / 24; s.lineTo(MX + Math.cos(a) * MW * r, Math.sin(a) * MH * r); } s.lineTo(MX - MW * r, -.05); const o = new THREE.Path(), r2 = r - .1; for (let j = 0; j <= 24; j++) { const a = Math.PI * j / 24; o[j ? 'lineTo' : 'moveTo'](MX + Math.cos(a) * MW * r2, Math.sin(a) * MH * r2); } if (k < 6) s.holes.push(o); const m = dark(new THREE.ShapeGeometry(s), ['#4a4338', '#39332a', '#2b2620', '#211c17', '#1a1612', '#15110e', '#110d0a'][k]); m.position.z = -.15 - k * .03; }
+  const fl = dark(new THREE.PlaneGeometry(MW * 2.1, .3), '#3a2f23'); fl.rotation.x = -Math.PI / 2; fl.position.set(MX, .004, -.2);
+  // broken blocks beside the opening and at the foot, moss and grass on the ledges
+  for (const [x, y, z, r] of [[-.31, .05, .0, .1], [-.27, .16, -.03, .075], [.27, .05, .0, .095], [.31, .17, -.05, .08], [-.5, .04, -.05, .09], [.5, .05, -.08, .11], [.62, .03, -.2, .07], [-.62, .03, -.2, .08], [.4, .02, .05, .045], [-.41, .015, .06, .035]]) rock(x, y, z, r, pick(tone), rr(.75, .95));
+  const top = (x, z) => { let h = 0; for (const T of keep) { const c = T[0]; if (Math.abs(c[0] - x) < .05 && Math.abs(c[2] - z) < .05) h = Math.max(h, c[1]); } return h; };
+  for (let i = 0; i < 26; i++) { const x = rr(-.5, .52), z = rr(-.7, -.2), y = top(x, z); if (y < .3) continue; const m = ball(x, y - .012, z, rr(.02, .05), pick(['#7d8a55', '#6f7f4a', '#87915f']), .14); m.scale.x = 1.4; m.position.y += .008; for (let k = 0; k < 5; k++) blade(x + rr(-.04, .04), z + rr(-.03, .03), rr(.05, .1), rr(0, 6.3), .7, .007, pick(['#86ac4e', '#74993f', '#9abd5e']), y); }
+  G = K; };
 // ---- pieces of food, laid on the leaves one by one
 A.f_roots = () => { for (let i = 0; i < 3; i++) { const z = (i - 1) * .024, m = ball(0, .015, z, .015, pick(['#c98f5a', '#b57a48', '#d8a26c']), .95); m.scale.x = 2.1; rod(V(-.028, .014, z), V(-.062, .008, z + rr(-.01, .01)), .007, .001, '#b57a48'); rod(V(.028, .016, z), V(.05, .024, z), .004, .003, '#8fae5a'); } };
 A.f_greens = () => { for (let i = 0; i < 6; i++) leaf(V(0, .01 + i * .003, 0), V(Math.cos(i * 1.1), .35, Math.sin(i * 1.1)), .055, .026, pick(['#86bd50', '#a0d066', '#6fa342'])); };
@@ -156,12 +176,12 @@ A.i_gem = () => { vein(0); for (let i = 0; i < 14; i++) { const a = rr(.0, 1.7),
 window.names = Object.keys(A);
 let renderer = null;
 window.bake = (name, seed) => {
-  rs = seed * 7919 + 13; const W = Math.round(PPZ * 2.2), H = W; if (!renderer) { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setSize(W, H); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; }
+  rs = seed * 7919 + 13; const W = Math.round(PPZ * (name === 'cave' ? 3 : 2.2)), H = W; if (!renderer) { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); renderer.setClearColor(0, 0); renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; } renderer.setSize(W, H);
   const scene = new THREE.Scene(); G = new THREE.Group(); scene.add(G); A[name]();
   const gr = new THREE.Mesh(new THREE.PlaneGeometry(4, 4), new THREE.ShadowMaterial({ opacity: .3, color: 0x14200c })); gr.rotation.x = -Math.PI / 2; gr.receiveShadow = true; if (!name.startsWith('i_')) scene.add(gr);
   const ppu = PPZ / Math.SQRT1_2, hw = W / ppu / 2, cam = new THREE.OrthographicCamera(-hw, hw, hw, -hw, .1, 40), el = Math.PI / 6, az = Math.PI / 4, c = V(0, .3, 0); // one tile along u moves PPZ right and half that down
   cam.position.set(c.x + Math.cos(el) * Math.sin(az) * 10, c.y + Math.sin(el) * 10, c.z + Math.cos(el) * Math.cos(az) * 10); cam.lookAt(c); cam.updateMatrixWorld(); cam.updateProjectionMatrix();
-  scene.add(new THREE.HemisphereLight(0xe6f0ff, 0x5a6040, 1.7)); const sun = new THREE.DirectionalLight(0xfff2d8, 2.2); sun.position.set(-3, 5.5, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = s.bottom = -1; s.right = s.top = 1; s.near = 1; s.far = 12; sun.shadow.bias = -.0015; sun.shadow.normalBias = .004; sun.shadow.radius = 3; scene.add(sun);
+  scene.add(new THREE.HemisphereLight(0xe6f0ff, 0x5a6040, 1.7)); const sun = new THREE.DirectionalLight(0xfff2d8, 2.2); sun.position.set(-3, 5.5, 2); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); const s = sun.shadow.camera; s.left = s.bottom = name === 'cave' ? -1.6 : -1; s.right = s.top = -s.left; s.near = 1; s.far = 12; sun.shadow.bias = -.0015; sun.shadow.normalBias = .004; sun.shadow.radius = 3; scene.add(sun);
   renderer.render(scene, cam); const url = renderer.domElement.toDataURL('image/png'), p = V(0, 0, 0).project(cam);
   G.traverse(m => m.geometry && m.geometry.dispose()); return { url, bx: (p.x + 1) / 2 * W, by: (1 - p.y) / 2 * H };
 };
