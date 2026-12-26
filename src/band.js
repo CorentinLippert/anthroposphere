@@ -243,9 +243,9 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   hungerShift(b, n - sum); sum = Object.values(b.jobs).reduce((a, v) => a + v, 0);
-  const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
-  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && p.ord.kind === 'build').length); // builders are at the shelter
-  if (typeof projStep === 'function') projStep(R, b, projHands);
+  if (typeof workStep === 'function') workStep(R, b); // the great works
+  sum = Object.values(b.jobs).reduce((a, v) => a + v, 0);
+  const idle = Math.max(0, n - sum - b.people.filter(p => p.ord && (p.ord.kind === 'build' || p.ord.kind === 'work')).length); // builders are at the shelter or at the great work
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
@@ -269,7 +269,7 @@ function bandStep(R, planet) {
   for (const fp of workersOf(b, 'forage')) {
     const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
     if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
-    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
+    let got = 0, want = .0013 * seasonF * contain * digB * waterF * skyBonus(R, b) * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
     if (mySpots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp (or in their own area)
       for (let t = 0; t < 6 && got < want && mySpots.length; t++) {
         const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;

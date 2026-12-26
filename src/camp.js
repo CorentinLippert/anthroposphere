@@ -10,6 +10,7 @@ function campClear(i) {
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
   near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
+  for (const P of b.projects || []) if (P.state === 'yes' && Math.abs(P.x - x - .5) < 5 && Math.abs(P.y - y - .5) < 5) out.push([P.x - x, P.y - y, GW.rad * GW.m * 1.05]); // open sky over a great work
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   for (const o of R.others || []) if (o.pop > 0 && !o.trek) near(o.camp, 1.2); // the other peoples clear their ground too
   return out.length ? out : null;

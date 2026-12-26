@@ -22,7 +22,7 @@ function selectVillager(p) {
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
-  const b = villB(); if (!b) return false; if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
+  const b = villB(); if (!b) return false; if (ui.wkPlace) { wkPlaceTo(...groundAt(e)); return true; } if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
   if (ui.vPick && p) { if (t < 0) return true; const k = ui.vPick; ui.vPick = null;
     if (k === 'go') orderTo(p, { kind: 'go', idx: t });
     if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
@@ -32,18 +32,20 @@ function villClick(e, t) {
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
+  const wk = wkAtScreen(mx, my); if (wk) { openProj(wk.P.id); proj.sel = wk.e.id; if (wk.e.st === 2) proj.tab = 'plan'; renderProj(); return true; }
   const hp = heapAtScreen(mx, my); if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
+map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place || ui.wkPlace) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
     add(`Watch ${nm}`, () => { selectVillager(q); ui.watch = true; if (cam.z < CLOSE_Z) closeUp(true); });
     if (q.age >= 12) add('Send to rest by the fire', () => { selectVillager(q); orderTo(q, { kind: 'rest', idx: -1 }); }, q.health >= .95 ? 'not hurt or ill' : '');
     if (q.age >= 12 && b.shBuild && !(q.ord && q.ord.kind === 'build')) add('Help to build the shelter', () => { toast(sbAdd(R, b, q) || `${nm} comes to help.`); refreshBuild(true); });
+    if (q.age >= 12 && typeof workActive === 'function' && workActive(R, b) && !(q.ord && q.ord.kind === 'work')) add('Help with the great work', () => { wkPick(b, workActive(R, b), q, true); toast(`${nm} goes out to the great work.`); });
     if (q.ord) add('Call back', () => { selectVillager(q); callBack(q); });
     if (p && p !== q && p.age >= 12) { const best = Object.keys(q.xp || {}).sort((x, y) => q.xp[y] - q.xp[x])[0]; if (best && q.xp[best] > 3) add(`${nameOf(R, p)}: learn ${DISC[best].name.toLowerCase()} from ${nm}`, () => orderTo(p, { kind: 'learn', idx: -1, master: q.id, disc: best })); } }
   if (t >= 0 && !q) {
@@ -80,7 +82,7 @@ function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrde
   toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
   if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
   ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
-function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') o.st = 'home'; else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else endOrder(R, b, p); ui._vSig = null; renderVill(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') o.st = 'home'; else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'work') { const P = wkById(b, o.work); if (P) wkPick(b, P, p, false); else endOrder(R, b, p); } else if (o.kind === 'visit') envoyCall(b, o.trip); else endOrder(R, b, p); ui._vSig = null; renderVill(true); }
 // the camera follows the watched person
 function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
   const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
@@ -137,6 +139,7 @@ function doingText(b, p) {
     if (o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); return `Learning ${DISC[o.disc].name.toLowerCase()} beside ${m ? nameOf(R, m) : 'a master'}`; }
     if (o.kind === 'visit') return envoyDoing(b, p);
     if (o.kind === 'rest') return 'Resting by the fire to heal';
+    if (o.kind === 'work') return workDoing(b, p, v);
     if (o.kind === 'build') { const B = b.shBuild, s = B && sbById(b, B.uid), t = s && B.hand[p.id] && s.todo[B.hand[p.id].i]; return !t ? 'Waiting at the shelter for the next piece' : v.bs === 'pile' ? 'Fetching material from the pile' : v.carry ? 'Carrying it to the shelter' : { level: 'Digging the floor flat', cov: 'Laying covers on the shelter', patch: 'Mending an open side', fit: 'Setting things up inside', raise: 'Raising a fallen pole', part: t.p && t.p.k === 'tie' ? 'Lashing the tops together' : 'Raising a pole' }[t.t]; } }
   if (p.role === 'child') return 'Playing near the camp';
   const st = v.st, job = { forage: ['foraging for food', 'Walking out to forage', 'Bringing food home'], hunt: ['hunting', 'Following the herd', 'Bringing back the kill'], fish: ['fishing in the shallows', 'Walking to the water', 'Bringing fish home'], gather: [p.fetch ? 'gathering ' + itemName(p.fetch).toLowerCase() : 'gathering', 'Walking out to gather', 'Carrying things back to camp'], craft: ['making things by the fire', 'Going to the work place', 'Back at camp'], fire: [b.fire.lit ? 'tending the fire' : 'trying to make fire', 'Going to the hearth', 'Back at the hearth'] }[p.role];
@@ -187,7 +190,7 @@ function renderVill(force) {
   <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
   ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Own will</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
   ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>${p.area ? `<p class="note">Works ${pr('their')} own area, ${Math.round(dist(R, p.area.c, b.camp) * 100)} m ${typeof dirName === 'function' && p.area.c !== b.camp ? dirName(R, b.camp, p.area.c) + ' ' : ''}of camp. <a href="#" id="vArea">Stop</a></p>` : ''}` : ''}
-  <p class="note">${(p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
+  <p class="note">${(p.ord && p.ord.kind === 'work' ? '{n} works on something that will outlive {them}. Call {them} back at any time.' : p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
   ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>

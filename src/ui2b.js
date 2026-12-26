@@ -404,7 +404,7 @@ function drawIso(now) {
     g.fillStyle = 'rgba(8,12,10,.5)'; g.fill(dim); g.fillStyle = '#0b100d'; g.fill(dark); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
-  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t);
+  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawWorkPlacing(g, z);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
@@ -467,7 +467,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) drawKilnMap(g, k, cx, cy, z, t);
-  if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') drawProjMap(g, P, cx, cy, z);
+  if (b && b.projects) for (const P of b.projects) if (typeof drawProjMap === 'function') drawProjMap(g, P, i, z, t);
 }
 function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side of the hearth; it glows for a day after a firing
   const [px, py] = tp(cx, cy, z, .78, .3), s = z * .16, S = k.spec, col = S.wall === 'clay' || S.top !== 'none' ? '#9a6a48' : '#8f8c84';
@@ -523,7 +523,7 @@ map.addEventListener('pointermove', e => {
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => srcTipAt(e, -1));
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && !ui.wkPlace && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, 160), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -543,7 +543,7 @@ function setLegend() {
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if ($('proj').classList.contains('on')) closeProj(); else if (ui.wkPlace) wkPlaceEnd(); else if (ui.place) endPlacing(); else setTool('inspect'); } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
 // ------------------------------------------------------------- panels
@@ -704,7 +704,7 @@ function refreshTalk(force) {
   if ($('cMake')) $('cMake').onclick = () => openMake();
   el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
   $('cMiniB').onclick = () => openLab(); requestAnimationFrame(() => $('cMini') && drawCircleScene($('cMini'), b));
-  $('cLab').onclick = () => openLab(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); }); if ($('cProj')) $('cProj').onclick = () => openProj();
+  $('cLab').onclick = () => openLab(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); });
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });

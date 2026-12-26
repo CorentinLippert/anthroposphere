@@ -113,7 +113,7 @@ function syncPins(b) {
 // ---- direct orders. The walking happens in the view (people.js); the effects are here.
 // kinds: go (walk to a tile and look around), gather (bring back an armful from a tile), scout (walk out
 // into the unknown and come back), learn (work beside a master), rest (stay by the fire and heal)
-const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours' };
+const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', work: 'Help with the great work' };
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(b, p); } // the player calls a builder away

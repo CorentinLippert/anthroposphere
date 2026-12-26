@@ -23,6 +23,7 @@ function cTopics(R, b) {
   for (const x of b.herdIdeas || []) if (!x.aside && !herdKnows(b, x.w)) out.push({ id: 'a' + x.w, kind: 'herd', x, who: x.who, title: HERD_WAYS[x.w].name, sub: `An idea about the animals, by ${x.who}` });
   for (const x of b.triIdeas || []) { const o = !x.aside && tribeById(R, x.o); if (o) out.push({ id: 'n' + x.w + x.o, kind: 'tribe', x, o, who: x.who, title: TRI_ASK[x.w].title(o), sub: `Asked by ${x.who}` }); }
   for (const x of b.homing || []) if (!x.aside) out.push({ id: 'r' + x.id, kind: 'round', x, who: x.who, title: roundTitle(R, b, x), sub: x.kind === 'winter' ? `Before the cold, says ${x.who}` : `A place ${x.who} remembers` });
+  if (typeof wkTopics === 'function') out.push(...wkTopics(R, b));
   for (const x of b.samples || []) if (matState(b, x.k) === 1) out.push({ id: 'f' + x.k, kind: 'find', k: x.k, who: x.who || 'Someone', title: SAMPLE[x.k].look, sub: `Brought back by ${x.who || 'someone'}` });
   for (const q of b.questions || []) if (!q.answered && !q.dropped && !(q.talked != null && R.day - q.talked < WONDER_COOLDOWN / 3)) out.push({ id: 'w' + q.need, kind: 'worry', q, who: q.who, title: needQuestion(q.need), sub: `${q.who} keeps asking` });
   return out;
@@ -64,6 +65,7 @@ function cStances(R, b, T) {
     else if (T.kind === 'herd') { const v = .46 + cLean(R, b, p, T) + (cWiseIn(p, 'nature') ? .15 : 0) + ((b.animals || []).some(a => a.carer === p.id) ? .15 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'tribe') { const v = triLean(R, b, p, T.x) + cLean(R, b, p, T); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'round') { const v = roundLean(R, b, p, T.x); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
+    else if (T.kind === 'work' || T.kind === 'haul') { const v = wkLean(R, b, p, T) + cLean(R, b, p, T); s = p.id === (T.x || T.P).pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'worry') { const felt = (feltNeeds(R, b)[T.q.need] || 0); s = p.id === T.q.pid ? 'yes' : felt + cLean(R, b, p, T) > .45 ? 'yes' : 'calm'; }
     else s = 'calm';
     if (won.has(p.id)) s = 'yes';
@@ -98,6 +100,9 @@ function cRaise(R, b, T) {
     b.tries--; const H = HUNT_WAYS[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
     say(me, T.x.seen || H.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, cWiseIn(fan, 'hunt') ? 'I have seen it in the tracks. It can work.' : 'Together we are stronger than any beast.', 'yes');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, H.doubt[i] || H.doubt[0], 'doubt'));
+  } else if (T.kind === 'work' || T.kind === 'haul') {
+    b.tries--; const st = cStances(R, b, T), me = b.people.find(p => p.id === (T.x || T.P).pid) || cByName(R, b, T.who), fan = ad.find(p => p !== me && st[p.id] === 'yes');
+    wkSpeak(R, b, T, say, me, fan, ad.filter(p => st[p.id] === 'doubt').slice(0, 2));
   } else if (T.kind === 'carry') {
     b.tries--; const W = CARRY_WAYS[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
     say(me, T.x.seen || W.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, (b.leftShare || 0) > .1 ? 'Think of all we left at the old camp. Never again.' : 'My arms are not enough. Let us try it.', 'yes');

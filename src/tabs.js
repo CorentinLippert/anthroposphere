@@ -30,7 +30,7 @@ function refreshBuildTab() {
   if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
   if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
-  if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
+  if (ui.theme === 'cult' && projOn(b)) h += `<h3>Great works</h3>` + works(b).map(P => `<button class="uprow" data-wk="${P.id}"><b>${esc(wkName(P))}</b><small>${esc(wkState(R, b, P))}</small></button>`).join('') + `<button id="bProj" class="primary wide">Choose a place for a great work</button>`;
   h += `<button class="primary wide" id="bNew">Draw a new plan</button><button class="wide" id="bLib">Choose from your saved buildings</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
   if (!htmlIf(el, h)) return; icons(el);
   el.querySelectorAll('[data-t]').forEach(x => x.onclick = () => { ui.theme = x.dataset.t; refreshBuildTab(); });
@@ -39,7 +39,7 @@ function refreshBuildTab() {
   el.querySelectorAll('[data-ed]').forEach(x => x.onclick = () => openShelter(+x.dataset.ed)); el.querySelectorAll('[data-cl]').forEach(x => x.onclick = () => openLab());
   el.querySelectorAll('[data-up]').forEach(x => x.onclick = () => openShelterCard(here.find(s => s.uid == x.dataset.up)));
   el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m) return; ui.designer = nameOf(R, m); ui.designerId = m.id; openKiln(x.dataset.kn || undefined); });
-  if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => drawPlan(ui.theme); $('bLib').onclick = () => pfOpen(); }
+  if ($('bProj')) $('bProj').onclick = () => wkPlaceStart(); el.querySelectorAll('[data-wk]').forEach(x => x.onclick = () => openProj(x.dataset.wk)); $('bNew').onclick = () => drawPlan(ui.theme); $('bLib').onclick = () => pfOpen(); }
 // ---- the Research tab: council, ways of doing things, discoveries
 function resSub(k) { ui.rsub = k; document.querySelectorAll('#wRes [data-rs]').forEach(x => x.classList.toggle('on', x.dataset.rs === k)); document.querySelectorAll('#wRes .sub').forEach(x => x.classList.toggle('on', x.id === 'rs_' + k)); if (R) refreshPanels(true); }
 document.querySelectorAll('#wRes [data-rs]').forEach(x => x.onclick = () => resSub(x.dataset.rs));
@@ -75,7 +75,7 @@ function refreshPeople() {
   fe.querySelectorAll('.prow').forEach(bt => { const p = b.people.find(q => q.id == bt.dataset.p); if (!p) return; const t = b.trek ? 'Walking with the band' : doingText(b, p), s = bt.querySelector('small'); if (s.dataset.t !== t) { s.dataset.t = t; s.textContent = t; } }); }
 // ---- what to look at first: one thing at a time, never a list
 function focusNow(b) {
-  if (b.gone || b.trek || moveTarget(b) >= 0 || ui.place) return null; const out = [], day = R.day / TICKS_PER_DAY, T = typeof cTopics === 'function' ? cTopics(R, b) : [], mine = shDesigns(b).filter(d => d.parts.length && !d.ext), fireKnown = b.people.some(p => skillOf(p, 'fire') >= .1) || (b.techs || []).some(t => t.who && tqAccepted(t) && /fire/i.test(tqTitle(b, t)));
+  if (b.gone || b.trek || moveTarget(b) >= 0 || ui.place || ui.wkPlace) return null; const out = [], day = R.day / TICKS_PER_DAY, T = typeof cTopics === 'function' ? cTopics(R, b) : [], mine = shDesigns(b).filter(d => d.parts.length && !d.ext), fireKnown = b.people.some(p => skillOf(p, 'fire') >= .1) || (b.techs || []).some(t => t.who && tqAccepted(t) && /fire/i.test(tqTitle(b, t)));
   if (b.fed < .75) out.push(['hungry', 'meat', 'People are hungry', 'More hands on foraging would help.', 'People', () => openWin('wPeople', true)]);
   if (day < 1.5) out.push(['start', 'view', 'Take your time and look around', 'Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.', 'See the people', () => openWin('wPeople', true)]);
   { const G = (R.guests || []).find(G => G.st === 'wait'), q = G && guestText(R, b, G); if (G) out.unshift(['guest' + G.id, 'two', q[0], 'They wait for an answer. If nobody says anything, they go again, or do as they please.', 'Neighbours', () => openTribe(tribeById(R, G.o))]); }
