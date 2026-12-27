@@ -489,7 +489,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'c0b40acfdb10';
+const BUILD = 'bd9705c854c1';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -25806,7 +25806,7 @@ function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); 
   else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
     g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); }
     if (p.glue) { g.fillStyle = 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
-  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...P.map(q => Math.abs(q[1] - y))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
+  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...tqShape(p).map(q => Math.abs(q[1]))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = th + 1.5; g.beginPath(); drape.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
     g.strokeStyle = col; g.lineWidth = th; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.stroke(); }
   else if (TQ_COL[m]) { g.fillStyle = TQ_COL[m]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); g.save(); path(); g.clip();
@@ -25892,6 +25892,7 @@ function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.
   const P = tqShape(p), xs = P.map(q => q[0]), L = (Math.max(...xs) - Math.min(...xs)) / 2, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0), th = Math.max(...P.map(q => q[1])), out = [], sup = [];
   for (let sx = -L; sx <= L + .1; sx += Math.max(4, L / 10)) { const wx = o.x + sx * c, wy = o.y + sx * sn; let ys = wy; while (ys < TQ_GY + 60 && !polys.some(Q => tqInside([wx, ys + th + 1], Q))) ys += 1; out.push([wx, wy, ys, sx]); }
   const held = out.map(q => q[2] - q[1] <= 3); if (!held.some(Boolean)) return null;
+  if (Math.abs(sn) > .2 && (out.every((q, k) => !held[k] || q[3] > L * .1) || out.every((q, k) => !held[k] || q[3] < -L * .1))) return null; // stood on one end: it is seen as it was turned
   return out.map(([wx, wy, ys, sx], k) => { if (held[k]) return [wx, wy]; let d = 1e9; out.forEach((q, j) => { if (held[j]) d = Math.min(d, Math.abs(q[3] - sx)); }); return [wx, Math.min(ys, wy + d * .9)]; }); }
 function tqPolysOf(t, i, r, skip, end) { const st = t.steps[i], pOf = ref => (end ? r.post[ref] : r && r.pre[ref]) || tqFresh(ref, true, () => .5), me = skip ? pOf(skip.ref) : null;
   const objs = end ? r.end.filter(o => !o.gone) : st.objs; return tqStatics(t.place, r ? (end ? r.holes : r.holes0) : []).map(x => x.poly).concat(objs.filter(q => q !== skip && q.ref !== 'air' && !tqPass(me, pOf(q.ref)) && pOf(q.ref).mat !== 'water').map(q => tqRot(tqShape(pOf(q.ref)), q.a || 0, q.x, q.y))); }
