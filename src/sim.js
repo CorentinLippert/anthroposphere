@@ -32,6 +32,11 @@ function fbm(x, y, s, o = 4) { let t = 0, amp = .5, f = 1, n = 0; for (let i = 0
 
 // ---------------------------------------------------------------- planet layer
 function planetElev(x, y, seed) { const lat = y / CFG.PLANET_H * 2 - 1; return fbm(x / 6.5, y / 4.5, seed, 5) + .03 - Math.abs(lat) * .05; }
+// mountain chains run across the map as winding belts, broken into massifs; 0 = none, 1 = the heart of a range
+function mountAt(x, y, seed, e) {
+  const belt = 1 - Math.abs(2 * fbm(x / 9 + 11, y / 6 + 5, seed + 61, 3) - 1), gap = clamp((fbm(x / 4, y / 3, seed + 67, 2) - .28) * 5, 0, 1);
+  return clamp((belt - .76) / .16, 0, 1) * gap * clamp((e - .5) * 40, 0, 1);
+}
 // ---- climate decides what grows. Everything follows from three things: how warm a place is (sun, season and altitude), how
 // much rain it gets, and how much water its warmth could dry up. The world map and every tile of a region use the same rules.
 const LAPSE = 8; // degrees colder for each unit of height
@@ -63,8 +68,9 @@ function makePlanet(seed) {
   for (const c of cells) {
     c.coastal = c.land && !cells[c.y * W + (c.x + W - 1) % W].land;
     // the mean of the land that the map shows inside this square
-    const s = { T: 0, wet: 0, tree: 0, arid: 0, chill: 0, rain: 0 }; let n = 0;
-    for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) { const x = c.x + .1 + a * .2, y = c.y + .1 + b * .2, e = planetElev(x, y, seed); if (c.land && e <= .5) continue; const l = landAt(x, y, seed, e); for (const k in s) s[k] += l[k]; n++; }
+    const s = { T: 0, wet: 0, tree: 0, arid: 0, chill: 0, rain: 0 }; let n = 0, mt = 0;
+    for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) { const x = c.x + .1 + a * .2, y = c.y + .1 + b * .2, e = planetElev(x, y, seed); if (c.land && e <= .5) continue; const l = landAt(x, y, seed, e); for (const k in s) s[k] += l[k]; mt += mountAt(x, y, seed, e); n++; }
+    c.mount = c.land && !c.ice ? clamp(mt / n * 1.25, 0, 1) : 0; // how mountainous the region is
     c.wet = clamp(s.wet / n, .1, 1.2); if (c.land && !c.ice) { c.temp = s.T / n; c.forest = s.tree / n; c.desert = s.arid / n; c.tundra = s.chill / n; c.rain = s.rain / n; }
   }
   // atmosphere: 594 GtC at 280 ppm. Stored as the change from that baseline so
@@ -77,7 +83,7 @@ function suggestCell(p) {
   for (const c of p.cells) {
     if (!c.land || c.ice) continue;
     let nl = 0; for (const [dx, dy] of [[0, -1], [1, 0], [0, 1]]) { const y = c.y + dy; if (y < 0 || y >= p.H) continue; const n = p.cells[y * p.W + (c.x + dx + p.W) % p.W]; if (n.land && !n.ice) nl++; }
-    const s = (c.coastal ? 3 : 0) - Math.abs(c.temp - 12) * .25 + Math.min(c.wet, 1) * 2 + c.forest * 2 + Math.min(nl, 2) * 2;
+    const s = (c.coastal ? 3 : 0) - Math.abs(c.temp - 12) * .25 + Math.min(c.wet, 1) * 2 + c.forest * 2 + Math.min(nl, 2) * 2 + (c.mount > .35 ? 1.5 : 0); // a first valley among mountains
     if (s > bs) { bs = s; best = c; }
   }
   return best.i;
@@ -109,19 +115,22 @@ function makeRegion(planet, ci, opts = {}) {
     yearRain: 1, trendRain: 0, trendT: 0, drought: false,
   };
   R.cell = { x: cell.x, y: cell.y };
+  // mountains only where the world map has them. tall: how high they stand here (0 = a land of hills)
+  R.tall = cell.mount > .15 ? .55 + .45 * cell.mount : 0; const range = R.tall && mountainRange(R, coastal);
   // terrain: rising from a western coast to eastern hills
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x;
     let e = (x / S) * .75 + fbm(x / 13, y / 13, seed, 5) * .7 - .25 + Math.max(0, fbm(x / 7, y / 7, seed + 5, 3) - .55) * 1.1;
     // a main valley winds from the eastern heights to the coast, so side streams gather into one river
-    const ax = S * (.5 + (fbm(x / 22, 3.7, seed + 21, 3) - .5) * 1.1), dv = Math.min(1, Math.abs(y - ax) / (S * .42));
+    const ax = S * ((range ? .66 : .5) + (fbm(x / 22, 3.7, seed + 21, 3) - .5) * (range ? .5 : 1.1)), dv = Math.min(1, Math.abs(y - ax) / (S * .42));
     e += .22 * Math.pow(dv, 1.2) - .11;
     // mountains rise in the east: ridged crests where the rain falls hardest and the springs begin
     const ridge = 1 - Math.abs(2 * fbm(x / 8, y / 8, seed + 33, 4) - 1), east = clamp((x / S - .6) * 2.5, 0, 1);
-    e += east * (.06 + .7 * ridge * ridge) * (.45 + .55 * dv);
+    e += east * (.06 + .7 * ridge * ridge) * (.45 + .55 * dv) * (range ? .25 : 1);
     // the valley's rim: hills close it to the north, south and east, so its water leaves by the coast
     const rim = Math.min(y, S - 1 - y, S - 1 - x, coastal ? S : x);
     e += .12 * Math.pow(clamp(1 - rim / 7, 0, 1), 2);
+    if (range) e = range(x, y, e);
     if (!coastal) e += .25;
     R.elev[i] = e;
   }
@@ -162,6 +171,11 @@ function makeRegion(planet, ci, opts = {}) {
   { let out = -1; for (let i = 0; i < N; i++) { if (R.type[i] !== 0) continue; const d = R.down[i]; if ((d === -1 || (d >= 0 && R.type[d] === 1)) && (out < 0 || R.acc[i] > R.acc[out])) out = i; }
     for (let j = out, n = 0; j >= 0 && R.acc[j] >= CFG.MAIN_ACC && n < N; n++) { R.type[j] = 2; let up = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && R.type[k] === 0 && (up < 0 || R.acc[k] > R.acc[up])) up = k; j = up; }
     R.mainOut = out; }
+  // in the mountains a stream that gathers much rain on the heights before it falls into the valley stays a river all the way
+  if (range) { const falls = []; for (let i = 0; i < N; i++) { const d = R.down[i]; if (R.type[i] === 0 && d >= 0 && R.acc[i] >= CFG.BROOK_ACC * 1.3 && R.elev[i] - R.elev[d] > CLIFF) falls.push(i); }
+    falls.sort((a, b) => R.acc[b] - R.acc[a]); let n = 0; for (const f of falls) { if (R.type[f] !== 0) continue; if (++n > 2) break;
+      for (let j = f; j >= 0 && R.type[j] === 0; j = R.down[j]) R.type[j] = 2;
+      for (let j = f, q = 0; q < N; q++) { let up = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && R.type[k] === 0 && (up < 0 || R.acc[k] > R.acc[up])) up = k; if (up < 0 || R.acc[up] < CFG.MAIN_ACC * 2) break; R.type[up] = 2; j = up; } } }
   for (let i = 0; i < N; i++) if (R.type[i] === 0 && (R.acc[i] > CFG.RIVER_ACC || R.lake[i])) R.type[i] = 2;
   // Swamps: shallow hollows and the flat low ground beside the river and the coast stay waterlogged. Only wet
   // climates make many of them; there water lies everywhere, in pools and channels between reeds and alders.
@@ -179,8 +193,8 @@ function makeRegion(planet, ci, opts = {}) {
     const x = i % S, y = (i / S) | 0, e = R.elev[i];
     R.airElev[((y / CFG.AIR) | 0) * AS + ((x / CFG.AIR) | 0)] += e / (CFG.AIR * CFG.AIR);
     if (R.type[i] === 1) continue;
-    const hill = clamp((e - .62) * 3, 0, 1);
-    R.stone[i] = e > .72 ? 1 : 0;
+    const hill = R.tall ? Math.max(cliffAt(R, i), clamp((e - 1.1) * 1.2, 0, 1), .5 * clamp((e - .62) * 3, 0, 1)) : clamp((e - .62) * 3, 0, 1);
+    R.stone[i] = R.tall ? +(cliffAt(R, i) > .5 || e > 1.7 || (e > .72 && fbm(x / 5, y / 5, seed + 81, 2) > .56)) : e > .72 ? 1 : 0;
     R.soilW[i] = CFG.SOIL_CAP * (R.marsh[i] ? 1 : .55); R.gw[i] = 260 + 200 * (1 - hill) + (R.marsh[i] ? 300 : 0);
     const meadow = fbm(x / 9, y / 9, seed + 99, 3);
     const f = R.type[i] === 2 ? 0 : R.woodK[i] * (R.woodK[i] > .85 ? clamp((meadow - .28) * 2.2, 0, 1) : .9) * (1 - hill * .6) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
@@ -215,6 +229,39 @@ function makeRegion(planet, ci, opts = {}) {
   return R;
 }
 
+// ---- a mountain range along the north of a region: high snowy crests, below them a hanging upland where rain gathers, and
+// a wall of hard rock down to the main valley. Where the upland's streams go over the edge they have eaten a hollow back
+// into the wall, and there they fall. Between the falls the wall gives way to a slope, so people can climb up.
+// (It lies in the north because the map is seen from the south-east: walls that face south and east show their face.)
+const CLIFF = .22; // a step higher than this from one tile to the next is a wall nobody walks up
+function mountainRange(R, coastal) {
+  const { S, seed } = R, M = R.tall, h = k => hash2(k, 5, seed + 300), sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
+  const p1 = S * (.36 + .2 * h(1)), p2 = p1 + S * (.26 + .08 * h(2)), way = (p1 + p2) / 2 + (h(3) - .5) * 3, back = [5 + 3 * h(4), 3 + 2 * h(5)], broad = [4.2 + 1.6 * h(6), 3 + h(7)];
+  const hollow = (x, p, k) => back[k] * Math.exp(-Math.pow((x - p) / broad[k], 4));
+  return (x, y, e) => {
+    const foot = S * (.4 + (fbm(x / 15, 1.3, seed + 41, 3) - .5) * .3) + (fbm(x / 2.6, 7.1, seed + 42, 2) - .5) * 2.4 - hollow(x, p1, 0) - hollow(x, p2, 1), d = foot - y; // tiles into the range
+    const side = sm((x / S - .1) / .16), climb = Math.exp(-Math.pow((x - way) / 2.2, 2)) + sm((x / S - .9) / .1), w = 1.1 + 11 * clamp(climb, 0, 1) + (1 - side) * 7;
+    const up = sm(d / w), inn = clamp((d - w) / 6, 0, 1), low = Math.min(e, .2 + e * .55); // the valley floor lies low and even
+    const bowl = Math.min(Math.abs(x - p1) * .016, .1 + Math.abs(x - p2) * .016), ridge = 1 - Math.abs(2 * fbm(x / 9, y / 9, seed + 43, 4) - 1);
+    const crest = sm((d - 7 - 3 * fbm(x / 6, 2.2, seed + 44, 2)) / 13) * (.35 + 1.25 * ridge * ridge);
+    const spur = .1 * sm((d + 6) / 6) * (1 - up); // scree and foothills under the wall
+    return low + side * (spur + up * M * (1 + .1 * inn) + up * (bowl * inn + clamp(d, 0, 30) * .006 + (e - low) * .25) + crest * M); };
+}
+// how much of a wall a tile is, 0 to 1: from the height of its steepest step
+function cliffAt(R, i) {
+  let C = R._cliff; if (!C) { C = R._cliff = new Float32Array(R.N); const S = R.S; for (let k = 0; k < R.N; k++) { const x = k % S; let m = 0; for (const j of [x ? k - 1 : -1, x < S - 1 ? k + 1 : -1, k - S, k + S]) if (j >= 0 && j < R.N) m = Math.max(m, Math.abs(R.elev[k] - R.elev[j])); C[k] = clamp((m - .13) / .14, 0, 1); } }
+  return C[i];
+}
+const isStony = (R, i) => !!R.stone[i] || (!R.tall && R.elev[i] > .72);
+// where rivers and brooks fall over a wall: [upper tile, lower tile, height, rain area above], the greatest first
+function fallsOf(R) {
+  if (R._falls) return R._falls; const L = [];
+  for (let i = 0; i < R.N; i++) { const d = R.down[i]; if (R.type[i] === 1 || d < 0 || R.acc[i] < CFG.BROOK_ACC || R.elev[i] - R.elev[d] < CLIFF * .8) continue; L.push([i, d, R.elev[i] - R.elev[d], R.acc[i]]); }
+  return R._falls = L.sort((a, b) => b[2] * b[3] - a[2] * a[3]);
+}
+// spray, floods and falling stones keep the ground before a big waterfall open: grass, few trees
+function sprayOpen(R, i) { const S = R.S, x = i % S, y = (i / S) | 0; for (const [, d, , acc] of fallsOf(R)) { if (acc < CFG.BROOK_ACC * 1.5) continue; const dx = x - d % S, dy = y - ((d / S) | 0); if (Math.abs(dx - dy) <= 3 && dx + dy >= -2 && dx + dy <= 5) return .08; } return 1; }
+
 // ---- the rain of a region. The west wind brings the vapour, it rains out over high ground first, and what the plants and
 // the sea give back rains again further on. This reckons the usual pattern, and how much must blow in for the year's rain
 function rainInit(R, cell) {
@@ -242,9 +289,11 @@ function lushInit(R) {
 function lushStep(R, k) { // k: how far the plants' limits move towards what the climate now allows
   const { S, N, seed } = R, cl = R.climate, T0 = cl.baseT + cl.trendT; let ar = 0, ch = 0, tr = 0, n = 0;
   for (let i = 0; i < N; i++) { if (R.type[i] === 1) continue; const x = i % S, y = (i / S) | 0, T = tileT(R, i, T0), rag = fbm(x / 3, y / 3, seed + 55, 2);
-    const L = plantLife(T, cl.amp, R.rainY[i] / dryYear(T, cl.amp) + R.root[i] * .4 * rag), soil = clamp((1.75 - R.elev[i]) * 2.5, 0, 1); // the steepest heights are bare rock
+    const L = plantLife(T, cl.amp, R.rainY[i] / dryYear(T, cl.amp) + R.root[i] * .4 * rag), soil = R.tall ? clamp((2.3 - R.elev[i]) * 2, 0, 1) * (1 - .93 * cliffAt(R, i)) : clamp((1.75 - R.elev[i]) * 2.5, 0, 1); // the steepest heights are bare rock
     // half-dry and half-cold land is not thin forest everywhere but groves with open ground between them
-    const c = L.tree * soil, grove = clamp((fbm(x / 9, y / 9, seed + 99, 3) - .25) * 2, 0, 1), wood = c > .9 ? c : R.root[i] > .5 && c < .5 ? c * clamp((rag - .45) * 5, .05, .9) : /* a thin line of trees along the water */ clamp((grove - 1 + c) * 5, 0, 1) * (.3 + .7 * c);
+    const c = L.tree * soil, grove = clamp((fbm(x / 9, y / 9, seed + 99, 3) - .25) * 2, 0, 1);
+    let wood = c > .9 ? c : R.root[i] > .5 && c < .5 ? c * clamp((rag - .45) * 5, .05, .9) : /* a thin line of trees along the water */ clamp((grove - 1 + c) * 5, 0, 1) * (.3 + .7 * c);
+    if (R.tall) wood *= sprayOpen(R, i);
     R.woodK[i] += (wood - R.woodK[i]) * k; R.lush[i] += (Math.max(.02, L.lush * (.3 + .7 * soil)) - R.lush[i]) * k; R.arid[i] += (L.arid - R.arid[i]) * k; R.chill[i] += (L.chill - R.chill[i]) * k;
     if (R.type[i] === 0) { n++; ar += R.arid[i]; ch += R.chill[i]; tr += c; } }
   cl.desert = ar / n; cl.tundra = ch / n; cl.tree = tr / n;
@@ -253,6 +302,7 @@ function lushYear(R) { for (let i = 0; i < R.N; i++) R.rainY[i] += (R.yRain[i] -
 // why a place looks as it does, in words
 function plantWhy(R, i) {
   if (!R.woodK || R.type[i] !== 0) return ''; const wet = R.root[i] > .5, high = R.elev[i] > 1.05;
+  if (R.tall && cliffAt(R, i) > .6) return 'A wall of rock: only a few plants hold on in its cracks.';
   if (R.chill[i] > .6) return high ? 'Too cold up here for trees: the higher, the colder.' : 'The summer is too short and cool for trees.';
   if (R.arid[i] > .6) return 'Hardly any rain, and the sun dries it up at once: almost nothing grows.';
   if (wet && R.climate.desert > .4) return 'Green only because roots reach the water close by.';

@@ -19,17 +19,19 @@ function drawPlanet() {
   // smooth coastlines: sample the same terrain noise at sub-cell resolution
   if (!planet.img) {
     const IW = planet.W * 10, IH = planet.H * 10, oc = document.createElement('canvas'); oc.width = IW; oc.height = IH;
+    const peak = (x, y) => Math.pow(1 - Math.abs(2 * fbm(x * 1.15, y * 1.25, planet.seed + 71, 4) - 1), 2);
     const og = oc.getContext('2d'), im = og.createImageData(IW, IH);
     for (let py = 0; py < IH; py++) for (let px = 0; px < IW; px++) {
       const x = px / 10, y = py / 10, e = planetElev(x, y, planet.seed), c = planet.cells[Math.min(planet.H - 1, y | 0) * planet.W + Math.min(planet.W - 1, x | 0)];
-      const lat = y / planet.H * 2 - 1; let col;
+      const lat = y / planet.H * 2 - 1; let col, mh = 0, mn = 0;
       if (Math.abs(lat) > .87) col = [232, 240, 244];
       else if (e <= .5) { const d = clamp((.5 - e) * 5, 0, 1); col = mix([52, 112, 160], [16, 44, 84], d); }
       else {
         const L = landAt(x, y, planet.seed, e); // the same reckoning the regions are made from
         col = mix(mix([150, 170, 90], [40, 104, 52], L.tree), mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5), L.arid);
-        col = mix(col, [170, 178, 160], L.chill); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
-      const sh = 1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4;
+        col = mix(col, [170, 178, 160], L.chill); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6);
+        const m = mountAt(x, y, planet.seed, e); if (m > 0) { const pk = peak(x, y) * m; mh = pk; mn = m * peak(x - .1, y - .1); col = mix(col, mix([126, 118, 104], [104, 98, 92], hash2(px, py, 3)), clamp(m * 1.3 - .1, 0, .8)); col = mix(col, [238, 242, 246], clamp((pk - .74 + clamp((8 - L.T) * .015, -.14, .25)) * 3, 0, .85)); } } // the ranges: rock and snowy crests
+      const sh = clamp(1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4 + (mh - mn) * 1.7, .45, 1.6);
       const k = (py * IW + px) * 4; im.data[k] = col[0] * sh; im.data[k + 1] = col[1] * sh; im.data[k + 2] = col[2] * sh; im.data[k + 3] = 255;
     }
     og.putImageData(im, 0, 0); planet.img = oc;
@@ -76,6 +78,7 @@ function planetInfo() {
     else {
       h += `<h3 style="color:var(--fire);font-size:20px">Region ${c.x},${c.y}</h3><p>${climateWords(c)} climate, ${c.coastal ? 'sea to the west' : 'inland'}.</p>`;
       h += `<p><b>${landWords(c)}</b></p>`;
+      if (c.mount > .15) h += `<p>${c.mount > .6 ? 'High mountains, rock walls and great waterfalls' : 'Mountains with waterfalls'}</p>`;
       h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Rain ${fmt(Math.round(c.rain / 10) * 10)} mm a year · Forest ${fmt(c.forest * 100)}%</p>`;
       h += wild.length ? `<div class="hearth"><small>Growing wild here</small>${wild.map(k => `<span><i class="gi gi-${k}" aria-hidden="true"></i>${esc(SRC_KINDS[k].name)}</span>`).join('')}</div>` : `<p class="note">Too cold for any plant that could become a crop. People here live from game, fish, roots and berries.</p>`;
       if (beasts.length) h += `<div class="hearth"><small>Animals that live here</small>${beasts.map(k => `<span>${aniImg(k, 'wild', 26)} ${ANIMALS[k].wildPl}</span>`).join('')}</div>`;

@@ -137,7 +137,7 @@ function tileTags(R, i) {
   if (R.bioC[i] > 8) t.push('forest');
   if (R.bioC[i] > 8 && R.elev[i] > .55) t.push('conifer');
   if (R.herbC[i] > .15) t.push('open');
-  if (R.stone[i] || R.elev[i] > .7) t.push('stony');
+  if (R.stone[i] || (!R.tall && R.elev[i] > .7)) t.push('stony');
   if (R.flint[i]) t.push('flint');
   if (R.clay[i]) t.push('clay');
   if ((R.marsh && R.marsh[i]) || R.acc[i] >= CFG.BROOK_ACC) t.push('wet'); // a bog, or a brook running through
@@ -363,6 +363,7 @@ function bandStep(R, planet) {
   if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
   if (typeof makeStep === 'function') makeStep(R, b); // kits being made from real pieces, and kits drying or getting damp
   if (typeof techStep === 'function') techStep(R, b); // makers repeat the methods they know; the fire-maker relights at dusk
+  if (R.tall && !R.sawFall) { const f = fallsOf(R)[0]; if (f && b.seen && b.seen[f[1]]) { R.sawFall = 1; msg(R, 'Your people found a great waterfall: a whole river falls over a wall of rock. They stood before it for a long time without a word.', 'good'); } }
   if (typeof pathStep === 'function') pathStep(R, b); // the drought, the other group, the visionary's dreams
   if (typeof villagerStep === 'function') villagerStep(R, b); // names, families, roles by aptitude, orders, life stories
   if (typeof wiseDay === 'function') wiseDay(R, b);

@@ -47,7 +47,7 @@ function srcInit(R) {
   let salt = 101;
   for (const k in SRC_KINDS) { if (k[0] === '_') continue; const K = SRC_KINDS[k], at = SRC_WHERE[K.where]; salt++;
     if (!at || !srcGrows(R, K) || (K.hearth && !K.hearth.includes(R.hearth))) continue;
-    const cand = []; for (let i = 0; i < R.N; i++) if (tags[i] && R.srcAt[i] < 0 && !R.cave[i] && at(R, i, tags[i])) cand.push([hash2(i, salt, R.seed), i]);
+    const cand = []; for (let i = 0; i < R.N; i++) if (tags[i] && R.srcAt[i] < 0 && !R.cave[i] && !(R.tall && cliffAt(R, i) > .5) && at(R, i, tags[i])) cand.push([hash2(i, salt, R.seed), i]);
     cand.sort((a, b) => a[0] - b[0]); const want = Math.min(K.cap || 1e9, Math.ceil(cand.length * K.dens)), mine = [];
     for (const [, i] of cand) { if (mine.length >= want) break; if (R.srcAt[i] >= 0) continue; if (K.gap && mine.some(j => dist(R, i, j) <= K.gap)) continue;
       mine.push(i); R.srcAt[i] = R.srcs.length; R.srcs.push({ k, idx: i, n: K.max || 0 }); }

@@ -72,13 +72,14 @@ function sndTick() {
   let river = 0, forest = 0, n = 0; const x0 = ci % S, y0 = (ci / S) | 0;
   for (let dy = -rad; dy <= rad; dy += 1) for (let dx = -rad; dx <= rad; dx += 1) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, w = 1 / (1 + Math.hypot(dx, dy) * 2 / rad); n += w; if (R.type[i] === 2) river += w * Math.min(3, .5 + Math.log1p(R.sw[i]) * .4); if (R.bioC[i] > 20) forest += w; }
   river /= Math.max(1, n); forest /= Math.max(1, n);
+  let fall = 0; if (R.tall && !frozen()) for (const f of fallFeet()) { const [px, py] = footAt(f.x, f.y); fall = Math.max(fall, clamp(1 - Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H, z * 9), 0, 1) ** 2 * clamp(f.drop * f.r * 1.4, .15, 1)); } // a waterfall roars from afar
   // wind comes in gusts: almost still, then a breath that rises and falls
   const G = SND.gust || (SND.gust = { t0: now + 3, len: 4, pk: .1 }); if (now > G.t0 + G.len + 2) { G.t0 = now + 3 + Math.random() * 12; G.len = 2.5 + Math.random() * 5; G.pk = (.05 + Math.random() * .12) * (1.3 - close * .6) * (winter ? 1.6 : 1); }
   const gp = now < G.t0 ? 0 : now > G.t0 + G.len ? 0 : Math.sin(Math.PI * (now - G.t0) / G.len) ** 2;
   sndSet('wind', .012 + G.pk * gp, .5); SND.beds.wind.fl.frequency.setTargetAtTime(260 + 500 * gp, now, .6);
   // the river: a low, quiet wash that wobbles, with burbles and drips on top (see below)
-  SND.beds.river.fl.frequency.setTargetAtTime(500 + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
-  sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close), .25);
+  SND.beds.river.fl.frequency.setTargetAtTime(500 + 500 * fall + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
+  sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close) + fall * .13 * (.45 + .55 * close), .25);
   sndSet('rain', rainHere(R) > 1 && R.T >= 0 ? clamp(rainHere(R) / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
   if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
