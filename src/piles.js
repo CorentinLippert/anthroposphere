@@ -5,7 +5,15 @@ const HEAP_KIND = { stick: 'sticks', log: 'logs', pole: 'poles', pebble: 'stones
 const HEAP_COL = { stick: ['#6b4a2c', '#8b6a44'], log: ['#5b3e24', '#c9a56e'], pole: ['#7a5a36', '#a8834f'], pebble: ['#77726a', '#b1ab9d'], flint: ['#33383d', '#6f7a82'], grass: ['#b39a4c', '#dcc77c'], reed: ['#87954e', '#bccb7c'], bark: ['#4f3826', '#8a6a48'], clay: ['#76553c', '#a57c5a'], charcoal: ['#1c1a18', '#444'], hide: ['#7d5230', '#b7895c'], bone: ['#b8ae94', '#efe6cf'], sinew: ['#b09a78', '#e2d2b0'], resin: ['#a8701e', '#e8b04a'], seeds: ['#a88a3c', '#e0c878'] };
 // places round the hearth, nearest first; the first eight belong to the commonest things so a heap never jumps about
 const HEAP_AT = [[1.25, .1], [.1, 1.2], [1.35, .75], [.75, 1.4], [-.3, .8], [.75, -.35], [1.7, .4], [.4, 1.75], [-.55, 1.35], [1.3, -.45], [1.75, 1.05], [1.1, 1.75], [-.75, .45], [.3, -.75]];
-const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 'clay'];
+const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 'clay', 'made'];
+// the things they made lie together on a mat: which, and how many of each
+const madeAll = b => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1).map(k => ({ k, n: Math.floor(b.items[k]) })).sort((x, y) => y.n - x.n);
+function madePic(b, k) { const M = ui.madePic = ui.madePic || new Map(), id = k + '|' + b.designs[k].name; if (!M.has(id)) M.set(id, iconCanvas(k, 48)); return M.get(id); }
+function drawMade(g, n, px, py, z) { const b = R.band, L = madeAll(b), show = [], lv = n >= 13 ? 2 : n >= 5 ? 1 : 0, w = z * [.1, .14, .18][lv], s = z * .17; stampRes(g, 'h_mat_' + lv, px, py, z, 1.15);
+  for (let r = 0; show.length < Math.min(9, n) && r < 9; r++) for (const h of L) if (h.n > r && show.length < 9) show.push(h.k); // some of everything
+  show.map((k, i) => { const a = i * 2.4 + .6, r = Math.sqrt((i + .3) / show.length); return [k, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, q) => p[2] - q[2]).forEach(([k, x, y]) => g.drawImage(madePic(b, k), px + x - s / 2, py + y - s * .7, s, s)); }
+// one more than a moment ago: somebody just made it
+function madeFloat(b) { const W = ui.madeWas, now = Object.fromEntries(madeAll(b).map(h => [h.k, h.n])); ui.madeWas = { b, now }; if (!W || W.b !== b) return; let q = 0; for (const k in now) if (now[k] > (W.now[k] || 0)) floatOver(b, k, `+${now[k] - (W.now[k] || 0)}`, q++); }
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands
   if (!b._heapAt || b._heapAt.camp !== b.camp) b._heapAt = { camp: b.camp, at: {}, used: {} }; const M = b._heapAt, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const rock = inCave(b), ok = ([u, v]) => { const j = campTileOf(x + u, y + v); return !(rock && caveBlocks(u, v)) && R.type[j] === 0 && !wetSpot(x + u, y + v, .2) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .18); };
@@ -16,13 +24,13 @@ function heapSpots(b) { // which heap lies where, kept for as long as the camp s
   const at = {}; for (const k in M.at) at[k] = HEAP_AT[M.at[k]]; for (const k of out) if (own[k]) at[k] = own[k]; return at; } // a place in tiles for each material
 const heapOwn = b => b.heapPos && b.heapPos.camp === b.camp ? Object.values(b.heapPos.at) : []; // places the player chose
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
-  const f = foodPortions(b); if (f > 0) out.push({ k: 'food', n: Math.round(f) }); return out; }
+  const m = Math.floor(madeN(b) + 1e-6); if (m >= 1) out.push({ k: 'made', n: m }); const f = foodPortions(b); if (f > 0) out.push({ k: 'food', n: Math.round(f) }); return out; }
 function heapOut(b) { const inn = {}, rock = inCave(b); for (const p of keptSpots(b)) inn[p.f] = (inn[p.f] || 0) + p.n; return heapList(b).filter(h => !rock || !caveKeeps(h.k)).map(h => ({ k: h.k, n: Math.floor(h.n - (inn[h.k] || 0) + 1e-6) })).filter(h => h.n >= 1 || !inn[h.k]); } // what lies in a building is drawn there (camp.js); what lies in a cave is out of sight (cave.js)
-function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
+function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'made') return [w, String(h.n), madeAll(b).map(m => `${itemName(m.k)}: ${m.n}`).join(' · ')]; if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
 const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish', beans: 'nuts', squash: 'squash', grain: 'grain', milk: 'other' };
-function drawHeapBaked(g, k, n, px, py, z, seed) {
+function drawHeapBaked(g, k, n, px, py, z, seed) { if (k === 'made') return drawMade(g, n, px, py, z);
   const lv = n >= 27 ? 3 : n >= 13 ? 2 : n >= 6 ? 1 : 0;
   if (k !== 'food') { const c = RAW[k] && RAW[k].cls; const nm = `h_${HEAP_RES[k] || (c === 'fiber' || FIBRE_PLANTS[k] ? 'fibre' : c === 'stone' ? 'stone' : 'lump')}_${lv}`; stampRes(g, nm, px, py, z, 1.05); if (FUELWOOD[k]) stampWet(g, nm, px, py, z, 1.05, wetShare(R.band, k)); return; }
   const b = R.band, ks = Object.keys(b.food).filter(q => b.food[q] > 1e-6), tot = ks.reduce((a, q) => a + b.food[q], 0) || 1, m = Math.min(22, 3 + Math.round(n * 1.2)), L = [], w = z * [.09, .13, .17, .22][lv];
@@ -31,7 +39,7 @@ function drawHeapBaked(g, k, n, px, py, z, seed) {
   const at = L.map((q, i) => { const a = i * 2.4 + seed, r = Math.sqrt((i + .4) / L.length); return [q, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, c) => p[2] - c[2]); // spread evenly on the leaves, the nearer ones in front
   for (const [q, ox, oy] of at) stampRes(g, 'f_' + q, px + ox, py + oy, z, 1.15);
 }
-function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBaked(g, k, n, px, py, z, seed);
+function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready || k === 'made') return drawHeapBaked(g, k, n, px, py, z, seed);
   const kind = k === 'food' ? 'food' : HEAP_KIND[k] || (RAW[k] && RAW[k].cls === 'fiber' ? 'sheaf' : RAW[k] && RAW[k].cls === 'stone' ? 'stones' : 'lump'), [lo, hi] = HEAP_COL[k] || (RAW[k] && RAW[k].col ? [shadeRGB(hexRGB(RAW[k].col), .7), RAW[k].col] : FIBRE_PLANTS[k] ? [shadeRGB(hexRGB(FIBRE_PLANTS[k].col), .7), FIBRE_PLANTS[k].col] : ['#6a5a40', '#a8926a']);
   const h = (a, c) => hash2(seed + a, c, 77), big = Math.min(1, Math.sqrt(n / 30)), w = z * (.12 + .2 * big), el = (x, y, a, c, col) => { g.fillStyle = col; g.beginPath(); g.ellipse(x, y, a, c, 0, 0, 7); g.fill(); };
   const ln = (x1, y1, x2, y2, lw, col) => { g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
@@ -50,7 +58,7 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBa
 }
 const heapSeed = k => { const i = HEAP_FIRST.indexOf(k); return i >= 0 ? i * 13 : k.charCodeAt(0) * 13 + k.length; };
 // called by drawCamp: adds each heap to the list that is sorted back to front
-function campHeaps(b, P, z, add) { ui.heaps = [];
+function campHeaps(b, P, z, add) { ui.heaps = []; madeFloat(b);
   for (const { h, at } of heapPiles(b)) { const [u, v] = at; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, at, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + heapSeed(h.k));
     if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of (R.band.trek ? [] : ui.heaps || []).concat(R.band.caches && R.band.caches.length ? ui.cacheHeaps || [] : [])) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
@@ -60,7 +68,7 @@ function carryHome(b, p) { const it = haulTake(b, p.role, p.role === 'hunt' ? nu
   const food = Object.keys(it).filter(k => k.startsWith('food:')), L = Object.keys(it).filter(k => !k.startsWith('food:') && it[k] >= .5).map(k => [k, `+${Math.max(1, Math.round(it[k]))}`]);
   if (food.length) { const c = food.reduce((a, k) => a + it[k], 0) / (FOOD_PER_DAY * TICKS_PER_DAY); L.push([food.sort((a, c2) => it[c2] - it[a])[0], `+${c < 1 ? c.toFixed(1) : Math.round(c)}`]); }
   for (const [k, t] of L) floatOver(b, k, t, q++); }
-function floatOver(b, k, t, q = 0) { const x = b.camp % R.S, y = (b.camp / R.S) | 0, kk = k.startsWith('food:') ? 'food' : k, s = heapSpots(b)[kk], kept = keptSpots(b).find(p => p.f === kk && p.n >= 1), [u, v] = kept ? [kept.s.x + kept.x.x * SB.m - x, kept.s.y + kept.x.y * SB.m - y] : s ? s : inCave(b) && caveKeeps(kk) ? [CAVE.at, CAVE.at] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q }); }
+function floatOver(b, k, t, q = 0) { const x = b.camp % R.S, y = (b.camp / R.S) | 0, kk = k.startsWith('food:') ? 'food' : b.designs[k] ? 'made' : k, s = heapSpots(b)[kk], kept = keptSpots(b).find(p => p.f === kk && p.n >= 1), [u, v] = kept ? [kept.s.x + kept.x.x * SB.m - x, kept.s.y + kept.x.y * SB.m - y] : s ? s : inCave(b) && caveKeeps(kk) ? [CAVE.at, CAVE.at] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q }); }
 function drawFloats(g, now) { const z = cam.z; if (!ui.floats || !ui.floats.length) return; ui.floats = ui.floats.filter(f => now - f.at < 2600).slice(-8); if (z < 26 || (ui.speed || 0) > 2) return;
   for (const f of ui.floats) { const a = (now - f.at) / 2600; if (a < 0) continue; const px = (f.x - f.y) * z - cam.x, py = (f.x + f.y) * z * .5 - hAt(clamp(f.x, 0, R.S - .01), clamp(f.y, 0, R.S - .01)) - cam.y - z * .2 - a * 34;
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.fillStyle = 'rgba(14,21,18,.86)'; g.beginPath(); g.roundRect(px - 32, py - 14, 64, 28, 8); g.fill(); g.translate(px - 29, py - 12); drawIcon(g, f.k, 24); g.translate(29 - px + px, 0); g.restore();

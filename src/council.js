@@ -148,7 +148,8 @@ function cDecideMethod(R, b, T, v) {
   else { t.council = v; t.councilV = JSON.stringify(t.steps); t.councilDay = R.day; t.agree = A.yes / Math.max(1, A.n);
     if (v === 'yes') for (const p of cAdults(b)) if (A.st[p.id] === 'yes' && skillOf(p, 'tq:' + t.id) < .05) giveSkill(p, 'tq:' + t.id, .05); // those who agreed listened closely
     const text = v === 'yes' ? `The council accepted ${t.who}'s way to ${tqTitle(b, t).toLowerCase()}: ${A.yes} of ${A.n} agreed. The makers take it up, and those who know it will show the others.` : `The council asked ${t.who} for a surer or better way to ${tqTitle(b, t).toLowerCase()}.`;
-    msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day }); }
+    msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day });
+if (v === 'yes' && tqMain(b, t).length) msg(R, `From now on they make it whenever something needs it: ${itemName0(b, tqMain(b, t)[0])}. You can also use it on the bench to work out something new, even with none at camp.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecideShelter(R, b, T, v) {
