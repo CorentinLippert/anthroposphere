@@ -480,7 +480,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '7ffe1b80c3d3';
+const BUILD = '485d88c69a5c';
 const I18N = {"fr":{
 "High mountains, rock walls and great waterfalls": "Hautes montagnes, parois rocheuses et grandes cascades",
 "Mountains with waterfalls": "Montagnes avec des cascades",
@@ -17713,6 +17713,7 @@ function fellLoad(R, b, p, i, s) { const D = R.tr.down.find(d => d.i === i && d.
 function fellHome(R, b, p, L, i) { const n = treeTake(R, i, L.k, L.n); if (!(n > 0)) return 0; addItem(b, L.k, n); if (typeof lotAdd === 'function') lotAdd(R, b, L.k, i, n, L.sp); if (L.green && R.day - L.green < 180 && typeof wetOf === 'function' && FUELWOOD[L.k]) { const W = wetOf(b); W[L.k] = (W[L.k] || 0) + n * .8; W.prev[L.k] = b.items[L.k]; } xp(p, 'gather', .1 * xpMult(p, 'gather')); return n; } // green wood is full of sap: it burns badly until it has dried
 // the band needs logs and none lie about: a gatherer goes and fells a tree
 function fellAuto(R, b) {
+  for (const p of b.people) if (p.ord && p.ord.kind === 'fell' && R.day - p.ord.day > TICKS_PER_DAY * 4) endOrder(R, b, p, true); // never stuck at it
   if (!R.tr || b.trek || R.day % 6 !== 3 || (b.caps && b.caps.chop || 0) < FELL.chop) return; const want = (b.wish.log || 0) - (b.items.log || 0); if (want < .5 || matState(b, 'log') < 3 || matNear(R, b.camp, 'log', 9)[0] >= 0 || b.people.some(p => p.ord && p.ord.kind === 'fell')) return;
   const half = Object.keys(R.tr.job).map(Number).find(q => R.tr.st[q] >= 1 && R.tr.st[q] <= 3 && dist(R, (q / TREE_N) | 0, b.camp) < 10); let best = half == null ? -1 : half, bs = 1e9;
   if (best < 0) for (let i = 0; i < R.N; i++) { const d = dist(R, i, b.camp); if (d < 1.8 || d > 9 || R.bioC[i] < 3 || !seenBy(R, i) || !reachable(R, i, 14)) continue; for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = R.tr.st[q]; if (st !== 1 && st !== 2) continue; const h = treeH(R, q); if (h < .55 || treeKind(R, q) === 'palm') continue; const c = d + Math.abs(h - .8) * 6 - (st === 2 ? 2 : 0); if (c < bs) { bs = c; best = q; } } }
@@ -21853,7 +21854,7 @@ new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
 function canvasWiped() {
-  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestContact = null; FOREST.m.clear(); HID.dots = null; ui.dirty = true;
+  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestContact = null; FOREST.m.clear(); FOREST.px = 0; HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
 map.addEventListener('contextrestored', canvasWiped);
@@ -22393,7 +22394,7 @@ map.addEventListener('pointermove', e => {
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') srcTipAt(e, -1); }); // a finger always leaves: what it tapped stays readable for a while
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) { const T = typeof treeAtScreen === 'function' && !(srcOf(R, t)) ? treeAtScreen(...mapXY(e)) : null; ui.tree = T && [T.i, T.s]; clickTile(t); } });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, ZOOM_MAX), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -22518,6 +22519,8 @@ function refreshTile() {
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
   if (R.type[i] === 2 || isBrook(i)) h += `<p class="note" style="color:var(--ink)">${waterStory(i)}</p>`;
+  const tree = ui.tree && dist(R, ui.tree[0], i) < 5 && R.tr.st[treeAt(...ui.tree)] ? { q: treeAt(...ui.tree), i: ui.tree[0], s: ui.tree[1], st: R.tr.st[treeAt(...ui.tree)] } : null; // the tree that was clicked
+  if (tree) { const nm = treeName(R, tree.q), can = fellCan(tree), why = can && fellNo(tree); h += `<div class="row" style="border-left:3px solid #7fa85a;padding:2px 0 4px 10px;margin:6px 0;display:block"><b>${esc(nm[0].toUpperCase() + nm.slice(1))}</b><p class="note" style="margin:2px 0 6px">${esc(treeSays(R, tree.q))}</p>${can ? `<button id="aFell" ${why ? 'disabled' : ''}>${esc(fellSay(tree.i, tree.s))}</button>${why ? `<small> (${esc(why)})</small>` : ''}` : ''}</div>`; }
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note" title="Observer instruments: ${fmt((1 - R.picked[i]) * 100)}% of wild food left">Wild food for foragers: ${esc(plentyWords(1 - R.picked[i], 1))}.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
@@ -22550,6 +22553,7 @@ function refreshTile() {
   on('aMove', () => askMove(i));
   on('aDig', () => { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); });
   on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
+  on('aFell', () => fellOrder(...ui.tree));
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
 }
 function refreshLedger(force) { refreshHub(force); }
@@ -23005,6 +23009,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
     if (o.st === 'home') { v.st = 'oret'; home(); }
     return;
   }
+  if (o.kind === 'fell') { stepFeller(b, p, v, seat, goTo, sp, dt); return; } // cutting down a tree (forest.js)
   if (o.kind === 'scout') {
     if (!o.path) o.path = scoutPath(b, p);
     if (o.st === 'start') o.st = 0;
@@ -23374,36 +23379,38 @@ const TREE_LOOK = {
 };
 const TREE_TALL = 1.84; // tiles high on the map: a full-grown one stands about six people tall
 const FRESH = ['#4f7434', '#86b04a', '#b7da6c', '#dbee94', '#f4fac8'], WITHER = ['#3a2c1c', '#6b5230', '#94764a', '#b89c6c', '#d8c49a'];
-const FOREST = { m: new Map(), img: {}, left: 1, cap: 220, px: 0 };
+const FOREST = { m: new Map(), img: {}, left: 1, px: 0 };
 const hexRGBf = h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
 if (typeof BAKED_TREES !== 'undefined') { const done = () => { if (--FOREST.left === 0) ui.staticV = (ui.staticV || 0) + 1; }; for (const k in BAKED_TREES) for (const c of 'wl') { FOREST.left++; const im = FOREST.img[k + c] = new Image(); im.onload = im.onerror = done; im.src = BAKED_TREES[k][c]; } done(); } // decode them all at the start, draw again once they are ready
 // ---- what a tree wears today: s summer, p first leaves, a b c turning, full and falling, w bare, d dead, x burnt, v withered; + for snow
 const mildWinter = () => { const c = R.climate; return !!c && c.baseT - (c.amp || 10) > 9; }; // where it never gets cold the leaves stay on
 function treeWear(sp, h) { const L = TREE_LOOK[sp], snow = R.T < 0 ? '+' : ''; if (L.ever || mildWinter()) return 's' + snow; if (R.T < 0 && R.climate && R.climate.baseT < 4) return 'w+';
-  const d = R.day % 360, a = d - 184 - (L.pace || 0) * 26 - h * 18, p = d - 8 - (L.pace || 0) * 18 - h * 14; return (d < 100 ? p < 0 ? 'w' : p < 22 ? 'q' : p < 44 ? 'p' : 's' : a < 0 ? 's' : a < 14 ? 'a' : a < 34 ? 'b' : a < 52 ? 'c' : 'w') + snow; }
+  const d = R.day % 360, a = d - 184 - (L.pace || 0) * 26 - h * 18, p = d + 14 - (L.pace || 0) * 18 - h * 14; return (d < 100 ? p < 0 ? 'w' : p < 22 ? 'q' : p < 44 ? 'p' : 's' : a < 0 ? 's' : a < 14 ? 'a' : a < 34 ? 'b' : a < 52 ? 'c' : 'w') + snow; }
 const mixRamp = (A, B, t) => A.map((c, k) => { const a = hexRGBf(c), b = hexRGBf(B[k]); return a.map((v, j) => v + (b[j] - v) * t); });
 const WARM = ['#2a3620', '#53662c', '#8a9a3c', '#c2c456', '#ecdf8c'], COOL = ['#0f2c30', '#1c5040', '#3c7a50', '#78a666', '#c2d08e'];
 // one tree picture in the colours of the day. { cv: [full, half, quarter…], sh: its shadow, ox, oy: its foot, ph: its height }
+// It is made as large as the zoom needs and no larger (lv: 0 full size, 1 half, 2 a quarter…): far away, a whole forest costs little
+const TREE_TOP = [.4, .66, .97, 1.2], treeLevel = (D, sp, stage) => clamp(Math.floor(Math.log2(D.ph * 1.15 / (TREE_TOP[stage] * TREE_LOOK[sp].h * TREE_TALL * cam.z * Math.min(2, window.devicePixelRatio || 1)))), 0, 4);
 function treePic(sp, stage, v, wear, hue) {
-  if (FOREST.left > 0) return null; const key = `${sp}${stage}_${v}${wear}${hue}`; let P = FOREST.m.get(key); if (P) { P.at = FOREST.n = (FOREST.n || 0) + 1; return P; }
-  const D = BAKED_TREES[`${sp}${stage}_${v}`], L = TREE_LOOK[sp]; if (!D) return null; const W = FOREST.img[`${sp}${stage}_${v}w`], F = FOREST.img[`${sp}${stage}_${v}l`], snow = wear.endsWith('+'), w = wear[0], leafy = !'wdx'.includes(w);
-  const ox = Math.ceil(Math.max(D.wo[0], D.lo[0])) + 2, oy = Math.ceil(Math.max(D.wo[1], D.lo[1])) + 2, cw = ox + Math.ceil(Math.max(W.naturalWidth - D.wo[0], F.naturalWidth - D.lo[0])) + 2, ch = oy + Math.ceil(Math.max(W.naturalHeight - D.wo[1], F.naturalHeight - D.lo[1])) + 2;
+  if (FOREST.left > 0) return null; if (stage < 2 || wear[0] === 'c') hue = 0; const D = BAKED_TREES[`${sp}${stage}_${v}`]; if (!D) return null; const lv = treeLevel(D, sp, stage), q1 = 1 / (1 << lv), key = `${sp}${stage}_${v}${wear}${hue}/${lv}`; let P = FOREST.m.get(key); if (P) { P.at = FOREST.n = (FOREST.n || 0) + 1; return P; }
+  const L = TREE_LOOK[sp], W = FOREST.img[`${sp}${stage}_${v}w`], F = FOREST.img[`${sp}${stage}_${v}l`], snow = wear.endsWith('+'), w = wear[0], leafy = !'wdx'.includes(w);
+  const ox = Math.ceil(Math.max(D.wo[0], D.lo[0]) * q1) + 2, oy = Math.ceil(Math.max(D.wo[1], D.lo[1]) * q1) + 2, cw = ox + Math.ceil(Math.max(W.naturalWidth - D.wo[0], F.naturalWidth - D.lo[0]) * q1) + 2, ch = oy + Math.ceil(Math.max(W.naturalHeight - D.wo[1], F.naturalHeight - D.lo[1]) * q1) + 2, ph = D.ph * q1, put = (g, im, o) => { g.imageSmoothingQuality = 'high'; g.drawImage(im, ox - o[0] * q1, oy - o[1] * q1, im.naturalWidth * q1, im.naturalHeight * q1); };
   const mk = (a, b) => { const c = document.createElement('canvas'); c.width = Math.max(1, a); c.height = Math.max(1, b); return c; }, cv = mk(cw, ch), g = cv.getContext('2d', { willReadFrequently: true });
-  g.drawImage(W, ox - D.wo[0], oy - D.wo[1]);
+  put(g, W, D.wo);
   if (w === 'd' || w === 'x') { const I = g.getImageData(0, 0, cw, ch), a = I.data; for (let k = 0; k < a.length; k += 4) { if (!a[k + 3]) continue; const l = (a[k] * .4 + a[k + 1] * .4 + a[k + 2] * .2) / 255; if (w === 'x') { a[k] = 20 + l * 62; a[k + 1] = 18 + l * 54; a[k + 2] = 18 + l * 52; } else { a[k] = 52 + l * 170; a[k + 1] = 46 + l * 158; a[k + 2] = 40 + l * 140; } } g.putImageData(I, 0, 0); }
-  if (leafy) { const f = mk(cw, ch), q = f.getContext('2d', { willReadFrequently: true }); q.drawImage(F, ox - D.lo[0], oy - D.lo[1]); const I = q.getImageData(0, 0, cw, ch), a = I.data;
+  if (leafy) { const f = mk(cw, ch), q = f.getContext('2d', { willReadFrequently: true }); put(q, F, D.lo); const I = q.getImageData(0, 0, cw, ch), a = I.data;
     let C = L.aut && w === 'a' ? mixRamp(L.ramp, L.aut, .5) : L.aut && (w === 'b' || w === 'c') ? mixRamp(L.ramp, L.aut, w === 'b' ? .92 : 1) : w === 'p' || w === 'q' ? mixRamp(L.ramp, FRESH, w === 'q' ? .8 : .5) : w === 'v' ? mixRamp(L.ramp, WITHER, .85) : mixRamp(L.ramp, L.ramp, 0);
     if (hue) { const T = hue === 1 ? WARM : COOL; C = C.map((c, k) => { const t = hexRGBf(T[k]); return c.map((x, j) => x + (t[j] - x) * (w === 's' ? .2 : .08)); }); }
     const lut = new Uint8Array(768); for (let l = 0; l < 256; l++) { const x = l / 255 * (C.length - 1), k = Math.min(C.length - 2, x | 0), t = x - k; for (let j = 0; j < 3; j++) lut[l * 3 + j] = C[k][j] + (C[k + 1][j] - C[k][j]) * t; }
-    const thin = w === 'q' ? .62 : w === 'c' ? .56 : w === 'p' ? .3 : w === 'v' ? .3 : 0, cell = Math.max(2.4, D.ph / 46); // leaves come out, and fall, in tufts
-    for (let y = 0, k = 0; y < ch; y++) for (let x = 0; x < cw; x++, k += 4) { if (!a[k + 3]) continue; if (thin && vnoise(x / cell, y / cell, 57 + v) * .7 + vnoise(x / 1.3, y / 1.3, 58) * .3 < thin * .82) { a[k + 3] = 0; continue; } const l = a[k] * 3; a[k] = lut[l]; a[k + 1] = lut[l + 1]; a[k + 2] = lut[l + 2]; }
+    const thin = w === 'q' ? .62 : w === 'c' ? .56 : w === 'p' ? .3 : w === 'v' ? .3 : 0, cell = Math.max(1.6, ph / 46); // leaves come out, and fall, in tufts
+    for (let y = 0, k = 0; y < ch; y++) for (let x = 0; x < cw; x++, k += 4) { if (!a[k + 3]) continue; if (thin) { const e = (vnoise(x / cell, y / cell, 57 + v) * .75 + vnoise(x / cell * 2.3, y / cell * 2.3, 58) * .25 - thin * .8) * 7 + .5; if (e <= 0) { a[k + 3] = 0; continue; } if (e < 1) a[k + 3] *= e; } const l = a[k] * 3; a[k] = lut[l]; a[k + 1] = lut[l + 1]; a[k + 2] = lut[l + 2]; }
     q.putImageData(I, 0, 0); g.drawImage(f, 0, 0); }
-  if (snow) { const I = g.getImageData(0, 0, cw, ch), a = I.data, A = new Uint8Array(cw * ch), up = Math.max(2, Math.round(D.ph / 60)), S = new Float32Array(cw * ch); for (let k = 0; k < A.length; k++) A[k] = a[k * 4 + 3]; // it lies on whatever looks up to the sky
-    for (let y = 0, k = 0; y < ch; y++) for (let x = 0; x < cw; x++, k++) { if (A[k] < 40) continue; const p = k * 4, l = (a[p] + a[p + 1] + a[p + 2]) / 765, top = y < up || A[k - up * cw] < 60; S[k] = leafy ? Math.max(top ? .95 : 0, clamp((l - .30) * 3.4, 0, .92) * (vnoise(x / 5, y / 4, 59) > .34 ? 1 : .15)) : top ? .85 : 0; }
+  if (snow) { const I = g.getImageData(0, 0, cw, ch), a = I.data, A = new Uint8Array(cw * ch), up = Math.max(2, Math.round(ph / 60)), S = new Float32Array(cw * ch); for (let k = 0; k < A.length; k++) A[k] = a[k * 4 + 3]; // it lies on whatever looks up to the sky
+    for (let y = 0, k = 0; y < ch; y++) for (let x = 0; x < cw; x++, k++) { if (A[k] < 40) continue; const p = k * 4, l = (a[p] + a[p + 1] + a[p + 2]) / 765, top = y < up || A[k - up * cw] < 60; S[k] = leafy ? Math.max(top ? .95 : 0, clamp((l - .30) * 3.4, 0, .92) * (vnoise(x / ph * 60, y / ph * 75, 59) > .34 ? 1 : .15)) : top ? .85 : 0; }
     for (let k = 0; k < S.length; k++) if (S[k] > 0) { const p = k * 4, s = S[k]; a[p] += (240 - a[p]) * s; a[p + 1] += (245 - a[p + 1]) * s; a[p + 2] += (250 - a[p + 2]) * s; } g.putImageData(I, 0, 0); }
-  P = { cv: [cv], ox, oy, ph: D.ph, w: cw, h: ch, sp, key }; for (let a = cw, b = ch, k = 0; k < 3 && a > 24; k++) { a = Math.ceil(a / 2); b = Math.ceil(b / 2); const c = mk(a, b), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(P.cv[k], 0, 0, a, b); P.cv.push(c); }
-  { const k = 6, c = mk(Math.ceil(cw / k) + 4, Math.ceil(ch / k) + 4), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]]) { q.globalAlpha = .4; q.drawImage(P.cv[Math.min(2, P.cv.length - 1)], 2 + x * .8, 2 + y * .8, cw / k, ch / k); } q.globalAlpha = 1; q.globalCompositeOperation = 'source-in'; q.fillStyle = '#0c2527'; q.fillRect(0, 0, c.width, c.height); P.sh = c; P.sk = k; }
-  P.at = FOREST.n = (FOREST.n || 0) + 1; FOREST.m.set(key, P); if (FOREST.m.size > FOREST.cap) { const old = [...FOREST.m.values()].sort((a, b) => a.at - b.at).slice(0, 40); for (const o of old) FOREST.m.delete(o.key); } return P; }
+  P = { cv: [cv], ox, oy, ph, w: cw, h: ch, sp, key }; for (let a = cw, b = ch, k = 0; k < 1 && a > 24; k++) { a = Math.ceil(a / 2); b = Math.ceil(b / 2); const c = mk(a, b), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(P.cv[k], 0, 0, a, b); P.cv.push(c); }
+  { const k = Math.max(1.5, 6 * q1), c = mk(Math.ceil(cw / k) + 4, Math.ceil(ch / k) + 4), q = c.getContext('2d'); q.imageSmoothingQuality = 'high'; for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1], [-1, 0], [0, -1]]) { q.globalAlpha = .4; q.drawImage(P.cv[P.cv.length - 1], 2 + x * .8, 2 + y * .8, cw / k, ch / k); } q.globalAlpha = 1; q.globalCompositeOperation = 'source-in'; q.fillStyle = '#0c2527'; q.fillRect(0, 0, c.width, c.height); P.sh = c; P.sk = k; }
+  P.at = FOREST.n = (FOREST.n || 0) + 1; FOREST.m.set(key, P); FOREST.px += cw * ch; if (FOREST.px > 14e6) for (const o of [...FOREST.m.values()].sort((a, b) => a.at - b.at)) { if (FOREST.px < 9e6 || o === P) break; FOREST.m.delete(o.key); FOREST.px -= o.w * o.h; } return P; }
 const treeStage = h => h < .4 ? 0 : h < .66 ? 1 : h < .97 ? 2 : 3;
 const TREE_SUN = { reach: .5, opacity: .3 }; // the sun stands where the slopes are lit from in ground.js
 let forestContact = null;
@@ -23470,18 +23477,36 @@ function treesMoving(g, z, t) {
   for (const p of b ? b.people : []) { const o = p.ord; if (!o || o.kind !== 'fell' || o.st !== 'cut') continue; const q = treeAt(o.idx, o.s); if (!M.has(q)) { M.set(q, { k: 'cut', i: o.idx, s: o.s, t0: t }); ui.staticV = (ui.staticV || 0) + 1; } M.get(q).hold = t; }
   const key = cacheKey(), fresh = ui.cache && ui.cache.key === key; for (const [q, m] of M) { if (m.k === 'cut' && m.hold < t - .5 || m.k === 'fall' && m.t0 != null && t - m.t0 > FALL_T + 1.1) { if (!m.end) { m.end = 1; M.delete(q); M.gone = (M.gone || []).concat([[q, m]]); ui.staticV = (ui.staticV || 0) + 1; } continue; }
     if (m.k === 'fall' && m.t0 == null) { if (!fresh) continue; m.t0 = t; }
-    if (m.k === 'fall' && !m.heard) { m.heard = 1; treeSound(m.i, 'crack'); } drawMoving(g, q, m, z, t); }
+    if (m.k === 'fall' && !m.heard) { m.heard = 1; treeSound(m.i); } drawMoving(g, q, m, z, t); }
   if (M.gone) { if (fresh && ui.cache.key === cacheKey()) M.gone = null; else for (const [q, m] of M.gone) if (!M.has(q)) drawMoving(g, q, m, z, t); } // until the landscape picture shows it again
 }
-function treeSound(i, k) { if (typeof sfx !== 'function') return; const [px, py] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i), W = map.clientWidth || 1; if (px < 0 || px > W) return; sfx(k === 'crack' ? 'treefall' : 'chop', px / W * 2 - 1, .7); }
+function treeSound(i) { if (typeof sfx !== 'function') return; const [px, py] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i), W = map.clientWidth || 1; if (px < 0 || px > W) return; sfx('treefall', px / W * 2 - 1, .8); }
 function drawMoving(g, q, m, z, t) { const T = R.tr, i = m.i, x = i % R.S, y = (i / R.S) | 0, [u0, v0] = treeUV(R, i, m.s), room = srcOf(R, i) ? .5 : 1, u = u0 * room, v = v0 * room, [px, py] = footAt(x + u, y + v), th = { q, s: m.s, st: T.st[q], sp: treeKind(R, q), u, v, h: treeH(R, q) }, H0 = th.h * TREE_LOOK[th.sp].h * TREE_TALL * z;
-  if (m.k === 'fall') { const n = m.t0 == null ? 0 : (t - m.t0) / FALL_T, way = TREE_TURN[T.dir[q] === 9 ? 1 : T.dir[q] % 4], w = TREE_WAY[T.dir[q] % 4]; if (n >= 1 && !m.thud) { m.thud = 1; }
+  if (m.k === 'fall') { const n = m.t0 == null ? 0 : (t - m.t0) / FALL_T, way = TREE_TURN[T.dir[q] === 9 ? 1 : T.dir[q] % 4], w = TREE_WAY[T.dir[q] % 4];
     const e = n < 1 ? Math.pow(n, 3.2) : 1 - .045 * Math.exp(-(n - 1) * 7) * Math.abs(Math.sin((n - 1) * 16)), D = T.down.find(d => d.i === i && d.s === m.s), was = Object.assign({}, th, { st: D && D.green ? 1 : 2 }), S = treeShown(was, z); stand(g, x + u + y + v + (w[0] + w[1]) * .35 * th.h * Math.min(1, n), g => { if (!S.P) return; if (D && D.cut) drawStump(g, th, px, py, z); stampPic(g, S.P, S.H * (1 - .13 * e), px, py, { turn: way * e, sy: 1 - .3 * e, lean: S.lean * (1 - e) });
       if (n > .97 && n < 1.75) { const a = (n - .97) / .78, dx = w[0] - w[1], dy = (w[0] + w[1]) * .5; for (let k = 0; k < 26; k++) { const f = .25 + .75 * hash2(k, 1, q), r = z * (.03 + .16 * a) * (.6 + hash2(k, 2, q)), gx = px + dx * H0 * .72 * f + (hash2(k, 3, q) - .5) * z * (.3 + a), gy = py + dy * H0 * .72 * f + (hash2(k, 4, q) - .5) * z * .3 - a * z * .12; g.fillStyle = `rgba(186,170,136,${(.26 * (1 - a)).toFixed(3)})`; g.beginPath(); g.ellipse(gx, gy, r, r * .6, 0, 0, 7); g.fill(); }
         if (was.st === 1) { const C = TREE_LOOK[th.sp].ramp; for (let k = 0; k < 30; k++) { const f = .45 + .55 * hash2(k, 5, q), up = Math.sin(Math.min(1, a * 1.1) * Math.PI) * z * (.15 + .3 * hash2(k, 6, q)); g.fillStyle = C[1 + k % 3]; g.beginPath(); g.ellipse(px + dx * H0 * .75 * f + (hash2(k, 7, q) - .5) * z * (.4 + a * .9), py + dy * H0 * .75 * f - up, Math.max(1, z * .014), Math.max(.7, z * .008), k, 0, 7); g.fill(); } } } }, px, py + H0 * .5, H0 * 1.1, H0 * 1.6); return; }
-  const beat = (t * 5) / (Math.PI * 2) % 1 * Math.PI * 2 / 5, J = T.job[q]; if (m.k === 'cut' && !m.end) { const n = Math.floor(t * 5 / (Math.PI * 2)); if (m.n !== n) { m.n = n; treeSound(i, 'chop'); } }
+  const beat = (t * 5) / (Math.PI * 2) % 1 * Math.PI * 2 / 5, J = T.job[q]; if (m.k === 'cut' && !m.end) { const n = Math.floor(t * 5 / (Math.PI * 2)); m.n = n; }
   stand(g, x + u + y + v, g => { if (th.st !== 1 && th.st !== 2) return drawTreeThing(g, th, i, px, py, z, 1); const S = treeShown(th, z); if (!S.P) return; const live = !m.end && ui.speed > 0, sh = live ? .012 * Math.exp(-beat * 5) * Math.sin(beat * 42) : 0; stampPic(g, S.P, S.H, px, py, { lean: S.lean + swayAt(px, z, 1), turn: sh }); if (J) drawNotch(g, th, J.cut, px, py, z);
     if (live && beat < .5) for (let k = 0; k < 6; k++) { const a = -2.6 + hash2(k, m.n || 0, 8) * 1.6, d = beat * z * (.5 + hash2(m.n || 0, k, 9)); g.fillStyle = '#ecd3a2'; g.fillRect(px - z * .05 + Math.cos(a) * d, py - z * .12 + Math.sin(a) * d + beat * beat * z * 1.6, Math.max(1.2, z * .018), Math.max(1, z * .01)); } }, px, py, H0 * .66 + z * .1, H0 * 1.15); }
+// ---- somebody cuts a tree down, clears it of its branches, cuts it up, and carries it home armful by armful for a day
+function treeFoot(i, s) { const [u, v] = treeUV(R, i, s), room = srcOf(R, i) ? .5 : 1; return [i % R.S + u * room, ((i / R.S) | 0) + v * room]; }
+function stepFeller(b, p, v, seat, goTo, sp, dt) {
+  const o = p.ord, T = R.tr, q = treeAt(o.idx, o.s), st = T.st[q], D = T.down.find(d => d.i === o.idx && d.s === o.s), [fx, fy] = treeFoot(o.idx, o.s), late = o.last || R.day - o.day > TICKS_PER_DAY * 1.5;
+  const leave = text => { if (text) { msg(R, text, 'info'); moment(R, b, p, 'news', `${nameOf(R, p)} is back`, text); } if (o.n > 0) lifeLog(R, p, `Cut down a tree: ${treeName(R, q)}.`); endOrder(R, b, p, true); v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; };
+  if (o.st === 'home') { v.st = 'oret'; v.opose = 'walk'; const L = o.load; v.carry = L ? 'gather' : null; if (L) p.fetch = L.k; const to = L && dropSpot(b, p, L.k) || seat; if (!goTo(to[0], to[1], sp * .85)) return;
+    if (L) { const n = fellHome(R, b, p, L, o.idx); o.load = null; if (n > 0) { floatOver(b, L.k, `+${Math.round(n)}`); o.n = (o.n || 0) + 1; ui.staticV = (ui.staticV || 0) + 1; } }
+    v.carry = null; if (!late && fellLoad(R, b, p, o.idx, o.s)) { o.st = 'walk'; v.wait = 1; return; } return leave(fellLoad(R, b, p, o.idx, o.s) ? `${nameOf(R, p)} is tired. The rest of the tree still lies there for the gatherers.` : `${nameOf(R, p)} has carried the whole tree home.`); }
+  if (st !== 1 && st !== 2 && !D) return leave(''); // somebody was quicker, or it rotted away
+  if (o.st === 'start' || o.st === 'walk') { o.st = 'walk'; v.st = 'ord'; v.opose = 'walk'; if (goTo(fx - .07, fy + .07, sp)) { o.st = 'cut'; v.dir = 1; } return; }
+  if (o.st === 'cut') { v.st = 'work'; const at = st === 1 || st === 2 ? 0 : 1; if (at && D.raw) { const [wu, wv] = TREE_WAY[T.dir[q] % 4], k = .2 + .55 * Math.min(1, ((T.job[q] || {}).limb || 0)), h = treeH(R, q) * .9; if (!goTo(fx + wu * h * k - .06, fy + wv * h * k + .06, sp * .5)) { v.opose = 'walk'; return; } }
+    v.opose = 'chop'; if (at && p.v.fallT > 0) { p.v.fallT -= dt; v.opose = 'stand'; return; } // stepping back to watch it come down
+    const now = fellBit(R, b, p, o.idx, o.s, dt); if (!at && now === 'limb') { p.v.fallT = 3; p.v.mood = null; ui.dirty = true; } if (now === 'done') { ui.staticV = (ui.staticV || 0) + 1; const L = fellLoad(R, b, p, o.idx, o.s); if (!L) return leave(''); o.load = L; o.st = 'home'; } } }
+// the order from the player: whoever is selected, else the best at it who is free
+function fellOrder(i, s) { const b = R.band, sel = selPerson(), p = sel && sel.age >= 12 ? sel : b.people.filter(p => p.age >= 12 && p.health > .5 && !p.ord).sort((x, y) => aptScore(y, 'wood') - aptScore(x, 'wood'))[0]; if (!p) return toast('Nobody has their hands free.'); orderTo(p, { kind: 'fell', idx: i, s }); }
+const fellSay = (i, s) => { const q = treeAt(i, s), st = R.tr.st[q]; return st === 3 ? `Cut up this ${treeName(R, q)}` : st === 2 ? `Cut down this dead ${treeName(R, q)}` : `Cut down this ${treeName(R, q)}`; };
+function fellCan(T) { return T && (T.st === 1 || T.st === 2 || T.st === 3 && R.tr.down.some(d => d.i === T.i && d.s === T.s && (d.raw || d.log >= 1 || d.pole >= 1))); }
+const fellNo = T => R.band.trek ? 'the band is on the move' : T.st === 3 ? '' : fellWhy(R, R.band, T.i, T.s);
 // ---- which tree is under the pointer: the nearest one whose trunk or crown is there
 function treeAtScreen(mx, my) { if (!R || !R.tr || cam.z < 18) return null; const z = cam.z, S = R.S; let best = null, bd = -1; const t0 = tileAt({ clientX: mx + map.getBoundingClientRect().left, clientY: my + map.getBoundingClientRect().top }); if (t0 < 0) return null; const X = t0 % S, Y = (t0 / S) | 0;
   for (let a = -1; a <= 3; a++) for (let b = -1; b <= 3; b++) { if (Math.abs(a - b) > 2 || X + a < 0 || Y + b < 0 || X + a >= S || Y + b >= S) continue; const i = (Y + b) * S + X + a; if (R.type[i] !== 0 || behindWall(i) || !(ui.noFog || fog().explored[i])) continue; const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
@@ -24561,6 +24586,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
       for (const j of ['forage', 'gather', 'hunt', 'fish']) add(`${AREA_VERB[j]} around here, every day`, () => setArea(p, j, t), areaWhy(p, j, t));
       if (p.area && p.mode === 'pin') add(`Stop working ${pronoun(p, 'their')} own area`, () => { p.area = null; toast(`${nm} works round camp again.`); ui._vSig = null; renderVill(true); });
       for (const o of gatherOptions(R, b, t)) add(o.sample ? `Bring a sample of ${SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown'}` : `Gather ${itemName(o.k).toLowerCase()}`, () => orderTo(p, { kind: 'gather', idx: t, mat: o.k }), o.why); }
+    { const T = treeAtScreen(mx, my); if (T) { const nm = treeName(R, T.q); head(nm[0].toUpperCase() + nm.slice(1)); if (fellCan(T)) add(fellSay(T.i, T.s), () => fellOrder(T.i, T.s), fellNo(T)); } }
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
     else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
@@ -24586,10 +24612,10 @@ addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); });
 map.addEventListener('pointermove', () => { if (drag && drag.moved && ui.watch) { ui.watch = false; ui._vSig = null; } });
 function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrder(R, b, p, o); if (why) return toast(why);
   const nm = nameOf(R, p), stub = (p.traits || []).includes('stubborn') ? ` ${nm} grumbles a little first.` : '';
-  toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
+  toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'fell' ? `${nm} goes to the tree.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
   if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
   ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
-function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if (o.kind === 'fell' && o.load) { o.last = true; } else if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
 // the camera follows the watched person
 function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
   const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
@@ -24602,7 +24628,7 @@ function closeUp(on) { const b = villB(); if (!b) return; const r = map.getBound
 function drawVillOverlay(g) {
   const p = selPerson(); const b = villB(); if (!p || !p.v || !b) return;
   const [px, py, s] = screenOf(p), o = p.ord, z = cam.z;
-  if (o && (o.kind === 'go' || o.kind === 'gather') && o.st !== 'home') { const [tx, ty] = iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
+  if (o && (o.kind === 'go' || o.kind === 'gather' || o.kind === 'fell') && o.st !== 'home') { const [tx, ty] = o.kind === 'fell' ? footAt(...treeFoot(o.idx, o.s)) : iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
     g.setLineDash([6, 6]); g.strokeStyle = 'rgba(243,217,164,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + tx) / 2, Math.min(py, ty) - z * .6, tx, ty); g.stroke(); g.setLineDash([]); outline(o.idx, '#f3d9a4'); }
   if (o && o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); if (m && m.v) { const [mx, my] = screenOf(m); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,217,164,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py - s * 2); g.lineTo(mx, my - s * 2); g.stroke(); g.setLineDash([]); } }
   const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
@@ -24827,6 +24853,10 @@ const SFX = {
     const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 2200 + Math.random() * 600; env(og, t, .001, v * .12, .05); o.connect(og); og.connect(pan(x)); o.start(t); o.stop(t + .1); },
   chop(x, v) { const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(70, t + .12); env(g, t, .002, v * .8, .16); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + .2);
     const s = c.createBufferSource(); s.buffer = SND.brown; const sg = c.createGain(); env(sg, t, .001, v * .6, .08); s.connect(sg); sg.connect(pan(x)); s.start(t, Math.random(), .1); },
+  treefall(x, v) { const c = SND.ctx, t = c.currentTime; // the last fibres tear, the crown rushes through the air, then the ground shakes
+    for (let k = 0; k < 7; k++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), a = t + k * k * .022 + Math.random() * .05; s.buffer = SND.white; f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 1300; f.Q.value = 3; env(g, a, .001, v * .5, .05); s.connect(f); f.connect(g); g.connect(pan(x)); s.start(a, Math.random(), .1); }
+    { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = SND.white; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(500, t + .7); f.frequency.exponentialRampToValueAtTime(3200, t + 1.65); g.gain.setValueAtTime(.0001, t + .7); g.gain.exponentialRampToValueAtTime(v * .3, t + 1.65); g.gain.exponentialRampToValueAtTime(.0001, t + 2.5); s.connect(f); f.connect(g); g.connect(pan(x)); s.start(t + .7); s.stop(t + 2.6); }
+    { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t + 1.66); o.frequency.exponentialRampToValueAtTime(34, t + 2.1); env(g, t + 1.66, .004, v * 1.1, .5); o.connect(g); g.connect(pan(x)); o.start(t + 1.66); o.stop(t + 2.4); } },
   bird(x, v) { const c = SND.ctx; let t = c.currentTime + .02; const base = 2200 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 5), kind = Math.random();
     for (let k = 0; k < n; k++) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; const f0 = base * (1 + (Math.random() - .5) * .25), d = .05 + Math.random() * .08;
       if (kind < .5) { o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 1.5, t + d); } else { o.frequency.setValueAtTime(f0 * 1.4, t); o.frequency.exponentialRampToValueAtTime(f0 * .8, t + d); }

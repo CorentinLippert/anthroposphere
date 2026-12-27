@@ -66,7 +66,7 @@ function treeStep(R) {
     // death: age, too deep a shade, and a climate that no longer carries so many
     const over = now > K ? 1 - K / now : 0, yr = TREE_DAY / 360;
     for (const s of L) { const q = treeAt(i, s), h = treeH(R, q), old = clamp((h - .72) / .4, 0, 1), dark = clamp(1 - h / (tall || 1) - .25, 0, 1) * clamp(now / 25, 0, 1);
-      if (dice(40 + s) < (.007 + .024 * old * old + .07 * dark + .35 * over) * yr) treeDie(R, i, s, true); }
+      if (dice(40 + s) < (.004 + .015 * old * old + .05 * dark + .25 * over) * yr) treeDie(R, i, s, true); }
     // the dead: they stand for a year or three, then fall; trunks and stumps rot away in the time their carbon needs
     for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), a = (R.day - T.t[q]) / 360, h = hash2(q, 11, 744); if (T.st[q] === 2 && a > .8 + 2 * h) { const burnt = T.dir[q] === 9; treeDown(R, i, s, burnt ? 1 : null); }
       else if (T.st[q] === 3 && a > 2.5 + 3 * h * treeH(R, q)) { T.st[q] = 0; T.down = T.down.filter(x => x.i !== i || x.s !== s); }
@@ -97,6 +97,7 @@ function fellLoad(R, b, p, i, s) { const D = R.tr.down.find(d => d.i === i && d.
 function fellHome(R, b, p, L, i) { const n = treeTake(R, i, L.k, L.n); if (!(n > 0)) return 0; addItem(b, L.k, n); if (typeof lotAdd === 'function') lotAdd(R, b, L.k, i, n, L.sp); if (L.green && R.day - L.green < 180 && typeof wetOf === 'function' && FUELWOOD[L.k]) { const W = wetOf(b); W[L.k] = (W[L.k] || 0) + n * .8; W.prev[L.k] = b.items[L.k]; } xp(p, 'gather', .1 * xpMult(p, 'gather')); return n; } // green wood is full of sap: it burns badly until it has dried
 // the band needs logs and none lie about: a gatherer goes and fells a tree
 function fellAuto(R, b) {
+  for (const p of b.people) if (p.ord && p.ord.kind === 'fell' && R.day - p.ord.day > TICKS_PER_DAY * 4) endOrder(R, b, p, true); // never stuck at it
   if (!R.tr || b.trek || R.day % 6 !== 3 || (b.caps && b.caps.chop || 0) < FELL.chop) return; const want = (b.wish.log || 0) - (b.items.log || 0); if (want < .5 || matState(b, 'log') < 3 || matNear(R, b.camp, 'log', 9)[0] >= 0 || b.people.some(p => p.ord && p.ord.kind === 'fell')) return;
   const half = Object.keys(R.tr.job).map(Number).find(q => R.tr.st[q] >= 1 && R.tr.st[q] <= 3 && dist(R, (q / TREE_N) | 0, b.camp) < 10); let best = half == null ? -1 : half, bs = 1e9;
   if (best < 0) for (let i = 0; i < R.N; i++) { const d = dist(R, i, b.camp); if (d < 1.8 || d > 9 || R.bioC[i] < 3 || !seenBy(R, i) || !reachable(R, i, 14)) continue; for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = R.tr.st[q]; if (st !== 1 && st !== 2) continue; const h = treeH(R, q); if (h < .55 || treeKind(R, q) === 'palm') continue; const c = d + Math.abs(h - .8) * 6 - (st === 2 ? 2 : 0); if (c < bs) { bs = c; best = q; } } }

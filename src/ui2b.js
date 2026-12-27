@@ -28,7 +28,7 @@ new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
 function canvasWiped() {
-  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestContact = null; FOREST.m.clear(); HID.dots = null; ui.dirty = true;
+  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestContact = null; FOREST.m.clear(); FOREST.px = 0; HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
 map.addEventListener('contextrestored', canvasWiped);
@@ -568,7 +568,7 @@ map.addEventListener('pointermove', e => {
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') srcTipAt(e, -1); }); // a finger always leaves: what it tapped stays readable for a while
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) { const T = typeof treeAtScreen === 'function' && !(srcOf(R, t)) ? treeAtScreen(...mapXY(e)) : null; ui.tree = T && [T.i, T.s]; clickTile(t); } });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, ZOOM_MAX), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -693,6 +693,8 @@ function refreshTile() {
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
   if (R.type[i] === 2 || isBrook(i)) h += `<p class="note" style="color:var(--ink)">${waterStory(i)}</p>`;
+  const tree = ui.tree && dist(R, ui.tree[0], i) < 5 && R.tr.st[treeAt(...ui.tree)] ? { q: treeAt(...ui.tree), i: ui.tree[0], s: ui.tree[1], st: R.tr.st[treeAt(...ui.tree)] } : null; // the tree that was clicked
+  if (tree) { const nm = treeName(R, tree.q), can = fellCan(tree), why = can && fellNo(tree); h += `<div class="row" style="border-left:3px solid #7fa85a;padding:2px 0 4px 10px;margin:6px 0;display:block"><b>${esc(nm[0].toUpperCase() + nm.slice(1))}</b><p class="note" style="margin:2px 0 6px">${esc(treeSays(R, tree.q))}</p>${can ? `<button id="aFell" ${why ? 'disabled' : ''}>${esc(fellSay(tree.i, tree.s))}</button>${why ? `<small> (${esc(why)})</small>` : ''}` : ''}</div>`; }
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note" title="Observer instruments: ${fmt((1 - R.picked[i]) * 100)}% of wild food left">Wild food for foragers: ${esc(plentyWords(1 - R.picked[i], 1))}.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
@@ -725,6 +727,7 @@ function refreshTile() {
   on('aMove', () => askMove(i));
   on('aDig', () => { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); });
   on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
+  on('aFell', () => fellOrder(...ui.tree));
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
 }
 function refreshLedger(force) { refreshHub(force); }
