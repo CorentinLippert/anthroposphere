@@ -8,10 +8,10 @@ const HEAP_AT = [[1.25, .1], [.1, 1.2], [1.35, .75], [.75, 1.4], [-.3, .8], [.75
 const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 'clay', 'made'];
 // the things they made lie together on a mat: which, and how many of each
 const madeAll = b => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1).map(k => ({ k, n: Math.floor(b.items[k]) })).sort((x, y) => y.n - x.n);
-function madePic(b, k) { const M = ui.madePic = ui.madePic || new Map(), id = k + '|' + b.designs[k].name; if (!M.has(id)) M.set(id, iconCanvas(k, 48)); return M.get(id); }
+function madePic(b, k) { const M = ui.madePic = ui.madePic || new Map(), id = k + '|' + b.designs[k].name; if (!M.has(id)) M.set(id, iconCanvas(k, vsOf(k) ? 80 : 48)); return M.get(id); }
 function drawMade(g, n, px, py, z) { const b = R.band, L = madeAll(b), show = [], lv = n >= 13 ? 2 : n >= 5 ? 1 : 0, w = z * [.1, .14, .18][lv], s = z * .17; stampRes(g, 'h_mat_' + lv, px, py, z, 1.15);
   for (let r = 0; show.length < Math.min(9, n) && r < 9; r++) for (const h of L) if (h.n > r && show.length < 9) show.push(h.k); // some of everything
-  show.map((k, i) => { const a = i * 2.4 + .6, r = Math.sqrt((i + .3) / show.length); return [k, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, q) => p[2] - q[2]).forEach(([k, x, y]) => g.drawImage(madePic(b, k), px + x - s / 2, py + y - s * .7, s, s)); }
+  show.map((k, i) => { const a = i * 2.4 + .6, r = Math.sqrt((i + .3) / show.length); return [k, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, q) => p[2] - q[2]).forEach(([k, x, y]) => { const own = vsOf(k), q = own ? s * clamp(vsSize(own) / 17, .8, 1.9) : s; g.drawImage(madePic(b, k), px + x - q / 2, py + y - q * .7, q, q); }); } // drawn pots and baskets in their real proportion
 // one more than a moment ago: somebody just made it
 function madeFloat(b) { const W = ui.madeWas, now = Object.fromEntries(madeAll(b).map(h => [h.k, h.n])); ui.madeWas = { b, now }; if (!W || W.b !== b) return; let q = 0; for (const k in now) if (now[k] > (W.now[k] || 0)) floatOver(b, k, `+${now[k] - (W.now[k] || 0)}`, q++); }
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands

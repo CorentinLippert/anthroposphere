@@ -19,7 +19,7 @@ function thingList(b) { const L = ['food'].concat(Object.keys(RAW).filter(k => m
 function thingKind(f) {
   if (f === 'food' || f === 'seeds' || f === 'f:salt') return 'food'; if (f === 'f:ochre') return 'rite';
   if (f.startsWith('f:')) return FINDS[f.slice(2)].C > 0 ? 'heal' : 'stone';
-  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' ? 'jar' : ['pierce', 'throw', 'launch', 'net'].includes(u) ? 'weapon' : 'tool'; }
+  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' || u === 'keep' || u === 'serve' ? 'jar' : ['pierce', 'throw', 'launch', 'net'].includes(u) ? 'weapon' : 'tool'; }
   const M = RAW[f]; return f === 'sinew' || M.cls === 'hide' ? 'hide' : M.cls === 'bone' ? 'bone' : M.cls === 'clay' ? 'clay' : M.cls === 'stone' || M.cls === 'metal' ? 'stone' : M.cls === 'wood' || M.cls === 'charcoal' ? 'wood' : M.cls === 'resin' ? 'tool' : 'plant'; }
 // what a building can be: its word, and which work goes better there
 const ROLES = {

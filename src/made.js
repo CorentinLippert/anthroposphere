@@ -15,7 +15,7 @@ function madeCover(p) {
   if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
   return null; }
 function madeFit(p, key, name) { // only for its picture and name: what it holds follows from its use (workshop.js)
-  if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
+  if (p.vs) return { kind: p.vs.m === 'clay' ? 'pot' : 'basket', of: name, vs: tqPlain(p) }; if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
   return null; }
 // a fire pit the player designed (kiln.js), as something that can stand inside a building
 const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));

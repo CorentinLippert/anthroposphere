@@ -25,7 +25,7 @@ function sgApply(R, b, t, out, who) {
     if (k === 'brew') { if (!sick) { said.push('The water turned brown and bitter. Nobody is ill, so nobody drinks it.'); continue; } const n = nameOf(R, sick); treat(); sgFind(R, b, 'willow', 'taste', who); const s = sgLearn(R, b, p, 'tea'); say(s); if (!s) said.push(`${n} drank the bitter water and feels a little better.`); continue; }
     if (k === 'drum') { say(sgLearn(R, b, p, 'rhythm')); continue; }
     if (k === 'bandage' || k === 'poultice') treat();
-    say(sgLearn(R, b, p, k)); }
+    const own = (k === 'shapePot' || k === 'weave') && out.log.some(r => r.born.some(q => q.p.vs)), s = sgLearn(R, b, p, k); say(s && own ? k === 'weave' ? `${who} wove the strands round and round into a shape of their own.` : `${who} built wet clay up, round and round, into a shape of their own.` : s); }
   return said; }
 // methods from before anybody looked this closely: what comes out of them shows what their finder must have noticed
 function sgLook(R, b) { for (const t of b.techs || []) { if (t.sg || !t.who || !(t.okN > 0)) continue; t.sg = 1; const p = b.people.find(q => nameOf(R, q) === t.who) || tqKnowers(b, t)[0]; if (!p) continue;
