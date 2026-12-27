@@ -113,7 +113,7 @@ function syncPins(b) {
 // ---- direct orders. The walking happens in the view (people.js); the effects are here.
 // kinds: go (walk to a tile and look around), gather (bring back an armful from a tile), scout (walk out
 // into the unknown and come back), learn (work beside a master), rest (stay by the fire and heal)
-const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', haul: 'Move a heap' };
+const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', haul: 'Move a heap', fell: 'Cut down a tree' };
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(b, p); } // the player calls a builder away
@@ -136,7 +136,7 @@ function endOrder(R, b, p, quiet) {
 // what can be taken from a tile by hand
 function gatherOptions(R, b, i) {
   const tags = tileTags(R, i), caps = b.caps || {}, out = [], sp = typeof srcOf === 'function' && R.srcs ? srcOf(R, i) : null;
-  for (const k in GATHER) { const g = GATHER[k]; if (R.srcs ? !(sp && SRC_KINDS[sp.k].gives && SRC_KINDS[sp.k].gives[k] && srcRoom(R, i, k) >= 1) : !tags.includes(g.src)) continue; if (!growsHere(R, k)) continue;
+  for (const k in GATHER) { const g = GATHER[k]; if (R.srcs ? !((sp && SRC_KINDS[sp.k].gives && SRC_KINDS[sp.k].gives[k] || treeRoom(R, i, k) >= 1) && srcRoom(R, i, k) >= 1) : !tags.includes(g.src)) continue; if (!growsHere(R, k)) continue;
     const ms = matState(b, k);
     let why = ms === 3 ? '' : ms ? 'nobody has found a use for it yet' : '';
     if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) why = `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
@@ -208,6 +208,7 @@ function villagerStep(R, b) {
   if (R.day % 6 === 0 || !b._snap || b.people.some(q => !(q.id in b._snap))) { b._alive = [...ids]; b._names = {}; b._kin = {}; b._snap = {}; for (const q of b.people) { b._names[q.id] = q.name; b._snap[q.id] = { id: q.id, sex: q.sex, age: q.age, name: q.name, apt: q.apt, traits: q.traits }; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); } } else b._alive = [...ids];
   moodStep(R, b); wishStep(R, b);
   crossingStep(R, b);
+  if (typeof fellAuto === 'function') fellAuto(R, b);
   assignRoles(b);
 }
 
