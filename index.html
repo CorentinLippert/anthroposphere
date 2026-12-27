@@ -479,7 +479,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '25feb62e7e26';
+const BUILD = '13f080322420';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
@@ -21541,7 +21541,28 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   g.globalAlpha = 1;
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
-function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
+// The fire on the map, made like the council's: many soft tongues that rise, thin out and cool. By day light alone would be lost on the bright grass,
+// so a body of deeper orange lies under the light. The tongues are painted once per shade and then stamped.
+const FIRE = { im: null };
+function fireTongues() { if (FIRE.im) return FIRE.im; const mk = (c0, c1) => { const c = document.createElement('canvas'); c.width = 32; c.height = 72; const g = c.getContext('2d'); g.scale(1, 2.25); const q = g.createRadialGradient(16, 17, 0, 16, 16, 16); q.addColorStop(0, c0); q.addColorStop(.45, c1); q.addColorStop(1, c1.replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.fillRect(0, 0, 32, 32); return c; };
+  return FIRE.im = { body: [0, 1, 2, 3, 4, 5].map(k => mk(`rgba(255,${190 - 24 * k},${70 - 11 * k},.95)`, `rgba(${246 - 12 * k},${120 - 17 * k},${24 - 3 * k},.62)`)), light: [0, 1, 2, 3, 4, 5].map(k => mk(`rgba(255,${226 - 26 * k},${150 - 26 * k},.9)`, `rgba(255,${150 - 20 * k},${50 - 9 * k},.4)`)) }; }
+function flame(g, x, y, s, t, o) { // s: twice its height, about; o.sparks: a real hearth fire, with sparks and a thread of smoke
+  const T = fireTongues(), h = s * .85, n = h < 9 ? 12 : h < 20 ? 20 : 34, sway = Math.sin(t * 1.3 + x * .01) * .05 + Math.sin(t * 3.7) * .025, a0 = g.globalAlpha; g.save();
+  for (const [L, m, k0] of [[T.body, n, 0], [T.light, Math.round(n * .7), 50]]) { if (k0) g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < m; i++) { const q = i + k0, sp = .7 + .6 * hash2(q, 3, 41), l = (t * sp + hash2(q, 1, 41)) % 1, side = hash2(q, 2, 41) * 2 - 1, reach = (k0 ? .72 : 1) * (1 - .55 * Math.abs(side));
+      const px = x + side * h * .3 * (1 - l * .85) + h * l * (sway * (1 + l) + Math.sin(t * 3.1 + q * 1.7 + l * 5) * .06), py = y - h * .05 - l * h * reach, w = h * (k0 ? .1 : .135) * Math.pow(1 - l, .65) * (.5 + Math.min(1, l * 5) * .5) + .5;
+      g.globalAlpha = a0 * Math.min(1, l * 8) * Math.pow(1 - l, .8) * (k0 ? .55 : .8); const a = Math.sin(t * 2.3 + q) * .16 - side * .25, c = Math.cos(a), e = Math.sin(a); g.save(); g.transform(c, e, -e, c, px, py); g.drawImage(L[Math.min(5, Math.floor(l * 6 + Math.abs(side) * 1.2))], -w, -w * 2.25, w * 2, w * 4.5); g.restore(); } }
+  if (o && o.sparks && h > 12) for (let k = 0; k < 7; k++) { const sp = .35 + .3 * hash2(k, 5, 43), c = t * sp + hash2(k, 6, 43), l = c % 1, r = Math.floor(c); g.globalAlpha = a0 * (1 - l) * Math.min(1, l * 6) * .9; g.fillStyle = l < .5 ? '#ffd98a' : '#ff9a3c'; g.beginPath(); g.arc(x + (hash2(k, r, 44) - .5) * h * .5 + Math.sin(c * 9 + k) * h * .08 + h * l * .25, y - h * (.3 + l * 1.5), Math.max(.7, h * .014), 0, 7); g.fill(); }
+  g.restore(); }
+// the hearth: ash, charred wood and a bed of embers that breathes
+function hearthBed(g, x, y, z, ash, lit, t) { const el = (px, py, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(px, py, a, b, 0, 0, 7); g.fill(); };
+  el(x, y, z * ash, z * ash * .5, 'rgba(66,60,54,.85)'); el(x - z * .012, y - z * .006, z * ash * .82, z * ash * .38, 'rgba(136,130,121,.8)'); el(x, y, z * .1, z * .046, '#1d1511');
+  if (lit) { const f = .8 + .2 * Math.sin(t * 2.6) * Math.sin(t * 1.1 + 1), q = g.createRadialGradient(x, y, 0, x, y, z * .11); q.addColorStop(0, `rgba(255,196,92,${.95 * f})`); q.addColorStop(.45, `rgba(255,104,28,${.8 * f})`); q.addColorStop(1, 'rgba(150,30,8,0)'); g.save(); g.translate(x, y); g.scale(1, .5); g.translate(-x, -y); g.fillStyle = q; g.beginPath(); g.arc(x, y, z * .11, 0, 7); g.fill(); g.restore(); }
+  g.lineCap = 'round'; const r = Math.max(1.4, z * .034); for (let k = 0; k < 5; k++) { const a = k * 1.257 + .5, x1 = x + Math.cos(a) * z * .145, y1 = y + Math.sin(a) * z * .068, x2 = x + Math.cos(a) * z * .025, y2 = y + Math.sin(a) * z * .012 - z * .028; // sticks laid in a star, burning at the inner end
+    const ln = (w, c, o) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1 + o); g.lineTo(x2, y2 + o); g.stroke(); }; ln(r, 'rgba(18,12,8,.6)', r * .35); ln(r, '#3b2819', 0); ln(r * .45, '#6d4c30', -r * .2);
+    if (lit) { g.strokeStyle = `rgba(255,${130 + 50 * Math.sin(t * 3 + k * 2) | 0},50,.85)`; g.lineWidth = r * .7; g.beginPath(); g.moveTo(x2 + (x1 - x2) * .3, y2 + (y1 - y2) * .3); g.lineTo(x2, y2); g.stroke(); } } }
+// warm light on the ground around a fire, flickering
+function fireLight(g, x, y, r, t, a = 1) { const f = 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13); g.save(); g.translate(x, y); g.scale(1, .5); for (const [m, R0, c] of [['soft-light', r * 1.25, '255,190,90'], ['lighter', r * .7, '255,120,30']]) { g.globalCompositeOperation = m; const q = g.createRadialGradient(0, 0, 0, 0, 0, R0 * f); q.addColorStop(0, `rgba(${c},${(m === 'lighter' ? .3 : .8) * a})`); q.addColorStop(.5, `rgba(${c},${(m === 'lighter' ? .08 : .35) * a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R0 * f, 0, 7); g.fill(); } g.restore(); }
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
   if ((t.stones || t.pebble) && i === R.band.camp) {} // drawn with the camp
@@ -22002,6 +22023,8 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+  // fires shine through the dark; not over someone who stands before them
+  if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
 }
 function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';
@@ -22957,18 +22980,11 @@ function drawCamp(g, cx, cy, z, t) {
   // hearth: ash bed, charred wood, a stone ring if there are stones, the flame
   flat(FU, FV, g => {
     const [fx, fy] = P(FU, FV);
-    if (b.fire.lit) { const gl = g.createRadialGradient(fx, fy, 0, fx, fy, z * .7); gl.addColorStop(0, 'rgba(255,170,80,.28)'); gl.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gl; g.beginPath(); g.ellipse(fx, fy, z * .7, z * .35, 0, 0, 7); g.fill(); }
-    const ash = .14 + .05 * life;
-    g.fillStyle = '#5a554e'; g.beginPath(); g.ellipse(fx, fy, z * ash, z * ash * .48, 0, 0, 7); g.fill();
-    g.fillStyle = '#8c877e'; g.beginPath(); g.ellipse(fx - z * .02, fy - z * .01, z * ash * .7, z * ash * .3, 0, 0, 7); g.fill();
-    g.fillStyle = '#231a14'; g.beginPath(); g.ellipse(fx, fy, z * .08, z * .035, 0, 0, 7); g.fill();
-    g.strokeStyle = '#2e2018'; g.lineWidth = Math.max(1.5, z * .03); g.lineCap = 'round'; // charred sticks laid in a star
-    for (let k = 0; k < 4; k++) { const a = k * 1.57 + .4; g.beginPath(); g.moveTo(fx + Math.cos(a) * z * .13, fy + Math.sin(a) * z * .06); g.lineTo(fx + Math.cos(a) * z * .02, fy + Math.sin(a) * z * .01 - z * .02); g.stroke(); }
-    if (b.fire.lit) for (let k = 0; k < 5; k++) { const a = k * 1.3, f = .5 + .5 * Math.sin(t * 5 + k * 2); g.fillStyle = `rgba(255,${120 + 60 * f | 0},40,${.6 + .4 * f})`; g.beginPath(); g.arc(fx + Math.cos(a) * z * .05, fy + Math.sin(a) * z * .022, Math.max(1, z * .012), 0, 7); g.fill(); }
+    if (b.fire.lit) fireLight(g, fx, fy, z * .85, t, 1 - .5 * (b.fire.smoke || 0)); hearthBed(g, fx, fy, z, .15 + .05 * life, b.fire.lit, t);
     if ((site.pebble || 0) >= 6) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, sx = fx + Math.cos(a) * z * .2, sy = fy + Math.sin(a) * z * .095, r = z * (.04 + hash2(x, k, 920) * .015);
       g.fillStyle = '#6f6a60'; g.beginPath(); g.ellipse(sx, sy + r * .25, r * 1.15, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#a7a194'; g.beginPath(); g.ellipse(sx - r * .15, sy, r, r * .6, 0, 0, 7); g.fill(); }
   });
-  if (b.fire.lit) add(FU, FV, g => { const [fx, fy] = P(FU, FV); { const sm = b.fire.smoke || 0; flame(g, fx, fy - z * .02, z * .26 * (1 - .45 * sm), t); drawFireSmoke(g, fx, fy, z, t, sm); } }, .3, .7);
+  if (b.fire.lit) add(FU, FV, g => { const [fx, fy] = P(FU, FV); { const sm = b.fire.smoke || 0; drawFireSmoke(g, fx, fy - z * .12, z, t, Math.max(.13, sm)); flame(g, fx, fy - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); } }, .3, .7);
   const rock = inCave(b); if (rock && b.fire.lit) add(CAVE.at, CAVE.at + .03, g => { const [px, py] = P(CAVE.at, CAVE.at); drawCaveGlow(g, px, py, z, t); });
   // seats round the fire: logs if they have logs, else flat stones; one per person sitting, more as the camp settles
   const nSeat = Math.min(n, 2 + Math.floor(life * 6));
@@ -26073,7 +26089,7 @@ function drawCaveIn() {
     label(h.k === 'food' ? 'Food' : itemName(h.k), x, y + fs * 1.5, String(h.n)); });
   // outside: the fire, and those who are at camp, sitting or standing around it
   const fy = H * .93, hz = W * (N ? .4 : .27); if (lit) { const q = g.createRadialGradient(cx, fy, 3, cx, fy, W * .24); q.addColorStop(0, `rgba(255,170,80,${.45 * glow})`); q.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = q; g.fillRect(0, H * .72, W, H * .28); }
-  g.fillStyle = '#4a453e'; g.beginPath(); g.ellipse(cx, fy + 2, hz * .15, hz * .05, 0, 0, 7); g.fill(); g.strokeStyle = '#2e2018'; g.lineWidth = Math.max(2, hz * .025); g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < 4; k++) { const a = k * 1.57 + .4; g.moveTo(cx + Math.cos(a) * hz * .12, fy + Math.sin(a) * hz * .05); g.lineTo(cx, fy - 2); } g.stroke(); if (lit) { g.save(); g.beginPath(); g.rect(cx - hz * .1, fy - hz * .3, hz * .2, hz * .32); g.clip(); flame(g, cx, fy, hz * .24, t); g.restore(); }
+  g.fillStyle = '#4a453e'; g.beginPath(); g.ellipse(cx, fy + 2, hz * .15, hz * .05, 0, 0, 7); g.fill(); g.strokeStyle = '#2e2018'; g.lineWidth = Math.max(2, hz * .025); g.lineCap = 'round'; g.beginPath(); for (let k = 0; k < 4; k++) { const a = k * 1.57 + .4; g.moveTo(cx + Math.cos(a) * hz * .12, fy + Math.sin(a) * hz * .05); g.lineTo(cx, fy - 2); } g.stroke(); if (lit) { g.save(); g.beginPath(); g.rect(cx - hz * .3, fy - hz * .5, hz * .6, hz * .55); g.clip(); flame(g, cx, fy, hz * .36, t); g.restore(); }
   const at = b.people.filter(p => caveHome(b, p)), cap = N ? 6 : 10, sp = Math.min(W * (N ? .115 : .082), W * .37 / Math.ceil(Math.min(cap, at.length) / 2 || 1));
   at.slice(0, cap).forEach((p, k) => { const side = k % 2 ? 1 : -1, j = k >> 1, x = cx + side * (hz * .3 + j * sp), y = fy - (j % 2 ? H * .012 : -H * .02), v = p.v, L2 = personLook(b, p, b.people.indexOf(p)), I = walkSheet(p, L2), low = v.low && !(v.sitA < 1), F = I.f[low ? 'sit' : 'stand'], s = (p.age < 12 ? .095 : .135) * hz, q = s * 1.98 / BAKED_WALK.u;
     g.fillStyle = 'rgba(0,0,0,.28)'; g.beginPath(); g.ellipse(x, y, s, s * .32, 0, 0, 7); g.fill(); if (I.im) { g.save(); g.translate(x, y); g.scale(-side * q, q); g.drawImage(I.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore(); } hits.push([x, y - s * 1.2, Math.max(16, s * 1.3), p]); });
