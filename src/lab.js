@@ -7,6 +7,7 @@ function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineC
 // draw the icon for any key into a box of size s at (0,0)
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
 function drawIcon(g, k, s) {
+  const own = vsOf(k); if (own) return vsIcon(g, own, s); // a pot or basket the player drew
   if (madeIcon(g, k, s)) return; // what a method makes to cover with
   const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
@@ -94,6 +95,8 @@ function drawSym(g, k, s) {
   const u = s / 24, L = (pts, col, w) => strokeL(g, pts.map(([x, y]) => [x * u, y * u]), col, (w || 2) * u), B = (x, y, rx, ry, col, r) => blob(g, x * u, y * u, rx * u, ry * u, col, r);
   const wood = '#c08a50', stone = '#b8b4aa', cord = '#e6d08a', ink = '#efe6d0', fire = '#f2a43a';
   switch (k) {
+    case 'keep': g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(9 * u, 7 * u); g.quadraticCurveTo(10 * u, 10 * u, 5 * u, 13 * u); g.quadraticCurveTo(4 * u, 21 * u, 9 * u, 22 * u); g.lineTo(15 * u, 22 * u); g.quadraticCurveTo(20 * u, 21 * u, 19 * u, 13 * u); g.quadraticCurveTo(14 * u, 10 * u, 15 * u, 7 * u); g.closePath(); g.fill(); L([[7, 5], [17, 5]], wood, 2.6); L([[12, 4], [12, 2]], wood, 2); break;
+    case 'serve': g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(3 * u, 12 * u); g.quadraticCurveTo(5 * u, 21 * u, 12 * u, 21 * u); g.quadraticCurveTo(19 * u, 21 * u, 21 * u, 12 * u); g.closePath(); g.fill(); B(12, 12, 9, 2.4, '#e8c878'); L([[14, 11], [21, 3]], wood, 2); for (const x of [7, 11]) L([[x, 8], [x + 1, 6], [x, 4]], ink, 1.1); break;
     case 'music': L([[4, 21], [14, 11]], wood, 2.5); L([[20, 21], [10, 11]], wood, 2.5); for (const r of [4, 7]) { g.strokeStyle = fire; g.lineWidth = 1.4 * u; g.beginPath(); g.arc(12 * u, 11 * u, r * u, -2.2, -.95); g.stroke(); } break;
     case 'strike': B(8, 15, 5, 4, stone); B(16, 9, 5, 4, stone); L([[11, 6], [9, 3]], fire, 1.5); L([[13, 5], [14, 2]], fire, 1.5); L([[7, 9], [4, 7]], fire, 1.5); break;
     case 'glance': B(9, 15, 6, 4, stone, -.4); L([[22, 3], [12, 11]], ink, 1.5); L([[12, 11], [15, 11]], ink, 1.5); L([[12, 11], [13, 8]], ink, 1.5); B(18, 18, 2.5, 1.2, '#2c2f36', .5); break;

@@ -62,11 +62,11 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'sew', 'dig', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
+const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'sew', 'dig', 'shape', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
-function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
+function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
   g.save();
   if (m === 'air') { for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(230,236,240,${.5 - k * .12})`; g.beginPath(); g.arc(x - 6 + k * 7, y + (k % 2 ? -3 : 3), 7 - k, 0, 7); g.fill(); } g.strokeStyle = 'rgba(230,236,240,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - 14, y, 4, -1, 1); g.stroke(); g.restore(); return; }
@@ -97,7 +97,7 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
   else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
     g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); }
     if (p.glue) { g.fillStyle = 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
-  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...P.map(q => Math.abs(q[1] - y))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
+  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...tqShape(p).map(q => Math.abs(q[1]))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = th + 1.5; g.beginPath(); drape.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
     g.strokeStyle = col; g.lineWidth = th; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.stroke(); }
   else if (TQ_COL[m]) { g.fillStyle = TQ_COL[m]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); g.save(); path(); g.clip();
@@ -167,6 +167,7 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'wrap') { g.fillStyle = '#efe6d0'; g.fillRect(-12, -3, 24, 6); g.strokeStyle = TQ_GCOL.wrap; for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(k * 5, 0, 3, 8, .3, 0, 7); g.stroke(); } }
   else if (m === 'weave') { g.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 7, -11); g.lineTo(k * 7, 11); g.stroke(); } g.strokeStyle = TQ_GCOL.weave; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.lineTo(12, -6); g.lineTo(-12, 0); g.lineTo(12, 0); g.lineTo(-12, 6); g.lineTo(12, 6); g.stroke(); }
   else if (m === 'sew') { g.fillStyle = '#c4935e'; g.fillRect(-12, -3, 11, 13); g.fillRect(1, -3, 11, 13); g.strokeStyle = TQ_GCOL.sew; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-5, k * 4.5 + .5); g.lineTo(5, k * 4.5 - 2); g.stroke(); } g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(1, -5); g.lineTo(10, -13); g.stroke(); }
+  else if (m === 'shape') { g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke(); g.setLineDash([]); g.lineWidth = 2.4; for (const [d, c] of [[-1, 'rgba(240,200,112,.45)'], [1, '#f0c870']]) { g.strokeStyle = c; g.beginPath(); g.moveTo(d * 5, 12); g.bezierCurveTo(d * 15, 5, d * 11, -4, d * 5, -7); g.lineTo(d * 7, -12); g.stroke(); } }
   else if (m === 'dig') { g.beginPath(); g.moveTo(-12, 4); g.lineTo(-6, 4); g.quadraticCurveTo(0, 14, 6, 4); g.lineTo(12, 4); g.stroke(); g.strokeStyle = TQ_GCOL.dig; g.lineWidth = 2.5; g.beginPath(); g.moveTo(8, -12); g.lineTo(0, 6); g.stroke(); }
   g.restore(); }
 // the hourglass: how long a moment lasts (a little while, a good while, a long time)
@@ -182,11 +183,12 @@ function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.
   const P = tqShape(p), xs = P.map(q => q[0]), L = (Math.max(...xs) - Math.min(...xs)) / 2, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0), th = Math.max(...P.map(q => q[1])), out = [], sup = [];
   for (let sx = -L; sx <= L + .1; sx += Math.max(4, L / 10)) { const wx = o.x + sx * c, wy = o.y + sx * sn; let ys = wy; while (ys < TQ_GY + 60 && !polys.some(Q => tqInside([wx, ys + th + 1], Q))) ys += 1; out.push([wx, wy, ys, sx]); }
   const held = out.map(q => q[2] - q[1] <= 3); if (!held.some(Boolean)) return null;
+  if (Math.abs(sn) > .2 && (out.every((q, k) => !held[k] || q[3] > L * .1) || out.every((q, k) => !held[k] || q[3] < -L * .1))) return null; // stood on one end: it is seen as it was turned
   return out.map(([wx, wy, ys, sx], k) => { if (held[k]) return [wx, wy]; let d = 1e9; out.forEach((q, j) => { if (held[j]) d = Math.min(d, Math.abs(q[3] - sx)); }); return [wx, Math.min(ys, wy + d * .9)]; }); }
 function tqPolysOf(t, i, r, skip, end) { const st = t.steps[i], pOf = ref => (end ? r.post[ref] : r && r.pre[ref]) || tqFresh(ref, true, () => .5), me = skip ? pOf(skip.ref) : null;
   const objs = end ? r.end.filter(o => !o.gone) : st.objs; return tqStatics(t.place, r ? (end ? r.holes : r.holes0) : []).map(x => x.poly).concat(objs.filter(q => q !== skip && q.ref !== 'air' && !tqPass(me, pOf(q.ref)) && pOf(q.ref).mat !== 'water').map(q => tqRot(tqShape(pOf(q.ref)), q.a || 0, q.x, q.y))); }
 // one picture: the scene as placed (with its motions), or a frame of it being played
-function tqStroke(g, gs, frac, pts0) { const pts = pts0 || gs.pts, n = Math.max(2, Math.ceil(pts.length * (frac == null ? 1 : frac))); if (pts.length < 2) return; g.save(); g.strokeStyle = TQ_GCOL[gs.k] || '#fff'; g.lineWidth = gs.k === 'dig' ? 3 : 2.2; g.lineCap = g.lineJoin = 'round'; if (frac == null) g.setLineDash([5, 4]);
+function tqStroke(g, gs, frac, pts0) { if (gs.k === 'shape') return vsStroke(g, gs, frac); const pts = pts0 || gs.pts, n = Math.max(2, Math.ceil(pts.length * (frac == null ? 1 : frac))); if (pts.length < 2) return; g.save(); g.strokeStyle = TQ_GCOL[gs.k] || '#fff'; g.lineWidth = gs.k === 'dig' ? 3 : 2.2; g.lineCap = g.lineJoin = 'round'; if (frac == null) g.setLineDash([5, 4]);
   g.beginPath(); pts.slice(0, n).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); const c0 = g.strokeStyle, w0 = g.lineWidth; g.strokeStyle = 'rgba(16,20,18,.8)'; g.lineWidth = w0 + 2.5; g.stroke(); g.strokeStyle = c0; g.lineWidth = w0; g.stroke(); g.setLineDash([]); const e = pts[n - 1];
   if (frac != null) tqHand(g, e[0] + 2, e[1] - 12, .8, 'rgba(239,230,208,.9)'); else { g.save(); g.translate(pts[0][0], pts[0][1]); g.fillStyle = 'rgba(20,26,22,.7)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore(); tqModeIcon(g, gs.k, pts[0][0], pts[0][1], .42); } g.restore(); }
 function tqPanel(cv, t, i, r, view) {
@@ -203,7 +205,7 @@ function tqPanel(cv, t, i, r, view) {
       if (frame && o.tn && tqTwirls(p)) tqTwirlMarks(g, p, pos, view.f * o.tn);
       if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn); } } });
     for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
-    for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N) tqStroke(g, gs, view.f / TQ_N); }
+    for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N || (gs.k === 'shape' && view.f < TQ_N + 2)) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
     for (const nb of r.born) { const e = nb.e || r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; if (r.ev.some(x => x.k === 'gone' && x.on === nb.p.id && x.f <= view.f)) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - (nb.e ? 0 : Math.sin(q * Math.PI) * 30), nb.a * q); }
     for (const e of r.ev) { const q = view.f - e.f; if (q < 0) continue;
@@ -220,7 +222,7 @@ function tqPanel(cv, t, i, r, view) {
       if ((e.k === 'smoke' || e.k === 'ember') && e.x != null) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * Math.max(0, 1 - q / 30)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + k * 5, e.y); g.bezierCurveTo(e.x - 8 + k * 5, e.y - q, e.x + 8 + k * 5, e.y - q * 1.5, e.x + k * 5, e.y - q * 2.2); g.stroke(); }
       if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
   if (st.dur > 1 && !frame) tqHourglass(g, 18, TQ_PH - 18, .8, st.dur);
-  if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
+  if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); if (!vsBadge(g, r, TQ_PW - 22, 22, 26)) tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
   g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
 // when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
 function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && !/heat|ember|flame|gone|beat/.test(e.k)).map(e => e.f); if (own.length) return Math.min(...own);
@@ -296,7 +298,7 @@ function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr =
     const ax = x + (nx[0] > x ? TQ_VW / 2 + 4 : nx[0] < x ? -TQ_VW / 2 - 4 : 0), ay = y + (nx[0] === x ? TQ_VH / 2 + 4 : 0), bx = nx[0] + (i + 1 < n ? (nx[0] > x ? -TQ_VW / 2 - 4 : nx[0] < x ? TQ_VW / 2 + 4 : 0) : 0), by = nx[1] + (i + 1 < n && nx[0] === x ? -TQ_VH / 2 - 4 : 0);
     const mxp = (ax + bx) / 2, myp = (ay + by) / 2 - 10; tqScratch(g, [[ax, ay], [mxp, myp], [bx, by]], ink, 1.6, false, null, 90 + i); const L = Math.hypot(bx - mxp, by - myp) || 1, ux = (bx - mxp) / L, uy = (by - myp) / L;
     tqScratch(g, [[bx - ux * 7 - uy * 5, by - uy * 7 + ux * 5], [bx, by], [bx - ux * 7 + uy * 5, by - uy * 7 - ux * 5]], ink, 1.6, false, null, 95 + i);
-    if (r && r.res && seen.has(i)) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
+    if (r && r.res && seen.has(i)) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); if (!vsBadge(g, r, mxp, myp, 19)) tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
   for (let i = 0; i < n; i++) { const [x, y] = at[i]; if (i === hi) { g.strokeStyle = surf === 'wall' ? 'rgba(255,240,200,.8)' : 'rgba(255,236,190,.75)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.ellipse(x, y, TQ_VW / 2 + 8, TQ_VH / 2 + 8, 0, 0, 7); g.stroke(); g.setLineDash([]); }
     tqVignette(g, t, i, tqAllSeenBefore(seen, i) ? out.log[i] : null, x, y, ink); }
   const all = n && tqAllSeenBefore(seen, n);
@@ -314,8 +316,8 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
-    const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', shape: 'draw your own pot or basket', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
+    const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); if (m === 'shape') x.classList.add('vsmode'); x.onclick = () => { if (m === 'shape') return vsOpen(); Q.mode = m; renderTech(); }; modes.appendChild(x); }
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
   const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
@@ -345,6 +347,7 @@ function renderTech() {
       if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
       let o = tqHitObj(t, i, preR, p.x, p.y);
       if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
+      if (!o && Q.mode === 'place') { const gs = (st.g || []).find(q => q.k === 'shape' && tqInside([p.x, p.y], q.pts)); if (gs) return vsOpen(gs.m, gs); } // touch the shape to change it
       if (!o) return; tqCap(cv, e);
       if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; if (o.ref === 'air') st.objs.splice(st.objs.indexOf(o), 1); } else if (o.hold) { o.hold = null; tqSettleIn(t, i, preR, o); } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'hold') { if (o.ref === 'air') return; o.hold = o.hold ? null : 1; if (!o.hold) tqSettleIn(t, i, preR, o); return tqEdited(t); }
@@ -366,7 +369,7 @@ function renderTech() {
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
-    strip.appendChild(card); });
+    strip.appendChild(card); if (!far && !st.objs.length && !(st.g || []).length) vsInvite(card, b, t); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
     const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
   // the heaps, things that came off in earlier pictures, and a puff of air
@@ -398,13 +401,14 @@ function renderTech() {
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); g.scale(.6, .6); tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
-    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
+    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow'], ['keep', 'keep'], ['serve', 'serve']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     if (!tqAccepted(t)) prod.appendChild(tqCouncilBtn(t)); else {
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="they make it when it is needed; ask for a number if you always want some at hand">${Math.floor(tqHas(b, t))} · ${tqKeepWord(t)}</output><button data-k="1" title="more">+</button>`;
     k.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { tqAsk(t, +x.dataset.k); renderTech(); }); prod.appendChild(k); prod.appendChild(tqCouncilBtn(t)); } }
   if (known && ideal.fire && t.who) prod.appendChild(tqCouncilBtn(t));
   if (known && !prod.children.length) { const r = ideal.log.filter(r => r.sg.length || r.rub).pop(); if (r) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqResIcon(g, r.res, 24, 24, 1.5); prod.appendChild(c); } } // nothing to keep, but something was learnt
   if (!prod.children.length) prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
+  vsNext(t, ideal, known);
 }
 // the council's mark on a method: three people round a fire, with how they decided
 function tqCouncilIcon(g, x, y, s, st) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#ff9a3a'; g.beginPath(); g.moveTo(-3, 6); g.quadraticCurveTo(0, -4, 3, 6); g.fill();
@@ -431,7 +435,8 @@ function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new A
 function signIcon(w, s) { const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'), u = s / 40; g.scale(dpr, dpr); if (w === 'green' || w === 'tea') return iconCanvas(w === 'tea' ? 'f:willow' : 'f:malachite', s);
   g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(20 * u, 20 * u, 18 * u, 0, 7); g.fill(); tqResIcon(g, { poultice: 'salve', bore: 'flute', ornament: 'beads', draft: 'flare', blowpipe: 'jet' }[w] || w, 20 * u, 20 * u, 1.15 * u); return cv; }
 // what has been watched since the method was last changed: results stay hidden until then, so nothing shows before it happens
-function tqSeen(t) { return t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); }
+// (moments that somebody really did stay seen, also when more moments are drawn after them)
+function tqSeen(t) { const S = t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
 function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { t.seenV = v; t.seenS = []; } if (!t.seenS.includes(i)) t.seenS.push(i); }
 const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
 function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }

@@ -239,6 +239,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:900px){.win#wCave{max-height:78%}}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
 @media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
+#vs{z-index:42}#vs .vsbox{box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.vstop,.vsset,.vsend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vstop{gap:18px}.vstop .spacer{flex:1}.vsset button{padding:3px;min-width:46px;min-height:46px;display:grid;place-items:center}.vsset button.on{border-color:#f2a43a;background:#3a2c14}#vsAmt output{display:flex;align-items:center;gap:4px;min-width:62px;justify-content:center;font-size:18px}#vsClose{font-size:20px;min-width:46px;min-height:46px}
+.vsmain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.vsmain canvas{display:block}#vsLine,#vsTurn{width:100%;height:auto;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;max-height:62vh;object-fit:contain}.vsr{display:flex;flex-direction:column;gap:8px}.vsend{justify-content:space-between;flex-wrap:nowrap}#vsGood{flex:1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#vsGood .tqbar{width:200px}.vsb{display:flex}.tqbar .vsb u{display:block;height:100%;background:#7a5a2c}.vswarn{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #f2a43a;border-radius:8px;font-size:20px;color:#f2a43a;animation:tqpulse 1.6s infinite}#vsOk{font-size:28px;min-width:84px;min-height:54px}
+.tqp{position:relative}.vsinv{position:absolute;left:0;right:0;top:56px;display:flex;justify-content:center;gap:16px;pointer-events:none}.vsinv button{pointer-events:auto;position:relative;padding:6px;border-radius:12px;background:rgba(20,26,22,.82);border:2px solid #f0c870}.vsinv button canvas{width:104px!important;height:104px!important}.vsinv button canvas+canvas{position:absolute;right:4px;bottom:4px;width:30px!important;height:30px!important}.dragging .vsinv button{pointer-events:none}.tqmodes .vsmode{border-color:#f0c870}.vsgo{animation:tqpulse 1.4s infinite;border-color:#f2a43a!important}
+@media(max-width:900px){#vs{padding:0}#vs .vsbox{border-radius:0;border:0;padding:8px;height:100%}#vs .vsend{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#141a16;border-top:1px solid #34433a}#vsMat button,#vsAmt button{min-width:42px}.vstop{gap:8px}.vsmain{grid-template-columns:1fr;justify-items:center}#vsLine,#vsTurn{width:min(100%,31vh);max-height:none}.vsr{align-items:center;width:100%}#vsGood .tqbar{width:28%;min-width:90px}.vsset{justify-content:center}.vsinv{top:40px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
 #inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -419,6 +423,11 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div id="tqStrip" class="tqstrip"></div>
   <div class="tqbot"><div id="tqShelf" class="tqshelf"></div><div class="tqmid"><div id="tqWho" class="tqwho"></div><div class="tqgo"><button id="tqPlay" title="watch it done well">▶</button><button id="tqTry" class="primary" title="try it for real">✋</button></div></div><div id="tqProd" class="tqprod"></div></div>
 </div></div>
+<div class="modal" id="vs" role="dialog" aria-modal="true" aria-label="Draw your own pot or basket"><div class="vsbox">
+  <div class="vstop"><div id="vsMat" class="vsset"></div><div id="vsAmt" class="vsset"></div><span class="spacer"></span><button id="vsClose" title="close" aria-label="close">✕</button></div>
+  <div class="vsmain"><canvas id="vsLine"></canvas><div class="vsr"><canvas id="vsTurn"></canvas><div id="vsInk" class="vsset"></div></div></div>
+  <div class="vsend"><div id="vsGood"></div><button id="vsOk" class="primary" title="put it on the bench" aria-label="put it on the bench">✓</button></div>
+</div></div>
 <div class="modal" id="mf" role="dialog" aria-modal="true" aria-labelledby="mfTitle"><div class="mfbox">
   <div class="mftop"><h2 id="mfTitle"></h2><button id="mfClose" title="close">✕</button></div>
   <p id="mfNote"></p>
@@ -481,7 +490,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '11cb2c4afef4';
+const BUILD = '8faccbd37fba';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6520,6 +6529,83 @@ const I18N = {"fr":{
 "Food pit": "Fosse à nourriture",
 "Roots and nuts lie here under earth and stones. Food keeps longer in it.": "Des racines et des noix reposent ici sous la terre et les pierres. La nourriture s'y garde plus longtemps.",
 "What they left in it is safe from most animals.": "Ce qu'ils y ont laissé est à l'abri de la plupart des animaux.",
+"Eating from": "Manger dedans",
+"Keeping food": "Garder la nourriture",
+"Narrow basket": "Panier étroit",
+"Tall basket": "Panier haut",
+"Woven bowl": "Bol tressé",
+"Woven tray": "Plateau tressé",
+"Nobody has found clay, reeds or anything else to shape yet.": "Personne n'a encore trouvé d'argile, de roseaux ni rien d'autre à façonner.",
+"a wall this thin would crack": "une paroi aussi fine se fendrait",
+"carries and holds": "porte et contient",
+"closed away in narrow jars": "à l'abri dans des jarres à col étroit",
+"draw it once": "le dessiner une fois",
+"draw it {} times round": "le dessiner {} fois tout autour",
+"draw your own basket": "dessinez votre propre panier",
+"draw your own pot or basket": "dessinez votre propre pot ou panier",
+"Draw your own pot or basket": "Dessinez votre propre pot ou panier",
+"draw your own pot": "dessinez votre propre pot",
+"easy to eat from": "facile pour manger",
+"fewer strands: a looser weave": "moins de brins : un tressage plus lâche",
+"keeps food closed away": "garde la nourriture à l'abri",
+"leave the coils showing": "laisser les colombins visibles",
+"less clay: a thinner wall": "moins d'argile : une paroi plus fine",
+"more clay: a thicker wall": "plus d'argile : une paroi plus épaisse",
+"more strands: a closer weave": "plus de brins : un tressage plus serré",
+"paint with charcoal": "peindre au charbon",
+"paint with red ochre": "peindre à l'ocre rouge",
+"plain weave": "tressage droit",
+"put it on the bench": "le poser sur l'établi",
+"scratch a pattern into the clay": "graver un motif dans l'argile",
+"slanting weave": "tressage en biais",
+"smooth the wall": "lisser la paroi",
+"take back the last stroke": "annuler le dernier trait",
+"too few strands for such a big shape": "trop peu de brins pour une si grande forme",
+"too little clay for such a big shape": "trop peu d'argile pour une si grande forme",
+"turn it round": "le faire tourner",
+"weave in black strands": "tresser des brins noirs",
+"weave in red strands": "tresser des brins rouges",
+"{} built wet clay up, round and round, into a shape of their own.": "{} a monté l'argile humide, tour après tour, dans une forme bien à soi.",
+"{} wove the strands round and round into a shape of their own.": "{} a tressé les brins, tour après tour, dans une forme bien à soi.",
+"Fired plate": "Assiette cuite",
+"fired plate": "assiette cuite",
+"make fired plates": "faire des assiettes cuites",
+"Unfired plate": "Assiette non cuite",
+"unfired plate": "assiette non cuite",
+"make unfired plates": "faire des assiettes non cuites",
+"Fired bowl": "Bol cuit",
+"fired bowl": "bol cuit",
+"make fired bowls": "faire des bols cuits",
+"Unfired bowl": "Bol non cuit",
+"unfired bowl": "bol non cuit",
+"make unfired bowls": "faire des bols non cuits",
+"Fired narrow-necked jar": "Jarre à col étroit cuite",
+"fired narrow-necked jar": "jarre à col étroit cuite",
+"make fired narrow-necked jars": "faire des jarres à col étroit cuites",
+"Unfired narrow-necked jar": "Jarre à col étroit non cuite",
+"unfired narrow-necked jar": "jarre à col étroit non cuite",
+"make unfired narrow-necked jars": "faire des jarres à col étroit non cuites",
+"Fired jar": "Jarre cuite",
+"fired jar": "jarre cuite",
+"make fired jars": "faire des jarres cuites",
+"Unfired jar": "Jarre non cuite",
+"unfired jar": "jarre non cuite",
+"make unfired jars": "faire des jarres non cuites",
+"Fired tall pot": "Pot haut cuit",
+"fired tall pot": "pot haut cuit",
+"make fired tall pots": "faire des pots hauts cuits",
+"Unfired tall pot": "Pot haut non cuit",
+"unfired tall pot": "pot haut non cuit",
+"make unfired tall pots": "faire des pots hauts non cuits",
+"fired pot": "pot cuit",
+"woven tray": "plateau tressé",
+"make woven trays": "faire des plateaux tressés",
+"woven bowl": "bol tressé",
+"make woven bowls": "faire des bols tressés",
+"narrow basket": "panier étroit",
+"make narrow baskets": "faire des paniers étroits",
+"tall basket": "panier haut",
+"make tall baskets": "faire des paniers hauts",
 "Copy": "Copier",
 "Cut": "Couper",
 "Paste": "Coller",
@@ -12574,6 +12660,83 @@ const I18N = {"fr":{
 "Food pit": "Voedselkuil",
 "Roots and nuts lie here under earth and stones. Food keeps longer in it.": "Hier liggen wortels en noten onder aarde en stenen. Voedsel blijft er langer goed.",
 "What they left in it is safe from most animals.": "Wat ze erin achterlieten is veilig voor de meeste dieren.",
+"Eating from": "Uit eten",
+"Keeping food": "Voedsel bewaren",
+"Narrow basket": "Smalle mand",
+"Tall basket": "Hoge mand",
+"Woven bowl": "Gevlochten kom",
+"Woven tray": "Gevlochten schaal",
+"Nobody has found clay, reeds or anything else to shape yet.": "Niemand heeft nog klei, riet of iets anders gevonden om vorm te geven.",
+"a wall this thin would crack": "zo'n dunne wand zou barsten",
+"carries and holds": "draagt en houdt vast",
+"closed away in narrow jars": "weggesloten in kruiken met een smalle hals",
+"draw it once": "één keer tekenen",
+"draw it {} times round": "{} keer rondom tekenen",
+"draw your own basket": "teken je eigen mand",
+"draw your own pot or basket": "teken je eigen pot of mand",
+"Draw your own pot or basket": "Teken je eigen pot of mand",
+"draw your own pot": "teken je eigen pot",
+"easy to eat from": "makkelijk om uit te eten",
+"fewer strands: a looser weave": "minder strengen: losser vlechtwerk",
+"keeps food closed away": "houdt voedsel afgesloten",
+"leave the coils showing": "de kleirollen zichtbaar laten",
+"less clay: a thinner wall": "minder klei: een dunnere wand",
+"more clay: a thicker wall": "meer klei: een dikkere wand",
+"more strands: a closer weave": "meer strengen: dichter vlechtwerk",
+"paint with charcoal": "met houtskool schilderen",
+"paint with red ochre": "met rode oker schilderen",
+"plain weave": "recht vlechtwerk",
+"put it on the bench": "op de werkbank zetten",
+"scratch a pattern into the clay": "een patroon in de klei krassen",
+"slanting weave": "schuin vlechtwerk",
+"smooth the wall": "de wand gladstrijken",
+"take back the last stroke": "de laatste streep terugnemen",
+"too few strands for such a big shape": "te weinig strengen voor zo'n grote vorm",
+"too little clay for such a big shape": "te weinig klei voor zo'n grote vorm",
+"turn it round": "ronddraaien",
+"weave in black strands": "zwarte strengen invlechten",
+"weave in red strands": "rode strengen invlechten",
+"{} built wet clay up, round and round, into a shape of their own.": "{} bouwde natte klei rond en rond op tot een eigen vorm.",
+"{} wove the strands round and round into a shape of their own.": "{} vlocht de strengen rond en rond tot een eigen vorm.",
+"Fired plate": "Gebakken bord",
+"fired plate": "gebakken bord",
+"make fired plates": "gebakken borden maken",
+"Unfired plate": "Ongebakken bord",
+"unfired plate": "ongebakken bord",
+"make unfired plates": "ongebakken borden maken",
+"Fired bowl": "Gebakken kom",
+"fired bowl": "gebakken kom",
+"make fired bowls": "gebakken kommen maken",
+"Unfired bowl": "Ongebakken kom",
+"unfired bowl": "ongebakken kom",
+"make unfired bowls": "ongebakken kommen maken",
+"Fired narrow-necked jar": "Gebakken kruik met smalle hals",
+"fired narrow-necked jar": "gebakken kruik met smalle hals",
+"make fired narrow-necked jars": "gebakken kruiken met smalle hals maken",
+"Unfired narrow-necked jar": "Ongebakken kruik met smalle hals",
+"unfired narrow-necked jar": "ongebakken kruik met smalle hals",
+"make unfired narrow-necked jars": "ongebakken kruiken met smalle hals maken",
+"Fired jar": "Gebakken kruik",
+"fired jar": "gebakken kruik",
+"make fired jars": "gebakken kruiken maken",
+"Unfired jar": "Ongebakken kruik",
+"unfired jar": "ongebakken kruik",
+"make unfired jars": "ongebakken kruiken maken",
+"Fired tall pot": "Gebakken hoge pot",
+"fired tall pot": "gebakken hoge pot",
+"make fired tall pots": "gebakken hoge potten maken",
+"Unfired tall pot": "Ongebakken hoge pot",
+"unfired tall pot": "ongebakken hoge pot",
+"make unfired tall pots": "ongebakken hoge potten maken",
+"fired pot": "gebakken pot",
+"woven tray": "gevlochten schaal",
+"make woven trays": "gevlochten schalen maken",
+"woven bowl": "gevlochten kom",
+"make woven bowls": "gevlochten kommen maken",
+"narrow basket": "smalle mand",
+"make narrow baskets": "smalle manden maken",
+"tall basket": "hoge mand",
+"make tall baskets": "hoge manden maken",
 "Copy": "Kopiëren",
 "Cut": "Knippen",
 "Paste": "Plakken",
@@ -16346,7 +16509,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);
@@ -16471,7 +16634,7 @@ function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
-  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0 };
+  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0 };
   const src = {};
   // an object only counts for a use the band has thought of (see USES in mind.js)
   const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);
@@ -16900,7 +17063,7 @@ function bandStep(R, planet) {
   if (b.fire.lit && matState(b, 'log') < 3) { b.mats.log = 3; msg(R, 'With a fire to feed, everyone sees what fallen logs are good for. Gatherers can now fetch them.', 'good'); }
   if (b.fire.lit && !b.know.fireFrom) b.know.fireFrom = b.known.fireFound ? ['wildfire'] : [caps.src.fire, knownFind(b, 'pyrite') && 'f:pyrite', knownFind(b, 'fungus') && 'f:fungus'].filter(Boolean); // for the tech tree
   // --- eating: cooked food goes further
-  const pop = b.people.length, need = pop * FOOD_PER_DAY * (T < 5 && !b.fire.lit ? 1.25 : 1);
+  const pop = b.people.length, need = pop * FOOD_PER_DAY * (T < 5 && !b.fire.lit ? 1.25 : 1) * (1 - .06 * vsServed(b)); // from bowls, less is spilt
   const eff = b.fire.lit ? 1 : .8; // cooking makes food more digestible
   if (b.foodC < need / eff && b.know.food.seedmeal && (b.items.seeds || 0) >= 1) { // ground seed meal: food that keeps
     const n = useItem(b, 'seeds', Math.min(b.items.seeds, (need / eff - b.foodC) / RAW.seeds.C + 1)); addFood(b, 'seedmeal', n * RAW.seeds.C); }
@@ -17183,6 +17346,7 @@ function foodKeeping(R, b) {
   if (knownFind(b, 'salt')) { r *= .4; m.push('salted'); }
   if (R.dug[b.camp] || pitAt(b, b.camp)) { r *= .6; m.push('kept in a pit'); }
   if (((b.caps && b.caps.contain) || 0) >= 40) { r *= .8; m.push('kept in containers'); }
+  const shut = vsKept(b); if (shut >= .08) { r *= 1 - .4 * shut; m.push('closed away in narrow jars'); }
   if (R.T < 0) { r *= .4; m.push('frozen by the cold'); }
   return { r, m };
 }
@@ -17349,7 +17513,7 @@ const USES = {
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
 const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve') return true; /* whoever has made one sees it */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },
@@ -19169,6 +19333,7 @@ const tqBase = ref => ref.split('#')[0];
 function tqSeedOf(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) | 0; return h >>> 0; }
 // the outline of a thing, in its own frame (px; +y is down)
 function tqShape(p) {
+  if (p.vs) return vsShape(p.vs); // a pot or basket the player drew (vessel.js)
   const m = p.mat, sc = Math.cbrt(Math.max(.002, p.mass) / ({ cobble: .7, flint: .8, pyrite: .5, find: .2 }[m] || 1)), seed = tqSeedOf(p.id);
   const ell = (rx, ry, n, rough) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, k = 1 + (hash2(seed, i, 3) - .5) * rough; o.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]); } return o; };
   if (m === 'air') return ell(10, 10, 10, 0);
@@ -19396,6 +19561,9 @@ function tqSim(b, t, ctx) {
     const string = (binder, bored, f) => { const used = bored.concat([binder]), [cx, cy] = centre(bored); for (const C of used) goneB(C, f);
       born1({ src: 'tool', mat: 'tool', kind: 'beads', n: bored.length, q: clamp(.4 + .15 * bored.length, 0, 1), bind: .5, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2); r.res = 'beads'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign('ornament'); };
     for (const gst of st.g || []) { const pts = gst.pts; if (!pts || pts.length < 2) continue; const L = tqStrokeLen(pts), f = TQ_N;
+      if (gst.k === 'shape') { // built up or woven by hand into the shape the player drew (vessel.js)
+        const V = vsMake(gst, live(), steady); if (!V) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: gst.x, y: gst.y }); continue; } for (const C of V.used) goneB(C, f);
+        born1(V.p, gst.x, gst.y, 0, f + 2); r.res = V.p.mat === 'clay' ? 'shape' : 'basket'; sign(V.p.mat === 'clay' ? 'shapePot' : 'weave'); r.ev.push({ f: f + 2, k: 'made', x: gst.x, y: gst.y }); continue; }
       if (gst.k === 'twist') { // strands of fibre twisted together become cord: more strands, more turns and better fibre make it stronger
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && hitsStroke(polyOf(C), pts); }), turns = tqTurns(pts);
         if (!strands.length) { r.res = r.res || 'none'; continue; } if (turns < 1.5) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
@@ -19468,6 +19636,7 @@ function tqSim(b, t, ctx) {
       if (X <= 0) continue; const fh = FE + Math.round(Math.min(20, 3 * X)), at = [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys)];
       if (M.clay && inn && (p.wet || 0) > .4 && !p.fired) { p.cracked = 1; p.shape = 'cracked'; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); continue; } // wet clay bursts in the fire
       if (p.wet > 0) { const dry = Math.min(p.wet, X * .35); p.wet -= dry; X -= dry / .35; r.ev.push({ f: FE, k: 'steam', x: at[0], y: at[1] }); if (X <= 0) { r.res = r.res || 'steam'; continue; } }
+      if (p.vs && inn && M.clay && !p.fired && vsCracks(p, vsFacts(p.vs, p.mass))) { p.cracked = 1; p.shape = 'cracked'; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); continue; } // walls too thin, or too thick and still damp inside
       if (M.clay) { if (inn) { p.fire = (p.fire || 0) + X; if (p.fire >= 10 && !p.fired) { p.fired = 1; r.res = 'fired'; r.ev.push({ f: fh, k: 'fired', on: p.id }); } } else if (!p.dried) { p.dried = 1; r.res = r.res || 'dried'; r.ev.push({ f: fh, k: 'dried', on: p.id }); } continue; }
       if (M.resin) { if (inn && X >= 3) { p.flame = 1; p.fromFire = 1; r.ev.push({ f: fh, k: 'flame', on: p.id }); } else { p.molten = 1; r.res = r.res || 'melt'; r.ev.push({ f: fh, k: 'melt', on: p.id }); } continue; }
       if (M.stone) { if (inn) { p.hot = Math.max(p.hot || 0, X); if (p.mat === 'flint' && X >= 3) { p.shape = 'chunk'; p.edge = Math.max(p.edge || 0, .3); p.crazed = 1; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); } else r.res = r.res || 'hot'; }
@@ -19482,7 +19651,7 @@ function tqSim(b, t, ctx) {
       for (const C of live()) { if (C.p.mat === 'fire' || !tqSAT(polyOf(C), WP)) continue; const p = C.p, M = TQ_MAT[p.mat] || {}, fw = FE + 4;
         if (p.flame || p.ember || p.heat) { p.flame = p.ember = 0; p.heat = 0; r.res = 'out'; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: C.y }); r.ev.push({ f: fw, k: 'heat', on: p.id, h: 0 }); }
         if (p.hot > 2) { p.hot = 0; p.shape = 'chunk'; p.edge = Math.max(p.edge || 0, .2); W.p.warm = (W.p.warm || 0) + 1; r.res = 'crack'; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: C.y }); r.ev.push({ f: fw + 2, k: 'crack', on: p.id, x: C.x, y: C.y }); continue; }
-        if (M.clay && !p.fired && (p.shape === 'pot' || p.shape === 'tube') && T >= 4) { p.shape = 'whole'; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); }
+        if (M.clay && !p.fired && (p.shape === 'pot' || p.shape === 'tube') && T >= 4) { p.shape = 'whole'; delete p.vs; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); }
         if (p.src === 'f:willow') { if (T >= 12 || (T >= 4 && (W.p.warm || live().some(D => D.p.hot > 2)))) { W.p.brew = 1; C.p.gone = 1; C.gone = 1; spent.push(...tqRefs(p)); r.res = 'brew'; r.ev.push({ f: fw + 6, k: 'gone', on: p.id }, { f: fw + 6, k: 'brew', on: W.p.id }); sign('brew'); } else r.res = r.res || 'soak'; continue; } // the bitterness goes into the water: slowly in cold water, sooner with hot stones
         const was = p.wet || 0; p.wet = Math.min(1, was + (M.absorb || 0) * T * .3); if (M.clay) { p.dried = 0; }
         if (M.ret && !p.retted) { p.soakT = (p.soakT || 0) + T; if (p.soakT >= 12) { p.retted = 1; r.res = 'ret'; r.ev.push({ f: fw + 6, k: 'ret', on: p.id }); } } // the stems rot soft in the water and the threads loosen
@@ -19504,7 +19673,7 @@ function tqSim(b, t, ctx) {
   return { log, pieces, prods, fire, uses, spent, signs: [...new Set([].concat(...log.map(r => r.sg)))], ok: fire || prods.length > 0 };
 }
 // what a made thing is good for, from its shape and stuff (the same rules as the hands-on bench)
-function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
+function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p.cracked ? {} : vsGood(p);
   if (p.mat === 'bone' && p.holes >= 2) return { music: Math.min(85, 45 + 12 * p.holes) }; // each hole is one more note
   if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
@@ -19524,7 +19693,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
       if (out.pierce > 20) out.throw = Math.round(55 * handle * bind); }
     else if (p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).length >= 2) out.build = Math.round(60 * bind); }
   return out; }
-function tqProdName(p) { const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
+function tqProdName(p) { if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
   if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
   if (p.kind) return { drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
@@ -19535,7 +19704,7 @@ function tqProdName(p) { const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobb
 const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
 function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? 'make ' + tqProdName(ideal.prods[ideal.prods.length - 1]).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?$/, 's') : 'a method'; }
-const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '');
+const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
 function tqApply(R, b, t, out, who) {
@@ -19553,7 +19722,7 @@ function tqApply(R, b, t, out, who) {
       const props = { cls: cls(p), mass: p.mass, len: p.len, edge: p.edge, point: p.point, caps, C: c, tq: t.id,
         dur: M.stone ? clamp((M.tough || .5) * (.55 + .45 * Math.min(1, p.mass / .25)), .15, 1) : p.mat === 'tool' ? clamp(.25 + .7 * (p.bind || .3), .15, 1) : p.mat === 'cord' ? clamp(p.strength || .3, .1, 1) : p.mat === 'clay' ? (p.fired ? .5 : .12) : clamp((M.tough || .45) * (1 + .4 * (p.hardened || 0) + .5 * (p.smoked || 0)), .1, 1) };
       if (p.mat === 'cord') { props.isCord = 1; props.cordS = p.strength; } if (p.mat === 'mat') props.cover = .8; if (p.mat === 'net') { props.net = .8; props.isCord = 0; } if (p.mat === 'basket') props.contain = .7;
-      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
+      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.vs) props.litres = +vsFacts(p.vs, p.mass).L.toFixed(1); if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
       if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 };
       else { const n = Math.min(8, d.n || 1); for (const cap in props.caps) d.props.caps[cap] = Math.round(((d.props.caps[cap] || 0) * n + props.caps[cap]) / (n + 1)); d.n = n + 1; props.C = d.props.C; d.props.edge = props.edge; d.props.mass = props.mass; }
       b.designs[key].piece = tqPlain(p); addItem(b, key, 1); made.push(key);
@@ -19593,7 +19762,7 @@ function tqHas(b, t) { return tqMain(b, t).reduce((n, k) => n + (b.items[k] || 0
 // new on the bench takes is worked out in supply.js; here it is the tools for the daily work, a small reserve where a workshop
 // stands, and, only if the player likes, a number of their own (t.keep) that is always kept at hand.
 const TQ_STORE = 3, TQ_HANDS = 4; // the reserve of a workshop; at most so many tools for one kind of work
-function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3 };
+function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0;
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
@@ -19602,7 +19771,7 @@ function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length 
   return n; }
 function tqReserve(b, t) { const L = b.shelters || []; if (!L.some(s => s.here && !s.isNew && (s.fits || []).length)) return 0; const m = tqMain(b, t)[0], k = m && b.designs[m] && thingKind('u:' + thingUse(b, m)), c = m && b.designs[m] && b.designs[m].props.cls;
   const want = c === 'clay' ? 'pots' : c === 'hide' ? 'hides' : k === 'weapon' ? 'hunt' : 'make'; return L.some(s => { const o = shopRoles(b, s); return o[want] > 0 || o.make > 0; }) ? TQ_STORE : 0; }
-function tqGoal(R, b, t) { return !tqMain(b, t).length || tqSim(b, t, { ideal: true }).fire ? 0 : Math.max(t.keep || 0, tqDaily(R, b, t), tqReserve(b, t)); }
+function tqGoal(R, b, t) { return !tqMain(b, t).length || tqSim(b, t, { ideal: true }).fire ? 0 : Math.max(t.keep || 0, tqDaily(R, b, t), tqReserve(b, t), !t.first && supTech(b, t).prods.slice(-1).some(p => p.own) ? 1 : 0); } // a shape of their own is always made once, whatever else they have
 function tqAsk(t, d) { t.keep = Math.max(0, Math.min(20, (t.keep || 0) + d)); }
 const tqKeepWord = t => t.keep > 0 ? `at least ${t.keep}` : 'as needed';
 // how the making goes, in a few words
@@ -19659,6 +19828,74 @@ function tqDraft(R, b, k, who) { tqInit(b); if (b.techs.some(t => t.seen === k))
     handDrill: [{ ref: 'stick', x: 160, y: 202, a: 0 }, { ref: 'stick#2', x: 160, y: 130, a: Math.PI / 2, tn: 3, pr: { dx: 0, dy: 40 } }],
     plough: [{ ref: 'stick', x: 160, y: 202, a: 0 }, { ref: 'stick#2', x: 110, y: 160, a: -.6, pr: { dx: 10, dy: 40 }, mv: { dx: 90, dy: 0 } }] }[k];
   if (!O) return null; return newTech(b, [{ objs: O }], { seen: k, seenBy: who, draft: true }); }
+// ------------------------------------------------------------- pots and baskets in the player's own shape
+// The player draws one side of a pot or a basket, as a potter would sketch it; turned round, that line is the thing itself.
+// The drawing is one more motion of the hand in a method (st.g, k 'shape'), so everything else stays as it is: somebody has to
+// do it for real, the council takes it up, and the people then make exactly that shape. There is no list of pots to choose from:
+// the name, what it holds, how well it keeps food, how easily one eats from it and whether it survives the fire all follow
+// from the line, the stuff and how much of it goes in.
+// prof: the line from the foot to the rim, [radius, height] in cm. ink: what is painted, scratched or woven in, [{ c, n, pts }],
+// with pts [how far round 0..1, how far up the line 0..1] and n the number of times it comes back round the pot.
+const VS = { r: 18, h: 36, n: 20, px: 2.2, gap: .25, clay: 12, weave: 16, dens: 1.8, tight: .25, thin: .45, thick: 1.5, inks: 24, pts: 40 }; // largest radius and height (cm), points in a line, bench px per cm, most lumps or strands, g/cm3 of clay, g/cm2 of a close weave, walls that crack (cm)
+const VS_INK = { cut: 1, 'f:ochre': 1, charcoal: 1 }; // scratched in, painted red, painted black
+// what can be woven into a wall: strands and strips, not cord or sinew
+const vsWeaves = p => { const M = TQ_MAT[p.mat] || {}; return !!(M.weave || M.plant || p.mat === 'grass' || p.mat === 'bark') && !p.vs && !p.powder; };
+const vsStuff = k => k === 'clay' ? 'clay' : vsWeaves({ mat: tqMatOf(k) }) ? 'weave' : null;
+const vsMax = m => m === 'clay' ? VS.clay : VS.weave;
+// a line as the hand drew it ([[x from the middle, height]] in cm, either side, either way) made into one that can be built up from the ground
+function vsLine(raw) {
+  let L = raw.filter((q, i) => !i || Math.hypot(q[0] - raw[i - 1][0], q[1] - raw[i - 1][1]) > .15); if (L.length < 3) return null;
+  // drawn right round, both sides at once: the longer side counts
+  const runs = []; for (const q of L) { const s = q[0] < -.4 ? -1 : q[0] > .4 ? 1 : 0, r = runs[runs.length - 1]; if (r && (!s || !r.s || r.s === s)) { r.p.push(q); r.s = r.s || s; } else runs.push({ s, p: [q] }); }
+  const len = p => { let l = 0; for (let i = 1; i < p.length; i++) l += Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]); return l; }; L = runs.sort((a, b) => len(b.p) - len(a.p))[0].p.map(([x, h]) => [Math.abs(x), h]); if (L.length < 3) return null;
+  if (L[0][1] > L[L.length - 1][1]) L.reverse(); const h0 = Math.min(...L.map(q => q[1])); let top = 0; L = L.map(([x, h]) => [clamp(x, .5, VS.r), top = clamp(h - h0, top, VS.h)]); // walls are built upwards, never down again
+  const R = vsEven(L); if (R[R.length - 1][1] < 1.5 || Math.max(...R.map(q => q[0])) < 2) return null; return R; }
+// evenly spaced points along the line, smoothed a little: hands leave no corners
+function vsEven(L) { const d = [0]; for (let i = 1; i < L.length; i++) d.push(d[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); const T = d[d.length - 1] || 1, at = s => { let i = 1; while (i < L.length - 1 && d[i] < s) i++; const k = clamp((s - d[i - 1]) / ((d[i] - d[i - 1]) || 1), 0, 1); return [0, 1].map(c => L[i - 1][c] + (L[i][c] - L[i - 1][c]) * k); };
+  let P = Array.from({ length: VS.n }, (_, i) => at(T * i / (VS.n - 1))); for (let k = 0; k < 2; k++) P = P.map((q, i) => i && i < P.length - 1 ? [0, 1].map(c => q[c] * .5 + (P[i - 1][c] + P[i + 1][c]) * .25) : q);
+  let top = 0; return P.map(([r, h]) => [+clamp(r, .5, VS.r).toFixed(1), top = Math.max(top, +h.toFixed(1))]); }
+// what the line amounts to: how much wall, how much it holds, how open it is; and with so much stuff (kg), how thick or how close the wall is
+function vsFacts(v, kg) {
+  const P = v.prof, foot = P[0][0]; let area = Math.PI * foot * foot, vol = 0; for (let i = 1; i < P.length; i++) { const [a, h] = P[i - 1], [c, k] = P[i]; area += Math.PI * (a + c) * Math.hypot(c - a, k - h); vol += Math.PI * (a * a + a * c + c * c) / 3 * (k - h); }
+  let iw = 0; P.forEach((q, i) => { if (q[0] > P[iw][0]) iw = i; }); const wide = P[iw][0], mouth = Math.min(...P.slice(iw).map(q => q[0])), tall = P[P.length - 1][1], g = (kg || 0) * 1000;
+  const wall = v.m === 'clay' ? g / VS.dens / area : .5, tight = v.m === 'clay' ? 1 : clamp(g / area / VS.tight, 0, 1), inner = Math.pow(clamp(1 - wall / wide, .1, 1), 2);
+  return { area, L: vol * inner / 1000, wide, mouth, tall, foot, open: mouth / wide, wall, tight }; }
+// too little clay cannot be built up at all, and a few strands do not close
+const vsHolds = (v, F, n) => v.m === 'clay' ? F.wall >= .2 : n >= 3 && F.tight >= .25;
+// in the fire: thin walls crack, thick ones burst unless they were dried first
+const vsCracks = (p, F) => F.wall * (.75 + .25 * (p.q || 1)) < VS.thin || (F.wall > VS.thick && !p.dried);
+const vsFull = L => L / (L + 1.2); // how much of its use its size gives
+function vsGood(p) {
+  const F = vsFacts(p.vs, p.mass), clay = p.vs.m === 'clay', M = TQ_MAT[tqMatOf(p.vs.src)] || {}, q = p.q || .5, z = vsFull(F.L);
+  const sound = clay ? (p.fired ? 1 : .3) * (.55 + .45 * q) * clamp(F.wall / .6, .5, 1) : F.tight * (.55 + .25 * (M.tough || .3) + .25 * (M.weave || 0)) * (.55 + .45 * q);
+  const shut = clamp((1.2 - F.open) / .8, 0, 1), close = clay ? p.fired ? 1 : .35 : .35 * F.tight; // a narrow mouth keeps air and mice out, if the wall does too
+  const shallow = clamp(1.6 - .8 * F.tall / F.mouth, 0, 1) * clamp((F.open - .7) / .2, 0, 1), one = F.L < .15 ? .4 : F.L > 5 ? .4 : 1; // low and open: hands and spoons reach the bottom
+  return { contain: Math.round(100 * z * sound), keep: Math.round(100 * z * shut * close * (.6 + .4 * q)), serve: Math.round(100 * shallow * one * (clay ? p.fired ? 1 : .3 : .45 * F.tight) * (.6 + .4 * q)) }; }
+// in plain words, from the shape alone
+function vsName(p) { const F = vsFacts(p.vs, p.mass), low = F.tall / F.wide;
+  if (p.vs.m === 'clay') { const w = low < .45 && F.open > .8 ? 'plate' : F.open > .8 && low < 1.5 ? 'bowl' : F.open < .5 ? 'narrow-necked jar' : F.open < .8 ? 'jar' : low > 3 ? 'tall pot' : 'pot'; return p.fired ? 'Fired ' + w : w === 'pot' ? 'Clay pot' : 'Unfired ' + w; }
+  return low < .45 && F.open > .8 ? 'Woven tray' : F.open > .8 && low < 1.5 ? 'Woven bowl' : F.open < .65 ? 'Narrow basket' : low > 3 ? 'Tall basket' : 'Basket'; }
+// the outline on the bench, round the middle of the thing (px; +y is down)
+function vsShape(v) { const s = VS.px, H = v.prof[v.prof.length - 1][1], P = v.prof.filter((_, i) => i % 2 === 0 || i === v.prof.length - 1); return P.map(([r, h]) => [r * s, (H / 2 - h) * s]).concat(P.slice().reverse().map(([r, h]) => [-r * s, (H / 2 - h) * s])); }
+// the motion as it lies in a picture: the outline where the thing will stand
+function vsGesture(v, x, y) { return { k: 'shape', m: v.m, src: v.src, fin: v.fin || 0, prof: v.prof, ink: v.ink || [], x, y, pts: vsShape(v).map(q => [Math.round(q[0] + x), Math.round(q[1] + y)]) }; }
+// done on the bench: every lump or strand in the picture goes into it. Returns what came out, or null when there is not enough
+function vsMake(gs, live, steady) {
+  const clay = gs.m === 'clay', used = live.filter(C => !C.fixed && (clay ? C.p.mat === 'clay' && C.p.shape === 'whole' && !C.p.fired && !C.p.dried : vsWeaves(C.p))), kg = used.reduce((a, C) => a + C.p.mass, 0), v = { m: gs.m, src: used.length ? tqBase(used[0].p.src || gs.src) : gs.src, fin: gs.fin || 0, prof: gs.prof, ink: [] };
+  if (!used.length || !vsHolds(v, vsFacts(v, kg), used.length)) return null;
+  const paint = []; for (const k of gs.ink || []) { if (k.c === 'cut') { if (clay) v.ink.push(k); continue; } const C = live.find(C => C.p.src === k.c && !used.includes(C)); if (!C) continue; if (!paint.includes(C)) paint.push(C); v.ink.push(k); } // colour has to lie there too
+  return { used: used.concat(paint), p: { src: clay ? 'clay' : 'basket', mat: clay ? 'clay' : 'basket', shape: clay ? 'pot' : 'whole', vs: v, refs: [].concat(...used.concat(paint).map(C => tqRefs(C.p))), mass: +kg.toFixed(3), n: used.length, q: clamp(steady, .1, 1), wet: used.reduce((a, C) => a + (C.p.wet || 0), 0) / used.length, scars: [] } }; }
+// ---------------------------------------------------------------- what they change in the life of the band
+const vsOwned = (b, cap) => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1 && ((b.designs[k].props || {}).caps || {})[cap] > 0).map(k => ({ n: Math.floor(b.items[k]), v: b.designs[k].props.caps[cap], L: b.designs[k].props.litres || 1 }));
+// how much of the food lies well closed away, 0..1: it takes room for all of it (a portion fills about a litre)
+function vsKept(b) { const all = foodPortions(b); if (all < .1) return 0; return Math.min(1, vsOwned(b, 'keep').filter(o => o.v >= 15).reduce((a, o) => a + o.n * o.L * Math.min(1, o.v / 70), 0) / all); }
+// how many eat from a bowl of their own or a shared one (three to a bowl): less is spilt
+function vsServed(b) { return Math.min(1, vsOwned(b, 'serve').reduce((a, o) => a + 3 * o.n * Math.min(1, o.v / 70), 0) / Math.max(1, b.people.length)); }
+// read back from a saved method: every field checked, or null
+function vsCheck(q) { const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi; if (!q || !['clay', 'weave'].includes(q.m) || typeof q.src !== 'string' || !TQ_HEAPS.includes(q.src) || vsStuff(q.src) !== q.m || !Array.isArray(q.prof) || q.prof.length !== VS.n || !num(q.x, 0, TQ_PW) || !num(q.y, -20, TQ_PH)) return null;
+  let top = 0; const prof = []; for (const p of q.prof) { if (!Array.isArray(p) || !num(p[0], .5, VS.r) || !num(p[1], top, VS.h)) return null; top = p[1]; prof.push([p[0], p[1]]); } if (top < 1.5) return null;
+  const ink = []; for (const k of Array.isArray(q.ink) ? q.ink.slice(0, VS.inks) : []) { if (!k || !Object.prototype.hasOwnProperty.call(VS_INK, k.c) || !num(k.n, 1, 12) || !Array.isArray(k.pts) || !k.pts.length || k.pts.length > VS.pts || !k.pts.every(p => Array.isArray(p) && num(p[0], -20, 20) && num(p[1], 0, 1))) return null; ink.push({ c: k.c, n: Math.round(k.n), pts: k.pts.map(p => [p[0], p[1]]) }); }
+  return vsGesture({ m: q.m, src: q.src, fin: q.fin === 1 ? 1 : 0, prof, ink }, q.x, q.y); }
 // ---------------------------------------------------------------- noticing something new
 // Two ways lead to the things that no recipe hands out: music, medicine, beads, hotter fires.
 // 1. At the bench: whoever tries a method notices what really happened in it. tech.js marks the moment (r.sg: a beat that keeps
@@ -19686,7 +19923,7 @@ function sgApply(R, b, t, out, who) {
     if (k === 'brew') { if (!sick) { said.push('The water turned brown and bitter. Nobody is ill, so nobody drinks it.'); continue; } const n = nameOf(R, sick); treat(); sgFind(R, b, 'willow', 'taste', who); const s = sgLearn(R, b, p, 'tea'); say(s); if (!s) said.push(`${n} drank the bitter water and feels a little better.`); continue; }
     if (k === 'drum') { say(sgLearn(R, b, p, 'rhythm')); continue; }
     if (k === 'bandage' || k === 'poultice') treat();
-    say(sgLearn(R, b, p, k)); }
+    const own = (k === 'shapePot' || k === 'weave') && out.log.some(r => r.born.some(q => q.p.vs)), s = sgLearn(R, b, p, k); say(s && own ? k === 'weave' ? `${who} wove the strands round and round into a shape of their own.` : `${who} built wet clay up, round and round, into a shape of their own.` : s); }
   return said; }
 // methods from before anybody looked this closely: what comes out of them shows what their finder must have noticed
 function sgLook(R, b) { for (const t of b.techs || []) { if (t.sg || !t.who || !(t.okN > 0)) continue; t.sg = 1; const p = b.people.find(q => nameOf(R, q) === t.who) || tqKnowers(b, t)[0]; if (!p) continue;
@@ -20196,7 +20433,7 @@ const supTieKnown = b => !!shTieItem(b) || ['bark', 'sinew'].some(k => matFound(
 const SUP = { depth: 5, tries: 3, every: 3 }; // tries: how many a maker can make in a day
 // what only has to lie at hand, and is still there afterwards: the bone that makes the holes, the stone that beats the stems
 function supTools(s) { const used = new Set([].concat(...s.prods.map(p => tqRefs(p))).map(tqBase)); return Object.fromEntries(s.pieces.filter(p => { const k = tqBase(p.id || ''); return s.uses[k] && !used.has(k) && !p.flame && !p.ember && !p.burnt && !p.ash && p.mat !== 'root'; }).map(p => [tqBase(p.id), 1])); }
-function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, tools: supTools(s), prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p), cover: madeCover(p), fit: madeFit(p, tqKey(t, p), tqProdName(p)) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
+function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, tools: supTools(s), prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p), own: !!p.vs, cover: madeCover(p), fit: madeFit(p, tqKey(t, p), tqProdName(p)) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
 // every accepted way of making something that passes the test, and who can do it: bench methods and older designs alike
 function supWays(b, test) {
   const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, tools: I.tools, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
@@ -20482,7 +20719,7 @@ function thingList(b) { const L = ['food'].concat(Object.keys(RAW).filter(k => m
 function thingKind(f) {
   if (f === 'food' || f === 'seeds' || f === 'f:salt') return 'food'; if (f === 'f:ochre') return 'rite';
   if (f.startsWith('f:')) return FINDS[f.slice(2)].C > 0 ? 'heal' : 'stone';
-  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' ? 'jar' : ['pierce', 'throw', 'launch', 'net'].includes(u) ? 'weapon' : 'tool'; }
+  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' || u === 'keep' || u === 'serve' ? 'jar' : ['pierce', 'throw', 'launch', 'net'].includes(u) ? 'weapon' : 'tool'; }
   const M = RAW[f]; return f === 'sinew' || M.cls === 'hide' ? 'hide' : M.cls === 'bone' ? 'bone' : M.cls === 'clay' ? 'clay' : M.cls === 'stone' || M.cls === 'metal' ? 'stone' : M.cls === 'wood' || M.cls === 'charcoal' ? 'wood' : M.cls === 'resin' ? 'tool' : 'plant'; }
 // what a building can be: its word, and which work goes better there
 const ROLES = {
@@ -20551,7 +20788,7 @@ function madeCover(p) {
   if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
   return null; }
 function madeFit(p, key, name) { // only for its picture and name: what it holds follows from its use (workshop.js)
-  if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
+  if (p.vs) return { kind: p.vs.m === 'clay' ? 'pot' : 'basket', of: name, vs: tqPlain(p) }; if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
   return null; }
 // a fire pit the player designed (kiln.js), as something that can stand inside a building
 const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));
@@ -24114,10 +24351,10 @@ const HEAP_AT = [[1.25, .1], [.1, 1.2], [1.35, .75], [.75, 1.4], [-.3, .8], [.75
 const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 'clay', 'made'];
 // the things they made lie together on a mat: which, and how many of each
 const madeAll = b => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1).map(k => ({ k, n: Math.floor(b.items[k]) })).sort((x, y) => y.n - x.n);
-function madePic(b, k) { const M = ui.madePic = ui.madePic || new Map(), id = k + '|' + b.designs[k].name; if (!M.has(id)) M.set(id, iconCanvas(k, 48)); return M.get(id); }
+function madePic(b, k) { const M = ui.madePic = ui.madePic || new Map(), id = k + '|' + b.designs[k].name; if (!M.has(id)) M.set(id, iconCanvas(k, vsOf(k) ? 80 : 48)); return M.get(id); }
 function drawMade(g, n, px, py, z) { const b = R.band, L = madeAll(b), show = [], lv = n >= 13 ? 2 : n >= 5 ? 1 : 0, w = z * [.1, .14, .18][lv], s = z * .17; stampRes(g, 'h_mat_' + lv, px, py, z, 1.15);
   for (let r = 0; show.length < Math.min(9, n) && r < 9; r++) for (const h of L) if (h.n > r && show.length < 9) show.push(h.k); // some of everything
-  show.map((k, i) => { const a = i * 2.4 + .6, r = Math.sqrt((i + .3) / show.length); return [k, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, q) => p[2] - q[2]).forEach(([k, x, y]) => g.drawImage(madePic(b, k), px + x - s / 2, py + y - s * .7, s, s)); }
+  show.map((k, i) => { const a = i * 2.4 + .6, r = Math.sqrt((i + .3) / show.length); return [k, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, q) => p[2] - q[2]).forEach(([k, x, y]) => { const own = vsOf(k), q = own ? s * clamp(vsSize(own) / 17, .8, 1.9) : s; g.drawImage(madePic(b, k), px + x - q / 2, py + y - q * .7, q, q); }); } // drawn pots and baskets in their real proportion
 // one more than a moment ago: somebody just made it
 function madeFloat(b) { const W = ui.madeWas, now = Object.fromEntries(madeAll(b).map(h => [h.k, h.n])); ui.madeWas = { b, now }; if (!W || W.b !== b) return; let q = 0; for (const k in now) if (now[k] > (W.now[k] || 0)) floatOver(b, k, `+${now[k] - (W.now[k] || 0)}`, q++); }
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands
@@ -24234,6 +24471,7 @@ function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineC
 // draw the icon for any key into a box of size s at (0,0)
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
 function drawIcon(g, k, s) {
+  const own = vsOf(k); if (own) return vsIcon(g, own, s); // a pot or basket the player drew
   if (madeIcon(g, k, s)) return; // what a method makes to cover with
   const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
@@ -24321,6 +24559,8 @@ function drawSym(g, k, s) {
   const u = s / 24, L = (pts, col, w) => strokeL(g, pts.map(([x, y]) => [x * u, y * u]), col, (w || 2) * u), B = (x, y, rx, ry, col, r) => blob(g, x * u, y * u, rx * u, ry * u, col, r);
   const wood = '#c08a50', stone = '#b8b4aa', cord = '#e6d08a', ink = '#efe6d0', fire = '#f2a43a';
   switch (k) {
+    case 'keep': g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(9 * u, 7 * u); g.quadraticCurveTo(10 * u, 10 * u, 5 * u, 13 * u); g.quadraticCurveTo(4 * u, 21 * u, 9 * u, 22 * u); g.lineTo(15 * u, 22 * u); g.quadraticCurveTo(20 * u, 21 * u, 19 * u, 13 * u); g.quadraticCurveTo(14 * u, 10 * u, 15 * u, 7 * u); g.closePath(); g.fill(); L([[7, 5], [17, 5]], wood, 2.6); L([[12, 4], [12, 2]], wood, 2); break;
+    case 'serve': g.fillStyle = '#b8693f'; g.beginPath(); g.moveTo(3 * u, 12 * u); g.quadraticCurveTo(5 * u, 21 * u, 12 * u, 21 * u); g.quadraticCurveTo(19 * u, 21 * u, 21 * u, 12 * u); g.closePath(); g.fill(); B(12, 12, 9, 2.4, '#e8c878'); L([[14, 11], [21, 3]], wood, 2); for (const x of [7, 11]) L([[x, 8], [x + 1, 6], [x, 4]], ink, 1.1); break;
     case 'music': L([[4, 21], [14, 11]], wood, 2.5); L([[20, 21], [10, 11]], wood, 2.5); for (const r of [4, 7]) { g.strokeStyle = fire; g.lineWidth = 1.4 * u; g.beginPath(); g.arc(12 * u, 11 * u, r * u, -2.2, -.95); g.stroke(); } break;
     case 'strike': B(8, 15, 5, 4, stone); B(16, 9, 5, 4, stone); L([[11, 6], [9, 3]], fire, 1.5); L([[13, 5], [14, 2]], fire, 1.5); L([[7, 9], [4, 7]], fire, 1.5); break;
     case 'glance': B(9, 15, 6, 4, stone, -.4); L([[22, 3], [12, 11]], ink, 1.5); L([[12, 11], [15, 11]], ink, 1.5); L([[12, 11], [13, 8]], ink, 1.5); B(18, 18, 2.5, 1.2, '#2c2f36', .5); break;
@@ -25562,11 +25802,11 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'sew', 'dig', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
+const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'sew', 'dig', 'shape', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
-function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
+function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
   g.save();
   if (m === 'air') { for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(230,236,240,${.5 - k * .12})`; g.beginPath(); g.arc(x - 6 + k * 7, y + (k % 2 ? -3 : 3), 7 - k, 0, 7); g.fill(); } g.strokeStyle = 'rgba(230,236,240,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - 14, y, 4, -1, 1); g.stroke(); g.restore(); return; }
@@ -25597,7 +25837,7 @@ function tqBody(g, p, x, y, a, drape) { const P = tqRot(tqShape(p), a, x, y), m 
   else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
     g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); }
     if (p.glue) { g.fillStyle = 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
-  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...P.map(q => Math.abs(q[1] - y))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
+  else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...tqShape(p).map(q => Math.abs(q[1]))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = th + 1.5; g.beginPath(); drape.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
     g.strokeStyle = col; g.lineWidth = th; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.25)'; g.lineWidth = 1; g.stroke(); }
   else if (TQ_COL[m]) { g.fillStyle = TQ_COL[m]; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); g.save(); path(); g.clip();
@@ -25667,6 +25907,7 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'wrap') { g.fillStyle = '#efe6d0'; g.fillRect(-12, -3, 24, 6); g.strokeStyle = TQ_GCOL.wrap; for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(k * 5, 0, 3, 8, .3, 0, 7); g.stroke(); } }
   else if (m === 'weave') { g.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 7, -11); g.lineTo(k * 7, 11); g.stroke(); } g.strokeStyle = TQ_GCOL.weave; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.lineTo(12, -6); g.lineTo(-12, 0); g.lineTo(12, 0); g.lineTo(-12, 6); g.lineTo(12, 6); g.stroke(); }
   else if (m === 'sew') { g.fillStyle = '#c4935e'; g.fillRect(-12, -3, 11, 13); g.fillRect(1, -3, 11, 13); g.strokeStyle = TQ_GCOL.sew; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-5, k * 4.5 + .5); g.lineTo(5, k * 4.5 - 2); g.stroke(); } g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(1, -5); g.lineTo(10, -13); g.stroke(); }
+  else if (m === 'shape') { g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke(); g.setLineDash([]); g.lineWidth = 2.4; for (const [d, c] of [[-1, 'rgba(240,200,112,.45)'], [1, '#f0c870']]) { g.strokeStyle = c; g.beginPath(); g.moveTo(d * 5, 12); g.bezierCurveTo(d * 15, 5, d * 11, -4, d * 5, -7); g.lineTo(d * 7, -12); g.stroke(); } }
   else if (m === 'dig') { g.beginPath(); g.moveTo(-12, 4); g.lineTo(-6, 4); g.quadraticCurveTo(0, 14, 6, 4); g.lineTo(12, 4); g.stroke(); g.strokeStyle = TQ_GCOL.dig; g.lineWidth = 2.5; g.beginPath(); g.moveTo(8, -12); g.lineTo(0, 6); g.stroke(); }
   g.restore(); }
 // the hourglass: how long a moment lasts (a little while, a good while, a long time)
@@ -25682,11 +25923,12 @@ function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.
   const P = tqShape(p), xs = P.map(q => q[0]), L = (Math.max(...xs) - Math.min(...xs)) / 2, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0), th = Math.max(...P.map(q => q[1])), out = [], sup = [];
   for (let sx = -L; sx <= L + .1; sx += Math.max(4, L / 10)) { const wx = o.x + sx * c, wy = o.y + sx * sn; let ys = wy; while (ys < TQ_GY + 60 && !polys.some(Q => tqInside([wx, ys + th + 1], Q))) ys += 1; out.push([wx, wy, ys, sx]); }
   const held = out.map(q => q[2] - q[1] <= 3); if (!held.some(Boolean)) return null;
+  if (Math.abs(sn) > .2 && (out.every((q, k) => !held[k] || q[3] > L * .1) || out.every((q, k) => !held[k] || q[3] < -L * .1))) return null; // stood on one end: it is seen as it was turned
   return out.map(([wx, wy, ys, sx], k) => { if (held[k]) return [wx, wy]; let d = 1e9; out.forEach((q, j) => { if (held[j]) d = Math.min(d, Math.abs(q[3] - sx)); }); return [wx, Math.min(ys, wy + d * .9)]; }); }
 function tqPolysOf(t, i, r, skip, end) { const st = t.steps[i], pOf = ref => (end ? r.post[ref] : r && r.pre[ref]) || tqFresh(ref, true, () => .5), me = skip ? pOf(skip.ref) : null;
   const objs = end ? r.end.filter(o => !o.gone) : st.objs; return tqStatics(t.place, r ? (end ? r.holes : r.holes0) : []).map(x => x.poly).concat(objs.filter(q => q !== skip && q.ref !== 'air' && !tqPass(me, pOf(q.ref)) && pOf(q.ref).mat !== 'water').map(q => tqRot(tqShape(pOf(q.ref)), q.a || 0, q.x, q.y))); }
 // one picture: the scene as placed (with its motions), or a frame of it being played
-function tqStroke(g, gs, frac, pts0) { const pts = pts0 || gs.pts, n = Math.max(2, Math.ceil(pts.length * (frac == null ? 1 : frac))); if (pts.length < 2) return; g.save(); g.strokeStyle = TQ_GCOL[gs.k] || '#fff'; g.lineWidth = gs.k === 'dig' ? 3 : 2.2; g.lineCap = g.lineJoin = 'round'; if (frac == null) g.setLineDash([5, 4]);
+function tqStroke(g, gs, frac, pts0) { if (gs.k === 'shape') return vsStroke(g, gs, frac); const pts = pts0 || gs.pts, n = Math.max(2, Math.ceil(pts.length * (frac == null ? 1 : frac))); if (pts.length < 2) return; g.save(); g.strokeStyle = TQ_GCOL[gs.k] || '#fff'; g.lineWidth = gs.k === 'dig' ? 3 : 2.2; g.lineCap = g.lineJoin = 'round'; if (frac == null) g.setLineDash([5, 4]);
   g.beginPath(); pts.slice(0, n).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); const c0 = g.strokeStyle, w0 = g.lineWidth; g.strokeStyle = 'rgba(16,20,18,.8)'; g.lineWidth = w0 + 2.5; g.stroke(); g.strokeStyle = c0; g.lineWidth = w0; g.stroke(); g.setLineDash([]); const e = pts[n - 1];
   if (frac != null) tqHand(g, e[0] + 2, e[1] - 12, .8, 'rgba(239,230,208,.9)'); else { g.save(); g.translate(pts[0][0], pts[0][1]); g.fillStyle = 'rgba(20,26,22,.7)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore(); tqModeIcon(g, gs.k, pts[0][0], pts[0][1], .42); } g.restore(); }
 function tqPanel(cv, t, i, r, view) {
@@ -25703,7 +25945,7 @@ function tqPanel(cv, t, i, r, view) {
       if (frame && o.tn && tqTwirls(p)) tqTwirlMarks(g, p, pos, view.f * o.tn);
       if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn); } } });
     for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
-    for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N) tqStroke(g, gs, view.f / TQ_N); }
+    for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N || (gs.k === 'shape' && view.f < TQ_N + 2)) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
     for (const nb of r.born) { const e = nb.e || r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; if (r.ev.some(x => x.k === 'gone' && x.on === nb.p.id && x.f <= view.f)) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - (nb.e ? 0 : Math.sin(q * Math.PI) * 30), nb.a * q); }
     for (const e of r.ev) { const q = view.f - e.f; if (q < 0) continue;
@@ -25720,7 +25962,7 @@ function tqPanel(cv, t, i, r, view) {
       if ((e.k === 'smoke' || e.k === 'ember') && e.x != null) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * Math.max(0, 1 - q / 30)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + k * 5, e.y); g.bezierCurveTo(e.x - 8 + k * 5, e.y - q, e.x + 8 + k * 5, e.y - q * 1.5, e.x + k * 5, e.y - q * 2.2); g.stroke(); }
       if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
   if (st.dur > 1 && !frame) tqHourglass(g, 18, TQ_PH - 18, .8, st.dur);
-  if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
+  if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); if (!vsBadge(g, r, TQ_PW - 22, 22, 26)) tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
   g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
 // when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
 function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && !/heat|ember|flame|gone|beat/.test(e.k)).map(e => e.f); if (own.length) return Math.min(...own);
@@ -25796,7 +26038,7 @@ function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr =
     const ax = x + (nx[0] > x ? TQ_VW / 2 + 4 : nx[0] < x ? -TQ_VW / 2 - 4 : 0), ay = y + (nx[0] === x ? TQ_VH / 2 + 4 : 0), bx = nx[0] + (i + 1 < n ? (nx[0] > x ? -TQ_VW / 2 - 4 : nx[0] < x ? TQ_VW / 2 + 4 : 0) : 0), by = nx[1] + (i + 1 < n && nx[0] === x ? -TQ_VH / 2 - 4 : 0);
     const mxp = (ax + bx) / 2, myp = (ay + by) / 2 - 10; tqScratch(g, [[ax, ay], [mxp, myp], [bx, by]], ink, 1.6, false, null, 90 + i); const L = Math.hypot(bx - mxp, by - myp) || 1, ux = (bx - mxp) / L, uy = (by - myp) / L;
     tqScratch(g, [[bx - ux * 7 - uy * 5, by - uy * 7 + ux * 5], [bx, by], [bx - ux * 7 + uy * 5, by - uy * 7 - ux * 5]], ink, 1.6, false, null, 95 + i);
-    if (r && r.res && seen.has(i)) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
+    if (r && r.res && seen.has(i)) { g.save(); g.globalAlpha = ink.a; g.fillStyle = surf === 'wall' ? 'rgba(60,52,44,.55)' : 'rgba(40,28,18,.5)'; g.beginPath(); g.arc(mxp, myp, 13, 0, 7); g.fill(); if (!vsBadge(g, r, mxp, myp, 19)) tqResIcon(g, r.res, mxp, myp, .65); g.restore(); } }
   for (let i = 0; i < n; i++) { const [x, y] = at[i]; if (i === hi) { g.strokeStyle = surf === 'wall' ? 'rgba(255,240,200,.8)' : 'rgba(255,236,190,.75)'; g.lineWidth = 2; g.setLineDash([6, 5]); g.beginPath(); g.ellipse(x, y, TQ_VW / 2 + 8, TQ_VH / 2 + 8, 0, 0, 7); g.stroke(); g.setLineDash([]); }
     tqVignette(g, t, i, tqAllSeenBefore(seen, i) ? out.log[i] : null, x, y, ink); }
   const all = n && tqAllSeenBefore(seen, n);
@@ -25814,8 +26056,8 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
-    const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.onclick = () => { Q.mode = m; renderTech(); }; modes.appendChild(x); }
+  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', shape: 'draw your own pot or basket', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
+    const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); if (m === 'shape') x.classList.add('vsmode'); x.onclick = () => { if (m === 'shape') return vsOpen(); Q.mode = m; renderTech(); }; modes.appendChild(x); }
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
   const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
@@ -25845,6 +26087,7 @@ function renderTech() {
       if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
       let o = tqHitObj(t, i, preR, p.x, p.y);
       if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
+      if (!o && Q.mode === 'place') { const gs = (st.g || []).find(q => q.k === 'shape' && tqInside([p.x, p.y], q.pts)); if (gs) return vsOpen(gs.m, gs); } // touch the shape to change it
       if (!o) return; tqCap(cv, e);
       if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; if (o.ref === 'air') st.objs.splice(st.objs.indexOf(o), 1); } else if (o.hold) { o.hold = null; tqSettleIn(t, i, preR, o); } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'hold') { if (o.ref === 'air') return; o.hold = o.hold ? null : 1; if (!o.hold) tqSettleIn(t, i, preR, o); return tqEdited(t); }
@@ -25866,7 +26109,7 @@ function renderTech() {
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
-    strip.appendChild(card); });
+    strip.appendChild(card); if (!far && !st.objs.length && !(st.g || []).length) vsInvite(card, b, t); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
     const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
   // the heaps, things that came off in earlier pictures, and a puff of air
@@ -25898,13 +26141,14 @@ function renderTech() {
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); g.scale(.6, .6); tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
-    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
+    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow'], ['keep', 'keep'], ['serve', 'serve']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     if (!tqAccepted(t)) prod.appendChild(tqCouncilBtn(t)); else {
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="they make it when it is needed; ask for a number if you always want some at hand">${Math.floor(tqHas(b, t))} · ${tqKeepWord(t)}</output><button data-k="1" title="more">+</button>`;
     k.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { tqAsk(t, +x.dataset.k); renderTech(); }); prod.appendChild(k); prod.appendChild(tqCouncilBtn(t)); } }
   if (known && ideal.fire && t.who) prod.appendChild(tqCouncilBtn(t));
   if (known && !prod.children.length) { const r = ideal.log.filter(r => r.sg.length || r.rub).pop(); if (r) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqResIcon(g, r.res, 24, 24, 1.5); prod.appendChild(c); } } // nothing to keep, but something was learnt
   if (!prod.children.length) prod.innerHTML = '<span class="q" title="nothing comes of it yet">?</span>';
+  vsNext(t, ideal, known);
 }
 // the council's mark on a method: three people round a fire, with how they decided
 function tqCouncilIcon(g, x, y, s, st) { g.save(); g.translate(x, y); g.scale(s, s); g.fillStyle = '#ff9a3a'; g.beginPath(); g.moveTo(-3, 6); g.quadraticCurveTo(0, -4, 3, 6); g.fill();
@@ -25931,7 +26175,8 @@ function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new A
 function signIcon(w, s) { const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'), u = s / 40; g.scale(dpr, dpr); if (w === 'green' || w === 'tea') return iconCanvas(w === 'tea' ? 'f:willow' : 'f:malachite', s);
   g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(20 * u, 20 * u, 18 * u, 0, 7); g.fill(); tqResIcon(g, { poultice: 'salve', bore: 'flute', ornament: 'beads', draft: 'flare', blowpipe: 'jet' }[w] || w, 20 * u, 20 * u, 1.15 * u); return cv; }
 // what has been watched since the method was last changed: results stay hidden until then, so nothing shows before it happens
-function tqSeen(t) { return t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); }
+// (moments that somebody really did stay seen, also when more moments are drawn after them)
+function tqSeen(t) { const S = t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
 function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { t.seenV = v; t.seenS = []; } if (!t.seenS.includes(i)) t.seenS.push(i); }
 const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
 function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
@@ -25981,6 +26226,122 @@ function tqRubTwirl(t, i, preR, st, gs) {
 function tqZig(g, p, pos, n) { const P = tqShape(p); let L = 6; for (const q of P) L = Math.max(L, Math.abs(q[0])); const c = Math.cos(pos[2]), s = Math.sin(pos[2]), k = Math.max(2, Math.round(Math.abs(n) * 2));
   g.save(); g.strokeStyle = TQ_GCOL.twist; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   for (let j = 0; j <= k; j++) { const al = -L * .75 + 1.5 * L * j / k, pe = j % 2 ? 11 : -11, x = pos[0] + al * c - pe * s, y = pos[1] + al * s + pe * c; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
+// ------------------------------------------------------------- drawing a pot or a basket, and how it looks everywhere
+// One window without words. On the left the hand draws one side of the thing from the foot to the rim (or pulls at the line, as a
+// potter pulls at a wall); on the right it is the thing itself, to turn round and to paint, scratch or weave patterns into.
+// The same picture is used on the bench, in the lists and at camp, so what lies there is what was drawn.
+const VS_WEAVE = { reed: [168, 172, 100], grass: [203, 180, 104], bark: [140, 102, 70] }, VS_INKCOL = { cut: 'rgba(38,20,10,.75)', 'f:ochre': '#9e3321', charcoal: '#1d1917', crack: '#1c0f08' }, VS_DYE = { 'f:ochre': [160, 58, 36], charcoal: [48, 42, 38] };
+const vsLerp = (P, v) => { const x = clamp(v, 0, 1) * (P.length - 1), i = Math.min(P.length - 2, Math.floor(x)), k = x - i; return [P[i][0] + (P[i + 1][0] - P[i][0]) * k, P[i][1] + (P[i + 1][1] - P[i][1]) * k]; };
+// seen from a little above. at(u, v): u round it, v up the line -> x, y on the picture (px from the middle of the foot), how near, and how squarely it faces us
+function vsView(P, s, yaw, pitch) { const sp = Math.sin(pitch), cp = Math.cos(pitch), pos = (u, v) => { const [r, h] = vsLerp(P, v), a = u * 6.2832 + yaw; return [Math.cos(a) * r * s, (Math.sin(a) * r * sp - h * cp) * s, Math.sin(a) * r * cp + h * sp]; };
+  const nrm = (u, v) => { const a = vsLerp(P, v - .02), b = vsLerp(P, v + .02), dr = b[0] - a[0], dh = b[1] - a[1], l = Math.hypot(dr, dh) || 1, t = u * 6.2832 + yaw; return [Math.cos(t) * dh / l, -dr / l, Math.sin(t) * dh / l]; };
+  return { pos, nrm, face: n => n[1] * sp + n[2] * cp }; }
+// the walls as little tiles, the farthest first. weave: tiles are the strands themselves
+function vsTiles(p, s, yaw, pitch, upto) {
+  const v = p.vs, P = v.prof, W = vsView(P, s, yaw, pitch), wide = Math.max(...P.map(q => q[0])), weave = v.m === 'weave'; let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]);
+  const px = weave ? Math.max(1.1, 2.4 / s) : Math.max(v.fin ? .45 : .8, 2.4 / s), rows = clamp(Math.round(len / px), 6, 80), cols = clamp(Math.round(6.2832 * wide / (weave ? Math.max(1.7, 3 / s) : Math.max(1.6, 4 / s)) / 2) * 2, 16, 72), out = [];
+  for (let i = 0; i < rows; i++) { const v0 = i / rows, v1 = (i + 1) / rows; if (upto != null && v0 > upto) break; for (let j = 0; j < cols; j++) { const u0 = j / cols, u1 = (j + 1) / cols, um = (u0 + u1) / 2, vm = (v0 + v1) / 2, n = W.nrm(um, vm), q = [W.pos(u0, v0), W.pos(u1, v0), W.pos(u1, v1), W.pos(u0, v1)]; out.push({ i, j, u0, v0, du: 1 / cols, dv: 1 / rows, um, vm, n, q, front: W.face(n) > 0, d: (q[0][2] + q[1][2] + q[2][2] + q[3][2]) / 4 }); } }
+  return { L: out.sort((a, b) => a.d - b.d), rows, cols, len, W }; }
+function vsPaint(g, p, s, yaw, pitch, upto) {
+  const v = p.vs, clay = v.m === 'clay', T = vsTiles(p, s, yaw, pitch, upto), F = vsFacts(v, p.mass), plant = FIBRE_PLANTS[v.src], hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
+  const col = clay ? p.fired ? [196, 110, 66] : p.dried ? [186, 148, 112] : [142, 98, 72] : VS_WEAVE[v.src] || (plant && /^#[0-9a-f]{6}$/i.test(plant.col) ? hex(plant.col) : [180, 160, 100]);
+  const dyed = new Map(), ink = (v.ink || []).concat(p.cracked ? [{ c: 'crack', n: 3, pts: [[0, 1], [.03, .8], [-.02, .62], [.04, .45], [0, .25]] }] : []); // on a basket colour is a coloured strand
+  if (!clay) for (const k of ink) for (let r = 0; r < k.n; r++) for (let a = 0; a < k.pts.length; a++) { const A = k.pts[a], B = k.pts[Math.min(a + 1, k.pts.length - 1)], m = Math.max(1, Math.ceil(Math.max(Math.abs(B[0] - A[0]) * T.cols, Math.abs(B[1] - A[1]) * T.rows) * 1.5)); for (let e = 0; e < m; e++) { const u = A[0] + (B[0] - A[0]) * e / m + r / k.n, w = A[1] + (B[1] - A[1]) * e / m; dyed.set((((Math.floor(u * T.cols) % T.cols) + T.cols) % T.cols) + ',' + Math.min(T.rows - 1, Math.floor(w * T.rows)), k.c); } }
+  const foot = v.prof[0][0] * s, disc = (h, r, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(0, -h * Math.cos(pitch) * s, r, Math.max(.5, r * Math.sin(pitch)), 0, 0, 7); g.fill(); }; disc(0, foot, `rgb(${col.map(c => Math.round(c * .38)).join()})`); g.lineJoin = 'round';
+  const thin = clay ? 1 : .62 + .38 * F.tight, coils = Math.max(3, Math.round(T.len / 1.3));
+  for (const t of T.L) { const n = t.front ? t.n : t.n.map(c => -c), lit = clamp(n[0] * -.5 + n[1] * .55 + n[2] * .66, 0, 1); let k = t.front ? .46 + .66 * lit : .26 + .3 * lit, c = col;
+    if (clay) { if (v.fin && t.front) k *= .86 + .2 * Math.abs(Math.sin(t.vm * coils * 3.1416)); if (p.fired && t.front) { const w = Math.sin(t.um * 12.566 + t.vm * 5) * Math.sin(t.vm * 7 + 1.3); if (w > .35) k *= 1 - .5 * (w - .35); } }
+    else { const over = v.fin ? (Math.floor((t.i + t.j) / 2) % 2) : (t.i + t.j) % 2, d = t.front && dyed.get(t.j + ',' + t.i); if (d && VS_DYE[d]) c = VS_DYE[d]; k *= over ? 1.08 : .78; }
+    const q = t.q, mx = (q[0][0] + q[2][0]) / 2, my = (q[0][1] + q[2][1]) / 2, z = thin < 1 ? x => [mx + (x[0] - mx) * thin, my + (x[1] - my) * thin] : x => x; g.fillStyle = `rgb(${c.map(x => Math.min(255, Math.round(x * k))).join()})`; g.beginPath(); q.forEach((x, i) => { const w = z(x); i ? g.lineTo(w[0], w[1]) : g.moveTo(w[0], w[1]); }); g.closePath(); g.fill(); if (thin >= .97) { g.strokeStyle = g.fillStyle; g.lineWidth = .7; g.stroke(); } }
+  if (clay && (upto == null || upto >= 1)) for (const k of ink) for (let r = 0; r < k.n; r++) { const pts = k.pts.length < 2 ? [k.pts[0], [k.pts[0][0] + .004, k.pts[0][1]]] : k.pts, run = (dx, dy, cc, w) => { g.strokeStyle = cc; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); let on = false; for (let a = 0; a < pts.length - 1; a++) for (let e = 0; e <= 6; e++) { const u = pts[a][0] + (pts[a + 1][0] - pts[a][0]) * e / 6 + r / k.n, h = pts[a][1] + (pts[a + 1][1] - pts[a][1]) * e / 6; if (T.W.face(T.W.nrm(u, h)) < .04) { on = false; continue; } const q = T.W.pos(u, h); on ? g.lineTo(q[0] + dx, q[1] + dy) : g.moveTo(q[0] + dx, q[1] + dy); on = true; } g.stroke(); };
+    const w = Math.max(.8, (k.c === 'cut' || k.c === 'crack' ? .32 : .8) * s); if (k.c === 'cut') run(w * .5, w * .5, 'rgba(255,225,190,.35)', w * .7); run(0, 0, VS_INKCOL[k.c], w); }
+  if (upto == null || upto >= 1) { const [r, h] = v.prof[v.prof.length - 1], lw = clamp(clay ? F.wall * s : .9 * s, 1, 9); g.strokeStyle = `rgb(${col.map(c => Math.min(255, Math.round(c * 1.12))).join()})`; g.lineWidth = lw; g.beginPath(); g.ellipse(0, -h * Math.cos(pitch) * s, Math.max(.5, r * s - lw * .3), Math.max(.5, (r * s - lw * .3) * Math.sin(pitch)), 0, 0, 7); g.stroke(); }
+  return T; }
+// kept pictures, so a pot at camp costs no more than any other thing
+const VS_PIC = new Map();
+function vsSprite(p, s, pitch, upto) { const key = JSON.stringify([p.vs, p.mass, p.fired, p.dried, p.cracked, s, pitch, upto]); let S = VS_PIC.get(key); if (S) return S; if (VS_PIC.size > 160) VS_PIC.clear();
+  const wide = Math.max(...p.vs.prof.map(q => q[0])) * s, H = p.vs.prof[VS.n - 1][1] * s, w = Math.ceil(wide * 2 + 8), up = Math.ceil(H + wide * Math.sin(pitch) + 6), h = up + Math.ceil(wide * Math.sin(pitch) + 5), k = 2 * Math.min(2, devicePixelRatio || 1), cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k; const g = cv.getContext('2d'); g.scale(k, k); g.translate(w / 2, up); vsPaint(g, p, s, .5, pitch, upto); S = { cv, w, h, up }; VS_PIC.set(key, S); return S; }
+const vsPut = (g, p, x, y, s, pitch, upto) => { const S = vsSprite(p, s, pitch, upto); g.drawImage(S.cv, x - S.w / 2, y - S.up, S.w, S.h); }; // x, y: the middle of its foot
+// the small round mark of what came of a moment: the shape itself
+function vsBadge(g, r, x, y, d) { const nb = r.born.find(q => q.p.vs); if (!nb) return false; const v = nb.p.vs, s = d / Math.max(v.prof[VS.n - 1][1], 2 * Math.max(...v.prof.map(q => q[0]))); vsPut(g, nb.p, x, y + v.prof[VS.n - 1][1] * s / 2, s, .3); return true; }
+function vsBody(g, p, x, y, a) { const s = VS.px, H = p.vs.prof[VS.n - 1][1] * s, r = p.vs.prof[0][0] * s; g.save(); g.translate(x, y); g.rotate(a || 0); g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(3, H / 2 + 1, r + 5, 3.5, 0, 0, 7); g.fill(); vsPut(g, p, 0, H / 2 - r * .12, s, .24);
+  if (p.wet > .1) { g.fillStyle = 'rgba(200,230,255,.7)'; for (let k = 0; k < 3; k++) { g.beginPath(); g.arc(-8 + k * 8, H / 2 + k % 2 * 2, 1.4, 0, 7); g.fill(); } } if (p.flame) tqFlame(g, 0, -H / 2 + 6, .8); else if ((p.heat || 0) > .15 || p.ember) tqGlow(g, 0, 0, .3); g.restore(); }
+// a drawn thing behind an item key, if it is one
+function vsOf(k) { const d = R && R.band && R.band.designs[k]; if (d) return d.piece && d.piece.vs ? d.piece : null; const f = MADE.fit[k]; return f && f.vs || null; }
+const vsSize = p => { const P = p.vs.prof; return Math.max(P[VS.n - 1][1], 2 * Math.max(...P.map(q => q[0]))); }; // cm
+function vsIcon(g, p, s) { const P = p.vs.prof, wide = Math.max(...P.map(q => q[0])), H = P[VS.n - 1][1], k = +(s * .84 / Math.max(2 * wide, H * .94 + wide * .7)).toFixed(3), foot = s / 2 + (H * .94 * k) / 2; g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(s / 2, foot + 1, P[0][0] * k + s * .06, s * .06, 0, 0, 7); g.fill(); vsPut(g, p, s / 2, foot, k, .36); return true; }
+// the motion in a picture: where the thing will stand; while it is played the walls grow from the ground up
+function vsStroke(g, gs, frac) { const p = vsPiece(gs, 1), s = VS.px, H = gs.prof[VS.n - 1][1] * s, y = gs.y + H / 2 - gs.prof[0][0] * s * .12;
+  if (frac == null) { g.save(); g.globalAlpha = .5; vsPut(g, p, gs.x, y, s, .24); g.globalAlpha = 1; g.strokeStyle = '#f0c870'; g.lineWidth = 1.6; g.setLineDash([5, 4]); g.beginPath(); gs.pts.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); g.closePath(); g.stroke(); g.restore(); return; }
+  const f = Math.round(clamp(frac, .05, 1) * 20) / 20; vsPut(g, p, gs.x, y, s, .24, f >= 1 ? undefined : f); const q = vsLerp(gs.prof, f), a = frac * 30; tqHand(g, gs.x + Math.cos(a) * q[0] * s, gs.y + H / 2 - q[1] * s - 8, .8, 'rgba(239,230,208,.95)'); }
+const vsPiece = (v, kg) => ({ id: 'vs', mat: v.m === 'clay' ? 'clay' : 'basket', shape: v.m === 'clay' ? 'pot' : 'whole', vs: v, mass: kg, q: 1, scars: [] });
+const vsUnit = k => tqFresh(k, true, () => .5).mass;
+// ---------------------------------------------------------------- the window
+const VU = { on: false, W: 400, H: 400, gy: 372, s: 9.6 }; // canvas size, the ground, px per cm
+const VS_SHOW = [[[5, 0], [8, 4], [10, 9], [9, 14], [5, 18], [4, 21], [5.5, 24]], [[4, 0], [8, 2], [11, 5], [13, 9]], [[7, 0], [8, 8], [9, 16], [10, 22]]]; // what the ghost hand sketches while nothing is drawn yet: only to show how it is done
+function vsOpen(kind, gs) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i]; gs = gs || (st.g || []).find(q => q.k === 'shape') || null; if (gs && kind && gs.m !== kind) gs = null;
+  const L = vsMats(b, t); if (!L.length) return toast('Nobody has found clay, reeds or anything else to shape yet.'); const src = gs && L.includes(gs.src) ? gs.src : kind && vsBest(b, L, kind) || L.find(k => st.objs.some(o => tqBase(o.ref) === k)) || L[0], n = gs ? st.objs.filter(o => tqBase(o.ref) === gs.src).length : 0;
+  Object.assign(VU, { on: true, t, i, gs, src, prof: gs ? gs.prof.map(q => q.slice()) : null, ink: gs ? JSON.parse(JSON.stringify(gs.ink || [])) : [], fin: gs ? gs.fin || 0 : 0, n: n || 3, own: n > 0, brush: 'turn', rep: 1, yaw: .5, raw: null, drag: null, spin: true, last: 0, T: null, dirty: true }); $('toast').style.display = 'none'; $('vs').classList.add('on'); vsBar(); requestAnimationFrame(vsFrame); }
+function vsClose() { VU.on = false; $('vs').classList.remove('on'); }
+// what to begin with: the stuff there is plenty of at camp
+const vsBest = (b, L, m) => L.filter(k => vsStuff(k) === m).sort((x, y) => tqHave(b, y) - tqHave(b, x))[0];
+const vsMats = (b, t) => tqShelf(b, t).filter(k => RAW[k] && vsStuff(k)), vsNow = () => ({ m: vsStuff(VU.src), src: VU.src, fin: VU.fin, prof: VU.prof, ink: VU.ink });
+// about as much as the shape asks for, until the player decides
+function vsEnough() { if (VU.own || !VU.prof) return; const v = vsNow(), kg = vsUnit(VU.src); VU.n = 1; while (VU.n < vsMax(v.m) && (v.m === 'clay' ? vsFacts(v, VU.n * kg).wall < .7 : VU.n < 3 || vsFacts(v, VU.n * kg).tight < .9)) VU.n++; }
+const vsInks = b => ['cut'].filter(() => vsStuff(VU.src) === 'clay').concat(b.finds.ochre ? ['f:ochre'] : [], matFound(b, 'charcoal') ? ['charcoal'] : []);
+function vsBtn(into, on, title, draw, act, off) { const x = document.createElement('button'), c = document.createElement('canvas'); x.className = on ? 'on' : ''; x.title = title; x.setAttribute('aria-label', title); x.setAttribute('aria-pressed', !!on); x.disabled = !!off; c.width = c.height = 72; c.style.width = c.style.height = '36px'; const g = c.getContext('2d'); g.scale(2, 2); g.lineCap = g.lineJoin = 'round'; draw(g); x.appendChild(c); x.onclick = act; into.appendChild(x); return x; }
+function vsSig() { VU.dirty = true; vsEnough(); vsBar(); }
+function vsBar() { const b = R.band, clay = vsStuff(VU.src) === 'clay', v = vsNow(), kg = VU.n * vsUnit(VU.src), ok = !!VU.prof && vsHolds(v, vsFacts(v, kg), VU.n);
+  const M = $('vsMat'); M.innerHTML = ''; for (const k of vsMats(b, VU.t)) { const x = document.createElement('button'); x.className = k === VU.src ? 'on' : ''; x.title = itemName(k); x.setAttribute('aria-label', itemName(k)); x.appendChild(iconCanvas(k, 40)); x.onclick = () => { const was = vsStuff(VU.src); VU.src = k; if (vsStuff(k) !== was) { VU.own = false; VU.fin = 0; if (!vsInks(b).includes(VU.brush)) VU.brush = 'turn'; } vsSig(); }; M.appendChild(x); }
+  const N = $('vsAmt'); N.innerHTML = ''; const step = d => () => { VU.own = true; VU.n = clamp(VU.n + d, 1, vsMax(v.m)); VU.dirty = true; vsBar(); }; vsBtn(N, false, clay ? 'less clay: a thinner wall' : 'fewer strands: a looser weave', g => { g.strokeStyle = '#efe6d0'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 18); g.lineTo(26, 18); g.stroke(); }, step(-1), VU.n <= 1);
+  const o = document.createElement('output'); o.appendChild(iconCanvas(VU.src, 30)); o.insertAdjacentHTML('beforeend', `<b>${VU.n}</b>`); N.appendChild(o); vsBtn(N, false, clay ? 'more clay: a thicker wall' : 'more strands: a closer weave', g => { g.strokeStyle = '#efe6d0'; g.lineWidth = 3; g.beginPath(); g.moveTo(10, 18); g.lineTo(26, 18); g.moveTo(18, 10); g.lineTo(18, 26); g.stroke(); }, step(1), VU.n >= vsMax(v.m));
+  const B = $('vsInk'); B.innerHTML = ''; vsBtn(B, VU.brush === 'turn', 'turn it round', g => tqModeIcon(g, 'spin', 18, 18, 1), () => { VU.brush = 'turn'; vsBar(); });
+  for (const k of vsInks(b)) vsBtn(B, VU.brush === k, { cut: 'scratch a pattern into the clay', 'f:ochre': clay ? 'paint with red ochre' : 'weave in red strands', charcoal: clay ? 'paint with charcoal' : 'weave in black strands' }[k], g => { g.strokeStyle = k === 'cut' ? '#d8b884' : k === 'charcoal' ? '#0c0b0a' : '#c4452c'; g.lineWidth = k === 'cut' ? 2 : 5; if (k === 'charcoal') { g.fillStyle = '#cfc3a6'; g.beginPath(); g.arc(18, 18, 15, 0, 7); g.fill(); } g.beginPath(); for (let i = 0; i <= 4; i++) g[i ? 'lineTo' : 'moveTo'](7 + i * 5.5, i % 2 ? 11 : 25); g.stroke(); }, () => { VU.brush = k; vsBar(); });
+  if (VU.brush !== 'turn') for (const n of [1, 4, 8]) vsBtn(B, VU.rep === n, n === 1 ? 'draw it once' : `draw it ${n} times round`, g => { g.strokeStyle = '#7d8a7f'; g.lineWidth = 1.5; g.beginPath(); g.arc(18, 18, 11, 0, 7); g.stroke(); g.fillStyle = '#f2a43a'; for (let i = 0; i < n; i++) { const a = i / n * 6.283 + 1.57; g.beginPath(); g.arc(18 + Math.cos(a) * 11, 18 + Math.sin(a) * 11, 3, 0, 7); g.fill(); } }, () => { VU.rep = n; vsBar(); });
+  vsBtn(B, false, clay ? VU.fin ? 'smooth the wall' : 'leave the coils showing' : VU.fin ? 'plain weave' : 'slanting weave', g => { g.lineWidth = 2.5; g.strokeStyle = clay ? '#c08a68' : '#c9b265'; const f = !VU.fin; for (let i = 0; i < 4; i++) { g.beginPath(); if (clay) { if (f) { g.ellipse(18, 9 + i * 6, 11, 2.6, 0, 0, 7); } else if (!i) g.roundRect(8, 7, 20, 22, 5); } else if (f) { g.moveTo(6 + i * 6, 29); g.lineTo(13 + i * 6, 7); } else { g.moveTo(7, 9 + i * 6); g.lineTo(29, 9 + i * 6); g.moveTo(9 + i * 6, 7); g.lineTo(9 + i * 6, 29); } g.stroke(); } }, () => { VU.fin = VU.fin ? 0 : 1; VU.dirty = true; vsBar(); });
+  vsBtn(B, false, 'take back the last stroke', g => { g.strokeStyle = '#efe6d0'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(9, 14); g.lineTo(22, 14); g.arc(22, 20, 6, -1.57, 1.57); g.lineTo(13, 26); g.moveTo(14, 9); g.lineTo(9, 14); g.lineTo(14, 19); g.stroke(); }, () => { VU.ink.pop(); VU.dirty = true; vsBar(); }, !VU.ink.length);
+  const G = $('vsGood'); G.innerHTML = ''; if (VU.prof) { const p = vsPiece(v, kg), now = vsGood(p), best = vsGood(Object.assign({}, p, { fired: 1 })), F = vsFacts(v, kg);
+    for (const [c, sym, word] of [['contain', 'carry', 'carries and holds'], ['keep', 'keep', 'keeps food closed away'], ['serve', 'serve', 'easy to eat from']]) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = word; r.appendChild(symCanvas(sym, 26)); r.insertAdjacentHTML('beforeend', `<span class="vsb"><i style="width:${ok ? now[c] : 0}%"></i>${clay && ok ? `<u style="width:${Math.max(0, best[c] - now[c])}%"></u>` : ''}</span>`); G.appendChild(r); } // the paler part: what it could become
+    if (!ok || (clay && vsCracks(Object.assign({}, p, { dried: 1 }), F))) { const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; const g = c.getContext('2d'); tqResIcon(g, ok ? 'crack' : 'loose', 32, 32, 2.2); const w = document.createElement('div'); w.className = 'vswarn'; w.title = !ok ? clay ? 'too little clay for such a big shape' : 'too few strands for such a big shape' : 'a wall this thin would crack'; w.appendChild(c); w.appendChild(iconCanvas(VU.src, 28)); w.insertAdjacentHTML('beforeend', '<b>+</b>'); G.appendChild(w); } }
+  $('vsOk').disabled = !ok; }
+// ---- the left picture: the line
+function vsDrawLine(g, now) { const { W, H, gy, s } = VU, cx = W / 2, X = r => cx + r * s, Y = h => gy - h * s; const bg = g.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#2a3229'); bg.addColorStop(1, '#3a3226'); g.fillStyle = bg; g.fillRect(0, 0, W, H); g.fillStyle = '#4a3d2c'; g.fillRect(0, gy, W, H - gy);
+  g.save(); g.translate(38, gy - 74); tqHand(g, 0, 0, 7.4, 'rgba(239,230,208,.16)'); g.restore(); // a hand beside it, to see how big it is
+  g.strokeStyle = 'rgba(239,230,208,.35)'; g.lineWidth = 1.5; g.setLineDash([3, 7]); g.beginPath(); g.moveTo(cx, 14); g.lineTo(cx, gy); g.stroke(); g.setLineDash([]);
+  const line = (P, d, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.lineCap = g.lineJoin = 'round'; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(X(q[0] * d), Y(q[1])) : g.moveTo(X(q[0] * d), Y(q[1]))); g.stroke(); };
+  if (VU.raw) { line(VU.raw, 1, '#f0c870', 4); line(VU.raw, -1, 'rgba(240,200,112,.35)', 2.5); return; }
+  if (VU.prof) { const v = vsNow(), F = vsFacts(v, VU.n * vsUnit(VU.src)), clay = v.m === 'clay', w = clay ? clamp(F.wall * s, 1.5, 40) : 7, c = clay ? '#a06a4c' : `rgba(196,176,104,${.35 + .65 * F.tight})`; g.save(); g.beginPath(); g.rect(0, 0, W, gy); g.clip(); // cut through: the wall as thick as it will be
+    for (const d of [1, -1]) line(VU.prof, d, c, w); g.lineWidth = w; g.beginPath(); g.moveTo(X(-VU.prof[0][0]), gy - w / 2); g.lineTo(X(VU.prof[0][0]), gy - w / 2); g.stroke(); g.restore(); if (!clay) for (const d of [1, -1]) VU.prof.forEach(q => { g.fillStyle = 'rgba(70,54,24,.7)'; g.beginPath(); g.arc(X(q[0] * d), Y(q[1]), 1.6, 0, 7); g.fill(); });
+    for (const d of [1, -1]) for (const i of [0, 4, 8, 12, 16, VS.n - 1]) { const q = VU.prof[i]; g.fillStyle = 'rgba(255,240,205,.9)'; g.strokeStyle = 'rgba(20,14,8,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(q[0] * d), Math.min(gy - 3, Y(q[1])), 5, 0, 7); g.fill(); g.stroke(); } return; }
+  const T = 3400, k = Math.floor(now / T) % VS_SHOW.length, u = matchMedia('(prefers-reduced-motion:reduce)').matches ? .8 : (now % T) / T, f = clamp(u / .6, 0, 1), P = vsEven(VS_SHOW[k]), a = u > .85 ? (1 - u) / .15 : 1, n = Math.max(2, Math.ceil(f * P.length)); g.save(); g.globalAlpha = a; line(P.slice(0, n), 1, 'rgba(240,200,112,.75)', 4); if (f >= 1) line(P, -1, `rgba(240,200,112,${.6 * clamp((u - .6) / .1, 0, 1)})`, 4); const e = P[n - 1]; tqHand(g, X(e[0]) + 6, Y(e[1]) + 16, 1.7, 'rgba(255,244,216,.95)'); g.restore(); }
+// ---- the right picture: the thing
+function vsDrawTurn(g) { const { W, H } = VU, bg = g.createRadialGradient(W * .42, H * .4, 20, W / 2, H / 2, W * .75); bg.addColorStop(0, '#46504a'); bg.addColorStop(1, '#1b221e'); g.fillStyle = bg; g.fillRect(0, 0, W, H); if (!VU.prof) return; const v = vsNow(), p = vsPiece(v, VU.n * vsUnit(VU.src)), P = VU.prof, wide = Math.max(...P.map(q => q[0])), tall = P[VS.n - 1][1], pitch = .36, s = Math.min(340 / (2 * wide), 340 / (tall * .94 + wide * .72), 15), by = H / 2 + tall * .94 * s / 2;
+  g.save(); g.translate(W / 2, by); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(6, 4, P[0][0] * s * 1.15 + 8, P[0][0] * s * .45 + 6, 0, 0, 7); g.fill(); VU.T = vsPaint(g, p, s, VU.yaw, pitch); g.restore(); VU.by = by; }
+function vsPick(x, y) { if (!VU.T) return null; x -= VU.W / 2; y -= VU.by; for (let i = VU.T.L.length - 1; i >= 0; i--) { const t = VU.T.L[i], q = t.q; if (!t.front || !tqInside([x, y], q)) continue; const ax = q[1][0] - q[0][0], ay = q[1][1] - q[0][1], bx = q[3][0] - q[0][0], by = q[3][1] - q[0][1], D = ax * by - ay * bx || 1e-6, px = x - q[0][0], py = y - q[0][1]; return [t.u0 + clamp((px * by - py * bx) / D, 0, 1) * t.du, t.v0 + clamp((ax * py - ay * px) / D, 0, 1) * t.dv]; } return null; }
+function vsFrame(now) { if (!VU.on || !$('tq').classList.contains('on')) return vsClose(); requestAnimationFrame(vsFrame); const dt = Math.min(60, now - (VU.last || now)); VU.last = now; if (VU.spin && VU.prof && !VU.drag && VU.brush === 'turn' && !matchMedia('(prefers-reduced-motion:reduce)').matches) { VU.yaw += dt * .0005; VU.turned = true; }
+  const k = Math.min(2, devicePixelRatio || 1), on = id => { const cv = $(id); if (cv.width !== VU.W * k) { cv.width = VU.W * k; cv.height = VU.H * k; VU.dirty = true; } const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return g; }, a = on('vsLine'), c = on('vsTurn'); if (VU.dirty || !VU.prof) vsDrawLine(a, now); if (VU.dirty || VU.turned) vsDrawTurn(c); VU.dirty = VU.turned = false; }
+function vsInit() { const L = $('vsLine'), T = $('vsTurn'), at = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * VU.W / r.width, (e.clientY - r.top) * VU.H / r.height]; }, cm = q => [(q[0] - VU.W / 2) / VU.s, clamp((VU.gy - q[1]) / VU.s, 0, VS.h)];
+  L.addEventListener('pointerdown', e => { if (e.button) return; tqCap(L, e); const q = cm(at(L, e)); if (VU.prof) { let bi = -1, bd = 1.7; VU.prof.forEach((w, i) => { const d = Math.hypot(Math.abs(q[0]) - w[0], q[1] - w[1]); if (d < bd) { bd = d; bi = i; } }); if (bi >= 0) { VU.drag = { pull: bi, q0: [Math.abs(q[0]), q[1]], was: VU.prof.map(w => w.slice()) }; return; } } VU.raw = [q]; VU.drag = { line: 1 }; VU.dirty = true; }); // near the line: pull at the wall; elsewhere: draw it anew
+  L.addEventListener('pointermove', e => { const D = VU.drag; if (!D) return; const q = cm(at(L, e)); if (D.line) { VU.raw.push([clamp(q[0], -VS.r, VS.r), q[1]]); } else if (D.pull != null) { const dr = Math.abs(q[0]) - D.q0[0], top = D.was[VS.n - 1][1], k = D.pull === VS.n - 1 ? clamp((top + q[1] - D.q0[1]) / Math.max(1, top), 1.5 / Math.max(1.5, top), VS.h / Math.max(1, top)) : 1; let h = 0;
+      VU.prof = D.was.map((w, i) => [+clamp(w[0] + dr * Math.exp(-(((i - D.pull) / 3) ** 2)), .5, VS.r).toFixed(1), h = Math.max(h, +Math.min(VS.h, w[1] * k).toFixed(1))]); vsEnough(); } VU.dirty = true; });
+  const up = () => { const D = VU.drag; if (!D) return; VU.drag = null; if (D.line) { const P = vsLine(VU.raw); VU.raw = null; if (P) VU.prof = P; } else if (D.pull != null && Math.max(...VU.prof.map(q => q[0])) < 2) VU.prof = D.was; vsSig(); }; L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
+  T.addEventListener('pointerdown', e => { if (e.button || !VU.prof) return; tqCap(T, e); const q = at(T, e), P = VU.brush === 'turn' ? null : vsPick(...q); if (P && VU.ink.length < VS.inks) { const k = { c: VU.brush, n: VU.rep, pts: [vsRound(P)] }; VU.ink.push(k); VU.drag = { k }; VU.dirty = true; } else { VU.spin = false; VU.drag = { x: q[0], yaw: VU.yaw }; } });
+  T.addEventListener('pointermove', e => { const D = VU.drag; if (!D) return; const q = at(T, e); if (D.k) { const P = vsPick(...q); if (!P) return; let l = D.k.pts[D.k.pts.length - 1]; P[0] += Math.round(l[0] - P[0]); if (Math.hypot(P[0] - l[0], P[1] - l[1]) < .012) return; if (D.k.pts.length >= VS.pts) { if (VU.ink.length >= VS.inks) return; D.k = { c: D.k.c, n: D.k.n, pts: [l] }; VU.ink.push(D.k); } D.k.pts.push(vsRound(P)); VU.dirty = true; } else if (D.yaw != null) { VU.yaw = D.yaw - (q[0] - D.x) / 90; VU.turned = true; } });
+  const done = () => { if (!VU.drag) return; const ink = VU.drag.k; VU.drag = null; if (ink) vsBar(); }; T.addEventListener('pointerup', done); T.addEventListener('pointercancel', done);
+  $('vsClose').onclick = vsClose; $('vsOk').onclick = vsApply; window.addEventListener('keydown', e => { if (VU.on && e.key === 'Escape') { e.stopPropagation(); vsClose(); } }, true); }
+const vsRound = q => [+q[0].toFixed(3), +q[1].toFixed(3)];
+// onto the bench: the stuff it takes on the left, the shape beside it; then it is shown being made
+function vsApply() { const t = VU.t, i = VU.i, st = t.steps[i], v = vsNow(); if (!v.prof || !st) return; const old = new Set([v.src, 'f:ochre', 'charcoal'].concat(VU.gs ? [VU.gs.src] : [])); st.objs = st.objs.filter(o => !old.has(tqBase(o.ref))); st.g = (st.g || []).filter(q => q.k !== 'shape');
+  const put = (k, x, y, a) => { const o = { ref: tqNewRef(t, i, k), x, y, a }; st.objs.push(o); tqSettleIn(t, i, null, o); }, clay = v.m === 'clay'; for (let j = 0; j < VU.n; j++) clay ? put(v.src, 24 + (j % 4) * 37, 150 - 30 * Math.floor(j / 4), 0) : put(v.src, 82, 120, +((j - (VU.n - 1) / 2) * Math.min(.08, .8 / VU.n)).toFixed(3)); [...new Set(v.ink.map(k => k.c))].filter(c => c !== 'cut').forEach((c, j) => put(c, 296, 150 - j * 30, 0));
+  const floor = t.place === 'stone' ? TQ_SLAB.y : TQ_GY; st.g.push(vsGesture(v, 222, Math.round(floor - v.prof[VS.n - 1][1] * VS.px / 2))); vsClose(); ui.tq.mode = 'place'; tqEdited(t); tqPlay(t, ui.tq.ideal, i); }
+// ---- where it starts: on an empty picture two hands sketch, one in clay and one in reed
+function vsInvite(card, b, t) { const L = vsMats(b, t), box = document.createElement('div'); box.className = 'vsinv'; for (const m of ['clay', 'weave']) { const src = vsBest(b, L, m); if (!src) continue; const x = document.createElement('button'), c = document.createElement('canvas'), say = m === 'clay' ? 'draw your own pot' : 'draw your own basket'; x.title = say; x.setAttribute('aria-label', say); c.width = c.height = 208; c.style.width = c.style.height = '104px'; x.appendChild(c); x.appendChild(iconCanvas(src, 30)); x.onclick = () => vsOpen(m); box.appendChild(x);
+    const v = { m, src, fin: 0, prof: vsEven(VS_SHOW[m === 'clay' ? 0 : 2]), ink: [] }, p = vsPiece(v, m === 'clay' ? 4 : .6), g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let shown = false; (function go(now) { if (c.isConnected) shown = true; else if (shown) return; requestAnimationFrame(go); const u = still ? .8 : ((now / 3600) + (m === 'clay' ? 0 : .5)) % 1, f = clamp(u / .5, 0, 1), s = 3.1, n = Math.max(2, Math.ceil(f * VS.n)); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 104, 104); g.translate(50, 90);
+      if (f >= 1) { g.globalAlpha = clamp((u - .5) / .1, 0, 1) * clamp((1 - u) / .08, 0, 1); vsPut(g, p, 0, 0, s, .3); g.globalAlpha = 1; return; } g.strokeStyle = 'rgba(239,230,208,.4)'; g.setLineDash([2, 5]); g.beginPath(); g.moveTo(0, -84); g.lineTo(0, 0); g.stroke(); g.setLineDash([]); g.strokeStyle = '#f0c870'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); v.prof.slice(0, n).forEach((q, k) => k ? g.lineTo(q[0] * s, -q[1] * s) : g.moveTo(q[0] * s, 0)); g.stroke(); const e = v.prof[n - 1]; tqHand(g, e[0] * s + 4, -e[1] * s + 12, 1.1, '#fff3dc'); })(performance.now()); }
+  if (box.children.length) card.appendChild(box); }
+// what the player can do next with something they shaped: try it for real, then go on with it
+function vsNext(t, ideal, known) { const p = known && ideal.prods[ideal.prods.length - 1], own = p && p.vs, tried = tqTriedN(t) >= t.steps.length; $('tqTry').classList.toggle('vsgo', !!own && !tried); const add = document.querySelector('#tqStrip .tqadd'); if (add) add.classList.toggle('vsgo', !!own && tried && p.mat === 'clay' && !p.fired); }
+if (window.__game) Object.assign(window.__game, { VU, vsOpen, vsApply, vsBar, vsGood: (...a) => vsGood(...a), vsFacts: (...a) => vsFacts(...a), vsSprite, tqSim: (...a) => tqSim(...a), tqTry: (...a) => tqTry(...a), tqCouncilTalk: (...a) => tqCouncilTalk(...a), tqGoal: (...a) => tqGoal(...a), iconCanvas, mfMethod: (...a) => mfMethod(...a), foodKeeping: (...a) => foodKeeping(...a) }); // for tests
 // ------------------------------------------------------------- saved methods: carried from one game to another
 // The player keeps a list of their own methods, each with a name and a category, and picks from it in any game. The list lives in
 // the browser (localStorage); a file is only for moving it to another device or giving it to a friend.
@@ -26002,7 +26363,7 @@ function mfStep(s) {
   for (const o of s.objs) { if (!o || !mfRefOk(o.ref)) return null; const x = mfNum(o.x, 0, TQ_PW), y = mfNum(o.y, 0, TQ_PH); if (x === null || y === null) return null;
     const c = { ref: o.ref, x, y, a: mfNum(o.a, -7, 7) || 0 }, mv = vec(o.mv, 400), pr = vec(o.pr, 90), tn = mfNum(o.tn, -12, 12); if (mv) c.mv = mv; if (tn) c.tn = tn; if (pr) c.pr = pr; if (o.hold) c.hold = 1; st.objs.push(c); }
   if (Array.isArray(s.g)) { if (s.g.length > MF_MAX.strokes) return null; const gs = [];
-    for (const q of s.g) { if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
+    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
       const pts = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -50, TQ_PW + 50), mfNum(p[1], -50, TQ_PH + 50)] : [null, null]); if (pts.some(p => p[0] === null || p[1] === null)) return null; gs.push({ k: q.k, pts }); }
     if (gs.length) st.g = gs; }
   if (s.dur === 2 || s.dur === 3) st.dur = s.dur;
@@ -28053,7 +28414,7 @@ function sgInit() {
   sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
 
-$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
+$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
 }
 
