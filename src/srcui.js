@@ -108,7 +108,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
 }
 // what the people call a spot, shown when the pointer rests on it
 function srcTipAt(e, t) {
-  const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return q.c ? cacheTip(q) : heapTip(q); if (caveAtScreen(...mapXY(e)) && !personAtScreen(...mapXY(e))) return caveTip(...mapXY(e)); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null;
+  const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return q.c ? cacheTip(q) : heapTip(q); if (caveAtScreen(...mapXY(e)) && !personAtScreen(...mapXY(e))) return caveTip(...mapXY(e)); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null; if (t >= 0 && R && (ui.noFog || fog().explored[t])) { const T = treeAtScreen(...mapXY(e)); if (T && !personAtScreen(...mapXY(e)) && !(s && T.i !== t && T.st < 3)) return treeTip(e, T); }
   if (!s || !(ui.noFog || fog().explored[t])) { el.style.display = 'none'; return; }
   const b = R.band, K = SRC_KINDS[s.k], known = srcKnown(b, s);
   el.innerHTML = `<b>${esc(srcLabel(R, b, s))}</b><small>${esc(srcState(R, s))}${known ? '' : ' · nobody knows what it is yet'}</small>`;

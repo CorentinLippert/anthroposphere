@@ -28,12 +28,12 @@ function woodMix(R, i) {
 function woodsHere(R, i) { return woodMix(R, i).filter(([, f]) => f > .12).map(([k]) => WOODS[k].name.replace(/\s*\(.*\)/, '').toLowerCase()); }
 // dice from the day, the tile and a counter, so the world's own random stream is left alone
 function pDice(R, b, i) { b.pDice = (b.pDice || 0) + 1; return hash2(i + R.day * 7, b.pDice, regionSeed(R)); }
-function lotAdd(R, b, k, src, n) {
+function lotAdd(R, b, k, src, n, kind) { // kind: the tree it was cut from, when that is known
   const P = PIECES[k]; if (!P || !(n > 0)) return;
   if (!b.lots) b.lots = {};
   const L = b.lots[k] || (b.lots[k] = {});
   // split what was brought back into at most two kinds, as one person picks up what is around
-  const mix = P.wooden ? woodMix(R, src) : [['-', 1]], parts = n >= 2 && mix.length > 1 ? 2 : 1;
+  const mix = kind && P.wooden ? [[kind, 1]] : P.wooden ? woodMix(R, src) : [['-', 1]], parts = n >= 2 && mix.length > 1 ? 2 : 1;
   for (let part = 0; part < parts; part++) {
     let r = pDice(R, b, src), sp = mix[0][0]; for (const [kk, f] of mix) { r -= f; if (r <= 0) { sp = kk; break; } }
     const m = n / parts, W = WOODS[sp];

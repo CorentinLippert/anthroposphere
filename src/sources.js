@@ -59,12 +59,12 @@ function srcFull(R, s) { const K = SRC_KINDS[s.k]; return K.food ? 1 - R.picked[
 // stock comes back: plants regrow, floods bring gravel, frost cracks out flint
 function srcStep(R) { if (!R.srcs) return; for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (K.max && K.regen && s.n < K.max) s.n = Math.min(K.max, s.n + K.regen / 360); } }
 // how many of k can still be taken from tile i (Infinity when the tile is not a spot, so old saves and orders still work)
-function srcRoom(R, i, k) { const s = srcOf(R, i); if (!s) return R.srcs ? 0 : Infinity; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (!c) return 0; return K.max ? s.n / c : Infinity; }
+function srcRoom(R, i, k) { const lie = treeRoom(R, i, k); if (lie >= 1) return lie; const s = srcOf(R, i); if (!s) return R.srcs ? 0 : Infinity; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (!c) return 0; return K.max ? s.n / c : Infinity; }
 function srcUse(R, i, k, got) { const s = srcOf(R, i); if (!s) return; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (c && K.max) s.n = Math.max(0, s.n - got * c); }
 // the nearest spot within reach that still has some of k (k = material, or 'f:find')
 function srcNear(R, from, k, maxD = 14) {
   if (!R.srcs) { const tag = k.startsWith('f:') ? FINDS[k.slice(2)].src : GATHER[k].src; return nearestSrc(R, from, tag, maxD); }
-  let best = -1, bd = 1e9; const S = R.S, x0 = from % S, y0 = (from / S) | 0;
+  let [best, bd] = k === 'log' || k === 'pole' || k === 'stick' ? treeNear(R, from, k, maxD) : [-1, 1e9]; const S = R.S, x0 = from % S, y0 = (from / S) | 0;
   for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (!K.gives || !K.gives[k]) continue; const dx = s.idx % S - x0, dy = ((s.idx / S) | 0) - y0; if (Math.abs(dx) > maxD || Math.abs(dy) > maxD) continue;
     const d = Math.hypot(dx, dy); if (d >= bd || d > maxD) continue; if (K.max && s.n < K.gives[k]) continue; if (!seenBy(R, s.idx)) continue; // nobody knows it is there yet
     if (typeof reachable === 'function' && !reachable(R, s.idx, maxD * 1.6)) continue; bd = d; best = s.idx; }
