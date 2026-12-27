@@ -448,7 +448,7 @@ function bandStep(R, planet) {
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
   if (typeof herdStep === 'function') herdStep(R, b); // orphans, tame animals and their young (herd.js)
-  haulStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
+  haulStep(R, b); heapStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
   if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
@@ -525,7 +525,9 @@ function dangerStep(R, b, caps, s) {
     if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); }
     else msg(R, `${nm} was badly hurt by ${what}${heal ? ', but the wound was dressed' : ''}.`, 'bad'); };
   const guard = typeof herdGuard === 'function' ? herdGuard(R, b) : 1; // dogs bark before anybody sees the danger
+  const calm = typeof wolfPacks === 'function' && wolfPacks(R).some(p => p.trust >= WOLF.friend && dist(R, p.idx, b.camp) < 9) ? .75 : 1; // a pack that lives beside people howls when something else comes
   for (const pr of R.preds.slice()) {
+    if (pr.kind === 'wolf' && typeof wolfTick === 'function') { wolfTick(R, b, pr); continue; }
     const K = PREDS[pr.kind], d = dist(R, pr.idx, b.camp);
     if (d <= 9 && !pr.seen) { pr.seen = true; if (!b.seenPred) b.seenPred = {}; if (!b.seenPred[pr.kind]) { b.seenPred[pr.kind] = 1; msg(R, `Tracks near camp: ${K.one}. ${K.hint}`, 'warn'); } }
     if (d > 9) { pr.seen = false; continue; }
@@ -535,7 +537,7 @@ function dangerStep(R, b, caps, s) {
       msg(R, `In the night ${K.one} came into camp and dragged off the meat. A fire keeps them away.`, 'warn'); continue; }
     if (!out || pr.hunger < .4) continue;
     const pAtt = K.danger * .014 * pr.hunger * (b.fire.lit ? .5 : 1) * (inCave ? .7 : 1) * Math.min(1, out / 4) / (1 + weap / 40) * (d < 4 ? 1.5 : 1);
-    if (R.rnd() > pAtt * guard) { if (guard < 1 && pAtt > .004 && hash2(R.day, 941, R.seed) < .12 && !(R.day - (b.barked == null ? -999 : b.barked) < 60)) { b.barked = R.day; const dg = herdDogs(R, b)[0]; msg(R, `${dg.name} barked in the dark and drove off ${K.one}.`, 'good'); } continue; }
+    if (R.rnd() > pAtt * guard * calm) { if (guard < 1 && pAtt > .004 && hash2(R.day, 941, R.seed) < .12 && !(R.day - (b.barked == null ? -999 : b.barked) < 60)) { b.barked = R.day; const dg = herdDogs(R, b)[0]; msg(R, `${dg.name} barked in the dark and drove off ${K.one}.`, 'good'); } continue; }
     pr.hunger = .2;
     const fight = weap >= 25 && (b.jobs.hunt >= 2 || out >= 4) ? clamp(.15 + weap / 160 + b.jobs.hunt * .05, 0, .8) : 0;
     if (R.rnd() < fight) { // the people kill it: hide, bone and meat come home, the rest stays on the ground

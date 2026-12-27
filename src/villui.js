@@ -22,23 +22,23 @@ function selectVillager(p) {
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
-  const b = villB(); if (!b) return false; if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
+  const b = villB(); if (!b) return false; if (ui.hMove) { heapClick(e); return true; } if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
   if (ui.vPick && p) { if (t < 0) return true; const k = ui.vPick; ui.vPick = null;
     if (k === 'go') orderTo(p, { kind: 'go', idx: t });
     if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
     setLegend(); return true; }
   const [mx, my] = mapXY(e), q = personAtScreen(mx, my);
   if (q) { if (e.shiftKey) { const L = selFolk(); selectFolk(L.includes(q) ? L.filter(o => o !== q) : [...L, q]); } else selectVillager(q); return true; }
-  const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; }
+  const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; } if (wolfAtScreen(mx, my)) { openWolves(); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
-  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
+  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp && !hp.c) { openHeapMenu(hp, e); return true; } if (hp) { cacheTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: the few things most often done with whatever is under the pointer. Only what is possible now is listed;
 // buildings are in the Build tab, and digging, sowing and putting things down are in the window of the place itself
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), G = selFolk().filter(p => p.age >= 12), p = G.length === 1 ? G[0] : null, items = []; clearTimeout(holdT);
+function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; clearTimeout(holdT); if (ui.hMove) return heapPickEnd(); const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), hp = !q && heapAtScreen(mx, my), G = selFolk().filter(p => p.age >= 12), p = G.length === 1 ? G[0] : null, items = []; if (hp && !hp.c) return openHeapMenu(hp, e);
   const add = (label, fn, why, tell) => { if (!why || tell) items.push({ label, fn, why }); }, head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Watch ${nm}`, () => { selectVillager(q); ui.watch = true; if (cam.z < CLOSE_Z) closeUp(true); });
@@ -73,7 +73,7 @@ function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrde
   toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
   if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
   ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
-function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else endOrder(R, b, p); ui._vSig = null; renderVill(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
 // the camera follows the watched person
 function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
   const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
@@ -124,12 +124,14 @@ function faceCanvas(p, n) { const cv = document.createElement('canvas'), d = Mat
 // ---- what they are doing, in words
 function doingText(b, p) {
   const v = p.v || {}, o = p.ord, nm = s => s;
+  if (v.mt) return v.mt.home != null ? 'Hurrying back to camp' : 'Face to face with wolves';
   if (o) { if (v.wait > 0) return 'Grumbling about the order'; const T = itemName && o.mat ? itemName(o.mat).toLowerCase() : '';
     if (o.kind === 'go') return o.st === 'stay' ? 'Waiting where you sent ' + pronoun(p, 'them') + ', looking around' : o.st === 'home' ? 'Walking back to camp' : 'Walking where you sent ' + pronoun(p, 'them');
     if (o.kind === 'gather') return o.st === 'work' ? `Gathering ${T}` : o.st === 'home' ? `Bringing ${T} back to camp` : `Walking out to fetch ${T}`;
     if (o.kind === 'scout') return typeof o.st === 'number' && o.path && o.st < o.path.length ? 'Scouting unknown land' : 'Coming back from scouting';
     if (o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); return `Learning ${DISC[o.disc].name.toLowerCase()} beside ${m ? nameOf(R, m) : 'a master'}`; }
     if (o.kind === 'visit') return envoyDoing(b, p);
+    if (o.kind === 'haul') { const w = o.k === 'food' ? 'food' : itemName(o.k).toLowerCase(); return o.n > 0 ? `Carrying ${w} to its new place` : `Fetching ${w} from the old heap`; }
     if (o.kind === 'rest') return 'Resting by the fire to heal';
     if (o.kind === 'build') { const B = b.shBuild, s = B && sbById(b, B.uid), t = s && B.hand[p.id] && s.todo[B.hand[p.id].i]; return !t ? 'Waiting at the shelter for the next piece' : v.bs === 'pile' ? 'Fetching material from the pile' : v.carry ? 'Carrying it to the shelter' : { level: 'Digging the floor flat', cov: 'Laying covers on the shelter', patch: 'Mending an open side', fit: 'Setting things up inside', raise: 'Raising a fallen pole', part: t.p && t.p.k === 'tie' ? 'Lashing the tops together' : 'Raising a pole' }[t.t]; } }
   if (p.role === 'child') return 'Playing near the camp';
@@ -181,7 +183,7 @@ function renderVill(force) {
   <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
   ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Own will</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
   ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>${p.area ? `<p class="note">Works ${pr('their')} own area, ${Math.round(dist(R, p.area.c, b.camp) * 100)} m ${typeof dirName === 'function' && p.area.c !== b.camp ? dirName(R, b.camp, p.area.c) + ' ' : ''}of camp. <a href="#" id="vArea">Stop</a></p>` : ''}` : ''}
-  <p class="note">${(p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
+  <p class="note">${(p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'haul' ? '{n} moves a heap. When it lies in its new place, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
   ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>
@@ -247,7 +249,7 @@ function thoughtFor(b, p) {
   if (p.health < .5 && r < .6) return 'It hurts…';
   if (b.fed < .8 && r < .4) return 'My belly is empty.';
   if (b.warm < .7 && r < .4) return 'So cold…';
-  if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.', build: ['Hold it steady!', 'A little higher…', 'This will keep the rain out.', 'Pull it tight.'][Math.floor(Math.random() * 4)] }[o.kind];
+  if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.', haul: ['One more armful.', 'Over there, they said.', 'Mind your feet!'][Math.floor(Math.random() * 3)], build: ['Hold it steady!', 'A little higher…', 'This will keep the rain out.', 'Pull it tight.'][Math.floor(Math.random() * 4)] }[o.kind];
   if (tr.length && r < .3) { const a = THINK_TR[tr[Math.floor(Math.random() * tr.length)]]; if (a) return a[Math.floor(Math.random() * a.length)]; }
   if (b.fire.lit && p.v && p.v.st === 'rest' && r < .5) return ['The fire is warm.', 'Good to sit together.', 'Tell us a story!'][Math.floor(Math.random() * 3)];
   const a = THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
@@ -256,7 +258,7 @@ function drawThoughts(g) {
   const b = villB(); if (!b || cam.z < 34) return; const now = performance.now(), r = map.getBoundingClientRect(); let shown = 0;
   for (const p of b.people) { if (p.thought && now < p.thought.until) shown++; }
   for (const p of b.people) { if (!p.v) continue; const [px, py, s] = screenOf(p); if (px < 0 || px > r.width || py < 0 || py > r.height + 40) continue;
-    if ((!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
+    if (!p.v.mt && (!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
     if (!p.thought || now > p.thought.until || !p.thought.t) continue;
     const fade = clamp((p.thought.until - now) / 600, 0, 1); g.globalAlpha = fade;
     g.font = `${clamp(cam.z / 8, 11, 14)}px Rubik, sans-serif`; const w = g.measureText(p.thought.t).width + 14, h = clamp(cam.z / 8, 11, 14) + 10, bx = px - w / 2, by = py - s * 3.5 - h - (p.id === ui.vsel ? 26 : 8);

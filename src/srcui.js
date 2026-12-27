@@ -50,7 +50,7 @@ function srcGround(g, i, x, y, cx, cy, z) {
 // the spots that stand up from the ground, from the 3D models; false = this kind has none and is drawn below
 const K0 = s => SRC_KINDS[s.k], seasonFull = (K, q) => foodSeason(K, q) >= .6 || (q === 2 && foodSeason(K, 1) >= .6);
 function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
-  const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
+  const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.concat(heapOwn(R.band)).some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
   const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const X = x + u + sh[0], Y = y + v + sh[1]; if (n > 1 && (taken(u + sh[0], v + sh[1]) || (!['reeds', 'willows'].includes(s.k) && byWater(y * R.S + x) && wetSpot(X, Y, .05)))) continue; const [qx, qy] = footAt(X, Y); stand(g, X + Y, g => stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc), qx, qy, z * .3, z * .7); } return true; };
   const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stand(g, x + y + u + v + sh[0] + sh[1], g => stampRes(g, name, px, py, z, sc), px, py, z * .6, z * 1.2); return true; };
   switch (s.k) {

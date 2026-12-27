@@ -10,6 +10,7 @@ function campClear(i) {
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
   near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
+  for (const [u, v] of heapOwn(b)) { const hx = b.camp % S + u - x, hy = ((b.camp / S) | 0) + v - y; if (Math.abs(hx - .5) < 1.5 && Math.abs(hy - .5) < 1.5) out.push([hx, hy, .3]); } // and for a heap that was moved
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   if (R.cave) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const cx = x + dx, cy = y + dy; if (cx >= 0 && cy >= 0 && cx < S && cy < S && R.cave[cy * S + cx]) out.push([dx + .05, dy + .05, .95]); } // nothing grows through the rock of a cave
   for (const o of R.others || []) if (o.pop > 0 && !o.trek) near(o.camp, 1.2); // the other peoples clear their ground too
@@ -69,18 +70,11 @@ function drawCamp(g, cx, cy, z, t) {
   // hearth: ash bed, charred wood, a stone ring if there are stones, the flame
   flat(FU, FV, g => {
     const [fx, fy] = P(FU, FV);
-    if (b.fire.lit) { const gl = g.createRadialGradient(fx, fy, 0, fx, fy, z * .7); gl.addColorStop(0, 'rgba(255,170,80,.28)'); gl.addColorStop(1, 'rgba(255,170,80,0)'); g.fillStyle = gl; g.beginPath(); g.ellipse(fx, fy, z * .7, z * .35, 0, 0, 7); g.fill(); }
-    const ash = .14 + .05 * life;
-    g.fillStyle = '#5a554e'; g.beginPath(); g.ellipse(fx, fy, z * ash, z * ash * .48, 0, 0, 7); g.fill();
-    g.fillStyle = '#8c877e'; g.beginPath(); g.ellipse(fx - z * .02, fy - z * .01, z * ash * .7, z * ash * .3, 0, 0, 7); g.fill();
-    g.fillStyle = '#231a14'; g.beginPath(); g.ellipse(fx, fy, z * .08, z * .035, 0, 0, 7); g.fill();
-    g.strokeStyle = '#2e2018'; g.lineWidth = Math.max(1.5, z * .03); g.lineCap = 'round'; // charred sticks laid in a star
-    for (let k = 0; k < 4; k++) { const a = k * 1.57 + .4; g.beginPath(); g.moveTo(fx + Math.cos(a) * z * .13, fy + Math.sin(a) * z * .06); g.lineTo(fx + Math.cos(a) * z * .02, fy + Math.sin(a) * z * .01 - z * .02); g.stroke(); }
-    if (b.fire.lit) for (let k = 0; k < 5; k++) { const a = k * 1.3, f = .5 + .5 * Math.sin(t * 5 + k * 2); g.fillStyle = `rgba(255,${120 + 60 * f | 0},40,${.6 + .4 * f})`; g.beginPath(); g.arc(fx + Math.cos(a) * z * .05, fy + Math.sin(a) * z * .022, Math.max(1, z * .012), 0, 7); g.fill(); }
+    if (b.fire.lit) fireLight(g, fx, fy, z * .85, t, 1 - .5 * (b.fire.smoke || 0)); hearthBed(g, fx, fy, z, .15 + .05 * life, b.fire.lit, t);
     if ((site.pebble || 0) >= 6) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, sx = fx + Math.cos(a) * z * .2, sy = fy + Math.sin(a) * z * .095, r = z * (.04 + hash2(x, k, 920) * .015);
       g.fillStyle = '#6f6a60'; g.beginPath(); g.ellipse(sx, sy + r * .25, r * 1.15, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#a7a194'; g.beginPath(); g.ellipse(sx - r * .15, sy, r, r * .6, 0, 0, 7); g.fill(); }
   });
-  if (b.fire.lit) add(FU, FV, g => { const [fx, fy] = P(FU, FV); { const sm = b.fire.smoke || 0; flame(g, fx, fy - z * .02, z * .26 * (1 - .45 * sm), t); drawFireSmoke(g, fx, fy, z, t, sm); } }, .3, .7);
+  if (b.fire.lit) add(FU, FV, g => { const [fx, fy] = P(FU, FV); { const sm = b.fire.smoke || 0; drawFireSmoke(g, fx, fy - z * .12, z, t, Math.max(.13, sm)); flame(g, fx, fy - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); } }, .3, .7);
   const rock = inCave(b); if (rock && b.fire.lit) add(CAVE.at, CAVE.at + .03, g => { const [px, py] = P(CAVE.at, CAVE.at); drawCaveGlow(g, px, py, z, t); });
   // seats round the fire: logs if they have logs, else flat stones; one per person sitting, more as the camp settles
   const nSeat = Math.min(n, 2 + Math.floor(life * 6));

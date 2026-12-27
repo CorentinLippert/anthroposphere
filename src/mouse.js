@@ -30,7 +30,7 @@ function groundClick(t, touch) { if (!villB()) return; if (!$('wTile').classList
   toast(touch ? 'Hold your finger on the ground to see what this place holds.' : 'Right-click the ground to see what this place holds. Hold Shift and drag to select several people.'); }
 
 // ---- the buttons
-const boxOn = () => ui.tool === 'inspect' && !ui.place && !ui.vPick && villB(); // otherwise a click is awaited, and a left drag moves the view
+const boxOn = () => ui.tool === 'inspect' && !ui.place && !ui.hMove && !ui.vPick && villB(); // otherwise a click is awaited, and a left drag moves the view
 let lastDown = null, holdT = 0;
 map.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); }); // no browser autoscroll
 map.addEventListener('pointerdown', e => {
