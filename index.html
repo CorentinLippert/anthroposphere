@@ -489,7 +489,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '35c61538d19f';
+const BUILD = 'c0b40acfdb10';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -26252,7 +26252,7 @@ function vsOpen(kind, gs) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b
   Object.assign(VU, { on: true, t, i, gs, src, prof: gs ? gs.prof.map(q => q.slice()) : null, ink: gs ? JSON.parse(JSON.stringify(gs.ink || [])) : [], fin: gs ? gs.fin || 0 : 0, n: n || 3, own: n > 0, brush: 'turn', rep: 1, yaw: .5, raw: null, drag: null, spin: true, last: 0, T: null, dirty: true }); $('toast').style.display = 'none'; $('vs').classList.add('on'); vsBar(); requestAnimationFrame(vsFrame); }
 function vsClose() { VU.on = false; $('vs').classList.remove('on'); }
 // what to begin with: the stuff there is plenty of at camp
-const vsBest = (b, L, m) => L.filter(k => vsStuff(k) === m).sort((x, y) => Math.min(9, tqHave(b, y)) - Math.min(9, tqHave(b, x)))[0];
+const vsBest = (b, L, m) => L.filter(k => vsStuff(k) === m).sort((x, y) => tqHave(b, y) - tqHave(b, x))[0];
 const vsMats = (b, t) => tqShelf(b, t).filter(k => RAW[k] && vsStuff(k)), vsNow = () => ({ m: vsStuff(VU.src), src: VU.src, fin: VU.fin, prof: VU.prof, ink: VU.ink });
 // about as much as the shape asks for, until the player decides
 function vsEnough() { if (VU.own || !VU.prof) return; const v = vsNow(), kg = vsUnit(VU.src); VU.n = 1; while (VU.n < vsMax(v.m) && (v.m === 'clay' ? vsFacts(v, VU.n * kg).wall < .7 : VU.n < 3 || vsFacts(v, VU.n * kg).tight < .9)) VU.n++; }
