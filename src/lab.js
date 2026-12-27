@@ -47,6 +47,7 @@ function drawIcon(g, k, s) {
     else if (find === 'malachite') { blob(g, 24 * u, 28 * u, 14 * u, 10 * u, '#2f7a52'); g.strokeStyle = '#6fcf9a'; g.lineWidth = 1.4 * u; for (const r of [4, 7, 10]) { g.beginPath(); g.ellipse(22 * u, 28 * u, r * u, r * .6 * u, .3, 0, 7); g.stroke(); } }
     else if (find === 'salt') { for (const [x, y] of [[18, 30], [28, 28], [24, 22], [32, 33]]) { g.fillStyle = col; g.beginPath(); g.moveTo(x * u, (y - 6) * u); g.lineTo((x + 5) * u, y * u); g.lineTo(x * u, (y + 5) * u); g.lineTo((x - 5) * u, y * u); g.fill(); } }
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
+  } else if (des && des.piece && (des.piece.kind || des.piece.shape === 'tube')) { g.save(); g.translate(24 * u, 25 * u); g.scale(.72 * u, .72 * u); tqBody(g, des.piece, des.piece.kind === 'bellows' ? -4 : 0, 0, des.piece.kind ? 0 : -.5); g.restore();
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
     if ((caps.music || 0) >= 45 && parts.some(q => q.ops.includes('scrape')) && !p.holes) { g.fillStyle = '#7a4a2a'; g.beginPath(); g.moveTo(13 * u, 18 * u); g.lineTo(35 * u, 18 * u); g.quadraticCurveTo(30 * u, 30 * u, 33 * u, 42 * u); g.lineTo(15 * u, 42 * u); g.quadraticCurveTo(18 * u, 30 * u, 13 * u, 18 * u); g.fill(); g.fillStyle = '#e8d6b0'; g.beginPath(); g.ellipse(24 * u, 18 * u, 11 * u, 4 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = u; for (let i = 0; i < 4; i++) strokeL(g, [[(15 + i * 6) * u, 19 * u], [(17 + i * 5) * u, 40 * u]], '#d9c38a', u); }
@@ -93,6 +94,7 @@ function drawSym(g, k, s) {
   const u = s / 24, L = (pts, col, w) => strokeL(g, pts.map(([x, y]) => [x * u, y * u]), col, (w || 2) * u), B = (x, y, rx, ry, col, r) => blob(g, x * u, y * u, rx * u, ry * u, col, r);
   const wood = '#c08a50', stone = '#b8b4aa', cord = '#e6d08a', ink = '#efe6d0', fire = '#f2a43a';
   switch (k) {
+    case 'music': L([[4, 21], [14, 11]], wood, 2.5); L([[20, 21], [10, 11]], wood, 2.5); for (const r of [4, 7]) { g.strokeStyle = fire; g.lineWidth = 1.4 * u; g.beginPath(); g.arc(12 * u, 11 * u, r * u, -2.2, -.95); g.stroke(); } break;
     case 'strike': B(8, 15, 5, 4, stone); B(16, 9, 5, 4, stone); L([[11, 6], [9, 3]], fire, 1.5); L([[13, 5], [14, 2]], fire, 1.5); L([[7, 9], [4, 7]], fire, 1.5); break;
     case 'glance': B(9, 15, 6, 4, stone, -.4); L([[22, 3], [12, 11]], ink, 1.5); L([[12, 11], [15, 11]], ink, 1.5); L([[12, 11], [13, 8]], ink, 1.5); B(18, 18, 2.5, 1.2, '#2c2f36', .5); break;
     case 'rub': L([[4, 19], [20, 5]], wood, 2.5); L([[4, 5], [20, 19]], wood, 2.5); L([[10, 3], [11, 1]], fire, 1); L([[14, 3], [13, 1]], fire, 1); break;

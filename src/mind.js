@@ -113,8 +113,8 @@ function insightStep(R, b, caps) {
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
 function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (1 + .25 * (b.monuments && typeof monumentPower === 'function' ? monumentPower(null, b) : 0)) * (b.needs ? b.needs.m : 1) * (typeof hasFit === 'function' ? (hasFit(b, 'drum') ? 1.1 : 1) * (hasFit(b, 'post') ? 1.1 : 1) : 1); }
-function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => b.know.misc && b.know.misc[k]).length; }
-function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => b.know.misc && b.know.misc[k]).length; }
+function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => knows(b, k)).length; }
+function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => knows(b, k)).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
 const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'] };
 function inspiredBy(b, k, caps) {
@@ -295,8 +295,8 @@ const USES = {
 };
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
-const USE_VIA = { music: 'rhythm', fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
+function knowsUse(b, cap) { if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },

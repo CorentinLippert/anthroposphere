@@ -123,7 +123,7 @@ function kilnRun(R, b, k, load, n) {
   k.runs++; const T = ph.T * (.95 + R.rnd() * .08) * (1 - .25 * damp); k.wear = (k.wear || 0) + (T > 1200 ? 2 : 1) / kLife(k.spec); const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const t = Math.round(T / 10) * 10, atm = ph.reducing ? 'smoky, starved of air (reducing)' : 'bright, with plenty of air (oxidising)';
   let text = `${who} fired "${k.name}". It peaked near ${t} °C, ${atm}. `, hit = null; if (damp > .3) text += 'Much of the wood was wet and stole heat from the fire. ';
-  const credit = key => { if (knowsFlag(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
+  const credit = key => { if (knows(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
   if (!load) text += T >= 600 ? 'Hot enough to fire clay.' : 'Not hot enough for clay yet.';
   else if (load.startsWith('f:') && load.slice(2) === 'malachite') {
     useFind(R, b, 'malachite', n);
