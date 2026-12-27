@@ -2,7 +2,7 @@
 // The band goes only when the player says so. Whoever picks a place first sees what the people know of it, beside the
 // camp they have now: food, water, wood, a roof, and what they left there. Then the player decides.
 function moveTarget(b) { if (!b || b.gone || b.trek) return -1; if (ui.mvBand !== b) { ui.mvBand = b; ui.mv = -1; } if (ui.mv >= 0 && ui.mv !== b.camp) return ui.mv; const L = b.plan; return L && L.ready && !L.hush ? L.i : -1; }
-function askMove(i) { const b = R.band, why = R.type[i] !== 0 ? 'Pick dry land.' : b.trek ? 'They are still walking. Wait until they have made camp.' : i === b.camp ? 'They are already there.' : !reachable(R, i) ? 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).' : '';
+function askMove(i) { const b = R.band, why = R.type[i] !== 0 ? 'Pick dry land.' : b.trek ? 'They are still walking. Wait until they have made camp.' : i === b.camp ? 'They are already there.' : !reachable(R, i) && R.tall && R.elev[i] - R.elev[b.camp] > .6 ? 'Your people cannot get there: walls of rock are in the way.' : !reachable(R, i) ? 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).' : '';
   if (why) return toast(why); ui.mv = i; if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
 function setOff(to) { const b = R.band; toast(moveCamp(R, b, to)); if (b.trek) { ui.mv = -1; if (b.plan && (b.plan.ready || b.plan.i === to)) b.plan = null; } ui.dirty = true; roamBox(); }
 const FOOD_SAY = d => d < .5 ? 'nothing' : dur(d * TICKS_PER_DAY), WATER_SAY = d => d <= 3 ? 'close by' : d <= 6 ? 'a walk' : 'none near', WOOD_SAY = v => v > .7 ? 'close by' : v > 0 ? 'a walk' : 'none known';

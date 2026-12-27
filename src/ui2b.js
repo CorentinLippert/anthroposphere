@@ -49,7 +49,28 @@ function vertexHeights() {
     for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const x = vx + dx, y = vy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] === 1) sea = true; s += R.elev[i]; n++; }
     const e = s / n; VH[vy * (S + 1) + vx] = sea ? 0 : Math.max(.015, e - .12 + Math.pow(Math.max(0, e - .8), 1.3) * 2.2); // the heights are drawn steeper, so mountains read as mountains
   }
-  VHseed = R.seed; return VH;
+  VHseed = R.seed; wallHeights(); return VH;
+}
+// Walls of rock: between the corners the height does not slope evenly but drops at once, along a ragged edge.
+// For every corner: the lowest and highest ground around it, and how much of a wall it is part of (0 for ordinary slopes).
+const WALL = { lo: null, hi: null, k: null };
+function wallHeights() {
+  WALL.k = null; if (!R.tall) return; const n = R.S + 1, lo = new Float32Array(n * n), hi = new Float32Array(n * n), k = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 1e9, b = -1e9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= n || v >= n) continue; const h = VH[v * n + u]; a = Math.min(a, h); b = Math.max(b, h); }
+    const i = y * n + x, t = clamp((b - a - .5) / .5, 0, 1); lo[i] = a; hi[i] = b; k[i] = t * t * (3 - 2 * t); }
+  const r = new Float32Array(n * n).fill(1); for (const [i, d] of fallsOf(R)) for (const t of [i, d]) { const v = ((t / R.S) | 0) * n + t % R.S; r[v] = r[v + 1] = r[v + n] = r[v + n + 1] = .1; } // running water has worn the rock smooth
+  Object.assign(WALL, { lo, hi, k, r, hid: null });
+}
+// high ground in front hides the low ground behind it: 1 for tiles nobody can see from where the player looks
+function behindWall(i) {
+  vertexHeights(); if (!WALL.k) return 0; const S = R.S; if (!WALL.hid) { const H = WALL.hid = new Uint8Array(R.N); for (let k = 0; k < R.N; k++) { const x = k % S + .5, y = ((k / S) | 0) + .5, h = groundH(x, y); for (let s = .5; s < 12 && x + s < S && y + s < S; s += .5) if ((groundH(x + s, y + s) - h) * 2.4 > s + .45) { H[k] = 1; break; } } }
+  return WALL.hid[i]; }
+const highLand = i => !!R.tall && (R.elev[i] > (R.climate.coastal ? 1 : 1.25) || cliffAt(R, i) > .8 && R.elev[i] > .55);
+function groundH(x, y) { // height at any point, in the units of VH
+  const S = R.S, n = S + 1, x0 = clamp(Math.floor(x), 0, S - 1), y0 = clamp(Math.floor(y), 0, S - 1), fx = clamp(x - x0, 0, 1), fy = clamp(y - y0, 0, 1), i = y0 * n + x0;
+  const at = A => (A[i] * (1 - fx) + A[i + 1] * fx) * (1 - fy) + (A[i + n] * (1 - fx) + A[i + n + 1] * fx) * fy, h = at(VH), K = WALL.k; if (!K || !(K[i] || K[i + 1] || K[i + n] || K[i + n + 1])) return h;
+  const k = at(K), lo = at(WALL.lo), hi = at(WALL.hi), t = clamp((h - lo) / (hi - lo), 0, 1), r = t + ((vnoise(x * 2.3, y * 2.3, 1501) - .5) * .34 + (vnoise(x * 6.1, y * 6.1, 1502) - .5) * .08) * at(WALL.r) * Math.min(1, 5 * t * (1 - t)), s = clamp((r - .37) / .26, 0, 1);
+  return lo + (hi - lo) * (t + (s * s * (3 - 2 * s) - t) * k);
 }
 const HS = () => cam.z * 2.4; // pixels per unit of elevation
 const vh = (vx, vy) => VH[vy * (R.S + 1) + vx] * HS();
@@ -69,8 +90,9 @@ function groundCol(i, noShore) {
   c = mix(c, [66, 96, 44], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.marsh && R.marsh[i]) c = mix(c, [78, 104, 72], .6); // a bog: dark, sodden, sedge and moss
-  if (R.stone[i] || R.elev[i] > .74) c = mix(c, [142, 134, 116], .45);
-  if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
+  if (isStony(R, i)) c = mix(c, [142, 134, 116], .45);
+  if (R.tall) c = mix(c, [128, 122, 112], Math.max(cliffAt(R, i) * .8, clamp((R.elev[i] - 1.6) * 2, 0, .8))); // walls and high rock
+  else if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
   const snowLine = 1.25 + (R.climate ? R.climate.baseT - 8 : 0) * .03 + (R.T > 8 ? .15 : R.T < 2 ? -.2 : 0);
   if (R.woodK) { const t = tileT(R, i, R.T); if (R.T >= 0 && t < 1) c = mix(c, [236, 240, 242], clamp((1 - t) * .3, 0, .9)); } // snow lies as low as the cold reaches
   else if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
@@ -147,6 +169,7 @@ function waterWidth(i, z, usual) {
   return z * clamp(.16 + .22 * Math.log2(a / CFG.WIDTH_ACC + 1), .16, 1.3) * flow * wob; // a stream to a broad river, in step with trees and people
 }
 function waterStory(i) { // where this water comes from, told plainly
+  if (overWall(i) && R.acc[i] >= BROOK_ACC) return 'Here the water falls over a wall of rock.';
   let j = i, far = i; for (let n = 0; n < 300; n++) { let best = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && (best < 0 || R.acc[k] > R.acc[best])) best = k; if (best < 0 || R.acc[best] < BROOK_ACC) break; j = far = best; }
   let o = i; for (let n = 0; n < 400 && isLake(o) && R.down[o] >= 0 && isLake(R.down[o]); n++) o = R.down[o]; // a lake drains all the land around it
   const up = Math.round(R.acc[o]), d = Math.round(dist(R, i, far)), hi = R.elev[far] - R.elev[i];
@@ -261,7 +284,7 @@ function drawWaters(g, r, z, soft) { // soft: ground.js has painted the water al
   lakeWater(); // rivers run in under the lake's surface and vanish into it
   }
   // springs: where the hillside gives up its water, a small pool among stones
-  if (z > 7) for (const L of lines) { if (!L.c.spring) continue; const [x, y] = L.P[0], s = z * .17;
+  if (z > 7) for (const L of lines) { if (!L.c.spring || behindWall(L.c.tiles[0])) continue; const [x, y] = L.P[0], s = z * .17;
     g.fillStyle = ice ? '#cfe0e8' : '#2f6a8a'; g.beginPath(); g.ellipse(x, y, s * 1.3, s * .7, 0, 0, 7); g.fill();
     g.fillStyle = ice ? '#eef6f9' : '#6fb6d8'; g.beginPath(); g.ellipse(x - s * .2, y - s * .15, s * .7, s * .3, 0, 0, 7); g.fill();
     const i = L.c.tiles[0]; for (let k = 0; k < 4; k++) { const a = k * 1.7 + hash2(i, k, 8) * .8, sx = x + Math.cos(a) * s * 1.5, sy = y + Math.sin(a) * s * .8, rr = s * (.28 + hash2(i, k, 9) * .2);
@@ -332,7 +355,7 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
       }
       if (!soft) { g.fillStyle = fill; g.strokeStyle = fill; g.lineWidth = 1;
         g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill(); g.stroke(); }
-      if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
+      if (z > 14 && R.type[i] !== 1 && !behindWall(i)) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i); for (const G of soft && m && byWater(i) ? [g, m] : [g]) { const g = G;
         if (soft) riverStones(g, i, x, y, cx, cy, z);
         else for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
@@ -350,14 +373,14 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
   drawWaters(g, r, z, soft); if (soft && m) drawWaters(m, r, z, true);
   // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
-  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, rp = soft && riverAt(i), [cx, cy] = rp ? iso(rp.x, rp.y, i) : C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
+  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2 || behindWall(i)) continue; const x = i % S, y = (i / S) | 0, rp = soft && riverAt(i), [cx, cy] = rp ? iso(rp.x, rp.y, i) : C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
     let up = -1; for (const j of nbrs8(R, i)) if (R.down[j] === i && (up < 0 || R.acc[j] > R.acc[up])) up = j; // the course through this tile: from the main inflow to the outflow, so bends are crossed straight
     const ex = d >= 0 ? d % S : x - 1, ey = d >= 0 ? (d / S) | 0 : y, fx = up >= 0 ? up % S : 2 * x - ex, fy = up >= 0 ? (up / S) | 0 : 2 * y - ey;
     const gx = rp ? rp.tx : ex - fx || ex - x, gy = rp ? rp.ty : ey - fy || (ex - fx ? 0 : ey - y), gl = Math.hypot(gx, gy) || 1, scr = (u, v) => [(u - v), (u + v) * .5]; // directions on the ground, then turned to the screen
     const [ux, uy] = scr(gx / gl, gy / gl), [px0, py0] = scr(-gy / gl, gx / gl), w = rp ? rp.hw * 2 * riverFlow() * z : waterWidth(i, z); // along the flow, and across it (one tile unit = z)
     for (const G of soft && m ? [g, m] : [g]) if (R.cross && R.cross[i]) drawCrossing(G, cx, cy, px0, py0, ux, uy, w, z, x, y);
     else if (isFord(R, i)) drawFord(G, cx, cy, ux, uy, px0, py0, w, z, x, y); }
-  return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
+  return vis.filter(i => R.type[i] === 0 && !behindWall(i)); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
 }
 // The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
 // the old cache stays on screen until the new one is complete.
@@ -398,17 +421,18 @@ function drawIso(now) {
   for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   drawFlow(g, W, H, t);
-  bucketPeople();
+  bucketPeople(); cam.vw = W; cam.vh = H;
   ui.cacheHeaps = []; // filled again by drawCache (packui.js)
   const scene = drawStanding(g, vis, z, t); // people, animals, the camp and the trees among them, back to front (scene.js)
   if (z > 9) drawHiddenOutlines(g, scene, t);
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
-  if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
+  if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D(), far = new Path2D();
     for (let i = 0; i < R.N; i++) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1); if (p1[0] < -z || p3[0] > W + z || p2[1] < -z * 2 || p0[1] - z * 2 > H) continue;
       if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
-      else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
-    softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = '#0b100d'; c.fill(dark); }); }
+      else if (highLand(i)) { far.moveTo(p0[0], p0[1]); far.lineTo(p1[0], p1[1]); far.lineTo(p2[0], p2[1]); far.lineTo(p3[0], p3[1]); far.closePath(); } // mountains are seen from afar, blue with distance, long before anyone has been there
+      else { const L = z * (x && y ? 1.6 : 3.2); dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
+    softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = `rgba(${mix([104, 128, 146], [12, 18, 26], darkness(dayPhase())).map(Math.round)},.62)`; c.fill(far); c.fillStyle = '#0b100d'; c.fill(dark); }); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
   drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawHeapPick(g, z);
@@ -420,8 +444,8 @@ function drawIso(now) {
 }
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
-  const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : () => false; // nothing of the meadow lies in the river
-  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
+  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : () => false; // nothing of the meadow lies in the river or on a rock wall
+  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = isStony(R, i), n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
   g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
   for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
     g.strokeStyle = dry ? (k % 3 ? '#b39a58' : '#9c8648') : (k % 3 ? 'rgba(70,110,40,.85)' : 'rgba(120,160,70,.85)'); g.beginPath(); g.moveTo(px, py); g.lineTo(px - hh * .35, py - hh); g.moveTo(px, py); g.lineTo(px + hh * .3, py - hh * .9); g.stroke(); }
@@ -434,12 +458,12 @@ function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, (
 function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * .5]; }
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
-  const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : () => false;
+  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : () => false;
   if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { const col = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; for (let k = 0; k < 4; k++) { const u = hash2(x, y, k + 40), v = hash2(y, x, k + 41); if (wet(u, v)) continue; const [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); }, px, py, 3, z * .2); if (SCN && SCN.still && SCN.L.length) SCN.L[SCN.L.length - 1].low = true; } }
   if (!(SCN && SCN.still)) stand(g, x + y, g => { // flat on the ground: painted once, with the landscape
   if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
-  if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
+  if (isStony(R, i) && !(R.tall && cliffAt(R, i) > .5) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
   landDecor(g, i, x, y, cx, cy, z, wet);
   if (R.dug[i]) { const [px, py] = tp(cx, cy, z, .5, .5); g.fillStyle = '#3a2717'; g.beginPath(); g.ellipse(px, py, z * .38, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#5d4128'; g.beginPath(); g.ellipse(px, py - 2, z * .38, z * .12, 0, Math.PI, 0); g.fill(); }
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
@@ -527,6 +551,8 @@ function overlayVal(i) {
 // picking: test the diamonds front to back
 function tileAt(e) {
   if (!R) return -1; const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, z = cam.z, S = R.S;
+  if (WALL.k) { const a = (mx + cam.x) / z; // along the line of sight, from the nearest ground back to the farthest: the first that covers this point
+    for (let t = 2 * S; t >= 0; t -= .08) { const x = (t + a) / 2, y = (t - a) / 2; if (x < 0 || y < 0 || x >= S || y >= S) continue; if (t * z * .5 - groundH(x, y) * HS() - cam.y <= my) return my - (t * z * .5 - groundH(x, y) * HS() - cam.y) > z * 3 ? -1 : (y | 0) * S + (x | 0); } return -1; }
   for (let s = 2 * S - 2; s >= 0; s--) {
     const xa = Math.max(0, s - S + 1), xb = Math.min(S - 1, s);
     for (let x = xa; x <= xb; x++) { const y = s - x, i = y * S + x, [cx, cy] = iso(x + .5, y + .5, i); if (Math.abs(mx - cx) / z + Math.abs(my - cy) / (z * .5) <= 1) return i; }

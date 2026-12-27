@@ -23,8 +23,9 @@ function drawStanding(g, vis, z, t) {
   try {
     for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
     treesMoving(g, z, t); // a tree being cut, or coming down (forest.js)
+    drawSpray(g, cam.vw || 1e5, cam.vh || 1e5, z, t);
     if (z > 9 && boxes.length) { SCN = { L, still: true, grid: sceneBoxes(boxes) }; // the trees and plants of the landscape that reach into those places
-      for (const i of vis) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (sceneHits(cx - z * 2, cy - z * 3.2, cx + z * 2, cy + z)) drawTileThings(g, i, x, y, cx, cy, z, t); } }
+      for (const i of vis) { if (R.type[i] !== 0 || behindWall(i)) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (sceneHits(cx - z * 2, cy - z * 3.2, cx + z * 2, cy + z)) drawTileThings(g, i, x, y, cx, cy, z, t); } }
   } finally { SCN = null; }
   L.sort(byDepth); cam.noShade = true;
   try { for (const e of L) { if (!e.B) { cam.noShade = false; e.f(g); cam.noShade = true; continue; } for (const m of e.B) { g.save(); g.beginPath(); g.rect(m[0], m[1], m[2] - m[0], m[3] - m[1]); g.clip(); e.f(g); g.restore(); } } }
