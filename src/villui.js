@@ -35,12 +35,12 @@ function villClick(e, t) {
   const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
-// ---- right-click menu: what can be done with whatever is under the pointer
+// ---- right-click menu: the few things most often done with whatever is under the pointer. Only what is possible now is listed;
+// buildings are in the Build tab, and digging, sowing and putting things down are in the window of the place itself
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
 function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), G = selFolk().filter(p => p.age >= 12), p = G.length === 1 ? G[0] : null, items = []; clearTimeout(holdT);
-  const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
+  const add = (label, fn, why, tell) => { if (!why || tell) items.push({ label, fn, why }); }, head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
-    add(`Open ${nm}'s card`, () => selectVillager(q));
     add(`Watch ${nm}`, () => { selectVillager(q); ui.watch = true; if (cam.z < CLOSE_Z) closeUp(true); });
     if (q.age >= 12) add('Send to rest by the fire', () => { selectVillager(q); orderTo(q, { kind: 'rest', idx: -1 }); }, q.health >= .95 ? 'not hurt or ill' : '');
     if (q.age >= 12 && b.shBuild && !(q.ord && q.ord.kind === 'build')) add('Help to build the shelter', () => { toast(sbAdd(R, b, q) || `${nm} comes to help.`); refreshBuild(true); });
@@ -56,18 +56,10 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
     add('Look at this place', () => { ui.sel = t; openWin('wTile', true); ui.dirty = true; });
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
-    else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
-    if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter()); }
-    if (R.type[t] === 0 && !b.trek && dist(R, t, b.camp) <= 2.5) {
-      for (const d of shDesigns(b).filter(d => shState(d) === 'yes')) { add(`Build ${d.name || 'the shelter ' + d.who + ' designed'}`, () => d.ext ? (toast(shStartBuild(R, b, d) || 'They start building.'), refreshPanels(true)) : startPlacing(d, ...(t === b.camp ? [] : [t % R.S + .5, ((t / R.S) | 0) + .5]))); }
-      for (const s of (b.shelters || []).filter(s => sbTile(R, s.x, s.y) === t)) { add(`Look at ${sbName(s)}`, () => openShelterCard(s)); if (s.here && !s.isNew && (s.cond < .85 || Object.keys(s.down).length)) add(`Mend ${sbName(s)}`, () => toast(shMend(R, b, s) || 'They will mend it.')); } }
     if (R.type[t] === 0 && t !== b.camp) add('Move camp here', () => askMove(t));
-    if (R.type[t] === 0) add('Dig a pit here', () => { b.orders.push({ kind: 'dig', idx: t }); toast('Gatherers will dig here.'); }, (b.caps && b.caps.dig >= 15) ? '' : 'needs something that digs (15+)');
-    if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });
     if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));
-    if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing');
+    if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing', true); // the river is in the way: say what it takes
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });
-    if (R.type[t] === 0 && dist(R, t, b.camp) <= 3 && Object.keys(b.items).some(k => (b.items[k] || 0) >= 1)) add('Put things down here…', () => { ui.sel = t; openWin('wTile', true); });
   }
   if (!items.length) return;
   const m = $('ctx'); m.innerHTML = ''; for (const it of items) { if (it.head) { const h = document.createElement('div'); h.className = 'ctxh'; h.textContent = it.head; m.appendChild(h); continue; }
