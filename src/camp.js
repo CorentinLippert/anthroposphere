@@ -10,6 +10,7 @@ function campClear(i) {
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
   near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
+  for (const [u, v] of heapOwn(b)) { const hx = b.camp % S + u - x, hy = ((b.camp / S) | 0) + v - y; if (Math.abs(hx - .5) < 1.5 && Math.abs(hy - .5) < 1.5) out.push([hx, hy, .3]); } // and for a heap that was moved
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   if (R.cave) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const cx = x + dx, cy = y + dy; if (cx >= 0 && cy >= 0 && cx < S && cy < S && R.cave[cy * S + cx]) out.push([dx + .05, dy + .05, .95]); } // nothing grows through the rock of a cave
   for (const o of R.others || []) if (o.pop > 0 && !o.trek) near(o.camp, 1.2); // the other peoples clear their ground too
