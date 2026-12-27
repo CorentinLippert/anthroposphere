@@ -227,7 +227,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .vmoment{position:absolute;left:50%;bottom:64px;transform:translateX(-50%);display:none;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--fire);border-radius:12px;padding:10px 14px;max-width:min(520px,90%);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:7}.vmoment.on{display:flex}.vmoment canvas{border-radius:50%;display:block}.vmoment p{margin:2px 0 6px;font-size:14px}.vmoment b{color:#f3d9a4;font-size:16px}.vmoment .acts{display:flex;gap:6px}.vmoment button{min-height:32px;padding:4px 12px}.vmoment[data-kind=death]{border-color:#8a8070}
 .ctx{position:absolute;display:none;flex-direction:column;min-width:220px;max-width:340px;background:rgba(20,29,24,.97);border:1px solid var(--line);border-radius:8px;padding:4px;z-index:9;box-shadow:0 8px 24px rgba(0,0,0,.5)}.ctx.on{display:flex}
 .ctx button{background:transparent;border:0;border-radius:5px;text-align:left;min-height:30px;padding:4px 10px;font-size:14px}.ctx button:hover:not([disabled]){background:#3a5644}.ctx button[disabled]{opacity:.5;cursor:default}.ctx small{font-size:12px;color:var(--mute)}
-.ctxh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fire);padding:6px 10px 2px}
+.ctxn{font-size:13px;color:var(--mute);padding:0 10px 4px}.hmv #hmvW{color:var(--fire)}.hmv .sbno:empty{display:none}@media(max-width:700px){.hmv .acts{margin-left:10px}}.ctxh{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fire);padding:6px 10px 2px}
 .folk{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:center;font-size:14px}.folk button{min-height:30px;padding:2px 10px;text-align:left}.folk small{color:var(--mute)}
 .plc{z-index:8}.plc .acts button{flex:1 1 auto;min-height:38px}.sbf{display:flex;align-items:center;gap:8px;font-size:13.5px;margin:4px 0}.sbf span{line-height:0}.sbf.q2{color:#bfe3a6}.sbf.q1{color:#ead9a0}.sbf.q0{color:#f0a988}.sbno{color:#f0a988;margin:6px 0}
 .plc.on~.bldchip{display:none}.bldchip{position:absolute;right:10px;bottom:10px;display:none;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:10px;padding:7px 12px;font-size:13.5px;z-index:4;max-width:min(360px,calc(100% - 20px));text-align:left}.bldchip.on{display:block}.bldchip.wait{border-color:#e07a5a}
@@ -372,6 +372,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
     <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div id="roamD"></div><div id="roamLeft" class="pkleft"></div><div class="acts"><button class="primary" id="roamGo">Set off</button><button id="roamPack">What comes along</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay here</button><button id="roamSee">Show me</button></div></div>
     <div class="roam plc" id="plc"><b>Where should it stand?</b><p class="note">Click the ground near the fire.</p><div id="plcF"></div><div class="acts"><button id="plcL" title="Turn it left" aria-label="Turn it left">↺</button><button id="plcR" title="Turn it right (R)" aria-label="Turn it right">↻</button><button id="plcBest">Let them choose</button></div><div class="acts"><button class="primary" id="plcGo">Build here</button><button id="plcNo">Not now</button></div></div>
+    <div class="roam plc hmv" id="hmv"><b><span>Where should this heap lie?</span> <span id="hmvW"></span></b><p class="note">Click the ground near the fire.</p><p class="sbno" id="hmvF"></p><div class="acts"><button id="hmvNo">Not now</button></div></div>
     <button class="bldchip" id="bldChip" title="See the shelter and its builders"></button>
     <div class="win" id="wCave" style="left:10px;top:58px;width:764px"><div class="wh"><b>In the cave</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pCave"><canvas id="cvC" style="display:block;border-radius:8px;cursor:pointer"></canvas><div id="cvT"></div></div></div>
     <div class="win" id="wShel" style="left:10px;top:58px"><div class="wh"><b>Shelter</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pShel"></div></div>
@@ -479,7 +480,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'b9141e6e7152';
+const BUILD = '8993a0545445';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
@@ -6318,9 +6319,33 @@ const I18N = {"fr":{
 "{} was bitten while they hunted the wolves.": "{} s'est fait mordre pendant la chasse aux loups.",
 "{} was killed by wolves.": "Des loups ont tué {}.",
 "hungry and thin": "maigre et affamée",
-"with full bellies": "le ventre plein"
-}
-,"nl":{
+"with full bellies": "le ventre plein",
+"Move this heap": "Déplacer ce tas",
+"Leave it as it is now": "Laisser comme c'est",
+"Go on carrying it over": "Continuer à le déplacer",
+"They leave it as it lies.": "Ils le laissent tel quel.",
+"Where should this heap lie?": "Où poser ce tas ?",
+"The ground is too wet there.": "Le sol est trop mouillé à cet endroit.",
+"Too close to the fire.": "Trop près du feu.",
+"The rock is in the way.": "Le rocher gêne.",
+"A building stands there. To keep it inside, open the building and put it in.": "Il y a un bâtiment ici. Pour le ranger à l'intérieur, ouvrez le bâtiment et placez-le dedans.",
+"People sleep there.": "Des gens dorment ici.",
+"Another heap lies there.": "Il y a déjà un autre tas ici.",
+"The drying rack stands there.": "Le séchoir est ici.",
+"{} carries it over, load by load.": "{} le transporte, charge après charge.",
+"{} people carry it over, load by load.": "{} personnes le transportent, charge après charge.",
+"They will go once time runs again (press 1×).": "Ils partiront quand le temps reprendra (appuyez sur 1×).",
+"Everybody is busy. They will move it as soon as someone has their hands free.": "Tout le monde est occupé. Ils le déplaceront dès que quelqu'un aura les mains libres.",
+"Carrying {} to its new place": "Transporte vers le nouvel endroit : {}",
+"Fetching {} from the old heap": "Va chercher à l'ancien tas : {}",
+"Over there, they said.": "Là-bas, qu'ils ont dit.",
+"Mind your feet!": "Attention à vos pieds !",
+"{} moves a heap. When it lies in its new place, {} goes back to {} own work.": "{} déplace un tas. Quand il sera à sa nouvelle place, {} reprendra son travail.",
+"The heap lies in its new place: {}, carried over in {} loads.": "Le tas est à sa nouvelle place : {}, transporté en {} charges.",
+"The heap lies in its new place: {}.": "Le tas est à sa nouvelle place : {}.",
+"Move a heap": "Déplacer un tas",
+"they are on the way": "ils sont en route"
+},"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
 "\"This is a good way. Let the makers do it, and let those who know it show the young.\"": "\"Dit is een goede manier. Laat de makers het doen, en laat wie het kent het de jongeren tonen.\"",
@@ -12158,9 +12183,33 @@ const I18N = {"fr":{
 "{} was bitten while they hunted the wolves.": "{} werd gebeten tijdens de jacht op de wolven.",
 "{} was killed by wolves.": "{} werd door wolven gedood.",
 "hungry and thin": "hongerig en mager",
-"with full bellies": "met volle buik"
-}
-};
+"with full bellies": "met volle buik",
+"Move this heap": "Deze hoop verplaatsen",
+"Leave it as it is now": "Zo laten liggen",
+"Go on carrying it over": "Verder verplaatsen",
+"They leave it as it lies.": "Ze laten het zo liggen.",
+"Where should this heap lie?": "Waar moet deze hoop liggen?",
+"The ground is too wet there.": "De grond is daar te nat.",
+"Too close to the fire.": "Te dicht bij het vuur.",
+"The rock is in the way.": "De rots staat in de weg.",
+"A building stands there. To keep it inside, open the building and put it in.": "Daar staat een gebouw. Wil je het binnen bewaren, open dan het gebouw en leg het erin.",
+"People sleep there.": "Daar slapen mensen.",
+"Another heap lies there.": "Daar ligt al een andere hoop.",
+"The drying rack stands there.": "Daar staat het droogrek.",
+"{} carries it over, load by load.": "{} draagt het over, vracht na vracht.",
+"{} people carry it over, load by load.": "{} mensen dragen het over, vracht na vracht.",
+"They will go once time runs again (press 1×).": "Ze gaan zodra de tijd weer loopt (druk op 1×).",
+"Everybody is busy. They will move it as soon as someone has their hands free.": "Iedereen is bezig. Ze verplaatsen het zodra iemand de handen vrij heeft.",
+"Carrying {} to its new place": "Brengt naar de nieuwe plek: {}",
+"Fetching {} from the old heap": "Haalt van de oude hoop: {}",
+"Over there, they said.": "Daarheen, zeiden ze.",
+"Mind your feet!": "Pas op je voeten!",
+"{} moves a heap. When it lies in its new place, {} goes back to {} own work.": "{} verplaatst een hoop. Als die op zijn nieuwe plek ligt, gaat {} weer aan het eigen werk.",
+"The heap lies in its new place: {}, carried over in {} loads.": "De hoop ligt op zijn nieuwe plek: {}, overgebracht in {} vrachten.",
+"The heap lies in its new place: {}.": "De hoop ligt op zijn nieuwe plek: {}.",
+"Move a heap": "Een hoop verplaatsen",
+"they are on the way": "ze zijn onderweg"
+}};
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
 // text in the page (menus, windows, toasts) and text painted on the canvas. The rest of the code never needs to know.
 // Dictionaries live in data/i18n/<lang>.json: "English text": "translation". A key may hold {} for a value filled in
@@ -16386,7 +16435,7 @@ function bandStep(R, planet) {
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
   if (typeof herdStep === 'function') herdStep(R, b); // orphans, tame animals and their young (herd.js)
-  haulStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
+  haulStep(R, b); heapStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
   if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
@@ -17683,7 +17732,7 @@ function syncPins(b) {
 // ---- direct orders. The walking happens in the view (people.js); the effects are here.
 // kinds: go (walk to a tile and look around), gather (bring back an armful from a tile), scout (walk out
 // into the unknown and come back), learn (work beside a master), rest (stay by the fire and heal)
-const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours' };
+const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', haul: 'Move a heap' };
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(b, p); } // the player calls a builder away
@@ -17698,7 +17747,7 @@ function giveOrder(R, b, p, o) {
   return '';
 }
 function endOrder(R, b, p, quiet) {
-  const o = p.ord; if (!o) return; p.ord = null;
+  const o = p.ord; if (!o) return; if (o.kind === 'haul') heapDrop(b, o); p.ord = null;
   p.mode = o.prevMode && o.prevMode !== 'order' ? o.prevMode : 'auto'; p.pin = o.prevPin;
   if (o.from) { const n = adults(b); let sum = 0; for (const k in b.jobs) sum += b.jobs[k]; if (sum < n) b.jobs[o.from]++; }
   b._roleSig = null; if (p.v) { p.v.st = 'back'; p.v.carry = null; }
@@ -20075,6 +20124,50 @@ function hungerShift(b, free) {
   if (!H && f < .92 && J.forage > 0) { const g = Math.max(0, J.gather - 1), i = Math.max(0, free); if (g + i < 1) return; J.gather -= g; J.forage += g + i; b.hungry = { g, i }; b._roleSig = null; }
   else if (H && f > .97) { const n = Math.min(H.g + H.i, Math.max(0, J.forage - 1)), g = Math.min(H.g, n); J.forage -= n; J.gather += g; b.hungry = null; b._roleSig = null; } }
 if (typeof module !== 'undefined') module.exports = { haulAdd, haulTake, haulStep, heapOf, hayRoom, hayStep };
+// ---------------------------------------------------------------- moving a heap to another place at camp
+// The player says where a heap should lie; the people carry it there, one armful each time, back and forth. Until the last
+// load has been carried there are two heaps. The stock itself (b.items, b.food) never changes: this only says where it lies.
+// b.heapPos: the places the player chose at this camp, { camp, at: { stick: [u, v] } }, in tiles from the corner of the camp's square.
+// b.heapMv: what is on its way, { stick: { old: [{ u, v, n }], trips, took, hold } }. An order of kind 'haul' (villagers.js) has
+// k (which material) and n (how much of it is in their arms); its walking is in heapsui.js.
+const HEAP_CREW = 3; // at most so many go by themselves
+const heapSpotOf = (b, k) => b.heapPos && b.heapPos.camp === b.camp ? b.heapPos.at[k] || null : null;
+const heapMvOf = (b, k) => heapSpotOf(b, k) && b.heapMv ? b.heapMv[k] || null : null;
+const heapCrew = (b, k) => b.people.filter(p => p.ord && p.ord.kind === 'haul' && p.ord.k === k);
+const heapSize = n => n >= 27 ? .32 : n >= 13 ? .27 : n >= 6 ? .22 : .17; // how much ground it covers, in tiles
+const heapLies = (b, k) => Math.max(0, thingN(b, k) - keptOf(b, k)); // what lies in the open, not in a building
+// how the n of a heap is shared out: what still waits at its old places, what is being carried, what lies at the new one
+function heapShare(b, k, n) { const M = heapMvOf(b, k); if (!M) return { old: [], held: 0, now: n };
+  const held = Math.min(n, heapCrew(b, k).reduce((s, p) => s + (p.ord.n || 0), 0)); let left = n - held; const old = M.old.map(o => { const q = Math.min(o.n, left); left -= q; return { o, u: o.u, v: o.v, n: q }; }); return { old, held, now: left }; }
+// from: where it lies now. Returns '' or why nobody can go
+function heapMove(R, b, k, from, to, who) {
+  if (b.trek) return 'They are still walking. Wait until they have made camp.';
+  if (!b.heapPos || b.heapPos.camp !== b.camp) { b.heapPos = { camp: b.camp, at: {} }; b.heapMv = {}; } if (!b.heapMv) b.heapMv = {};
+  const S = heapShare(b, k, heapLies(b, k)), M = b.heapMv[k] || { old: [], trips: 0, took: 0 }; for (const s of S.old) s.o.n = s.n;
+  if (S.now >= .5 && Math.hypot(from[0] - to[0], from[1] - to[1]) > .02) M.old.push({ u: from[0], v: from[1], n: S.now });
+  M.old = M.old.filter(o => o.n > 0 && Math.hypot(o.u - to[0], o.v - to[1]) > .3); // carried back to where a part of it still lies
+  M.hold = false; b.heapPos.at[k] = to; if (!M.old.length && !S.held) { delete b.heapMv[k]; return ''; } b.heapMv[k] = M;
+  let why = ''; for (const p of who || []) if (!(p.ord && p.ord.kind === 'haul' && p.ord.k === k)) why = giveOrder(R, b, p, { kind: 'haul', k, idx: -1, n: 0 }) || why;
+  if (!heapCrew(b, k).length) heapHands(R, b, k); return heapCrew(b, k).length ? '' : why || 'Everybody is busy. They will move it as soon as someone has their hands free.'; }
+// those who can best be spared go: whoever has nothing to do first, and who is near
+function heapHands(R, b, k) { const M = heapMvOf(b, k); if (!M || M.hold) return; const left = M.old.reduce((s, o) => s + o.n, 0); if (left <= 0) return;
+  assignRoles(b); const rank = { idle: 0, craft: 1, gather: 1.5, forage: 2, fish: 2.5, hunt: 3.5, fire: 4 }, cx = b.camp % R.S + .5, cy = ((b.camp / R.S) | 0) + .5, far = p => p.v ? Math.min(6, Math.hypot(p.v.x - cx, p.v.y - cy)) : 0;
+  const L = b.people.filter(p => p.age >= 12 && p.health > .5 && !p.ord && !(p.v && p.v.mt)).map(p => [(rank[p.role] || 0) + (p.mode === 'pin' ? 2 : 0) + far(p) * .6, p]).sort((x, y) => x[0] - y[0] || x[1].id - y[1].id).map(q => q[1]); if (!L.length) return;
+  const n = clamp(Math.ceil(left / armful(b, k, L[0]) / 3), 1, HEAP_CREW); for (const p of L.slice(0, n)) giveOrder(R, b, p, { kind: 'haul', k, idx: -1, n: 0 }); }
+// one armful up from the old heap; false when there is nothing left to fetch
+function heapTake(R, b, p) { const o = p.ord, M = heapMvOf(b, o.k); if (!M) return false; const S = heapShare(b, o.k, heapLies(b, o.k)); for (const s of S.old) s.o.n = s.n;
+  const s = M.old.find(q => q.n > 0); if (!s) return false; let n = Math.min(s.n, armful(b, o.k, p)); if (s.n - n < .5) n = s.n; s.n -= n; M.old = M.old.filter(q => q.n > 0); o.n = n; return true; }
+function heapPut(R, b, p) { const o = p.ord, n = o.n || 0, M = heapMvOf(b, o.k); o.n = 0; if (M && n > 0) { M.trips++; M.took += n; xp(p, 'gather', .05 * xpMult(p, 'gather')); } return n; }
+// somebody with a load is called away: it goes back on the heap it came from (called by endOrder)
+function heapDrop(b, o) { const M = heapMvOf(b, o.k); if (M && o.n > 0) { if (M.old.length) M.old[0].n += o.n; else if (o.at) M.old.push({ u: o.at[0], v: o.at[1], n: o.n }); } o.n = 0; }
+function heapStop(R, b, k) { const M = heapMvOf(b, k); for (const p of heapCrew(b, k)) endOrder(R, b, p, true); if (M) M.hold = true; } // it stays where it is, in two heaps if need be
+// every tick: a heap that is used up is not moved any more, and one that nobody carries gets new hands
+function heapStep(R, b) {
+  if (b.heapPos && (b.trek || b.heapPos.camp !== b.camp)) { b.heapPos = null; b.heapMv = {}; }
+  for (const p of b.people) if (p.ord && p.ord.kind === 'haul' && !heapMvOf(b, p.ord.k)) { p.ord.n = 0; endOrder(R, b, p, true); }
+  for (const k in b.heapMv || {}) { const M = b.heapMv[k], S = heapShare(b, k, heapLies(b, k)); for (const s of S.old) s.o.n = s.n; M.old = M.old.filter(o => o.n >= .01); const C = heapCrew(b, k);
+    if (!M.old.length && !C.some(p => p.ord.n > 0)) { for (const p of C) endOrder(R, b, p, true); delete b.heapMv[k]; } else if (!C.length && !M.hold) heapHands(R, b, k); } }
+if (typeof module !== 'undefined') module.exports = { heapMove, heapStep, heapShare };
 // ---------------------------------------------------------------- what everything weighs, and who can carry it
 // Moving camp means carrying the camp. Everybody has only so much strength, and bare hands hold little: a tied bundle,
 // a basket or a hide bag lets the same person bring far more. What does not fit stays at the old camp as a cache. It
@@ -21461,7 +21554,7 @@ function drawIso(now) {
     softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = '#0b100d'; c.fill(dark); }); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
-  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t);
+  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawHeapPick(g, z);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
@@ -22092,7 +22185,7 @@ function stepPeople(dt) {
       const n = P[m]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
     if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
-    if (v.carry === 'build' || v.carry === 'trek') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
+    if (v.carry === 'build' || v.carry === 'trek' || v.carry === 'haul') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
       if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 4 + Math.random() * 6; const [fx, fy] = firePos(); [v.tx, v.ty] = caveOff(b, fx + (Math.random() - .5) * 2.4, fy + (Math.random() - .5) * 2.4); }
       if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
@@ -22151,8 +22244,8 @@ function drawPerson(g, p, t) {
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // the picture for this moment, and where its hands, shoulders and head are
-  const way = v.carry && v.carry !== 'build' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b) : null, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
-  const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || v.carry === 'build'; let fr = 'stand', bob = 0;
+  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b) : null, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
+  const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0;
   if (pose === 'walk' || pose === 'run') fr = (full ? 'hold' : 'walk') + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4;
   else if (pose === 'crouch') fr = 'benda'; else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
   else if (pose === 'heave' || pose === 'reach') { fr = 'push'; bob = Math.sin(tt * 3) * s * .04; } else if (pose === 'throw' || pose === 'spear') fr = two('throw', (tt * .7) % 1 > .72);
@@ -22174,7 +22267,7 @@ function drawPerson(g, p, t) {
   if (L.bone && z > 40) { g.fillStyle = '#efe6cf'; for (let n = -1; n <= 1; n++) { g.beginPath(); g.arc(shX + (n * s * .1 + s * .08) * d, shY + s * (.1 - Math.abs(n) * .05), Math.max(.8, s * .05), 0, 7); g.fill(); } }
   if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
   if (v.carry === 'trek' && CARRY_WAYS[way]) drawCarryGear(g, p, v, shX, shY, s);
-  else if (v.carry === 'trek' && way === 'hands') { const c = loadPic(v.tk), w = s * 2.3; g.drawImage(c, (fx2 + bx2) / 2 - w / 2, (fy2 + by2) / 2 - w * .62, w, w); }
+  else if (v.carry === 'haul' || v.carry === 'trek' && way === 'hands') { const c = loadPic(v.tk), w = s * 2.3; g.drawImage(c, (fx2 + bx2) / 2 - w / 2, (fy2 + by2) / 2 - w * .62, w, w); }
   else if (way === 'hands') { g.fillStyle = ccol; g.beginPath(); g.ellipse((fx2 + bx2) / 2, (fy2 + by2) / 2 - s * .05, s * .3, s * .22, 0, 0, 7); g.fill(); } // an armful held against the chest
   const tw = Math.max(1.4, s * .1), toolK = p.role === 'hunt' ? (src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
   if (toolK && p.age >= 12 && !sit) {
@@ -22194,6 +22287,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
   if (v.wait > 0) { v.wait -= dt; v.opose = 'stand'; return; } // stubborn: a moment's grumbling first
   if (o.kind === 'visit') { stepEnvoy(b, p, v, walk, dt / (HURRY[ui.speed] || 1)); return; }
   if (o.kind === 'build') { stepBuilder(b, p, v, seat, goTo, walk * (p.age >= 55 ? .85 : 1)); return; }
+  if (o.kind === 'haul') { stepHaul(b, p, v, seat, goTo, walk * (p.age >= 55 ? .8 : 1), dt); return; } // moving a heap (heapsui.js)
   const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
   const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
   const home = () => { v.opose = 'walk'; v.carry = o.kind === 'gather' && o.got ? 'gather' : null; p.fetch = o.mat; const to = v.carry && dropSpot(b, p, o.mat) || seat; if (goTo(to[0], to[1], sp * .9)) {
@@ -22272,8 +22366,8 @@ function drawStanding(g, vis, z, t) {
   finally { cam.noShade = false; }
   return L; }
 // ---- people go round what stands in the camp
-function campBlocks(b) { const now = performance.now(), M = b._blk; if (M && M.camp === b.camp && now - M.at < 700) return M.L; const x = b.camp % R.S, y = (b.camp / R.S) | 0, L = [[x + .55, y + .45, .17]], at = heapSpots(b);
-  for (const k in at) { const [u, v] = HEAP_AT[at[k]], n = k === 'food' ? 8 : heapOf(b, k); L.push([x + u, y + v, n >= 27 ? .32 : n >= 13 ? .27 : n >= 6 ? .22 : .17]); } const rk = campRack(b); if (rk) L.push([x + rk[0], y + rk[1], .2]);
+function campBlocks(b) { const now = performance.now(), M = b._blk; if (M && M.camp === b.camp && now - M.at < 700) return M.L; const x = b.camp % R.S, y = (b.camp / R.S) | 0, L = [[x + .55, y + .45, .17]], piles = heapPiles(b);
+  for (const { h, at } of piles) L.push([x + at[0], y + at[1], h.k === 'food' ? .22 : heapSize(h.n)]); const rk = campRack(b); if (rk) L.push([x + rk[0], y + rk[1], .2]);
   for (const s of b.shelters || []) L.push([s.x, s.y, sbRadius({ parts: s.plan || s.parts }) * SB.m + .04]);
   Object.defineProperty(b, '_blk', { value: { camp: b.camp, at: now, L }, configurable: true, writable: true, enumerable: false }); return L; }
 // the way through the camp, found on a fine grid: things in the way and water are dear, never forbidden, so there is always a way and nobody hangs
@@ -22797,7 +22891,7 @@ function srcGround(g, i, x, y, cx, cy, z) {
 // the spots that stand up from the ground, from the 3D models; false = this kind has none and is drawn below
 const K0 = s => SRC_KINDS[s.k], seasonFull = (K, q) => foodSeason(K, q) >= .6 || (q === 2 && foodSeason(K, 1) >= .6);
 function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
-  const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
+  const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.concat(heapOwn(R.band)).some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
   const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const X = x + u + sh[0], Y = y + v + sh[1]; if (n > 1 && (taken(u + sh[0], v + sh[1]) || (!['reeds', 'willows'].includes(s.k) && byWater(y * R.S + x) && wetSpot(X, Y, .05)))) continue; const [qx, qy] = footAt(X, Y); stand(g, X + Y, g => stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc), qx, qy, z * .3, z * .7); } return true; };
   const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stand(g, x + y + u + v + sh[0] + sh[1], g => stampRes(g, name, px, py, z, sc), px, py, z * .6, z * 1.2); return true; };
   switch (s.k) {
@@ -22921,6 +23015,7 @@ function campClear(i) {
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
   near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
+  for (const [u, v] of heapOwn(b)) { const hx = b.camp % S + u - x, hy = ((b.camp / S) | 0) + v - y; if (Math.abs(hx - .5) < 1.5 && Math.abs(hy - .5) < 1.5) out.push([hx, hy, .3]); } // and for a heap that was moved
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   if (R.cave) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const cx = x + dx, cy = y + dy; if (cx >= 0 && cy >= 0 && cx < S && cy < S && R.cave[cy * S + cx]) out.push([dx + .05, dy + .05, .95]); } // nothing grows through the rock of a cave
   for (const o of R.others || []) if (o.pop > 0 && !o.trek) near(o.camp, 1.2); // the other peoples clear their ground too
@@ -23100,10 +23195,12 @@ const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 
 function heapSpots(b) { // which heap lies where, kept for as long as the camp stands
   if (!b._heapAt || b._heapAt.camp !== b.camp) b._heapAt = { camp: b.camp, at: {}, used: {} }; const M = b._heapAt, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const rock = inCave(b), ok = ([u, v]) => { const j = campTileOf(x + u, y + v); return !(rock && caveBlocks(u, v)) && R.type[j] === 0 && !wetSpot(x + u, y + v, .2) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .18); };
-  const want = heapOut(b).map(h => h.k);
-  for (const k in M.at) { if (!want.includes(k) || !ok(HEAP_AT[M.at[k]])) { delete M.used[M.at[k]]; delete M.at[k]; } }
-  for (const k of want) if (M.at[k] == null) { const p = HEAP_FIRST.indexOf(k), order = (p >= 0 ? [p] : []).concat(HEAP_AT.map((_, i) => i).filter(i => i >= HEAP_FIRST.length), HEAP_AT.map((_, i) => i)); const i = order.find(i => !M.used[i] && ok(HEAP_AT[i])); if (i != null) { M.at[k] = i; M.used[i] = 1; } }
-  return M.at; }
+  const own = {}, away = [], out = heapOut(b).map(h => h.k); for (const k in (b.heapPos && b.heapPos.camp === b.camp ? b.heapPos.at : {})) { const p = heapSpotOf(b, k); if (ok(p)) { own[k] = p; away.push(p); } for (const o of (heapMvOf(b, k) || { old: [] }).old) away.push([o.u, o.v]); } // where the player had a heap moved to (heaps.js); the others keep off
+  const free = i => ok(HEAP_AT[i]) && !away.some(p => Math.hypot(p[0] - HEAP_AT[i][0], p[1] - HEAP_AT[i][1]) < .34), want = out.filter(k => !own[k]);
+  for (const k in M.at) { if (!want.includes(k) || !free(M.at[k])) { delete M.used[M.at[k]]; delete M.at[k]; } }
+  for (const k of want) if (M.at[k] == null) { const p = HEAP_FIRST.indexOf(k), order = (p >= 0 ? [p] : []).concat(HEAP_AT.map((_, i) => i).filter(i => i >= HEAP_FIRST.length), HEAP_AT.map((_, i) => i)); const i = order.find(i => !M.used[i] && free(i)); if (i != null) { M.at[k] = i; M.used[i] = 1; } }
+  const at = {}; for (const k in M.at) at[k] = HEAP_AT[M.at[k]]; for (const k of out) if (own[k]) at[k] = own[k]; return at; } // a place in tiles for each material
+const heapOwn = b => b.heapPos && b.heapPos.camp === b.camp ? Object.values(b.heapPos.at) : []; // places the player chose
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
   const f = foodPortions(b); if (f > 0) out.push({ k: 'food', n: Math.round(f) }); return out; }
 function heapOut(b) { const inn = {}, rock = inCave(b); for (const p of keptSpots(b)) inn[p.f] = (inn[p.f] || 0) + p.n; return heapList(b).filter(h => !rock || !caveKeeps(h.k)).map(h => ({ k: h.k, n: Math.floor(h.n - (inn[h.k] || 0) + 1e-6) })).filter(h => h.n >= 1 || !inn[h.k]); } // what lies in a building is drawn there (camp.js); what lies in a cave is out of sight (cave.js)
@@ -23137,9 +23234,10 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready) return drawHeapBa
   else if (kind === 'food') { el(px, py, w * 1.05, w * .5, '#4d6a34'); el(px, py - z * .008, w * .95, w * .42, '#6b8a48'); const b = R.band, ks = Object.keys(b.food).filter(q => b.food[q] > 1e-6), tot = ks.reduce((a, q) => a + b.food[q], 0) || 1, m = Math.min(26, 3 + Math.round(n * 2)); let i = 0; for (const q of ks) for (let c = Math.max(1, Math.round(m * b.food[q] / tot)); c > 0; c--, i++) { const t = i / m, r = z * (q === 'meat' || q === 'fish' ? .035 : .022); el(px + (h(i, 8) - .5) * w * 1.4 * (1 - t * .5), py + (h(i, 9) - .5) * w * .45 * (1 - t) - t * w * .3, r, r * .8, FOODS[q].col); } }
   else { const m = 2 + Math.round(5 * big); for (let i = 0; i < m; i++) { const r = w * (.45 - .04 * i), x = px + (h(i, 1) - .5) * w * .9, y = py - i * w * .12; el(x, y, r, r * .62, lo); el(x - r * .15, y - r * .15, r * .75, r * .4, hi); } }
 }
+const heapSeed = k => { const i = HEAP_FIRST.indexOf(k); return i >= 0 ? i * 13 : k.charCodeAt(0) * 13 + k.length; };
 // called by drawCamp: adds each heap to the list that is sorted back to front
-function campHeaps(b, P, z, add) { const at = heapSpots(b), S = R.S; ui.heaps = [];
-  for (const h of heapOut(b)) { if (at[h.k] == null) continue; const [u, v] = HEAP_AT[at[h.k]]; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + at[h.k] * 13);
+function campHeaps(b, P, z, add) { ui.heaps = [];
+  for (const { h, at } of heapPiles(b)) { const [u, v] = at; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, at, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + heapSeed(h.k));
     if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of (R.band.trek ? [] : ui.heaps || []).concat(R.band.caches && R.band.caches.length ? ui.cacheHeaps || [] : [])) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
 function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h); el.innerHTML = `<b>${esc(w)}</b><small>${esc(n)}</small>${x ? `<br><small>${esc(x)}</small>` : ''}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
@@ -23148,13 +23246,56 @@ function carryHome(b, p) { const it = haulTake(b, p.role, p.role === 'hunt' ? nu
   const food = Object.keys(it).filter(k => k.startsWith('food:')), L = Object.keys(it).filter(k => !k.startsWith('food:') && it[k] >= .5).map(k => [k, `+${Math.max(1, Math.round(it[k]))}`]);
   if (food.length) { const c = food.reduce((a, k) => a + it[k], 0) / (FOOD_PER_DAY * TICKS_PER_DAY); L.push([food.sort((a, c2) => it[c2] - it[a])[0], `+${c < 1 ? c.toFixed(1) : Math.round(c)}`]); }
   for (const [k, t] of L) floatOver(b, k, t, q++); }
-function floatOver(b, k, t, q = 0) { const x = b.camp % R.S, y = (b.camp / R.S) | 0, kk = k.startsWith('food:') ? 'food' : k, s = heapSpots(b)[kk], kept = keptSpots(b).find(p => p.f === kk && p.n >= 1), [u, v] = kept ? [kept.s.x + kept.x.x * SB.m - x, kept.s.y + kept.x.y * SB.m - y] : s != null ? HEAP_AT[s] : inCave(b) && caveKeeps(kk) ? [CAVE.at, CAVE.at] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q }); }
+function floatOver(b, k, t, q = 0) { const x = b.camp % R.S, y = (b.camp / R.S) | 0, kk = k.startsWith('food:') ? 'food' : k, s = heapSpots(b)[kk], kept = keptSpots(b).find(p => p.f === kk && p.n >= 1), [u, v] = kept ? [kept.s.x + kept.x.x * SB.m - x, kept.s.y + kept.x.y * SB.m - y] : s ? s : inCave(b) && caveKeeps(kk) ? [CAVE.at, CAVE.at] : [.55, .45]; (ui.floats = ui.floats || []).push({ x: x + u, y: y + v, k, t, at: performance.now() + 350 * q }); }
 function drawFloats(g, now) { const z = cam.z; if (!ui.floats || !ui.floats.length) return; ui.floats = ui.floats.filter(f => now - f.at < 2600).slice(-8); if (z < 26 || (ui.speed || 0) > 2) return;
   for (const f of ui.floats) { const a = (now - f.at) / 2600; if (a < 0) continue; const px = (f.x - f.y) * z - cam.x, py = (f.x + f.y) * z * .5 - hAt(clamp(f.x, 0, R.S - .01), clamp(f.y, 0, R.S - .01)) - cam.y - z * .2 - a * 34;
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.fillStyle = 'rgba(14,21,18,.86)'; g.beginPath(); g.roundRect(px - 32, py - 14, 64, 28, 8); g.fill(); g.translate(px - 29, py - 12); drawIcon(g, f.k, 24); g.translate(29 - px + px, 0); g.restore();
     g.save(); g.globalAlpha = Math.min(1, (1 - a) * 2); g.font = '600 14px Rubik, sans-serif'; g.fillStyle = '#c8ec9c'; g.textBaseline = 'middle'; g.fillText(f.t, px - 2, py); g.restore(); } }
 // where a worker sets down what they carry
-function dropSpot(b, p, what) { const at = heapSpots(b), k = what || (p.role === 'gather' ? p.fetch : 'food'), s = at[k], q = keptSpots(b).find(p => p.f === k && p.n < p.room); if (q) return [q.s.x + q.x.x * SB.m, q.s.y + q.x.y * SB.m]; if (s == null) return inCave(b) && k && caveKeeps(k) ? caveDoor(b) : null; const [u, v] = HEAP_AT[s], du = .55 - u, dv = .45 - v, a = Math.atan2(dv, du) + (hash2(p.id, s, 71) - .5) * 1.5; return [b.camp % R.S + u + Math.cos(a) * .24, ((b.camp / R.S) | 0) + v + Math.sin(a) * .24]; } // at its edge, on the side of the fire, each in a place of their own
+function dropSpot(b, p, what) { const at = heapSpots(b), k = what || (p.role === 'gather' ? p.fetch : 'food'), s = at[k], q = keptSpots(b).find(p => p.f === k && p.n < p.room); if (q) return [q.s.x + q.x.x * SB.m, q.s.y + q.x.y * SB.m]; if (s == null) return inCave(b) && k && caveKeeps(k) ? caveDoor(b) : null; const [u, v] = s, du = .55 - u, dv = .45 - v, a = Math.atan2(dv, du) + (hash2(p.id, heapSeed(k), 71) - .5) * 1.5; return [b.camp % R.S + u + Math.cos(a) * .24, ((b.camp / R.S) | 0) + v + Math.sin(a) * .24]; } // at its edge, on the side of the fire, each in a place of their own
+// ---------------------------------------------------------------- moving a heap: the menu, choosing the place, the walking
+// Click a heap (or tap it): what it is, and "Move this heap". Then click the ground where it should lie.
+function heapMenuItems(q, add, head) { const b = R.band, k = q.h.k, [w, n, x] = heapWord(b, q.h), M = heapMvOf(b, k); head(`${L10N.tr(w)} · ${L10N.tr(n)}`); if (x) head(x, true);
+  add('Move this heap', () => heapPick(k, q.at), b.trek ? 'they are on the way' : ''); if (M && !M.hold) add('Leave it as it is now', () => { heapStop(R, b, k); ui._vSig = null; toast('They leave it as it lies.'); });
+  if (M && M.hold) add('Go on carrying it over', () => heapGo(k, null, heapSpotOf(b, k))); }
+function openHeapMenu(q, e) { const m = $('ctx'); m.innerHTML = ''; $('srcTip').style.display = 'none';
+  heapMenuItems(q, (label, fn, why) => { if (why) return; const bt = document.createElement('button'); bt.textContent = label; bt.onclick = () => { ctxClose(); fn(); }; m.appendChild(bt); }, (t, small) => { const h = document.createElement('div'); h.className = small ? 'ctxn' : 'ctxh'; h.textContent = t; m.appendChild(h); });
+  const r = map.parentElement.getBoundingClientRect(); m.classList.add('on'); m.style.left = Math.max(6, Math.min(e.clientX - r.left, r.width - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(6, Math.min(e.clientY - r.top + 8, r.height - m.offsetHeight - 6)) + 'px'; const f = m.querySelector('button'); if (f) f.focus(); }
+// ---- choosing the place
+function heapPick(k, from) { closeWins(); ui.hMove = { k, from, camp: R.band.camp, at: null, why: '' }; $('hmvW').textContent = k === 'food' ? 'Food' : itemName(k); $('hmvF').textContent = ''; $('hmv').classList.add('on'); $('toast').style.display = 'none'; ui.dirty = true; if (innerWidth <= 700) map.scrollIntoView({ block: 'start' }); }
+function heapPickEnd() { ui.hMove = null; $('hmv').classList.remove('on'); ui.dirty = true; }
+function heapWhyNot(b, k, u, v) { const S = R.S, X = b.camp % S, Y = (b.camp / S) | 0, x = X + u, y = Y + v, d = Math.hypot(u - .55, v - .45);
+  if (d > SB.reach) return 'Too far from the fire.'; if (d < .52) return 'Too close to the fire.';
+  if (x < .1 || y < .1 || x > S - .1 || y > S - .1 || R.type[campTileOf(x, y)] !== 0 || wetSpot(x, y, .2)) return 'The ground is too wet there.';
+  if (inCave(b) && caveBlocks(u, v)) return 'The rock is in the way.';
+  if ((b.shelters || []).some(s => Math.hypot(s.x - x, s.y - y) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .2)) return 'A building stands there. To keep it inside, open the building and put it in.';
+  const a = Math.atan2(v - .45, u - .55); if (!inCave(b) && d < 1 && Math.abs(Math.atan2(Math.sin(a - 3.93), Math.cos(a - 3.93))) < 1.35) return 'People sleep there.';
+  if (heapPiles(b).some(q => q.h.k !== k && Math.hypot(q.at[0] - u, q.at[1] - v) < .36)) return 'Another heap lies there.'; const rk = campRack(b); if (rk && Math.hypot(rk[0] - u, rk[1] - v) < .3) return 'The drying rack stands there.'; return ''; }
+function heapAim(e) { const M = ui.hMove, b = R.band, [x, y] = groundAt(e); M.at = [x - b.camp % R.S, y - ((b.camp / R.S) | 0)]; const w = heapWhyNot(b, M.k, ...M.at); if (w !== M.why) { M.why = w; $('hmvF').textContent = w; } ui.dirty = true; }
+function heapClick(e) { heapAim(e); const M = ui.hMove; if (M.why) return; heapPickEnd(); heapGo(M.k, M.from, M.at); }
+function heapGo(k, from, to) { const b = R.band, sel = (typeof selFolk === 'function' ? selFolk() : [selPerson()]).filter(p => p && p.age >= 12 && p.health > .35 && !(p.ord && p.ord.kind === 'visit')), on = heapSpots(b)[k] || to, why = heapMove(R, b, k, on, to, sel); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; ui._vSig = null;
+  if (why) toast(why); else { const n = heapCrew(b, k).length; if (n) toast((n === 1 ? `${nameOf(R, heapCrew(b, k)[0])} carries it over, load by load.` : `${n} people carry it over, load by load.`) + (ui.speed === 0 ? ' They will go once time runs again (press 1×).' : '')); } refreshPanels(true); }
+$('hmvNo').onclick = heapPickEnd;
+addEventListener('keydown', e => { if (e.key === 'Escape' && ui.hMove) heapPickEnd(); });
+map.addEventListener('pointermove', e => { if (R && ui.hMove && !drag && e.pointerType !== 'touch') heapAim(e); });
+function drawHeapPick(g, z) { const M = ui.hMove, b = R.band; if (!M) return; if (!b || b.gone || b.trek || b.camp !== M.camp) return heapPickEnd(); const x = b.camp % R.S, y = (b.camp / R.S) | 0, [cx, cy] = footAt(x + .55, y + .45); g.save();
+  g.setLineDash([z * .1, z * .1]); g.strokeStyle = 'rgba(255,226,150,.45)'; g.lineWidth = 1.5; g.beginPath(); g.ellipse(cx, cy, SB.reach * z * 1.414, SB.reach * z * .707, 0, 0, 7); g.stroke(); g.setLineDash([]);
+  if (M.at) { const [px, py] = footAt(x + M.at[0], y + M.at[1]); g.fillStyle = M.why ? 'rgba(224,90,60,.4)' : 'rgba(150,220,130,.3)'; g.strokeStyle = M.why ? '#e0694a' : '#a8e08a'; g.lineWidth = 2; g.beginPath(); g.ellipse(px, py, z * .3, z * .15, 0, 0, 7); g.fill(); g.stroke(); const h = heapOut(b).find(h => h.k === M.k); g.globalAlpha = .75; if (h) drawHeap(g, h.k, h.n, px, py, z, 13); } g.restore(); }
+// ---- the heaps as they lie: one of each material, two or more while one is being moved
+function heapPiles(b) { const at = heapSpots(b), L = []; for (const h of heapOut(b)) { if (!at[h.k]) continue; const S = heapShare(b, h.k, h.n); for (const s of S.old) if (s.n >= .5) L.push({ h: { k: h.k, n: Math.round(s.n) }, at: [s.u, s.v] }); if (S.now >= .5 || (!S.old.length && !S.held)) L.push({ h: { k: h.k, n: Math.round(S.now) }, at: at[h.k] }); } return L; }
+// ---- there and back again (called by stepOrder in people.js)
+function stepHaul(b, p, v, seat, goTo, sp, dt) {
+  const o = p.ord, k = o.k, M = heapMvOf(b, k), X = b.camp % R.S, Y = (b.camp / R.S) | 0; if (!M) { o.n = 0; endOrder(R, b, p, true); return; }
+  const edge = ([u, w], from, n) => { const a = Math.atan2(from[1] - w, from[0] - u) + (hash2(p.id, 5, 71) - .5) * 1.6, r = heapSize(n) + .05; return [X + u + Math.cos(a) * r, Y + w + Math.sin(a) * r]; }, to = heapSpotOf(b, k); // they stop at the side they come from
+  const drop = () => { v.carry = null; v.cway = null; };
+  if (o.st === 'start') o.st = o.n > 0 ? 'carry' : 'fetch';
+  if (o.st === 'fetch') { drop(); const s = M.old[0]; if (!s) { endOrder(R, b, p, true); if (!M.old.length && !heapCrew(b, k).length) heapDone(b, k, M); return; } v.opose = 'walk'; v.st = 'ord'; o.at = [s.u, s.v]; if (goTo(...edge(o.at, to, s.n), sp)) { o.st = 'lift'; o.t = 1.2; } return; }
+  if (o.st === 'lift') { v.opose = 'bend'; v.st = 'work'; o.t -= dt; if (o.t <= 0) o.st = heapTake(R, b, p) ? 'carry' : 'fetch'; return; }
+  if (o.st === 'carry') { v.carry = k === 'pole' || k === 'log' ? 'build' : 'haul'; v.cway = 'long'; v.cm = k; v.tk = k === 'food' ? 'food:' + (Object.keys(b.food).sort((x, y) => b.food[y] - b.food[x])[0] || 'roots') : k; v.opose = 'walk'; v.st = 'oret'; if (goTo(...edge(to, o.at || seatUV(b), heapShare(b, k, heapLies(b, k)).now), sp * .85)) { o.st = 'lay'; o.t = .7; } return; }
+  if (o.st === 'lay') { v.opose = 'bend'; v.st = 'work'; o.t -= dt; if (o.t <= 0) { const n = heapPut(R, b, p); drop(); if (n > 0) floatOver(b, k, `+${Math.max(1, Math.round(n))}`); o.st = 'fetch'; } } }
+const seatUV = () => [.55, .45];
+function heapDone(b, k, M) { delete b.heapMv[k]; const w = k === 'food' ? 'Food' : itemName(k); msg(R, M.trips > 1 ? `The heap lies in its new place: ${w}, carried over in ${M.trips} loads.` : `The heap lies in its new place: ${w}.`, 'info'); }
+if (window.__game) Object.assign(window.__game, { heapPiles, heapSpots, heapWhyNot, heapGo, heapMove, heapStop, heapCrew, openHeapMenu, heapPick, stepDay: typeof stepDay === 'function' ? stepDay : null, addItem, screenOf, footAt }); // for tests
 
 // ------------------------------------------------------------- the council: the band's combination screen
 // Every thing the band holds is drawn as an icon. Only what has been talked over can be used.
@@ -23710,7 +23851,7 @@ function selectVillager(p) {
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
-  const b = villB(); if (!b) return false; if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
+  const b = villB(); if (!b) return false; if (ui.hMove) { heapClick(e); return true; } if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
   if (ui.vPick && p) { if (t < 0) return true; const k = ui.vPick; ui.vPick = null;
     if (k === 'go') orderTo(p, { kind: 'go', idx: t });
     if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }
@@ -23720,12 +23861,12 @@ function villClick(e, t) {
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; } if (wolfAtScreen(mx, my)) { openWolves(); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
-  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp) { hp.c ? cacheTip(hp) : heapTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
+  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp && !hp.c) { openHeapMenu(hp, e); return true; } if (hp) { cacheTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), p = selPerson(), items = [];
+map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; if (ui.hMove) return heapPickEnd(); const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), hp = !q && heapAtScreen(mx, my); if (hp && !hp.c) return openHeapMenu(hp, e); const p = selPerson(), items = [];
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
@@ -23768,7 +23909,7 @@ function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrde
   toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
   if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
   ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
-function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else endOrder(R, b, p); ui._vSig = null; renderVill(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
 // the camera follows the watched person
 function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
   const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
@@ -23825,6 +23966,7 @@ function doingText(b, p) {
     if (o.kind === 'scout') return typeof o.st === 'number' && o.path && o.st < o.path.length ? 'Scouting unknown land' : 'Coming back from scouting';
     if (o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); return `Learning ${DISC[o.disc].name.toLowerCase()} beside ${m ? nameOf(R, m) : 'a master'}`; }
     if (o.kind === 'visit') return envoyDoing(b, p);
+    if (o.kind === 'haul') { const w = o.k === 'food' ? 'food' : itemName(o.k).toLowerCase(); return o.n > 0 ? `Carrying ${w} to its new place` : `Fetching ${w} from the old heap`; }
     if (o.kind === 'rest') return 'Resting by the fire to heal';
     if (o.kind === 'build') { const B = b.shBuild, s = B && sbById(b, B.uid), t = s && B.hand[p.id] && s.todo[B.hand[p.id].i]; return !t ? 'Waiting at the shelter for the next piece' : v.bs === 'pile' ? 'Fetching material from the pile' : v.carry ? 'Carrying it to the shelter' : { level: 'Digging the floor flat', cov: 'Laying covers on the shelter', patch: 'Mending an open side', fit: 'Setting things up inside', raise: 'Raising a fallen pole', part: t.p && t.p.k === 'tie' ? 'Lashing the tops together' : 'Raising a pole' }[t.t]; } }
   if (p.role === 'child') return 'Playing near the camp';
@@ -23876,7 +24018,7 @@ function renderVill(force) {
   <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
   ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Own will</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
   ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>${p.area ? `<p class="note">Works ${pr('their')} own area, ${Math.round(dist(R, p.area.c, b.camp) * 100)} m ${typeof dirName === 'function' && p.area.c !== b.camp ? dirName(R, b.camp, p.area.c) + ' ' : ''}of camp. <a href="#" id="vArea">Stop</a></p>` : ''}` : ''}
-  <p class="note">${(p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
+  <p class="note">${(p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'haul' ? '{n} moves a heap. When it lies in its new place, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
   ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>
@@ -23941,7 +24083,7 @@ function thoughtFor(b, p) {
   if (p.health < .5 && r < .6) return 'It hurts…';
   if (b.fed < .8 && r < .4) return 'My belly is empty.';
   if (b.warm < .7 && r < .4) return 'So cold…';
-  if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.', build: ['Hold it steady!', 'A little higher…', 'This will keep the rain out.', 'Pull it tight.'][Math.floor(Math.random() * 4)] }[o.kind];
+  if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.', haul: ['One more armful.', 'Over there, they said.', 'Mind your feet!'][Math.floor(Math.random() * 3)], build: ['Hold it steady!', 'A little higher…', 'This will keep the rain out.', 'Pull it tight.'][Math.floor(Math.random() * 4)] }[o.kind];
   if (tr.length && r < .3) { const a = THINK_TR[tr[Math.floor(Math.random() * tr.length)]]; if (a) return a[Math.floor(Math.random() * a.length)]; }
   if (b.fire.lit && p.v && p.v.st === 'rest' && r < .5) return ['The fire is warm.', 'Good to sit together.', 'Tell us a story!'][Math.floor(Math.random() * 3)];
   const a = THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
