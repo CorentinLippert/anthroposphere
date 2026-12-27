@@ -448,7 +448,7 @@ function bandStep(R, planet) {
   if (!b.settled && b.fields.length >= 3 && shelter >= 4) { b.settled = true; msg(R, 'With fields to tend and shelter to keep, your people have stopped wandering.', 'good'); }
   if (typeof wonderStep === 'function') wonderStep(R, b); // hardships make people wonder
   if (typeof herdStep === 'function') herdStep(R, b); // orphans, tame animals and their young (herd.js)
-  haulStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
+  haulStep(R, b); heapStep(R, b); hayStep(R, b); woodStep(R, b); // what is still being carried in; straw left in the rain (haul.js)
   if (typeof stockStep === 'function') stockStep(R, b); // what comes in and goes out each day (stock.js)
   if (typeof alienStep === 'function') alienStep(R, planet); // what the band knows of its land, and the observers' records (lens.js)
   // --- warnings
