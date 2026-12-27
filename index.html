@@ -480,7 +480,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '371c2d44a9ea';
+const BUILD = 'ddc1a5d50e8b';
 const I18N = {"fr":{
 "High mountains, rock walls and great waterfalls": "Hautes montagnes, parois rocheuses et grandes cascades",
 "Mountains with waterfalls": "Montagnes avec des cascades",
@@ -6199,7 +6199,7 @@ const I18N = {"fr":{
 "The rain still comes in: press Cover every side.": "La pluie entre encore : appuyez sur Couvrir tous les côtés.",
 "Nobody would sleep dry in it yet": "Personne n'y dormirait au sec pour l'instant",
 "It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.": "Ça tient, mais il n'y a pas encore de parois : c'est à vous de les poser. Appuyez sur « Couvrir », puis touchez chaque côté, ou continuez à construire.",
-"You put the walls on: tap a side to cover it, or press Cover every side. For a doorway, set a bar between two poles: the part under it can stay open.": "C'est à vous de poser les parois : touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Pour une entrée, mettez une barre entre deux perches : la partie du dessous peut rester ouverte.",
+"You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, so a doorway can stay open.": "C'est à vous de poser les parois : touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Chaque espace entre les perches se couvre séparément : une entrée peut donc rester ouverte.",
 "Everything inside stays dry.": "Tout ce qui est à l'intérieur reste au sec.",
 "{} are away from camp.": "{} sont loin du camp.",
 "{} is away from camp.": "{} est loin du camp.",
@@ -12202,7 +12202,7 @@ const I18N = {"fr":{
 "The rain still comes in: press Cover every side.": "De regen komt nog binnen: druk op Alle kanten bedekken.",
 "Nobody would sleep dry in it yet": "Niemand zou er al droog in slapen",
 "It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.": "Het staat, maar er zijn nog geen wanden: die breng je zelf aan. Druk op “Bedekken” en tik op elke kant, of bouw verder.",
-"You put the walls on: tap a side to cover it, or press Cover every side. For a doorway, set a bar between two poles: the part under it can stay open.": "Je brengt de wanden zelf aan: tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Voor een ingang zet je een dwarslat tussen twee palen: het deel eronder kan open blijven.",
+"You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, so a doorway can stay open.": "Je brengt de wanden zelf aan: tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Elk vlak tussen de palen bedek je apart, dus een ingang kan open blijven.",
 "Everything inside stays dry.": "Alles binnen blijft droog.",
 "{} are away from camp.": "{} zijn weg van het kamp.",
 "{} is away from camp.": "{} is weg van het kamp.",
@@ -19742,7 +19742,7 @@ const SH_COVER = { // need: layers to keep rain out on a steep face; ins: warmth
 const SH_WORK = { pole: .3, log: .7, hoop: .4, ridge: .3, tie: .25 }; // person-days per part; covers .2 per item
 const SH_WEST = [-1, 0]; // the wind mostly blows from the west (see the water cycle in sim.js)
 function shDesigns(b) { return b.shDesigns || (b.shDesigns = []); }
-function shNew(b, who, day) { const d = { id: (b.shN = (b.shN || 0) + 1), parts: [], cov: {}, nid: 0, who: who || null, made: day || 0 }; shDesigns(b).push(d); return d; }
+function shNew(b, who, day) { const d = { id: (b.shN = (b.shN || 0) + 1), parts: [], cov: {}, nid: 0, areas: 1, who: who || null, made: day || 0 }; shDesigns(b).push(d); return d; }
 function shTop(p) { // where a pole's top rests: the point it was leaned against (p.ap), or as high as its length allows where the player aimed it
   if (p.k === 'ridge') return null; const L = SH_LEN[p.k] || 2.4;
   if (p.ap) { const r = shD3([p.x, p.y, 0], p.ap); return r <= L + .05 ? p.ap.slice() : [p.x + (p.ap[0] - p.x) * L / r, p.y + (p.ap[1] - p.y) * L / r, 0]; }
@@ -19770,7 +19770,7 @@ function shInside(pt, poly) { if (poly.length < 3) return false; let s = 0; for 
 // another piece. A joint holds when what comes up to it cannot tip over: a post in the ground, three legs around it, or two
 // legs against each other with a beam that keeps them from falling sideways. The search starts with everything standing and
 // takes away what nothing holds, until no more falls.
-function shFrame(d, caps) {
+function shFrame(d, caps, whole) { // whole: without dividing the sides into areas (areas.js)
   const P = d.parts, stand = new Map(), why = new Map(), hz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const poles = P.filter(p => p.k === 'pole' || p.k === 'log'), ridges = P.filter(p => p.k === 'ridge'), hoops = P.filter(p => p.k === 'hoop'), ties = P.filter(p => p.k === 'tie');
   const top = new Map(poles.map(p => [p, shTop(p)])), segs = [];
@@ -19796,6 +19796,8 @@ function shFrame(d, caps) {
   for (const c of cl) { const m = c.m.filter(p => stand.get(p)); if (m.length < 2) continue; const ang = p => Math.atan2(p.y - c.at[1], p.x - c.at[0]); m.sort((a, b) => ang(a) - ang(b));
     for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (m.length === 2 && i === 1) break; let gap = ang(b) - ang(a); if (gap <= 0) gap += 6.283; if (gap > 3.3 && m.length > 2) continue; // three poles make three sides
       faces.push({ key: 'c' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id), pts: [[a.x, a.y, 0], [b.x, b.y, 0], c.at.slice()] }); } }
+  // the end of a lean-to: one slanting pole against a post
+  for (const j of J) { const m = j.m.filter(([s, e]) => e === 'hi' && s.p.k !== 'ridge' && up.has(s)).map(([s]) => s), post = m.filter(s => hz(s.lo, s.hi) < .3), leg = m.filter(s => hz(s.lo, s.hi) >= .5); if (post.length === 1 && leg.length === 1 && m.length === 2) faces.push({ key: 'c' + Math.min(post[0].p.id, leg[0].p.id) + '-' + Math.max(post[0].p.id, leg[0].p.id), pts: [post[0].lo.slice(), leg[0].lo.slice(), j.at.slice()] }); }
   for (const r of ridges) { if (!stand.get(r)) continue; const len = hz(r.a, r.b) || 1, raf = poles.filter(p => stand.get(p) && shSegDist(top.get(p), r.a, r.b)[0] < .4);
     const side = p => { const v = ((r.b[0] - r.a[0]) * (p.y - r.a[1]) - (r.b[1] - r.a[1]) * (p.x - r.a[0])) / len; return Math.abs(v) < .3 ? 0 : Math.sign(v); }; // 0: posts right under the beam, they make a wall
     for (const sd of [0, 1, -1]) { const s = raf.filter(p => side(p) === sd).map(p => [p, shSegDist(top.get(p), r.a, r.b)[1]]).sort((a, b) => a[1] - b[1]);
@@ -19814,8 +19816,9 @@ function shFrame(d, caps) {
     if (hs.some(c => c !== a && c !== b && (() => { const mc = hmid(c), t = ((mc[0] - ma[0]) * (mb[0] - ma[0]) + (mc[1] - ma[1]) * (mb[1] - ma[1])) / ((mb[0] - ma[0]) ** 2 + (mb[1] - ma[1]) ** 2 || 1); return t > .05 && t < .95 && Math.abs(hdir(c) - hdir(a)) % Math.PI < .5; })())) continue; // only next neighbours
     const flip = Math.cos(hdir(a) - hdir(b)) < 0, B = f => shHoopPt(b, flip ? 1 - f : f);
     for (let s = 0; s < 4; s++) { const f0 = s / 4, f1 = (s + 1) / 4; faces.push({ key: 'h' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id) + ':' + s, pts: [shHoopPt(a, f0), shHoopPt(a, f1), B(f1), B(f0)] }); } }
-  shSplit(faces, air);
-  for (const f of faces) { const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
+  shSplit(faces, air); if (!whole) shAreas(faces, segs.filter(s => up.has(s)));
+  for (const f of faces) { if (f.cell) { const p = f.pts, n = arNormal(p); f.slope = Math.acos(Math.min(1, Math.abs(n[2]) / (arLen(n) || 1))); f.proj = shArea(p.map(q => [q[0], q[1]])); f.bases = p.map((q, i) => [q, p[(i + 1) % p.length]]).filter(e => e[0][2] < .2 && e[1][2] < .2); f.base = []; f.hmax = Math.max(...p.map(q => q[2])); continue; }
+    const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
     f.area = p.length === 4 ? nl / 2 + shTri(p[1], p[2], p[3]) : nl / 2; f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
     f.proj = shArea(p.map(q => [q[0], q[1]])); f.base = p.filter(q => q[2] < .2).map(q => [q[0], q[1]]);
@@ -19836,9 +19839,6 @@ function shSplit(faces, bars) { const mid = q => [0, 1, 2].map(k => q.reduce((a,
     const mine = [f];    let under = f.key; use.forEach((c, i) => { const n = use[i + 1], low = [at(L, c.l), at(Q, c.r)], pts = n ? [...low, at(Q, n.r), at(L, n.l)] : p.length === 4 ? [...low, p[2], p[3]] : [...low, p[2]], key = twin(pts) || f.key + '+' + c.id; mine.push({ key, under, root: f.key, pts }); under = key; });
     for (let i = faces.length - 1; i >= 0; i--) if (faces[i] === f || (faces[i].key[0] === 'q' && faces[i].pts.every(q => shSegDist(q, ...L)[0] < .12 || shSegDist(q, ...Q)[0] < .12))) faces.splice(i, 1); // odd pieces across the same side would lie double
     faces.push(...mine); } }
-// a new bar across a covered side leaves the cover on both parts: says which new part takes over from which old one
-function shParted(was, now, caps) { const old = new Set(shFrame({ parts: was }, caps).faces.map(f => f.key)), from = {}; for (const f of shFrame({ parts: now }, caps).faces) if (f.under && !old.has(f.key)) { const k = from[f.under] || f.under; if (old.has(k)) from[f.key] = k; } return from; }
-function shCarry(from, ...maps) { for (const k in from) for (const m of maps) if (m && m[from[k]] != null && (!m[k] || !m[k].length)) m[k] = Array.isArray(m[from[k]]) ? m[from[k]].slice() : m[from[k]]; }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
 function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / (coverOf(m).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
 const SH_LAYERS = 5; // the most layers one side takes: enough for thatch on a nearly flat roof
@@ -19852,7 +19852,7 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   const hull = shHull(pts), foot = hull.length >= 3 ? shArea(hull) : 0, perim = shPerim(hull);
   let roof = 0, wall = 0, ins = 0, insW = 0, H = 0; const cov = d.cov || {};
   for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); if (!f.over.some(g => (cov[g.key] || []).length)) roof += f.proj * t; H = Math.max(H, f.hmax);
-    const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
+    const bl = f.cell ? f.bases.reduce((a, [p, q]) => a + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) : f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
     if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + coverOf(m).ins, 0)) * f.area; insW += f.area; } }
   const rain = foot > .3 ? clamp(roof / foot, 0, 1) : 0, encl = perim > 0 ? clamp(wall / perim, 0, 1) : 0;
   const head = clamp((H - .5) / 1.1, 0, 1), upper = F.faces.reduce((a, f) => a + (f.slope < .3 && (cov[f.key] || []).length && f.over.some(g => (cov[g.key] || []).length && g.hmax - f.mid[2] > .7) ? f.proj : 0), 0), // a covered floor under another roof is one more place to sleep
@@ -19861,7 +19861,8 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   const c = hull.length ? [hull.reduce((a, p) => a + p[0], 0) / hull.length, hull.reduce((a, p) => a + p[1], 0) / hull.length] : [0, 0];
   let openW = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const covered = F.faces.some(f => (cov[f.key] || []).length && !(d.fc && d.fc[f.key] <= .05) && f.base.length >= 2 && Math.hypot((f.base[0][0] + f.base[1][0]) / 2 - m[0], (f.base[0][1] + f.base[1][1]) / 2 - m[1]) < .5); if (covered) continue;
-    const out = [m[0] - c[0], m[1] - c[1]], ol = Math.hypot(...out) || 1; openW += len * Math.max(0, (out[0] * SH_WEST[0] + out[1] * SH_WEST[1]) / ol); }
+    let shut = 0; for (const f of F.faces) if (f.cell && (cov[f.key] || []).length && !(d.fc && d.fc[f.key] <= .05)) for (const [u, v] of f.bases) if ([u, v].every(e => shSegDist([e[0], e[1], 0], [p[0], p[1], 0], [q[0], q[1], 0])[0] < .3)) shut += Math.hypot(v[0] - u[0], v[1] - u[1]); const open = 1 - Math.min(1, shut / (len || 1)); // only the areas left open let it in
+    const out = [m[0] - c[0], m[1] - c[1]], ol = Math.hypot(...out) || 1; openW += len * open * Math.max(0, (out[0] * SH_WEST[0] + out[1] * SH_WEST[1]) / ol); }
   const windIn = perim > 0 ? clamp(openW / perim * 2, 0, 1) * (1 - .8 * (site ? site.shield : 0)) : 0, wob = standing.some(p => p._wob);
   const roomy = sleepers > 0 ? clamp(1.2 - (foot / sleepers - 2) * .15, .5, 1) : 0;
   const warm = clamp((insW ? ins / insW : 0) * (.3 + .7 * encl) * roomy * (1 - .5 * windIn) * (wob ? .9 : 1), 0, 1);
@@ -19884,6 +19885,78 @@ function shCanEdit(d) { return !d.council || d.council === 'better' || JSON.stri
 function shState(d) { if (d.ext) return 'yes'; /* adding on to what already stands needs no new council */ if (!d.who || !d.parts.length) return 'draft'; if (d.council === 'aside') return 'aside'; const same = d.councilV === JSON.stringify([d.parts, d.cov]); if (d.council === 'yes' && same) return 'yes'; if (d.council === 'better' && same) return 'better'; return 'new'; }
 // building it, piece by piece, and living in it: see build.js
 function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length ? L.reduce((a, m) => a + coverOf(m).dur, 0) / L.length : .3; }
+// ---------------------------------------------------------------- every area between poles is a surface of its own
+// A side of a building is divided by whatever pieces run across it: uprights, slanting poles, bars. Each area they close in is a face
+// that is covered, left open, torn and mended by itself, so a doorway between two short posts can stay open while the rest is thatched.
+// The pieces lying in the plane of a side are drawn on it as lines; then we walk round every area those lines enclose. A piece that
+// stops in the middle of nothing encloses nothing. The lowest area keeps the key of the whole side; the others are called
+// key.a.b, after the pieces around them.
+const AR = { flat: .15, snap: .22, near: .16, min: .02 }; // metres: how far from the plane a piece may lie, how close ends count as meeting, lines this close are one; m²: smaller is no area
+const arSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], arDot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2], arMix = (a, b, t) => a.map((v, k) => v + (b[k] - v) * t), arLen = a => Math.hypot(...a);
+function arNormal(p) { const n = [0, 0, 0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }); return n.map(v => v / 2); } // its length is the area
+function arPlane(pts) { const N = arNormal(pts), area = arLen(N) || 1e-9, n = N.map(v => v / area), c = [0, 1, 2].map(k => pts.reduce((a, q) => a + q[k], 0) / pts.length); let up = [-n[0] * n[2], -n[1] * n[2], 1 - n[2] * n[2]];
+  if (arLen(up) < .2) { const e = arSub(pts[pts.length - 1], pts[0]), d = arDot(e, n); up = e.map((v, k) => v - n[k] * d); } const l = arLen(up) || 1; up = up.map(v => v / l); const side = [up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]];
+  return { n, c, area, to: q => { const d = arSub(q, c); return [arDot(d, side), arDot(d, up), arDot(d, n)]; }, from: q => c.map((v, k) => v + side[k] * q[0] + up[k] * q[1]) }; }
+const arTurn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), arSize = P => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
+function arFoot(q, a, b) { const x = b[0] - a[0], y = b[1] - a[1], t = clamp(((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1), 0, 1), at = [a[0] + x * t, a[1] + y * t]; return { t, at, d: Math.hypot(q[0] - at[0], q[1] - at[1]) }; } // the nearest point on a line
+const arHas = (P, q) => { let c = false; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }); return c; };
+const arRim = (P, q) => Math.min(...P.map((a, i) => arFoot(q, a, P[(i + 1) % P.length]).d));
+// does face g lie in the plane of pl, and does it hold the point q
+const arFlat = (pl, g) => { const o = g.pl || arPlane(g.pts); return Math.abs(arDot(o.n, pl.n)) > .95 && Math.abs(pl.to(o.c)[2]) < AR.flat; };
+// the pieces as lines [a, b, id] on the side P (going round to the left), without what only runs along its edge
+function arLines(pl, P, segs) { const out = [], on = (q, l) => arFoot(q, l[0], l[1]).d < AR.near;
+  for (const s of segs) { const a = pl.to(s.lo), b = pl.to(s.hi); let t0 = 0, t1 = 1; const cut = (f, g) => { if (f < 0 && g < 0) t1 = -1; else if (f < 0) t0 = Math.max(t0, f / (f - g)); else if (g < 0) t1 = Math.min(t1, f / (f - g)); };
+    cut(AR.flat - a[2], AR.flat - b[2]); cut(AR.flat + a[2], AR.flat + b[2]); P.forEach((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; cut(arTurn(p, q, a) / l + AR.snap, arTurn(p, q, b) / l + AR.snap); });
+    if (t1 <= t0 || Math.hypot(b[0] - a[0], b[1] - a[1]) * (t1 - t0) < .25) continue; let L = [t0, t1].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    L = L.map(q => { const c = P.find(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < AR.flat); if (c) return c.slice(); let best = null; P.forEach((p, i) => { const f = arFoot(q, p, P[(i + 1) % P.length]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; }); return best ? best.at : q; });
+    const probe = [L[0], arMix(L[0], L[1], .5), L[1]]; if (P.some((p, i) => probe.every(q => on(q, [p, P[(i + 1) % P.length]]))) || out.some(o => probe.every(q => on(q, o)))) continue;
+    for (let i = out.length - 1; i >= 0; i--) if ([out[i][0], arMix(out[i][0], out[i][1], .5), out[i][1]].every(q => on(q, L))) out.splice(i, 1); out.push([...L, s.p.id]); }
+  for (const l of out) for (const e of [0, 1]) { const q = l[e]; if (arRim(P, q) < 1e-6) continue; let best = null; for (const o of out) if (o !== l) { for (const c of [o[0], o[1]]) { const d = Math.hypot(c[0] - q[0], c[1] - q[1]); if (d < AR.flat && (!best || d - .1 < best.d)) best = { at: c.slice(), d: d - .1 }; } const f = arFoot(q, o[0], o[1]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; } if (best) l[e] = best.at; } // an end that rests on another piece
+  return out; }
+// the areas the lines close in: [{ P: corners going round to the left, by: ids of the pieces around it }]
+function arWalk(P, lines) {
+  const V = [], E = new Map(), vert = q => { let i = V.findIndex(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < .04); if (i < 0) { i = V.length; V.push(q.slice()); E.set(i, new Map()); } return i; };
+  P.forEach(vert); const all = P.map((p, i) => [p, P[(i + 1) % P.length], null]).concat(lines);
+  for (const l of all) { const at = [0, 1]; for (const o of all) { if (o === l) continue; for (const q of [o[0], o[1]]) { const f = arFoot(q, l[0], l[1]); if (f.d < .02) at.push(f.t); }
+      const x = [l[1][0] - l[0][0], l[1][1] - l[0][1]], y = [o[1][0] - o[0][0], o[1][1] - o[0][1]], k = x[0] * y[1] - x[1] * y[0]; if (Math.abs(k) < 1e-9) continue; const w = [o[0][0] - l[0][0], o[0][1] - l[0][1]], t = (w[0] * y[1] - w[1] * y[0]) / k, u = (w[0] * x[1] - w[1] * x[0]) / k; if (t > 0 && t < 1 && u >= -1e-6 && u <= 1 + 1e-6) at.push(t); }
+    const L = at.sort((a, b) => a - b).map(t => vert(arMix(l[0], l[1], t))); for (let i = 1; i < L.length; i++) if (L[i] !== L[i - 1]) for (const [a, b] of [[L[i - 1], L[i]], [L[i], L[i - 1]]]) if (!E.get(a).has(b) || E.get(a).get(b) == null) E.get(a).set(b, l[2]); }
+  for (let go = true; go;) { go = false; for (const [a, m] of E) if (m.size === 1) { const b = [...m.keys()][0]; m.clear(); E.get(b).delete(a); go = true; } } // loose ends enclose nothing
+  const seen = new Set([0]), todo = [0]; while (todo.length) for (const b of E.get(todo.pop()).keys()) if (!seen.has(b)) { seen.add(b); todo.push(b); } // what hangs free of the edge stays out
+  const used = new Set(), out = []; for (const a0 of seen) for (const b0 of E.get(a0).keys()) { if (used.has(a0 + '>' + b0)) continue; let a = a0, b = b0; const R = [], by = [];
+    for (let g = 0; g < 400; g++) { used.add(a + '>' + b); R.push(a); by.push(E.get(a).get(b)); const back = Math.atan2(V[a][1] - V[b][1], V[a][0] - V[b][0]); let n = -1, best = 1e9; for (const c of E.get(b).keys()) { let w = back - Math.atan2(V[c][1] - V[b][1], V[c][0] - V[b][0]); while (w <= 1e-9) w += 2 * Math.PI; if (w < best) { best = w; n = c; } } a = b; b = n; if (a === a0 && b === b0) break; }
+    const Q = R.map(i => V[i]); if (arSize(Q) < AR.min) continue; out.push({ P: Q.filter((q, i) => { const p = Q[(i + Q.length - 1) % Q.length], r = Q[(i + 1) % Q.length]; return Math.abs(arTurn(p, q, r)) > .004 * Math.hypot(r[0] - p[0], r[1] - p[1]) + 1e-9; }), by: [...new Set(by.filter(i => i != null))].sort((x, y) => x - y) }); }
+  return out; }
+// an area with a corner that points inwards (the wall round a door) in parts without one, cut level where that can be: covers are laid on each
+function arParts(P, deep = 0) { const n = P.length, i = deep > 12 ? -1 : P.findIndex((q, k) => arTurn(P[(k + n - 1) % n], q, P[(k + 1) % n]) < -.003); if (i < 0) return [P]; let best = null;
+  for (const dir of [[-1, 0], [1, 0], [0, 1], [0, -1]]) { const q = P[i], far = [q[0] + dir[0] * 20, q[1] + dir[1] * 20], e = [q[0] + dir[0] * .01, q[1] + dir[1] * .01]; if (!arHas(P, e)) continue; let hit = null;
+    for (let k = 0; k < n; k++) { const a = P[k], b = P[(k + 1) % n]; if (k === i || (k + 1) % n === i) continue; const d = (far[0] - q[0]) * (b[1] - a[1]) - (far[1] - q[1]) * (b[0] - a[0]); if (Math.abs(d) < 1e-9) continue; const t = ((a[0] - q[0]) * (b[1] - a[1]) - (a[1] - q[1]) * (b[0] - a[0])) / d, u = ((a[0] - q[0]) * (far[1] - q[1]) - (a[1] - q[1]) * (far[0] - q[0])) / d; if (t > 1e-6 && u >= -1e-9 && u <= 1 + 1e-9 && (!hit || t < hit.t)) hit = { t, k, at: arMix(a, b, clamp(u, 0, 1)) }; }
+    if (hit) { best = hit; break; } } if (!best) return [P];
+  const A = [], B = [best.at]; for (let k = i; ; k = (k + 1) % n) { A.push(P[k]); if (k === best.k) break; } A.push(best.at); for (let k = (best.k + 1) % n; ; k = (k + 1) % n) { B.push(P[k]); if (k === i) break; }
+  const tidy = Q => Q.filter((q, k) => { const p = Q[(k + Q.length - 1) % Q.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }); return [A, B].map(tidy).filter(Q => Q.length > 2 && arSize(Q) > 1e-4).flatMap(Q => arParts(Q, deep + 1)); }
+function arCentre(P) { const s = arSize(P) || 1e-9; let x = 0, y = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], c = a[0] * b[1] - b[0] * a[1]; x += (a[0] + b[0]) * c; y += (a[1] + b[1]) * c; }); return [x / 6 / s, y / 6 / s]; }
+// divide all sides. segs: the pieces that stand, [{ p, lo, hi }]
+function shAreas(faces, segs) {
+  for (const f of faces.slice().sort((a, b) => arLen(arNormal(b.pts)) - arLen(arNormal(a.pts)))) { if (f.key[0] === 'h' || !faces.includes(f)) continue; const pl = arPlane(f.pts), C = f.pts.map(q => pl.to(q).slice(0, 2)), P = arSize(C) < 0 ? C.slice().reverse() : C; if (P.length < 3 || arSize(P) < .1) continue;
+    const lines = arLines(pl, P, segs); if (!lines.length) continue; const cells = arWalk(P, lines); if (cells.length < 2) continue;
+    const solid = q => { const i = C.findIndex(c => Math.hypot(c[0] - q[0], c[1] - q[1]) < .05); if (i >= 0) return f.pts[i].slice(); for (let k = 0; k < C.length; k++) { const e = arFoot(q, C[k], C[(k + 1) % C.length]); if (e.d < .01) return arMix(f.pts[k], f.pts[(k + 1) % C.length], e.t); } return pl.from(q); };
+    const made = cells.map(({ P: Q, by }) => { const low = Q.map((q, i) => [q[1] + Q[(i + 1) % Q.length][1], i]).sort((a, b) => a[0] - b[0])[0][1], R = Q.slice(low).concat(Q.slice(0, low)), parts = arParts(R); let m = arCentre(R); if (parts.length > 1 && !arHas(R, m)) m = arCentre(parts.slice().sort((a, b) => arSize(b) - arSize(a))[0]);
+      return { by, cell: true, under: f.key, root: f.root || f.key, pts: R.map(solid), parts: parts.length > 1 ? parts.map(p => p.map(solid)) : null, mid: pl.from(m), area: arSize(R), top: Math.max(...f.pts.map(q => q[2])) }; }).sort((a, b) => a.mid[2] - b.mid[2] || b.area - a.area || a.mid[0] - b.mid[0] || a.mid[1] - b.mid[1]);
+    const names = new Set(); made.forEach((c, i) => { let k = i ? f.key + '.' + c.by.slice(0, 5).join('.') : f.key; for (let n = 2; names.has(k); n++) k = f.key + '.' + c.by.slice(0, 5).join('.') + '-' + n; names.add(k); c.key = k; });
+    for (let i = faces.length - 1; i >= 0; i--) { const g = faces[i]; if (g === f) { faces.splice(i, 1); continue; } if (g.cell || g.key[0] === 'h' || !arFlat(pl, g)) continue; if (g.pts.every(q => { const e = pl.to(q); return arHas(P, e) || arRim(P, e) < AR.flat; })) faces.splice(i, 1); } // the same ground found a second time, as the wall under a bar
+    faces.push(...made); } }
+// which old face (one of G) the middle of face f lies on: the smallest that fits
+const arFrom = (f, G) => { const pl = arPlane(f.pts), m = f.mid; let best = null; for (const g of G) { if (g.key[0] === 'h' || !arFlat(pl, g)) continue; g.pl = g.pl || arPlane(g.pts); if (arHas(g.pts.map(q => g.pl.to(q)), g.pl.to(m)) && (!best || g.area < best.area)) best = g; } return best; };
+// pieces were added or taken away: says for each face that changed which old face it was part of, so its cover stays { new key: old key }
+function shParted(was, now, caps) { const O = shFrame({ parts: was }, caps).faces, N = shFrame({ parts: now }, caps).faces, from = {}; if (!O.some(f => f.under) && !N.some(f => f.under)) return from;
+  for (const f of N) { if (f.key[0] === 'h') continue; const own = O.find(g => g.key === f.key); if (own && shD3(own.mid, f.mid) < .05) continue; const g = arFrom(f, own ? [own] : []) || arFrom(f, O); if (g && g.key !== f.key) from[f.key] = g.key; } return from; }
+function shCarry(from, ...maps) { for (const m of maps) if (m) { const was = Object.assign({}, m); for (const k in from) { const v = was[from[k]]; if (v == null) delete m[k]; else m[k] = Array.isArray(v) ? v.slice() : v; } } }
+// ---- buildings from before every area was a surface: the cover that lay over a whole side lies on all its areas
+function shSpread(o, caps, todo, ...more) { const N = shFrame(o, caps).faces.filter(f => f.cell); if (!N.length) return null; const cov = o.cov || {}, has = g => (cov[g.key] || []).length || (todo || []).some(t => t.key === g.key), O = shFrame(o, caps, true).faces.filter(has), from = {}; for (const f of N) { const g = arFrom(f, O); from[f.key] = g ? g.key : ''; } shCarry(from, cov, ...more); return { from, faces: N }; }
+function shOldPlan(d, caps) { if (d.areas) return; d.areas = 1; const same = d.councilV === JSON.stringify([d.parts, d.cov]); delete d.hist; if (shSpread(d, caps, null, d.base && d.base.cov) && same) d.councilV = JSON.stringify([d.parts, d.cov]); }
+function shOldBuilt(b, s) { if (s.areas) return; s.areas = 1; s.v = (s.v || 0) + 1; delete s._F; delete s._fk; const T = s.todo || [], whole = { parts: s.parts.concat(T.filter(t => t.t === 'part' && t.st !== 2).map(t => t.p)), cov: s.cov }, S = shSpread(whole, b.caps, T, s.fc);
+  if (S) for (const t of T.slice()) { if (!t.key || t.st === 2) continue; const F = S.faces.filter(f => S.from[f.key] === t.key); F.forEach((f, i) => { const q = i ? JSON.parse(JSON.stringify(t)) : t; q.key = f.key; if (i) { q.st = 0; delete q.left; if (q.have) q.C = 0; T.push(q); s.tot++; } const n = Math.max(1, Math.ceil(f.area / coverOf(q.m || Object.keys(q.need)[0]).area)); if (!t.have) { for (const k in q.need) q.need[k] = Math.min(q.need[k], n); if (q.n) q.n = Math.min(q.n, n); } }); }
+  if (s.parts.length) sbRefresh(b, s); }
+function shOldAreas(b) { madeOf(b); for (const d of b.shDesigns || []) shOldPlan(d, b.caps); for (const s of b.shelters || []) shOldBuilt(b, s); }
 // ---------------------------------------------------------------- what is missing gets made
 // When a building (or a method the makers keep going) needs something, the band works out by itself how to get it:
 // gather it, or make it by a method they already know, down to the raw materials and the tools that takes. They make
@@ -20054,7 +20127,7 @@ function shStartBuild(R, b, d, at) {
   at = at || sbBest(R, b, d); if (!at) return 'There is no good ground for it near the fire.';
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
   const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
-  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
+  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
   if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
   (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
   const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
@@ -20063,7 +20136,7 @@ function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That sh
   s.todo = todo; s.tot = todo.length; s.isNew = false; s.ext = true; if (d.name) s.name = d.name; b.shDesigns = shDesigns(b).filter(x => x !== d); sbQueue(R, b, s); msg(R, `Your people start adding on to ${sbName(s)}.`, 'info'); return ''; }
 // a copy of a standing shelter to draw on: what stands stays, the rest can be added
 function sbExtendDesign(R, b, s, who) { const old = shDesigns(b).find(x => x.ext === s.uid); if (old) return old; const c = JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits }));
-  const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
+  const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, areas: 1, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
 function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
   const going = s.todo && s.todo.length; s.todo = (s.todo || []).concat(st); s.tot = going ? s.tot + st.length : st.length; if (!going) { s.isNew = false; s.ext = false; } sbQueue(R, b, s); return ''; }
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
@@ -20118,7 +20191,7 @@ function sbWork(R, b) {
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
-  if (t.t === 'part') { const was = s.parts.slice(); s.parts.push(t.p); if (t.p.k === 'ridge' && Object.keys(s.cov).length) shCarry(shParted(was, s.parts, b.caps), s.cov, s.fc); } else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
+  if (t.t === 'part') { const was = s.parts.slice(); s.parts.push(t.p); if (t.p.k !== 'tie' && Object.keys(s.cov).length) shCarry(shParted(was, s.parts, b.caps), s.cov, s.fc); } else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
@@ -26076,6 +26149,7 @@ const cvLv = b => clamp(Math.round(b * (CVR.lv.length - 1)), 0, CVR.lv.length - 
 function cvStamp(g, P, top, tip, side, w, im, K) { const a = P(top), b = P(tip), e = P(cvAdd(top, side, 1)); let ex = e[0] - a[0], ey = e[1] - a[1]; if (ex < 0) { ex = -ex; ey = -ey; } g.save(); g.transform(ex * w, ey * w, b[0] - a[0], b[1] - a[1], a[0], a[1]); g.drawImage(im, -.5, 0, 1, 1); g.restore(); }
 // lay one side. o: {eye, held 0..1, grow 0..1, seed, mid}
 function cvLay(g, P, f, L, o) {
+  if (f.parts) { const Q = f.parts.map(pts => Object.assign({}, f, { pts, parts: null })), low = q => Math.min(...q.pts.map(v => v[2])); let b = false; for (const q of Q.sort((x, y) => low(x) - low(y))) b = cvLay(g, P, q, L, o); return b; } // a wall round a door is covered in parts, the upper ones hang over the lower
   const m = L.filter(x => (MADE.cov[x] || {}).kind !== 'net').pop(), S = cvSide(f, o.mid), back = cvDot(S.n, o.eye) < 0, ring = () => { g.beginPath(); f.pts.forEach((q, i) => { const a = P(q); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); }); g.closePath(); };
   if (m) { const kind = cvKind(m), K = CV_KIND[kind], held = o.held == null ? 1 : o.held, grow = o.grow == null ? 1 : o.grow, thick = (back ? -.3 : 1) * K.thick * (1 + .25 * L.length), light = cvLight(S.n, back), eave = S.zlo > .35 && f.slope < 1.35 ? (K.clip ? .08 : .24) : K.clip ? .04 : .11, len = S.hi - S.lo, rows = Math.max(1, Math.ceil((len - .06) / K.row)), seed = o.seed | 0; g.save();
     if (grow >= 1) { ring(); g.fillStyle = cvMix(K.base, '#120a04', back ? .5 : held < .78 ? .55 : .15); g.fill(); }
@@ -26095,7 +26169,7 @@ function cvLay(g, P, f, L, o) {
   if (L.some(x => (MADE.cov[x] || {}).kind === 'net')) madeNet(g, f.pts.map(q => P(cvAdd(q, S.n, back ? 0 : .1))), true); return back; }
 // ---- where sides meet at the top: a bound crown on a cone, a thick roll along a ridge. Returns [{at, d, draw}]
 function cvTops(faces, covOf, o) { const out = [], tips = [], edges = [], soft = m => ['grass', 'reed', 'stick'].includes(cvKind(m)), same = (a, b) => shD3(a, b) < .14;
-  for (const f of faces) { const L = covOf(f), m = L && L.filter(x => (MADE.cov[x] || {}).kind !== 'net').pop(); if (!m) continue; const p = f.pts, hi = Math.max(...p.map(q => q[2])), T = p.filter(q => q[2] > hi - .06); if (hi < .7) continue;
+  for (const f of faces) { const L = covOf(f), m = L && L.filter(x => (MADE.cov[x] || {}).kind !== 'net').pop(); if (!m) continue; const p = f.pts, hi = Math.max(...p.map(q => q[2])), T = p.filter(q => q[2] > hi - .06); if (hi < .7 || (f.cell && hi < f.top - .06)) continue;
     if (T.length === 1) { let t = tips.find(t => same(t.at, T[0])); if (!t) tips.push(t = { at: T[0], n: 0, m, F: [] }); t.n++; t.F.push(f); } else if (T.length === 2 && f.slope < 1.4) { let e = edges.find(e => (same(e.a, T[0]) && same(e.b, T[1])) || (same(e.a, T[1]) && same(e.b, T[0]))); if (!e) edges.push(e = { a: T[0], b: T[1], m, F: [] }); e.F.push(f); } }
   for (const t of tips) { if (t.n < 3 || edges.some(e => same(e.a, t.at) || same(e.b, t.at))) continue; out.push({ at: t.at, F: t.F, draw: (g, P) => { const N = 11, u = Math.abs(P(cvAdd(t.at, [0, 0, 1], 1))[1] - P(t.at)[1]) || 1, A = [];
       if (soft(t.m)) { for (let k = 0; k < N; k++) { const a = k / N * 6.283, d = [Math.cos(a), Math.sin(a), 0]; A.push([cvDot(d, o.eye), d, k]); } A.sort((x, y) => x[0] - y[0]); // a last skirt of bundles all round
@@ -26155,7 +26229,7 @@ const svGrid = v => Math.round(v * 5) / 5; // 20 cm steps, so walls come out str
 const svIn = q => Math.hypot(q[0], q[1]) < 3.4;
 function svGround(F, px, py) { const q = F.ground(px, py); return q && svIn(q) ? [svGrid(q[0]), svGrid(q[1]), 0] : null; }
 // a bar across one side, from a point on one of its edges to a point on the other: it comes out level when it is nearly so
-function svAcross(S, a, h) { if (a[2] < .25 || h[2] < .25) return null; const on = (q, e) => shSegDist(q, e[0], e[1])[0] < .12; for (const f of S.J ? S.J.F.faces : []) { const p = f.pts, L = [p[0], p[p.length - 1]], Q = [p[1], p[2]], e = on(a, L) && on(h, Q) ? Q : on(a, Q) && on(h, L) ? L : null; if (!e) continue;
+function svAcross(S, a, h) { if (a[2] < .25 || h[2] < .25) return null; const on = (q, e) => shSegDist(q, e[0], e[1])[0] < .12; for (const f of S.J ? S.J.F.faces : []) { const E = f.pts.map((q, i) => [q, f.pts[(i + 1) % f.pts.length]]).filter(e => Math.abs(e[1][2] - e[0][2]) > .1), s = E.find(e => on(a, e)), e = s && E.find(e => e !== s && on(h, e)); if (!e) continue;
   const dz = e[1][2] - e[0][2], t = Math.abs(dz) > .3 ? (a[2] - e[0][2]) / dz : -1; return t >= 0 && t <= 1 && Math.abs(h[2] - a[2]) < .3 ? e[0].map((v, k) => Math.round((v + (e[1][k] - v) * t) * 100) / 100) : h; } return null; }
 // where a piece drawn from point a to the finger ends: on a light point; along one of the three directions; down to the ground;
 // or else in the upright plane that faces the eye. Returns { a, b, m } or with why it cannot be
@@ -26325,7 +26399,7 @@ function shNextTip(b, d, J, S) { const W = d.parts.filter(p => p.k !== 'tie'), p
   if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return (d.fits || []).length ? 'What lies inside decides what the building is. Tap the floor to put more in.' : 'Empty, it is a house. Pick a thing below and tap the floor to put it inside.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
   if (!W.length) return 'Tap the ground to set a post. Drag beside it to turn the picture.';
   if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: press Cover every side.';
-  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'You put the walls on: tap a side to cover it, or press Cover every side. For a doorway, set a bar between two poles: the part under it can stay open.' : 'There is no side to cover yet: join two posts with a beam first.';
+  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, so a doorway can stay open.' : 'There is no side to cover yet: join two posts with a beam first.';
   if (!J.stands) return 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.';
   if (!J.F.faces.length) return posts.length > 1 ? 'Join the tops of two posts: drag from one light dot to another.' : 'Set a second post, or drag from the top of the first to the ground.';
   if (!cov) return 'It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.';
@@ -26441,7 +26515,7 @@ const PF_KIND = 'anthroposphere-buildings', PF_STORE = 'anthro.plans', PF_MAX = 
 const pfRaw = () => { try { const d = JSON.parse(localStorage.getItem(PF_STORE)); return d && Array.isArray(d.items) ? d.items : []; } catch (e) { return []; } };
 const pfKeep = items => { try { localStorage.setItem(PF_STORE, JSON.stringify({ version: 1, items })); return true; } catch (e) { toast('The browser could not keep the building: its storage is full or switched off.'); return false; } };
 function pfPack(d, name) { const cov = {}, L = Object.keys(d.cov || {}).filter(k => d.cov[k].length); for (const k of L) cov[k] = d.cov[k].map(m => SH_COVER[m] ? m : 'made:' + coverOf(m).kind);
-  const ids = new Set(d.parts.map(p => p.id)); return { name, split: 1, parts: d.parts.map(p => { const q = {}; for (const k of ['id', 'k', 'm', 'x', 'y', 'z', 'x2', 'y2', 'tx', 'ty', 'ap', 'a', 'b', 'cut']) if (p[k] != null) q[k] = p[k]; return q; }), cov, nid: Math.max(d.nid || 0, ...ids), fits: (d.fits || []).map(x => { const F = fitOf(x.f), q = { f: x.f, x: x.x, y: x.y }; if (F && F.spec) Object.assign(q, { f: 'pit', name: F.name, spec: F.spec }); return q; }) }; }
+  const ids = new Set(d.parts.map(p => p.id)); return { name, split: 2, parts: d.parts.map(p => { const q = {}; for (const k of ['id', 'k', 'm', 'x', 'y', 'z', 'x2', 'y2', 'tx', 'ty', 'ap', 'a', 'b', 'cut']) if (p[k] != null) q[k] = p[k]; return q; }), cov, nid: Math.max(d.nid || 0, ...ids), fits: (d.fits || []).map(x => { const F = fitOf(x.f), q = { f: x.f, x: x.x, y: x.y }; if (F && F.spec) Object.assign(q, { f: 'pit', name: F.name, spec: F.spec }); return q; }) }; }
 // one building rebuilt from what was read, or null
 function pfPlan(o) {
   if (!o || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > PF_MAX.parts) return null; const parts = [], ids = new Set(), at = v => mfNum(v, -6, 6), pt = v => Array.isArray(v) && v.length === 3 && v.every(q => at(q) !== null) ? v.map(at) : null;
@@ -26452,7 +26526,7 @@ function pfPlan(o) {
   for (const k of keys) { const L = o.cov[k]; if (!/^[a-z][\w:.,+-]{0,60}$/.test(k) || !Array.isArray(L) || L.length > SH_LAYERS || !L.every(m => Object.prototype.hasOwnProperty.call(SH_COVER, m) || ['made:mat', 'made:hide', 'made:net'].includes(m))) return null; cov[k] = L.slice(); }
   const fits = []; for (const x of (Array.isArray(o.fits) ? o.fits : []).slice(0, FIT_MAX)) { const q = x && { f: x.f, x: at(x.x), y: at(x.y) }; if (!q || q.x === null || q.y === null) return null;
     if (x.f === 'pit') { const S = kSpec0(); for (const k in S) if (x.spec && typeof x.spec[k] === typeof S[k]) S[k] = typeof S[k] === 'number' ? clamp(Math.round(x.spec[k]) || 0, 0, 4) : typeof S[k] === 'string' ? String(x.spec[k]).slice(0, 12) : x.spec[k]; if (!['ring', 'pit', 'open'].includes(S.base) || !['none', 'stone', 'clay'].includes(S.wall) || !['none', 'dome', 'chimney'].includes(S.top) || !Object.prototype.hasOwnProperty.call(RAW, S.fuel)) return null; q.spec = S; q.name = mfName(x.name); } else if (x.f !== 'fire' && !thingOk(x.f)) continue; fits.push(q); }
-  const d = { name: mfName(o.name).slice(0, 30), parts, cov, fits, nid: Math.max(...ids), split: 1 }; try { if (o.split !== 1) shCarry(Object.fromEntries(shFrame(d, R.band.caps).faces.filter(f => f.under).map(f => [f.key, f.root])), cov); /* saved before a bar could part a side: the cover lies on both parts */ shJudge(pfDress(d), R.band.caps); } catch (e) { return null; } return d; }
+  const d = { name: mfName(o.name).slice(0, 30), parts, cov, fits, nid: Math.max(...ids), split: 2 }; try { if (o.split !== 1 && o.split !== 2) for (const f of shFrame(d, R.band.caps, true).faces) if (f.under && cov[f.root] && !cov[f.key]) cov[f.key] = cov[f.root].slice(); /* saved before a bar could part a side: the cover lies on both parts */ if (o.split !== 2) shSpread(d, R.band.caps); shJudge(pfDress(d), R.band.caps); } catch (e) { return null; } return d; }
 // covers of its kind that this band makes, or else the plain material; a net nobody makes yet is left off
 function pfDress(d) { const b = R.band, own = madeList(b, 'cov'), cov = {}; for (const k in d.cov) { cov[k] = d.cov[k].map(m => !m.startsWith('made:') ? m : own.find(c => MADE.cov[c].kind === m.slice(5) && MADE.cov[c].st === 'yes') || { mat: 'reed', hide: 'hide' }[m.slice(5)]).filter(Boolean); } return { parts: d.parts, cov, fits: [], nid: d.nid }; }
 function pfTake(p) { const b = R.band, d = shNew(b, shMaker(b), R.day), q = JSON.parse(JSON.stringify(p)); Object.assign(d, pfDress(q), { name: q.name });
@@ -27677,7 +27751,7 @@ async function sgLoad(key) {
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
       const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ sgFill(r, f, had, 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
-    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band);
+    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;
   } catch (e) { console.error(e); planet = was; R = null; GAME = null; toastIntro('This game could not be opened.'); return false; }

@@ -61,7 +61,7 @@ async function sgLoad(key) {
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
       const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ sgFill(r, f, had, 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
-    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band);
+    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;
   } catch (e) { console.error(e); planet = was; R = null; GAME = null; toastIntro('This game could not be opened.'); return false; }

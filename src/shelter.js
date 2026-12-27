@@ -13,7 +13,7 @@ const SH_COVER = { // need: layers to keep rain out on a steep face; ins: warmth
 const SH_WORK = { pole: .3, log: .7, hoop: .4, ridge: .3, tie: .25 }; // person-days per part; covers .2 per item
 const SH_WEST = [-1, 0]; // the wind mostly blows from the west (see the water cycle in sim.js)
 function shDesigns(b) { return b.shDesigns || (b.shDesigns = []); }
-function shNew(b, who, day) { const d = { id: (b.shN = (b.shN || 0) + 1), parts: [], cov: {}, nid: 0, who: who || null, made: day || 0 }; shDesigns(b).push(d); return d; }
+function shNew(b, who, day) { const d = { id: (b.shN = (b.shN || 0) + 1), parts: [], cov: {}, nid: 0, areas: 1, who: who || null, made: day || 0 }; shDesigns(b).push(d); return d; }
 function shTop(p) { // where a pole's top rests: the point it was leaned against (p.ap), or as high as its length allows where the player aimed it
   if (p.k === 'ridge') return null; const L = SH_LEN[p.k] || 2.4;
   if (p.ap) { const r = shD3([p.x, p.y, 0], p.ap); return r <= L + .05 ? p.ap.slice() : [p.x + (p.ap[0] - p.x) * L / r, p.y + (p.ap[1] - p.y) * L / r, 0]; }
@@ -41,7 +41,7 @@ function shInside(pt, poly) { if (poly.length < 3) return false; let s = 0; for 
 // another piece. A joint holds when what comes up to it cannot tip over: a post in the ground, three legs around it, or two
 // legs against each other with a beam that keeps them from falling sideways. The search starts with everything standing and
 // takes away what nothing holds, until no more falls.
-function shFrame(d, caps) {
+function shFrame(d, caps, whole) { // whole: without dividing the sides into areas (areas.js)
   const P = d.parts, stand = new Map(), why = new Map(), hz = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
   const poles = P.filter(p => p.k === 'pole' || p.k === 'log'), ridges = P.filter(p => p.k === 'ridge'), hoops = P.filter(p => p.k === 'hoop'), ties = P.filter(p => p.k === 'tie');
   const top = new Map(poles.map(p => [p, shTop(p)])), segs = [];
@@ -67,6 +67,8 @@ function shFrame(d, caps) {
   for (const c of cl) { const m = c.m.filter(p => stand.get(p)); if (m.length < 2) continue; const ang = p => Math.atan2(p.y - c.at[1], p.x - c.at[0]); m.sort((a, b) => ang(a) - ang(b));
     for (let i = 0; i < m.length; i++) { const a = m[i], b = m[(i + 1) % m.length]; if (m.length === 2 && i === 1) break; let gap = ang(b) - ang(a); if (gap <= 0) gap += 6.283; if (gap > 3.3 && m.length > 2) continue; // three poles make three sides
       faces.push({ key: 'c' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id), pts: [[a.x, a.y, 0], [b.x, b.y, 0], c.at.slice()] }); } }
+  // the end of a lean-to: one slanting pole against a post
+  for (const j of J) { const m = j.m.filter(([s, e]) => e === 'hi' && s.p.k !== 'ridge' && up.has(s)).map(([s]) => s), post = m.filter(s => hz(s.lo, s.hi) < .3), leg = m.filter(s => hz(s.lo, s.hi) >= .5); if (post.length === 1 && leg.length === 1 && m.length === 2) faces.push({ key: 'c' + Math.min(post[0].p.id, leg[0].p.id) + '-' + Math.max(post[0].p.id, leg[0].p.id), pts: [post[0].lo.slice(), leg[0].lo.slice(), j.at.slice()] }); }
   for (const r of ridges) { if (!stand.get(r)) continue; const len = hz(r.a, r.b) || 1, raf = poles.filter(p => stand.get(p) && shSegDist(top.get(p), r.a, r.b)[0] < .4);
     const side = p => { const v = ((r.b[0] - r.a[0]) * (p.y - r.a[1]) - (r.b[1] - r.a[1]) * (p.x - r.a[0])) / len; return Math.abs(v) < .3 ? 0 : Math.sign(v); }; // 0: posts right under the beam, they make a wall
     for (const sd of [0, 1, -1]) { const s = raf.filter(p => side(p) === sd).map(p => [p, shSegDist(top.get(p), r.a, r.b)[1]]).sort((a, b) => a[1] - b[1]);
@@ -85,8 +87,9 @@ function shFrame(d, caps) {
     if (hs.some(c => c !== a && c !== b && (() => { const mc = hmid(c), t = ((mc[0] - ma[0]) * (mb[0] - ma[0]) + (mc[1] - ma[1]) * (mb[1] - ma[1])) / ((mb[0] - ma[0]) ** 2 + (mb[1] - ma[1]) ** 2 || 1); return t > .05 && t < .95 && Math.abs(hdir(c) - hdir(a)) % Math.PI < .5; })())) continue; // only next neighbours
     const flip = Math.cos(hdir(a) - hdir(b)) < 0, B = f => shHoopPt(b, flip ? 1 - f : f);
     for (let s = 0; s < 4; s++) { const f0 = s / 4, f1 = (s + 1) / 4; faces.push({ key: 'h' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id) + ':' + s, pts: [shHoopPt(a, f0), shHoopPt(a, f1), B(f1), B(f0)] }); } }
-  shSplit(faces, air);
-  for (const f of faces) { const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
+  shSplit(faces, air); if (!whole) shAreas(faces, segs.filter(s => up.has(s)));
+  for (const f of faces) { if (f.cell) { const p = f.pts, n = arNormal(p); f.slope = Math.acos(Math.min(1, Math.abs(n[2]) / (arLen(n) || 1))); f.proj = shArea(p.map(q => [q[0], q[1]])); f.bases = p.map((q, i) => [q, p[(i + 1) % p.length]]).filter(e => e[0][2] < .2 && e[1][2] < .2); f.base = []; f.hmax = Math.max(...p.map(q => q[2])); continue; }
+    const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
     f.area = p.length === 4 ? nl / 2 + shTri(p[1], p[2], p[3]) : nl / 2; f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
     f.proj = shArea(p.map(q => [q[0], q[1]])); f.base = p.filter(q => q[2] < .2).map(q => [q[0], q[1]]);
@@ -107,9 +110,6 @@ function shSplit(faces, bars) { const mid = q => [0, 1, 2].map(k => q.reduce((a,
     const mine = [f];    let under = f.key; use.forEach((c, i) => { const n = use[i + 1], low = [at(L, c.l), at(Q, c.r)], pts = n ? [...low, at(Q, n.r), at(L, n.l)] : p.length === 4 ? [...low, p[2], p[3]] : [...low, p[2]], key = twin(pts) || f.key + '+' + c.id; mine.push({ key, under, root: f.key, pts }); under = key; });
     for (let i = faces.length - 1; i >= 0; i--) if (faces[i] === f || (faces[i].key[0] === 'q' && faces[i].pts.every(q => shSegDist(q, ...L)[0] < .12 || shSegDist(q, ...Q)[0] < .12))) faces.splice(i, 1); // odd pieces across the same side would lie double
     faces.push(...mine); } }
-// a new bar across a covered side leaves the cover on both parts: says which new part takes over from which old one
-function shParted(was, now, caps) { const old = new Set(shFrame({ parts: was }, caps).faces.map(f => f.key)), from = {}; for (const f of shFrame({ parts: now }, caps).faces) if (f.under && !old.has(f.key)) { const k = from[f.under] || f.under; if (old.has(k)) from[f.key] = k; } return from; }
-function shCarry(from, ...maps) { for (const k in from) for (const m of maps) if (m && m[from[k]] != null && (!m[k] || !m[k].length)) m[k] = Array.isArray(m[from[k]]) ? m[from[k]].slice() : m[from[k]]; }
 // how well a face keeps rain out, 0..1: layers against what the material needs (flat faces need more)
 function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 1 / (coverOf(m).need * (slope < .45 ? 1.6 : 1)); return Math.min(1, s); }
 const SH_LAYERS = 5; // the most layers one side takes: enough for thatch on a nearly flat roof
@@ -123,7 +123,7 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   const hull = shHull(pts), foot = hull.length >= 3 ? shArea(hull) : 0, perim = shPerim(hull);
   let roof = 0, wall = 0, ins = 0, insW = 0, H = 0; const cov = d.cov || {};
   for (const f of F.faces) { const L = cov[f.key] || [], held = d.fc && d.fc[f.key] != null ? d.fc[f.key] : 1, t = shTight(L, f.slope) * Math.min(1, held / .6); if (!f.over.some(g => (cov[g.key] || []).length)) roof += f.proj * t; H = Math.max(H, f.hmax);
-    const bl = f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
+    const bl = f.cell ? f.bases.reduce((a, [p, q]) => a + Math.hypot(q[0] - p[0], q[1] - p[1]), 0) : f.base.length >= 2 ? Math.hypot(f.base[1][0] - f.base[0][0], f.base[1][1] - f.base[0][1]) : 0; wall += held > .05 ? bl * Math.min(1, L.length) : 0;
     if (L.length) { ins += Math.min(1, held / .6) * Math.min(1, L.reduce((a, m) => a + coverOf(m).ins, 0)) * f.area; insW += f.area; } }
   const rain = foot > .3 ? clamp(roof / foot, 0, 1) : 0, encl = perim > 0 ? clamp(wall / perim, 0, 1) : 0;
   const head = clamp((H - .5) / 1.1, 0, 1), upper = F.faces.reduce((a, f) => a + (f.slope < .3 && (cov[f.key] || []).length && f.over.some(g => (cov[g.key] || []).length && g.hmax - f.mid[2] > .7) ? f.proj : 0), 0), // a covered floor under another roof is one more place to sleep
@@ -132,7 +132,8 @@ function shJudge(d, caps, site) { // d.fc: how whole each covered face still is 
   const c = hull.length ? [hull.reduce((a, p) => a + p[0], 0) / hull.length, hull.reduce((a, p) => a + p[1], 0) / hull.length] : [0, 0];
   let openW = 0; for (let i = 0; i < hull.length; i++) { const p = hull[i], q = hull[(i + 1) % hull.length], m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2], len = Math.hypot(q[0] - p[0], q[1] - p[1]);
     const covered = F.faces.some(f => (cov[f.key] || []).length && !(d.fc && d.fc[f.key] <= .05) && f.base.length >= 2 && Math.hypot((f.base[0][0] + f.base[1][0]) / 2 - m[0], (f.base[0][1] + f.base[1][1]) / 2 - m[1]) < .5); if (covered) continue;
-    const out = [m[0] - c[0], m[1] - c[1]], ol = Math.hypot(...out) || 1; openW += len * Math.max(0, (out[0] * SH_WEST[0] + out[1] * SH_WEST[1]) / ol); }
+    let shut = 0; for (const f of F.faces) if (f.cell && (cov[f.key] || []).length && !(d.fc && d.fc[f.key] <= .05)) for (const [u, v] of f.bases) if ([u, v].every(e => shSegDist([e[0], e[1], 0], [p[0], p[1], 0], [q[0], q[1], 0])[0] < .3)) shut += Math.hypot(v[0] - u[0], v[1] - u[1]); const open = 1 - Math.min(1, shut / (len || 1)); // only the areas left open let it in
+    const out = [m[0] - c[0], m[1] - c[1]], ol = Math.hypot(...out) || 1; openW += len * open * Math.max(0, (out[0] * SH_WEST[0] + out[1] * SH_WEST[1]) / ol); }
   const windIn = perim > 0 ? clamp(openW / perim * 2, 0, 1) * (1 - .8 * (site ? site.shield : 0)) : 0, wob = standing.some(p => p._wob);
   const roomy = sleepers > 0 ? clamp(1.2 - (foot / sleepers - 2) * .15, .5, 1) : 0;
   const warm = clamp((insW ? ins / insW : 0) * (.3 + .7 * encl) * roomy * (1 - .5 * windIn) * (wob ? .9 : 1), 0, 1);
