@@ -487,7 +487,28 @@ function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side 
   g.globalAlpha = 1;
   if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
 }
-function flame(g, px, py, s, t) { const f = 1 + .2 * Math.sin(t * 9); g.fillStyle = '#f28c28'; g.beginPath(); g.moveTo(px - s * .25, py); g.quadraticCurveTo(px, py - s * f, px + s * .25, py); g.fill(); g.fillStyle = '#ffd36b'; g.beginPath(); g.moveTo(px - s * .12, py); g.quadraticCurveTo(px, py - s * .55 * f, px + s * .12, py); g.fill(); g.fillStyle = 'rgba(120,120,120,.35)'; g.beginPath(); g.arc(px + Math.sin(t) * 4, py - s * 1.4 - (t * 12 % 20), s * .3, 0, 7); g.fill(); }
+// The fire on the map, made like the council's: many soft tongues that rise, thin out and cool. By day light alone would be lost on the bright grass,
+// so a body of deeper orange lies under the light. The tongues are painted once per shade and then stamped.
+const FIRE = { im: null };
+function fireTongues() { if (FIRE.im) return FIRE.im; const mk = (c0, c1) => { const c = document.createElement('canvas'); c.width = 32; c.height = 72; const g = c.getContext('2d'); g.scale(1, 2.25); const q = g.createRadialGradient(16, 17, 0, 16, 16, 16); q.addColorStop(0, c0); q.addColorStop(.45, c1); q.addColorStop(1, c1.replace(/[\d.]+\)$/, '0)')); g.fillStyle = q; g.fillRect(0, 0, 32, 32); return c; };
+  return FIRE.im = { body: [0, 1, 2, 3, 4, 5].map(k => mk(`rgba(255,${190 - 24 * k},${70 - 11 * k},.95)`, `rgba(${246 - 12 * k},${120 - 17 * k},${24 - 3 * k},.62)`)), light: [0, 1, 2, 3, 4, 5].map(k => mk(`rgba(255,${226 - 26 * k},${150 - 26 * k},.9)`, `rgba(255,${150 - 20 * k},${50 - 9 * k},.4)`)) }; }
+function flame(g, x, y, s, t, o) { // s: twice its height, about; o.sparks: a real hearth fire, with sparks and a thread of smoke
+  const T = fireTongues(), h = s * .85, n = h < 9 ? 12 : h < 20 ? 20 : 34, sway = Math.sin(t * 1.3 + x * .01) * .05 + Math.sin(t * 3.7) * .025, a0 = g.globalAlpha; g.save();
+  for (const [L, m, k0] of [[T.body, n, 0], [T.light, Math.round(n * .7), 50]]) { if (k0) g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < m; i++) { const q = i + k0, sp = .7 + .6 * hash2(q, 3, 41), l = (t * sp + hash2(q, 1, 41)) % 1, side = hash2(q, 2, 41) * 2 - 1, reach = (k0 ? .72 : 1) * (1 - .55 * Math.abs(side));
+      const px = x + side * h * .3 * (1 - l * .85) + h * l * (sway * (1 + l) + Math.sin(t * 3.1 + q * 1.7 + l * 5) * .06), py = y - h * .05 - l * h * reach, w = h * (k0 ? .1 : .135) * Math.pow(1 - l, .65) * (.5 + Math.min(1, l * 5) * .5) + .5;
+      g.globalAlpha = a0 * Math.min(1, l * 8) * Math.pow(1 - l, .8) * (k0 ? .55 : .8); const a = Math.sin(t * 2.3 + q) * .16 - side * .25, c = Math.cos(a), e = Math.sin(a); g.save(); g.transform(c, e, -e, c, px, py); g.drawImage(L[Math.min(5, Math.floor(l * 6 + Math.abs(side) * 1.2))], -w, -w * 2.25, w * 2, w * 4.5); g.restore(); } }
+  if (o && o.sparks && h > 12) for (let k = 0; k < 7; k++) { const sp = .35 + .3 * hash2(k, 5, 43), c = t * sp + hash2(k, 6, 43), l = c % 1, r = Math.floor(c); g.globalAlpha = a0 * (1 - l) * Math.min(1, l * 6) * .9; g.fillStyle = l < .5 ? '#ffd98a' : '#ff9a3c'; g.beginPath(); g.arc(x + (hash2(k, r, 44) - .5) * h * .5 + Math.sin(c * 9 + k) * h * .08 + h * l * .25, y - h * (.3 + l * 1.5), Math.max(.7, h * .014), 0, 7); g.fill(); }
+  g.restore(); }
+// the hearth: ash, charred wood and a bed of embers that breathes
+function hearthBed(g, x, y, z, ash, lit, t) { const el = (px, py, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(px, py, a, b, 0, 0, 7); g.fill(); };
+  el(x, y, z * ash, z * ash * .5, 'rgba(66,60,54,.85)'); el(x - z * .012, y - z * .006, z * ash * .82, z * ash * .38, 'rgba(136,130,121,.8)'); el(x, y, z * .1, z * .046, '#1d1511');
+  if (lit) { const f = .8 + .2 * Math.sin(t * 2.6) * Math.sin(t * 1.1 + 1), q = g.createRadialGradient(x, y, 0, x, y, z * .11); q.addColorStop(0, `rgba(255,196,92,${.95 * f})`); q.addColorStop(.45, `rgba(255,104,28,${.8 * f})`); q.addColorStop(1, 'rgba(150,30,8,0)'); g.save(); g.translate(x, y); g.scale(1, .5); g.translate(-x, -y); g.fillStyle = q; g.beginPath(); g.arc(x, y, z * .11, 0, 7); g.fill(); g.restore(); }
+  g.lineCap = 'round'; const r = Math.max(1.4, z * .034); for (let k = 0; k < 5; k++) { const a = k * 1.257 + .5, x1 = x + Math.cos(a) * z * .145, y1 = y + Math.sin(a) * z * .068, x2 = x + Math.cos(a) * z * .025, y2 = y + Math.sin(a) * z * .012 - z * .028; // sticks laid in a star, burning at the inner end
+    const ln = (w, c, o) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1 + o); g.lineTo(x2, y2 + o); g.stroke(); }; ln(r, 'rgba(18,12,8,.6)', r * .35); ln(r, '#3b2819', 0); ln(r * .45, '#6d4c30', -r * .2);
+    if (lit) { g.strokeStyle = `rgba(255,${130 + 50 * Math.sin(t * 3 + k * 2) | 0},50,.85)`; g.lineWidth = r * .7; g.beginPath(); g.moveTo(x2 + (x1 - x2) * .3, y2 + (y1 - y2) * .3); g.lineTo(x2, y2); g.stroke(); } } }
+// warm light on the ground around a fire, flickering
+function fireLight(g, x, y, r, t, a = 1) { const f = 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13); g.save(); g.translate(x, y); g.scale(1, .5); for (const [m, R0, c] of [['soft-light', r * 1.25, '255,190,90'], ['lighter', r * .7, '255,120,30']]) { g.globalCompositeOperation = m; const q = g.createRadialGradient(0, 0, 0, 0, 0, R0 * f); q.addColorStop(0, `rgba(${c},${(m === 'lighter' ? .3 : .8) * a})`); q.addColorStop(.5, `rgba(${c},${(m === 'lighter' ? .08 : .35) * a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R0 * f, 0, 7); g.fill(); } g.restore(); }
 function drawPlaced(g, t, cx, cy, z, i) {
   const poles = t.pole || 0, cover = (t.hide || 0) + (t.mat || 0) + (t.bark || 0) * .3 + (t.reed || 0) * .3;
   if ((t.stones || t.pebble) && i === R.band.camp) {} // drawn with the camp
@@ -948,6 +969,8 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+  // fires shine through the dark; not over someone who stands before them
+  if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
 }
 function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';
