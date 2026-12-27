@@ -63,6 +63,9 @@ function groundCol(i, noShore) {
   if (R.field[i]) return [138, 102, 64];
   const m = clamp(R.soilW[i] / CFG.SOIL_CAP, 0, 1), herb = clamp(R.herbC[i] / 1.2, 0, 1), forest = clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
   let c = mix([176, 164, 102], [104, 146, 62], Math.max(herb, m * .75));
+  const cl = R.climate || {}, lush = R.lush ? R.lush[i] : 1;
+  if (cl.desert) c = mix(c, mix([216, 190, 130], [190, 150, 102], clamp((fbm(i % R.S / 6, ((i / R.S) | 0) / 6, R.seed + 61, 2) - .4) * 3, 0, 1)), cl.desert * clamp(1.15 - lush * 1.15, 0, 1)); // sand and stony ground
+  if (cl.tundra) c = mix(c, [146, 142, 104], cl.tundra * .65); // moss and lichen
   c = mix(c, [66, 96, 44], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.marsh && R.marsh[i]) c = mix(c, [78, 104, 72], .6); // a bog: dark, sodden, sedge and moss
@@ -72,7 +75,7 @@ function groundCol(i, noShore) {
   if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
   if (!noShore && nearSea(i)) c = mix(c, [214, 198, 146], .65);
   if (R.dug[i]) c = mix(c, [110, 80, 52], .5);
-  const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
+  const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55 + .3 * (cl.tundra || 0)); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
 }
 // ------------------------------------------------------------- water: sea, lakes, rivers, brooks and springs
@@ -417,7 +420,7 @@ function drawIso(now) {
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
   const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : () => false; // nothing of the meadow lies in the river
-  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round(10 + herb * 40);
+  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
   g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
   for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
     g.strokeStyle = dry ? (k % 3 ? '#b39a58' : '#9c8648') : (k % 3 ? 'rgba(70,110,40,.85)' : 'rgba(120,160,70,.85)'); g.beginPath(); g.moveTo(px, py); g.lineTo(px - hh * .35, py - hh); g.moveTo(px, py); g.lineTo(px + hh * .3, py - hh * .9); g.stroke(); }
@@ -450,6 +453,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
   if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
+  landDecor(g, i, x, y, cx, cy, z, wet);
   if (R.dug[i]) { const [px, py] = tp(cx, cy, z, .5, .5); g.fillStyle = '#3a2717'; g.beginPath(); g.ellipse(px, py, z * .38, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#5d4128'; g.beginPath(); g.ellipse(px, py - 2, z * .38, z * .12, 0, Math.PI, 0); g.fill(); }
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
   if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }

@@ -480,8 +480,14 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '4fed2e658060';
+const BUILD = 'c3504d972e12';
 const I18N = {"fr":{
+"Tundra: frozen moorland, hardly a tree": "Toundra : lande gelée, presque sans arbres",
+"Desert: bare sand, green only along the water": "Désert : du sable nu, du vert seulement au bord de l'eau",
+"Grassland with scattered trees": "Prairie avec quelques arbres",
+"Open woodland": "Forêt claire",
+"Rainforest": "Forêt tropicale humide",
+"Forest": "Forêt",
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
 "\"This is a good way. Let the makers do it, and let those who know it show the young.\"": "« C'est une bonne façon. Que les artisans la pratiquent, et que ceux qui la connaissent la montrent aux jeunes. »",
@@ -6368,6 +6374,12 @@ const I18N = {"fr":{
 "each survives about {} uses": "chacun résiste à environ {} utilisations"
 }
 ,"nl":{
+"Tundra: frozen moorland, hardly a tree": "Toendra: bevroren heide, bijna zonder bomen",
+"Desert: bare sand, green only along the water": "Woestijn: kaal zand, alleen groen langs het water",
+"Grassland with scattered trees": "Grasland met verspreide bomen",
+"Open woodland": "Open bos",
+"Rainforest": "Regenwoud",
+"Forest": "Bos",
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "\"Het mislukt vaker dan het lukt. Zoek een zekerdere manier, dan praten we verder.\"",
 "\"This is a good way. Let the makers do it, and let those who know it show the young.\"": "\"Dit is een goede manier. Laat de makers het doen, en laat wie het kent het de jongeren tonen.\"",
@@ -15170,6 +15182,14 @@ function fbm(x, y, s, o = 4) { let t = 0, amp = .5, f = 1, n = 0; for (let i = 0
 
 // ---------------------------------------------------------------- planet layer
 function planetElev(x, y, seed) { const lat = y / CFG.PLANET_H * 2 - 1; return fbm(x / 6.5, y / 4.5, seed, 5) + .03 - Math.abs(lat) * .05; }
+// The land at any spot of the world map: how warm and wet it is, and what grows there. The map is painted from this and
+// every region is made from it, so a region looks like the place that was clicked. tree: share of forest, desert and
+// tundra: how much of it is sand or frozen moorland, all 0..1
+function landAt(x, y, seed, e) {
+  const lat = y / CFG.PLANET_H * 2 - 1, T = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30, wet = .66 + .34 * Math.cos(lat * Math.PI * 3) + (fbm(x / 3, y / 3, seed + 9, 3) - .5) * .5;
+  const tundra = clamp((1.2 - T) / 2.4, 0, 1), desert = clamp((.46 - wet) / .08, 0, 1) * (1 - tundra);
+  return { T, wet, desert, tundra, tree: clamp((wet - .3) * 1.3, 0, 1) * clamp((T + 4) / 10, 0, 1) * (1 - desert) * (1 - tundra) };
+}
 function makePlanet(seed) {
   const W = CFG.PLANET_W, H = CFG.PLANET_H, cells = [];
   for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -15178,15 +15198,14 @@ function makePlanet(seed) {
     const ice = Math.abs(lat) > .87;
     const land = e > .5 || ice;
     const temp = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30;
-    cells.push({ x, y, i: y * W + x, lat, e, land, ice, temp, wet: 0, forest: 0, ai: null });
+    cells.push({ x, y, i: y * W + x, lat, e, land, ice, temp, wet: 0, forest: 0, desert: 0, tundra: 0, ai: null });
   }
   for (const c of cells) {
-    let w = .66 + .34 * Math.cos(c.lat * Math.PI * 3);
-    const west = cells[c.y * W + (c.x + W - 1) % W], west2 = cells[c.y * W + (c.x + W - 2) % W];
-    c.coastal = c.land && !west.land;
-    w += (!west.land ? .25 : !west2.land ? .1 : -.15);
-    c.wet = clamp(w, .15, 1.2);
-    c.forest = c.land && !c.ice ? clamp((c.wet - .3) * 1.3, 0, 1) * clamp((c.temp + 4) / 10, 0, 1) : 0;
+    c.coastal = c.land && !cells[c.y * W + (c.x + W - 1) % W].land;
+    // the mean of the land that the map shows inside this square
+    const s = { T: 0, wet: 0, tree: 0, desert: 0, tundra: 0 }; let n = 0;
+    for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) { const x = c.x + .1 + a * .2, y = c.y + .1 + b * .2, e = planetElev(x, y, seed); if (c.land && e <= .5) continue; const l = landAt(x, y, seed, e); for (const k in s) s[k] += l[k]; n++; }
+    c.wet = clamp(s.wet / n, .1, 1.2); if (c.land && !c.ice) { c.temp = s.T / n; c.forest = s.tree / n; c.desert = s.desert / n; c.tundra = s.tundra / n; }
   }
   // atmosphere: 594 GtC at 280 ppm. Stored as the change from that baseline so
   // small regional flows are not lost in floating-point rounding.
@@ -15224,7 +15243,7 @@ function makeRegion(planet, ci, opts = {}) {
   };
   const coastal = cell.coastal;
   R.climate = {
-    baseT: cell.temp, amp: 7 + 8 * Math.abs(cell.lat), wet: cell.wet, coastal,
+    baseT: cell.temp, amp: 7 + 8 * Math.abs(cell.lat), wet: cell.wet, coastal, tree: cell.forest, desert: cell.desert, tundra: cell.tundra,
     vin: 9.5 * cell.wet * CFG.AIR * CFG.AIR, // mm·tile of vapour blown in per air row per day
     yearRain: 1, trendRain: 0, trendT: 0, drought: false,
   };
@@ -15285,15 +15304,17 @@ function makeRegion(planet, ci, opts = {}) {
   for (let i = 0; i < N; i++) if (R.type[i] === 0 && (R.acc[i] > CFG.RIVER_ACC || R.lake[i])) R.type[i] = 2;
   // Swamps: shallow hollows and the flat low ground beside the river and the coast stay waterlogged. Only wet
   // climates make many of them; there water lies everywhere, in pools and channels between reeds and alders.
-  { const wetK = clamp((cell.wet - .55) * 1.6, 0, 1);
+  { const wetK = clamp((cell.wet - .62) * 1.5, 0, 1);
     for (let i = 0; i < N; i++) { if (R.type[i] !== 0) continue; const x = i % S, y = (i / S) | 0;
       if (pit[i] > .005 && hash2(x, y, seed + 71) < .08 + .87 * wetK) { R.marsh[i] = 1; continue; }
       if (R.elev[i] > .3 || wetK <= 0) continue; let water = 9;
       for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (R.type[j]) water = Math.min(water, Math.max(Math.abs(dx), Math.abs(dy))); }
       if (water <= 2 && fbm(x / 6, y / 6, seed + 72, 3) > 1.02 - .5 * wetK - (water === 1 ? .08 : 0)) R.marsh[i] = 1; } }
+  if (cell.desert > .5) for (let i = 0; i < N; i++) if (R.type[i] === 0 && R.acc[i] < CFG.BROOK_ACC * 4) R.acc[i] = Math.min(R.acc[i], CFG.BROOK_ACC - 1); // in a desert small streams sink into the sand
   R.order = order;
+  lushInit(R, cell);
   // deposits and initial stores
-  const forestFrac = clamp(cell.forest + .15, .25, 1);
+  const forestFrac = clamp(cell.forest + .15, 0, 1), open = .3 * clamp(1 - cell.forest * 1.5, 0, 1);
   for (let i = 0; i < N; i++) {
     const x = i % S, y = (i / S) | 0, e = R.elev[i];
     R.airElev[((y / CFG.AIR) | 0) * AS + ((x / CFG.AIR) | 0)] += e / (CFG.AIR * CFG.AIR);
@@ -15302,11 +15323,11 @@ function makeRegion(planet, ci, opts = {}) {
     R.stone[i] = e > .72 ? 1 : 0;
     R.soilW[i] = CFG.SOIL_CAP * (R.marsh[i] ? 1 : .55); R.gw[i] = 260 + 200 * (1 - hill) + (R.marsh[i] ? 300 : 0);
     const meadow = fbm(x / 9, y / 9, seed + 99, 3);
-    const f = R.type[i] === 2 ? 0 : clamp((meadow - .28) * 2.2, 0, 1) * forestFrac * (1 - hill * .6) * treeLine(e) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
+    const f = R.type[i] === 2 ? 0 : Math.min(R.woodK[i], Math.max(clamp((meadow - .28 - open) * 2.2, 0, 1) * forestFrac, R.woodK[i] * Math.max(cell.desert, cell.tundra) * .9)) * (1 - hill * .6) * treeLine(e) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
     R.bioC[i] = CFG.FOREST_K * f * (.75 + .25 * hash2(x, y, seed));
     R.bioN[i] = R.bioC[i] * 1000 / CFG.CN_BIO;
     R.litC[i] = 1 + R.bioC[i] * .06; R.litN[i] = R.litC[i] * 1000 / 50;
-    R.somC[i] = (34 - hill * 16) * (.8 + .3 * f); R.somN[i] = R.somC[i] * 1000 / CFG.CN_SOM;
+    R.somC[i] = (34 - hill * 16) * (.8 + .3 * f) * (.25 + .75 * R.lush[i]); R.somN[i] = R.somC[i] * 1000 / CFG.CN_SOM;
     R.minN[i] = 35;
   }
   for (let i = 0; i < N; i++) { // clay on low ground beside rivers and coast
@@ -15334,6 +15355,19 @@ function makeRegion(planet, ci, opts = {}) {
   return R;
 }
 
+// What each tile can carry. lush: how much grass and herbs (0 bare sand, 1 as in any green land); woodK: how much of a full
+// forest. In forest country trees can stand anywhere; in grassland only in groves; in a desert only along the water,
+// and on the tundra a few small ones in the shelter of the valley.
+function lushInit(R, cell) {
+  const { S, N, seed } = R, D = new Uint8Array(N).fill(9), q = [], q1 = clamp(cell.forest * 1.5, 0, 1); R.lush = new Float32Array(N); R.woodK = new Float32Array(N);
+  for (let i = 0; i < N; i++) if (R.type[i] === 2 || R.marsh[i] || (R.type[i] === 0 && R.acc[i] >= CFG.BROOK_ACC)) { D[i] = 0; q.push(i); }
+  for (let h = 0; h < q.length; h++) { const i = q[h]; if (D[i] >= 5) continue; for (const j of nbrs8(R, i)) if (R.type[j] === 0 && D[j] > D[i] + 1) { D[j] = D[i] + 1; q.push(j); } }
+  for (let i = 0; i < N; i++) { if (R.type[i] === 1) continue; const x = i % S, y = (i / S) | 0, grove = fbm(x / 9, y / 9, seed + 99, 3), n = fbm(x / 4, y / 4, seed + 55, 2);
+    const near = clamp(1.25 - D[i] * .32 + (n - .5) * .9, 0, 1); // green along the water, with a ragged edge
+    R.lush[i] = 1 - cell.desert * (1 - Math.max(.05 + .12 * n, near)) - cell.tundra * .35;
+    const wood = Math.max(clamp((grove - .28 - (1 - q1) * .3) * 4, 0, 1) * clamp(cell.forest * 6, 0, 1), clamp((q1 - .6) / .3, 0, 1));
+    R.woodK[i] = Math.max(wood, cell.desert * near * clamp((n - .3) * 2.2, 0, .8), cell.tundra * near * near * clamp((n - .5) * 2, 0, .3)); }
+}
 function treeLine(e) { return clamp((1.22 - e) * 3.5, 0, 1); } // high on the mountains trees thin out, then give way to bare rock
 function nbrs8(R, i) { const S = R.S, x = i % S, y = (i / S) | 0, out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < S && ny < S) out.push(ny * S + nx); } return out; }
 const dist = (R, a, b) => Math.hypot(a % R.S - b % R.S, ((a / R.S) | 0) - ((b / R.S) | 0));
@@ -15493,7 +15527,7 @@ function stepDay(R, planet, spinup) {
   for (let i = 0; i < N; i++) {
     if (R.type[i] === 1) continue;
     const a = airOf(R, i), soil = R.soilW[i];
-    const wl = clamp(soil / (.4 * cap), 0, 1);
+    const lush = R.lush ? R.lush[i] : 1, wl = Math.max(clamp(soil / (.4 * cap), 0, 1), cl.desert ? cl.desert * .7 * lush : 0); // roots by a desert river reach its groundwater
     let g = 0;
     if (R.field[i]) {
       if (growing && R.cropC[i] < .9) {
@@ -15509,7 +15543,7 @@ function stepDay(R, planet, spinup) {
         R.cropC[i] = 0; R.cropN[i] = 0;
       }
     } else if (R.type[i] === 0 && !R.bld[i]) {
-      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * treeLine(R.elev[i]);
+      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * treeLine(R.elev[i]) * (R.woodK ? R.woodK[i] : 1);
       if (b < K) {
         let nb = 0; for (const j of [i - 1, i + 1, i - S, i + S]) if (j >= 0 && j < N) nb += R.bioC[j];
         const seedRain = .0006 + .004 * clamp(nb / (4 * CFG.FOREST_K), 0, 1);
@@ -15525,7 +15559,7 @@ function stepDay(R, planet, spinup) {
     }
     if (R.prehistory && R.type[i] === 0 && !R.field[i]) { // grasses and herbs on open ground
       const open = 1 - clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
-      if (growing && R.herbC[i] < 1.2) { let h = .006 * tl * wl * open * (1 - R.herbC[i] / 1.2) + .00005; const need = h * 1000 / 25, av = R.minN[i] * .2; if (need > av) h = av * 25 / 1000; R.herbC[i] += h; R.herbN[i] += h * 40; R.minN[i] -= h * 40; R.co2[a] -= h; }
+      if (growing && R.herbC[i] < 1.2 * lush) { let h = (.006 * tl * wl * open * (1 - R.herbC[i] / (1.2 * lush)) + .00005) * lush; const need = h * 1000 / 25, av = R.minN[i] * .2; if (need > av) h = av * 25 / 1000; R.herbC[i] += h; R.herbN[i] += h * 40; R.minN[i] -= h * 40; R.co2[a] -= h; }
       if (doy > 230 || T < 0) { const d = R.herbC[i] * .015, dn = R.herbN[i] * .015; R.herbC[i] -= d; R.herbN[i] -= dn; R.litC[i] += d; R.litN[i] += dn; }
     }
     R.fGrow[i] = g;
@@ -15735,7 +15769,7 @@ function spawnPred(R, kind, edge) {
 }
 function prehistoryInit(R) {
   const S = R.S;
-  for (let i = 0; i < R.N; i++) if (R.type[i] === 0) { const open = 1 - clamp(R.bioC[i] / CFG.FOREST_K, 0, 1); R.herbC[i] = .7 * open + .05; R.herbN[i] = R.herbC[i] * 40; }
+  for (let i = 0; i < R.N; i++) if (R.type[i] === 0) { const open = 1 - clamp(R.bioC[i] / CFG.FOREST_K, 0, 1); R.herbC[i] = (.7 * open + .05) * (R.lush ? R.lush[i] : 1); R.herbN[i] = R.herbC[i] * 40; }
   // flint nodules weather out of a few chalky hillsides
   // in two or three places (an outcrop), each a handful of tiles together, often far from the river
   const cand = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 0 && R.elev[i] > .5) cand.push([hash2(i, 11, R.seed), i]);
@@ -16099,7 +16133,7 @@ const FIBRE_PLANTS = {
   willow: { name: 'Willow withies', look: 'long whippy willow shoots', saw: 'They bend round a finger without breaking.', src: 'wet', t: [-4, 20], w: [.35, 1.3], fibre: .3, tough: .6, weave: 1, col: '#8a7a48' },
   dogbane: { name: 'Dogbane stems', look: 'red stems with milky sap', saw: 'When the stem dries, its skin cracks into fine strong strands.', src: 'open', t: [6, 24], w: [.2, .9], fibre: .75, tough: .75, col: '#9a5a40' },
   yucca: { name: 'Yucca leaves', look: 'stiff sword-shaped leaves with a sharp tip', saw: 'Beaten, the leaf falls apart into tough white threads.', src: 'open', t: [14, 40], w: [.1, .5], fibre: .7, tough: .75, col: '#7a9a6a' },
-  palm: { name: 'Palm leaves', look: 'long fronds of a palm', saw: 'They split into strips that bend and hold.', src: 'forest', t: [20, 40], w: [.5, 1.3], fibre: .4, tough: .5, weave: 1, col: '#7aa04a' },
+  palm: { name: 'Palm leaves', look: 'long fronds of a palm', saw: 'They split into strips that bend and hold.', src: 'forest', t: [18, 40], w: [.1, 1.3], fibre: .4, tough: .5, weave: 1, col: '#7aa04a' },
   cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
 };
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];
@@ -18212,6 +18246,7 @@ function woodMix(R, i) {
   WOOD_KEYS.forEach((k, n) => { const w = WOODS[k].where;
     let f = clamp((T - w.tmin + 3) / 6, 0, 1) * clamp((w.tmax + 3 - T) / 6, 0, 1); // can it live in this climate at all
     f *= (w.wet ? .35 + .65 * wet * w.wet + (1 - w.wet) * .65 : 1) * (w.hill ? .3 + .7 * hill : 1 - hill * .5) * (w.open ? .6 + .6 * edge : 1);
+    if (R.climate && R.climate.desert) f *= k === 'palm' ? 1 + 3 * R.climate.desert : k === 'fig' || k === 'willow' ? 1 : 1 - .85 * R.climate.desert; // an oasis: palms above all
     f *= .25 + 1.5 * fbm(x / 7, y / 7, s + n * 131, 2); // groves
     if (f > .03) { out.push([k, f]); tot += f; } });
   if (!out.length) out.push(['willow', 1]), tot = 1;
@@ -21161,11 +21196,9 @@ function drawPlanet() {
       if (Math.abs(lat) > .87) col = [232, 240, 244];
       else if (e <= .5) { const d = clamp((.5 - e) * 5, 0, 1); col = mix([52, 112, 160], [16, 44, 84], d); }
       else {
-        const T = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30, wet = .66 + .34 * Math.cos(lat * Math.PI * 3) + (fbm(x / 3, y / 3, planet.seed + 9, 3) - .5) * .5;
-        const f = clamp((wet - .3) * 1.3, 0, 1) * clamp((T + 4) / 10, 0, 1);
-        if (T < 0) col = [170, 178, 160];
-        else if (wet < .42) col = mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5);
-        else col = mix([150, 170, 90], [40, 104, 52], f); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
+        const L = landAt(x, y, planet.seed, e); // the same reckoning the regions are made from
+        col = mix(mix([150, 170, 90], [40, 104, 52], L.tree), mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5), L.desert);
+        col = mix(col, [170, 178, 160], L.tundra); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
       const sh = 1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4;
       const k = (py * IW + px) * 4; im.data[k] = col[0] * sh; im.data[k + 1] = col[1] * sh; im.data[k + 2] = col[2] * sh; im.data[k + 3] = 255;
     }
@@ -21196,6 +21229,9 @@ function climateWords(c) {
   const w = c.wet < .45 ? 'dry' : c.wet < .8 ? 'moderately wet' : 'wet';
   return `${t}, ${w}`;
 }
+function landWords(c) { // what the band will find on the ground, as the map shows it
+  return c.tundra > .5 ? 'Tundra: frozen moorland, hardly a tree' : c.desert > .5 ? 'Desert: bare sand, green only along the water' : c.desert > .15 || c.forest < .3 ? 'Grassland with scattered trees' : c.forest < .6 ? 'Open woodland' : c.temp > 20 && c.wet > .8 ? 'Rainforest' : 'Forest';
+}
 function planetInfo() {
   const c = planet.cells[R ? R.ci : (ui.hover >= 0 ? ui.hover : selCell)];
   let h = '';
@@ -21209,6 +21245,7 @@ function planetInfo() {
     if (!c.land || c.ice) h += `<h3 style="font-size:20px">${c.ice ? 'Ice sheet' : 'Open ocean'}</h3><p class="note">Nobody can settle here. Pick a land cell.</p>`;
     else {
       h += `<h3 style="color:var(--fire);font-size:20px">Region ${c.x},${c.y}</h3><p>${climateWords(c)} climate, ${c.coastal ? 'sea to the west' : 'inland'}.</p>`;
+      h += `<p><b>${landWords(c)}</b></p>`;
       h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Moisture ${fmt(Math.min(c.wet, 1) * 100)}% · Forest ${fmt(c.forest * 100)}%</p>`;
       h += wild.length ? `<div class="hearth"><small>Growing wild here</small>${wild.map(k => `<span><i class="gi gi-${k}" aria-hidden="true"></i>${esc(SRC_KINDS[k].name)}</span>`).join('')}</div>` : `<p class="note">Too cold for any plant that could become a crop. People here live from game, fish, roots and berries.</p>`;
       if (beasts.length) h += `<div class="hearth"><small>Animals that live here</small>${beasts.map(k => `<span>${aniImg(k, 'wild', 26)} ${ANIMALS[k].wildPl}</span>`).join('')}</div>`;
@@ -21291,6 +21328,9 @@ function groundCol(i, noShore) {
   if (R.field[i]) return [138, 102, 64];
   const m = clamp(R.soilW[i] / CFG.SOIL_CAP, 0, 1), herb = clamp(R.herbC[i] / 1.2, 0, 1), forest = clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
   let c = mix([176, 164, 102], [104, 146, 62], Math.max(herb, m * .75));
+  const cl = R.climate || {}, lush = R.lush ? R.lush[i] : 1;
+  if (cl.desert) c = mix(c, mix([216, 190, 130], [190, 150, 102], clamp((fbm(i % R.S / 6, ((i / R.S) | 0) / 6, R.seed + 61, 2) - .4) * 3, 0, 1)), cl.desert * clamp(1.15 - lush * 1.15, 0, 1)); // sand and stony ground
+  if (cl.tundra) c = mix(c, [146, 142, 104], cl.tundra * .65); // moss and lichen
   c = mix(c, [66, 96, 44], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.marsh && R.marsh[i]) c = mix(c, [78, 104, 72], .6); // a bog: dark, sodden, sedge and moss
@@ -21300,7 +21340,7 @@ function groundCol(i, noShore) {
   if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
   if (!noShore && nearSea(i)) c = mix(c, [214, 198, 146], .65);
   if (R.dug[i]) c = mix(c, [110, 80, 52], .5);
-  const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
+  const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55 + .3 * (cl.tundra || 0)); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
 }
 // ------------------------------------------------------------- water: sea, lakes, rivers, brooks and springs
@@ -21645,7 +21685,7 @@ function drawIso(now) {
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
   const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : () => false; // nothing of the meadow lies in the river
-  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round(10 + herb * 40);
+  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
   g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
   for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
     g.strokeStyle = dry ? (k % 3 ? '#b39a58' : '#9c8648') : (k % 3 ? 'rgba(70,110,40,.85)' : 'rgba(120,160,70,.85)'); g.beginPath(); g.moveTo(px, py); g.lineTo(px - hh * .35, py - hh); g.moveTo(px, py); g.lineTo(px + hh * .3, py - hh * .9); g.stroke(); }
@@ -21678,6 +21718,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
   if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
+  landDecor(g, i, x, y, cx, cy, z, wet);
   if (R.dug[i]) { const [px, py] = tp(cx, cy, z, .5, .5); g.fillStyle = '#3a2717'; g.beginPath(); g.ellipse(px, py, z * .38, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#5d4128'; g.beginPath(); g.ellipse(px, py - 2, z * .38, z * .12, 0, Math.PI, 0); g.fill(); }
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
   if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }
@@ -22547,7 +22588,7 @@ in vec3 p; uniform vec2 cam, size; uniform float z; out vec2 w;
 void main() { w = p.xy; vec2 s = vec2((p.x - p.y) * z, (p.x + p.y) * z * .5 - p.z * z * 2.4) - cam; gl_Position = vec4(s.x / size.x * 2. - 1., 1. - s.y / size.y * 2., 0., 1.); }`;
 const GND_FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-in vec2 w; out vec4 o; uniform sampler2D tH, tG, tS, tR; uniform sampler2D tM; uniform float z, S, seed, flow, ice, anim, T; uniform vec4 mk; uniform vec2 px2;
+in vec2 w; out vec4 o; uniform sampler2D tH, tG, tS, tR; uniform sampler2D tM; uniform float z, S, seed, flow, ice, anim, T, arid, cold; uniform vec4 mk; uniform vec2 px2;
 float hsh(ivec2 p, int s) { int h = p.x * 374761393 + p.y * 668265263 + (s + int(seed)) * 982451653; h = (h ^ int(uint(h) >> 13)) * 1274126177; return float(uint(h ^ int(uint(h) >> 16)) >> 8) / 16777216.; }
 float vn(vec2 p, int s) { vec2 f = floor(p), t = p - f; t = t * t * (3. - 2. * t); ivec2 i = ivec2(f); return mix(mix(hsh(i, s), hsh(i + ivec2(1, 0), s), t.x), mix(hsh(i + ivec2(0, 1), s), hsh(i + ivec2(1, 1), s), t.x), t.y); }
 float nz(vec2 p, int s, int oct) { float t = 0., a = .5, n = 0.; for (int k = 0; k < oct; k++) { t += a * vn(p, s + k * 17); n += a; a *= .5; p = p * 2. + 3.7; } return t / n - .5; }
@@ -22580,7 +22621,9 @@ void main() {
     if (mv) { o = vec4(clamp(c, 0., 255.) / 255., 1.) * (1. - cover) * smoothstep(.5, .49, L); return; }
   } else {
     vec2 wa = u + vec2(nz(u * .9, 1, 3), nz(u * .9, 3, 3)) * 1.5 + vec2(nz(u * 4., 2, 2), nz(u * 4., 4, 2)) * .5; c = soft(tG, clamp(wa, vec2(0.), vec2(S - .01)), vec3(214., 198., 146.));
-    float big = nz(u * .28, 10, 3); c = mix(c, mix(c, big > 0. ? vec3(186., 170., 104.) : vec3(78., 112., 54.), .8), min(.36, abs(big) * 1.6) * (1. - K(150., 215., min(c.r, c.b)))); // dry and lush stretches, but snow stays white
+    float big = nz(u * .28, 10, 3); vec3 da = mix(vec3(186., 170., 104.), vec3(206., 172., 112.), arid), lu = mix(vec3(78., 112., 54.), vec3(228., 204., 146.), arid); da = mix(da, vec3(172., 164., 134.), cold); lu = mix(lu, vec3(120., 122., 82.), cold);
+    c = mix(c, mix(c, big > 0. ? da : lu, .8), min(.36, abs(big) * 1.6) * (1. - K(150., 215., min(c.r, c.b)))); // dry and lush stretches, but snow stays white
+    float sand = arid * K(30., 75., c.r - c.b) * K(0., 16., c.r - c.g); if (sand > 0.) { float rp = sin((u.x * .8 + u.y * .35 + nz(u * .7, 60, 2) * 1.8) * 17.); c *= 1. + rp * .05 * sand * K(16., 40., z) * K(-.1, .15, nz(u * .22, 61, 2)); } // the wind draws ripples in the sand
     float l = tanh((-sl.x * 16. - sl.y * 6.) * 1.25) * .27; c *= 1. + l * (l < 0. ? vec3(1.1, 1., .82) : vec3(1.05, 1., .85));
     c *= 1. + (nz(u * 6., 11, 2) * .17 + nz(u * 23., 12, 2) * .1 * K(30., 70., z)) * det;
     if (shore) { float b = clamp(1. - (L - .5) / .33 + nz(u * 2., 14, 2) * .5, 0., 1.); c = mix(c, mix(vec3(226., 208., 156.), vec3(228., 232., 232.), ice), min(.9, b * 1.25)); if (L < .535) c = mix(c, vec3(168., 148., 108.), .6); }
@@ -22610,7 +22653,7 @@ function groundInit() {
   try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true }); if (!gl) throw 0;
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, GND_VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, GND_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); gl.useProgram(P);
-    GND.u = {}; for (const n of ['cam', 'size', 'z', 'S', 'seed', 'flow', 'ice', 'anim', 'T', 'mk', 'px2']) GND.u[n] = gl.getUniformLocation(P, n);
+    GND.u = {}; for (const n of ['cam', 'size', 'z', 'S', 'seed', 'flow', 'ice', 'anim', 'T', 'mk', 'px2', 'arid', 'cold']) GND.u[n] = gl.getUniformLocation(P, n);
     GND.tex = ['tH', 'tG', 'tS', 'tR', 'tM'].map((n, k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(gl.getUniformLocation(P, n), k); return t; });
     const loc = gl.getAttribLocation(P, 'p'); GND.vb = gl.createBuffer(); GND.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, GND.vb); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, GND.ib);
     GND.max = gl.getParameter(gl.MAX_TEXTURE_SIZE); GND.seed = -1; return GND.gl = gl; } catch (e) { GND.off = true; GND.err = String(e && e.message || e); return null; }
@@ -22630,7 +22673,7 @@ function drawGround(g, r) {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const t0 = performance.now(); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.SCISSOR_TEST); gl.uniform1f(U.anim, 0); gl.uniform1f(U.T, 0);
-  gl.uniform2f(U.cam, cam.x, cam.y); gl.uniform2f(U.size, r.width, r.height); gl.uniform1f(U.z, z); gl.uniform1f(U.S, S); gl.uniform1f(U.seed, R.seed % 9973); gl.uniform1f(U.flow, riverFlow()); gl.uniform1f(U.ice, frozen() ? 1 : 0);
+  gl.uniform2f(U.cam, cam.x, cam.y); gl.uniform2f(U.size, r.width, r.height); gl.uniform1f(U.z, z); gl.uniform1f(U.S, S); gl.uniform1f(U.seed, R.seed % 9973); gl.uniform1f(U.flow, riverFlow()); gl.uniform1f(U.ice, frozen() ? 1 : 0); gl.uniform1f(U.arid, R.climate && R.climate.desert || 0); gl.uniform1f(U.cold, R.climate && R.climate.tundra || 0);
   gl.drawElements(gl.TRIANGLES, GND.n, gl.UNSIGNED_SHORT, 0); if (gl.isContextLost()) return false;
   g.drawImage(cv, 0, 0, r.width, r.height); if (performance.now() - t0 > 90) GND.px = Math.max(6e5, (GND.px || 3.5e6) * .6); return true;
 }
@@ -22897,7 +22940,7 @@ function contactShade() { // the dark spot where a trunk meets the ground
 }
 // one tree stamped at (px, py): baked from 3D when there is one, else drawn. Also used for trees that are resource spots.
 function stampTree(g, sp, age, vr, px, py, z, sc) {
-  const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
+  const season = R.T < 0 && R.climate && R.climate.baseT < 4 ? 3 : seasonOf(R) /* in cold lands no leaves come out while it freezes */, snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
   if (bk) { const [im, d] = bk, hh = (L.shrub ? .42 + age * .07 : AGE_H[age] * L.h) * (L.shrub ? 1.1 : TREE_SCALE), f = hh * z * sc / d.ph, sw = L.shrub ? .26 : .12 + age * .05;
     const { crown, shade } = canopyLayers(im, bk[2]), breadth = vr & 2 ? .89 : 1.05, height = L.shrub ? 1 : [1.32, 1.14, 1, 1][age], w = im.naturalWidth * f * breadth, h = im.naturalHeight * f * height, left = -d.bx * f * breadth, top = -d.by * f * height, rad = z * sw * sc * 1.65;
     g.save(); g.translate(px, py);
@@ -22913,6 +22956,15 @@ function drawForest(g, i, x, y, cx, cy, z, bio, spot, clear) {
     .map(t => clear.some(([cu, cv, r]) => Math.hypot(t[0] - cu, t[1] - cv) < r * (t[0] + t[1] > cu + cv ? 3 : 1.6)) && t[3] > 1 ? [t[0], t[1], t[2], 1, t[4], t[5]] : t); // and only young growth at its edge
   if (z < 16) st = st.filter((t, n) => n % 2 === 0 || t[3] >= 2); // far away: fewer, so it stays light and readable
   for (const [u, v, sp, age, vr, sc] of st) { const [px, py] = footAt(x + u, y + v), k = sc * (z < 16 ? 1.15 : 1), L = TREE_LOOK[sp] || TREE_LOOK.oak, hh = (L.shrub ? .8 : AGE_H[age] * L.h * TREE_SCALE * 1.35) * z * k; stand(g, x + u + y + v, g => stampTree(g, sp, age, vr, px, py, z, k), px, py, hh * .55 + z * .1, hh); }
+}
+// what lies on the ground where no forest grows: thorn scrub and pebbles in the desert, cushions of moss and lichen on the tundra
+function landDecor(g, i, x, y, cx, cy, z, wet) {
+  const cl = R.climate || {}; if (z < 12 || !R.lush || !((cl.desert || 0) + (cl.tundra || 0) > .3)) return; const cold = cl.tundra > (cl.desert || 0), snow = R.T < 0;
+  if (!cold && R.lush[i] > .5) return;
+  for (let k = 0; k < (cold ? 6 : 4); k++) { if (hash2(x, y, k + 950) > (cold ? .6 : .34)) continue; const u = hash2(x, k, 951), v = hash2(y, k, 952); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), r = z * (.03 + .05 * hash2(x + k, y, 953)), c = hash2(y + k, x, 954);
+    if (cold) { g.fillStyle = 'rgba(40,40,24,.25)'; g.beginPath(); g.ellipse(px + r * .2, py + r * .25, r * 1.5, r * .75, 0, 0, 7); g.fill(); g.fillStyle = snow ? '#dfe5e6' : c < .3 ? '#a4552f' : c < .65 ? '#7d8246' : '#c3bf9c'; g.beginPath(); g.ellipse(px, py, r * 1.4, r * .65, 0, 0, 7); g.fill(); }
+    else if (c < .55) { g.fillStyle = 'rgba(70,48,20,.22)'; g.beginPath(); g.ellipse(px + r * .5, py + r * .15, r * 1.3, r * .5, 0, 0, 7); g.fill(); g.strokeStyle = c < .25 ? '#8a7a48' : '#77803f'; g.lineWidth = Math.max(1, z * .012); g.beginPath(); for (let q = 0; q < 7; q++) { const a = -Math.PI * (.12 + .76 * q / 6), l = r * (1.3 + .7 * hash2(q, x + k, 955)); g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(a) * l * .7, py + Math.sin(a) * l * .4, px + Math.cos(a) * l, py + Math.sin(a) * l); } g.stroke(); }
+    else { g.fillStyle = '#8f7650'; g.beginPath(); g.ellipse(px, py + r * .15, r * .8, r * .45, 0, 0, 7); g.fill(); g.fillStyle = '#c9ae80'; g.beginPath(); g.ellipse(px - r * .1, py, r * .65, r * .32, 0, 0, 7); g.fill(); } }
 }
 // the forest floor, drawn with the ground: leaf litter, moss, ferns and fallen trunks under the canopy
 function forestFloor(g, i, x, y, cx, cy, z) {
@@ -27036,7 +27088,7 @@ async function sgLoad(key) {
   try {
     const r = D.R, G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD;
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
-      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f); sgFill(r, f, new Set(G.base.R), 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
+      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (!r.woodK) for (const k of ['woodK', 'lush', 'climate.tree', 'climate.desert', 'climate.tundra']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ sgFill(r, f, had, 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
     planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after

@@ -214,7 +214,7 @@ function contactShade() { // the dark spot where a trunk meets the ground
 }
 // one tree stamped at (px, py): baked from 3D when there is one, else drawn. Also used for trees that are resource spots.
 function stampTree(g, sp, age, vr, px, py, z, sc) {
-  const season = seasonOf(R), snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
+  const season = R.T < 0 && R.climate && R.climate.baseT < 4 ? 3 : seasonOf(R) /* in cold lands no leaves come out while it freezes */, snow = R.T < 0 ? 1 : 0, bk = bakedTree(sp, age, vr, season, snow), L = TREE_LOOK[sp] || TREE_LOOK.oak;
   if (bk) { const [im, d] = bk, hh = (L.shrub ? .42 + age * .07 : AGE_H[age] * L.h) * (L.shrub ? 1.1 : TREE_SCALE), f = hh * z * sc / d.ph, sw = L.shrub ? .26 : .12 + age * .05;
     const { crown, shade } = canopyLayers(im, bk[2]), breadth = vr & 2 ? .89 : 1.05, height = L.shrub ? 1 : [1.32, 1.14, 1, 1][age], w = im.naturalWidth * f * breadth, h = im.naturalHeight * f * height, left = -d.bx * f * breadth, top = -d.by * f * height, rad = z * sw * sc * 1.65;
     g.save(); g.translate(px, py);
@@ -230,6 +230,15 @@ function drawForest(g, i, x, y, cx, cy, z, bio, spot, clear) {
     .map(t => clear.some(([cu, cv, r]) => Math.hypot(t[0] - cu, t[1] - cv) < r * (t[0] + t[1] > cu + cv ? 3 : 1.6)) && t[3] > 1 ? [t[0], t[1], t[2], 1, t[4], t[5]] : t); // and only young growth at its edge
   if (z < 16) st = st.filter((t, n) => n % 2 === 0 || t[3] >= 2); // far away: fewer, so it stays light and readable
   for (const [u, v, sp, age, vr, sc] of st) { const [px, py] = footAt(x + u, y + v), k = sc * (z < 16 ? 1.15 : 1), L = TREE_LOOK[sp] || TREE_LOOK.oak, hh = (L.shrub ? .8 : AGE_H[age] * L.h * TREE_SCALE * 1.35) * z * k; stand(g, x + u + y + v, g => stampTree(g, sp, age, vr, px, py, z, k), px, py, hh * .55 + z * .1, hh); }
+}
+// what lies on the ground where no forest grows: thorn scrub and pebbles in the desert, cushions of moss and lichen on the tundra
+function landDecor(g, i, x, y, cx, cy, z, wet) {
+  const cl = R.climate || {}; if (z < 12 || !R.lush || !((cl.desert || 0) + (cl.tundra || 0) > .3)) return; const cold = cl.tundra > (cl.desert || 0), snow = R.T < 0;
+  if (!cold && R.lush[i] > .5) return;
+  for (let k = 0; k < (cold ? 6 : 4); k++) { if (hash2(x, y, k + 950) > (cold ? .6 : .34)) continue; const u = hash2(x, k, 951), v = hash2(y, k, 952); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), r = z * (.03 + .05 * hash2(x + k, y, 953)), c = hash2(y + k, x, 954);
+    if (cold) { g.fillStyle = 'rgba(40,40,24,.25)'; g.beginPath(); g.ellipse(px + r * .2, py + r * .25, r * 1.5, r * .75, 0, 0, 7); g.fill(); g.fillStyle = snow ? '#dfe5e6' : c < .3 ? '#a4552f' : c < .65 ? '#7d8246' : '#c3bf9c'; g.beginPath(); g.ellipse(px, py, r * 1.4, r * .65, 0, 0, 7); g.fill(); }
+    else if (c < .55) { g.fillStyle = 'rgba(70,48,20,.22)'; g.beginPath(); g.ellipse(px + r * .5, py + r * .15, r * 1.3, r * .5, 0, 0, 7); g.fill(); g.strokeStyle = c < .25 ? '#8a7a48' : '#77803f'; g.lineWidth = Math.max(1, z * .012); g.beginPath(); for (let q = 0; q < 7; q++) { const a = -Math.PI * (.12 + .76 * q / 6), l = r * (1.3 + .7 * hash2(q, x + k, 955)); g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(a) * l * .7, py + Math.sin(a) * l * .4, px + Math.cos(a) * l, py + Math.sin(a) * l); } g.stroke(); }
+    else { g.fillStyle = '#8f7650'; g.beginPath(); g.ellipse(px, py + r * .15, r * .8, r * .45, 0, 0, 7); g.fill(); g.fillStyle = '#c9ae80'; g.beginPath(); g.ellipse(px - r * .1, py, r * .65, r * .32, 0, 0, 7); g.fill(); } }
 }
 // the forest floor, drawn with the ground: leaf litter, moss, ferns and fallen trunks under the canopy
 function forestFloor(g, i, x, y, cx, cy, z) {

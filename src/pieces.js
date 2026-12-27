@@ -18,6 +18,7 @@ function woodMix(R, i) {
   WOOD_KEYS.forEach((k, n) => { const w = WOODS[k].where;
     let f = clamp((T - w.tmin + 3) / 6, 0, 1) * clamp((w.tmax + 3 - T) / 6, 0, 1); // can it live in this climate at all
     f *= (w.wet ? .35 + .65 * wet * w.wet + (1 - w.wet) * .65 : 1) * (w.hill ? .3 + .7 * hill : 1 - hill * .5) * (w.open ? .6 + .6 * edge : 1);
+    if (R.climate && R.climate.desert) f *= k === 'palm' ? 1 + 3 * R.climate.desert : k === 'fig' || k === 'willow' ? 1 : 1 - .85 * R.climate.desert; // an oasis: palms above all
     f *= .25 + 1.5 * fbm(x / 7, y / 7, s + n * 131, 2); // groves
     if (f > .03) { out.push([k, f]); tot += f; } });
   if (!out.length) out.push(['willow', 1]), tot = 1;

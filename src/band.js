@@ -68,7 +68,7 @@ const FIBRE_PLANTS = {
   willow: { name: 'Willow withies', look: 'long whippy willow shoots', saw: 'They bend round a finger without breaking.', src: 'wet', t: [-4, 20], w: [.35, 1.3], fibre: .3, tough: .6, weave: 1, col: '#8a7a48' },
   dogbane: { name: 'Dogbane stems', look: 'red stems with milky sap', saw: 'When the stem dries, its skin cracks into fine strong strands.', src: 'open', t: [6, 24], w: [.2, .9], fibre: .75, tough: .75, col: '#9a5a40' },
   yucca: { name: 'Yucca leaves', look: 'stiff sword-shaped leaves with a sharp tip', saw: 'Beaten, the leaf falls apart into tough white threads.', src: 'open', t: [14, 40], w: [.1, .5], fibre: .7, tough: .75, col: '#7a9a6a' },
-  palm: { name: 'Palm leaves', look: 'long fronds of a palm', saw: 'They split into strips that bend and hold.', src: 'forest', t: [20, 40], w: [.5, 1.3], fibre: .4, tough: .5, weave: 1, col: '#7aa04a' },
+  palm: { name: 'Palm leaves', look: 'long fronds of a palm', saw: 'They split into strips that bend and hold.', src: 'forest', t: [18, 40], w: [.1, 1.3], fibre: .4, tough: .5, weave: 1, col: '#7aa04a' },
   cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
 };
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];

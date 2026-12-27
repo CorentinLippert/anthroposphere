@@ -51,7 +51,7 @@ in vec3 p; uniform vec2 cam, size; uniform float z; out vec2 w;
 void main() { w = p.xy; vec2 s = vec2((p.x - p.y) * z, (p.x + p.y) * z * .5 - p.z * z * 2.4) - cam; gl_Position = vec4(s.x / size.x * 2. - 1., 1. - s.y / size.y * 2., 0., 1.); }`;
 const GND_FS = `#version 300 es
 precision highp float; precision highp int; precision highp sampler2D;
-in vec2 w; out vec4 o; uniform sampler2D tH, tG, tS, tR; uniform sampler2D tM; uniform float z, S, seed, flow, ice, anim, T; uniform vec4 mk; uniform vec2 px2;
+in vec2 w; out vec4 o; uniform sampler2D tH, tG, tS, tR; uniform sampler2D tM; uniform float z, S, seed, flow, ice, anim, T, arid, cold; uniform vec4 mk; uniform vec2 px2;
 float hsh(ivec2 p, int s) { int h = p.x * 374761393 + p.y * 668265263 + (s + int(seed)) * 982451653; h = (h ^ int(uint(h) >> 13)) * 1274126177; return float(uint(h ^ int(uint(h) >> 16)) >> 8) / 16777216.; }
 float vn(vec2 p, int s) { vec2 f = floor(p), t = p - f; t = t * t * (3. - 2. * t); ivec2 i = ivec2(f); return mix(mix(hsh(i, s), hsh(i + ivec2(1, 0), s), t.x), mix(hsh(i + ivec2(0, 1), s), hsh(i + ivec2(1, 1), s), t.x), t.y); }
 float nz(vec2 p, int s, int oct) { float t = 0., a = .5, n = 0.; for (int k = 0; k < oct; k++) { t += a * vn(p, s + k * 17); n += a; a *= .5; p = p * 2. + 3.7; } return t / n - .5; }
@@ -84,7 +84,9 @@ void main() {
     if (mv) { o = vec4(clamp(c, 0., 255.) / 255., 1.) * (1. - cover) * smoothstep(.5, .49, L); return; }
   } else {
     vec2 wa = u + vec2(nz(u * .9, 1, 3), nz(u * .9, 3, 3)) * 1.5 + vec2(nz(u * 4., 2, 2), nz(u * 4., 4, 2)) * .5; c = soft(tG, clamp(wa, vec2(0.), vec2(S - .01)), vec3(214., 198., 146.));
-    float big = nz(u * .28, 10, 3); c = mix(c, mix(c, big > 0. ? vec3(186., 170., 104.) : vec3(78., 112., 54.), .8), min(.36, abs(big) * 1.6) * (1. - K(150., 215., min(c.r, c.b)))); // dry and lush stretches, but snow stays white
+    float big = nz(u * .28, 10, 3); vec3 da = mix(vec3(186., 170., 104.), vec3(206., 172., 112.), arid), lu = mix(vec3(78., 112., 54.), vec3(228., 204., 146.), arid); da = mix(da, vec3(172., 164., 134.), cold); lu = mix(lu, vec3(120., 122., 82.), cold);
+    c = mix(c, mix(c, big > 0. ? da : lu, .8), min(.36, abs(big) * 1.6) * (1. - K(150., 215., min(c.r, c.b)))); // dry and lush stretches, but snow stays white
+    float sand = arid * K(30., 75., c.r - c.b) * K(0., 16., c.r - c.g); if (sand > 0.) { float rp = sin((u.x * .8 + u.y * .35 + nz(u * .7, 60, 2) * 1.8) * 17.); c *= 1. + rp * .05 * sand * K(16., 40., z) * K(-.1, .15, nz(u * .22, 61, 2)); } // the wind draws ripples in the sand
     float l = tanh((-sl.x * 16. - sl.y * 6.) * 1.25) * .27; c *= 1. + l * (l < 0. ? vec3(1.1, 1., .82) : vec3(1.05, 1., .85));
     c *= 1. + (nz(u * 6., 11, 2) * .17 + nz(u * 23., 12, 2) * .1 * K(30., 70., z)) * det;
     if (shore) { float b = clamp(1. - (L - .5) / .33 + nz(u * 2., 14, 2) * .5, 0., 1.); c = mix(c, mix(vec3(226., 208., 156.), vec3(228., 232., 232.), ice), min(.9, b * 1.25)); if (L < .535) c = mix(c, vec3(168., 148., 108.), .6); }
@@ -114,7 +116,7 @@ function groundInit() {
   try { const cv = document.createElement('canvas'), gl = cv.getContext('webgl2', { alpha: true, antialias: false, depth: false, premultipliedAlpha: true }); if (!gl) throw 0;
     const sh = (t, src) => { const s = gl.createShader(t); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; };
     const P = gl.createProgram(); gl.attachShader(P, sh(gl.VERTEX_SHADER, GND_VS)); gl.attachShader(P, sh(gl.FRAGMENT_SHADER, GND_FS)); gl.linkProgram(P); if (!gl.getProgramParameter(P, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(P)); gl.useProgram(P);
-    GND.u = {}; for (const n of ['cam', 'size', 'z', 'S', 'seed', 'flow', 'ice', 'anim', 'T', 'mk', 'px2']) GND.u[n] = gl.getUniformLocation(P, n);
+    GND.u = {}; for (const n of ['cam', 'size', 'z', 'S', 'seed', 'flow', 'ice', 'anim', 'T', 'mk', 'px2', 'arid', 'cold']) GND.u[n] = gl.getUniformLocation(P, n);
     GND.tex = ['tH', 'tG', 'tS', 'tR', 'tM'].map((n, k) => { const t = gl.createTexture(); gl.activeTexture(gl.TEXTURE0 + k); gl.bindTexture(gl.TEXTURE_2D, t); for (const q of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, q, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE); gl.uniform1i(gl.getUniformLocation(P, n), k); return t; });
     const loc = gl.getAttribLocation(P, 'p'); GND.vb = gl.createBuffer(); GND.ib = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, GND.vb); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 3, gl.FLOAT, false, 0, 0); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, GND.ib);
     GND.max = gl.getParameter(gl.MAX_TEXTURE_SIZE); GND.seed = -1; return GND.gl = gl; } catch (e) { GND.off = true; GND.err = String(e && e.message || e); return null; }
@@ -134,7 +136,7 @@ function drawGround(g, r) {
   if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
   const t0 = performance.now(); gl.disable(gl.SCISSOR_TEST); gl.viewport(0, 0, w, h); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
   gl.disable(gl.SCISSOR_TEST); gl.uniform1f(U.anim, 0); gl.uniform1f(U.T, 0);
-  gl.uniform2f(U.cam, cam.x, cam.y); gl.uniform2f(U.size, r.width, r.height); gl.uniform1f(U.z, z); gl.uniform1f(U.S, S); gl.uniform1f(U.seed, R.seed % 9973); gl.uniform1f(U.flow, riverFlow()); gl.uniform1f(U.ice, frozen() ? 1 : 0);
+  gl.uniform2f(U.cam, cam.x, cam.y); gl.uniform2f(U.size, r.width, r.height); gl.uniform1f(U.z, z); gl.uniform1f(U.S, S); gl.uniform1f(U.seed, R.seed % 9973); gl.uniform1f(U.flow, riverFlow()); gl.uniform1f(U.ice, frozen() ? 1 : 0); gl.uniform1f(U.arid, R.climate && R.climate.desert || 0); gl.uniform1f(U.cold, R.climate && R.climate.tundra || 0);
   gl.drawElements(gl.TRIANGLES, GND.n, gl.UNSIGNED_SHORT, 0); if (gl.isContextLost()) return false;
   g.drawImage(cv, 0, 0, r.width, r.height); if (performance.now() - t0 > 90) GND.px = Math.max(6e5, (GND.px || 3.5e6) * .6); return true;
 }
