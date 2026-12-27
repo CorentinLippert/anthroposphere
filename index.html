@@ -490,7 +490,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '8faccbd37fba';
+const BUILD = 'e10615b32a2a';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6620,7 +6620,8 @@ const I18N = {"fr":{
 "The covering": "La couverture",
 "Copied.": "Copié.",
 "The whole building is copied.": "Tout le bâtiment est copié.",
-"There is no room for it there.": "Il n'y a pas de place pour ça ici."
+"There is no room for it there.": "Il n'y a pas de place pour ça ici.",
+"· {} out with people": "· {} emportés par les gens"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -12751,7 +12752,8 @@ const I18N = {"fr":{
 "The covering": "De bedekking",
 "Copied.": "Gekopieerd.",
 "The whole building is copied.": "Het hele gebouw is gekopieerd.",
-"There is no room for it there.": "Daar is er geen plaats voor."
+"There is no room for it there.": "Daar is er geen plaats voor.",
+"· {} out with people": "· {} mee met de mensen"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -16903,7 +16905,7 @@ function bandStep(R, planet) {
   const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && p.ord.kind === 'build').length); // builders are at the shelter
   if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
-  const wearOut = (cap, users) => { const k = caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
+  const wearOut = (cap, users, one) => { const k = one || caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
     d.wear = (d.wear || 0) + u / usesOf(d.props); while (d.wear >= 1 && (b.items[k] || 0) > 0) { d.wear -= 1; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) { d.wear = 0; msg(R, `Your last ${d.name} broke after ${Math.round(d.used)} uses.`, 'warn'); } } };
   // --- water: fetched by hand from the nearest stream, bog pool or lake; a long walk for it costs the day's work
@@ -16914,7 +16916,7 @@ function bandStep(R, planet) {
   if (typeof trekStep === 'function') trekStep(R, b); // the band on the move to a new camp
   const onWay = !!b.trek, base = onWay ? trekTile(R, b) : b.camp; // on the way they only pick what grows beside the path
   // --- foraging: roots, berries, nuts and greens from the land around camp
-  const contain = 1 + (caps.contain || 0) / 120, digB = 1 + (caps.dig || 0) / 150;
+  const crew = bkCrew(b), gatherB = bkGather(b, crew), contain = k => bkFits(k) ? gatherB : bkTied(b) ? 1.25 : 1, digB = 1 + (caps.dig || 0) / 150;
   let seasonF = [.75, 1, 1.4, .6][s];
   for (const f of ['blueberry', 'browncap']) if (b.finds[f] && b.finds[f].known && FINDS[f].seasons.includes(s)) seasonF *= 1 + FINDS[f].bonus; // known good foods
   let forage = 0; const fk = {};
@@ -16925,7 +16927,7 @@ function bandStep(R, planet) {
   for (const fp of workersOf(b, 'forage')) {
     const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
     if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
-    let got = 0, want = .0013 * seasonF * contain * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
+    let got = 0, want = .0013 * seasonF * bkMore(fp && crew.get(fp.id)) * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
     if (mySpots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp (or in their own area)
       for (let t = 0; t < 6 && got < want && mySpots.length; t++) {
         const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
@@ -16952,7 +16954,8 @@ function bandStep(R, planet) {
     }
     forage += got;
   }
-  if (b.jobs.forage) { wearOut('dig', b.jobs.forage); wearOut('contain', b.jobs.forage); }
+  if (b.jobs.forage) { wearOut('dig', b.jobs.forage); }
+  if (!onWay) for (const c of crew.values()) wearOut('contain', 1, c.k); // each basket that goes along wears by itself
   for (const k in fk) { addFood(b, k, fk[k]); haulAdd(R, b, 'forage', 'food:' + k, fk[k]); } b.stats.food += forage;
   regrowPatches(R); // the wild food grows back with the seasons (roam.js)
   b.daysHere = (b.daysHere || 0) + 1; b.landLeft = landLeft(R, b.camp);
@@ -16994,7 +16997,7 @@ function bandStep(R, planet) {
     for (const k in b.wish) { const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue; const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why && !/within a day/.test(why)) continue;
       const [src] = matNear(R, A.c, k, A.r); if (src < 0) continue; let rate = g.rate * GATHER_PACE; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
       rate *= walkShare(R, b, src) * workerSkill(gp, k === 'log' || k === 'pole' ? 'wood' : 'gather') * waterF; if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
-      const labour = Math.min(gl, 1); gl -= labour; let got = takeFromWorld(R, k, src, Math.min(want, rate * labour * contain));
+      const labour = Math.min(gl, 1); gl -= labour; let got = takeFromWorld(R, k, src, Math.min(want, rate * labour * contain(k)));
       if (got > 0) { addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); b.known[k] = 1; } if (g.need) for (const c2 in g.need) wearOut(c2); break; } }
   for (const k in b.wish) {
     if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
@@ -17002,7 +17005,7 @@ function bandStep(R, planet) {
     let rate = g.rate * GATHER_PACE; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
     const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 4); rate *= waterF; // the further the nearest spot, the more of the day goes on walking and searching
     if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
-    const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain);
+    const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain(k));
     // take the carbon from the world store it really comes from
     got = takeFromWorld(R, k, src, got);
     if (got > 0) { addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); if (!b.known[k]) { b.known[k] = 1; } }
@@ -17513,7 +17516,7 @@ const USES = {
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
 const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve') return true; /* whoever has made one sees it */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && d.piece.vs && d.piece.vs.m === 'weave')) return true; /* woven to hold things */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },
@@ -18540,10 +18543,10 @@ function gatherOptions(R, b, i) {
     out.push({ k, known: ms >= 1, sample: !ms, why }); }
   return out;
 }
-function carryMult(b) { const c = b.caps || {}; return (c.contain || 0) >= 30 ? 2.5 : (hasCord(b) && knowsFlag(b, 'lash') ? 1.6 : 1); }
+function carryMult(b, p) { const c = p && bkOf(b, p); return Math.max(c ? 1 + 1.5 * Math.min(1, c.v / 60) : 1, bkTied(b) ? 1.6 : 1); } // their own basket (basket.js), or a tied bundle
 // one load: what a grown person holds in both arms. Dry grass weighs little but fills the arms; stones are the other way round.
 const ARMFUL = { stick: 6, pole: 2, log: 1, pebble: 4, flint: 3, grass: 5, bark: 6, reed: 6, clay: 2, resin: 3, seeds: 2 }, LONG = { stick: 1, pole: 1, log: 0 }; // LONG: too long for a basket, but it can be tied in a bundle
-function armful(b, k, p) { const m = LONG[k] == null ? carryMult(b) : LONG[k] ? Math.min(1.6, carryMult(b)) : 1; return Math.max(1, Math.round((ARMFUL[k] || 5) * m * (p ? strengthOf(p) * (.7 + .1 * aptScore(p, 'gather')) : 1))); }
+function armful(b, k, p) { const m = LONG[k] == null ? carryMult(b, p) : LONG[k] ? Math.min(1.6, carryMult(b)) : 1; return Math.max(1, Math.round((ARMFUL[k] || 5) * m * (p ? strengthOf(p) * (.7 + .1 * aptScore(p, 'gather')) : 1))); }
 // how much slower the picking goes without the right tool
 function handSlow(b, k) { const g = GATHER[k]; if (g && g.need) for (const c in g.need) if (((b.caps || {})[c] || 0) < g.need[c]) return g.slow || 0; return 1; }
 // somebody sent to gather puts one load down at camp. They go back and forth for a day, or until the spot is empty: false means they stop
@@ -19761,13 +19764,13 @@ function tqHas(b, t) { return tqMain(b, t).reduce((n, k) => n + (b.items[k] || 0
 // How many the band wants at camp right now. Nobody has to say so: the need decides. What a building, another method or something
 // new on the bench takes is worked out in supply.js; here it is the tools for the daily work, a small reserve where a workshop
 // stands, and, only if the player likes, a number of their own (t.keep) that is always kept at hand.
-const TQ_STORE = 3, TQ_HANDS = 4; // the reserve of a workshop; at most so many tools for one kind of work
-function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
+const TQ_STORE = 3, TQ_HANDS = 4, TQ_ARMS = 6; // the reserve of a workshop; at most so many tools for one kind of work, and so many baskets
+function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage + J.gather, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0;
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
     if ((b.techs || []).some(q => q !== t && tqAccepted(q) && tqKnowers(b, q).length && supTech(b, q).prods.slice(-1).some(p => (p.caps[c] || 0) > v || (p.caps[c] === v && q.id < t.id)))) continue; // a better way is known: that one is used
-    let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(TQ_HANDS, U[c]) - have); }
+    let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(c === 'contain' ? TQ_ARMS : TQ_HANDS, U[c]) - have); }
   return n; }
 function tqReserve(b, t) { const L = b.shelters || []; if (!L.some(s => s.here && !s.isNew && (s.fits || []).length)) return 0; const m = tqMain(b, t)[0], k = m && b.designs[m] && thingKind('u:' + thingUse(b, m)), c = m && b.designs[m] && b.designs[m].props.cls;
   const want = c === 'clay' ? 'pots' : c === 'hide' ? 'hides' : k === 'weapon' ? 'hunt' : 'make'; return L.some(s => { const o = shopRoles(b, s); return o[want] > 0 || o.make > 0; }) ? TQ_STORE : 0; }
@@ -19896,6 +19899,30 @@ function vsCheck(q) { const num = (v, lo, hi) => typeof v === 'number' && isFini
   let top = 0; const prof = []; for (const p of q.prof) { if (!Array.isArray(p) || !num(p[0], .5, VS.r) || !num(p[1], top, VS.h)) return null; top = p[1]; prof.push([p[0], p[1]]); } if (top < 1.5) return null;
   const ink = []; for (const k of Array.isArray(q.ink) ? q.ink.slice(0, VS.inks) : []) { if (!k || !Object.prototype.hasOwnProperty.call(VS_INK, k.c) || !num(k.n, 1, 12) || !Array.isArray(k.pts) || !k.pts.length || k.pts.length > VS.pts || !k.pts.every(p => Array.isArray(p) && num(p[0], -20, 20) && num(p[1], 0, 1))) return null; ink.push({ c: k.c, n: Math.round(k.n), pts: k.pts.map(p => [p[0], p[1]]) }); }
   return vsGesture({ m: q.m, src: q.src, fin: q.fin === 1 ? 1 : 0, prof, ink }, q.x, q.y); }
+// ---------------------------------------------------------------- the baskets go along
+// A basket is only worth something in somebody's hands. Whoever goes out for food or materials takes a free one from
+// camp, the best first, and brings it back full: more comes home with them, and only with them. There is nothing to wear on
+// the back yet, so everything is carried as it is: in the arms, on the hip or on the head. Pots stay at camp, they are heavy.
+const BK = { min: 15, litre: .65 }; // at least so good at holding things to be worth taking; kg a litre of basket lets one carry beyond bare hands
+const bkGood = (b, k) => { const P = (b.designs[k] || {}).props || {}, v = (P.caps || {}).contain || 0; return P.cls !== 'clay' && v >= BK.min ? v : 0; };
+const bkWay = (b, k) => (b.designs[k].props || {}).scraped ? 'bag' : 'basket';
+const bkFits = k => LONG[k] == null; // branches and poles stick out of every basket
+// every single basket and bag the band owns, the best first
+function bkAll(b) { const L = []; if (!knowsUse(b, 'contain')) return L; for (const k in b.designs) { const v = bkGood(b, k); if (v) for (let n = Math.floor((b.items[k] || 0) + 1e-6); n > 0 && L.length < 40; n--) L.push({ k, v }); } return L.sort((x, y) => y.v - x.v || (x.k < y.k ? -1 : 1)); }
+// who has which: those sent out by the player first, then who looks for food, then who gathers. Map: person's id -> { k, v }
+function bkCrew(b) { const M = new Map(), L = bkAll(b); if (!L.length) return M; const at = p => p.age < 12 ? 0 : p.role === 'order' ? p.ord && p.ord.kind === 'gather' && p.ord.mat && bkFits(p.ord.mat) ? 3 : 0 : p.role === 'forage' ? 2 : p.role === 'gather' ? 1 : 0;
+  for (const p of b.people.filter(at).sort((x, y) => at(y) - at(x) || x.id - y.id)) { if (!L.length) break; M.set(p.id, L.shift()); } return M; }
+const bkOf = (b, p) => bkCrew(b).get(p.id) || null;
+const bkTied = b => !!hasCord(b) && knowsFlag(b, 'lash');
+// how much more comes home than in bare arms, for one person at the daily work
+const bkMore = c => 1 + (c ? c.v : 0) / 120;
+// the same for the gatherers together: some may have to go without
+function bkGather(b, crew) { const L = b.people.filter(p => p.role === 'gather' && p.age >= 12); return L.length ? L.reduce((a, p) => a + bkMore(crew.get(p.id)), 0) / L.length : 1; }
+// kg one grown person moves camp with, in this very basket
+function bkLoad(b, k) { const l = b.designs[k].props.litres; return bkWay(b, k) === 'bag' ? LOAD.bag : l == null ? LOAD.basket : Math.min(LOAD.basket, LOAD.hands + l * BK.litre); }
+// what this person carries things in right now: v.bk is the basket they took when they left camp
+function carryWay(b, p) { const k = p && p.v && p.v.bk; return k && b.designs[k] ? bkWay(b, k) : bkTied(b) ? 'bundle' : 'hands'; }
+if (typeof module !== 'undefined') module.exports = { bkAll, bkCrew, bkOf, bkMore, bkGather, bkLoad, carryWay };
 // ---------------------------------------------------------------- noticing something new
 // Two ways lead to the things that no recipe hands out: music, medicine, beads, hotter fires.
 // 1. At the bench: whoever tries a method notices what really happened in it. tech.js marks the moment (r.sg: a beat that keeps
@@ -21282,9 +21309,9 @@ function strengthOf(p) { return (p.age < 6 ? 0 : p.age < 12 ? .35 : p.age < 16 ?
 // everyone with what they carry things in: the baskets and bags the band owns go to the strongest, the rest tie bundles or use their hands
 function carriers(b) {
   const L = b.people.map(p => ({ p, s: strengthOf(p) })).sort((x, y) => y.s - x.s || x.p.id - y.p.id), gear = [];
-  for (const k in b.designs) { const d = b.designs[k]; if (d.props && d.props.caps && (d.props.caps.contain || 0) >= 30) for (let n = Math.floor(b.items[k] || 0); n > 0 && gear.length < L.length; n--) gear.push(d.props.scraped ? 'bag' : 'basket'); }
-  gear.sort((x, y) => LOAD[y] - LOAD[x]); const tied = !!hasCord(b) && knowsFlag(b, 'lash'); let hides = knowsUse(b, 'contain') ? Math.floor(b.items.hide || 0) : 0; // a hide gathered up by its corners is a bundle too
-  return L.map(({ p, s }) => { const way = s <= 0 ? 'none' : gear.length ? gear.shift() : tied || hides-- > 0 ? 'bundle' : 'hands'; return { p, s, way, cap: s * (LOAD[way] || 0), kg: 0, it: {} }; });
+  const tied = bkTied(b), least = tied ? LOAD.bundle : LOAD.hands; for (const { k } of bkAll(b)) { const cap = bkLoad(b, k); if (cap > least && gear.length < L.length) gear.push({ k, cap, way: bkWay(b, k) }); } // each basket holds what it holds: one smaller than a bundle stays with the goods
+  gear.sort((x, y) => y.cap - x.cap); let hides = knowsUse(b, 'contain') ? Math.floor(b.items.hide || 0) : 0; // a hide gathered up by its corners is a bundle too
+  return L.map(({ p, s }) => { const way = s <= 0 ? 'none' : gear.length ? gear[0].way : tied || hides-- > 0 ? 'bundle' : 'hands', G = s > 0 && gear.length ? gear.shift() : null; return { p, s, way, bk: G && G.k, cap: s * (G ? G.cap : LOAD[way] || 0), kg: 0, it: {} }; });
 }
 // what goes first when nobody says otherwise: food for the way, tools, wood to keep the embers alive, light and useful things, then the heavy rest
 const PACK_ORDER = ['cord', 'grass', 'sinew', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
@@ -23301,7 +23328,7 @@ function stepPeople(dt) {
     if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
     const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
     const walk = WALK * rush * (.9 + hash2(p.id, 28, 1) * .2); // everybody has a pace of their own
-    v.t -= dt * rush;
+    v.t -= dt * rush; bkTake(b, p);
     if (moving) v.mv = v.up = false; // mv: really walking this moment; up: getting to their feet first
     const goRaw = (gx, gy, sp) => { if (Math.hypot(gx - v.x, gy - v.y) < .05) return true; if (!(sp > 0)) return false; if (v.sitA > 0) { v.sitA -= dt * rush / SIT_T; v.up = true; return false; }
       const [cx, cy] = b.trek || inWay(b, v.x, v.y) && inWay(b, gx, gy) ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), [tx, ty] = b.trek ? [gx, gy] : goRound(b, v, cx, cy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
@@ -23353,7 +23380,6 @@ function bucketPeople() {
   for (const p of b.people) { if (!p.v) continue; const x = clamp(Math.floor(p.v.x), 0, R.S - 1), y = clamp(Math.floor(p.v.y), 0, R.S - 1), i = y * R.S + x; if (!m.has(i)) m.set(i, []); m.get(i).push(p); }
   b._buckets = m; b._anis = bucketAnimals();
 }
-function carryWay(b) { const c = b.caps || {}; if ((c.contain || 0) >= 30) { const d = b.designs[c.src && c.src.contain]; return d && d.props.scraped ? 'bag' : 'basket'; } return hasCord(b) && knowsFlag(b, 'lash') ? 'bundle' : 'hands'; }
 // Pictures of the band: bakedwalkers.js (tools/bake-walkers), one sheet per body and clothing; each skin tone gets a tinted copy
 const WALKS = new Map(), SKIN_LIT = [1.22, 1.06, 1.36, .94];
 function walkSheet(p, L) {
@@ -23376,8 +23402,8 @@ function drawPerson(g, p, t) {
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // the picture for this moment, and where its hands, shoulders and head are
-  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b) : null, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : '#6f8a3a';
-  const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0;
+  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b, p) : null, hasBk = way === 'basket' || !way && !b.trek && v.bk && bkWay(b, v.bk) === 'basket', bkK = v.carry === 'trek' ? v.tbk : v.bk, hold = way === 'basket' ? bkHold(bkK) : null, what = v.carry === 'gather' && p.fetch, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : bkFood(b);
+  const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || way === 'bundle' || way === 'bag' || hold === 'arms' || hold === 'hip' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0;
   if (pose === 'walk' || pose === 'run') fr = (full ? 'hold' : 'walk') + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4;
   else if (pose === 'crouch') fr = 'benda'; else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
   else if (pose === 'heave' || pose === 'reach') { fr = 'push'; bob = Math.sin(tt * 3) * s * .04; } else if (pose === 'throw' || pose === 'spear') fr = two('throw', (tt * .7) % 1 > .72);
@@ -23386,13 +23412,7 @@ function drawPerson(g, p, t) {
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px + (sit ? s * .4 * d : 0), py, s * (sit ? 1 : .7), s * (sit ? .36 : .26), 0, 0, 7); g.fill();
   g.lineCap = 'round'; g.lineJoin = 'round'; const limb = (x1, y1, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
   const S = walkSheet(p, L), F = S.f[fr], q = s * 1.98 / BAKED_WALK.u, X = n => px + F[n] * q * d, Y = n => py + bob + F[n + 1] * q, fx2 = X(6), fy2 = Y(6), bx2 = X(8), by2 = Y(8), shX = X(10), shY = Y(10), hx = X(12), hy = Y(12);
-  // what they bring home: in their arms at first; a tied bundle once there is cord; a basket or bag once something holds things
-  if (way === 'basket' || way === 'bag') { const o = s * .12 * d; g.fillStyle = way === 'basket' ? '#b89a5a' : '#8a6040'; g.beginPath(); g.moveTo(shX - s * .1 * d - o, shY - s * .05); g.lineTo(shX - s * .85 * d - o, shY - s * .05); g.lineTo(shX - s * .75 * d - o, shY + s * .8); g.lineTo(shX - s * .2 * d - o, shY + s * .8); g.closePath(); g.fill();
-    if (way === 'basket') { g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = .8; for (let n = 1; n < 4; n++) { g.beginPath(); g.moveTo(shX - s * .22 * d - o, shY + n * s * .2); g.lineTo(shX - s * .82 * d - o, shY + n * s * .2); g.stroke(); } }
-    g.fillStyle = ccol; g.beginPath(); g.ellipse(shX - s * .5 * d - o, shY - s * .05, s * .34, s * .14, 0, 0, 7); g.fill(); }
-  else if (way === 'bundle') { g.fillStyle = ccol; g.beginPath(); g.ellipse(shX - s * .45 * d, shY - s * .05, s * .46, s * .24, -.4 * d, 0, 7); g.fill(); }
   if (S.im) { g.save(); g.translate(px, py + bob); g.scale(d * q, q); g.drawImage(S.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore(); }
-  if (way === 'bundle') limb(shX - s * .3 * d, shY - s * .1, shX + s * .12 * d, shY + s * .4, Math.max(.8, s * .07), '#d9c38a');
   if (L.ochre && z > 40) limb(hx + s * .02 * d, hy + s * .1, hx + s * .15 * d, hy + s * .12, Math.max(.8, s * .06), '#b3402a');
   if (p.str && z > 26) limb(hx - s * .12 * d, hy - s * .02, hx + s * .15 * d, hy - s * .02, Math.max(1, s * .09), p.col); // the paint of their people
   if (v.spear) strSpear(g, s, fx2, fy2, d, thr);
@@ -23400,7 +23420,13 @@ function drawPerson(g, p, t) {
   if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
   if (v.carry === 'trek' && CARRY_WAYS[way]) drawCarryGear(g, p, v, shX, shY, s);
   else if (v.carry === 'haul' || v.carry === 'trek' && way === 'hands') { const c = loadPic(v.tk), w = s * 2.3; g.drawImage(c, (fx2 + bx2) / 2 - w / 2, (fy2 + by2) / 2 - w * .62, w, w); }
-  else if (way === 'hands') { g.fillStyle = ccol; g.beginPath(); g.ellipse((fx2 + bx2) / 2, (fy2 + by2) / 2 - s * .05, s * .3, s * .22, 0, 0, 7); g.fill(); } // an armful held against the chest
+  else if (way === 'hands' || way === 'bundle') { const x = (fx2 + bx2) / 2, y = (fy2 + by2) / 2 - s * .05, w = s * 1.9; // an armful held against the chest, tied round once there is cord
+    if (what) g.drawImage(loadPic(what), x - w / 2, y - w * .55, w, w); else { g.fillStyle = ccol; g.beginPath(); g.ellipse(x, y, s * (way === 'bundle' ? .42 : .3), s * (way === 'bundle' ? .28 : .22), 0, 0, 7); g.fill(); }
+    if (way === 'bundle') limb(x, y - s * .26, x + s * .04 * d, y + s * .24, Math.max(.8, s * .07), '#d9c38a'); }
+  else if (way === 'bag') bkPouch(g, (fx2 + bx2) / 2, (fy2 + by2) / 2, s, ccol);
+  else if (hold) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; // the very basket they own, full: nothing hangs on their back
+    if (hold === 'head') bkDraw(g, bkK, X(12) - s * .04 * d, py + bob + F[5] * q + s * .2, s, 1, ccol); else if (hold === 'arms') bkDraw(g, bkK, (fx2 + bx2) / 2, (fy2 + by2) / 2 + H * .45, s, 1, ccol); else bkDraw(g, bkK, px + s * .52 * d, Y(8) + H * .7, s, 1, ccol, .1 * d); }
+  else if (hasBk) { if (v.st === 'work') bkDraw(g, bkK, px + s * 1.25 * d, py + s * .12, s, .5, p.role === 'forage' ? bkFood(b) : '#8a6a3c'); else if (!sit) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; bkDraw(g, bkK, bx2 + s * .05 * d, by2 + H * .9, s, 0, null, .16 * d); } } // empty in one hand on the way out, on the ground beside them at work
   const tw = Math.max(1.4, s * .1), toolK = p.role === 'hunt' ? (src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
   if (toolK && p.age >= 12 && !sit) {
     const dd = b.designs[toolK], ld = Math.hypot(fx2 - shX, fy2 - shY) || 1, ux = thr ? d * .97 : (fx2 - shX) / ld * .7 + .3 * d, uy = thr ? (fr === 'throwa' ? -.25 : .25) : (fy2 - shY) / ld;
@@ -23409,7 +23435,6 @@ function drawPerson(g, p, t) {
   }
   if (pose === 'knap' && Math.sin(tt * 7) > .9) { g.fillStyle = '#ffe9b0'; g.fillRect(fx2 + 2 * d, fy2 - 2, 1.5, 1.5); }
   if (pose === 'drill') limb(fx2 - s * .1 * d, fy2 - s * .6, fx2 + s * .1 * d, fy2 + s * .5, 1.5, '#8a5c33');
-  if (pose === 'bend' && v.st === 'work' && p.role === 'forage' && (caps.contain || 0) >= 20) { g.fillStyle = '#b8a26a'; g.fillRect(px - s * .9 * d - s * .3, py - s * .55, s * .6, s * .5); }
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 
@@ -24352,7 +24377,7 @@ const HEAP_FIRST = ['stick', 'pebble', 'grass', 'log', 'pole', 'food', 'flint', 
 // the things they made lie together on a mat: which, and how many of each
 const madeAll = b => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1).map(k => ({ k, n: Math.floor(b.items[k]) })).sort((x, y) => y.n - x.n);
 function madePic(b, k) { const M = ui.madePic = ui.madePic || new Map(), id = k + '|' + b.designs[k].name; if (!M.has(id)) M.set(id, iconCanvas(k, vsOf(k) ? 80 : 48)); return M.get(id); }
-function drawMade(g, n, px, py, z) { const b = R.band, L = madeAll(b), show = [], lv = n >= 13 ? 2 : n >= 5 ? 1 : 0, w = z * [.1, .14, .18][lv], s = z * .17; stampRes(g, 'h_mat_' + lv, px, py, z, 1.15);
+function drawMade(g, n, px, py, z) { const b = R.band, away = bkAway(b), L = madeAll(b).map(h => ({ k: h.k, n: h.n - (away[h.k] || 0) })), show = [], lv = n >= 13 ? 2 : n >= 5 ? 1 : 0, w = z * [.1, .14, .18][lv], s = z * .17; stampRes(g, 'h_mat_' + lv, px, py, z, 1.15);
   for (let r = 0; show.length < Math.min(9, n) && r < 9; r++) for (const h of L) if (h.n > r && show.length < 9) show.push(h.k); // some of everything
   show.map((k, i) => { const a = i * 2.4 + .6, r = Math.sqrt((i + .3) / show.length); return [k, Math.cos(a) * r * w, Math.sin(a) * r * w * .5]; }).sort((p, q) => p[2] - q[2]).forEach(([k, x, y]) => { const own = vsOf(k), q = own ? s * clamp(vsSize(own) / 17, .8, 1.9) : s; g.drawImage(madePic(b, k), px + x - q / 2, py + y - q * .7, q, q); }); } // drawn pots and baskets in their real proportion
 // one more than a moment ago: somebody just made it
@@ -24369,7 +24394,7 @@ const heapOwn = b => b.heapPos && b.heapPos.camp === b.camp ? Object.values(b.he
 function heapList(b) { const out = []; for (const k in b.items) { if (!RAW[k]) continue; const n = Math.floor(heapOf(b, k) + 1e-6); if (n >= 1) out.push({ k, n }); }
   const m = Math.floor(madeN(b) + 1e-6); if (m >= 1) out.push({ k: 'made', n: m }); const f = foodPortions(b); if (f > 0) out.push({ k: 'food', n: Math.round(f) }); return out; }
 function heapOut(b) { const inn = {}, rock = inCave(b); for (const p of keptSpots(b)) inn[p.f] = (inn[p.f] || 0) + p.n; return heapList(b).filter(h => !rock || !caveKeeps(h.k)).map(h => ({ k: h.k, n: Math.floor(h.n - (inn[h.k] || 0) + 1e-6) })).filter(h => h.n >= 1 || !inn[h.k]); } // what lies in a building is drawn there (camp.js); what lies in a cave is out of sight (cave.js)
-function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'made') return [w, String(h.n), madeAll(b).map(m => `${itemName(m.k)}: ${m.n}`).join(' · ')]; if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
+function heapWord(b, h) { const w = h.k === 'food' ? 'Food' : itemName(h.k); if (h.k === 'made') return [w, String(h.n), madeAll(b).map(m => `${itemName(m.k)}: ${m.n}`).join(' · ') + (bkAwayN(b) ? ` · ${bkAwayN(b)} out with people` : '')]; if (h.k === 'food') return [w, h.n < 1 ? 'less than one portion' : `${h.n} ${h.n === 1 ? 'portion' : 'portions'}`]; const out = FUELWOOD[h.k] ? woodWord(b, h.k, h.n) : h.k === 'grass' ? (hayRoom(R, b) >= h.n ? 'dry, under a roof' : 'in the open: rain makes it rot') : ''; return [w, `${h.n}${b.wish && b.wish[h.k] ? ` of the ${b.wish[h.k]} wanted` : ''}`, out]; }
 // which baked heap a material uses; whatever is not listed goes by its kind
 const HEAP_RES = { stick: 'stick', log: 'log', pole: 'pole', pebble: 'stone', flint: 'flint', grass: 'hay', reed: 'reed', cattail: 'reed', palm: 'reed', willow: 'willow', bark: 'bark', clay: 'clay', charcoal: 'coal', hide: 'hide', bone: 'bone', sinew: 'coil', cord: 'coil' };
 const FOOD_RES = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', meat: 'meat', fish: 'fish', beans: 'nuts', squash: 'squash', grain: 'grain', milk: 'other' };
@@ -24402,12 +24427,12 @@ function drawHeap(g, k, n, px, py, z, seed) { if (RESIM.ready || k === 'made') r
 const heapSeed = k => { const i = HEAP_FIRST.indexOf(k); return i >= 0 ? i * 13 : k.charCodeAt(0) * 13 + k.length; };
 // called by drawCamp: adds each heap to the list that is sorted back to front
 function campHeaps(b, P, z, add) { ui.heaps = []; madeFloat(b);
-  for (const { h, at } of heapPiles(b)) { const [u, v] = at; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, at, x: px, y: py, r: z * .24 }); drawHeap(g, h.k, h.n, px, py, z, b.camp + heapSeed(h.k));
-    if (z >= 70 && h.k !== 'food') { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(h.n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(h.n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(h.n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
+  for (const { h, at } of heapPiles(b)) { const [u, v] = at; add(u, v, g => { const [px, py] = P(u, v); ui.heaps.push({ h, at, x: px, y: py, r: z * .24 }); const n = h.k === 'made' ? Math.max(0, h.n - bkAwayN(b)) : h.n; drawHeap(g, h.k, n, px, py, z, b.camp + heapSeed(h.k));
+    if (z >= 70 && h.k !== 'food' && n > 0) { g.font = `600 ${Math.round(clamp(z * .1, 10, 14))}px Rubik, sans-serif`; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(12,18,14,.8)'; g.strokeText(String(n), px, py + z * .15); g.fillStyle = '#f3e6c4'; g.fillText(String(n), px, py + z * .15); g.textAlign = 'left'; if (wetShare(b, h.k) > .15) drawDrop(g, px + z * .05 + 4 + 4 * String(n).length, py + z * .12, clamp(z * .035, 3.5, 5)); } }); } }
 function heapAtScreen(mx, my) { if (cam.z < 26) return null; let best = null, bd = 1e9; for (const q of (R.band.trek ? [] : ui.heaps || []).concat(R.band.caches && R.band.caches.length ? ui.cacheHeaps || [] : [])) { const d = Math.hypot(mx - q.x, (my - q.y + cam.z * .05) * 1.4); if (d < q.r && d < bd) { bd = d; best = q; } } return best; }
 function heapTip(q) { const el = $('srcTip'), [w, n, x] = heapWord(R.band, q.h); el.innerHTML = `<b>${esc(w)}</b><small>${esc(n)}</small>${x ? `<br><small>${esc(x)}</small>` : ''}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
 // ---- "+3 dead branches" over the heap when someone puts their load down
-function carryHome(b, p) { const it = haulTake(b, p.role, p.role === 'hunt' ? null : k => k.startsWith('food:') ? LOAD[carryWay(b)] / PORTION[k.slice(5)] * PORTION_C : armful(b, k, p)); if (!it) return; let q = 0;
+function carryHome(b, p) { const it = haulTake(b, p.role, p.role === 'hunt' ? null : k => k.startsWith('food:') ? (carryWay(b, p) === 'hands' ? LOAD.hands : p.v.bk ? bkLoad(b, p.v.bk) : LOAD.bundle) / PORTION[k.slice(5)] * PORTION_C : armful(b, k, p)); if (!it) return; let q = 0;
   const food = Object.keys(it).filter(k => k.startsWith('food:')), L = Object.keys(it).filter(k => !k.startsWith('food:') && it[k] >= .5).map(k => [k, `+${Math.max(1, Math.round(it[k]))}`]);
   if (food.length) { const c = food.reduce((a, k) => a + it[k], 0) / (FOOD_PER_DAY * TICKS_PER_DAY); L.push([food.sort((a, c2) => it[c2] - it[a])[0], `+${c < 1 ? c.toFixed(1) : Math.round(c)}`]); }
   for (const [k, t] of L) floatOver(b, k, t, q++); }
@@ -25149,7 +25174,7 @@ function doingText(b, p) {
   return 'Resting at camp between trips';
 }
 function carryText(b, p) { const v = p.v || {}; if (!v.carry) return p.role === 'child' ? 'pebbles and sticks' : 'nothing';
-  const way = carryWay(b), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
+  const way = carryWay(b, p), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
   return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : `${what}, in a ${way}`; }
 // ---- the card
 // ---- work areas (Banished-style): the player gives one person a job and a stretch of land of their own
@@ -26342,6 +26367,27 @@ function vsInvite(card, b, t) { const L = vsMats(b, t), box = document.createEle
 // what the player can do next with something they shaped: try it for real, then go on with it
 function vsNext(t, ideal, known) { const p = known && ideal.prods[ideal.prods.length - 1], own = p && p.vs, tried = tqTriedN(t) >= t.steps.length; $('tqTry').classList.toggle('vsgo', !!own && !tried); const add = document.querySelector('#tqStrip .tqadd'); if (add) add.classList.toggle('vsgo', !!own && tried && p.mat === 'clay' && !p.fired); }
 if (window.__game) Object.assign(window.__game, { VU, vsOpen, vsApply, vsBar, vsGood: (...a) => vsGood(...a), vsFacts: (...a) => vsFacts(...a), vsSprite, tqSim: (...a) => tqSim(...a), tqTry: (...a) => tqTry(...a), tqCouncilTalk: (...a) => tqCouncilTalk(...a), tqGoal: (...a) => tqGoal(...a), iconCanvas, mfMethod: (...a) => mfMethod(...a), foodKeeping: (...a) => foodKeeping(...a) }); // for tests
+// ---------------------------------------------------------------- a basket in somebody's hands
+const BK_PLAIN = { mass: .6, vs: { m: 'weave', src: 'reed', fin: 0, ink: [], prof: Array.from({ length: VS.n }, (_, i) => [+(8.5 + 4.5 * i / (VS.n - 1)).toFixed(1), +(19 * i / (VS.n - 1)).toFixed(1)]) } }; // a basket nobody drew a shape for
+const bkPiece = k => { const p = k && vsOf(k); return p && p.vs.m === 'weave' ? p : BK_PLAIN; };
+// taken along when they leave camp, put back when they are home. Only those at work outside have one
+const BK_CM = .036; // of the person's size, for each cm: a good deal larger than life, as the heaps at camp are, so its shape can be seen
+const BK_OUT = { go: 1, work: 1, back: 1, ord: 1, oret: 1 };
+function bkTake(b, p) { const v = p.v; if (b.trek) return; const at = BK_OUT[v.st] && (p.role === 'forage' || p.role === 'gather' || p.role === 'order' && p.ord && p.ord.kind === 'gather'), what = p.role === 'order' ? p.ord && p.ord.mat : p.role === 'gather' ? p.fetch : null;
+  if (!at || what && !bkFits(what)) v.bk = v.bkOn = null; else { if (!v.bkOn) { v.bkOn = 1; const c = bkOf(b, p); v.bk = c && c.k; } if (v.bk && !(b.items[v.bk] >= 1)) v.bk = null; } }
+// how many of them are on their way with somebody, so the heap at camp shows the others
+function bkAway(b) { const n = {}; if (!b.trek) for (const p of b.people) if (p.v && p.v.bk) n[p.v.bk] = (n[p.v.bk] || 0) + 1; return n; }
+const bkAwayN = b => Object.values(bkAway(b)).reduce((a, n) => a + n, 0);
+// low and wide on the head, tall ones in both arms, the others on the hip
+function bkHold(k) { const P = bkPiece(k).vs.prof, d = 2 * Math.max(...P.map(q => q[0])), h = P[VS.n - 1][1]; return h < d * .62 ? 'head' : h > d * .95 || d > 30 ? 'arms' : 'hip'; }
+// the basket itself, its foot at x, y; fill 0..1 is how full it is. s: the size of the person, so both keep their proportion
+function bkDraw(g, k, x, y, s, fill, col, tilt) { const p = bkPiece(k), S = vsSprite(p, 1.2, .35), P = p.vs.prof, c = s * BK_CM, q = c / 1.2, r = P[VS.n - 1][0] * c, H = P[VS.n - 1][1] * Math.cos(.35) * c; g.save(); g.translate(x, y); if (tilt) g.rotate(tilt); g.drawImage(S.cv, -S.w / 2 * q, -S.up * q, S.w * q, S.h * q);
+  if (fill > 0) { g.fillStyle = shadeRGB(hexRGB(col), .72); g.beginPath(); g.ellipse(0, -H, r * .9, r * .33, 0, 0, 7); g.fill(); g.fillStyle = col; for (let i = 0; i < 7; i++) { const a = i * 2.4, e = Math.sqrt(i / 7) * .62; g.beginPath(); g.ellipse(Math.cos(a) * r * e, -H - r * .16 * fill + Math.sin(a) * r * e * .3, r * .3, r * .2, 0, 0, 7); g.fill(); } }
+  g.restore(); }
+// a hide gathered up round what lies in it, held against the chest
+function bkPouch(g, x, y, s, col) { g.fillStyle = '#6e4c32'; g.beginPath(); g.moveTo(x - s * .22, y - s * .42); g.quadraticCurveTo(x - s * .62, y + s * .12, x - s * .3, y + s * .38); g.quadraticCurveTo(x, y + s * .5, x + s * .3, y + s * .38); g.quadraticCurveTo(x + s * .62, y + s * .12, x + s * .22, y - s * .42); g.closePath(); g.fill(); g.fillStyle = '#8a6040'; g.beginPath(); g.ellipse(x - s * .08, y + s * .02, s * .28, s * .26, 0, 0, 7); g.fill(); g.fillStyle = col; g.beginPath(); g.ellipse(x, y - s * .42, s * .22, s * .09, 0, 0, 7); g.fill(); }
+// the colour of the food most of them are bringing home
+function bkFood(b) { const it = b.haul && b.haul.forage && b.haul.forage.it || {}, k = Object.keys(it).filter(k => FOODS[k.slice(5)]).sort((x, y) => it[y] - it[x])[0]; return k ? FOODS[k.slice(5)].col : '#a8552f'; }
 // ------------------------------------------------------------- saved methods: carried from one game to another
 // The player keeps a list of their own methods, each with a name and a category, and picks from it in any game. The list lives in
 // the browser (localStorage); a file is only for moving it to another device or giving it to a friend.
@@ -27284,9 +27330,9 @@ function trekWalk(b, p, k, dt, goRaw) {
 }
 // what each walker has on their back: worked out once, when they set off
 function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads = {}; T.rank = {}; let n = 0; const W = packPlan(R, b).W, put = p => { if (p && T.rank[p.id] == null) { T.rank[p.id] = n; const c = W.find(q => q.p === p); n += c && c.way === 'travois' && T.loads[p.id] ? 1.8 : 1; } }; // a dragged frame needs room behind it
-  for (const c of W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way, mate: c.mate }; }
+  for (const c of W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way, bk: c.bk, mate: c.mate }; }
   for (const p of b.people) { put(p); const c = W.find(q => q.p === p); if (c && c.mate != null) put(b.people.find(q => q.id === c.mate)); } return T.loads; } // the two under one pole walk one behind the other
-function trekLoad(b, p) { const l = trekLoads(b)[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tmate = l.mate; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
+function trekLoad(b, p) { const l = trekLoads(b)[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tbk = l.bk; p.v.tmate = l.mate; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
 const LOAD_PIC = {};
 function loadPic(k) { return LOAD_PIC[k] || (RESIM.ready ? (LOAD_PIC[k] = iconCanvas(k, 48)) : iconCanvas(k, 48)); } // the thing itself, held in both arms
 // ------------------------------------------------------------- what comes along: the packing screen, and the things left at old camps

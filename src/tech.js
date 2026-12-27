@@ -493,13 +493,13 @@ function tqHas(b, t) { return tqMain(b, t).reduce((n, k) => n + (b.items[k] || 0
 // How many the band wants at camp right now. Nobody has to say so: the need decides. What a building, another method or something
 // new on the bench takes is worked out in supply.js; here it is the tools for the daily work, a small reserve where a workshop
 // stands, and, only if the player likes, a number of their own (t.keep) that is always kept at hand.
-const TQ_STORE = 3, TQ_HANDS = 4; // the reserve of a workshop; at most so many tools for one kind of work
-function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
+const TQ_STORE = 3, TQ_HANDS = 4, TQ_ARMS = 6; // the reserve of a workshop; at most so many tools for one kind of work, and so many baskets
+function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage + J.gather, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0;
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
     if ((b.techs || []).some(q => q !== t && tqAccepted(q) && tqKnowers(b, q).length && supTech(b, q).prods.slice(-1).some(p => (p.caps[c] || 0) > v || (p.caps[c] === v && q.id < t.id)))) continue; // a better way is known: that one is used
-    let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(TQ_HANDS, U[c]) - have); }
+    let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(c === 'contain' ? TQ_ARMS : TQ_HANDS, U[c]) - have); }
   return n; }
 function tqReserve(b, t) { const L = b.shelters || []; if (!L.some(s => s.here && !s.isNew && (s.fits || []).length)) return 0; const m = tqMain(b, t)[0], k = m && b.designs[m] && thingKind('u:' + thingUse(b, m)), c = m && b.designs[m] && b.designs[m].props.cls;
   const want = c === 'clay' ? 'pots' : c === 'hide' ? 'hides' : k === 'weapon' ? 'hunt' : 'make'; return L.some(s => { const o = shopRoles(b, s); return o[want] > 0 || o.make > 0; }) ? TQ_STORE : 0; }

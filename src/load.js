@@ -14,9 +14,9 @@ function strengthOf(p) { return (p.age < 6 ? 0 : p.age < 12 ? .35 : p.age < 16 ?
 // everyone with what they carry things in: the baskets and bags the band owns go to the strongest, the rest tie bundles or use their hands
 function carriers(b) {
   const L = b.people.map(p => ({ p, s: strengthOf(p) })).sort((x, y) => y.s - x.s || x.p.id - y.p.id), gear = [];
-  for (const k in b.designs) { const d = b.designs[k]; if (d.props && d.props.caps && (d.props.caps.contain || 0) >= 30) for (let n = Math.floor(b.items[k] || 0); n > 0 && gear.length < L.length; n--) gear.push(d.props.scraped ? 'bag' : 'basket'); }
-  gear.sort((x, y) => LOAD[y] - LOAD[x]); const tied = !!hasCord(b) && knowsFlag(b, 'lash'); let hides = knowsUse(b, 'contain') ? Math.floor(b.items.hide || 0) : 0; // a hide gathered up by its corners is a bundle too
-  return L.map(({ p, s }) => { const way = s <= 0 ? 'none' : gear.length ? gear.shift() : tied || hides-- > 0 ? 'bundle' : 'hands'; return { p, s, way, cap: s * (LOAD[way] || 0), kg: 0, it: {} }; });
+  const tied = bkTied(b), least = tied ? LOAD.bundle : LOAD.hands; for (const { k } of bkAll(b)) { const cap = bkLoad(b, k); if (cap > least && gear.length < L.length) gear.push({ k, cap, way: bkWay(b, k) }); } // each basket holds what it holds: one smaller than a bundle stays with the goods
+  gear.sort((x, y) => y.cap - x.cap); let hides = knowsUse(b, 'contain') ? Math.floor(b.items.hide || 0) : 0; // a hide gathered up by its corners is a bundle too
+  return L.map(({ p, s }) => { const way = s <= 0 ? 'none' : gear.length ? gear[0].way : tied || hides-- > 0 ? 'bundle' : 'hands', G = s > 0 && gear.length ? gear.shift() : null; return { p, s, way, bk: G && G.k, cap: s * (G ? G.cap : LOAD[way] || 0), kg: 0, it: {} }; });
 }
 // what goes first when nobody says otherwise: food for the way, tools, wood to keep the embers alive, light and useful things, then the heavy rest
 const PACK_ORDER = ['cord', 'grass', 'sinew', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
