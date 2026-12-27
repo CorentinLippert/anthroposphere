@@ -50,6 +50,11 @@ function flatNear(R, t, d) { if (!R.flat) return -1; let best = -1, bd = 1e9; co
   for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.flat[i] && Math.hypot(dx, dy) < bd) { bd = Math.hypot(dx, dy); best = i; } } return best; }
 function workPlace(R, b, t) { t = t == null ? b.camp : t; return flatNear(R, t, R.cave[t] ? 0 : 1) >= 0 ? 'stone' : 'ground'; }
 function newTech(b, steps, extra) { tqInit(b); const t = Object.assign({ id: b.tqSeq++, steps: steps || [], keep: 0, place: 'ground', day: 0 }, extra || {}); b.techs.push(t); return t; }
+// a method with nothing drawn in it is not kept once the player turns away from it (id: the one on the bench stays).
+// One that somebody has really done is never lost that way: its drawing comes back as the council accepted it, or as it was last tried.
+const tqBare = t => !t.steps.some(s => s.objs.length || (s.g && s.g.length));
+function tqTidy(b, id) { tqInit(b); b.techs = b.techs.filter(t => { if (t.id === id || !tqBare(t)) return true; if (!t.who) return false;
+  const was = t.council === 'yes' && t.councilV ? JSON.parse(t.councilV) : t.tried; if (was && was.length) t.steps = JSON.parse(JSON.stringify(was)); return true; }); }
 // ---------------------------------------------------------------- one run of the method: a little scene, seen from the side
 // Every picture is a free scene: things lie where the player put them, at the angle they chose, and rest on what is under them.
 // Three motions can be drawn on any thing: move (an arrow: direction and speed), turn (loops: how many turns) and press (a thick arrow: how hard).
