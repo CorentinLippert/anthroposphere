@@ -436,7 +436,7 @@ function tqCouncilTalk(R, b, t) {
   else { v = 'yes'; say = `"This is a good way. Let the makers do it, and let those who know it show the young."`; }
   t.council = v; t.councilV = JSON.stringify(t.steps); t.councilDay = R.day;
   const text = `The council talked over how to ${name}. ${who}: ${say}`; msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text: text, day: R.day }); return { v, text }; }
-function tqSetAside(b, t) { t.council = 'aside'; t.councilV = JSON.stringify(t.steps); t.keep = 0; }
+function tqSetAside(b, t) { t.council = 'aside'; t.councilV = JSON.stringify(t.steps); t.keepWas = t.keep || 0; t.keep = 0; }
 function tqSurface(t) { return t.medium === 'wall' ? 'wall' : 'ground'; }
 function tqFade(R, b, t) { if (tqSurface(t) === 'wall' || (t.from === 'file' && !t.who)) return 0; /* brought from another game: it waits until someone does it */ if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
 function tqWallOk(R, b) { return !!(R.cave && R.cave[b.camp]) && knows(b, 'paint'); }

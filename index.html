@@ -336,7 +336,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 .cxpick{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(440px,92%);max-height:96%;overflow:auto;box-sizing:border-box;z-index:3;background:#17211cf2;border:1px solid var(--fire);border-radius:16px;padding:14px 16px;box-shadow:0 8px 34px #000a}.cxpick[hidden]{display:none}.cxpick>b{font-size:18px}.cxpick p{margin:4px 0 8px;font-size:14px;line-height:1.4;color:#d9d2bd}.cxpa{display:flex;align-items:center;gap:10px;margin-bottom:10px;font-weight:600;color:var(--good)}.cxpa .cxbar{flex:1;width:auto}.cxpa [hidden]{display:none}
 #cxPickB{display:grid;grid-template-columns:1fr 1fr;gap:8px}#cxPickB .cxch{margin:0;min-height:48px}#cxPickB .cxch.big,#cxPickB .cxch.wh{grid-column:1/-1}#cxPickB .cxch.big{text-align:center;font-size:19px;font-weight:700;padding:12px;background:var(--fire);border-color:#ffd99a;color:#20140a}#cxPickB .cxch.big small{color:#3b2712;font-size:13px;font-weight:400}#cxPickB .cxch.big:not(:disabled){animation:cxglow 1.8s ease-in-out infinite}#cxPickB .cxch.big:disabled{background:var(--panel2);color:var(--ink);border-color:var(--line);opacity:.8}#cxPickB .cxch.big:disabled small{color:#f0c27a}#cxPickB .cxch.wh{min-height:44px;text-align:center;background:#2a2f45;border-color:#8a7ad0}
 @keyframes cxglow{50%{box-shadow:0 0 22px 4px #f2a43a99}}.choose #cxSeats,.choose #cxMid{opacity:.35;pointer-events:none}.choose #lHero{filter:brightness(.6)}
-.cxtopic.ask{border-color:var(--fire);background:#2f2718}.cxtopic.ask:hover{background:#43341c}@media(max-width:900px){.cxgrid.idle>.cxcol:first-child{order:0}.cxgrid.idle .cxcol{border-top:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){#cxPickB .cxch.big{animation:none!important}}
+.cxaway{margin:10px 0 0}.cxtopic.away{grid-template-columns:40px minmax(0,1fr) auto}.cxtopic.away em{grid-column:3;grid-row:1/3;font-style:normal;color:var(--fire);font-weight:600;font-size:13px}#cxAll[hidden]+#lClose{margin-left:auto}#cxUndo{margin-left:8px;min-height:40px;border-color:var(--fire);color:var(--fire);font-weight:600}.cxtopic.ask{border-color:var(--fire);background:#2f2718}.cxtopic.ask:hover{background:#43341c}@media(max-width:900px){.cxgrid.idle>.cxcol:first-child{order:0}.cxgrid.idle .cxcol{border-top:1px solid var(--line)}}@media(prefers-reduced-motion:reduce){#cxPickB .cxch.big{animation:none!important}}
 @media(max-width:600px){.cxseat b{padding:2px 4px}.cxseat::before{width:37px;height:53px}.cxbub{font-size:13px;width:92%;padding:7px 11px;line-height:1.35}.cxscene.crowd{height:clamp(440px,60vh,560px)}.crowd .cxseat.quiet small{display:none}.crowd .cxseat b{font-size:10.5px}.crowd .cxseat{min-width:0}.crowd .cxseat::before{width:34px;height:40px}}
 </style>
 </head>
@@ -479,7 +479,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '6232c52583cd';
+const BUILD = '8359bf241e7a';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
@@ -6255,7 +6255,16 @@ const I18N = {"fr":{
 "Next ▶": "Suivant ▶",
 "To the choice": "Passer au choix",
 "Everyone has spoken. The choice is yours, by the fire.": "Tout le monde a parlé. À vous de choisir, près du feu.",
-"Whisper to someone who does not agree": "Murmurer à quelqu'un qui n'est pas d'accord"
+"Whisper to someone who does not agree": "Murmurer à quelqu'un qui n'est pas d'accord",
+"Back to the bench. The drawing stays, and you can bring it back here at any time.": "Retour à l'établi. Le dessin reste, et vous pouvez le rapporter ici quand vous voulez.",
+"They wanted a better one": "Ils en voulaient une meilleure",
+"Take it back": "Revenir sur ce choix",
+"Choose again": "Choisir à nouveau",
+"Sent away earlier": "Renvoyés plus tôt",
+"Bring it back": "Rapporter",
+"It lies by the fire again.": "C'est de nouveau posé près du feu.",
+"The council asked for a better way. Press to bring it back as it is, or change it first": "Le conseil voulait une meilleure façon. Appuyez pour la rapporter telle quelle, ou changez-la d'abord",
+"The council set it aside. Press to bring it back": "Le conseil l'a mise de côté. Appuyez pour la rapporter"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -12032,7 +12041,16 @@ const I18N = {"fr":{
 "Next ▶": "Volgende ▶",
 "To the choice": "Naar de keuze",
 "Everyone has spoken. The choice is yours, by the fire.": "Iedereen heeft gesproken. De keuze is aan jou, bij het vuur.",
-"Whisper to someone who does not agree": "Fluister tegen iemand die het niet eens is"
+"Whisper to someone who does not agree": "Fluister tegen iemand die het niet eens is",
+"Back to the bench. The drawing stays, and you can bring it back here at any time.": "Terug naar de werkbank. De tekening blijft, en je kunt ze hier altijd terugbrengen.",
+"They wanted a better one": "Ze wilden iets beters",
+"Take it back": "Keuze terugnemen",
+"Choose again": "Opnieuw kiezen",
+"Sent away earlier": "Eerder weggestuurd",
+"Bring it back": "Terugbrengen",
+"It lies by the fire again.": "Het ligt weer bij het vuur.",
+"The council asked for a better way. Press to bring it back as it is, or change it first": "De raad wilde een betere manier. Druk om ze terug te brengen zoals ze is, of verander ze eerst",
+"The council set it aside. Press to bring it back": "De raad legde ze opzij. Druk om ze terug te brengen"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -18744,7 +18762,7 @@ function tqCouncilTalk(R, b, t) {
   else { v = 'yes'; say = `"This is a good way. Let the makers do it, and let those who know it show the young."`; }
   t.council = v; t.councilV = JSON.stringify(t.steps); t.councilDay = R.day;
   const text = `The council talked over how to ${name}. ${who}: ${say}`; msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text: text, day: R.day }); return { v, text }; }
-function tqSetAside(b, t) { t.council = 'aside'; t.councilV = JSON.stringify(t.steps); t.keep = 0; }
+function tqSetAside(b, t) { t.council = 'aside'; t.councilV = JSON.stringify(t.steps); t.keepWas = t.keep || 0; t.keep = 0; }
 function tqSurface(t) { return t.medium === 'wall' ? 'wall' : 'ground'; }
 function tqFade(R, b, t) { if (tqSurface(t) === 'wall' || (t.from === 'file' && !t.who)) return 0; /* brought from another game: it waits until someone does it */ if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
 function tqWallOk(R, b) { return !!(R.cave && R.cave[b.camp]) && knows(b, 'paint'); }
@@ -18956,6 +18974,20 @@ function cAmong(R, b) { const done = [], now = cSettle(R, b); if (now) done.push
   for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) break; if (!cYes[T.kind]) continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind !== 'shelter') continue;
     if (cRaise(R, b, T).ok && !cYes[T.kind](R, b, T, yes ? 'yes' : 'better').why && yes) done.push(T); }
   return done; }
+// ---- nothing they said no to is lost: it can be laid by the fire again as it is
+const C_IDEAS = { plan: ['huntIdeas', 'h', x => HUNT_WAYS[x.w], (b, w) => typeof huntKnows === 'function' && huntKnows(b, w)], carry: ['carryIdeas', 'c', x => CARRY_WAYS[x.w], (b, w) => carryKnows(b, w)], keep: ['keepIdeas', 'k', x => KEEP_WAYS[x.w], (b, w) => keepKnows(b, w)], herd: ['herdIdeas', 'a', x => HERD_WAYS[x.w], (b, w) => herdKnows(b, w)] };
+function cAway(R, b) { const out = [], sub = v => v === 'better' ? 'They wanted a better one' : 'Set aside';
+  for (const t of b.techs || []) { const st = tqCouncilState(t); if (t.who && (st === 'better' || st === 'aside')) out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: sub(st) }); }
+  for (const d of shDesigns(b)) { const st = shState(d); if (!d.ext && (st === 'better' || st === 'aside') && !d.ready) out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: sub(st) }); }
+  for (const kind in C_IDEAS) { const [list, c, W, knows] = C_IDEAS[kind], L = b[list] || []; for (const x of L) if (x.aside && W(x) && !knows(b, x.w) && !L.some(y => y.w === x.w && (!y.aside || y.aside > x.aside)) && !out.some(o => o.id === c + x.w)) out.push({ id: c + x.w, kind, x, who: x.who, title: W(x).name, sub: sub('aside') }); }
+  return out; }
+function cBack(R, b, T) {
+  if (T.kind === 'method') { const t = T.t; if (t.council === 'aside' && t.keepWas) t.keep = t.keepWas; delete t.keepWas; t.council = null; t.councilV = null; if (typeof tqDay === 'function') t.touch = tqDay(R); if (!b.techs.includes(t)) b.techs.push(t); }
+  else if (T.kind === 'shelter') { T.d.council = null; T.d.councilV = null; T.d.ready = true; }
+  else if (T.x) delete T.x.aside; }
+// taking back what was just decided: the talk stands where it was, and costs nothing more
+const cCanUndo = (b, T) => { const c = cTalk(b); return !!(c && T && c.id === T.id && (c.done === 'better' || c.done === 'aside') && (T.t || T.d || T.x)); };
+function cUndo(R, b, T) { if (!cCanUndo(b, T)) return false; const c = cTalk(b); cBack(R, b, T); c.done = null; c.shown = c.beats.length; return true; }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;
@@ -24546,8 +24578,8 @@ function tqCouncilIcon(g, x, y, s, st) { g.save(); g.translate(x, y); g.scale(s,
   else if (st === 'aside') { g.strokeStyle = '#a9a48f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(5, 6); g.lineTo(14, 15); g.moveTo(14, 6); g.lineTo(5, 15); g.stroke(); }
   g.restore(); }
 function tqCouncilBtn(t) { const st = tqCouncilState(t), bt = document.createElement('button'); bt.className = 'tqcouncil ' + st; const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqCouncilIcon(c.getContext('2d'), 30, 30, 1.6, st); bt.appendChild(c);
-  bt.title = { none: 'Someone must do it for real before the council can talk it over', new: 'Not talked over yet: only those who tried it know it. Bring it to the council', better: 'The council asked for a better way: change it or show it works, then bring it again', aside: 'The council set it aside', yes: 'The council accepted it: the makers can do it, and it is taught at gatherings' }[st];
-  bt.onclick = () => { closeTech(); openLab(); }; return bt; }
+  bt.title = { none: 'Someone must do it for real before the council can talk it over', new: 'Not talked over yet: only those who tried it know it. Bring it to the council', better: 'The council asked for a better way. Press to bring it back as it is, or change it first', aside: 'The council set it aside. Press to bring it back', yes: 'The council accepted it: the makers can do it, and it is taught at gatherings' }[st];
+  bt.onclick = () => { if (st === 'better' || st === 'aside') { cBack(R, R.band, { kind: 'method', t }); toast('It lies by the fire again.'); } closeTech(); openLab(); }; return bt; }
 // in the council: the ways of doing things that people have worked out, to be talked over
 function tqCouncilBox(el, b) { const ts = (b.techs || []).filter(t => t.who && tqCouncilState(t) !== 'aside'); if (!ts.length) return;
   const d = document.createElement('div'); d.className = 'pend tqcbox'; d.innerHTML = '<h3>Ways of doing things</h3><p class="note">A way someone worked out at the bench spreads only once the council accepts it: then the makers do it every day and those who know it show the others.</p>';
@@ -25932,11 +25964,15 @@ function renderCircle() {
     } } else bub.className = 'cxbub';
   const tt = T && open ? (T.kind === 'find' ? itemName(T.k) : T.title) : ''; // while they talk, the strip under the scene names the topic, clear of the people
   $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
+  if (cCanUndo(b, T)) { const u = document.createElement('button'); u.id = 'cxUndo'; u.textContent = 'Take it back'; u.title = 'Choose again'; u.onclick = () => { if (cUndo(R, b, T)) { $('toast').style.display = 'none'; renderCircle(); refreshTalk(true); cxShowPick(); } }; $('cxHelp').textContent = cxDoneText(T, tk.done); $('cxHelp').append(' ', u); }
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
   for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (b.tries || 0) > 0 && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
     bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
+  const gone = cAway(R, b); if (gone.length) { tl.insertAdjacentHTML('beforeend', '<h3 class="cxaway">Sent away earlier</h3>'); // nothing is lost: one press lays it by the fire again
+    for (const x of gone) { const bt = document.createElement('button'); bt.className = 'cxtopic away'; bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span><em>Bring it back</em>`);
+      bt.onclick = () => { if (tk && tk.id === x.id) b.cTalk = null; cBack(R, b, x); S.T = null; renderCircle(); refreshTalk(true); toast('It lies by the fire again.'); }; tl.appendChild(bt); } }
   // one press for all of it, there only while it would settle something
   $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
   $('cxAll').onclick = () => { const L = cAmong(R, b), n = L.filter(x => x.kind !== 'shelter').length; S.T = null; S.wh = false; b.cTalk = null; renderCircle(); refreshTalk(true);
@@ -25960,7 +25996,7 @@ function renderCircle() {
   else if (!all) ch.innerHTML = '<p class="note" style="margin:0">Let everyone speak first. Then the band chooses together.</p>';
   else if (T && T.kind === 'method') { const need = Math.ceil(A.n / 2);
     add('Accept it', `${T.t.who}'s way becomes the band's: the makers do it, and those who know it show the others.`, () => { const r = cDecideMethod(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
-    add('Ask for a surer way', 'Back to the bench. The drawing stays; bring it again once it works better.', () => { cDecideMethod(R, b, T, 'better'); after(); });
+    add('Ask for a surer way', 'Back to the bench. The drawing stays, and you can bring it back here at any time.', () => { cDecideMethod(R, b, T, 'better'); after(); });
     add('Set it aside', 'Nobody uses it. A drawing in the dirt fades if nobody remembers it.', () => { cDecideMethod(R, b, T, 'aside'); after(); }); }
   else if (T && T.kind === 'shelter') { const need = Math.ceil(A.n / 2);
     add('Accept it', `${T.d.who}'s shelter can be built near the fire, piece by piece.`, () => { const r = cDecideShelter(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); builtWatch(true); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');

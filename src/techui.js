@@ -376,8 +376,8 @@ function tqCouncilIcon(g, x, y, s, st) { g.save(); g.translate(x, y); g.scale(s,
   else if (st === 'aside') { g.strokeStyle = '#a9a48f'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(5, 6); g.lineTo(14, 15); g.moveTo(14, 6); g.lineTo(5, 15); g.stroke(); }
   g.restore(); }
 function tqCouncilBtn(t) { const st = tqCouncilState(t), bt = document.createElement('button'); bt.className = 'tqcouncil ' + st; const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqCouncilIcon(c.getContext('2d'), 30, 30, 1.6, st); bt.appendChild(c);
-  bt.title = { none: 'Someone must do it for real before the council can talk it over', new: 'Not talked over yet: only those who tried it know it. Bring it to the council', better: 'The council asked for a better way: change it or show it works, then bring it again', aside: 'The council set it aside', yes: 'The council accepted it: the makers can do it, and it is taught at gatherings' }[st];
-  bt.onclick = () => { closeTech(); openLab(); }; return bt; }
+  bt.title = { none: 'Someone must do it for real before the council can talk it over', new: 'Not talked over yet: only those who tried it know it. Bring it to the council', better: 'The council asked for a better way. Press to bring it back as it is, or change it first', aside: 'The council set it aside. Press to bring it back', yes: 'The council accepted it: the makers can do it, and it is taught at gatherings' }[st];
+  bt.onclick = () => { if (st === 'better' || st === 'aside') { cBack(R, R.band, { kind: 'method', t }); toast('It lies by the fire again.'); } closeTech(); openLab(); }; return bt; }
 // in the council: the ways of doing things that people have worked out, to be talked over
 function tqCouncilBox(el, b) { const ts = (b.techs || []).filter(t => t.who && tqCouncilState(t) !== 'aside'); if (!ts.length) return;
   const d = document.createElement('div'); d.className = 'pend tqcbox'; d.innerHTML = '<h3>Ways of doing things</h3><p class="note">A way someone worked out at the bench spreads only once the council accepts it: then the makers do it every day and those who know it show the others.</p>';

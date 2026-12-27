@@ -181,6 +181,20 @@ function cAmong(R, b) { const done = [], now = cSettle(R, b); if (now) done.push
   for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) break; if (!cYes[T.kind]) continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind !== 'shelter') continue;
     if (cRaise(R, b, T).ok && !cYes[T.kind](R, b, T, yes ? 'yes' : 'better').why && yes) done.push(T); }
   return done; }
+// ---- nothing they said no to is lost: it can be laid by the fire again as it is
+const C_IDEAS = { plan: ['huntIdeas', 'h', x => HUNT_WAYS[x.w], (b, w) => typeof huntKnows === 'function' && huntKnows(b, w)], carry: ['carryIdeas', 'c', x => CARRY_WAYS[x.w], (b, w) => carryKnows(b, w)], keep: ['keepIdeas', 'k', x => KEEP_WAYS[x.w], (b, w) => keepKnows(b, w)], herd: ['herdIdeas', 'a', x => HERD_WAYS[x.w], (b, w) => herdKnows(b, w)] };
+function cAway(R, b) { const out = [], sub = v => v === 'better' ? 'They wanted a better one' : 'Set aside';
+  for (const t of b.techs || []) { const st = tqCouncilState(t); if (t.who && (st === 'better' || st === 'aside')) out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: sub(st) }); }
+  for (const d of shDesigns(b)) { const st = shState(d); if (!d.ext && (st === 'better' || st === 'aside') && !d.ready) out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: sub(st) }); }
+  for (const kind in C_IDEAS) { const [list, c, W, knows] = C_IDEAS[kind], L = b[list] || []; for (const x of L) if (x.aside && W(x) && !knows(b, x.w) && !L.some(y => y.w === x.w && (!y.aside || y.aside > x.aside)) && !out.some(o => o.id === c + x.w)) out.push({ id: c + x.w, kind, x, who: x.who, title: W(x).name, sub: sub('aside') }); }
+  return out; }
+function cBack(R, b, T) {
+  if (T.kind === 'method') { const t = T.t; if (t.council === 'aside' && t.keepWas) t.keep = t.keepWas; delete t.keepWas; t.council = null; t.councilV = null; if (typeof tqDay === 'function') t.touch = tqDay(R); if (!b.techs.includes(t)) b.techs.push(t); }
+  else if (T.kind === 'shelter') { T.d.council = null; T.d.councilV = null; T.d.ready = true; }
+  else if (T.x) delete T.x.aside; }
+// taking back what was just decided: the talk stands where it was, and costs nothing more
+const cCanUndo = (b, T) => { const c = cTalk(b); return !!(c && T && c.id === T.id && (c.done === 'better' || c.done === 'aside') && (T.t || T.d || T.x)); };
+function cUndo(R, b, T) { if (!cCanUndo(b, T)) return false; const c = cTalk(b); cBack(R, b, T); c.done = null; c.shown = c.beats.length; return true; }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;
