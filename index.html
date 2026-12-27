@@ -76,6 +76,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .modal.on{display:block}
 .pjgrid{display:grid;grid-template-columns:380px 1fr 320px;gap:18px;padding:14px 18px 18px}#pjGrid{width:360px;height:360px;border-radius:10px;cursor:crosshair;margin:8px 0;display:block}.pjd div{padding:3px 0}.pjd .ok{color:var(--good)}.pjd .miss{color:var(--bad)}.pjteam{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}.pjp{text-align:left;padding:5px 9px;min-height:0;height:auto;flex:none;display:block;width:100%}.pjp small{display:block;color:var(--mute)}.pjp.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.pjp.on small{color:#3a2410}
 #built .built{max-width:560px;margin:5vh auto}#cxAll{margin-left:auto}.builtc canvas{display:block;width:100%}.builtb{padding:14px 18px 18px}.builtb h2{font-size:24px;margin:2px 0 8px}.builtb h2 small{font-size:14px;color:#f2c46b;font-weight:600;margin-left:6px}.builtb .note{margin:0}.builtb ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.5}.builtf{border-left:3px solid var(--fire);background:var(--panel2);border-radius:0 10px 10px 0;padding:10px 13px;margin:12px 0}.builtf[hidden]{display:none}.builtf p{margin:4px 0 0;font-size:14.5px;line-height:1.5}.builta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.builta button{flex:1 1 180px;min-height:44px}#built{z-index:31}@media(max-width:700px){#built{padding:10px}#built .built{margin:0 auto}#cxAll{margin-left:0}}
+#wShel{width:min(720px,calc(100% - 20px));max-height:calc(100% - 44px)}.bldsay{font-size:15px;line-height:1.5;margin:10px 0}.bldnum{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:6px;margin:8px 0 4px}.bldnum div{background:var(--panel2);border-radius:8px;padding:6px 10px}.bldnum small{display:block;color:var(--mute);font-size:12px}.bldnum b{font-size:16px}.sbin [data-out]{min-width:32px;min-height:32px;padding:0;font-size:17px;background:transparent;border-color:transparent}.bldshelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:6px;max-height:236px;overflow:auto}.bldshelf button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 4px;min-height:72px}.bldshelf small{font-size:11px;max-width:100%;overflow-wrap:anywhere;line-height:1.2;text-align:center}.bldshelf i,.bldadd i{line-height:0}.bldlink{background:none;border:0;padding:8px 0;text-decoration:underline;min-height:40px}.bldadd{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}.bldadd button{display:grid;grid-template-columns:36px 1fr;column-gap:8px;text-align:left;align-items:center;min-height:54px}.bldadd i{grid-row:1/3}.bldadd small{color:var(--mute);font-size:12px}
 #mile .mile{max-width:760px;margin:6vh auto;padding:18px 20px;text-align:left}#mileC{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}#mile h2{font-size:26px;margin:4px 0 8px}#mile p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
 .sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .shead{display:flex;align-items:center;gap:10px;padding:12px 16px;background:#0e1512;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -374,7 +375,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="roam plc" id="plc"><b>Where should it stand?</b><p class="note">Click the ground near the fire.</p><div id="plcF"></div><div class="acts"><button id="plcL" title="Turn it left" aria-label="Turn it left">↺</button><button id="plcR" title="Turn it right (R)" aria-label="Turn it right">↻</button><button id="plcBest">Let them choose</button></div><div class="acts"><button class="primary" id="plcGo">Build here</button><button id="plcNo">Not now</button></div></div>
     <button class="bldchip" id="bldChip" title="See the shelter and its builders"></button>
     <div class="win" id="wCave" style="left:10px;top:58px;width:764px"><div class="wh"><b>In the cave</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pCave"><canvas id="cvC" style="display:block;border-radius:8px;cursor:pointer"></canvas><div id="cvT"></div></div></div>
-    <div class="win" id="wShel" style="left:10px;top:58px"><div class="wh"><b>Shelter</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pShel"></div></div>
+    <div class="win" id="wShel" style="left:10px;top:58px"><div class="wh"><b>This building</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pShel"></div></div>
     <div class="win dock " id="wBuild"><div class="wh"><b>Buildings</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pBuild"></div></div>
     <div class="win dock mid" id="wRes"><div class="wh"><b>Research</b><button class="wx" aria-label="Close">×</button></div><div class="subs"><button data-rs="council">Council</button><button data-rs="meth">Methods</button><button data-rs="found">Discoveries</button></div><div class="pane"><div class="sub" id="rs_council"><div id="pTalk"></div></div><div class="sub" id="rs_meth"><div id="pMeth"></div></div><div class="sub" id="rs_found"><h3>Strange finds</h3><div id="pFinds"></div><h3>Everything your people know</h3><div id="pTree"></div></div></div></div>
     <div class="win dock " id="wPeople"><div class="wh"><b>Population</b><button class="wx" aria-label="Close">×</button></div><div class="subs" id="pplSubs"><button data-ps="ppl" class="on">People</button><button data-ps="ani"><span>Animals</span><span id="pplAniN" translate="no"></span></button><button data-ps="tri"><span>Neighbours</span><span id="pplTriN" translate="no"></span></button></div><div class="pane" id="pBand"></div><div class="pane" id="pAni" style="display:none"></div><div class="pane" id="pTri" style="display:none"></div></div>
@@ -479,7 +480,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '98a12d3d93d0';
+const BUILD = '610a546af32f';
 const I18N = {"fr":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "« Cela mange une grande part de ce que nous récoltons pour ce que ça donne. Trouvez une façon plus économe. »",
 "\"It fails more often than it works. Find a surer way, then we talk again.\"": "« Ça rate plus souvent que ça ne marche. Trouvez une façon plus sûre, puis on en reparle. »",
@@ -6327,7 +6328,42 @@ const I18N = {"fr":{
 "Bring it back": "Rapporter",
 "It lies by the fire again.": "C'est de nouveau posé près du feu.",
 "The council asked for a better way. Press to bring it back as it is, or change it first": "Le conseil voulait une meilleure façon. Appuyez pour la rapporter telle quelle, ou changez-la d'abord",
-"The council set it aside. Press to bring it back": "Le conseil l'a mise de côté. Appuyez pour la rapporter"
+"The council set it aside. Press to bring it back": "Le conseil l'a mise de côté. Appuyez pour la rapporter",
+"What belongs inside is not at camp yet. Once it is, the building becomes this:": "Ce qui doit aller dedans n'est pas encore au camp. Quand ce sera là, le bâtiment deviendra :",
+"Sleeping places": "Places pour dormir",
+"Rain kept out": "Pluie arrêtée",
+"Warmth inside": "Chaleur à l'intérieur",
+"State": "État",
+"broken": "cassé",
+"How well it was made": "Qualité du travail",
+"Wind": "Vent",
+"blows in": "entre",
+"kept out": "reste dehors",
+"Floor": "Sol",
+"Height": "Hauteur",
+"Age": "Âge",
+"{} day": "{} jour",
+"{} year": "{} an",
+"{} years": "{} ans",
+"Made of": "Fait de",
+"Take it out": "Le sortir",
+"Put something in": "Mettre quelque chose dedans",
+"Choose the exact place yourself": "Choisir vous-même l'endroit exact",
+"Build on it": "L'agrandir",
+"Add poles": "Ajouter des perches",
+"a porch, a wall, a side room": "un auvent, un mur, une pièce à côté",
+"Cover a side": "Couvrir un côté",
+"grass, hides, mats": "herbe, peaux, nattes",
+"Lash a joint": "Lier un joint",
+"holds better in a storm": "tient mieux dans la tempête",
+"There is no free place left on the floor.": "Il n'y a plus de place libre au sol.",
+"There is an unfinished drawing for this building. Finish that first.": "Il y a un dessin inachevé pour ce bâtiment. Terminez-le d'abord.",
+"What lies inside makes it this now: {}.": "Ce qu'il contient en fait maintenant : {}.",
+"It is kept inside from now on.": "C'est gardé à l'intérieur désormais.",
+"What lies inside takes room: two things take one place": "Ce qui est à l'intérieur prend de la place : deux choses prennent une place",
+"Practised builders make it hold better in a storm": "Des bâtisseurs exercés le font mieux tenir dans la tempête",
+"in good shape": "en bon état",
+"This building": "Ce bâtiment"
 }
 ,"nl":{
 "\"It eats a lot of what we gather for what it gives. Find a way with less.\"": "\"Het kost veel van wat we verzamelen voor wat het oplevert. Zoek een zuinigere manier.\"",
@@ -12176,7 +12212,42 @@ const I18N = {"fr":{
 "Bring it back": "Terugbrengen",
 "It lies by the fire again.": "Het ligt weer bij het vuur.",
 "The council asked for a better way. Press to bring it back as it is, or change it first": "De raad wilde een betere manier. Druk om ze terug te brengen zoals ze is, of verander ze eerst",
-"The council set it aside. Press to bring it back": "De raad legde ze opzij. Druk om ze terug te brengen"
+"The council set it aside. Press to bring it back": "De raad legde ze opzij. Druk om ze terug te brengen",
+"What belongs inside is not at camp yet. Once it is, the building becomes this:": "Wat erin hoort, is nog niet in het kamp. Zodra het er is, wordt het gebouw dit:",
+"Sleeping places": "Slaapplaatsen",
+"Rain kept out": "Regen tegengehouden",
+"Warmth inside": "Warmte binnen",
+"State": "Staat",
+"broken": "kapot",
+"How well it was made": "Hoe goed het gemaakt is",
+"Wind": "Wind",
+"blows in": "waait naar binnen",
+"kept out": "blijft buiten",
+"Floor": "Vloer",
+"Height": "Hoogte",
+"Age": "Leeftijd",
+"{} day": "{} dag",
+"{} year": "{} jaar",
+"{} years": "{} jaar",
+"Made of": "Gemaakt van",
+"Take it out": "Eruit halen",
+"Put something in": "Iets erin leggen",
+"Choose the exact place yourself": "Zelf de precieze plek kiezen",
+"Build on it": "Eraan verder bouwen",
+"Add poles": "Palen toevoegen",
+"a porch, a wall, a side room": "een afdak, een muur, een zijkamer",
+"Cover a side": "Een kant bedekken",
+"grass, hides, mats": "gras, huiden, matten",
+"Lash a joint": "Een knoop vastbinden",
+"holds better in a storm": "houdt beter stand in een storm",
+"There is no free place left on the floor.": "Er is geen vrije plek meer op de vloer.",
+"There is an unfinished drawing for this building. Finish that first.": "Er is een onafgewerkte tekening voor dit gebouw. Maak die eerst af.",
+"What lies inside makes it this now: {}.": "Wat erin ligt, maakt het nu dit: {}.",
+"It is kept inside from now on.": "Het wordt voortaan binnen bewaard.",
+"What lies inside takes room: two things take one place": "Wat binnen ligt, neemt plaats in: twee dingen nemen één slaapplaats",
+"Practised builders make it hold better in a storm": "Geoefende bouwers maken dat het beter standhoudt in een storm",
+"in good shape": "in goede staat",
+"This building": "Dit gebouw"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -25412,12 +25483,12 @@ function drawStorm(g, W, H, t) { const b = R.band, S = b && b.storm; if (!S || S
   const v = ui.speed ? 1 : .15, n = Math.round(26 + 40 * S.w); for (let k = 0; k < n; k++) { const L = 40 + 70 * hash2(k, 2, 9), f = (t * v * (.5 + .5 * hash2(k, 1, 9)) + hash2(k, 3, 9)) % 1, x = -160 + f * (W + 320), y = hash2(k, 4, 9) * (H + W * .5) - W * .5 + x * .5; g.globalAlpha = .28 * Math.sin(f * Math.PI);
     if (k % 6 === 0) { g.globalAlpha *= 3; g.fillStyle = k % 12 ? '#b98a3a' : '#7d8a3e'; g.beginPath(); g.ellipse(x, y + Math.sin(t * 5 + k) * 9, 4, 2, t * 6 + k, 0, 7); g.fill(); continue; } g.strokeStyle = '#d8e8f2'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L * .5, y + L * .2, x + L, y + L * .5); g.stroke(); } g.restore(); }
 // ------------------------------------------------------------------ the shelter window
-function shelterAtScreen(mx, my) { const b = villB(); if (!b || !b.shelters || cam.z < 22) return null; const z = cam.z, k = z * SB.m; let best = null, bd = -1e9; for (const s of b.shelters) { const ox = (s.x - s.y) * z - cam.x, oy = (s.x + s.y) * z * .5 - hAt(s.x, s.y) - cam.y, r = sbRadius({ parts: s.plan || s.parts }) * k; if (Math.abs(mx - ox) < r * 1.25 && my < oy + r * .6 && my > oy - 2.5 * k && s.x + s.y > bd) { bd = s.x + s.y; best = s; } } return best; }
-function openShelterCard(s) { ui.shSel = s.uid; ui._shSig = null; const w = $('wShel'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } openWin('wShel', true); refreshBuild(true); }
+function shelterAtScreen(mx, my) { const b = villB(); if (!b || !b.shelters || cam.z < 12) return null; const z = cam.z, k = z * SB.m; let best = null, bd = -1e9; for (const s of b.shelters) { const ox = (s.x - s.y) * z - cam.x, oy = (s.x + s.y) * z * .5 - hAt(s.x, s.y) - cam.y, r = sbRadius({ parts: s.plan || s.parts }) * k; if (Math.abs(mx - ox) < r * 1.25 && my < oy + r * .6 && my > oy - 2.5 * k && s.x + s.y > bd) { bd = s.x + s.y; best = s; } } return best; }
+function openShelterCard(s) { ui.shSel = s.uid; ui._shSig = null; const w = $('wShel'); if (!w.classList.contains('on')) { const P = w.parentNode.clientWidth; w.style.left = Math.max(10, Math.round((P - 720) / 2)) + 'px'; w.style.top = innerWidth <= 900 ? '8px' : '30px'; } openWin('wShel', true); refreshBuild(true); $('pShel').scrollTop = 0; bldAnim(); }
 const sbLevel = p => enl(p, 'build') ? 'master builder' : sbXp(p) > 50 ? 'skilled' : sbXp(p) > 12 ? 'practised' : sbXp(p) > 2 ? 'has helped before' : 'new to it';
 function sbWaitText(b, s) { const B = b.shBuild; if (!B || B.uid !== s.uid) return 'This work waits its turn.'; if (B.wait === 'hands') return 'Nobody is working on it.'; const l = sbLack(b, s.todo.filter(t => t.st !== 2)), ks = Object.keys(l); if (!ks.length) return ''; const what = ks.map(k => `${l[k]} ${sbItemWord(b, k)}`).join(', '); return B.wait === 'stuff' ? `Waiting for material: ${what}.` : `Still to be found: ${what}.`; }
-function sbDrawCard(cv, s) { const W = 340, H = 210, g = shCv(cv, W, H), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#8fb4c4'); sky.addColorStop(1, '#7d8d55'); g.fillStyle = sky; g.fillRect(0, 0, W, H); const r = Math.max(1.4, sbRadius({ parts: s.plan || s.parts })), z = Math.min(W / (r * 2.9), H / (r * 1.5 + 2.7)) / SB.m; ui._shV = { ox: W / 2, oy: H - r * z * SB.m * .8, z }; drawShelterAt(g, s, ui._shV.ox, ui._shV.oy, z); }
-function sbFaceAt(s, e, cv) { const r = cv.getBoundingClientRect(), V = ui._shV, k = V.z * SB.m, x = (e.clientX - r.left) * 340 / r.width, y = (e.clientY - r.top) * 210 / r.height; let best = null, bd = -1e9; for (const f of shFrameOf(s).faces) { if (!(s.cov[f.key] || []).length) continue; const pts = f.pts.map(q => [V.ox + (q[0] - q[1]) * k, V.oy + (q[0] + q[1]) * k * .5 - q[2] * k]), d = f.mid[0] + f.mid[1]; if (shInPoly([x, y], pts) && d - (sbHeld(s, f.key) < SB.worn ? 0 : 20) > bd) { bd = d - (sbHeld(s, f.key) < SB.worn ? 0 : 20); best = f; } } return best; }
+function sbDrawCard(cv, s) { const W = 340, H = innerWidth <= 700 ? 210 : 140, g = shCv(cv, W, H), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#8fb4c4'); sky.addColorStop(1, '#7d8d55'); g.fillStyle = sky; g.fillRect(0, 0, W, H); const r = Math.max(1.4, sbRadius({ parts: s.plan || s.parts })), z = Math.min(W / (r * 2.9), H / (r * 1.5 + 2.7)) / SB.m; ui._shV = { H, ox: W / 2, oy: H - r * z * SB.m * .8, z }; drawShelterAt(g, s, ui._shV.ox, ui._shV.oy, z); }
+function sbFaceAt(s, e, cv) { const r = cv.getBoundingClientRect(), V = ui._shV, k = V.z * SB.m, x = (e.clientX - r.left) * 340 / r.width, y = (e.clientY - r.top) * ui._shV.H / r.height; let best = null, bd = -1e9; for (const f of shFrameOf(s).faces) { if (!(s.cov[f.key] || []).length) continue; const pts = f.pts.map(q => [V.ox + (q[0] - q[1]) * k, V.oy + (q[0] + q[1]) * k * .5 - q[2] * k]), d = f.mid[0] + f.mid[1]; if (shInPoly([x, y], pts) && d - (sbHeld(s, f.key) < SB.worn ? 0 : 20) > bd) { bd = d - (sbHeld(s, f.key) < SB.worn ? 0 : 20); best = f; } } return best; }
 function refreshBuild(force) {
   const b = villB(), chip = $('bldChip'); if (!b) { chip.classList.remove('on'); return; } const B = b.shBuild, js = B && sbById(b, B.uid);
   const plan = !js && !b.trek && !(b.shelters || []).some(s => s.here) ? shDesigns(b).filter(d => !d.ext && shState(d) === 'yes').pop() : null; ui.chipD = plan; // an accepted shelter that stands nowhere yet: the way back to choosing its place
@@ -25426,26 +25497,26 @@ function refreshBuild(force) {
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
   const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
-  const sig = [s.uid, here.length, s.v, open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
-  if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { sbDrawCard(cv0, s); return; } ui._shSig = sig;
+  const sig = [s.uid, here.length, s.v, open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, (s.fits || []).length, thingList(b).filter(f => thingN(b, f) >= 1).join(), keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
+  if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { if (!bldWell(s)) sbDrawCard(cv0, s); return; } ui._shSig = sig;
   const F = shFrameOf(s), J = shJudge(sbAlive(s), b.caps, s.site), done = s.tot - open.length, busy = open.some(t => t.t === 'raise' || t.t === 'patch');
   const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
   const masters = team.length > 1 ? Object.fromEntries(team.map(p => [p.id, sbMaster(p, team)])) : {}, free = b.people.filter(p => p.age >= 12 && !team.includes(p) && p.health > .35).sort((x, y) => sbXp(y) - sbXp(x)), shop = s.isNew ? '' : ROLES[shopRole(b, s)].name, inn = keptSpots(b).filter(p => p.s === s);
   el.innerHTML = `${here.length > 1 ? `<div class="sbtabs">${here.map((x, i) => `<button data-su="${x.uid}" class="${x === s ? 'on' : ''}">${esc(x.name || 'Shelter') + ' ' + (i + 1)}</button>`).join('')}</div>` : ''}
   <h3>${s.name ? `${esc(sbCap(s.name))}${shop ? ` <small class="note">${shop}</small>` : ''}` : shop || 'The shelter'}</h3><canvas id="shCard" title="Click an open or worn side to have it mended"></canvas>
-  <div class="sbst"><span title="how many can sleep in it"><i data-si="sleep"></i>${s.places}</span><span title="how much of the rain it keeps out"><i data-si="rain"></i>${Math.round(s.rain * 100)}%</span><span title="how warm it is inside"><i data-si="warm"></i>${Math.round(s.warm * 100)}%</span><span title="how well it was made: practised builders make it hold better in a storm"><i data-si="build"></i>${Math.round(s.q * 100)}%</span></div>
+  ${bldAbout(b, s, J).split('<h3>')[0]}
   ${open.length ? `<h3>The work</h3><div class="vsk"><span>${done} of ${s.tot} pieces</span>${bar(done / Math.max(1, s.tot), 'var(--fire)')}<b></b></div>${wait ? `<p class="note sbw">${wait}</p>` : ''}${supHtml(b, how)}
   ${B && B.uid === s.uid ? `<div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${nameOf(R, p)}</b><small>${sbLevel(p)}</small>${masters[p.id] ? `<small>learns from ${nameOf(R, masters[p.id])}</small>` : ''}</span><button data-drop="${p.id}" title="Send ${nameOf(R, p)} back to other work" aria-label="Send ${nameOf(R, p)} back to other work">×</button></div>`).join('')}</div>
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
   ${mend.length ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
-  ${s.here && !s.isNew ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
+  ${bldInside(b, s)}${bldBuild(s, open)}${bldAbout(b, s, J).split('<h3>').slice(1).map(x => '<h3>' + x).join('')}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
-  ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
+  ${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
   { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
-  sbIcons(el); const cv = $('shCard'); sbDrawCard(cv, s); el.querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); x.querySelector('.sbface').onclick = () => selectVillager(p); });
+  sbIcons(el); const cv = $('shCard'); if (bldWell(s)) { bldDraw(cv, s, .6); cv.title = ''; } else sbDrawCard(cv, s); el.querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); x.querySelector('.sbface').onclick = () => selectVillager(p); });
   const say = (m, ok) => { toast(m || ok); ui._shSig = null; refreshBuild(true); };
-  cv.onclick = e => { if (s.isNew || !s.here) return; const f = sbFaceAt(s, e, cv); if (!f) return; if (sbHeld(s, f.key) >= SB.worn) return toast('That side is still sound.'); say(shMend(R, b, s, [f.key]), 'They will mend that side.'); };
+  cv.onclick = e => { if (s.isNew || !s.here || bldWell(s)) return; const f = sbFaceAt(s, e, cv); if (!f) return; if (sbHeld(s, f.key) >= SB.worn) return toast('That side is still sound.'); say(shMend(R, b, s, [f.key]), 'They will mend that side.'); };
   el.querySelectorAll('[data-su]').forEach(x => x.onclick = () => { ui.shSel = +x.dataset.su; refreshBuild(true); });
   el.querySelectorAll('[data-drop]').forEach(x => x.onclick = () => { const p = b.people.find(p => p.id === +x.dataset.drop); if (p) sbDrop(R, b, p); refreshBuild(true); });
   el.querySelectorAll('[data-mend]').forEach(x => x.onclick = () => say(shMend(R, b, s, [x.dataset.mend]), 'They will mend that side.'));
@@ -25455,7 +25526,7 @@ function refreshBuild(force) {
   if ($('sbAddS')) $('sbAddS').onchange = e => { const p = b.people.find(p => p.id === +e.target.value); e.target.blur(); if (p) say(sbAdd(R, b, p), `${nameOf(R, p)} comes to help.`); };
   el.querySelectorAll('[data-in]').forEach(x => x.appendChild(fitIconCv(x.dataset.in, 30)));
   if ($('sbPut')) $('sbPut').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); ui.sh.mode = 'fit'; ui.sh.fit = ui.sh.fit && (fitOf(ui.sh.fit) || thingOk(ui.sh.fit)) ? ui.sh.fit : 'grass'; renderShelter(); };
-  if ($('sbExt')) $('sbExt').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); }; }
+  bldWire(el, b, s); }
 const sbCap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 $('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b, b.shBuild.uid); if (s) openShelterCard(s); else if (ui.chipD) startPlacing(ui.chipD); };
 // ------------------------------------------------------------------ the builders at work, for the eye only
@@ -26646,6 +26717,44 @@ $('builtNo').onclick = () => { closeBuilt(); builtWatch(true); };
 $('builtGo').onclick = () => { const d = ui.built.d; closeBuilt(); if ($('lab').classList.contains('on')) closeLab(); startPlacing(d); };
 $('built').onclick = e => { if (e.target === $('built')) $('builtNo').onclick(); }; // a press beside it closes it too
 addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopImmediatePropagation(); $('builtNo').onclick(); } }, true);
+// The window of a building that stands: a press on it opens this. What it is for, all that can be measured about it,
+// what lies inside, and the ways to put more in it or build more on it. The work and the mending are in buildui.js.
+const bldWell = s => s.here && !s.isNew && !(s.todo || []).length && s.cond > .95 && !Object.keys(s.down || {}).length;
+// ---- the picture. Sound and finished: it turns slowly, and one looks through the covers at what lies inside. Otherwise it is shown as it stands
+function bldAnim() { const A = bldAnim.id = {}; let rot = .6, last = 0; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const step = now => { if (bldAnim.id !== A || !$('wShel').classList.contains('on')) return; const cv = $('shCard'), s = R && sbById(R.band, ui.shSel); if (!cv || !s) return requestAnimationFrame(step);
+    if (bldWell(s) && !$('sh').classList.contains('on') && now - last > 45) { if (last && !still) rot += Math.min(.1, (now - last) / 1000) * .3; last = now; bldDraw(cv, s, rot); } requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function bldDraw(cv, s, rot) { const W = 700, H = innerWidth <= 700 ? 420 : 270, d = { id: -1, parts: s.parts, cov: s.cov, fits: s.fits || [] }, was = ui.sh, v = s.v + ':' + s.uid; if (!s || !d.parts.length) return;
+  if (bldDraw.v !== v) { bldDraw.v = v; bldDraw.J = shJudge(d, R.band.caps, s.site); } shDesigns(R.band).push(d); ui.sh = { id: -1, J: bldDraw.J, mode: 'fit', drag: null, rot, pitch: .5 };
+  try { svDraw(shCv(cv, W, H), { rot, pitch: .5, zoom: svFit(d) }, W, H, true, 0); } finally { ui.sh = was; const L = shDesigns(R.band), i = L.indexOf(d); if (i >= 0) L.splice(i, 1); } }
+// ---- what it is and what it measures
+function bldAbout(b, s, J) { if (s.isNew) return ''; const r = shopRole(b, s), plan = planRole(s.fits), row = (k, v, t) => `<div title="${t || ''}"><small>${k}</small><b>${v}</b></div>`, pc = v => Math.round(v * 100) + '%', n = {};
+  for (const p of s.parts) { const k = p.k === 'tie' ? 'tie' : p.k === 'log' ? 'log' : p.m || 'pole'; n[k] = (n[k] || 0) + 1; } for (const k in s.cov) for (const m of s.cov[k] || []) n[m] = (n[m] || 0) + 1;
+  const years = Math.floor((R.day - s.day) / YEAR_TICKS), age = Math.floor((R.day - s.day) / TICKS_PER_DAY);
+  return `<p class="bldsay">${r === 'house' && plan !== 'house' ? `<span>What belongs inside is not at camp yet. Once it is, the building becomes this:</span> <b>${ROLES[plan].name}</b>` : BUILT_SAYS[r]}</p><div class="bldnum">${row('Sleeping places', s.places, 'What lies inside takes room: two things take one place')}${row('Rain kept out', pc(s.rain))}${row('Warmth inside', pc(s.warm))}${row('State', s.cond > .95 ? 'in good shape' : s.cond > .6 ? 'worn' : 'broken')}${row('How well it was made', pc(s.q), 'Practised builders make it hold better in a storm')}${row('Wind', J.windIn > .3 ? 'blows in' : 'kept out')}${row('Floor', svFmt(J.foot) + ' m²')}${row('Height', svFmt(J.H) + ' m')}${row('Age', years ? `${years} ${years === 1 ? 'year' : 'years'}` : `${age} ${age === 1 ? 'day' : 'days'}`)}</div>
+  <h3>Made of</h3><div class="sbin">${Object.keys(n).map(k => `<span title="${esc(k === 'tie' ? 'lashing' : itemName(k))}"><i data-mt="${esc(k === 'tie' ? shTieItem(b) || 'sinew' : k)}"></i><b>${n[k]}</b><small>${esc(k === 'tie' ? 'lashing' : itemName(k))}</small></span>`).join('')}</div>`; }
+// ---- what lies inside: each thing can go out again, and everything the band has or knows can go in with one press
+function bldInside(b, s) { if (!s.here || s.isNew) return ''; const spots = keptSpots(b).filter(p => p.s === s), L = thingList(b).filter(f => thingN(b, f) >= 1 || (s.fits || []).some(x => x.f === f)).concat(Object.keys(FITS), madeList(b, 'fit').filter(fitOf));
+  return `<h3>What lies inside</h3><div class="sbin">${(s.fits || []).map((x, i) => { const p = spots.find(p => p.x === x), fire = !!fitOf(x.f); return `<span><i data-in="${esc(x.f)}"></i>${fire ? '' : `<b>${Math.floor(p ? p.n : 0)}</b>`}<small>${esc(thingName(x.f))}</small>${fire ? '' : `<button data-out="${i}" title="Take it out" aria-label="Take it out">×</button>`}</span>`; }).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div>
+  <h3>Put something in</h3><div class="bldshelf">${L.map(f => `<button data-put="${esc(f)}"><i data-in="${esc(f)}"></i><small>${esc(thingName(f))}</small></button>`).join('')}</div><button class="note bldlink" id="sbPut">Choose the exact place yourself</button>`; }
+function bldBuild(s, open) { if (!s.here || s.isNew) return ''; return `<h3>Build on it</h3>${open.length ? '<p class="note">They have to finish the work on it first.</p>' : `<div class="bldadd"><button data-add="pole"><i data-tl="pole"></i>Add poles<small>a porch, a wall, a side room</small></button><button data-add="cover"><i data-tl="cover"></i>Cover a side<small>grass, hides, mats</small></button>${supTieKnown(R.band) ? '<button data-add="tie"><i data-tl="tie"></i>Lash a joint<small>holds better in a storm</small></button>' : ''}</div>`}`; }
+// a free place on the floor: a fire goes to the middle, the rest along the sides, food beside a fire where there is one
+function bldSpot(b, s, f) { const H = shJudge({ parts: s.parts, cov: s.cov }, b.caps, s.site).hull, fits = s.fits || [], fire = !!fitOf(f); if (!H || H.length < 3) return null; const c = [0, 1].map(k => H.reduce((a, q) => a + q[k], 0) / H.length), hot = f === 'food' && fits.filter(x => fitIs(x, 'hearth')); let best = null, bs = -1e9;
+  for (let x = Math.min(...H.map(q => q[0])); x <= Math.max(...H.map(q => q[0])); x += .1) for (let y = Math.min(...H.map(q => q[1])); y <= Math.max(...H.map(q => q[1])); y += .1) {
+    if (!shInPoly([x, y], H) || !shInPoly([c[0] + (x - c[0]) * 1.18, c[1] + (y - c[1]) * 1.18], H)) continue; const near = Math.min(9, ...fits.map(q => Math.hypot(q.x - x, q.y - y))); if (near < FIT_GAP) continue;
+    const out = Math.hypot(x - c[0], y - c[1]), v = fire ? -out : out * .5 + Math.min(near, .8) - (hot && hot.length && !hot.some(q => Math.hypot(q.x - x, q.y - y) <= FIT_BY) ? 3 : 0); if (v > bs) { bs = v; best = { f, x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 }; } }
+  return best; }
+const bldDraft = (b, s) => shDesigns(b).find(x => x.ext === s.uid); // a drawing for adding on that was left open holds the same things
+function bldPut(b, s, f) { if ((s.fits || []).length >= FIT_MAX) return 'It is full inside.'; const x = bldSpot(b, s, f); if (!x) return 'There is no free place left on the floor.';
+  if (!fitOf(f)) { (s.fits = s.fits || []).push(x); const d = bldDraft(b, s); if (d) { d.fits.push(Object.assign({}, x)); d.base.fits = s.fits.length; } s.v = (s.v || 0) + 1; sbRefresh(b, s); return ''; }
+  if (bldDraft(b, s)) { const d = bldDraft(b, s); if (sbSteps(s, d, b.caps, null).length) return 'There is an unfinished drawing for this building. Finish that first.'; shDesigns(b).splice(shDesigns(b).indexOf(d), 1); } // a fire has to be built
+  const d = sbExtendDesign(R, b, s, shMaker(b)); d.fits.push(x); const why = shStartBuild(R, b, d); if (why) { const L = shDesigns(b), i = L.indexOf(d); if (i >= 0) L.splice(i, 1); } return why; }
+function bldOut(b, s, i) { const x = s.fits[i]; if (!x || fitOf(x.f)) return; s.fits.splice(i, 1); const d = bldDraft(b, s); if (d) { d.fits = d.fits.filter(q => !(q.f === x.f && q.x === x.x && q.y === x.y)); d.base.fits = s.fits.length; } s.v = (s.v || 0) + 1; sbRefresh(b, s); }
+function bldWire(el, b, s) { const icon = (a, f) => el.querySelectorAll(`[data-${a}]`).forEach(x => x.appendChild(f(x.dataset[a]))), again = () => { ui.staticV = (ui.staticV || 0) + 1; ui._shSig = null; refreshBuild(true); };
+  icon('mt', k => iconCanvas(k, 26)); icon('tl', k => shIconCv(k, 30));
+  el.querySelectorAll('[data-put]').forEach(x => x.onclick = () => { const f = x.dataset.put, was = shopRole(b, s), why = bldPut(b, s, f), now = shopRole(b, s); if (why) return toast(why); clackSound && clackSound(); toast(fitOf(f) ? 'They start building.' : now !== was ? `What lies inside makes it this now: ${ROLES[now].name}.` : 'It is kept inside from now on.'); again(); });
+  el.querySelectorAll('[data-out]').forEach(x => x.onclick = () => { bldOut(b, s, +x.dataset.out); again(); });
+  el.querySelectorAll('[data-add]').forEach(x => x.onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); ui.sh.mode = x.dataset.add; renderShelter(); }); }
 // ------------------------------------------------------------- saved games
 // The whole game is kept in the browser (IndexedDB), as it stands: the land, the band, the other peoples, the clock and the
 // dice, so a game that is opened again goes on exactly as it would have. It is kept by itself every fifteen seconds or so and whenever
