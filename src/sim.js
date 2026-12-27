@@ -668,18 +668,19 @@ function prehistoryStep(R, T, doy) {
   }
   // predators follow the herds, keep away from fire, and grow hungry between kills
   for (const p of R.preds) {
-    const K = PREDS[p.kind]; p.hunger = Math.min(1, p.hunger + .035);
+    const K = PREDS[p.kind], wolf = p.kind === 'wolf' && typeof wolfInit === 'function'; p.hunger = Math.min(1, p.hunger + .035); if (wolf) { wolfInit(R, p); if (p.meet) continue; } // standing face to face with people (wolves.js)
     let tgt = -1, td = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, p.idx); if (d < td && h.C > .02) { td = d; tgt = h.idx; } }
     const bc = R.band && !R.band.gone ? R.band.camp : -1, fire = bc >= 0 && R.band.fire.lit;
     if (bc >= 0 && fire && dist(R, p.idx, bc) < 4) tgt = -2; // fire: back off
-    else if (bc >= 0 && p.hunger > .7 && dist(R, p.idx, bc) < 12 && R.rnd() < .5) tgt = bc; // a hungry predator closes in on people
+    else if (wolf && bc >= 0 && (R.day < (p.flee || 0) || R.day < (p.rest || 0) && p.trust < .35 || (p.hunger < .7 || p.fear > .8) && p.trust < .35 && dist(R, p.idx, bc) < (R.day < (p.rest || 0) ? 6 : 4))) tgt = -2; // wolves shun people unless hunger or trust brings them
+    else if (bc >= 0 && (p.hunger > .7 || wolf && p.trust > .5) && dist(R, p.idx, bc) < 12 && R.rnd() < .5) tgt = bc; // a hungry predator closes in on people
     if (R.rnd() < .6) {
       const x = p.idx % S, y = (p.idx / S) | 0; let best = p.idx, bv = -1e9;
       for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (R.type[j] === 1) continue;
         let v = R.rnd() * 2; if (tgt >= 0) v -= dist(R, j, tgt) * 3; else if (tgt === -2) v += dist(R, j, bc) * 3; if (v > bv) { bv = v; best = j; } }
       p.idx = best;
     }
-    if (p.hunger > .3) for (const h of R.herds) if (h.C > .03 && dist(R, h.idx, p.idx) <= 1 && R.rnd() < .5) { const k = Math.min(.004 * K.n / 2, h.C - .02); h.C -= k; R.litC[h.idx] += k; p.hunger = 0; break; } // the kill rots where it fell
+    if (p.hunger > .3) for (const h of R.herds) if (h.C > .03 && dist(R, h.idx, p.idx) <= 1 && R.rnd() < .5) { const k = Math.min(.004 * K.n / 2, h.C - .02); h.C -= k; let pup = 0; if (wolf && p.n < K.n && R.day % 360 < 120 && R.rnd() < .08) { pup = Math.min(k, p.C / p.n); p.C += pup; p.n++; } R.litC[h.idx] += k - pup; p.hunger = 0; break; } // the kill rots where it fell
   }
   // a predator killed by the band is replaced, in time, by another wandering in from outside the valley
   if (R.predBack.length && R.day >= R.predBack[0].day) { const q = R.predBack.shift(); const p = spawnPred(R, q.kind, true); if (p) { R.log.C.in += p.C; flowAdd(R, 'Animals wandering into the valley', p.C); } }

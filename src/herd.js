@@ -92,15 +92,15 @@ function aniFree(R, b, a) { const t = `${a.name} was let go and walked off witho
 // after evening it lies closer to the fire, until it stays.
 function prowlStep(R, b) {
   const P = b.prowl;
-  if (!P) { if (b.stray || b.trek || !b.fire.lit || R.day < 10 * TICKS_PER_DAY || R.day < (b.nextProwl || 0) || (b.animals || []).filter(isDog).length > 3 || b.fed < .9) return; const W = wildNear(R, 'wolf', b.camp, 14); if (!W || hash2(R.day, 861, R.seed) > .15) return;
+  if (!P) { if (b.stray || b.trek || !b.fire.lit || R.day < 10 * TICKS_PER_DAY || R.day < (b.nextProwl || 0) || (b.animals || []).filter(isDog).length > 3 || b.fed < .9) return; const W = wildNear(R, 'wolf', b.camp, 14); if (!W || W.p && (W.p.fear > .75 || W.p.meet) || hash2(R.day, 861, R.seed) > .07 + .5 * (W.p && W.p.trust || 0)) return; // the calmer the pack has become with people, the sooner one of them comes
     const p = b.people.filter(p => p.age >= 9).sort((x, y) => aniCarerScore(R, y) - aniCarerScore(R, x))[0]; if (!p) return; const nm = nameOf(R, p), a = aniNew(R, b, 'wolf', { born: R.day - 400 }); a.t.gentle = .42 + hash2(R.day, 862, R.seed) * .2; a.trust = .2;
     const mine = (b.animals || []).filter(isDog); if (mine.length && !mine.some(x => x.sex !== mine[0].sex)) a.sex = mine[0].sex === 'f' ? 'm' : 'f';
     b.prowl = { a, pid: p.id, day: R.day, near: 0, feed: null }; const text = `At the edge of the firelight a wolf waits. The others ran, this one did not. ${nm} holds a bone out. “It is not angry. It is only hungry.”`;
     aniMoment(R, b, p, a, 'A wolf comes for scraps', text, 2); msg(R, 'A calm wolf waits for scraps at the edge of the firelight.', 'info'); return; }
-  if (P.feed === false) { b.prowl = null; b.nextProwl = R.day + 25 * TICKS_PER_DAY; msg(R, 'They threw stones at the wolf. It will not come back soon.', 'info'); return; }
+  if (P.feed === false) { b.prowl = null; b.nextProwl = R.day + 25 * TICKS_PER_DAY; { const W = wildNear(R, 'wolf', b.camp, 14); if (W && W.p && W.p.n) wolfFeel(W.p, .2, -.25); } msg(R, 'They threw stones at the wolf. It will not come back soon.', 'info'); return; }
   if (P.feed == null && R.day - P.day < HERD.wait * TICKS_PER_DAY) return;
   if (b.trek || b.fed < .7 || !b.fire.lit) { P.near -= .1; if (P.near < -.35) { b.prowl = null; b.nextProwl = R.day + 15 * TICKS_PER_DAY; msg(R, 'The wolf at the edge of the light found nothing, and went its way.', 'info'); } return; }
-  const c = takeFood(b, .0009, true); R.co2[airOf(R, b.camp)] += c; const was = P.near; P.near += .11 + hash2(R.day, 863, R.seed) * .1;
+  const c = takeFood(b, .0009, true); R.co2[airOf(R, b.camp)] += c; const was = P.near; { const W = wildNear(R, 'wolf', b.camp, 14); if (W && W.p && W.p.n) wolfFeel(W.p, -.02, .03); } P.near += .11 + hash2(R.day, 863, R.seed) * .1;
   if (was < .5 && P.near >= .5) msg(R, 'The wolf now lies down just outside the light, and sleeps while people talk.', 'info');
   if (P.near < 1) return; const W = wildNear(R, 'wolf', b.camp, 60) || { idx: b.camp }, a = P.a, p = b.people.find(q => q.id === P.pid) || someone(b); a.C = wildTake(R, W, aniFull(a) * .9); b.C += a.C; a.trust = .55; a.carer = p ? p.id : null; a.came = R.day; (b.animals = b.animals || []).push(a);
   b.prowl = null; b.nextProwl = R.day + 40 * TICKS_PER_DAY; if (p) { aniMoment(R, b, p, a, 'The wolf stays', `This morning the wolf was still there, asleep by the ashes. ${nameOf(R, p)} calls it ${a.name}.`); lifeLog(R, p, `Fed a wolf until it stayed: ${a.name}.`); } msg(R, `The wolf stays with the band. They call it ${a.name}.`, 'good'); }
