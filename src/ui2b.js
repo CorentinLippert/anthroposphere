@@ -28,7 +28,7 @@ new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
 function canvasWiped() {
-  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestContact = null; FOREST.m.clear(); FOREST.px = 0; HID.dots = null; ui.dirty = true;
+  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; WIND.spare = WIND.C = null; if (++WIND.wiped > 0) WIND.on = false; /* short of memory: the forest stands still */ forestContact = null; FOREST.m.clear(); FOREST.px = 0; HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
 map.addEventListener('contextrestored', canvasWiped);
@@ -391,7 +391,7 @@ function startCache(now, W, H) {
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
-  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000, maskStart(J, W * M, H * M)); }); J.soft = cam.soft;
+  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000, maskStart(J, W * M, H * M)); windMap(J, W * M, H * M); }); J.soft = cam.soft;
   ui.job = J; return J;
 }
 function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
@@ -399,7 +399,7 @@ function stepCache(now, budget) {
   const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
   J.q = J.q || []; SCN = { L: J.q };
   try { withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (x + y !== J.row) { J.row = x + y; sceneFlush(J.q, J.row); } drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && byWater(i)) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } if (J.pos >= J.list.length) sceneFlush(J.q, 1e9); }); } finally { SCN = null; }
-  if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; } ui.cache = J; ui.job = null; }
+  if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; WIND.spare = ui.cache.wind; } ui.cache = J; ui.job = null; }
 }
 const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
@@ -416,6 +416,7 @@ function drawIso(now) {
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, W, H);
   const k = z / C.cz; // while zooming, stretch the cached picture until zooming stops
   g.drawImage(C.cv, C.cx * k - cam.x, C.cy * k - cam.y, C.W * CACHE_M * k, C.H * CACHE_M * k);
+  drawWind(g, W, H, now); // the crowns sway (wind.js)
   // what is on screen now
   const vis = [];
   for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }

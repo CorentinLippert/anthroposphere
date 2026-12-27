@@ -27,9 +27,9 @@ function drawStanding(g, vis, z, t) {
     if (z > 9 && boxes.length) { SCN = { L, still: true, grid: sceneBoxes(boxes) }; // the trees and plants of the landscape that reach into those places
       for (const i of vis) { if (R.type[i] !== 0 || behindWall(i)) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (sceneHits(cx - z * 2, cy - z * 3.2, cx + z * 2, cy + z)) drawTileThings(g, i, x, y, cx, cy, z, t); } }
   } finally { SCN = null; }
-  L.sort(byDepth); cam.noShade = true;
+  L.sort(byDepth); cam.noShade = true; WIND.live = true;
   try { for (const e of L) { if (!e.B) { cam.noShade = false; e.f(g); cam.noShade = true; continue; } for (const m of e.B) { g.save(); g.beginPath(); g.rect(m[0], m[1], m[2] - m[0], m[3] - m[1]); g.clip(); e.f(g); g.restore(); } } }
-  finally { cam.noShade = false; }
+  finally { cam.noShade = false; WIND.live = false; }
   return L; }
 // ---- people go round what stands in the camp
 function campBlocks(b) { const now = performance.now(), M = b._blk; if (M && M.camp === b.camp && now - M.at < 700) return M.L; const x = b.camp % R.S, y = (b.camp / R.S) | 0, L = [[x + .55, y + .45, .17]], piles = heapPiles(b);
