@@ -101,7 +101,7 @@ function drawCamp(g, cx, cy, z, t) {
   campHeaps(b, P, z, (u, v, f) => add(u, v, f));
   // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
   const knap = (it.flint || 0) + (it.pebble || 0) > 0 || (b.techs && b.techs.length) || (b.caps.cut || 0) > 0;
-  const kp = spot([.2, .82], [.85, .15], [.1, .3], [.9, .9]); if (knap && kp) flat(kp[0], kp[1], g => {
+  const kp = spot(pitAt(b, b.camp) ? [.3, .95] : [.2, .82], [.85, .15], [.1, .3], [.9, .9]); if (knap && kp) flat(kp[0], kp[1], g => {
     const [px, py] = P(kp[0], kp[1]), r = z * .07;
     const nf = 3 + Math.round(life * 14); for (let k = 0; k < nf; k++) { const a = hash2(x, k, 940) * 6.283, d = (.3 + hash2(y, k, 941)) * z * .14, fx = px + Math.cos(a) * d, fy = py + Math.sin(a) * d * .5, s = z * (.012 + hash2(k, y, 942) * .014), ra = hash2(k, x, 943) * 6.283;
       g.fillStyle = (it.flint || 0) > 0 && k % 2 ? '#4f565c' : '#d3d5d2'; g.beginPath(); g.moveTo(fx + Math.cos(ra) * s * 1.6, fy + Math.sin(ra) * s * .8); g.lineTo(fx + Math.cos(ra + 2.2) * s, fy + Math.sin(ra + 2.2) * s * .5); g.lineTo(fx + Math.cos(ra + 4) * s, fy + Math.sin(ra + 4) * s * .5); g.fill(); }

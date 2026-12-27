@@ -32,7 +32,7 @@ function drawStanding(g, vis, z, t) {
   return L; }
 // ---- people go round what stands in the camp
 function campBlocks(b) { const now = performance.now(), M = b._blk; if (M && M.camp === b.camp && now - M.at < 700) return M.L; const x = b.camp % R.S, y = (b.camp / R.S) | 0, L = [[x + .55, y + .45, .17]], piles = heapPiles(b);
-  for (const { h, at } of piles) L.push([x + at[0], y + at[1], h.k === 'food' ? .22 : heapSize(h.n)]); const rk = campRack(b); if (rk) L.push([x + rk[0], y + rk[1], .2]);
+  for (const { h, at } of piles) L.push([x + at[0], y + at[1], h.k === 'food' ? .22 : heapSize(h.n)]); const rk = campRack(b); if (rk) L.push([x + rk[0], y + rk[1], .2]); if (pitAt(b, b.camp)) L.push([x + PIT_AT[0], y + PIT_AT[1], .13]);
   for (const s of b.shelters || []) L.push([s.x, s.y, sbRadius({ parts: s.plan || s.parts }) * SB.m + .04]);
   Object.defineProperty(b, '_blk', { value: { camp: b.camp, at: now, L }, configurable: true, writable: true, enumerable: false }); return L; }
 // the way through the camp, found on a fine grid: things in the way and water are dear, never forbidden, so there is always a way and nobody hangs
