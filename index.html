@@ -480,8 +480,44 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'cad447287a85';
+const BUILD = '60ae6da37cd1';
 const I18N = {"fr":{
+"lime tree": "tilleul",
+"spruce": "épicéa",
+"holm oak": "chêne vert",
+"stone pine": "pin parasol",
+"fig tree": "figuier",
+"{} logs": "{} rondins",
+"{} poles": "{} perches",
+"{} branches": "{} branches",
+"{} pole": "{} perche",
+"the band is on the move": "le groupe est en marche",
+"Cut down a tree": "Abattre un arbre",
+"Cut down this {}": "Abattre cet arbre : {}",
+"Cut down this dead {}": "Abattre cet arbre mort : {}",
+"Cut up this {}": "Débiter cet arbre : {}",
+"it is already down": "il est déjà à terre",
+"needs something that chops ({}+)": "il faut quelque chose qui coupe le bois à grands coups ({}+)",
+"needs something sharp (cutting {}+)": "il faut quelque chose de tranchant (coupe {}+)",
+"A stump.": "Une souche.",
+"It is rotting away. The soil takes it back.": "Il pourrit lentement. La terre le reprend.",
+"It lies as it fell, with all its branches.": "Il est couché comme il est tombé, avec toutes ses branches.",
+"Lying on the ground. Still to be had: {}.": "Couché au sol. Il reste à prendre : {}.",
+"Burnt and dead. It will fall.": "Brûlé et mort. Il tombera.",
+"Dead, and drying where it stands. It will fall some day.": "Mort, il sèche sur pied. Un jour, il tombera.",
+"Somebody has begun to cut it.": "Quelqu'un a commencé à le couper.",
+"Young, {} year old.": "Jeune, {} an.",
+"Young, {} years old.": "Jeune, {} ans.",
+"Still growing, about {} years old.": "Il grandit encore, environ {} ans.",
+"Full grown, about {} years old.": "Adulte, environ {} ans.",
+"Very old, about {} years.": "Très vieux, environ {} ans.",
+"Nobody has their hands free.": "Personne n'a les mains libres.",
+"{} goes to the tree.": "{} se dirige vers l'arbre.",
+"{} has carried the whole tree home.": "{} a rapporté l'arbre entier au camp.",
+"{} is tired. The rest of the tree still lies there for the gatherers.": "{} a besoin de repos. Le reste de l'arbre est encore là-bas pour les cueilleurs.",
+"{} cut through a tree and it came down. Its branches can be cleared and its trunk cut up and carried home.": "{} a coupé un arbre et il est tombé. On peut maintenant l'ébrancher, débiter le tronc et le rapporter au camp.",
+"Brought down the first tree the band ever cut.": "A fait tomber le premier arbre jamais coupé par le groupe.",
+"Cut down a tree: {}.": "A abattu un arbre : {}.",
 "High mountains, rock walls and great waterfalls": "Hautes montagnes, parois rocheuses et grandes cascades",
 "Mountains with waterfalls": "Montagnes avec des cascades",
 "A wall of rock: only a few plants hold on in its cracks.": "Une paroi rocheuse : seules quelques plantes s'accrochent dans ses fissures.",
@@ -6485,6 +6521,42 @@ const I18N = {"fr":{
 "What they left in it is safe from most animals.": "Ce qu'ils y ont laissé est à l'abri de la plupart des animaux."
 }
 ,"nl":{
+"lime tree": "linde",
+"spruce": "spar",
+"holm oak": "steeneik",
+"stone pine": "parasolden",
+"fig tree": "vijgenboom",
+"{} logs": "{} stammen",
+"{} poles": "{} palen",
+"{} branches": "{} takken",
+"{} pole": "{} paal",
+"the band is on the move": "de groep is onderweg",
+"Cut down a tree": "Een boom omhakken",
+"Cut down this {}": "Deze {} omhakken",
+"Cut down this dead {}": "Deze dode {} omhakken",
+"Cut up this {}": "Deze {} in stukken hakken",
+"it is already down": "die ligt al om",
+"needs something that chops ({}+)": "daar is iets voor nodig dat kan hakken ({}+)",
+"needs something sharp (cutting {}+)": "daar is iets scherps voor nodig (snijden {}+)",
+"A stump.": "Een stronk.",
+"It is rotting away. The soil takes it back.": "Hij rot langzaam weg. De grond neemt hem terug.",
+"It lies as it fell, with all its branches.": "Hij ligt zoals hij viel, met al zijn takken.",
+"Lying on the ground. Still to be had: {}.": "Hij ligt op de grond. Nog te halen: {}.",
+"Burnt and dead. It will fall.": "Verbrand en dood. Hij zal omvallen.",
+"Dead, and drying where it stands. It will fall some day.": "Dood, en hij droogt waar hij staat. Op een dag valt hij om.",
+"Somebody has begun to cut it.": "Iemand is begonnen hem om te hakken.",
+"Young, {} year old.": "Jong, {} jaar oud.",
+"Young, {} years old.": "Jong, {} jaar oud.",
+"Still growing, about {} years old.": "Groeit nog, ongeveer {} jaar oud.",
+"Full grown, about {} years old.": "Volgroeid, ongeveer {} jaar oud.",
+"Very old, about {} years.": "Heel oud, ongeveer {} jaar.",
+"Nobody has their hands free.": "Niemand heeft de handen vrij.",
+"{} goes to the tree.": "{} gaat naar de boom.",
+"{} has carried the whole tree home.": "{} heeft de hele boom naar huis gedragen.",
+"{} is tired. The rest of the tree still lies there for the gatherers.": "{} is moe. De rest van de boom ligt er nog voor de verzamelaars.",
+"{} cut through a tree and it came down. Its branches can be cleared and its trunk cut up and carried home.": "{} heeft een boom doorgehakt en hij viel om. Nu kunnen de takken eraf en kan de stam in stukken naar huis.",
+"Brought down the first tree the band ever cut.": "Velde de eerste boom die de groep ooit omhakte.",
+"Cut down a tree: {}.": "Hakte een boom om: {}.",
 "High mountains, rock walls and great waterfalls": "Hoge bergen, rotswanden en grote watervallen",
 "Mountains with waterfalls": "Bergen met watervallen",
 "A wall of rock: only a few plants hold on in its cracks.": "Een rotswand: maar een paar planten houden zich vast in de spleten.",
@@ -23554,7 +23626,7 @@ function windStamps() { // a soft crown with a trunk, brighter the higher above 
   if (WIND.sh) return WIND.sh; const w = 40, h = 48; WIND.sh = []; for (let n = 1; n <= 8; n++) { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), I = g.createImageData(w, h);
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const up = 1 - (y + .5) / h * 1.06 + .03, dx = (x + .5) / w * 2 - 1, r = Math.hypot(dx, (up - .56) / .5), a = Math.max(clamp((1.02 - r) * 5, 0, 1), up < .5 && up > 0 ? clamp((.16 - Math.abs(dx)) * 14, 0, 1) : 0), k = (y * w + x) * 4; I.data[k] = 255 * clamp(up, 0, 1) * n / 8; I.data[k + 3] = 255 * a; }
     g.putImageData(I, 0, 0); WIND.sh.push(c); } return WIND.sh; }
-function windMap(J, w, h) { if (!WIND.on || cam.z < 20 || J.cv.width * J.cv.height > WIND_MAX) return; let cv = WIND.spare; WIND.spare = null; if (!cv) cv = document.createElement('canvas'); const a = Math.ceil(w * WIND.q), b = Math.ceil(h * WIND.q); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; }
+function windMap(J, w, h) { if (!WIND.on || cam.z < 38 || J.cv.width * J.cv.height > WIND_MAX) return; let cv = WIND.spare; WIND.spare = null; if (!cv) cv = document.createElement('canvas'); const a = Math.ceil(w * WIND.q), b = Math.ceil(h * WIND.q); if (cv.width !== a || cv.height !== b) { cv.width = a; cv.height = b; }
   const c = cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.fillStyle = '#000'; c.fillRect(0, 0, a, b); c.setTransform(WIND.q, 0, 0, WIND.q, 0, 0); J.wind = cv; J.windG = c; }
 // called for every tree as it is painted into the landscape picture; still: a thing that does not move but hides what does
 function windTree(px, py, H, still) { const J = ui.job, c = J && J.windG; if (!c) return; const n = clamp(Math.round(H / (WIND.hi * J.cz) * 8), 1, 8); if (still) return; c.drawImage(windStamps()[n - 1], px - H * .4, py - H * 1.03, H * .8, H * 1.06); }
@@ -23572,7 +23644,7 @@ function windGL() {
   cv.addEventListener('webglcontextlost', e => { e.preventDefault(); WIND.on = false; WIND.k = 0; }); return WIND.gl = gl; }
 // right after the landscape picture is on the screen
 function drawWind(g, W, H, now) {
-  WIND.k = 0; const C = ui.cache; if (!WIND.on || !C || !C.wind || C.cz !== cam.z || cam.z < 20) return; if (WIND.still === undefined) WIND.still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (WIND.still) return;
+  WIND.k = 0; const C = ui.cache; if (!WIND.on || !C || !C.wind || C.cz !== cam.z || cam.z < 38) return; if (WIND.still === undefined) WIND.still = matchMedia('(prefers-reduced-motion: reduce)').matches; if (WIND.still) return;
   const dt = now - (WIND.prev || now); WIND.prev = now; if (dt > 0 && dt < 400) { WIND.slow = WIND.slow * .97 + dt * .03; if (++WIND.n > 120 && WIND.slow > 42) { WIND.on = false; return; } } // too much for this device
   const gl = windGL(); if (!gl || gl.isContextLost()) { WIND.on = false; return; } const dpr = Math.min(2, devicePixelRatio || 1), w = Math.round(W * dpr), h = Math.round(H * dpr), cv = gl.canvas, U = WIND.u; if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; gl.viewport(0, 0, w, h); }
   if (WIND.C !== C) { gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, C.cv); gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, C.wind); WIND.C = C; }
