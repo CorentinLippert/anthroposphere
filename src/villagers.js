@@ -113,10 +113,10 @@ function syncPins(b) {
 // ---- direct orders. The walking happens in the view (people.js); the effects are here.
 // kinds: go (walk to a tile and look around), gather (bring back an armful from a tile), scout (walk out
 // into the unknown and come back), learn (work beside a master), rest (stay by the fire and heal)
-const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours' };
+const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', haul: 'Move a heap' };
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
-  if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(b, p); } // the player calls a builder away
+  if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(R, b, p); } // the player calls a builder away
   if (p.age < 12 && o.kind !== 'rest') return 'Children stay near the camp.';
   if (o.idx >= 0 && typeof reachable === 'function' && !reachable(R, o.idx)) return `${nameOf(R, p)} cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).`;
   if (p.mode === 'order' && p.ord) endOrder(R, b, p, true);
@@ -128,7 +128,7 @@ function giveOrder(R, b, p, o) {
   return '';
 }
 function endOrder(R, b, p, quiet) {
-  const o = p.ord; if (!o) return; p.ord = null;
+  const o = p.ord; if (!o) return; if (o.kind === 'haul') heapDrop(b, o); p.ord = null;
   p.mode = o.prevMode && o.prevMode !== 'order' ? o.prevMode : 'auto'; p.pin = o.prevPin;
   if (o.from) { const n = adults(b); let sum = 0; for (const k in b.jobs) sum += b.jobs[k]; if (sum < n) b.jobs[o.from]++; }
   b._roleSig = null; if (p.v) { p.v.st = 'back'; p.v.carry = null; }

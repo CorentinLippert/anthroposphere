@@ -112,7 +112,7 @@ function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
 function sbTake(R, b, s) { sbStop(R, b); b.shBuild = { uid: s.uid, own: false, hand: {}, day: R.day }; }
 // the work stops for now: hands are freed, what was brought stays there, the wish list goes back to what it was
-function sbStop(R, b) { const B = b.shBuild; if (!B) return; const s = sbById(b, B.uid); if (s) for (const t of s.todo || []) if (t.st === 1) t.st = 0; b.shBuild = null;
+function sbStop(R, b) { const B = b.shBuild; if (!B) return; const s = sbById(b, B.uid); if (s) for (const t of s.todo || []) if (t.st === 1) t.st = 0; if (!b.trek) for (const id in B.get) sbBring(R, b, id); b.shBuild = null;
   supWish(b, {}); b.sup = null;
   for (const p of b.people) if (p.ord && p.ord.kind === 'build') endOrder(R, b, p, true); }
 // ------------------------------------------------------------------ the builders
@@ -122,19 +122,47 @@ const sbSkill = p => clamp(sbXp(p) / WISE_XP, 0, 1); // 0 has never built .. 1 a
 function sbQuality(p, team) { const m = sbMaster(p, team); return clamp(.36 + .5 * Math.sqrt(sbSkill(p)) + (enl(p, 'build') ? .14 : 0) + (m ? .1 * sbSkill(m) + .05 : 0), .3, 1); }
 function sbMaster(p, team) { let m = null; for (const q of team) if (q !== p && sbXp(q) > sbXp(p) + 4 && (!m || sbXp(q) > sbXp(m))) m = q; return m; } // who they learn from here
 function sbAdd(R, b, p, auto) { const B = b.shBuild; if (!B) return 'Nothing is being built.'; if (p.ord && p.ord.kind === 'build') return ''; const why = giveOrder(R, b, p, { kind: 'build', idx: -1, auto: !!auto }); if (why) return why; if (!auto) B.own = true; return ''; }
-function sbDrop(R, b, p) { const B = b.shBuild; if (B) { B.own = true; sbLetGo(b, p); } if (p.ord && p.ord.kind === 'build') endOrder(R, b, p, true); }
-function sbLetGo(b, p) { const B = b.shBuild, h = B && B.hand[p.id]; if (!h) return; const s = sbById(b, B.uid), t = s && s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[p.id]; }
+function sbDrop(R, b, p) { const B = b.shBuild; if (B) { B.own = true; sbLetGo(R, b, p); } if (p.ord && p.ord.kind === 'build') endOrder(R, b, p, true); }
+function sbLetGo(R, b, p) { sbBring(R, b, p.id); const B = b.shBuild, h = B && B.hand[p.id]; if (!h) return; const s = sbById(b, B.uid), t = s && s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[p.id]; }
 // left to themselves, whoever has nothing else to do comes to help; if nobody is free, the best builder among the gatherers does it
 function sbAutoCrew(R, b, s) {
-  const B = b.shBuild; if (B.own) return; const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, want = !sbCanWork(b, s) ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up yet: they go back to their day
-  if (making) team.sort((x, y) => (y.id === B.maker) - (x.id === B.maker)); while (team.length > want) { const p = team.pop(); sbLetGo(b, p); endOrder(R, b, p, true); }
+  const B = b.shBuild; if (B.own) return; const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, can = sbCanWork(b, s), out = Object.keys(sbGets(b)).length > 0, want = !can && !out && !sbWanted(R, b, s).length ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up and nothing to fetch: they go back to their day
+  if (making) team.sort((x, y) => (y.id === B.maker) - (x.id === B.maker)); while (team.length > want) { const p = team.pop(); sbLetGo(R, b, p); endOrder(R, b, p, true); }
   if (team.length >= want) return; assignRoles(b); const fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
   for (const p of b.people.filter(p => fit(p) && p.role === 'idle').sort(by).slice(0, want - team.length)) { sbAdd(R, b, p, true); team.push(p); }
-  while (team.length < Math.min(2, want)) { assignRoles(b); const spare = b.jobs.gather > 1 || !team.length, p = b.people.filter(p => fit(p) && ((p.role === 'gather' && spare) || (p.role === 'craft' && !b.queue.length))).sort(by)[0] || (b.jobs.forage > 2 && b.fed > .85 ? b.people.filter(p => fit(p) && p.role === 'forage').sort(by)[0] : null); if (!p) break; sbAdd(R, b, p, true); team.push(p); } }
+  while (team.length < Math.min(2, want)) { assignRoles(b); const spare = b.jobs.gather > 1 || !team.length || !can, p = b.people.filter(p => fit(p) && ((p.role === 'gather' && spare) || (p.role === 'craft' && !b.queue.length))).sort(by)[0] || (can && b.jobs.forage > 2 && b.fed > .85 ? b.people.filter(p => fit(p) && p.role === 'forage').sort(by)[0] : null); if (!p) break; sbAdd(R, b, p, true); team.push(p); } }
 // is there a step that can be done with what lies in the pile (or one already in hand)
 function sbCanWork(b, s) { if (s.todo.some(t => t.st === 1)) return true; const open = s.todo.filter(t => t.st !== 2), ph = Math.min(...open.map(t => sbPh(b, s, t))); return open.some(t => sbPh(b, s, t) === ph && sbReady(b, t)); }
-// builders the player chose, with nothing to put up: they fetch along with the gatherers
-function sbFetchers(b, make) { const B = b.shBuild; if (!B || B.wait !== 'stuff') return 0; const n = sbBuilders(b).filter(p => p.id === B.maker).length, m = supReady(b); return make ? (m && m.w.d ? Math.max(1, n) : 0) : sbBuilders(b).length - (m ? n : 0); }
+// older designs are made through the makers' queue: the builder who makes the missing part lends the hands
+function sbMaking(b) { const B = b.shBuild, m = B && B.wait === 'stuff' && supReady(b); return m && m.w.d ? Math.max(1, sbBuilders(b).filter(p => p.id === B.maker).length) : 0; }
+// ---- nobody stands about while something is missing: builders with nothing to put up go and get it, load by load
+// B.get[id] = { k: material, i: the spot, n: picked so far, day: when they left, far: ticks the walk takes } or { job: 'hunt' or 'food', day }
+const SB_GET = { walk: 1.25, stay: 3, max: 14 }; // walk: ticks per tile there and back; stay: ticks at the spot at least; max: then they come home with what they have
+const sbGets = b => (b.shBuild && b.shBuild.get) || {};
+// what the building lacks and hands can fetch: [{ k, n, w: how much work it is, i, d }], what is needed first at the front
+function sbWanted(R, b, s) {
+  const S = b.sup, G = sbGets(b), out = []; if (!S || !S.gather) return out; const open = s.todo.filter(t => t.st !== 2), ph = Math.min(...open.map(t => sbPh(b, s, t))), now = sbLack(b, open.filter(t => sbPh(b, s, t) === ph));
+  for (const k in S.gather) { let n = S.gather[k] - (b.items[k] || 0); for (const id in G) if (G[id].k === k) n -= Math.max(G[id].n, armful(b, k) * .5); if (n <= 0 || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue;
+    const [i, d] = matNear(R, b.camp, k, 14); if (i >= 0) out.push({ k, n, i, d, w: n / Math.max(.01, sbGetRate(b, k, d)) * (now[k] ? 5 : 1) }); }
+  return out.sort((x, y) => y.w - x.w); }
+function sbGetRate(b, k, d) { return GATHER[k].rate * GATHER_PACE * handSlow(b, k) / (1 + d / 4) * (b.waterF || 1) * (1 + ((b.caps || {}).contain || 0) / 120); }
+function sbSend(R, b, s, p) { const B = b.shBuild, w = sbWanted(R, b, s)[0]; B.get = B.get || {};
+  if (w) { B.get[p.id] = { k: w.k, i: w.i, n: 0, day: R.day, far: w.d * SB_GET.walk, d: w.d }; return true; }
+  if (!B.own) return false; // left to themselves they go back to their day instead (sbAutoCrew, supHunters)
+  if (b.sup && Object.keys(b.sup.hunt || {}).length && R.herds.some(h => h.kind !== 'mammoth' && h.C > .02 && dist(R, h.idx, b.camp) <= 30)) { B.get[p.id] = { job: 'hunt', day: R.day }; return true; }
+  if (sbCanWork(b, s)) return false;
+  for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const [i, d] = matNear(R, b.camp, k, 14); if (i >= 0) { B.get[p.id] = { k, i, n: 0, day: R.day, far: d * SB_GET.walk, d }; return true; } } // nothing for the building can be had now: whatever else the camp is short of
+  B.get[p.id] = { job: 'food', day: R.day }; return true; } // or they look for food meanwhile
+// they put down what they have: only now it leaves the land and lies at camp
+function sbBring(R, b, id) { const B = b.shBuild, g = B && B.get && B.get[id]; if (!g) return; delete B.get[id]; if (g.job || !(g.n > 0)) return;
+  const n = takeFromWorld(R, g.k, g.i, g.n) || takeFromWorld(R, g.k, g.i, g.n / 4); if (!(n > 0)) return; addItem(b, g.k, n); b.known[g.k] = 1; haulAdd(R, b, 'build' + id, g.k, n); if (typeof lotAdd === 'function') lotAdd(R, b, g.k, g.i, n); }
+// one tick out there (called with the other gatherers in band.js)
+function sbGetStep(R, b, wear) { const G = sbGets(b);
+  for (const id in G) { const g = G[id], p = b.people.find(p => p.id === +id); if (g.job || !p) continue; const t = R.day - g.day, lack = Math.max(((b.sup && b.sup.gather) || {})[g.k] || 0, b.wish[g.k] || 0) - (b.items[g.k] || 0);
+    g.n += sbGetRate(b, g.k, g.d) * workerSkill(p, g.k === 'log' || g.k === 'pole' ? 'wood' : 'gather', b); xp(p, 'gather', .02 * xpMult(p, 'gather')); for (const c in GATHER[g.k].need || {}) wear(c);
+    const full = Math.min(armful(b, g.k, p), srcRoom(R, g.i, g.k)); if (g.n >= full) g.n = full;
+    if (t >= g.far + SB_GET.stay && (g.n >= full || !(lack > g.n)) || t >= g.far + SB_GET.max) sbBring(R, b, id); } }
+const sbOutFor = (b, job) => { const G = sbGets(b); return b.people.filter(p => G[p.id] && G[p.id].job === job); };
 // a frame of many poles holds itself up: with no cord to be had it is covered first, and lashed when there is some
 const sbPh = (b, s, t) => s.loose && t.t === 'part' && t.p.k === 'tie' && !sbReady(b, t) ? 99 : t.ph;
 function sbReady(b, t) { if (t.have) return true; for (const k in t.need) if (sbHave(b, k) < t.need[k]) return false; return true; }
@@ -146,7 +174,9 @@ function sbWork(R, b) {
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
   if (s.ordV !== 1) { s.ordV = 1; sbReorder(s); }
   if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
-  const team = sbBuilders(b); for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
+  const crew = sbBuilders(b); for (const id in B.get) if (!crew.some(p => p.id === +id)) sbBring(R, b, id); else if (B.get[id].job && (R.day - B.get[id].day > (B.get[id].job === 'food' ? 9 : TICKS_PER_DAY) || sbCanWork(b, s) || (B.get[id].job === 'hunt' && !Object.keys((b.sup || {}).hunt || {}).length))) delete B.get[id];
+  const team = crew.filter(p => !sbGets(b)[p.id]); // who is here; the others are out for material
+  for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
   const loose = sbLoose(s), was = B.hold; B.hold = null; if (loose != null && team.length > 1) { const q = was && team.find(p => p.id === was.pid) || team.find(p => p.id === B.lastBy && !B.hand[p.id]) || team.find(p => !B.hand[p.id]); if (q) { B.hold = { id: loose, pid: q.id, t: was && was.id === loose ? was.t : R.day }; team.splice(team.indexOf(q), 1); team.push(q); } }
   B.wait = ''; let busy = 0;
   for (const p of team) { if (B.hold && B.hold.pid === p.id) { if (busy) continue; B.hold = null; } // the one who holds the pole keeps holding while the others work; with nobody else at it they prop it up and go on
@@ -159,9 +189,10 @@ function sbWork(R, b) {
       xp(p, 'build', d * 1.1 * xpMult(p, 'build') * (B.own ? 1.4 : 1) * (m ? 1.8 : 1)); // learning beside someone who knows goes much faster
       if (h.left <= 1e-6 && B.hold && R.day - B.hold.t < SB.hold) { h.left = 1e-5; break; } // it takes a moment to bring the next pole to the one that is held
       if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; t.st = 2; B.last = R.day; B.lastBy = p.id; sbDone(R, b, s, t, sbQuality(p, team), p); if (t.t === 'part' && team.length > 1 && !B.hold && sbLoose(s) === t.p.id) { B.hold = { id: t.p.id, pid: p.id, t: R.day }; break; } } } }
-  if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !team.length ? 'hands' : ''; }
+  { const T = s.todo.filter(t => t.st === 0), ph = Math.min(...T.map(t => sbPh(b, s, t))), more = T.some(t => sbPh(b, s, t) === ph && sbReady(b, t)), m = supReady(b); if (!more) for (const p of team) if (!B.hand[p.id] && !(B.hold && B.hold.pid === p.id) && !(m && B.maker === p.id)) sbSend(R, b, s, p); }
+  if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !crew.length ? 'hands' : ''; }
   const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
-  if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, team); }
+  if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, crew); }
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
