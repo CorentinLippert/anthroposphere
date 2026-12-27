@@ -33,6 +33,7 @@ function villClick(e, t) {
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
   const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp && !hp.c) { openHeapMenu(hp, e); return true; } if (hp) { cacheTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
+  const pt = pitAtScreen(mx, my); if (pt) { pitTip(pt); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
