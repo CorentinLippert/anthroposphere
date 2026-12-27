@@ -124,7 +124,8 @@ function wiseShare(R, b) {
 // instruments: the best one the band owns, and whether there are enough to play together (0..1)
 function musicLevel(b) { if (typeof knowsUse === 'function' && !knowsUse(b, 'music')) return 0; let best = 0, n = 0;
   for (const k in b.designs) { const m = ((b.designs[k].props || {}).caps || {}).music || 0; if (m > 0 && (b.items[k] || 0) >= 1) { best = Math.max(best, m); n += Math.min(3, b.items[k]); } }
-  return best ? Math.min(1, best / 100 * Math.min(1, .6 + .2 * n)) : 0; }
+  const sticks = knows(b, 'rhythm') && (b.items.stick || 0) >= 2 ? .15 : 0; // two sticks beaten together are the first instrument
+  return Math.max(sticks, best ? Math.min(1, best / 100 * Math.min(1, .6 + .2 * n)) : 0); }
 
 // ------------------------------------------------------------- rites: feasts after a big hunt, burials that keep what the dead knew
 function feastGather(R, b) {

@@ -26,7 +26,7 @@ const supRawCords = R => Object.keys(GATHER).filter(k => k === 'bark' || (RAW[k]
 function supCopy(P) { return { gather: Object.assign({}, P.gather), hunt: P.hunt, res: Object.assign({}, P.res), make: P.make.slice(), top: P.top }; }
 // n more of k, counted against what lies in the pile and is not spoken for yet. Returns how it comes, or why it cannot
 function supNeed(R, b, k, n, P, path) {
-  if (k === 'air' || k === 'water') return { how: 'have' }; if (k === 'fire') return b.fire.lit ? { how: 'have' } : { how: 'no', why: 'it takes a fire' };
+  if (k === 'air' || k === 'water') return { how: 'have' }; if (k === 'arm') return sgHurt(b).length ? { how: 'have' } : { how: 'no', why: 'nobody is hurt' }; if (k === 'fire') return b.fire.lit ? { how: 'have' } : { how: 'no', why: 'it takes a fire' };
   const short = Math.ceil(n - Math.max(0, supHeld(b, k) - (P.res[k] || 0)) - 1e-9); P.res[k] = (P.res[k] || 0) + n; if (short <= 0) return { how: 'have' };
   if (path.length > SUP.depth) return { how: 'no', why: 'it takes too many steps' };
   const make = test => { let why = null; for (const w of supWays(b, test)) { if (!w.ok) { why = why || { how: 'no', why: 'a way is known, but the council has not accepted it yet', name: w.name }; continue; }

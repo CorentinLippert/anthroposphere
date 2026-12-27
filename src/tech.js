@@ -9,7 +9,7 @@
 const TQ_MAT = {
   cobble: { hard: 6, tough: .75, knap: .35, stone: 1 }, flint: { hard: 7, tough: .4, knap: .95, stone: 1 }, pyrite: { hard: 6.5, tough: .5, knap: .15, stone: 1, spark: 1 },
   find: { hard: 3, tough: .3, knap: .1, stone: 1 }, bone: { hard: 5, tough: .6, knap: .2, stone: 1, absorb: .1 },
-  air: {}, fire: {}, water: {},
+  air: {}, fire: {}, water: {}, arm: {},
   stick: { hard: 3, tough: .6, wood: 1, fuel: .6, absorb: .3 }, pole: { hard: 3.5, tough: .8, wood: 1, fuel: .5, absorb: .3, bend: .7 },
   root: { hard: 1, absorb: .5 }, fungus: { hard: 1, tinder: .9, absorb: .6 },
   grass: { hard: 0, tough: .2, soft: 1, fibre: .25, tinder: .7, fuel: .1, absorb: .5 }, bark: { hard: 1, tough: .5, soft: .6, fibre: .6, tinder: .45, fuel: .4, absorb: .8 },
@@ -32,18 +32,18 @@ const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; }
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
-function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
+function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
 // with the thing (d.piece). Something that this very method goes into, however far along, is left out: it could never be begun.
 const TQ_BUSY = new Set();
 function tqMadePiece(b, k) { const d = b && b.designs && b.designs[k]; if (!d || d.tq == null) return null; if (d.piece) return d.piece; const t = (b.techs || []).find(t => t.id === d.tq); if (!t || TQ_BUSY.has(k)) return null;
   TQ_BUSY.add(k); try { const p = tqSim(b, t, { ideal: true }).prods.find(p => tqKey(t, p) === k); if (p) d.piece = tqPlain(p); } finally { TQ_BUSY.delete(k); } return d.piece || null; }
 const tqPlain = p => { const q = JSON.parse(JSON.stringify(p)); for (const k of ['id', 'refs', 'from', 'was', 'wet', 'heat', 'hot', 'ember', 'flame']) delete q[k]; return q; };
-const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length]); // has it been worked on?
+const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0]); // has it been worked on?
 function tqNeeds(b, k, id, n = 0) { const d = b.designs[k]; if (!d || d.tq == null) return false; if (d.tq === id || n > 6) return true; const t = (b.techs || []).find(t => t.id === d.tq); return !!t && t.steps.some(s => s.objs.some(o => tqNeeds(b, tqBase(o.ref), id, n + 1))); }
 function tqMadeList(b, t) { return Object.keys(b.designs || {}).filter(k => { const d = b.designs[k], q = d.tq != null && (b.techs || []).find(q => q.id === d.tq); return d.tq != null && ((b.items[k] || 0) >= 1 || (q && tqAccepted(q) && tqMain(b, q)[0] === k)) && !(t && tqNeeds(b, k, t.id)) && tqMadePiece(b, k); }); }
 function tqShelf(b, t) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || matState(b, k) >= 1 || k === 'pebble' || k === 'stick') out.push(k); // seen once is enough to think with
-  for (const f in b.finds) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); if (b.water !== false) out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); return out.concat(tqMadeList(b, t)); }
+  for (const f in b.finds) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); if (b.water !== false) out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); if (sgHurt(b).length) out.push('arm'); return out.concat(tqMadeList(b, t)); }
 const tqPlaceOk = (R, b, place) => place !== 'stone' || (typeof flatNear === 'function' && flatNear(R, b.camp, 3) >= 0);
 // where people can work: a flat stone in a cave or among rocks, or the bare ground
 function flatNear(R, t, d) { if (!R.flat) return -1; let best = -1, bd = 1e9; const S = R.S, x0 = t % S, y0 = (t / S) | 0;
@@ -63,6 +63,8 @@ function tqShape(p) {
   const m = p.mat, sc = Math.cbrt(Math.max(.002, p.mass) / ({ cobble: .7, flint: .8, pyrite: .5, find: .2 }[m] || 1)), seed = tqSeedOf(p.id);
   const ell = (rx, ry, n, rough) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, k = 1 + (hash2(seed, i, 3) - .5) * rough; o.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]); } return o; };
   if (m === 'air') return ell(10, 10, 10, 0);
+  if (m === 'arm') return [[-66, -8], [-10, -10], [34, -7], [58, -5], [64, 0], [58, 6], [34, 8], [-10, 10], [-66, 9]];
+  if (m === 'bone' && p.shape === 'whole') return [[-26, -3], [-22, -6], [22, -6], [26, -3], [26, 3], [22, 6], [-22, 6], [-26, 3]];
   if (TQ_MAT[m] && TQ_MAT[m].stone) {
     if (p.shape === 'flake') return [[-11, 2], [-4, -3], [9, -2], [11, 1], [2, 3]];
     const R0 = { cobble: [28, 18], flint: [32, 21], pyrite: [18, 14], find: [14, 11] }[m] || [14, 11], rx = R0[0] * (p.shape === 'flake' ? 1 : sc), ry = R0[1] * sc;
@@ -80,10 +82,13 @@ function tqShape(p) {
   if (m === 'reed') return strip(60, 2.2); if (m === 'sinew') return strip(34, 1.6); if (m === 'hide') return strip(Math.min(120, 44 * (1 + .6 * ((p.sewn || 1) - 1))), 3); if (m === 'cord') return strip(p.px ? clamp(p.px / 2, 20, 130) : Math.min(80, 30 + 40 * (p.len || .6)), 1.6 + .5 * Math.min(3, p.ply || 1));
   if (m === 'mat' || m === 'net') return strip(Math.min(p.sewn > 1 ? 110 : 70, 22 + 8 * (p.n || 4)), 3.5);
   if (m === 'basket') return [[-24, -18], [24, -18], [18, 14], [-18, 14]];
-  if (m === 'clay') return p.shape === 'pot' ? [[-18, -16], [18, -16], [22, 4], [14, 14], [-14, 14], [-22, 4]] : ell(18 * sc, 12 * sc, 12, .12);
-  if (m === 'resin') return ell(9, 6, 10, .15); if (m === 'charcoal') return ell(12, 8, 10, .2); if (m === 'bone') return [[-26, -3], [-22, -6], [22, -6], [26, -3], [26, 3], [22, 6], [-22, 6], [-26, 3]];
+  if (m === 'clay') return p.shape === 'tube' ? [[-30, -6], [30, -6], [30, 6], [-30, 6]] : p.shape === 'pot' ? [[-18, -16], [18, -16], [22, 4], [14, 14], [-14, 14], [-22, 4]] : ell(18 * sc, 12 * sc, 12, .12);
+  if (m === 'resin') return ell(9, 6, 10, .15); if (m === 'charcoal') return ell(12, 8, 10, .2);
   if (m === 'fire') return [[-38, 8], [-26, -3], [0, -7], [26, -3], [38, 8]];
   if (m === 'water') return [[-52, -12], [52, -12], [50, 9], [-50, 9]]; // a pool: things placed in it sink to the bottom and stay wet
+  if (p.kind === 'bellows') return [[-34, -4], [-26, -13], [-8, -14], [8, -8], [46, -3], [46, 3], [8, 8], [-8, 13], [-26, 13], [-34, 4]];
+  if (p.kind === 'drum') return [[-22, -17], [22, -17], [24, -10], [16, 15], [-16, 15], [-24, -10]];
+  if (p.kind === 'beads') return ell(24, 9, 14, 0);
   if (m === 'tool' && p.parts) { const pts = []; for (const q of p.parts) for (const v of tqRot(tqShape(q), q.a || 0, q.dx || 0, q.dy || 0)) pts.push(v); return tqHull(pts); }
   return ell(12, 10, 10, .1);
 }
@@ -131,7 +136,7 @@ function tqSettle(o, poly0, others) { if (o.ref === 'air' || o.mv || o.tn || o.p
   for (let k = 0; k < 80 && hit(y); k++) y -= 2; for (let k = 0; k < 400 && !hit(y + 1); k++) y += 1; o.y = y; return o; }
 function tqFresh(ref, ideal, dice, b) { const k = tqBase(ref), M0 = tqMadePiece(b, k); if (M0) return Object.assign(JSON.parse(JSON.stringify(M0)), { id: ref, refs: [ref], src: M0.src, was: tqLook(M0) });
   const m = k === 'air' ? 'air' : tqMatOf(k), j = ideal ? 1 : .9 + .2 * dice();
-  return { id: ref, src: k, mat: m, mass: ({ cobble: .7, flint: .8, pyrite: .5, find: .2, stick: .4, pole: 1.5, root: .12, fungus: .1, grass: .05, bark: .1, air: 0, reed: .1, sinew: .05, hide: 1, clay: .8, resin: .08, bone: .3, charcoal: .15, fire: 99, water: 0 }[m] || .2) * (m === 'fire' ? 1 : j), len: m === 'pole' ? 1.5 : m === 'stick' ? .9 : .1, edge: 0, point: 0, notch: 0, scars: [], smash: 0, shape: 'whole' }; }
+  return { id: ref, src: k, mat: m, mass: ({ cobble: .7, flint: .8, pyrite: .5, find: .2, stick: .4, pole: 1.5, root: .12, arm: 99, fungus: .1, grass: .05, bark: .1, air: 0, reed: .1, sinew: .05, hide: 1, clay: .8, resin: .08, bone: .3, charcoal: .15, fire: 99, water: 0 }[m] || .2) * (m === 'fire' || m === 'arm' ? 1 : j), len: m === 'pole' ? 1.5 : m === 'stick' ? .9 : .1, edge: 0, point: 0, notch: 0, scars: [], smash: 0, shape: 'whole' }; }
 const TQ_FRIC = (a, b) => { const w = m => TQ_MAT[m] && TQ_MAT[m].wood || m === 'bark', s = m => (TQ_MAT[m] && TQ_MAT[m].stone) || m === 'slab'; return w(a) && w(b) ? 1 : (w(a) || w(b)) && (s(a) || s(b)) ? .45 : s(a) && s(b) ? .3 : .2; };
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
@@ -140,17 +145,21 @@ function tqSim(b, t, ctx) {
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
-  const wetF = ctx.wet ? .45 : 1, steady = ideal ? 1 : .6 + .6 * sk, holes = [];
+  const wetF = ctx.wet ? .45 : 1, steady = ideal ? 1 : .6 + .6 * sk, holes = [], spent = []; let beats = 0;
   t.steps.forEach((st, i) => {
-    const r = { i, ev: [], frames: [], end: [], born: [], holes0: holes.slice() }; log.push(r);
+    const r = { i, ev: [], frames: [], end: [], born: [], sg: [], holes0: holes.slice() }; log.push(r);
+    // what a person would notice while doing it: a sign of something new (signs.js says what each one teaches)
+    const sign = k => { if (!r.sg.includes(k)) r.sg.push(k); }, TM = [1, 4, 12][(st.dur || 1) - 1];
+    // a knock that rings: once is a knock, again and again it is a beat. Going on for a while repeats it
+    const beat = (f, cp) => { beats += TM; const n = Math.min(4, TM); for (let k = 0; k < n; k++) r.ev.push({ f: f + k * 9, k: 'beat', x: cp[0], y: cp[1] }); if (beats >= 2) { r.res = 'rhythm'; sign('rhythm'); } else r.res = r.res || 'knock'; };
     const snapP = () => { const m = {}; for (const o of st.objs) { const p = get(o.ref); if (p) m[o.ref] = Object.assign({}, p, { scars: (p.scars || []).slice() }); } return m; };
     for (const k in Object.assign({}, inPlay, born)) { const p = inPlay[k] || born[k]; if (!p) continue; if (p.heat && !p.ember) p.heat *= .6; if (p.hot) p.hot *= .3; }
     r.pre = snapP();
     const statics = tqStatics(place, holes), bodies = [];
-    for (const o of st.objs) { const p = get(o.ref); if (!p) continue; let mv = o.mv, pr = o.pr, tn = o.tn; if (p.mat === 'fire' || p.mat === 'water') mv = pr = tn = null; // a fire and a puddle stay where they are
+    for (const o of st.objs) { const p = get(o.ref); if (!p) continue; let mv = o.mv, pr = o.pr, tn = o.tn; if (p.mat === 'fire' || p.mat === 'water' || p.mat === 'arm') mv = pr = tn = null; // a fire and a puddle stay where they are, and whoever is hurt holds still
       if (!ideal) { const wob = (1 - sk) * (place === 'stone' ? .55 : 1), rot = (v, a, s) => v && { dx: (v.dx * Math.cos(a) - v.dy * Math.sin(a)) * s, dy: (v.dx * Math.sin(a) + v.dy * Math.cos(a)) * s };
         mv = rot(mv, (dice() - .5) * .5 * wob, 1 + (dice() - .5) * .45 * wob); pr = rot(pr, (dice() - .5) * .4 * wob, 1 + (dice() - .5) * .4 * wob); if (tn) tn = tn * (1 + (dice() - .5) * .4 * wob); }
-      bodies.push({ o, p, x: o.x, y: o.y, a: o.a || 0, mv, pr, tn, shape: tqShape(p), held: !!(mv || pr || tn), air: p.mat === 'air', zone: p.mat === 'water', fixed: p.mat === 'fire', slide: {}, heat: {}, hit: false }); }
+      bodies.push({ o, p, x: o.x, y: o.y, a: o.a || 0, mv, pr, tn, shape: tqShape(p), held: !!(mv || pr || tn), air: p.mat === 'air', zone: p.mat === 'water', fixed: p.mat === 'fire' || p.mat === 'arm', slide: {}, heat: {}, hit: false }); }
     const polyOf = B => tqRot(B.shape, B.a, B.x, B.y), solid = bodies.filter(B => !B.air && !B.zone);
     const others = B => statics.map(s => ({ id: s.id, mat: s.mat, P: s.poly, fixed: 1 })).concat(solid.filter(C => C !== B && !tqPass(B.p, C.p)).map(C => ({ id: C.p.id, mat: C.p.mat, P: polyOf(C), B: C })));
     const touching = (B, P) => { let res = null; for (const O of others(B)) { const c = tqSAT(P, O.P); if (c && (!res || c.d > res.c.d)) res = { O, c }; } return res; };
@@ -197,9 +206,10 @@ function tqSim(b, t, ctx) {
       if (MA.stone && E > .8 && tqBeat(r, T, f, cp)) return;
       if (tqSoft(T) && MA.stone && E > .8) { tqCrumble(r, T, f, cp); return; }
       if (T.mat === 'root') { if (E > 1.5) { T.smash = Math.min(3, (T.smash || 0) + (E > 12 ? 2 : 1)); T.shape = 'smashed'; r.res = 'smash'; r.ev.push({ f, k: 'smash', x: cp[0], y: cp[1] }); } return; }
+      if ((T.kind === 'drum' || T.mat === 'basket' || T.mat === 'bone' && E < 3) && (MA.wood || A.mat === 'bone')) { beat(f, cp); return; }
       if (MT.wood) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, need = T.mat === 'pole' ? 30 : 8;
         if (Math.abs(lp[0]) < half * .7 && E > need) { const fr = (lp[0] + half) / (2 * half), h = Object.assign({}, T, { id: 'o:' + i, refs: tqRefs(T), len: T.len * (1 - fr), mass: T.mass * (1 - fr), shape: 'snapped', point: 0 }); T.len *= fr; T.mass *= fr; T.shape = 'snapped';
-          born[h.id] = h; r.born.push({ p: h, x: cp[0] + 40, y: cp[1], a: O.B.a }); O.B.x -= (1 - fr) * half; r.res = 'snap'; r.ev.push({ f, k: 'snap', x: cp[0], y: cp[1] }); } else r.res = r.res || 'bounce'; return; }
+          born[h.id] = h; r.born.push({ p: h, x: cp[0] + 40, y: cp[1], a: O.B.a }); O.B.x -= (1 - fr) * half; r.res = 'snap'; r.ev.push({ f, k: 'snap', x: cp[0], y: cp[1] }); } else if (MA.wood || A.mat === 'bone') beat(f, cp); else r.res = r.res || 'bounce'; return; }
       if (!MT.stone) { r.res = r.res || 'squash'; return; }
       if (T.src && T.src.startsWith('f:')) { r.reveal = T.src.slice(2); r.res = 'crumble'; r.ev.push({ f, k: 'grit', x: cp[0], y: cp[1] }); return; }
       if (!MA.stone || (MA.hard || 0) < MT.hard - 2.5) { r.res = r.res || 'bounce'; return; }
@@ -226,6 +236,11 @@ function tqSim(b, t, ctx) {
       const T = O.B ? O.B.p : { mat: O.mat }, A = B.p, MA = TQ_MAT[A.mat] || {}, MT = TQ_MAT[T.mat] || {}, cp = B.cp || [B.x, B.y], P = B.P || 1;
       if (A.edge > .15 && (MT.wood || T.mat === 'bark') && O.B) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, amt = A.edge * (.2 + .3 * sk) * Math.min(2, S / 60) * Math.min(1.5, P);
         if (Math.abs(lp[0]) > half * .7) { T.point = clamp((T.point || 0) + amt, 0, 1); T.shape = 'pointed'; if (lp[0] < 0) T.flip = 1; r.res = 'point'; } else { T.notch = clamp((T.notch || 0) + amt, 0, 1); T.notchAt = lp[0] / half; r.res = 'notch'; } r.ev.push({ f: TQ_N / 2, k: 'shave', x: cp[0], y: cp[1] }); continue; }
+      if (T.mat === 'bone' && T.shape === 'whole' && O.B && B.tn && sgKeen(A) > .15) { // a keen point pressed on and turned eats its way into the bone, and at last through it
+        const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], at = clamp(Math.round(lp[0]), -20, 20), old = (T.holeAt || []).some(x => Math.abs(x - at) < 6); if (old) { r.res = r.res || 'smooth'; continue; }
+        if (T.boreAt == null || Math.abs(T.boreAt - at) >= 6) { T.boreAt = at; T.bore = 0; } T.bore += sgKeen(A) * P * Math.min(3, S / 250) * TM * steady / 2.4; r.ev.push({ f: TQ_N / 2, k: 'shave', x: cp[0], y: cp[1] });
+        if (T.bore >= 1) { T.holeAt = (T.holeAt || []).concat([at]); T.holes = T.holeAt.length; T.bore = 0; T.boreAt = null; r.res = 'hole'; r.ev.push({ f: TQ_N, k: 'hole', on: T.id, x: cp[0], y: cp[1] }); sign('bore'); } else r.res = r.res || 'grit'; continue; }
+      if (S > 12 && ((A.mat === 'find' && (MT.stone || O.mat === 'slab')) || (T.mat === 'find' && MA.stone))) { const q = A.mat === 'find' ? A : T; r.rub = q.src.slice(2); r.res = r.res || 'streak'; r.streak = r.rub; r.ev.push({ f: TQ_N / 2, k: 'grit', x: cp[0], y: cp[1] }); continue; } // a soft stone leaves its colour on a harder one
       if (MA.edge > .15 || (TQ_MAT[A.mat] && TQ_MAT[A.mat].stone && (MT.stone || O.mat === 'slab'))) { if (S > 30) { const g = A.edge > .1 ? A : T; if (g.edge != null) { g.ground = 1; g.edge = Math.min(1, (g.edge || 0) * 1.08 + .02); } r.res = r.res || 'smooth'; r.ev.push({ f: TQ_N / 2, k: 'grit', x: cp[0], y: cp[1] }); } continue; }
       if (MA.stone && tqBeat(r, T, TQ_N / 2, cp)) continue;
       const soft = tqSoft(T) ? T : tqSoft(A) ? A : null; if (soft) { tqCrumble(r, soft, TQ_N / 2, cp); continue; } // fungus, grass and bark rubbed or ground fall apart: they do not get hot
@@ -239,10 +254,20 @@ function tqSim(b, t, ctx) {
     for (const B of solid) if (B.pr && Object.values(B.slide).every(v => v < 4)) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B) continue; const S = T.O.B.p;
       if ((TQ_MAT[B.p.mat] || {}).stone && (B.P || 1) * B.p.mass > .4 && tqBeat(r, S, TQ_N / 2, [B.x, B.y + 16])) continue;
       if (tqSoft(S) && (B.P || 1) * B.p.mass > .4) { tqCrumble(r, S, TQ_N / 2, [B.x, B.y + 16]); continue; }
-      if (S.mat === 'clay' && !S.fired && !S.dried && (B.P || 1) * B.p.mass > .1) { S.shape = 'pot'; r.res = 'shape'; r.ev.push({ f: TQ_N / 2, k: 'shape', on: S.id }); continue; }
+      if (S.mat === 'clay' && !S.fired && !S.dried && (B.P || 1) * B.p.mass > .1) { S.shape = 'pot'; r.res = 'shape'; sign('shapePot'); r.ev.push({ f: TQ_N / 2, k: 'shape', on: S.id }); continue; }
       if (S.mat === 'root' && (B.P || 1) * B.p.mass > .5) { S.smash = Math.min(3, (S.smash || 0) + 1); S.shape = 'smashed'; if (S.smash >= 2 && (place === 'stone')) S.juice = 1; r.res = S.juice ? 'juice' : 'smash'; } }
+    // resin smeared on a wound seals it and keeps it clean
+    for (const B of solid) if (B.p.mat === 'resin' && !B.p.flame && (B.pr || B.mv)) { const C = solid.find(C => C.p.mat === 'arm' && [[0, 0], [0, 4], [0, -4], [4, 0], [-4, 0]].some(([ox, oy]) => tqSAT(tqRot(B.shape, B.a, B.x + ox, B.y + oy), polyOf(C)))); if (!C) continue;
+      C.p.salve = 1; B.p.gone = 1; B.gone = 1; spent.push(...tqRefs(B.p)); r.ev.push({ f: TQ_N, k: 'gone', on: B.p.id }, { f: TQ_N, k: 'salve', on: C.p.id }); r.res = 'salve'; sign('poultice'); }
     // moving air: a puff on an ember that touches dry grass or bark makes flame; too hard a blow kills it
     for (const B of bodies) { if (!B.air || !B.mv) continue; const L = Math.hypot(B.mv.dx, B.mv.dy), ux = B.mv.dx / (L || 1), uy = B.mv.dy / (L || 1); r.ev.push({ f: 2, k: 'puff', x: B.x, y: B.y, dx: B.mv.dx, dy: B.mv.dy });
+      // breath on a fire that burns well: the embers go white. Through a pipe that lies in line with it, all of it lands on one spot
+      for (const C of solid) { if (C.p.mat !== 'fire' && !(C.p.ember && (TQ_MAT[C.p.mat] || {}).fuel >= .5)) continue; const P = polyOf(C), cx = P.reduce((s, q) => s + q[0] / P.length, 0), cy = P.reduce((s, q) => s + q[1] / P.length, 0), al = (cx - B.x) * ux + (cy - B.y) * uy, side0 = Math.abs((cx - B.x) * uy - (cy - B.y) * ux);
+        const pipe = solid.find(D => { if (!(D.p.mat === 'reed' || (D.p.mat === 'clay' && D.p.shape === 'tube') || D.p.kind === 'bellows')) return false; const da = Math.abs(Math.sin((D.a || 0) - Math.atan2(uy, ux))), h = Math.max(...D.shape.map(q => q[0])), da2 = (D.x - B.x) * ux + (D.y - B.y) * uy, off = Math.abs((D.x - B.x) * uy - (D.y - B.y) * ux);
+          return da < .4 && off < 14 && da2 > 0 && da2 - h < 34 && Math.abs(al - da2) < h + 60; });
+        const pa = pipe ? pipe.a || 0 : 0, side = pipe ? Math.abs((cx - pipe.x) * Math.sin(pa) - (cy - pipe.y) * Math.cos(pa)) : side0; // out of a pipe the breath goes where the pipe points
+        if (L < 25 || al < -10 || al > L + (pipe ? 150 : 60) || side > 44) continue; const fa = Math.round(4 + Math.min(24, 20 * Math.max(0, al) / L));
+        r.ev.push({ f: fa, k: 'flare', x: cx, y: cy - 6, s: pipe ? 1.6 : 1 }); r.res = pipe ? 'jet' : 'flare'; sign('draft'); if (pipe) sign('blowpipe'); }
       for (const C of solid) { if (!C.p.ember) continue; const P = polyOf(C), c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]), along = (c[0] - B.x) * ux + (c[1] - B.y) * uy, side = Math.abs((c[0] - B.x) * uy - (c[1] - B.y) * ux);
         if (along < -10 || along > L + 60 || side > 34) continue;
         const fa = Math.round(2 + Math.min(26, 20 * Math.max(0, along) / (L || 1))), caught = r.ev.filter(e => e.k === 'ember' && e.on === C.p.id).map(e => e.f); if (caught.length && Math.min(...caught) > fa) continue; // the breath went by before it caught
@@ -259,6 +284,8 @@ function tqSim(b, t, ctx) {
     const hitsStroke = (P, pts) => { for (let k = 0; k < pts.length; k++) { const a = pts[k], c = pts[Math.min(pts.length - 1, k + 1)], n = Math.max(1, Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]) / 3));
       for (let j = 0; j <= n; j++) if (tqInside([a[0] + (c[0] - a[0]) * j / n, a[1] + (c[1] - a[1]) * j / n], P)) return true; } return false; };
     const centre = Cs => { let x = 0, y = 0; for (const C of Cs) { x += C.x; y += C.y; } return [x / Cs.length, y / Cs.length]; };
+    const string = (binder, bored, f) => { const used = bored.concat([binder]), [cx, cy] = centre(bored); for (const C of used) goneB(C, f);
+      born1({ src: 'tool', mat: 'tool', kind: 'beads', n: bored.length, q: clamp(.4 + .15 * bored.length, 0, 1), bind: .5, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2); r.res = 'beads'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign('ornament'); };
     for (const gst of st.g || []) { const pts = gst.pts; if (!pts || pts.length < 2) continue; const L = tqStrokeLen(pts), f = TQ_N;
       if (gst.k === 'twist') { // strands of fibre twisted together become cord: more strands, more turns and better fibre make it stronger
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && hitsStroke(polyOf(C), pts); }), turns = tqTurns(pts);
@@ -279,11 +306,27 @@ function tqSim(b, t, ctx) {
         const q = clamp(strands.reduce((a, C) => a + (TQ_MAT[C.p.mat].tough || .3) + .4 * (TQ_MAT[C.p.mat].weave || 0), 0) / strands.length * clamp(rev / 6, .35, 1) * steady * (1 + .05 * Math.min(4, strands.length - 3)), .05, 1);
         const used = frame ? strands.concat([frame]) : strands, [cx, cy] = centre(used); for (const C of used) goneB(C, f);
         born1({ src: frame ? 'basket' : cords ? 'net' : 'mat', mat: frame ? 'basket' : cords ? 'net' : 'mat', refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: strands.length, q, shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
-        r.res = frame ? 'basket' : cords ? 'net' : 'mat'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
+        r.res = frame ? 'basket' : cords ? 'net' : 'mat'; sign('weave'); r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'wrap') { // a binder wound round two or more hard things ties them into one: how well depends on the binder and the turns
-        const binder = live().find(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.fibre || M.sheet) && M.soft && (tqInside(pts[0], polyOf(C)) || Math.hypot(C.x - pts[0][0], C.y - pts[0][1]) < 14); });
+        const at0 = C => [0, -9, 9].some(d => tqInside([pts[0][0], pts[0][1] + d], polyOf(C))) || Math.hypot(C.x - pts[0][0], C.y - pts[0][1]) < 14, hull = tqHull(pts.map(q => q.slice())), inHull = f => hull.length < 3 ? [] : live().filter(C => f(C) && tqSAT(polyOf(C), hull));
+        const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.fibre || M.sheet) && M.soft && at0(C); }).sort((x, y) => (TQ_MAT[x.p.mat].sheet || 0) - (TQ_MAT[y.p.mat].sheet || 0) || (TQ_MAT[y.p.mat].fibre || 0) - (TQ_MAT[x.p.mat].fibre || 0))[0]; // a strand lying on a hide is what the fingers take, not the hide
+        const loose = () => { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); }, isM = m => C => C.p.mat === m && C !== binder, turnsW = tqTurns(pts);
+        // soft clay rolled round a stick or a reed, and the stick slid out: a pipe
+        const lump = live().find(C => C.p.mat === 'clay' && !C.p.fired && !C.p.dried && C.p.shape === 'whole' && tqInside(pts[0], polyOf(C))), rod = lump && inHull(C => (TQ_MAT[C.p.mat] || {}).wood || C.p.mat === 'reed')[0];
+        if (rod && !(binder && binder !== rod)) { if (turnsW < .8) { loose(); continue; } goneB(lump, f); born1(Object.assign({}, lump.p, { shape: 'tube', refs: tqRefs(lump.p), gone: 0 }), rod.x, rod.y - 22, rod.a, f + 2); r.res = 'tube'; r.ev.push({ f: f + 2, k: 'made', x: rod.x, y: rod.y - 22 }); sign('tube'); continue; }
+        // round an arm that is hurt: something soft and wide holds a wound closed; a thin cord only cuts in
+        const arm = inHull(isM('arm'))[0]; if (arm && binder) { const M = TQ_MAT[binder.p.mat]; if (turnsW < .8 || !(M.sheet || binder.p.mat === 'bark' || binder.p.mat === 'grass' || M.plant) || binder.p.mat === 'net') { loose(); continue; }
+          arm.p.bound = binder.p.mat; goneB(binder, f); spent.push(...tqRefs(binder.p)); r.res = 'bandage'; r.ev.push({ f: f + 2, k: 'made', x: arm.x, y: arm.y }); r.ev.push({ f: f + 2, k: 'bound', on: arm.p.id }); sign('bandage'); continue; }
+        // bone with a hole through it, strung on a cord
+        const bored = inHull(C => C.p.mat === 'bone' && C.p.holes > 0); if (bored.length && binder && !TQ_MAT[binder.p.mat].sheet && !inHull(C => !tqSoftM(C.p) && !bored.includes(C)).length) { string(binder, bored, f); continue; }
+        // a hide tied shut round a pipe holds a breath; stretched over the mouth of a pot or a basket it booms
+        const skin = binder && !TQ_MAT[binder.p.mat].sheet ? inHull(isM('hide'))[0] : null;
+        if (skin) { const pipe = inHull(C => (C.p.mat === 'clay' && C.p.shape === 'tube' && !C.p.cracked) || (C.p.mat === 'reed' && C !== binder))[0], pot = inHull(C => C.p.mat === 'basket' || (C.p.mat === 'clay' && C.p.shape === 'pot' && (C.p.fired || C.p.dried) && !C.p.cracked))[0], other = pot || pipe;
+          if (other) { if (turnsW < .8) { loose(); continue; } const used = [skin, other, binder], q = clamp((TQ_MAT[binder.p.mat].tough || .5) * (.6 + .4 * Math.min(2, turnsW) / 2) * steady + .15, .1, 1), kind = pot ? 'drum' : 'bellows', [cx, cy] = [other.x, other.y]; for (const C of used) goneB(C, f);
+            born1({ src: 'tool', mat: 'tool', kind, over: other.p.mat, q, bind: q, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
+            r.res = kind; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign(kind === 'drum' ? 'drum' : 'bellows'); continue; } }
         if (!binder) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
-        const hull = tqHull(pts.map(q => q.slice())), things = hull.length >= 3 ? live().filter(C => C !== binder && !tqSoftM(C.p) && !C.fixed && tqSAT(polyOf(C), hull)) : [];
+        const things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed);
         if (things.length < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
         let per = 0; for (let k = 0; k < hull.length; k++) { const a = hull[k], c = hull[(k + 1) % hull.length]; per += Math.hypot(c[0] - a[0], c[1] - a[1]); }
         const bm = binder.p, bs = bm.mat === 'cord' ? (bm.strength || .4) : (TQ_MAT[bm.mat].fibre || .4) * (TQ_MAT[bm.mat].tough || .5) * 1.4, wetB = bm.wet > .3 && (bm.mat === 'sinew' || bm.mat === 'hide') ? 1.3 : 1; // wet sinew and rawhide shrink as they dry: the tightest bindings
@@ -292,9 +335,10 @@ function tqSim(b, t, ctx) {
         const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }));
         for (const C of things.concat([binder])) goneB(C, f);
         born1({ src: 'tool', mat: 'tool', parts, bind, glue: glue > 0 ? 1 : 0, binder: bm.mat, refs: [].concat(...things.concat([binder]).map(C => tqRefs(C.p))), mass: things.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
-        r.res = 'tied'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
+        r.res = 'tied'; sign('lash'); r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'sew') { // a thread drawn back and forth over the edge where sheets meet makes one bigger sheet of them; something sharp makes the holes
         const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && !M.sheet; }).map(C => [C, tqInside(pts[0], polyOf(C)) ? 0 : Math.hypot(C.x - pts[0][0], C.y - pts[0][1])]).sort((x, y) => x[1] - y[1]).filter(x => x[1] < 40 || hitsStroke(polyOf(x[0]), pts)).map(x => x[0])[0];
+        const bored = live().filter(C => C.p.mat === 'bone' && C.p.holes > 0 && hitsStroke(polyOf(C), pts)); if (binder && bored.length && !live().some(C => (TQ_MAT[C.p.mat] || {}).sheet && hitsStroke(polyOf(C), pts))) { string(binder, bored, f); continue; } // threaded one by one
         const sheets = live().filter(C => (TQ_MAT[C.p.mat] || {}).sheet && C.p.mat !== 'net' && hitsStroke(polyOf(C), pts)), rev = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)), meets = sheets.length > 1 && sheets.every(C => sheets.some(D => D !== C && [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].some(([ox, oy]) => tqSAT(tqRot(C.shape, C.a, C.x + ox, C.y + oy), polyOf(D)))));
         if (!binder || !meets || rev < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
         const awl = live().some(C => C.p.point >= .3 || C.p.mat === 'bone' || C.p.edge >= .3) || sheets.every(C => C.p.mat === 'mat') ? 1 : SEW.awl, bs = binder.p.mat === 'cord' ? .5 + .5 * (binder.p.strength || .4) : clamp(tqFibre(binder.p) * (TQ_MAT[binder.p.mat].tough || .5) * 1.3, .1, 1);
@@ -329,7 +373,8 @@ function tqSim(b, t, ctx) {
       for (const C of live()) { if (C.p.mat === 'fire' || !tqSAT(polyOf(C), WP)) continue; const p = C.p, M = TQ_MAT[p.mat] || {}, fw = FE + 4;
         if (p.flame || p.ember || p.heat) { p.flame = p.ember = 0; p.heat = 0; r.res = 'out'; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: C.y }); r.ev.push({ f: fw, k: 'heat', on: p.id, h: 0 }); }
         if (p.hot > 2) { p.hot = 0; p.shape = 'chunk'; p.edge = Math.max(p.edge || 0, .2); W.p.warm = (W.p.warm || 0) + 1; r.res = 'crack'; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: C.y }); r.ev.push({ f: fw + 2, k: 'crack', on: p.id, x: C.x, y: C.y }); continue; }
-        if (M.clay && !p.fired && p.shape === 'pot' && T >= 4) { p.shape = 'whole'; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); }
+        if (M.clay && !p.fired && (p.shape === 'pot' || p.shape === 'tube') && T >= 4) { p.shape = 'whole'; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); }
+        if (p.src === 'f:willow') { if (T >= 12 || (T >= 4 && (W.p.warm || live().some(D => D.p.hot > 2)))) { W.p.brew = 1; C.p.gone = 1; C.gone = 1; spent.push(...tqRefs(p)); r.res = 'brew'; r.ev.push({ f: fw + 6, k: 'gone', on: p.id }, { f: fw + 6, k: 'brew', on: W.p.id }); sign('brew'); } else r.res = r.res || 'soak'; continue; } // the bitterness goes into the water: slowly in cold water, sooner with hot stones
         const was = p.wet || 0; p.wet = Math.min(1, was + (M.absorb || 0) * T * .3); if (M.clay) { p.dried = 0; }
         if (M.ret && !p.retted) { p.soakT = (p.soakT || 0) + T; if (p.soakT >= 12) { p.retted = 1; r.res = 'ret'; r.ev.push({ f: fw + 6, k: 'ret', on: p.id }); } } // the stems rot soft in the water and the threads loosen
         if (p.wet > was + .05) { r.res = r.res || 'soak'; r.ev.push({ f: fw, k: 'soak', on: p.id }); } } }
@@ -344,12 +389,15 @@ function tqSim(b, t, ctx) {
   const pieces = Object.values(inPlay).concat(Object.values(born)), prods = [];
   for (const p of pieces) { if (p.gone || (p.was && p.was === tqLook(p))) continue; const M = TQ_MAT[p.mat] || {}; // a made thing that was only used is no new thing
     if (M.stone && p.mat !== 'find' && p.mat !== 'pyrite' && p.shape !== 'whole' && p.edge >= .2) prods.push(p); else if (M.wood && (p.point >= .3 || p.hardened >= .3)) prods.push(p);
-    else if (['cord', 'mat', 'net', 'basket', 'tool'].includes(p.mat) || (p.mat === 'clay' && (p.shape === 'pot' || p.fired) && !p.cracked) || (p.mat === 'resin' && p.molten && !p.flame) || (p.mat === 'hide' && (p.smoked >= .3 || p.sewn > 1))) prods.push(p); }
+    else if (['cord', 'mat', 'net', 'basket', 'tool'].includes(p.mat) || (p.mat === 'clay' && (p.shape === 'pot' || p.shape === 'tube' || p.fired) && !p.cracked) || (p.mat === 'bone' && p.holes >= 2) || (p.mat === 'resin' && p.molten && !p.flame) || (p.mat === 'hide' && (p.smoked >= .3 || p.sewn > 1))) prods.push(p); }
+  prods.sort((x, y) => (x.holes >= 2) - (y.holes >= 2)); // the flute is what it was all for, not the flake that made its holes
   const fire = pieces.some(p => p.flame && !p.fromFire); // flame that was made, not taken from a fire that already burned
-  return { log, pieces, prods, fire, uses, ok: fire || prods.length > 0 };
+  return { log, pieces, prods, fire, uses, spent, signs: [...new Set([].concat(...log.map(r => r.sg)))], ok: fire || prods.length > 0 };
 }
 // what a made thing is good for, from its shape and stuff (the same rules as the hands-on bench)
 function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
+  if (p.mat === 'bone' && p.holes >= 2) return { music: Math.min(85, 45 + 12 * p.holes) }; // each hole is one more note
+  if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
     out.cut = Math.round(100 * p.edge * clamp(p.mass / .03, .3, 1)); out.scrape = Math.round(85 * p.edge); out.pound = Math.round(100 * hand * round * M.tough);
     out.chop = Math.round(100 * p.edge * clamp(p.mass / .5, 0, 1) * .8); out.throw = Math.round(60 * clamp(1 - Math.abs(p.mass - .3) / .5, 0, 1)); }
@@ -369,23 +417,25 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {};
   return out; }
 function tqProdName(p) { const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
   if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
-  if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
+  if (p.kind) return { drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
+  if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
   if ((p.mat === 'stick' || p.mat === 'pole') && p.hardened >= .3 && p.point >= .3) return p.mat === 'pole' ? 'Fire-hardened spear' : 'Fire-hardened point';
   if (p.shape === 'flake') return p.thin > .7 ? `Thin ${S.toLowerCase()} flake` : `${S} flake`; if (p.shape === 'core') return p.mat === 'cobble' ? 'Cobble chopper' : 'Flint core';
   if (p.shape === 'half' || p.shape === 'chunk') return `Sharp ${S.toLowerCase()} chunk`; if (p.shape === 'pointed') return p.mat === 'pole' ? 'Pointed pole' : 'Pointed stick'; if (p.hardened >= .3) return 'Hardened stick'; return S; }
 const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
-function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? 'make ' + tqProdName(ideal.prods[ideal.prods.length - 1]).toLowerCase().replace(/^(thin |sharp )/, '') + 's' : 'a method'; }
+function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? 'make ' + tqProdName(ideal.prods[ideal.prods.length - 1]).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?$/, 's') : 'a method'; }
 const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '');
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
 function tqApply(R, b, t, out, who) {
   // every heap piece used goes once: tinder that caught, crushed roots, and everything that went into what was made
-  const used = new Set(), take = ref => { if (used.has(ref) || ref.startsWith('o:') || ref === 'air') return 0; used.add(ref); const k = tqBase(ref); if (k === 'fire' || k === 'water') return 0;
+  const used = new Set(), take = ref => { if (used.has(ref) || ref.startsWith('o:') || ref === 'air') return 0; used.add(ref); const k = tqBase(ref); if (k === 'fire' || k === 'water' || k === 'arm') return 0;
     if (k.startsWith('f:')) { useFind(R, b, k.slice(2), 1); return 0; } if (k === 'food:roots') { const c = Math.min(TQ_ROOT_C, b.food.roots || 0); b.food.roots -= c; b.foodC -= c; R.co2[airOf(R, b.camp)] += c; return 0; }
     const C = itemC(b, k); if (RAW[k] || b.designs[k]) useItem(b, k, 1); return C; };
-  for (const p of out.pieces) { if (p.mat === 'fire' || p.mat === 'water') continue; const M = TQ_MAT[p.mat] || {};
+  for (const ref of out.spent) { const c = take(ref); R.co2[airOf(R, b.camp)] += c; } // smeared on, wound round, or steeped
+  for (const p of out.pieces) { if (p.mat === 'fire' || p.mat === 'water' || p.mat === 'arm') continue; const M = TQ_MAT[p.mat] || {};
     if ((p.ember || p.flame || p.burnt || p.ash) && (M.tinder || M.fuel || M.soft) && !out.prods.includes(p)) { for (const ref of tqRefs(p)) { const c = take(ref); R.co2[airOf(R, b.camp)] += c; } }
     else if (p.mat === 'root' && (p.smash || p.roast)) take(p.id); }
   const made = [], cls = p => { const M = TQ_MAT[p.mat] || {}; return M.stone ? 'stone' : M.wood ? 'wood' : p.mat === 'cord' ? 'fiber' : p.mat === 'tool' ? 'tool' : p.mat === 'mat' || p.mat === 'net' ? 'fiber' : p.mat; };
@@ -394,7 +444,7 @@ function tqApply(R, b, t, out, who) {
       const props = { cls: cls(p), mass: p.mass, len: p.len, edge: p.edge, point: p.point, caps, C: c, tq: t.id,
         dur: M.stone ? clamp((M.tough || .5) * (.55 + .45 * Math.min(1, p.mass / .25)), .15, 1) : p.mat === 'tool' ? clamp(.25 + .7 * (p.bind || .3), .15, 1) : p.mat === 'cord' ? clamp(p.strength || .3, .1, 1) : p.mat === 'clay' ? (p.fired ? .5 : .12) : clamp((M.tough || .45) * (1 + .4 * (p.hardened || 0) + .5 * (p.smoked || 0)), .1, 1) };
       if (p.mat === 'cord') { props.isCord = 1; props.cordS = p.strength; } if (p.mat === 'mat') props.cover = .8; if (p.mat === 'net') { props.net = .8; props.isCord = 0; } if (p.mat === 'basket') props.contain = .7;
-      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
+      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
       if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 };
       else { const n = Math.min(8, d.n || 1); for (const cap in props.caps) d.props.caps[cap] = Math.round(((d.props.caps[cap] || 0) * n + props.caps[cap]) / (n + 1)); d.n = n + 1; props.C = d.props.C; d.props.edge = props.edge; d.props.mass = props.mass; }
       b.designs[key].piece = tqPlain(p); addItem(b, key, 1); made.push(key);
@@ -402,6 +452,7 @@ function tqApply(R, b, t, out, who) {
       const top = Math.max(0, ...Object.values(caps)); for (const [c2, v] of Object.entries(caps)) if (v >= 15 && v >= top * .7 && typeof USES !== 'undefined' && USES[c2] && !USE_VIA[c2] && !(b.uses && b.uses[c2])) { (b.uses = b.uses || {})[c2] = { who, from: key, day: R.day }; msg(R, `${who} sees that the ${tqProdName(p).toLowerCase()} could be used for ${USES[c2].name.toLowerCase()}. The band can now put such things to work.`, 'good'); } });
   // a find struck on stone gives away what it is
   for (const r of out.log) if (r.reveal) { const e = b.finds[r.reveal], F = FINDS[r.reveal]; if (e && !e.tests.strike) { e.tests.strike = F.tests.strike; if (F.key === 'strike' && !e.known) { e.known = true; e.who = who; msg(R, `${who} struck ${F.look.toLowerCase()} on stone. ${F.use}`, 'good'); } } }
+  out.found = sgApply(R, b, t, out, who);
   if (out.fire) { const first = !b.known.fireMade; b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'tq' + t.id; if (first) msg(R, `${who} blew on the glowing tinder and it burst into flame. Fire, made by their own hands, and they know how they did it!`, 'good'); }
   return made;
 }
@@ -433,7 +484,7 @@ function tqHas(b, t) { return tqMain(b, t).reduce((n, k) => n + (b.items[k] || 0
 // new on the bench takes is worked out in supply.js; here it is the tools for the daily work, a small reserve where a workshop
 // stands, and, only if the player likes, a number of their own (t.keep) that is always kept at hand.
 const TQ_STORE = 3, TQ_HANDS = 4; // the reserve of a workshop; at most so many tools for one kind of work
-function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish };
+function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3 };
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0;
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
@@ -461,7 +512,7 @@ function tqCouncilState(t) { if (tqAccepted(t)) return 'yes'; if (t.councilV ===
 function tqCouncilTalk(R, b, t) {
   if (!t.who) return { why: 'nobody has done it yet' }; if ((b.tries || 0) <= 0) return { why: 'no topics left tonight' };
   b.tries--; const ideal = tqSim(b, t, { ideal: true }), pr = ideal.prods[ideal.prods.length - 1], val = ideal.fire ? 100 : pr ? Math.max(0, ...Object.values(tqGood(pr))) : 0;
-  const rate = (t.okN || 0) / Math.max(1, t.tries || 0), cost = Object.values(ideal.uses).reduce((a, v) => a + v, 0) - (ideal.uses.fire || 0) - (ideal.uses.water || 0) - (ideal.uses.air || 0);
+  const rate = (t.okN || 0) / Math.max(1, t.tries || 0), cost = Object.values(ideal.uses).reduce((a, v) => a + v, 0) - (ideal.uses.fire || 0) - (ideal.uses.water || 0) - (ideal.uses.air || 0) - (ideal.uses.arm || 0);
   const sp = someAdult(R, b), who = sp ? nameOf(R, sp) : 'An elder', name = t.name || tqLabel(b, t); let v, say;
   if ((t.okN || 0) < 2) { v = 'better'; say = `"We heard ${t.who} did it once. Let us see it work again, so we know it was not luck."`; }
   else if (rate < .4) { v = 'better'; say = `"It fails more often than it works. Find a surer way, then we talk again."`; }
