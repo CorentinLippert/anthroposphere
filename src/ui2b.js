@@ -778,7 +778,7 @@ function refreshFinds(force) {
   el.innerHTML = h;
   if ($('fBench')) $('fBench').onclick = () => openTech();
 }
-const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -865,7 +865,8 @@ function drawPortrait(cv, b, season) {
   if (c.bone) { g.fillStyle = '#efe6cf'; for (let k = 0; k < 7; k++) { const a = Math.PI * (.15 + k * .7 / 6); g.beginPath(); g.arc(cx + Math.cos(a) * 11, 52 + Math.sin(a) * 9, 1.8, 0, 7); g.fill(); } }
   // what they carry: the band's best working tool
   const src = (b.caps && b.caps.src) || {}, hx = cx + w + 10, hy = 96;
-  if (src.throw || src.pierce) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3; g.beginPath(); g.moveTo(hx - 4, 165); g.lineTo(hx + 6, 14); g.stroke(); const d = b.designs[src.throw || src.pierce]; g.fillStyle = d && d.design.parts.some(p => p.src === 'flint' || p.src === 'pebble') ? '#8f8c84' : '#5a3a20'; g.beginPath(); g.moveTo(hx + 2, 22); g.lineTo(hx + 7, 4); g.lineTo(hx + 10, 22); g.fill(); }
+  if (src.launch) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(hx - 6, 40); g.quadraticCurveTo(hx + 26, 95, hx - 6, 150); g.stroke(); g.strokeStyle = '#e6d8b0'; g.lineWidth = 1; g.beginPath(); g.moveTo(hx - 6, 40); g.lineTo(hx - 6, 150); g.stroke(); }
+  else if (src.throw || src.pierce) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3; g.beginPath(); g.moveTo(hx - 4, 165); g.lineTo(hx + 6, 14); g.stroke(); const d = b.designs[src.throw || src.pierce]; g.fillStyle = d && d.design.parts.some(p => p.src === 'flint' || p.src === 'pebble') ? '#8f8c84' : '#5a3a20'; g.beginPath(); g.moveTo(hx + 2, 22); g.lineTo(hx + 7, 4); g.lineTo(hx + 10, 22); g.fill(); }
   else if (src.chop || src.dig) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(hx, hy + 8); g.lineTo(hx + 4, hy - 44); g.stroke(); const d = b.designs[src.chop || src.dig]; if (d && d.design.cross) { g.fillStyle = '#8f8c84'; g.beginPath(); g.moveTo(hx - 8, hy - 50); g.lineTo(hx + 16, hy - 46); g.lineTo(hx + 14, hy - 38); g.lineTo(hx - 6, hy - 40); g.fill(); } }
   else if (src.cut || src.scrape) { g.fillStyle = '#8f8c84'; g.beginPath(); g.moveTo(hx - 2, hy); g.lineTo(hx + 9, hy - 10); g.lineTo(hx + 6, hy + 3); g.fill(); }
 }
@@ -888,8 +889,8 @@ function drawHero(cv, b) {
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, s * 1.3, s * .3, 0, 0, 7); g.fill();
     g.lineCap = 'round'; g.strokeStyle = skin; g.lineWidth = s * .5; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * 1.1 * d, y - s * .3); g.lineTo(x + s * 1.2 * d, y); g.stroke();
     g.lineWidth = s * .85; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * .15 * d, y - s * 2); g.stroke();
-    const wear = { cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear];
-    if (L.wear === 'cloak' || L.wear === 'raw') { g.fillStyle = wear; g.beginPath(); g.moveTo(x - s * .7, y - s * 2.1); g.lineTo(x + s * .8, y - s * 2.1); g.lineTo(x + s * .9, y - s * .2); g.lineTo(x - s * .9, y - s * .2); g.fill(); }
+    const wear = { sewn: '#a9713f', cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear];
+    if (L.wear === 'cloak' || L.wear === 'raw' || L.wear === 'sewn') { g.fillStyle = wear; g.beginPath(); g.moveTo(x - s * .7, y - s * 2.1); g.lineTo(x + s * .8, y - s * 2.1); g.lineTo(x + s * .9, y - s * .2); g.lineTo(x - s * .9, y - s * .2); g.fill(); }
     else { g.fillStyle = wear; g.fillRect(x - s * .5, y - s * .7, s, s * .5); }
     const talk = Math.sin(performance.now() / 400 + k * 1.7) > 0;
     g.strokeStyle = skin; g.lineWidth = s * .32; g.beginPath(); g.moveTo(x + s * .1 * d, y - s * 1.8); g.lineTo(x + s * (talk ? 1.1 : .6) * d, y - s * (talk ? 2.4 : 1.1)); g.stroke();

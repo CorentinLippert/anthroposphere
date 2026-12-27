@@ -278,11 +278,12 @@
    "needs": "Grinding, boring",
    "unlocks": "Sewn clothing, bags, skin boats",
    "basis": "Eyed needles, 40,000 years ago",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "cold"
    ],
-   "pillar": "materials"
+   "pillar": "materials",
+   "game": "ins:needle"
   },
   {
    "id": "fish_hook_and_gorge",
@@ -336,7 +337,7 @@
    "needs": "Strung bent pole, straight shafts, small points",
    "unlocks": "Launching, forest hunting, war",
    "basis": "South Africa, about 60,000 years ago",
-   "status": "partly",
+   "status": "in",
    "wonder": [
     "hunt",
     "danger"

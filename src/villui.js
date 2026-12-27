@@ -108,7 +108,7 @@ function drawFace(cv, p) {
   g.setTransform(n / 100, 0, 0, n / 100, 0, 0); g.clearRect(0, 0, 100, 100);
   g.fillStyle = '#3a2d21'; g.beginPath(); g.arc(50, 50, 50, 0, 7); g.fill(); g.fillStyle = '#57452f'; g.beginPath(); g.arc(50, 50, 46, 0, 7); g.fill();
   g.save(); g.beginPath(); g.arc(50, 50, 46, 0, 7); g.clip();
-  const cloth = { cloak: '#b88c5c', mat: '#b8a26a', raw: '#6e4a30', grass: '#a8904e', loin: L.skin }[L.wear] || L.skin;
+  const cloth = { sewn: '#a9713f', cloak: '#b88c5c', mat: '#b8a26a', raw: '#6e4a30', grass: '#a8904e', loin: L.skin }[L.wear] || L.skin;
   g.fillStyle = cloth; g.beginPath(); g.moveTo(12, 100); g.bezierCurveTo(16, 76, 32, 70, 50, 70); g.bezierCurveTo(68, 70, 84, 76, 88, 100); g.fill();
   if (L.wear === 'loin' || L.wear === 'grass') { g.fillStyle = shadeRGB(hexRGB(L.skin), .9); g.beginPath(); g.moveTo(16, 100); g.bezierCurveTo(20, 80, 34, 72, 50, 72); g.bezierCurveTo(66, 72, 80, 80, 84, 100); g.fill(); }
   if (L.bone) { g.fillStyle = '#efe6cf'; for (let q = -3; q <= 3; q++) { g.beginPath(); g.arc(50 + q * 5, 80 + Math.abs(q) * -1.2, 1.8, 0, 7); g.fill(); } }
