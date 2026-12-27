@@ -43,6 +43,7 @@ function tribeTent(o, k) { const key = o.id + '.' + k + '.' + R.seed; if (TRI_TE
   return TRI_TENTS[key] = { parts: d.parts, cov: d.cov, todo: [], down: {}, fits: [], frame: 1, fc: {}, uid: -1 - o.id * 10 - k }; }
 function drawOtherCamp(g, o, cx, cy, z, t) {
   if (o.trek) return; const n = clamp(Math.ceil(o.pop / 5), 1, 4), at = [[.5, -.28], [-.25, .35], [1.25, .3], [.1, 1.05]], met = o.met || o.left, X = o.camp % R.S, Y = (o.camp / R.S) | 0, put = (u, v, f, w, h) => { const [x, y] = footAt(X + u, Y + v); stand(g, X + u + Y + v, g => f(g, x, y), x, y, z * w, z * h); };
+  for (let k = 0; k < n; k++) { const [x, y] = footAt(X + at[k][0], Y + at[k][1]); stand(g, FLAT + X + Y, g => drawShelterShadow(g, tribeTent(o, k), x, y, z), 0, 0, 0, 0); }
   for (let k = 0; k < n; k++) put(at[k][0], at[k][1], (g, x, y) => drawShelterAt(g, tribeTent(o, k), x, y, z), .8, 1.3);
   if (o.fire) put(.55, .5, (g, fx, fy) => { for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28; g.fillStyle = k % 2 ? '#8b867b' : '#a39e92'; g.beginPath(); g.ellipse(fx + Math.cos(a) * z * .13, fy + Math.sin(a) * z * .065, z * .035, z * .025, 0, 0, 7); g.fill(); } flame(g, fx, fy, z * .42, t);
     for (let k = 0; k < 4; k++) { const u = (t * .12 + k / 4) % 1; g.fillStyle = `rgba(214,208,196,${.2 * (1 - u)})`; g.beginPath(); g.arc(fx + Math.sin(t * .5 + k) * z * .05 + u * z * .5, fy - z * (.3 + u * 1.9), z * (.06 + u * .2), 0, 7); g.fill(); } }, .3, .6);
