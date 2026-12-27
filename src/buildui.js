@@ -87,7 +87,11 @@ $('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b
 const SB_CARRY = { part: 'long', raise: '', cov: 'arm', patch: 'arm', fit: 'arm', level: '' };
 function stepBuilder(b, p, v, seat, goTo, sp) {
   const B = b.shBuild, s = B && sbById(b, B.uid), h = B && B.hand[p.id], t = h && s && s.todo[h.i], S = R.S; if (!s) { v.opose = 'stand'; return; }
-  const key = t ? s.uid + ':' + h.i : ''; if (v.bk !== key) { v.bk = key; v.bs = key && Object.keys(t.need).length ? 'pile' : 'site'; v.carry = null; }
+  const hp = B.hold && B.hold.pid === p.id && s.parts.find(q => q.id === B.hold.id); // holding a pole up until the next one meets it
+  if (hp) { const [lo, hi] = hp.k === 'ridge' ? hp.a[2] <= hp.b[2] ? [hp.a, hp.b] : [hp.b, hp.a] : [[hp.x, hp.y, 0], shTop(hp)], f = clamp((1.15 - lo[2]) / Math.max(.1, hi[2] - lo[2]), 0, .85), at = [s.x + (lo[0] + (hi[0] - lo[0]) * f) * SB.m, s.y + (lo[1] + (hi[1] - lo[1]) * f) * SB.m], now = performance.now(); v.bk = ''; v.carry = null;
+    if (v.hk !== hp.id) { v.hk = hp.id; p.thought = { t: 'I am holding it. Bring the next one!', until: now + 5000, next: now + 20000 }; }
+    if (!goTo(at[0], at[1], sp)) { v.opose = 'walk'; v.st = 'ord'; return; } v.st = 'work'; const dx = (hi[0] - hi[1]) - (lo[0] - lo[1]); if (Math.abs(dx) > .05) v.dir = dx > 0 ? -1 : 1; v.opose = 'reach'; return; }
+  v.hk = null; const key = t ? s.uid + ':' + h.i : ''; if (v.bk !== key) { v.bk = key; v.bs = key && Object.keys(t.need).length ? 'pile' : 'site'; v.carry = null; }
   const a = hash2(p.id, 61, 1) * 6.283, r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .12, by = t && (t.t === 'part' ? (t.p.k === 'ridge' ? t.p.a : t.p.k === 'tie' ? null : [t.p.x, t.p.y]) : t.key ? ((shFrameOf(s).faces.find(f => f.key === t.key) || {}).mid) : null);
   const l = by ? Math.hypot(by[0], by[1]) || 1 : 1, spot = by ? [s.x + by[0] / l * r, s.y + by[1] / l * r] : [s.x + Math.cos(a) * r, s.y + Math.sin(a) * r], dry = R.type[sbTile(R, spot[0], spot[1])] === 0 ? spot : [s.x, s.y];
   if (v.bs === 'pile') { v.opose = 'walk'; v.st = 'ord'; if (goTo(b.camp % S + .85, ((b.camp / S) | 0) + .22, sp)) { v.bs = 'site'; v.carry = 'build'; v.cway = SB_CARRY[t.t]; v.cm = t.m || Object.keys(t.need)[0]; } return; }
