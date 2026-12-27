@@ -496,7 +496,7 @@ function stepDay(R, planet, spinup) {
         if (R.reach[i]) regrow += g;
         if (R.bioC[i] > 6) R.stump[i] = 0;
       }
-      const die = .025 / 360 + (R.woodK && b > K ? .25 / 360 * (1 - K / b) : 0), m = R.bioC[i] * die, mn = R.bioN[i] * die; // where it has become too dry or cold for this many trees, they slowly die back
+      const die = R.tr ? .009 / 360 : .025 / 360 + (R.woodK && b > K ? .25 / 360 * (1 - K / b) : 0), m = R.bioC[i] * die, mn = R.bioN[i] * die; // leaves and twigs that drop; whole trees die one by one in trees.js, also where it has become too dry or cold for so many
       R.bioC[i] -= m; R.bioN[i] -= mn; R.litC[i] += m; R.litN[i] += mn;
     }
     if (R.prehistory && R.type[i] === 0 && !R.field[i]) { // grasses and herbs on open ground
@@ -734,6 +734,7 @@ function prehistoryInit(R) {
   R.picked = new Float32Array(R.N);
   caveInit(R);
   flatInit(R);
+  if (typeof treeInit === 'function') treeInit(R); // the trees themselves (trees.js)
   if (typeof srcInit === 'function') srcInit(R); // real spots for every material, find and wild food (sources.js)
 }
 // Caves are rare, and only where rock really opens: a cliff the sea beats on, a river's cut bank, a mountain face, or
@@ -767,6 +768,7 @@ function flatInit(R) {
 function prehistoryStep(R, T, doy) {
   const S = R.S;
   if (typeof srcStep === 'function') srcStep(R);
+  if (typeof treeStep === 'function') treeStep(R);
   // herds graze the open ground near them and wander towards better grazing
   for (const h of R.herds) {
     const x = h.idx % S, y = (h.idx / S) | 0; let best = h.idx, bv = -1; let eaten = 0;

@@ -200,6 +200,7 @@ function nextDusk(R, after) { const t = R.day - R.day % TICKS_PER_DAY + DUSK_TIC
 function seasonOf(R) { return Math.floor((R.day % 360) / 90); } // 0 spring 1 summer 2 autumn 3 winter
 // take what was gathered out of the world store it really comes from (carbon stays balanced)
 function takeFromWorld(R, k, src, got) {
+  if (typeof treeRoom === 'function' && treeRoom(R, src, k) >= .05) return treeTake(R, src, k, got); // from a tree that lies there
   if (typeof srcRoom === 'function') got = Math.min(got, srcRoom(R, src, k)); // only what is left at that spot
   if (!(got > 0)) return 0;
   const c = RAW[k].C * got;
