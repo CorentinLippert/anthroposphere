@@ -27,8 +27,8 @@ function drawPlanet() {
       else if (e <= .5) { const d = clamp((.5 - e) * 5, 0, 1); col = mix([52, 112, 160], [16, 44, 84], d); }
       else {
         const L = landAt(x, y, planet.seed, e); // the same reckoning the regions are made from
-        col = mix(mix([150, 170, 90], [40, 104, 52], L.tree), mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5), L.desert);
-        col = mix(col, [170, 178, 160], L.tundra); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
+        col = mix(mix([150, 170, 90], [40, 104, 52], L.tree), mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5), L.arid);
+        col = mix(col, [170, 178, 160], L.chill); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
       const sh = 1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4;
       const k = (py * IW + px) * 4; im.data[k] = col[0] * sh; im.data[k + 1] = col[1] * sh; im.data[k + 2] = col[2] * sh; im.data[k + 3] = 255;
     }
@@ -60,7 +60,7 @@ function climateWords(c) {
   return `${t}, ${w}`;
 }
 function landWords(c) { // what the band will find on the ground, as the map shows it
-  return c.tundra > .5 ? 'Tundra: frozen moorland, hardly a tree' : c.desert > .5 ? 'Desert: bare sand, green only along the water' : c.desert > .15 || c.forest < .3 ? 'Grassland with scattered trees' : c.forest < .6 ? 'Open woodland' : c.temp > 20 && c.wet > .8 ? 'Rainforest' : 'Forest';
+  return c.tundra > .5 ? 'Tundra: frozen moorland, hardly a tree' : c.desert > .55 ? 'Desert: bare sand, green only along the water' : c.forest < .3 ? 'Grassland with scattered trees' : c.forest < .6 ? 'Open woodland' : c.temp > 20 && c.wet > .8 ? 'Rainforest' : 'Forest';
 }
 function planetInfo() {
   const c = planet.cells[R ? R.ci : (ui.hover >= 0 ? ui.hover : selCell)];
@@ -76,7 +76,7 @@ function planetInfo() {
     else {
       h += `<h3 style="color:var(--fire);font-size:20px">Region ${c.x},${c.y}</h3><p>${climateWords(c)} climate, ${c.coastal ? 'sea to the west' : 'inland'}.</p>`;
       h += `<p><b>${landWords(c)}</b></p>`;
-      h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Moisture ${fmt(Math.min(c.wet, 1) * 100)}% · Forest ${fmt(c.forest * 100)}%</p>`;
+      h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Rain ${fmt(Math.round(c.rain / 10) * 10)} mm a year · Forest ${fmt(c.forest * 100)}%</p>`;
       h += wild.length ? `<div class="hearth"><small>Growing wild here</small>${wild.map(k => `<span><i class="gi gi-${k}" aria-hidden="true"></i>${esc(SRC_KINDS[k].name)}</span>`).join('')}</div>` : `<p class="note">Too cold for any plant that could become a crop. People here live from game, fish, roots and berries.</p>`;
       if (beasts.length) h += `<div class="hearth"><small>Animals that live here</small>${beasts.map(k => `<span>${aniImg(k, 'wild', 26)} ${ANIMALS[k].wildPl}</span>`).join('')}</div>`;
       h += `<p class="note">The westerly wind brings rain from the sea. Forests send part of it back into the air, so cutting them dries the land downwind.</p>`;

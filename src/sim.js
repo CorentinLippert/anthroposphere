@@ -32,13 +32,23 @@ function fbm(x, y, s, o = 4) { let t = 0, amp = .5, f = 1, n = 0; for (let i = 0
 
 // ---------------------------------------------------------------- planet layer
 function planetElev(x, y, seed) { const lat = y / CFG.PLANET_H * 2 - 1; return fbm(x / 6.5, y / 4.5, seed, 5) + .03 - Math.abs(lat) * .05; }
-// The land at any spot of the world map: how warm and wet it is, and what grows there. The map is painted from this and
-// every region is made from it, so a region looks like the place that was clicked. tree: share of forest, desert and
-// tundra: how much of it is sand or frozen moorland, all 0..1
+// ---- climate decides what grows. Everything follows from three things: how warm a place is (sun, season and altitude), how
+// much rain it gets, and how much water its warmth could dry up. The world map and every tile of a region use the same rules.
+const LAPSE = 8; // degrees colder for each unit of height
+const rainOf = (wet, T) => 1250 * Math.pow(clamp((wet - .2) / .85, .02, 1.3), 1.3) * clamp(.35 + .026 * (T + 5), .3, 1); // mm a year; cold air carries little water
+const ampOf = lat => 7 + 8 * Math.abs(lat); // how far summer and winter lie from the yearly mean
+const dryOf = T => clamp(.16 * (T + 4), .15, 6); // mm a day that this warmth can dry up
+function dryYear(T, amp) { let t = 0; for (let k = 0; k < 12; k++) t += dryOf(T - amp * Math.cos(k / 6 * Math.PI)); return t * 30; }
+// T: yearly mean, amp: summer above it, m: water that comes over water that could dry up (1 = as much rain as the air can take back)
+function plantLife(T, amp, m) {
+  const summer = T + amp, warm = clamp((summer - 12) / 4, 0, 1), chill = 1 - warm, damp = clamp((m - .17) / .4, 0, 1);
+  const lush = Math.pow(clamp((m - .03) / .2, 0, 1), 1.5);
+  return { tree: damp * warm, lush: lush * clamp((summer - 2) / 12, 0, 1), arid: 1 - lush, chill }; // trees need a real summer and more water than grass does
+}
+// the land at any spot of the world map
 function landAt(x, y, seed, e) {
   const lat = y / CFG.PLANET_H * 2 - 1, T = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30, wet = .66 + .34 * Math.cos(lat * Math.PI * 3) + (fbm(x / 3, y / 3, seed + 9, 3) - .5) * .5;
-  const tundra = clamp((1.2 - T) / 2.4, 0, 1), desert = clamp((.46 - wet) / .08, 0, 1) * (1 - tundra);
-  return { T, wet, desert, tundra, tree: clamp((wet - .3) * 1.3, 0, 1) * clamp((T + 4) / 10, 0, 1) * (1 - desert) * (1 - tundra) };
+  const amp = ampOf(lat), rain = rainOf(wet, T), L = plantLife(T, amp, rain / dryYear(T, amp)); L.T = T; L.wet = wet; L.rain = rain; return L;
 }
 function makePlanet(seed) {
   const W = CFG.PLANET_W, H = CFG.PLANET_H, cells = [];
@@ -48,14 +58,14 @@ function makePlanet(seed) {
     const ice = Math.abs(lat) > .87;
     const land = e > .5 || ice;
     const temp = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30;
-    cells.push({ x, y, i: y * W + x, lat, e, land, ice, temp, wet: 0, forest: 0, desert: 0, tundra: 0, ai: null });
+    cells.push({ x, y, i: y * W + x, lat, e, land, ice, temp, wet: 0, forest: 0, desert: 0, tundra: 0, rain: 0, ai: null });
   }
   for (const c of cells) {
     c.coastal = c.land && !cells[c.y * W + (c.x + W - 1) % W].land;
     // the mean of the land that the map shows inside this square
-    const s = { T: 0, wet: 0, tree: 0, desert: 0, tundra: 0 }; let n = 0;
+    const s = { T: 0, wet: 0, tree: 0, arid: 0, chill: 0, rain: 0 }; let n = 0;
     for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) { const x = c.x + .1 + a * .2, y = c.y + .1 + b * .2, e = planetElev(x, y, seed); if (c.land && e <= .5) continue; const l = landAt(x, y, seed, e); for (const k in s) s[k] += l[k]; n++; }
-    c.wet = clamp(s.wet / n, .1, 1.2); if (c.land && !c.ice) { c.temp = s.T / n; c.forest = s.tree / n; c.desert = s.desert / n; c.tundra = s.tundra / n; }
+    c.wet = clamp(s.wet / n, .1, 1.2); if (c.land && !c.ice) { c.temp = s.T / n; c.forest = s.tree / n; c.desert = s.arid / n; c.tundra = s.chill / n; c.rain = s.rain / n; }
   }
   // atmosphere: 594 GtC at 280 ppm. Stored as the change from that baseline so
   // small regional flows are not lost in floating-point rounding.
@@ -93,8 +103,9 @@ function makeRegion(planet, ci, opts = {}) {
   };
   const coastal = cell.coastal;
   R.climate = {
-    baseT: cell.temp, amp: 7 + 8 * Math.abs(cell.lat), wet: cell.wet, coastal, tree: cell.forest, desert: cell.desert, tundra: cell.tundra,
-    vin: 9.5 * cell.wet * CFG.AIR * CFG.AIR, // mm·tile of vapour blown in per air row per day
+    baseT: cell.temp, amp: ampOf(cell.lat), wet: cell.wet, coastal, tree: cell.forest, desert: cell.desert, tundra: cell.tundra,
+    vin: 0, // mm·tile of vapour blown in per air row per day, set by rainInit
+    fall: [.05, 2.5], // share of the vapour that rains out each day, and how much more of it over high ground
     yearRain: 1, trendRain: 0, trendT: 0, drought: false,
   };
   R.cell = { x: cell.x, y: cell.y };
@@ -162,9 +173,8 @@ function makeRegion(planet, ci, opts = {}) {
       if (water <= 2 && fbm(x / 6, y / 6, seed + 72, 3) > 1.02 - .5 * wetK - (water === 1 ? .08 : 0)) R.marsh[i] = 1; } }
   if (cell.desert > .5) for (let i = 0; i < N; i++) if (R.type[i] === 0 && R.acc[i] < CFG.BROOK_ACC * 4) R.acc[i] = Math.min(R.acc[i], CFG.BROOK_ACC - 1); // in a desert small streams sink into the sand
   R.order = order;
-  lushInit(R, cell);
+  rainInit(R, cell); lushInit(R);
   // deposits and initial stores
-  const forestFrac = clamp(cell.forest + .15, 0, 1), open = .3 * clamp(1 - cell.forest * 1.5, 0, 1);
   for (let i = 0; i < N; i++) {
     const x = i % S, y = (i / S) | 0, e = R.elev[i];
     R.airElev[((y / CFG.AIR) | 0) * AS + ((x / CFG.AIR) | 0)] += e / (CFG.AIR * CFG.AIR);
@@ -173,7 +183,7 @@ function makeRegion(planet, ci, opts = {}) {
     R.stone[i] = e > .72 ? 1 : 0;
     R.soilW[i] = CFG.SOIL_CAP * (R.marsh[i] ? 1 : .55); R.gw[i] = 260 + 200 * (1 - hill) + (R.marsh[i] ? 300 : 0);
     const meadow = fbm(x / 9, y / 9, seed + 99, 3);
-    const f = R.type[i] === 2 ? 0 : Math.min(R.woodK[i], Math.max(clamp((meadow - .28 - open) * 2.2, 0, 1) * forestFrac, R.woodK[i] * Math.max(cell.desert, cell.tundra) * .9)) * (1 - hill * .6) * treeLine(e) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
+    const f = R.type[i] === 2 ? 0 : R.woodK[i] * (R.woodK[i] > .85 ? clamp((meadow - .28) * 2.2, 0, 1) : .9) * (1 - hill * .6) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
     R.bioC[i] = CFG.FOREST_K * f * (.75 + .25 * hash2(x, y, seed));
     R.bioN[i] = R.bioC[i] * 1000 / CFG.CN_BIO;
     R.litC[i] = 1 + R.bioC[i] * .06; R.litN[i] = R.litC[i] * 1000 / 50;
@@ -185,7 +195,7 @@ function makeRegion(planet, ci, opts = {}) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; if (R.type[ny * S + nx]) wet = true; }
     if (wet && R.elev[i] < .5 && hash2(x, y, seed + 3) < .45) R.clay[i] = 1;
   }
-  for (let a = 0; a < AS * AS; a++) { R.vap[a] = 14 * CFG.AIR * CFG.AIR * cell.wet; R.co2[a] = CFG.AIR_CO2; }
+  for (let a = 0; a < AS * AS; a++) { R.vap[a] = R.climate.vin * 2; R.co2[a] = CFG.AIR_CO2; }
   let nsea = 0; for (let i = 0; i < N; i++) if (R.type[i] === 1) nsea++;
   R.sea = R.sea0 = nsea * 5000; // a 5 m deep coastal shelf per sea tile, in mm
   R.nsea = nsea;
@@ -196,7 +206,7 @@ function makeRegion(planet, ci, opts = {}) {
   // spin up the water cycle for one quiet year so rivers and groundwater settle
   const civ = R.set; R.set = null; const nbs = R.nbs; R.nbs = [];
   for (let d = 0; d < 360; d++) stepDay(R, planet, true);
-  R.set = civ; R.nbs = nbs; R.day = 0; R.msgs = []; R.hist = []; R.years = [];
+  R.set = civ; R.nbs = nbs; R.day = 0; if (R.yRain) R.yRain.fill(0); R.msgs = []; R.hist = []; R.years = [];
   for (const k in R.log) R.log[k].in = R.log[k].out = 0;
   R.total0 = totals(R, planet);
   record(R, planet);
@@ -205,18 +215,50 @@ function makeRegion(planet, ci, opts = {}) {
   return R;
 }
 
-// What each tile can carry. lush: how much grass and herbs (0 bare sand, 1 as in any green land); woodK: how much of a full
-// forest. In forest country trees can stand anywhere; in grassland only in groves; in a desert only along the water,
-// and on the tundra a few small ones in the shelter of the valley.
-function lushInit(R, cell) {
-  const { S, N, seed } = R, D = new Uint8Array(N).fill(9), q = [], q1 = clamp(cell.forest * 1.5, 0, 1); R.lush = new Float32Array(N); R.woodK = new Float32Array(N);
+// ---- the rain of a region. The west wind brings the vapour, it rains out over high ground first, and what the plants and
+// the sea give back rains again further on. This reckons the usual pattern, and how much must blow in for the year's rain
+function rainInit(R, cell) {
+  const { S, N, AS } = R, A = CFG.AIR, cl = R.climate, E = new Float64Array(AS * AS), sea = new Float64Array(AS * AS); let se = 0; for (let k = 0; k < 12; k++) se += dryOf(cl.baseT - cl.amp * Math.cos(k / 6 * Math.PI)) / 12;
+  for (let i = 0; i < N; i++) { E[airOf(R, i)] += R.elev[i] / (A * A); if (R.type[i] === 1) sea[airOf(R, i)] += se * 1.1; }
+  const run = (vin, s) => { const v = new Float64Array(AS * AS), P = new Float64Array(AS * AS); for (let t = 0; t < 90; t++) { for (let ay = 0; ay < AS; ay++) v[ay * AS] += vin;
+    for (let a = 0; a < AS * AS; a++) { P[a] = v[a] * cl.fall[0] * (1 + cl.fall[1] * clamp(E[a], 0, 1.4)); v[a] += s * sea[a] - P[a] * .35 / 1; }
+    for (let ay = 0; ay < AS; ay++) for (let ax = AS - 1; ax >= 0; ax--) { const a = ay * AS + ax, m = v[a] * .5; v[a] -= m; if (ax < AS - 1) v[a + 1] += m; } } return P.map(p => p / (A * A)); };
+  const one = run(1, 0), own = run(0, 1), mean = P => P.reduce((a, v) => a + v, 0) / P.length, want = cell.rain / 360;
+  cl.vin = Math.max(want * .3, want - mean(own)) / mean(one); R.yRain = new Float32Array(N); R.rainY = new Float32Array(N); // rainY: the rain a tile is used to, mm a year
+  for (let i = 0; i < N; i++) R.rainY[i] = (one[airOf(R, i)] * cl.vin + own[airOf(R, i)]) * 360;
+  cl.rain = cell.rain; const m = cell.rain / dryYear(cl.baseT, cl.amp); // when it rains: all year near the poles, the equator and in wet lands; mostly in summer in hot half-dry lands; in winter in mild ones
+  [cl.sAmp, cl.sPeak] = m > .6 ? [.2, 60] : cl.baseT > 19.5 ? [.75, 135] : cl.baseT > 11 ? [.7, 315] : [.35, 110];
+}
+const tileT = (R, i, T) => T - LAPSE * (R.elev[i] - .7); // the higher, the colder
+// ---- what each tile can carry, from its own warmth and water. lush: grass and herbs, woodK: share of a full forest, arid and
+// chill: how much of it is bare for want of water or of warmth, root: water within reach of roots beside a river, brook or bog
+function lushInit(R) {
+  const { S, N } = R, D = new Uint8Array(N).fill(9), q = []; for (const k of ['lush', 'woodK', 'arid', 'chill', 'root']) R[k] = new Float32Array(N);
   for (let i = 0; i < N; i++) if (R.type[i] === 2 || R.marsh[i] || (R.type[i] === 0 && R.acc[i] >= CFG.BROOK_ACC)) { D[i] = 0; q.push(i); }
-  for (let h = 0; h < q.length; h++) { const i = q[h]; if (D[i] >= 5) continue; for (const j of nbrs8(R, i)) if (R.type[j] === 0 && D[j] > D[i] + 1) { D[j] = D[i] + 1; q.push(j); } }
-  for (let i = 0; i < N; i++) { if (R.type[i] === 1) continue; const x = i % S, y = (i / S) | 0, grove = fbm(x / 9, y / 9, seed + 99, 3), n = fbm(x / 4, y / 4, seed + 55, 2);
-    const near = clamp(1.25 - D[i] * .32 + (n - .5) * .9, 0, 1); // green along the water, with a ragged edge
-    R.lush[i] = 1 - cell.desert * (1 - Math.max(.05 + .12 * n, near)) - cell.tundra * .35;
-    const wood = Math.max(clamp((grove - .28 - (1 - q1) * .3) * 4, 0, 1) * clamp(cell.forest * 6, 0, 1), clamp((q1 - .6) / .3, 0, 1));
-    R.woodK[i] = Math.max(wood, cell.desert * near * clamp((n - .3) * 2.2, 0, .8), cell.tundra * near * near * clamp((n - .5) * 2, 0, .3)); }
+  for (let h = 0; h < q.length; h++) { const i = q[h]; if (D[i] >= 2) continue; for (const j of nbrs8(R, i)) if (R.type[j] === 0 && D[j] > D[i] + 1) { D[j] = D[i] + 1; q.push(j); } }
+  for (let i = 0; i < N; i++) R.root[i] = [1, .8, .2][D[i]] || 0;
+  lushStep(R, 1);
+}
+function lushStep(R, k) { // k: how far the plants' limits move towards what the climate now allows
+  const { S, N, seed } = R, cl = R.climate, T0 = cl.baseT + cl.trendT; let ar = 0, ch = 0, tr = 0, n = 0;
+  for (let i = 0; i < N; i++) { if (R.type[i] === 1) continue; const x = i % S, y = (i / S) | 0, T = tileT(R, i, T0), rag = fbm(x / 3, y / 3, seed + 55, 2);
+    const L = plantLife(T, cl.amp, R.rainY[i] / dryYear(T, cl.amp) + R.root[i] * .4 * rag), soil = clamp((1.75 - R.elev[i]) * 2.5, 0, 1); // the steepest heights are bare rock
+    // half-dry and half-cold land is not thin forest everywhere but groves with open ground between them
+    const c = L.tree * soil, grove = clamp((fbm(x / 9, y / 9, seed + 99, 3) - .25) * 2, 0, 1), wood = c > .9 ? c : R.root[i] > .5 && c < .5 ? c * clamp((rag - .45) * 5, .05, .9) : /* a thin line of trees along the water */ clamp((grove - 1 + c) * 5, 0, 1) * (.3 + .7 * c);
+    R.woodK[i] += (wood - R.woodK[i]) * k; R.lush[i] += (Math.max(.02, L.lush * (.3 + .7 * soil)) - R.lush[i]) * k; R.arid[i] += (L.arid - R.arid[i]) * k; R.chill[i] += (L.chill - R.chill[i]) * k;
+    if (R.type[i] === 0) { n++; ar += R.arid[i]; ch += R.chill[i]; tr += c; } }
+  cl.desert = ar / n; cl.tundra = ch / n; cl.tree = tr / n;
+}
+function lushYear(R) { for (let i = 0; i < R.N; i++) R.rainY[i] += (R.yRain[i] - R.rainY[i]) * .2; R.yRain.fill(0); lushStep(R, .2); } // the rain that really fell changes what can grow: fewer trees, less vapour, less rain downwind
+// why a place looks as it does, in words
+function plantWhy(R, i) {
+  if (!R.woodK || R.type[i] !== 0) return ''; const wet = R.root[i] > .5, high = R.elev[i] > 1.05;
+  if (R.chill[i] > .6) return high ? 'Too cold up here for trees: the higher, the colder.' : 'The summer is too short and cool for trees.';
+  if (R.arid[i] > .6) return 'Hardly any rain, and the sun dries it up at once: almost nothing grows.';
+  if (wet && R.climate.desert > .4) return 'Green only because roots reach the water close by.';
+  if (R.woodK[i] < .15) return R.elev[i] > 1.45 ? 'Bare rock, too steep to hold soil.' : 'Enough rain for grass, not enough for trees.';
+  if (R.woodK[i] < .6) return 'Just enough water for groves of trees.';
+  return 'Warm and wet enough for forest.';
 }
 function treeLine(e) { return clamp((1.22 - e) * 3.5, 0, 1); } // high on the mountains trees thin out, then give way to bare rock
 function nbrs8(R, i) { const S = R.S, x = i % S, y = (i / S) | 0, out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < S && ny < S) out.push(ny * S + nx); } return out; }
@@ -316,19 +358,19 @@ function stepDay(R, planet, spinup) {
   const T = cl.baseT + cl.trendT - cl.amp * Math.cos(2 * Math.PI * (doy + 60) / 360);
   const E0 = clamp(.16 * (T + 4), .15, 6);
   R.T = T; R.E0 = E0;
-  const season = 1 + .3 * Math.sin(2 * Math.PI * (doy + 30) / 360);
+  const season = cl.sPeak == null ? 1 + .3 * Math.sin(2 * Math.PI * (doy + 30) / 360) : 1 + cl.sAmp * Math.cos(2 * Math.PI * (doy - cl.sPeak) / 360); // when in the year the rain falls
   const rainFac = season * cl.yearRain * (1 + cl.trendRain);
   // 1. vapour blows in from the west edge (logged boundary flow)
   for (let ay = 0; ay < AS; ay++) { const v = cl.vin * rainFac; R.vap[ay * AS] += v; R.log.W.in += v; }
   // 2. rain falls from each air cell, more over high ground
   R.fRain.fill(0); let rainSum = 0;
   for (let a = 0; a < AS * AS; a++) {
-    const r = .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1)) * (cl.drought ? .75 : 1) * (R.drought && typeof droughtRain === 'function' ? droughtRain(R, a) : 1);
+    const r = (cl.fall ? cl.fall[0] * (1 + cl.fall[1] * clamp(R.airElev[a], 0, 1.4)) : .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1))) * (cl.drought ? .75 : 1) * (R.drought && typeof droughtRain === 'function' ? droughtRain(R, a) : 1);
     const tot = R.vap[a] * r; R.vap[a] -= tot; const per = tot / (A * A);
     const ax = a % AS, ay = (a / AS) | 0;
     for (let ty = 0; ty < A; ty++) for (let tx = 0; tx < A; tx++) {
       const i = (ay * A + ty) * S + ax * A + tx;
-      if (R.type[i] === 1) R.sea += per; else { R.sw[i] += per; R.fRain[i] = per; }
+      if (R.type[i] === 1) R.sea += per; else { R.sw[i] += per; R.fRain[i] = per; if (R.yRain) R.yRain[i] += per; }
       rainSum += per;
     }
   }
@@ -377,7 +419,7 @@ function stepDay(R, planet, spinup) {
   for (let i = 0; i < N; i++) {
     if (R.type[i] === 1) continue;
     const a = airOf(R, i), soil = R.soilW[i];
-    const lush = R.lush ? R.lush[i] : 1, wl = Math.max(clamp(soil / (.4 * cap), 0, 1), cl.desert ? cl.desert * .7 * lush : 0); // roots by a desert river reach its groundwater
+    const lush = R.lush ? R.lush[i] : 1, wl = Math.max(clamp(soil / (.4 * cap), 0, 1), R.root ? R.root[i] * .7 : 0); // roots beside water reach it
     let g = 0;
     if (R.field[i]) {
       if (growing && R.cropC[i] < .9) {
@@ -393,7 +435,7 @@ function stepDay(R, planet, spinup) {
         R.cropC[i] = 0; R.cropN[i] = 0;
       }
     } else if (R.type[i] === 0 && !R.bld[i]) {
-      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * treeLine(R.elev[i]) * (R.woodK ? R.woodK[i] : 1);
+      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * (R.woodK ? R.woodK[i] : treeLine(R.elev[i]));
       if (b < K) {
         let nb = 0; for (const j of [i - 1, i + 1, i - S, i + S]) if (j >= 0 && j < N) nb += R.bioC[j];
         const seedRain = .0006 + .004 * clamp(nb / (4 * CFG.FOREST_K), 0, 1);
@@ -404,7 +446,7 @@ function stepDay(R, planet, spinup) {
         if (R.reach[i]) regrow += g;
         if (R.bioC[i] > 6) R.stump[i] = 0;
       }
-      const m = R.bioC[i] * .025 / 360, mn = R.bioN[i] * .025 / 360;
+      const die = .025 / 360 + (R.woodK && b > K ? .25 / 360 * (1 - K / b) : 0), m = R.bioC[i] * die, mn = R.bioN[i] * die; // where it has become too dry or cold for this many trees, they slowly die back
       R.bioC[i] -= m; R.bioN[i] -= mn; R.litC[i] += m; R.litN[i] += mn;
     }
     if (R.prehistory && R.type[i] === 0 && !R.field[i]) { // grasses and herbs on open ground
@@ -447,6 +489,7 @@ function stepDay(R, planet, spinup) {
 
 function newYear(R, planet) {
   const cl = R.climate, s = R.set, y = R.day / 360;
+  if (R.yRain) lushYear(R);
   if (R.prehistory && R.band) R.band.yearLog = [];
   if (y > 0 && s) {
     R.years.push({ year: y, cut: s.cutYear, regrow: s.regrowYear, harvest: s.harvestYear || 0, rain: R.rainYear || 0, drought: cl.drought });

@@ -480,8 +480,17 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'c3504d972e12';
+const BUILD = 'dace669974e5';
 const I18N = {"fr":{
+"Mean temperature {} °C · Rain {} mm a year · Forest {}%": "Température moyenne {} °C · Pluie {} mm par an · Forêt {} %",
+"Too cold up here for trees: the higher, the colder.": "Trop froid ici pour les arbres : plus on monte, plus il fait froid.",
+"The summer is too short and cool for trees.": "L'été est trop court et trop frais pour les arbres.",
+"Hardly any rain, and the sun dries it up at once: almost nothing grows.": "Presque pas de pluie, et le soleil la sèche aussitôt : presque rien ne pousse.",
+"Green only because roots reach the water close by.": "Vert seulement parce que les racines atteignent l'eau toute proche.",
+"Bare rock, too steep to hold soil.": "Roche nue, trop raide pour garder de la terre.",
+"Enough rain for grass, not enough for trees.": "Assez de pluie pour l'herbe, pas assez pour les arbres.",
+"Just enough water for groves of trees.": "Juste assez d'eau pour des bosquets.",
+"Warm and wet enough for forest.": "Assez chaud et humide pour la forêt.",
 "Tundra: frozen moorland, hardly a tree": "Toundra : lande gelée, presque sans arbres",
 "Desert: bare sand, green only along the water": "Désert : du sable nu, du vert seulement au bord de l'eau",
 "Grassland with scattered trees": "Prairie avec quelques arbres",
@@ -6374,6 +6383,15 @@ const I18N = {"fr":{
 "each survives about {} uses": "chacun résiste à environ {} utilisations"
 }
 ,"nl":{
+"Mean temperature {} °C · Rain {} mm a year · Forest {}%": "Gemiddelde temperatuur {} °C · Regen {} mm per jaar · Bos {}%",
+"Too cold up here for trees: the higher, the colder.": "Te koud hierboven voor bomen: hoe hoger, hoe kouder.",
+"The summer is too short and cool for trees.": "De zomer is te kort en te koel voor bomen.",
+"Hardly any rain, and the sun dries it up at once: almost nothing grows.": "Bijna geen regen, en de zon droogt die meteen op: er groeit bijna niets.",
+"Green only because roots reach the water close by.": "Alleen groen omdat de wortels bij het water vlakbij kunnen.",
+"Bare rock, too steep to hold soil.": "Kale rots, te steil om aarde vast te houden.",
+"Enough rain for grass, not enough for trees.": "Genoeg regen voor gras, niet genoeg voor bomen.",
+"Just enough water for groves of trees.": "Net genoeg water voor groepjes bomen.",
+"Warm and wet enough for forest.": "Warm en nat genoeg voor bos.",
 "Tundra: frozen moorland, hardly a tree": "Toendra: bevroren heide, bijna zonder bomen",
 "Desert: bare sand, green only along the water": "Woestijn: kaal zand, alleen groen langs het water",
 "Grassland with scattered trees": "Grasland met verspreide bomen",
@@ -15120,21 +15138,21 @@ const ANIMALS = {
 }
 ; delete ANIMALS._about;
 const MATERIALS = {
-  "_about": "Shared material data for Anthroposphere (browser and Godot). Numbers are 0..1 unless noted. hard is on the 0..10 scale used by craft.js. 'where' says where a tree grows: tmin/tmax = the region's mean yearly temperature in °C, wet = 1 if it prefers riverbanks and damp ground, hill = 1 if it prefers high ground, open = 1 if it grows at forest edges.",
+  "_about": "Shared material data for Anthroposphere (browser and Godot). Numbers are 0..1 unless noted. hard is on the 0..10 scale used by craft.js. 'where' says where a tree grows: tmin/tmax = the region's mean yearly temperature in °C, wet = 1 if it prefers riverbanks and damp ground, hill = 1 if it prefers high ground, open = 1 if it grows at forest edges, water = the yearly rain it needs as a share of what the warmth there could dry up.",
   "woods": {
-    "ash":    { "name": "Ash",    "hard": 4.2, "tough": 0.95, "flex": 0.75, "density": 0.68, "straight": 0.85, "spindle": 0.6, "board": 0.25, "bastCord": 0.3, "tinderBark": 0.2, "resin": 0.0, "where": { "tmin": 4, "tmax": 16, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Tough and springy. The best wood for handles and poles, carved down from a bigger piece." },
-    "hazel":  { "name": "Hazel",  "hard": 3.4, "tough": 0.75, "flex": 0.8, "density": 0.56, "straight": 0.95, "spindle": 0.75, "board": 0.35, "bastCord": 0.35, "tinderBark": 0.2, "resin": 0.0, "where": { "tmin": 3, "tmax": 16, "wet": 0, "hill": 0, "open": 1 }, "note": "Grows many long straight shoots from one stool. Good spindles, sticks and wattle." },
-    "lime":   { "name": "Lime (linden)", "hard": 2.4, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.45, "board": 0.9, "bastCord": 0.95, "tinderBark": 0.5, "resin": 0.0, "where": { "tmin": 5, "tmax": 15, "wet": 0, "hill": 0, "open": 0 }, "note": "Soft, even wood: the best hearth board for a fire drill. Its inner bark makes the strongest plant cord." },
-    "willow": { "name": "Willow", "hard": 2.2, "tough": 0.6, "flex": 0.95, "density": 0.42, "straight": 0.7, "spindle": 0.4, "board": 0.85, "bastCord": 0.6, "tinderBark": 0.6, "resin": 0.0, "where": { "tmin": -4, "tmax": 22, "wet": 1, "hill": 0, "open": 0 }, "note": "Grows by water. Light, soft and bendy: weaves into baskets, and its dry wood makes a good hearth board." },
-    "birch":  { "name": "Birch",  "hard": 3.6, "tough": 0.6, "flex": 0.55, "density": 0.62, "straight": 0.75, "spindle": 0.5, "board": 0.45, "bastCord": 0.3, "tinderBark": 0.95, "resin": 0.3, "where": { "tmin": -8, "tmax": 12, "wet": 0, "hill": 0, "open": 1 }, "note": "Its papery bark burns even when damp, and heated without air it gives tar." },
-    "pine":   { "name": "Pine",   "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.9, "spindle": 0.35, "board": 0.5, "bastCord": 0.2, "tinderBark": 0.4, "resin": 1.0, "where": { "tmin": -10, "tmax": 16, "wet": 0, "hill": 1, "open": 0 }, "note": "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood." },
-    "oak":    { "name": "Oak",    "hard": 5.2, "tough": 0.85, "flex": 0.35, "density": 0.75, "straight": 0.55, "spindle": 0.3, "board": 0.1, "bastCord": 0.2, "tinderBark": 0.15, "resin": 0.0, "where": { "tmin": 6, "tmax": 20, "wet": 0, "hill": 0, "open": 0 }, "note": "Hard, heavy, lasting. Too hard for a fire board; slow fuel that burns all night." },
-    "elder":  { "name": "Elder",  "hard": 2.0, "tough": 0.4, "flex": 0.6, "density": 0.48, "straight": 0.8, "spindle": 0.85, "board": 0.5, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 4, "tmax": 20, "wet": 0.5, "hill": 0, "open": 1 }, "note": "Straight shoots with soft pith: light spindles that spin fast. The pith pushes out to make tubes." },
-    "spruce": { "name": "Spruce", "hard": 2.5, "tough": 0.5, "flex": 0.55, "density": 0.45, "straight": 0.95, "spindle": 0.3, "board": 0.7, "bastCord": 0.15, "tinderBark": 0.3, "resin": 0.8, "where": { "tmin": -14, "tmax": 9, "wet": 0, "hill": 1, "open": 0 }, "note": "Dark cones of the cold north and the mountains. Light, very straight wood; its resin seals and glues, its roots split into lashing." },
-    "holmoak": { "name": "Holm oak (evergreen oak)", "hard": 5.0, "tough": 0.8, "flex": 0.45, "density": 0.95, "straight": 0.3, "spindle": 0.3, "board": 0.4, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "tmin": 12, "tmax": 24, "wet": 0, "hill": 0, "open": 0 }, "note": "Evergreen oak of hot, dry summers. Very hard, heavy wood and the best charcoal; acorns to eat after soaking." },
-    "stonepine": { "name": "Stone pine", "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.3, "board": 0.5, "bastCord": 0.15, "tinderBark": 0.4, "resin": 0.8, "where": { "tmin": 12, "tmax": 24, "wet": 0, "hill": 0, "open": 1 }, "note": "Umbrella pine of warm coasts. Resin for glue and torches, and big cones full of pine nuts." },
-    "fig":    { "name": "Wild fig", "hard": 1.8, "tough": 0.5, "flex": 0.6, "density": 0.45, "straight": 0.35, "spindle": 0.2, "board": 0.3, "bastCord": 0.8, "tinderBark": 0.4, "resin": 0.0, "where": { "tmin": 17, "tmax": 32, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Wide evergreen crowns of hot lands. Soft wood, but the inner bark is beaten into cloth and cord, and the fruit feeds people and animals." },
-    "palm":   { "name": "Palm", "hard": 1.5, "tough": 0.6, "flex": 0.7, "density": 0.4, "straight": 1.0, "spindle": 0.1, "board": 0.2, "bastCord": 0.9, "tinderBark": 0.7, "resin": 0.0, "where": { "tmin": 18, "tmax": 34, "wet": 0.5, "hill": 0, "open": 1 }, "note": "No real wood: a straight fibrous trunk. The fronds thatch roofs and weave baskets, the fibres twist into strong cord and make tinder." }
+    "ash":    { "name": "Ash",    "hard": 4.2, "tough": 0.95, "flex": 0.75, "density": 0.68, "straight": 0.85, "spindle": 0.6, "board": 0.25, "bastCord": 0.3, "tinderBark": 0.2, "resin": 0.0, "where": { "water": 0.5, "tmin": 4, "tmax": 16, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Tough and springy. The best wood for handles and poles, carved down from a bigger piece." },
+    "hazel":  { "name": "Hazel",  "hard": 3.4, "tough": 0.75, "flex": 0.8, "density": 0.56, "straight": 0.95, "spindle": 0.75, "board": 0.35, "bastCord": 0.35, "tinderBark": 0.2, "resin": 0.0, "where": { "water": 0.42, "tmin": 3, "tmax": 16, "wet": 0, "hill": 0, "open": 1 }, "note": "Grows many long straight shoots from one stool. Good spindles, sticks and wattle." },
+    "lime":   { "name": "Lime (linden)", "hard": 2.4, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.45, "board": 0.9, "bastCord": 0.95, "tinderBark": 0.5, "resin": 0.0, "where": { "water": 0.5, "tmin": 5, "tmax": 15, "wet": 0, "hill": 0, "open": 0 }, "note": "Soft, even wood: the best hearth board for a fire drill. Its inner bark makes the strongest plant cord." },
+    "willow": { "name": "Willow", "hard": 2.2, "tough": 0.6, "flex": 0.95, "density": 0.42, "straight": 0.7, "spindle": 0.4, "board": 0.85, "bastCord": 0.6, "tinderBark": 0.6, "resin": 0.0, "where": { "water": 0.45, "tmin": -4, "tmax": 22, "wet": 1, "hill": 0, "open": 0 }, "note": "Grows by water. Light, soft and bendy: weaves into baskets, and its dry wood makes a good hearth board." },
+    "birch":  { "name": "Birch",  "hard": 3.6, "tough": 0.6, "flex": 0.55, "density": 0.62, "straight": 0.75, "spindle": 0.5, "board": 0.45, "bastCord": 0.3, "tinderBark": 0.95, "resin": 0.3, "where": { "water": 0.38, "tmin": -8, "tmax": 12, "wet": 0, "hill": 0, "open": 1 }, "note": "Its papery bark burns even when damp, and heated without air it gives tar." },
+    "pine":   { "name": "Pine",   "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.9, "spindle": 0.35, "board": 0.5, "bastCord": 0.2, "tinderBark": 0.4, "resin": 1.0, "where": { "water": 0.28, "tmin": -10, "tmax": 16, "wet": 0, "hill": 1, "open": 0 }, "note": "Full of resin: burns fast and hot, gives glue and torch heads. Resin-soaked stumps make fatwood." },
+    "oak":    { "name": "Oak",    "hard": 5.2, "tough": 0.85, "flex": 0.35, "density": 0.75, "straight": 0.55, "spindle": 0.3, "board": 0.1, "bastCord": 0.2, "tinderBark": 0.15, "resin": 0.0, "where": { "water": 0.4, "tmin": 6, "tmax": 20, "wet": 0, "hill": 0, "open": 0 }, "note": "Hard, heavy, lasting. Too hard for a fire board; slow fuel that burns all night." },
+    "elder":  { "name": "Elder",  "hard": 2.0, "tough": 0.4, "flex": 0.6, "density": 0.48, "straight": 0.8, "spindle": 0.85, "board": 0.5, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "water": 0.42, "tmin": 4, "tmax": 20, "wet": 0.5, "hill": 0, "open": 1 }, "note": "Straight shoots with soft pith: light spindles that spin fast. The pith pushes out to make tubes." },
+    "spruce": { "name": "Spruce", "hard": 2.5, "tough": 0.5, "flex": 0.55, "density": 0.45, "straight": 0.95, "spindle": 0.3, "board": 0.7, "bastCord": 0.15, "tinderBark": 0.3, "resin": 0.8, "where": { "water": 0.4, "tmin": -14, "tmax": 9, "wet": 0, "hill": 1, "open": 0 }, "note": "Dark cones of the cold north and the mountains. Light, very straight wood; its resin seals and glues, its roots split into lashing." },
+    "holmoak": { "name": "Holm oak (evergreen oak)", "hard": 5.0, "tough": 0.8, "flex": 0.45, "density": 0.95, "straight": 0.3, "spindle": 0.3, "board": 0.4, "bastCord": 0.1, "tinderBark": 0.3, "resin": 0.0, "where": { "water": 0.24, "tmin": 12, "tmax": 24, "wet": 0, "hill": 0, "open": 0 }, "note": "Evergreen oak of hot, dry summers. Very hard, heavy wood and the best charcoal; acorns to eat after soaking." },
+    "stonepine": { "name": "Stone pine", "hard": 3.0, "tough": 0.55, "flex": 0.5, "density": 0.5, "straight": 0.6, "spindle": 0.3, "board": 0.5, "bastCord": 0.15, "tinderBark": 0.4, "resin": 0.8, "where": { "water": 0.24, "tmin": 12, "tmax": 24, "wet": 0, "hill": 0, "open": 1 }, "note": "Umbrella pine of warm coasts. Resin for glue and torches, and big cones full of pine nuts." },
+    "fig":    { "name": "Wild fig", "hard": 1.8, "tough": 0.5, "flex": 0.6, "density": 0.45, "straight": 0.35, "spindle": 0.2, "board": 0.3, "bastCord": 0.8, "tinderBark": 0.4, "resin": 0.0, "where": { "water": 0.42, "tmin": 17, "tmax": 32, "wet": 0.5, "hill": 0, "open": 0 }, "note": "Wide evergreen crowns of hot lands. Soft wood, but the inner bark is beaten into cloth and cord, and the fruit feeds people and animals." },
+    "palm":   { "name": "Palm", "hard": 1.5, "tough": 0.6, "flex": 0.7, "density": 0.4, "straight": 1.0, "spindle": 0.1, "board": 0.2, "bastCord": 0.9, "tinderBark": 0.7, "resin": 0.0, "where": { "water": 0.16, "tmin": 18, "tmax": 34, "wet": 0.5, "hill": 0, "open": 1 }, "note": "No real wood: a straight fibrous trunk. The fronds thatch roofs and weave baskets, the fibres twist into strong cord and make tinder." }
   },
   "pieces": {
     "_about": "What a gathered piece is like before anyone works it. dry = how dry it is when picked up; q = typical quality range: straightness for sticks and poles, soundness for logs, cleanness of the stone for flint.",
@@ -15182,13 +15200,23 @@ function fbm(x, y, s, o = 4) { let t = 0, amp = .5, f = 1, n = 0; for (let i = 0
 
 // ---------------------------------------------------------------- planet layer
 function planetElev(x, y, seed) { const lat = y / CFG.PLANET_H * 2 - 1; return fbm(x / 6.5, y / 4.5, seed, 5) + .03 - Math.abs(lat) * .05; }
-// The land at any spot of the world map: how warm and wet it is, and what grows there. The map is painted from this and
-// every region is made from it, so a region looks like the place that was clicked. tree: share of forest, desert and
-// tundra: how much of it is sand or frozen moorland, all 0..1
+// ---- climate decides what grows. Everything follows from three things: how warm a place is (sun, season and altitude), how
+// much rain it gets, and how much water its warmth could dry up. The world map and every tile of a region use the same rules.
+const LAPSE = 8; // degrees colder for each unit of height
+const rainOf = (wet, T) => 1250 * Math.pow(clamp((wet - .2) / .85, .02, 1.3), 1.3) * clamp(.35 + .026 * (T + 5), .3, 1); // mm a year; cold air carries little water
+const ampOf = lat => 7 + 8 * Math.abs(lat); // how far summer and winter lie from the yearly mean
+const dryOf = T => clamp(.16 * (T + 4), .15, 6); // mm a day that this warmth can dry up
+function dryYear(T, amp) { let t = 0; for (let k = 0; k < 12; k++) t += dryOf(T - amp * Math.cos(k / 6 * Math.PI)); return t * 30; }
+// T: yearly mean, amp: summer above it, m: water that comes over water that could dry up (1 = as much rain as the air can take back)
+function plantLife(T, amp, m) {
+  const summer = T + amp, warm = clamp((summer - 12) / 4, 0, 1), chill = 1 - warm, damp = clamp((m - .17) / .4, 0, 1);
+  const lush = Math.pow(clamp((m - .03) / .2, 0, 1), 1.5);
+  return { tree: damp * warm, lush: lush * clamp((summer - 2) / 12, 0, 1), arid: 1 - lush, chill }; // trees need a real summer and more water than grass does
+}
+// the land at any spot of the world map
 function landAt(x, y, seed, e) {
   const lat = y / CFG.PLANET_H * 2 - 1, T = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30, wet = .66 + .34 * Math.cos(lat * Math.PI * 3) + (fbm(x / 3, y / 3, seed + 9, 3) - .5) * .5;
-  const tundra = clamp((1.2 - T) / 2.4, 0, 1), desert = clamp((.46 - wet) / .08, 0, 1) * (1 - tundra);
-  return { T, wet, desert, tundra, tree: clamp((wet - .3) * 1.3, 0, 1) * clamp((T + 4) / 10, 0, 1) * (1 - desert) * (1 - tundra) };
+  const amp = ampOf(lat), rain = rainOf(wet, T), L = plantLife(T, amp, rain / dryYear(T, amp)); L.T = T; L.wet = wet; L.rain = rain; return L;
 }
 function makePlanet(seed) {
   const W = CFG.PLANET_W, H = CFG.PLANET_H, cells = [];
@@ -15198,14 +15226,14 @@ function makePlanet(seed) {
     const ice = Math.abs(lat) > .87;
     const land = e > .5 || ice;
     const temp = 27 - 36 * lat * lat - Math.max(0, e - .55) * 30;
-    cells.push({ x, y, i: y * W + x, lat, e, land, ice, temp, wet: 0, forest: 0, desert: 0, tundra: 0, ai: null });
+    cells.push({ x, y, i: y * W + x, lat, e, land, ice, temp, wet: 0, forest: 0, desert: 0, tundra: 0, rain: 0, ai: null });
   }
   for (const c of cells) {
     c.coastal = c.land && !cells[c.y * W + (c.x + W - 1) % W].land;
     // the mean of the land that the map shows inside this square
-    const s = { T: 0, wet: 0, tree: 0, desert: 0, tundra: 0 }; let n = 0;
+    const s = { T: 0, wet: 0, tree: 0, arid: 0, chill: 0, rain: 0 }; let n = 0;
     for (let b = 0; b < 5; b++) for (let a = 0; a < 5; a++) { const x = c.x + .1 + a * .2, y = c.y + .1 + b * .2, e = planetElev(x, y, seed); if (c.land && e <= .5) continue; const l = landAt(x, y, seed, e); for (const k in s) s[k] += l[k]; n++; }
-    c.wet = clamp(s.wet / n, .1, 1.2); if (c.land && !c.ice) { c.temp = s.T / n; c.forest = s.tree / n; c.desert = s.desert / n; c.tundra = s.tundra / n; }
+    c.wet = clamp(s.wet / n, .1, 1.2); if (c.land && !c.ice) { c.temp = s.T / n; c.forest = s.tree / n; c.desert = s.arid / n; c.tundra = s.chill / n; c.rain = s.rain / n; }
   }
   // atmosphere: 594 GtC at 280 ppm. Stored as the change from that baseline so
   // small regional flows are not lost in floating-point rounding.
@@ -15243,8 +15271,9 @@ function makeRegion(planet, ci, opts = {}) {
   };
   const coastal = cell.coastal;
   R.climate = {
-    baseT: cell.temp, amp: 7 + 8 * Math.abs(cell.lat), wet: cell.wet, coastal, tree: cell.forest, desert: cell.desert, tundra: cell.tundra,
-    vin: 9.5 * cell.wet * CFG.AIR * CFG.AIR, // mm·tile of vapour blown in per air row per day
+    baseT: cell.temp, amp: ampOf(cell.lat), wet: cell.wet, coastal, tree: cell.forest, desert: cell.desert, tundra: cell.tundra,
+    vin: 0, // mm·tile of vapour blown in per air row per day, set by rainInit
+    fall: [.05, 2.5], // share of the vapour that rains out each day, and how much more of it over high ground
     yearRain: 1, trendRain: 0, trendT: 0, drought: false,
   };
   R.cell = { x: cell.x, y: cell.y };
@@ -15312,9 +15341,8 @@ function makeRegion(planet, ci, opts = {}) {
       if (water <= 2 && fbm(x / 6, y / 6, seed + 72, 3) > 1.02 - .5 * wetK - (water === 1 ? .08 : 0)) R.marsh[i] = 1; } }
   if (cell.desert > .5) for (let i = 0; i < N; i++) if (R.type[i] === 0 && R.acc[i] < CFG.BROOK_ACC * 4) R.acc[i] = Math.min(R.acc[i], CFG.BROOK_ACC - 1); // in a desert small streams sink into the sand
   R.order = order;
-  lushInit(R, cell);
+  rainInit(R, cell); lushInit(R);
   // deposits and initial stores
-  const forestFrac = clamp(cell.forest + .15, 0, 1), open = .3 * clamp(1 - cell.forest * 1.5, 0, 1);
   for (let i = 0; i < N; i++) {
     const x = i % S, y = (i / S) | 0, e = R.elev[i];
     R.airElev[((y / CFG.AIR) | 0) * AS + ((x / CFG.AIR) | 0)] += e / (CFG.AIR * CFG.AIR);
@@ -15323,7 +15351,7 @@ function makeRegion(planet, ci, opts = {}) {
     R.stone[i] = e > .72 ? 1 : 0;
     R.soilW[i] = CFG.SOIL_CAP * (R.marsh[i] ? 1 : .55); R.gw[i] = 260 + 200 * (1 - hill) + (R.marsh[i] ? 300 : 0);
     const meadow = fbm(x / 9, y / 9, seed + 99, 3);
-    const f = R.type[i] === 2 ? 0 : Math.min(R.woodK[i], Math.max(clamp((meadow - .28 - open) * 2.2, 0, 1) * forestFrac, R.woodK[i] * Math.max(cell.desert, cell.tundra) * .9)) * (1 - hill * .6) * treeLine(e) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
+    const f = R.type[i] === 2 ? 0 : R.woodK[i] * (R.woodK[i] > .85 ? clamp((meadow - .28) * 2.2, 0, 1) : .9) * (1 - hill * .6) * (R.marsh[i] ? .2 : 1); // a bog holds only a few alders and willows
     R.bioC[i] = CFG.FOREST_K * f * (.75 + .25 * hash2(x, y, seed));
     R.bioN[i] = R.bioC[i] * 1000 / CFG.CN_BIO;
     R.litC[i] = 1 + R.bioC[i] * .06; R.litN[i] = R.litC[i] * 1000 / 50;
@@ -15335,7 +15363,7 @@ function makeRegion(planet, ci, opts = {}) {
     for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; if (R.type[ny * S + nx]) wet = true; }
     if (wet && R.elev[i] < .5 && hash2(x, y, seed + 3) < .45) R.clay[i] = 1;
   }
-  for (let a = 0; a < AS * AS; a++) { R.vap[a] = 14 * CFG.AIR * CFG.AIR * cell.wet; R.co2[a] = CFG.AIR_CO2; }
+  for (let a = 0; a < AS * AS; a++) { R.vap[a] = R.climate.vin * 2; R.co2[a] = CFG.AIR_CO2; }
   let nsea = 0; for (let i = 0; i < N; i++) if (R.type[i] === 1) nsea++;
   R.sea = R.sea0 = nsea * 5000; // a 5 m deep coastal shelf per sea tile, in mm
   R.nsea = nsea;
@@ -15346,7 +15374,7 @@ function makeRegion(planet, ci, opts = {}) {
   // spin up the water cycle for one quiet year so rivers and groundwater settle
   const civ = R.set; R.set = null; const nbs = R.nbs; R.nbs = [];
   for (let d = 0; d < 360; d++) stepDay(R, planet, true);
-  R.set = civ; R.nbs = nbs; R.day = 0; R.msgs = []; R.hist = []; R.years = [];
+  R.set = civ; R.nbs = nbs; R.day = 0; if (R.yRain) R.yRain.fill(0); R.msgs = []; R.hist = []; R.years = [];
   for (const k in R.log) R.log[k].in = R.log[k].out = 0;
   R.total0 = totals(R, planet);
   record(R, planet);
@@ -15355,18 +15383,50 @@ function makeRegion(planet, ci, opts = {}) {
   return R;
 }
 
-// What each tile can carry. lush: how much grass and herbs (0 bare sand, 1 as in any green land); woodK: how much of a full
-// forest. In forest country trees can stand anywhere; in grassland only in groves; in a desert only along the water,
-// and on the tundra a few small ones in the shelter of the valley.
-function lushInit(R, cell) {
-  const { S, N, seed } = R, D = new Uint8Array(N).fill(9), q = [], q1 = clamp(cell.forest * 1.5, 0, 1); R.lush = new Float32Array(N); R.woodK = new Float32Array(N);
+// ---- the rain of a region. The west wind brings the vapour, it rains out over high ground first, and what the plants and
+// the sea give back rains again further on. This reckons the usual pattern, and how much must blow in for the year's rain
+function rainInit(R, cell) {
+  const { S, N, AS } = R, A = CFG.AIR, cl = R.climate, E = new Float64Array(AS * AS), sea = new Float64Array(AS * AS); let se = 0; for (let k = 0; k < 12; k++) se += dryOf(cl.baseT - cl.amp * Math.cos(k / 6 * Math.PI)) / 12;
+  for (let i = 0; i < N; i++) { E[airOf(R, i)] += R.elev[i] / (A * A); if (R.type[i] === 1) sea[airOf(R, i)] += se * 1.1; }
+  const run = (vin, s) => { const v = new Float64Array(AS * AS), P = new Float64Array(AS * AS); for (let t = 0; t < 90; t++) { for (let ay = 0; ay < AS; ay++) v[ay * AS] += vin;
+    for (let a = 0; a < AS * AS; a++) { P[a] = v[a] * cl.fall[0] * (1 + cl.fall[1] * clamp(E[a], 0, 1.4)); v[a] += s * sea[a] - P[a] * .35 / 1; }
+    for (let ay = 0; ay < AS; ay++) for (let ax = AS - 1; ax >= 0; ax--) { const a = ay * AS + ax, m = v[a] * .5; v[a] -= m; if (ax < AS - 1) v[a + 1] += m; } } return P.map(p => p / (A * A)); };
+  const one = run(1, 0), own = run(0, 1), mean = P => P.reduce((a, v) => a + v, 0) / P.length, want = cell.rain / 360;
+  cl.vin = Math.max(want * .3, want - mean(own)) / mean(one); R.yRain = new Float32Array(N); R.rainY = new Float32Array(N); // rainY: the rain a tile is used to, mm a year
+  for (let i = 0; i < N; i++) R.rainY[i] = (one[airOf(R, i)] * cl.vin + own[airOf(R, i)]) * 360;
+  cl.rain = cell.rain; const m = cell.rain / dryYear(cl.baseT, cl.amp); // when it rains: all year near the poles, the equator and in wet lands; mostly in summer in hot half-dry lands; in winter in mild ones
+  [cl.sAmp, cl.sPeak] = m > .6 ? [.2, 60] : cl.baseT > 19.5 ? [.75, 135] : cl.baseT > 11 ? [.7, 315] : [.35, 110];
+}
+const tileT = (R, i, T) => T - LAPSE * (R.elev[i] - .7); // the higher, the colder
+// ---- what each tile can carry, from its own warmth and water. lush: grass and herbs, woodK: share of a full forest, arid and
+// chill: how much of it is bare for want of water or of warmth, root: water within reach of roots beside a river, brook or bog
+function lushInit(R) {
+  const { S, N } = R, D = new Uint8Array(N).fill(9), q = []; for (const k of ['lush', 'woodK', 'arid', 'chill', 'root']) R[k] = new Float32Array(N);
   for (let i = 0; i < N; i++) if (R.type[i] === 2 || R.marsh[i] || (R.type[i] === 0 && R.acc[i] >= CFG.BROOK_ACC)) { D[i] = 0; q.push(i); }
-  for (let h = 0; h < q.length; h++) { const i = q[h]; if (D[i] >= 5) continue; for (const j of nbrs8(R, i)) if (R.type[j] === 0 && D[j] > D[i] + 1) { D[j] = D[i] + 1; q.push(j); } }
-  for (let i = 0; i < N; i++) { if (R.type[i] === 1) continue; const x = i % S, y = (i / S) | 0, grove = fbm(x / 9, y / 9, seed + 99, 3), n = fbm(x / 4, y / 4, seed + 55, 2);
-    const near = clamp(1.25 - D[i] * .32 + (n - .5) * .9, 0, 1); // green along the water, with a ragged edge
-    R.lush[i] = 1 - cell.desert * (1 - Math.max(.05 + .12 * n, near)) - cell.tundra * .35;
-    const wood = Math.max(clamp((grove - .28 - (1 - q1) * .3) * 4, 0, 1) * clamp(cell.forest * 6, 0, 1), clamp((q1 - .6) / .3, 0, 1));
-    R.woodK[i] = Math.max(wood, cell.desert * near * clamp((n - .3) * 2.2, 0, .8), cell.tundra * near * near * clamp((n - .5) * 2, 0, .3)); }
+  for (let h = 0; h < q.length; h++) { const i = q[h]; if (D[i] >= 2) continue; for (const j of nbrs8(R, i)) if (R.type[j] === 0 && D[j] > D[i] + 1) { D[j] = D[i] + 1; q.push(j); } }
+  for (let i = 0; i < N; i++) R.root[i] = [1, .8, .2][D[i]] || 0;
+  lushStep(R, 1);
+}
+function lushStep(R, k) { // k: how far the plants' limits move towards what the climate now allows
+  const { S, N, seed } = R, cl = R.climate, T0 = cl.baseT + cl.trendT; let ar = 0, ch = 0, tr = 0, n = 0;
+  for (let i = 0; i < N; i++) { if (R.type[i] === 1) continue; const x = i % S, y = (i / S) | 0, T = tileT(R, i, T0), rag = fbm(x / 3, y / 3, seed + 55, 2);
+    const L = plantLife(T, cl.amp, R.rainY[i] / dryYear(T, cl.amp) + R.root[i] * .4 * rag), soil = clamp((1.75 - R.elev[i]) * 2.5, 0, 1); // the steepest heights are bare rock
+    // half-dry and half-cold land is not thin forest everywhere but groves with open ground between them
+    const c = L.tree * soil, grove = clamp((fbm(x / 9, y / 9, seed + 99, 3) - .25) * 2, 0, 1), wood = c > .9 ? c : R.root[i] > .5 && c < .5 ? c * clamp((rag - .45) * 5, .05, .9) : /* a thin line of trees along the water */ clamp((grove - 1 + c) * 5, 0, 1) * (.3 + .7 * c);
+    R.woodK[i] += (wood - R.woodK[i]) * k; R.lush[i] += (Math.max(.02, L.lush * (.3 + .7 * soil)) - R.lush[i]) * k; R.arid[i] += (L.arid - R.arid[i]) * k; R.chill[i] += (L.chill - R.chill[i]) * k;
+    if (R.type[i] === 0) { n++; ar += R.arid[i]; ch += R.chill[i]; tr += c; } }
+  cl.desert = ar / n; cl.tundra = ch / n; cl.tree = tr / n;
+}
+function lushYear(R) { for (let i = 0; i < R.N; i++) R.rainY[i] += (R.yRain[i] - R.rainY[i]) * .2; R.yRain.fill(0); lushStep(R, .2); } // the rain that really fell changes what can grow: fewer trees, less vapour, less rain downwind
+// why a place looks as it does, in words
+function plantWhy(R, i) {
+  if (!R.woodK || R.type[i] !== 0) return ''; const wet = R.root[i] > .5, high = R.elev[i] > 1.05;
+  if (R.chill[i] > .6) return high ? 'Too cold up here for trees: the higher, the colder.' : 'The summer is too short and cool for trees.';
+  if (R.arid[i] > .6) return 'Hardly any rain, and the sun dries it up at once: almost nothing grows.';
+  if (wet && R.climate.desert > .4) return 'Green only because roots reach the water close by.';
+  if (R.woodK[i] < .15) return R.elev[i] > 1.45 ? 'Bare rock, too steep to hold soil.' : 'Enough rain for grass, not enough for trees.';
+  if (R.woodK[i] < .6) return 'Just enough water for groves of trees.';
+  return 'Warm and wet enough for forest.';
 }
 function treeLine(e) { return clamp((1.22 - e) * 3.5, 0, 1); } // high on the mountains trees thin out, then give way to bare rock
 function nbrs8(R, i) { const S = R.S, x = i % S, y = (i / S) | 0, out = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const nx = x + dx, ny = y + dy; if (nx >= 0 && ny >= 0 && nx < S && ny < S) out.push(ny * S + nx); } return out; }
@@ -15466,19 +15526,19 @@ function stepDay(R, planet, spinup) {
   const T = cl.baseT + cl.trendT - cl.amp * Math.cos(2 * Math.PI * (doy + 60) / 360);
   const E0 = clamp(.16 * (T + 4), .15, 6);
   R.T = T; R.E0 = E0;
-  const season = 1 + .3 * Math.sin(2 * Math.PI * (doy + 30) / 360);
+  const season = cl.sPeak == null ? 1 + .3 * Math.sin(2 * Math.PI * (doy + 30) / 360) : 1 + cl.sAmp * Math.cos(2 * Math.PI * (doy - cl.sPeak) / 360); // when in the year the rain falls
   const rainFac = season * cl.yearRain * (1 + cl.trendRain);
   // 1. vapour blows in from the west edge (logged boundary flow)
   for (let ay = 0; ay < AS; ay++) { const v = cl.vin * rainFac; R.vap[ay * AS] += v; R.log.W.in += v; }
   // 2. rain falls from each air cell, more over high ground
   R.fRain.fill(0); let rainSum = 0;
   for (let a = 0; a < AS * AS; a++) {
-    const r = .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1)) * (cl.drought ? .75 : 1) * (R.drought && typeof droughtRain === 'function' ? droughtRain(R, a) : 1);
+    const r = (cl.fall ? cl.fall[0] * (1 + cl.fall[1] * clamp(R.airElev[a], 0, 1.4)) : .16 * (1 + 1.1 * clamp(R.airElev[a], 0, 1))) * (cl.drought ? .75 : 1) * (R.drought && typeof droughtRain === 'function' ? droughtRain(R, a) : 1);
     const tot = R.vap[a] * r; R.vap[a] -= tot; const per = tot / (A * A);
     const ax = a % AS, ay = (a / AS) | 0;
     for (let ty = 0; ty < A; ty++) for (let tx = 0; tx < A; tx++) {
       const i = (ay * A + ty) * S + ax * A + tx;
-      if (R.type[i] === 1) R.sea += per; else { R.sw[i] += per; R.fRain[i] = per; }
+      if (R.type[i] === 1) R.sea += per; else { R.sw[i] += per; R.fRain[i] = per; if (R.yRain) R.yRain[i] += per; }
       rainSum += per;
     }
   }
@@ -15527,7 +15587,7 @@ function stepDay(R, planet, spinup) {
   for (let i = 0; i < N; i++) {
     if (R.type[i] === 1) continue;
     const a = airOf(R, i), soil = R.soilW[i];
-    const lush = R.lush ? R.lush[i] : 1, wl = Math.max(clamp(soil / (.4 * cap), 0, 1), cl.desert ? cl.desert * .7 * lush : 0); // roots by a desert river reach its groundwater
+    const lush = R.lush ? R.lush[i] : 1, wl = Math.max(clamp(soil / (.4 * cap), 0, 1), R.root ? R.root[i] * .7 : 0); // roots beside water reach it
     let g = 0;
     if (R.field[i]) {
       if (growing && R.cropC[i] < .9) {
@@ -15543,7 +15603,7 @@ function stepDay(R, planet, spinup) {
         R.cropC[i] = 0; R.cropN[i] = 0;
       }
     } else if (R.type[i] === 0 && !R.bld[i]) {
-      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * treeLine(R.elev[i]) * (R.woodK ? R.woodK[i] : 1);
+      const b = R.bioC[i], K = CFG.FOREST_K * (R.stone[i] ? .6 : 1) * (R.woodK ? R.woodK[i] : treeLine(R.elev[i]));
       if (b < K) {
         let nb = 0; for (const j of [i - 1, i + 1, i - S, i + S]) if (j >= 0 && j < N) nb += R.bioC[j];
         const seedRain = .0006 + .004 * clamp(nb / (4 * CFG.FOREST_K), 0, 1);
@@ -15554,7 +15614,7 @@ function stepDay(R, planet, spinup) {
         if (R.reach[i]) regrow += g;
         if (R.bioC[i] > 6) R.stump[i] = 0;
       }
-      const m = R.bioC[i] * .025 / 360, mn = R.bioN[i] * .025 / 360;
+      const die = .025 / 360 + (R.woodK && b > K ? .25 / 360 * (1 - K / b) : 0), m = R.bioC[i] * die, mn = R.bioN[i] * die; // where it has become too dry or cold for this many trees, they slowly die back
       R.bioC[i] -= m; R.bioN[i] -= mn; R.litC[i] += m; R.litN[i] += mn;
     }
     if (R.prehistory && R.type[i] === 0 && !R.field[i]) { // grasses and herbs on open ground
@@ -15597,6 +15657,7 @@ function stepDay(R, planet, spinup) {
 
 function newYear(R, planet) {
   const cl = R.climate, s = R.set, y = R.day / 360;
+  if (R.yRain) lushYear(R);
   if (R.prehistory && R.band) R.band.yearLog = [];
   if (y > 0 && s) {
     R.years.push({ year: y, cut: s.cutYear, regrow: s.regrowYear, harvest: s.harvestYear || 0, rain: R.rainYear || 0, drought: cl.drought });
@@ -18240,13 +18301,13 @@ function regionSeed(R) { return R.seedW || (R.seedW = ((R.elev[R.N >> 1] * 1e7) 
 function woodMix(R, i) {
   if (!R.woodMixC) R.woodMixC = {};
   if (R.woodMixC[i]) return R.woodMixC[i];
-  const T = R.climate ? R.climate.baseT : 10, x = i % R.S, y = (i / R.S) | 0, s = regionSeed(R);
+  const T0 = R.climate ? R.climate.baseT : 10, T = R.woodK ? tileT(R, i, T0) : T0, m = R.woodK ? R.rainY[i] / dryYear(T, R.climate.amp) + R.root[i] * .25 : 1, x = i % R.S, y = (i / R.S) | 0, s = regionSeed(R);
   const wet = tileTags(R, i).includes('wet') || R.type[i] === 2 ? 1 : 0, hill = clamp((R.elev[i] - .5) * 4, 0, 1), edge = clamp(1 - R.bioC[i] / (CFG.FOREST_K * .7), 0, 1);
   const out = []; let tot = 0;
   WOOD_KEYS.forEach((k, n) => { const w = WOODS[k].where;
     let f = clamp((T - w.tmin + 3) / 6, 0, 1) * clamp((w.tmax + 3 - T) / 6, 0, 1); // can it live in this climate at all
     f *= (w.wet ? .35 + .65 * wet * w.wet + (1 - w.wet) * .65 : 1) * (w.hill ? .3 + .7 * hill : 1 - hill * .5) * (w.open ? .6 + .6 * edge : 1);
-    if (R.climate && R.climate.desert) f *= k === 'palm' ? 1 + 3 * R.climate.desert : k === 'fig' || k === 'willow' ? 1 : 1 - .85 * R.climate.desert; // an oasis: palms above all
+    if (R.woodK) f *= clamp((m - (w.water || .3)) / .12 + 1, 0, 1) * (k === 'palm' && R.arid[i] < .9 && R.climate.desert > .4 ? 8 : 1); // does it get enough water; an oasis is palms above all
     f *= .25 + 1.5 * fbm(x / 7, y / 7, s + n * 131, 2); // groves
     if (f > .03) { out.push([k, f]); tot += f; } });
   if (!out.length) out.push(['willow', 1]), tot = 1;
@@ -20177,9 +20238,9 @@ if (typeof module !== 'undefined') module.exports = { seasonStep, placeNear, cDe
 // Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
 const SHOWER = { len: 6, share: .7, heavy: 9 }; // ticks a spell lasts, chance of each spell on a rainy day, mm that count as a downpour
 function showerAt(R, day) { // mm falling at camp in this tick
-  const d = Math.floor(day / TICKS_PER_DAY), k = Math.floor(day / SHOWER.len), r = R.rainToday, p = clamp(.15 + .17 * r, .15, .75);
-  const S = R.band && R.band.storm; if (S && S.w != null && day >= S.day && day <= S.day + 6) return 6 + 6 * S.w; // a storm always brings rain
-  return r > .2 && hash2(d, 611, R.seed) < p && hash2(k, 612, R.seed) < SHOWER.share ? r / (p * SHOWER.share) * (.5 + hash2(k, 613, R.seed)) : 0; }
+  const d = Math.floor(day / TICKS_PER_DAY), k = Math.floor(day / SHOWER.len), r = R.rainToday, p = clamp(.21 * r * Math.min(1, r * 1.1), .008, .75), D = R.climate && R.climate.desert > .55; // dry lands: rain comes seldom, but then it pours
+  const S = R.band && R.band.storm; if (S && !D && S.w != null && day >= S.day && day <= S.day + 6) return 6 + 6 * S.w; // a storm always brings rain, but in a desert only sand
+  return r > .02 && hash2(d, 611, R.seed) < p && hash2(k, 612, R.seed) < SHOWER.share ? Math.min(16, r / (p * SHOWER.share)) * (.5 + hash2(k, 613, R.seed)) : 0; }
 function rainHere(R) { return R.shower == null ? R.rainToday : R.shower; }
 // ---- wet and dry firewood. b.wet[k] = how many of the b.items[k] are wet; the rest is dry
 const FUELWOOD = { stick: { u: 1, room: 1, soak: 1 }, log: { u: 20, room: 5, soak: .5 } }; // fuel in branches' worth, room it takes, how fast rain gets into it
@@ -21197,8 +21258,8 @@ function drawPlanet() {
       else if (e <= .5) { const d = clamp((.5 - e) * 5, 0, 1); col = mix([52, 112, 160], [16, 44, 84], d); }
       else {
         const L = landAt(x, y, planet.seed, e); // the same reckoning the regions are made from
-        col = mix(mix([150, 170, 90], [40, 104, 52], L.tree), mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5), L.desert);
-        col = mix(col, [170, 178, 160], L.tundra); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
+        col = mix(mix([150, 170, 90], [40, 104, 52], L.tree), mix([214, 190, 128], [190, 160, 100], hash2(px, py, 2) * .5), L.arid);
+        col = mix(col, [170, 178, 160], L.chill); const hl = clamp((e - .62) * 4, 0, 1); col = mix(col, [120, 110, 95], hl * .6); }
       const sh = 1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4;
       const k = (py * IW + px) * 4; im.data[k] = col[0] * sh; im.data[k + 1] = col[1] * sh; im.data[k + 2] = col[2] * sh; im.data[k + 3] = 255;
     }
@@ -21230,7 +21291,7 @@ function climateWords(c) {
   return `${t}, ${w}`;
 }
 function landWords(c) { // what the band will find on the ground, as the map shows it
-  return c.tundra > .5 ? 'Tundra: frozen moorland, hardly a tree' : c.desert > .5 ? 'Desert: bare sand, green only along the water' : c.desert > .15 || c.forest < .3 ? 'Grassland with scattered trees' : c.forest < .6 ? 'Open woodland' : c.temp > 20 && c.wet > .8 ? 'Rainforest' : 'Forest';
+  return c.tundra > .5 ? 'Tundra: frozen moorland, hardly a tree' : c.desert > .55 ? 'Desert: bare sand, green only along the water' : c.forest < .3 ? 'Grassland with scattered trees' : c.forest < .6 ? 'Open woodland' : c.temp > 20 && c.wet > .8 ? 'Rainforest' : 'Forest';
 }
 function planetInfo() {
   const c = planet.cells[R ? R.ci : (ui.hover >= 0 ? ui.hover : selCell)];
@@ -21246,7 +21307,7 @@ function planetInfo() {
     else {
       h += `<h3 style="color:var(--fire);font-size:20px">Region ${c.x},${c.y}</h3><p>${climateWords(c)} climate, ${c.coastal ? 'sea to the west' : 'inland'}.</p>`;
       h += `<p><b>${landWords(c)}</b></p>`;
-      h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Moisture ${fmt(Math.min(c.wet, 1) * 100)}% · Forest ${fmt(c.forest * 100)}%</p>`;
+      h += `<p>Mean temperature ${fmt(c.temp, 1)} °C · Rain ${fmt(Math.round(c.rain / 10) * 10)} mm a year · Forest ${fmt(c.forest * 100)}%</p>`;
       h += wild.length ? `<div class="hearth"><small>Growing wild here</small>${wild.map(k => `<span><i class="gi gi-${k}" aria-hidden="true"></i>${esc(SRC_KINDS[k].name)}</span>`).join('')}</div>` : `<p class="note">Too cold for any plant that could become a crop. People here live from game, fish, roots and berries.</p>`;
       if (beasts.length) h += `<div class="hearth"><small>Animals that live here</small>${beasts.map(k => `<span>${aniImg(k, 'wild', 26)} ${ANIMALS[k].wildPl}</span>`).join('')}</div>`;
       h += `<p class="note">The westerly wind brings rain from the sea. Forests send part of it back into the air, so cutting them dries the land downwind.</p>`;
@@ -21329,15 +21390,16 @@ function groundCol(i, noShore) {
   const m = clamp(R.soilW[i] / CFG.SOIL_CAP, 0, 1), herb = clamp(R.herbC[i] / 1.2, 0, 1), forest = clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
   let c = mix([176, 164, 102], [104, 146, 62], Math.max(herb, m * .75));
   const cl = R.climate || {}, lush = R.lush ? R.lush[i] : 1;
-  if (cl.desert) c = mix(c, mix([216, 190, 130], [190, 150, 102], clamp((fbm(i % R.S / 6, ((i / R.S) | 0) / 6, R.seed + 61, 2) - .4) * 3, 0, 1)), cl.desert * clamp(1.15 - lush * 1.15, 0, 1)); // sand and stony ground
-  if (cl.tundra) c = mix(c, [146, 142, 104], cl.tundra * .65); // moss and lichen
+  if (R.arid) c = mix(c, mix([216, 190, 130], [190, 150, 102], clamp((fbm(i % R.S / 6, ((i / R.S) | 0) / 6, R.seed + 61, 2) - .4) * 3, 0, 1)), clamp((R.arid ? R.arid[i] : 0) * 1.2 - .1, 0, 1)); // sand and stony ground
+  if (R.chill) c = mix(c, [146, 142, 104], R.chill[i] * .65); // moss and lichen
   c = mix(c, [66, 96, 44], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.marsh && R.marsh[i]) c = mix(c, [78, 104, 72], .6); // a bog: dark, sodden, sedge and moss
   if (R.stone[i] || R.elev[i] > .74) c = mix(c, [142, 134, 116], .45);
   if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
   const snowLine = 1.25 + (R.climate ? R.climate.baseT - 8 : 0) * .03 + (R.T > 8 ? .15 : R.T < 2 ? -.2 : 0);
-  if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
+  if (R.woodK) { const t = tileT(R, i, R.T); if (R.T >= 0 && t < 1) c = mix(c, [236, 240, 242], clamp((1 - t) * .3, 0, .9)); } // snow lies as low as the cold reaches
+  else if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
   if (!noShore && nearSea(i)) c = mix(c, [214, 198, 146], .65);
   if (R.dug[i]) c = mix(c, [110, 80, 52], .5);
   const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55 + .3 * (cl.tundra || 0)); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
@@ -22894,7 +22956,7 @@ function standOf(i, bio, spot) {
   const x = i % R.S, y = (i / R.S) | 0, cover = clamp(bio / CFG.FOREST_K, 0, 1), mix = typeof woodMix === 'function' ? woodMix(R, i) : [['oak', 1]];
   const canopy = mix.filter(([k]) => !TREE_LOOK[k] || !TREE_LOOK[k].shrub), shrubs = mix.filter(([k]) => TREE_LOOK[k] && TREE_LOOK[k].shrub);
   const pick = (list, u) => { let tot = 0; for (const [, f] of list) tot += f; let t = u * tot; for (const [k, f] of list) { t -= f; if (t <= 0) return k; } return list[0][0]; };
-  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 7)), nShrub = spot ? 1 : Math.round(cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0));
+  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 7)), nShrub = spot ? 1 : Math.round((cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0)) * (R.woodK ? clamp(R.rainY[i] / 500 - .1, 0, 1) : 1)); // little undergrowth where it is dry
   const cells = []; for (let k = 0; k < 16; k++) cells.push([hash2(x, y, k + 700), k]); cells.sort((a, b) => a[0] - b[0]);
   const out = [], room = spot ? .5 : 1;
   for (let n = 0; n < Math.min(16, nTree + nShrub); n++) {
@@ -22959,8 +23021,7 @@ function drawForest(g, i, x, y, cx, cy, z, bio, spot, clear) {
 }
 // what lies on the ground where no forest grows: thorn scrub and pebbles in the desert, cushions of moss and lichen on the tundra
 function landDecor(g, i, x, y, cx, cy, z, wet) {
-  const cl = R.climate || {}; if (z < 12 || !R.lush || !((cl.desert || 0) + (cl.tundra || 0) > .3)) return; const cold = cl.tundra > (cl.desert || 0), snow = R.T < 0;
-  if (!cold && R.lush[i] > .5) return;
+  const cl = R.climate || {}; if (z < 12 || !R.lush || R.arid[i] < .35 && R.chill[i] < .35) return; const cold = R.chill[i] > R.arid[i], snow = R.T < 0;
   for (let k = 0; k < (cold ? 6 : 4); k++) { if (hash2(x, y, k + 950) > (cold ? .6 : .34)) continue; const u = hash2(x, k, 951), v = hash2(y, k, 952); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), r = z * (.03 + .05 * hash2(x + k, y, 953)), c = hash2(y + k, x, 954);
     if (cold) { g.fillStyle = 'rgba(40,40,24,.25)'; g.beginPath(); g.ellipse(px + r * .2, py + r * .25, r * 1.5, r * .75, 0, 0, 7); g.fill(); g.fillStyle = snow ? '#dfe5e6' : c < .3 ? '#a4552f' : c < .65 ? '#7d8246' : '#c3bf9c'; g.beginPath(); g.ellipse(px, py, r * 1.4, r * .65, 0, 0, 7); g.fill(); }
     else if (c < .55) { g.fillStyle = 'rgba(70,48,20,.22)'; g.beginPath(); g.ellipse(px + r * .5, py + r * .15, r * 1.3, r * .5, 0, 0, 7); g.fill(); g.strokeStyle = c < .25 ? '#8a7a48' : '#77803f'; g.lineWidth = Math.max(1, z * .012); g.beginPath(); for (let q = 0; q < 7; q++) { const a = -Math.PI * (.12 + .76 * q / 6), l = r * (1.3 + .7 * hash2(q, x + k, 955)); g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(a) * l * .7, py + Math.sin(a) * l * .4, px + Math.cos(a) * l, py + Math.sin(a) * l); } g.stroke(); }
@@ -26773,7 +26834,8 @@ function lensTileHtml(R, b, i) {
     if (r.hidden) { h += `<div class="lr hid"><span class="li">${r.icon}</span><span class="lw">${esc(r.hidden)}</span><span class="lm">?</span></div>`; continue; }
     h += `<div class="lr"><span class="li">${r.icon}</span><span class="lw">${esc(r.words)}${(r.extra || []).map(e => `<small>${esc(e)}</small>`).join('')}</span><span class="lm">${marksOf(r.marks, 4)}</span></div>`;
   }
-  return h + '</div>';
+  const why = plantWhy(R, i); // what the climate allows here
+  return h + '</div>' + (why ? `<p class="note">${esc(why)}</p>` : '');
 }
 
 // the overlay menu: the band's own ways of looking at the land, plus the observers' instruments
@@ -27088,7 +27150,7 @@ async function sgLoad(key) {
   try {
     const r = D.R, G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD;
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
-      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (!r.woodK) for (const k of ['woodK', 'lush', 'climate.tree', 'climate.desert', 'climate.tundra']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ sgFill(r, f, had, 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
+      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ sgFill(r, f, had, 3); const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
     planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after

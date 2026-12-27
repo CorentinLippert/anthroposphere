@@ -1,4 +1,13 @@
 {
+"Mean temperature {} °C · Rain {} mm a year · Forest {}%": "Température moyenne {} °C · Pluie {} mm par an · Forêt {} %",
+"Too cold up here for trees: the higher, the colder.": "Trop froid ici pour les arbres : plus on monte, plus il fait froid.",
+"The summer is too short and cool for trees.": "L'été est trop court et trop frais pour les arbres.",
+"Hardly any rain, and the sun dries it up at once: almost nothing grows.": "Presque pas de pluie, et le soleil la sèche aussitôt : presque rien ne pousse.",
+"Green only because roots reach the water close by.": "Vert seulement parce que les racines atteignent l'eau toute proche.",
+"Bare rock, too steep to hold soil.": "Roche nue, trop raide pour garder de la terre.",
+"Enough rain for grass, not enough for trees.": "Assez de pluie pour l'herbe, pas assez pour les arbres.",
+"Just enough water for groves of trees.": "Juste assez d'eau pour des bosquets.",
+"Warm and wet enough for forest.": "Assez chaud et humide pour la forêt.",
 "Tundra: frozen moorland, hardly a tree": "Toundra : lande gelée, presque sans arbres",
 "Desert: bare sand, green only along the water": "Désert : du sable nu, du vert seulement au bord de l'eau",
 "Grassland with scattered trees": "Prairie avec quelques arbres",

@@ -168,7 +168,7 @@ function standOf(i, bio, spot) {
   const x = i % R.S, y = (i / R.S) | 0, cover = clamp(bio / CFG.FOREST_K, 0, 1), mix = typeof woodMix === 'function' ? woodMix(R, i) : [['oak', 1]];
   const canopy = mix.filter(([k]) => !TREE_LOOK[k] || !TREE_LOOK[k].shrub), shrubs = mix.filter(([k]) => TREE_LOOK[k] && TREE_LOOK[k].shrub);
   const pick = (list, u) => { let tot = 0; for (const [, f] of list) tot += f; let t = u * tot; for (const [k, f] of list) { t -= f; if (t <= 0) return k; } return list[0][0]; };
-  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 7)), nShrub = spot ? 1 : Math.round(cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0));
+  const nTree = spot ? Math.min(3, Math.ceil(cover * 4)) : Math.max(1, Math.round(cover * 7)), nShrub = spot ? 1 : Math.round((cover * (1 - cover) * 10 + cover * 2 + (bio < 10 ? 2 : 0)) * (R.woodK ? clamp(R.rainY[i] / 500 - .1, 0, 1) : 1)); // little undergrowth where it is dry
   const cells = []; for (let k = 0; k < 16; k++) cells.push([hash2(x, y, k + 700), k]); cells.sort((a, b) => a[0] - b[0]);
   const out = [], room = spot ? .5 : 1;
   for (let n = 0; n < Math.min(16, nTree + nShrub); n++) {
@@ -233,8 +233,7 @@ function drawForest(g, i, x, y, cx, cy, z, bio, spot, clear) {
 }
 // what lies on the ground where no forest grows: thorn scrub and pebbles in the desert, cushions of moss and lichen on the tundra
 function landDecor(g, i, x, y, cx, cy, z, wet) {
-  const cl = R.climate || {}; if (z < 12 || !R.lush || !((cl.desert || 0) + (cl.tundra || 0) > .3)) return; const cold = cl.tundra > (cl.desert || 0), snow = R.T < 0;
-  if (!cold && R.lush[i] > .5) return;
+  const cl = R.climate || {}; if (z < 12 || !R.lush || R.arid[i] < .35 && R.chill[i] < .35) return; const cold = R.chill[i] > R.arid[i], snow = R.T < 0;
   for (let k = 0; k < (cold ? 6 : 4); k++) { if (hash2(x, y, k + 950) > (cold ? .6 : .34)) continue; const u = hash2(x, k, 951), v = hash2(y, k, 952); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), r = z * (.03 + .05 * hash2(x + k, y, 953)), c = hash2(y + k, x, 954);
     if (cold) { g.fillStyle = 'rgba(40,40,24,.25)'; g.beginPath(); g.ellipse(px + r * .2, py + r * .25, r * 1.5, r * .75, 0, 0, 7); g.fill(); g.fillStyle = snow ? '#dfe5e6' : c < .3 ? '#a4552f' : c < .65 ? '#7d8246' : '#c3bf9c'; g.beginPath(); g.ellipse(px, py, r * 1.4, r * .65, 0, 0, 7); g.fill(); }
     else if (c < .55) { g.fillStyle = 'rgba(70,48,20,.22)'; g.beginPath(); g.ellipse(px + r * .5, py + r * .15, r * 1.3, r * .5, 0, 0, 7); g.fill(); g.strokeStyle = c < .25 ? '#8a7a48' : '#77803f'; g.lineWidth = Math.max(1, z * .012); g.beginPath(); for (let q = 0; q < 7; q++) { const a = -Math.PI * (.12 + .76 * q / 6), l = r * (1.3 + .7 * hash2(q, x + k, 955)); g.moveTo(px, py); g.quadraticCurveTo(px + Math.cos(a) * l * .7, py + Math.sin(a) * l * .4, px + Math.cos(a) * l, py + Math.sin(a) * l); } g.stroke(); }

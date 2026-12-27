@@ -12,13 +12,13 @@ function regionSeed(R) { return R.seedW || (R.seedW = ((R.elev[R.N >> 1] * 1e7) 
 function woodMix(R, i) {
   if (!R.woodMixC) R.woodMixC = {};
   if (R.woodMixC[i]) return R.woodMixC[i];
-  const T = R.climate ? R.climate.baseT : 10, x = i % R.S, y = (i / R.S) | 0, s = regionSeed(R);
+  const T0 = R.climate ? R.climate.baseT : 10, T = R.woodK ? tileT(R, i, T0) : T0, m = R.woodK ? R.rainY[i] / dryYear(T, R.climate.amp) + R.root[i] * .25 : 1, x = i % R.S, y = (i / R.S) | 0, s = regionSeed(R);
   const wet = tileTags(R, i).includes('wet') || R.type[i] === 2 ? 1 : 0, hill = clamp((R.elev[i] - .5) * 4, 0, 1), edge = clamp(1 - R.bioC[i] / (CFG.FOREST_K * .7), 0, 1);
   const out = []; let tot = 0;
   WOOD_KEYS.forEach((k, n) => { const w = WOODS[k].where;
     let f = clamp((T - w.tmin + 3) / 6, 0, 1) * clamp((w.tmax + 3 - T) / 6, 0, 1); // can it live in this climate at all
     f *= (w.wet ? .35 + .65 * wet * w.wet + (1 - w.wet) * .65 : 1) * (w.hill ? .3 + .7 * hill : 1 - hill * .5) * (w.open ? .6 + .6 * edge : 1);
-    if (R.climate && R.climate.desert) f *= k === 'palm' ? 1 + 3 * R.climate.desert : k === 'fig' || k === 'willow' ? 1 : 1 - .85 * R.climate.desert; // an oasis: palms above all
+    if (R.woodK) f *= clamp((m - (w.water || .3)) / .12 + 1, 0, 1) * (k === 'palm' && R.arid[i] < .9 && R.climate.desert > .4 ? 8 : 1); // does it get enough water; an oasis is palms above all
     f *= .25 + 1.5 * fbm(x / 7, y / 7, s + n * 131, 2); // groves
     if (f > .03) { out.push([k, f]); tot += f; } });
   if (!out.length) out.push(['willow', 1]), tot = 1;
