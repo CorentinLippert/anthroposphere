@@ -345,13 +345,17 @@ function tqSim(b, t, ctx) {
         r.res = frame ? 'basket' : cords ? 'net' : 'mat'; sign('weave'); r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'wrap') { // a binder wound round two or more hard things ties them into one: how well depends on the binder and the turns
         const at0 = C => [0, -9, 9].some(d => tqInside([pts[0][0], pts[0][1] + d], polyOf(C))) || Math.hypot(C.x - pts[0][0], C.y - pts[0][1]) < 14, hull = tqHull(pts.map(q => q.slice())), inHull = f => hull.length < 3 ? [] : live().filter(C => f(C) && tqSAT(polyOf(C), hull));
-        const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.fibre || M.sheet) && M.soft && at0(C); }).sort((x, y) => (TQ_MAT[x.p.mat].sheet || 0) - (TQ_MAT[y.p.mat].sheet || 0) || (TQ_MAT[y.p.mat].fibre || 0) - (TQ_MAT[x.p.mat].fibre || 0))[0]; // a strand lying on a hide is what the fingers take, not the hide
-        const loose = () => { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); }, isM = m => C => C.p.mat === m && C !== binder, turnsW = tqTurns(pts);
+        const binds = C => { const M = TQ_MAT[C.p.mat] || {}; return !!((M.fibre || M.sheet) && M.soft); }, sheetB = C => TQ_MAT[C.p.mat].sheet || 0, best = Cs => Cs.sort((x, y) => sheetB(x) - sheetB(y) || (TQ_MAT[y.p.mat].fibre || 0) - (TQ_MAT[x.p.mat].fibre || 0))[0]; // a strand lying on a hide is what the fingers take, not the hide
+        // the hand need not start exactly on the binder: else it takes one that the stroke passes over, or a strand lying close by
+        const startB = best(live().filter(C => binds(C) && at0(C))), passB = () => best(live().filter(C => binds(C) && hitsStroke(polyOf(C), pts))), nearB = () => live().filter(C => binds(C) && !sheetB(C)).map(C => [C, Math.hypot(C.x - pts[0][0], C.y - pts[0][1])]).filter(x => x[1] < 40).sort((x, y) => x[1] - y[1]).map(x => x[0])[0];
+        let binder = startB || passB() || nearB();
+        if (startB && sheetB(startB) && !inHull(C => C.p.mat === 'arm').length && inHull(C => !tqSoftM(C.p) && !C.fixed).length < 2) { const s = passB(); if (s && !sheetB(s)) binder = s; } // begun on the skin of a drum: the cord that is passed over ties it
+        const loose = why => { r.res = r.res || why || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); }, isM = m => C => C.p.mat === m && C !== binder, turnsW = tqTurns(pts); // why: nothing to tie with (noTie), only one thing to tie (oneTie), or too few turns (fewTurns)
         // soft clay rolled round a stick or a reed, and the stick slid out: a pipe
         const lump = live().find(C => C.p.mat === 'clay' && !C.p.fired && !C.p.dried && C.p.shape === 'whole' && tqInside(pts[0], polyOf(C))), rod = lump && inHull(C => (TQ_MAT[C.p.mat] || {}).wood || C.p.mat === 'reed')[0];
-        if (rod && !(binder && binder !== rod)) { if (turnsW < .8) { loose(); continue; } goneB(lump, f); born1(Object.assign({}, lump.p, { shape: 'tube', refs: tqRefs(lump.p), gone: 0 }), rod.x, rod.y - 22, rod.a, f + 2); r.res = 'tube'; r.ev.push({ f: f + 2, k: 'made', x: rod.x, y: rod.y - 22 }); sign('tube'); continue; }
+        if (rod && !(startB && startB !== rod)) { if (turnsW < .8) { loose('fewTurns'); continue; } goneB(lump, f); born1(Object.assign({}, lump.p, { shape: 'tube', refs: tqRefs(lump.p), gone: 0 }), rod.x, rod.y - 22, rod.a, f + 2); r.res = 'tube'; r.ev.push({ f: f + 2, k: 'made', x: rod.x, y: rod.y - 22 }); sign('tube'); continue; }
         // round an arm that is hurt: something soft and wide holds a wound closed; a thin cord only cuts in
-        const arm = inHull(isM('arm'))[0]; if (arm && binder) { const M = TQ_MAT[binder.p.mat]; if (turnsW < .8 || !(M.sheet || binder.p.mat === 'bark' || binder.p.mat === 'grass' || M.plant) || binder.p.mat === 'net') { loose(); continue; }
+        const arm = inHull(isM('arm'))[0]; if (arm && binder) { const M = TQ_MAT[binder.p.mat]; if (turnsW < .8 || !(M.sheet || binder.p.mat === 'bark' || binder.p.mat === 'grass' || M.plant) || binder.p.mat === 'net') { loose(turnsW < .8 && 'fewTurns'); continue; }
           arm.p.bound = binder.p.mat; goneB(binder, f); spent.push(...tqRefs(binder.p)); r.res = 'bandage'; r.ev.push({ f: f + 2, k: 'made', x: arm.x, y: arm.y }); r.ev.push({ f: f + 2, k: 'bound', on: arm.p.id }); sign('bandage'); continue; }
         // bone with a hole through it, strung on a cord
         // the end of a springy stick: a string tied there hangs from it; tied to the other end too while the wood is held bent, it stays tight
@@ -371,17 +375,18 @@ function tqSim(b, t, ctx) {
         // a hide tied shut round a pipe holds a breath; stretched over the mouth of a pot or a basket it booms
         const skin = binder && !TQ_MAT[binder.p.mat].sheet ? inHull(isM('hide'))[0] : null;
         if (skin) { const pipe = inHull(C => (C.p.mat === 'clay' && C.p.shape === 'tube' && !C.p.cracked) || (C.p.mat === 'reed' && C !== binder))[0], pot = inHull(C => C.p.mat === 'basket' || (C.p.mat === 'clay' && C.p.shape === 'pot' && (C.p.fired || C.p.dried) && !C.p.cracked))[0], other = pot || pipe;
-          if (other) { if (turnsW < .8) { loose(); continue; } const used = [skin, other, binder], q = clamp((TQ_MAT[binder.p.mat].tough || .5) * (.6 + .4 * Math.min(2, turnsW) / 2) * steady + .15, .1, 1), kind = pot ? 'drum' : 'bellows', [cx, cy] = [other.x, other.y]; for (const C of used) goneB(C, f);
+          if (other) { if (turnsW < .8) { loose('fewTurns'); continue; } const used = [skin, other, binder], q = clamp((TQ_MAT[binder.p.mat].tough || .5) * (.6 + .4 * Math.min(2, turnsW) / 2) * steady + .15, .1, 1), kind = pot ? 'drum' : 'bellows', [cx, cy] = [other.x, other.y]; for (const C of used) goneB(C, f);
             born1({ src: 'tool', mat: 'tool', kind, over: other.p.mat, q, bind: q, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
             r.res = kind; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign(kind === 'drum' ? 'drum' : 'bellows'); continue; } }
-        if (!binder) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
+        if (!binder) { loose('noTie'); continue; }
         const things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed);
         if (things.length === 1 && tqTip(things[0].p) > .15 && things[0].p.mass < .12) { const stem = inHull(C => C.p.mat === 'reed' && C !== binder)[0]; if (stem) things.unshift(stem); } // a light tip sits well on a light stem
-        if (things.length < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
+        if (things.length < 2) { loose('oneTie'); continue; }
         let per = 0; for (let k = 0; k < hull.length; k++) { const a = hull[k], c = hull[(k + 1) % hull.length]; per += Math.hypot(c[0] - a[0], c[1] - a[1]); }
+        const passes = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)); // over and under again: two passes are one turn, also when the turns are spread along the poles
         const bm = binder.p, bs = bm.mat === 'cord' ? (bm.strength || .4) : (TQ_MAT[bm.mat].fibre || .4) * (TQ_MAT[bm.mat].tough || .5) * 1.4, wetB = bm.wet > .3 && (bm.mat === 'sinew' || bm.mat === 'hide') ? 1.3 : 1; // wet sinew and rawhide shrink as they dry: the tightest bindings
         const glue = live().some(C => C.p.molten && things.some(D => tqSAT(polyOf(C), polyOf(D)))) ? .25 : 0;
-        const bind = clamp(bs * wetB * clamp(L / per / 3, .3, 1) * steady + glue, .05, 1), [cx, cy] = centre(things);
+        const bind = clamp(bs * wetB * clamp(Math.max(L / per / 3, passes / 10), .3, 1) * steady + glue, .05, 1), [cx, cy] = centre(things);
         const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }));
         const reed = parts.find(q => q.mat === 'reed'), tip = reed && parts.length === 2 && parts.find(q => q !== reed && tqTip(q) > .15 && q.mass < .12); if (tip) { const ux = Math.cos(reed.a), uy = Math.sin(reed.a), al = (tip.dx - reed.dx) * ux + (tip.dy - reed.dy) * uy; tip.dx = Math.round(reed.dx + al * ux); tip.dy = Math.round(reed.dy + al * uy); tip.a = reed.a + (al < 0 ? Math.PI : 0); } // set in the split end, in line with the stem
         for (const C of things.concat([binder])) goneB(C, f);

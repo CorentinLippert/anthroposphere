@@ -503,7 +503,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '8223efda397e';
+const BUILD = '42a71cd10c41';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -20202,13 +20202,17 @@ function tqSim(b, t, ctx) {
         r.res = frame ? 'basket' : cords ? 'net' : 'mat'; sign('weave'); r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'wrap') { // a binder wound round two or more hard things ties them into one: how well depends on the binder and the turns
         const at0 = C => [0, -9, 9].some(d => tqInside([pts[0][0], pts[0][1] + d], polyOf(C))) || Math.hypot(C.x - pts[0][0], C.y - pts[0][1]) < 14, hull = tqHull(pts.map(q => q.slice())), inHull = f => hull.length < 3 ? [] : live().filter(C => f(C) && tqSAT(polyOf(C), hull));
-        const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.fibre || M.sheet) && M.soft && at0(C); }).sort((x, y) => (TQ_MAT[x.p.mat].sheet || 0) - (TQ_MAT[y.p.mat].sheet || 0) || (TQ_MAT[y.p.mat].fibre || 0) - (TQ_MAT[x.p.mat].fibre || 0))[0]; // a strand lying on a hide is what the fingers take, not the hide
-        const loose = () => { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); }, isM = m => C => C.p.mat === m && C !== binder, turnsW = tqTurns(pts);
+        const binds = C => { const M = TQ_MAT[C.p.mat] || {}; return !!((M.fibre || M.sheet) && M.soft); }, sheetB = C => TQ_MAT[C.p.mat].sheet || 0, best = Cs => Cs.sort((x, y) => sheetB(x) - sheetB(y) || (TQ_MAT[y.p.mat].fibre || 0) - (TQ_MAT[x.p.mat].fibre || 0))[0]; // a strand lying on a hide is what the fingers take, not the hide
+        // the hand need not start exactly on the binder: else it takes one that the stroke passes over, or a strand lying close by
+        const startB = best(live().filter(C => binds(C) && at0(C))), passB = () => best(live().filter(C => binds(C) && hitsStroke(polyOf(C), pts))), nearB = () => live().filter(C => binds(C) && !sheetB(C)).map(C => [C, Math.hypot(C.x - pts[0][0], C.y - pts[0][1])]).filter(x => x[1] < 40).sort((x, y) => x[1] - y[1]).map(x => x[0])[0];
+        let binder = startB || passB() || nearB();
+        if (startB && sheetB(startB) && !inHull(C => C.p.mat === 'arm').length && inHull(C => !tqSoftM(C.p) && !C.fixed).length < 2) { const s = passB(); if (s && !sheetB(s)) binder = s; } // begun on the skin of a drum: the cord that is passed over ties it
+        const loose = why => { r.res = r.res || why || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); }, isM = m => C => C.p.mat === m && C !== binder, turnsW = tqTurns(pts); // why: nothing to tie with (noTie), only one thing to tie (oneTie), or too few turns (fewTurns)
         // soft clay rolled round a stick or a reed, and the stick slid out: a pipe
         const lump = live().find(C => C.p.mat === 'clay' && !C.p.fired && !C.p.dried && C.p.shape === 'whole' && tqInside(pts[0], polyOf(C))), rod = lump && inHull(C => (TQ_MAT[C.p.mat] || {}).wood || C.p.mat === 'reed')[0];
-        if (rod && !(binder && binder !== rod)) { if (turnsW < .8) { loose(); continue; } goneB(lump, f); born1(Object.assign({}, lump.p, { shape: 'tube', refs: tqRefs(lump.p), gone: 0 }), rod.x, rod.y - 22, rod.a, f + 2); r.res = 'tube'; r.ev.push({ f: f + 2, k: 'made', x: rod.x, y: rod.y - 22 }); sign('tube'); continue; }
+        if (rod && !(startB && startB !== rod)) { if (turnsW < .8) { loose('fewTurns'); continue; } goneB(lump, f); born1(Object.assign({}, lump.p, { shape: 'tube', refs: tqRefs(lump.p), gone: 0 }), rod.x, rod.y - 22, rod.a, f + 2); r.res = 'tube'; r.ev.push({ f: f + 2, k: 'made', x: rod.x, y: rod.y - 22 }); sign('tube'); continue; }
         // round an arm that is hurt: something soft and wide holds a wound closed; a thin cord only cuts in
-        const arm = inHull(isM('arm'))[0]; if (arm && binder) { const M = TQ_MAT[binder.p.mat]; if (turnsW < .8 || !(M.sheet || binder.p.mat === 'bark' || binder.p.mat === 'grass' || M.plant) || binder.p.mat === 'net') { loose(); continue; }
+        const arm = inHull(isM('arm'))[0]; if (arm && binder) { const M = TQ_MAT[binder.p.mat]; if (turnsW < .8 || !(M.sheet || binder.p.mat === 'bark' || binder.p.mat === 'grass' || M.plant) || binder.p.mat === 'net') { loose(turnsW < .8 && 'fewTurns'); continue; }
           arm.p.bound = binder.p.mat; goneB(binder, f); spent.push(...tqRefs(binder.p)); r.res = 'bandage'; r.ev.push({ f: f + 2, k: 'made', x: arm.x, y: arm.y }); r.ev.push({ f: f + 2, k: 'bound', on: arm.p.id }); sign('bandage'); continue; }
         // bone with a hole through it, strung on a cord
         // the end of a springy stick: a string tied there hangs from it; tied to the other end too while the wood is held bent, it stays tight
@@ -20228,17 +20232,18 @@ function tqSim(b, t, ctx) {
         // a hide tied shut round a pipe holds a breath; stretched over the mouth of a pot or a basket it booms
         const skin = binder && !TQ_MAT[binder.p.mat].sheet ? inHull(isM('hide'))[0] : null;
         if (skin) { const pipe = inHull(C => (C.p.mat === 'clay' && C.p.shape === 'tube' && !C.p.cracked) || (C.p.mat === 'reed' && C !== binder))[0], pot = inHull(C => C.p.mat === 'basket' || (C.p.mat === 'clay' && C.p.shape === 'pot' && (C.p.fired || C.p.dried) && !C.p.cracked))[0], other = pot || pipe;
-          if (other) { if (turnsW < .8) { loose(); continue; } const used = [skin, other, binder], q = clamp((TQ_MAT[binder.p.mat].tough || .5) * (.6 + .4 * Math.min(2, turnsW) / 2) * steady + .15, .1, 1), kind = pot ? 'drum' : 'bellows', [cx, cy] = [other.x, other.y]; for (const C of used) goneB(C, f);
+          if (other) { if (turnsW < .8) { loose('fewTurns'); continue; } const used = [skin, other, binder], q = clamp((TQ_MAT[binder.p.mat].tough || .5) * (.6 + .4 * Math.min(2, turnsW) / 2) * steady + .15, .1, 1), kind = pot ? 'drum' : 'bellows', [cx, cy] = [other.x, other.y]; for (const C of used) goneB(C, f);
             born1({ src: 'tool', mat: 'tool', kind, over: other.p.mat, q, bind: q, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
             r.res = kind; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign(kind === 'drum' ? 'drum' : 'bellows'); continue; } }
-        if (!binder) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
+        if (!binder) { loose('noTie'); continue; }
         const things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed);
         if (things.length === 1 && tqTip(things[0].p) > .15 && things[0].p.mass < .12) { const stem = inHull(C => C.p.mat === 'reed' && C !== binder)[0]; if (stem) things.unshift(stem); } // a light tip sits well on a light stem
-        if (things.length < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
+        if (things.length < 2) { loose('oneTie'); continue; }
         let per = 0; for (let k = 0; k < hull.length; k++) { const a = hull[k], c = hull[(k + 1) % hull.length]; per += Math.hypot(c[0] - a[0], c[1] - a[1]); }
+        const passes = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)); // over and under again: two passes are one turn, also when the turns are spread along the poles
         const bm = binder.p, bs = bm.mat === 'cord' ? (bm.strength || .4) : (TQ_MAT[bm.mat].fibre || .4) * (TQ_MAT[bm.mat].tough || .5) * 1.4, wetB = bm.wet > .3 && (bm.mat === 'sinew' || bm.mat === 'hide') ? 1.3 : 1; // wet sinew and rawhide shrink as they dry: the tightest bindings
         const glue = live().some(C => C.p.molten && things.some(D => tqSAT(polyOf(C), polyOf(D)))) ? .25 : 0;
-        const bind = clamp(bs * wetB * clamp(L / per / 3, .3, 1) * steady + glue, .05, 1), [cx, cy] = centre(things);
+        const bind = clamp(bs * wetB * clamp(Math.max(L / per / 3, passes / 10), .3, 1) * steady + glue, .05, 1), [cx, cy] = centre(things);
         const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }));
         const reed = parts.find(q => q.mat === 'reed'), tip = reed && parts.length === 2 && parts.find(q => q !== reed && tqTip(q) > .15 && q.mass < .12); if (tip) { const ux = Math.cos(reed.a), uy = Math.sin(reed.a), al = (tip.dx - reed.dx) * ux + (tip.dy - reed.dy) * uy; tip.dx = Math.round(reed.dx + al * ux); tip.dy = Math.round(reed.dy + al * uy); tip.a = reed.a + (al < 0 ? Math.PI : 0); } // set in the split end, in line with the stem
         for (const C of things.concat([binder])) goneB(C, f);
@@ -26817,6 +26822,9 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'hot': case 'treat': case 'roast': case 'harden': case 'smoked': case 'catch': g.fillStyle = '#e07a3a'; g.beginPath(); g.moveTo(-6, 8); g.quadraticCurveTo(-8, -2, 0, -11); g.quadraticCurveTo(8, -2, 6, 8); g.fill(); g.fillStyle = '#ffd070'; g.beginPath(); g.ellipse(0, 4, 3, 5, 0, 0, 7); g.fill(); break;
     case 'out': g.fillStyle = '#4a4a4a'; g.beginPath(); g.ellipse(0, 6, 11, 4, 0, 0, 7); g.fill(); g.strokeStyle = '#8cc8ec'; g.lineWidth = 2; g.beginPath(); g.moveTo(-4, -10); g.lineTo(-4, -2); g.moveTo(3, -12); g.lineTo(3, -4); g.stroke(); break;
     case 'loose': g.strokeStyle = '#b8a070'; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.quadraticCurveTo(-2, 10, 4, -4); g.quadraticCurveTo(8, -10, 12, 6); g.stroke(); break;
+    case 'noTie': case 'oneTie': case 'fewTurns': { // why a knot does not hold: what is missing is dashed in red
+      const bar = (y, no) => { g.setLineDash(no ? [3, 3] : []); g.strokeStyle = no ? '#d06a40' : '#a87c4c'; g.lineWidth = no ? 2 : 4; g.beginPath(); g.moveTo(-13, y); g.lineTo(13, y); g.stroke(); }, turn = (x, no) => { g.setLineDash(no ? [2.5, 2.5] : []); g.strokeStyle = no ? '#d06a40' : '#efe2c4'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, 0, 3, 10, .25, 0, 7); g.stroke(); };
+      bar(-5); bar(5, res === 'oneTie'); for (const k of [-1, 0, 1]) turn(k * 6, res === 'noTie' || (res === 'fewTurns' && k > -1)); g.setLineDash([]); } break;
     case 'knock': case 'rhythm': g.strokeStyle = '#c9a06a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 10); g.lineTo(4, -2); g.moveTo(12, 10); g.lineTo(-4, -2); g.stroke(); g.strokeStyle = '#ffe0a0'; g.lineWidth = 1.8; for (let k = 0; k < (res === 'rhythm' ? 3 : 1); k++) { g.beginPath(); g.arc(0, -2, 5 + k * 4, -2.3, -.85); g.stroke(); } break;
     case 'hole': case 'flute': g.fillStyle = '#e8e0cc'; g.beginPath(); g.roundRect(-13, -4, 26, 8, 4); g.fill(); g.fillStyle = '#3a2a1a'; for (const k of res === 'flute' ? [-6, 0, 6] : [0]) { g.beginPath(); g.arc(k, 0, 1.9, 0, 7); g.fill(); } break;
     case 'beads': case 'drum': case 'bellows': g.save(); g.scale(.36, .36); tqBody(g, { mat: 'tool', kind: res, n: 5, id: res }, 0, 0, 0); g.restore(); break;
@@ -26881,7 +26889,8 @@ function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); 
     g.strokeStyle = 'rgba(210,235,250,.75)'; g.lineWidth = 1.4; g.beginPath(); for (let k = 0; k <= 24; k++) { const xx = x0 + (x1 - x0) * k / 24, yy = yt + 2 + Math.sin(tm + k * .9) * 1.2; k ? g.lineTo(xx, yy) : g.moveTo(xx, yy); } g.stroke();
     if (p.warm) for (let k = 0; k < 3; k++) { g.strokeStyle = 'rgba(230,230,230,.5)'; g.beginPath(); g.moveTo(x - 14 + k * 14, yt - 2); g.bezierCurveTo(x - 20 + k * 14, yt - 10, x - 8 + k * 14, yt - 14, x - 14 + k * 14, yt - 22); g.stroke(); } }
   else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
-    g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); }
+    if ((TQ_MAT[p.binder] || {}).sheet && p.binder !== 'net') { const v = p.parts.map(q => q.dy || 0), h0 = Math.min(...v) - 6, h1 = Math.max(...v) + 6; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = TQ_COL[p.binder] || '#a89050'; g.beginPath(); g.roundRect(-26, h0, 52, h1 - h0, 3); g.fill(); g.strokeStyle = 'rgba(40,26,12,.5)'; g.lineWidth = 1; g.stroke(); g.clip(); for (let k = -26; k < 30; k += p.binder === 'mat' ? 5 : 17) { g.beginPath(); g.moveTo(k, h0); g.lineTo(k + 4, h1); g.stroke(); } g.restore(); } // a whole mat or hide wound round them
+    else { g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
     if (p.glue) { g.fillStyle = 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
   else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...tqShape(p).map(q => Math.abs(q[1]))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
     g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = th + 1.5; g.beginPath(); drape.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.stroke();
