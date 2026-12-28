@@ -98,7 +98,7 @@ function tqShape(p) {
   if (p.kind === 'drum') return [[-22, -17], [22, -17], [24, -10], [16, 15], [-16, 15], [-24, -10]];
   if (p.kind === 'beads') return ell(24, 9, 14, 0);
   if (p.kind === 'bow') { const L = Math.min(220, p.len * 145) / 2 * .93, d = tqBowD(p); return [[-L, -d], [L, -d], [L * .86, 0], [L * .5, d * .75], [0, d], [-L * .5, d * .75], [-L * .86, 0]]; }
-  if (p.kind === 'clothes') return [[-13, -30], [13, -30], [34, -14], [27, -4], [18, -10], [20, 30], [-20, 30], [-18, -10], [-27, -4], [-34, -14]];
+  if (p.kind === 'clothes') return gmShape(p.gm);
   if (m === 'tool' && p.parts) { const pts = []; for (const q of p.parts) for (const v of tqRot(tqShape(q), q.a || 0, q.dx || 0, q.dy || 0)) pts.push(v); return tqHull(pts); }
   return ell(12, 10, 10, .1);
 }
@@ -320,6 +320,9 @@ function tqSim(b, t, ctx) {
       if (gst.k === 'shape') { // built up or woven by hand into the shape the player drew (vessel.js)
         const V = vsMake(gst, live(), steady); if (!V) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: gst.x, y: gst.y }); continue; } for (const C of V.used) goneB(C, f);
         born1(V.p, gst.x, gst.y, 0, f + 2); r.res = V.p.mat === 'clay' ? 'shape' : 'basket'; sign(V.p.mat === 'clay' ? 'shapePot' : 'weave'); r.ev.push({ f: f + 2, k: 'made', x: gst.x, y: gst.y }); continue; }
+      if (gst.k === 'garment') { // cut and sewn by hand into the clothes the player drew (garment.js)
+        const V = gmMake(gst, live(), steady); if (!V) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: gst.x, y: gst.y }); continue; } for (const C of V.used) goneB(C, f);
+        born1(V.p, gst.x, gst.y, 0, f + 2); r.res = 'clothes'; sign('needle'); r.ev.push({ f: f + 2, k: 'made', x: gst.x, y: gst.y }); continue; }
       if (gst.k === 'twist') { // strands of fibre twisted together become cord: more strands, more turns and better fibre make it stronger
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && hitsStroke(polyOf(C), pts); }), turns = tqTurns(pts);
         if (!strands.length) { r.res = r.res || 'none'; continue; } if (turns < 1.5) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
@@ -394,7 +397,7 @@ function tqSim(b, t, ctx) {
         // laid side by side, sheets become one bigger sheet. Laid one on the other and closed along the edge with fine stitches, they fit round a body
         const span = C => { const xs = polyOf(C).map(q => q[0]); return [Math.min(...xs), Math.max(...xs)]; }, onTop = sheets.length > 1 && sheets.every((C, n) => { if (!n) return true; const [a0, a1] = span(sheets[0]), [b0, b1] = span(C); return Math.min(a1, b1) - Math.max(a0, b0) > .6 * Math.min(a1 - a0, b1 - b0); });
         for (const C of used) goneB(C, f);
-        if (eye && onTop) { const sm = sheets.reduce((a, C) => a + (C.p.smoked || 0), 0) / sheets.length; born1({ src: 'tool', mat: 'tool', kind: 'clothes', over: hide ? 'hide' : 'mat', q, bind: clamp(.3 + .3 * q + .35 * sm, .1, 1), smoked: sm, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: sheets.length, shape: 'whole', scars: [] }, cx, cy - 26, 0, f + 2);
+        if (eye && onTop) { const S0 = sheets.find(C => C.p.mat === 'hide') || sheets[0], k0 = tqBase(S0.o.ref), gm = gmPlain(k0, gmLook(Object.assign({}, S0.p, { raw: k0 === 'hide' })) || 'skin'); born1({ src: 'tool', mat: 'tool', kind: 'clothes', gm, over: hide ? 'hide' : 'mat', q, bind: gmLasts(gm, q), binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: sheets.length, shape: 'whole', scars: [] }, cx, cy - 26, 0, f + 2);
           r.res = 'clothes'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy - 26 }); sign('needle'); continue; }
         born1({ src: 'sewn', mat: hide ? 'hide' : 'mat', refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: sheets.reduce((a, C) => a + (C.p.n || 1), 0), sewn: sheets.reduce((a, C) => a + (C.p.sewn || 1), 0), smoked: hide ? sheets.reduce((a, C) => a + (C.p.smoked || 0), 0) / sheets.length : 0, q, shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
         r.res = 'sewn'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
@@ -451,7 +454,7 @@ function tqSim(b, t, ctx) {
 // what a made thing is good for, from its shape and stuff (the same rules as the hands-on bench)
 function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p.cracked ? {} : vsGood(p);
   if (p.shape === 'splinter') return { sew: Math.round(p.holes ? 55 + 45 * p.point : 45 * p.point), pierce: Math.round(12 * p.point) };
-  if (p.kind === 'bow') return { launch: Math.round(100 * p.q) }; if (p.kind === 'clothes') return { wear: Math.round((p.over === 'hide' ? 60 : 38) + 30 * p.q + 10 * (p.smoked || 0)) };
+  if (p.kind === 'bow') return { launch: Math.round(100 * p.q) }; if (p.kind === 'clothes') return gmGood(p);
   if (p.mat === 'bone' && p.holes >= 2) return { music: Math.min(85, 45 + 12 * p.holes) }; // each hole is one more note
   if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
@@ -473,7 +476,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   return out; }
 function tqProdName(p) { if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
   if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
-  if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes') return p.over === 'hide' ? 'Sewn hide clothes' : 'Sewn woven clothes';
+  if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes') return gmName(p);
   if (p.kind) return { drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool' && tqShot(p)) return p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow';
@@ -484,7 +487,7 @@ function tqProdName(p) { if (p.vs) return vsName(p); const S = p.mat === 'flint'
 const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
 function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? 'make ' + tqProdName(ideal.prods[ideal.prods.length - 1]).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?$/, 's') : 'a method'; }
-const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
+const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
 function tqApply(R, b, t, out, who) {
@@ -502,7 +505,7 @@ function tqApply(R, b, t, out, who) {
       const props = { cls: cls(p), mass: p.mass, len: p.len, edge: p.edge, point: p.point, caps, C: c, tq: t.id,
         dur: M.stone ? clamp((M.tough || .5) * (.55 + .45 * Math.min(1, p.mass / .25)), .15, 1) : p.mat === 'tool' ? clamp(.25 + .7 * (p.bind || .3), .15, 1) : p.mat === 'cord' ? clamp(p.strength || .3, .1, 1) : p.mat === 'clay' ? (p.fired ? .5 : .12) : clamp((M.tough || .45) * (1 + .4 * (p.hardened || 0) + .5 * (p.smoked || 0)), .1, 1) };
       if (p.mat === 'cord') { props.isCord = 1; props.cordS = p.strength; } if (p.mat === 'mat') props.cover = .8; if (p.mat === 'net') { props.net = .8; props.isCord = 0; } if (p.mat === 'basket') props.contain = .7;
-      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.vs) props.litres = +vsFacts(p.vs, p.mass).L.toFixed(1); if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.kind === 'clothes') props.wear = +(tqGood(p).wear / 100).toFixed(2); if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
+      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.vs) props.litres = +vsFacts(p.vs, p.mass).L.toFixed(1); if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.kind === 'clothes') { props.wear = +(tqGood(p).wear / 100).toFixed(2); props.zones = gmFacts(p.gm).zones || 'T'; } if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
       if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 };
       else { const n = Math.min(8, d.n || 1); for (const cap in props.caps) d.props.caps[cap] = Math.round(((d.props.caps[cap] || 0) * n + props.caps[cap]) / (n + 1)); d.n = n + 1; props.C = d.props.C; d.props.edge = props.edge; d.props.mass = props.mass; }
       b.designs[key].piece = tqPlain(p); addItem(b, key, 1); made.push(key);
@@ -547,8 +550,8 @@ function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forag
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0;
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
-    if ((b.techs || []).some(q => q !== t && tqAccepted(q) && tqKnowers(b, q).length && supTech(b, q).prods.slice(-1).some(p => (p.caps[c] || 0) > v || (p.caps[c] === v && q.id < t.id)))) continue; // a better way is known: that one is used
-    let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(TQ_MANY[c] || TQ_HANDS, U[c]) - have); }
+    if ((b.techs || []).some(q => q !== t && tqAccepted(q) && tqKnowers(b, q).length && supTech(b, q).prods.slice(-1).some(p => !(c === 'wear' && !gmClash(p.zones, m.zones)) && (p.caps[c] || 0) > v || (p.caps[c] === v && q.id < t.id)))) continue; // a better way is known: that one is used
+    let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && !(c === 'wear' && !gmClash(b.designs[k].props.zones, m.zones)) && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(TQ_MANY[c] || TQ_HANDS, U[c]) - have); }
   return n; }
 function tqReserve(b, t) { const L = b.shelters || []; if (!L.some(s => s.here && !s.isNew && (s.fits || []).length)) return 0; const m = tqMain(b, t)[0], k = m && b.designs[m] && thingKind('u:' + thingUse(b, m)), c = m && b.designs[m] && b.designs[m].props.cls;
   const want = c === 'clay' ? 'pots' : c === 'hide' ? 'hides' : k === 'weapon' ? 'hunt' : 'make'; return L.some(s => { const o = shopRoles(b, s); return o[want] > 0 || o.make > 0; }) ? TQ_STORE : 0; }

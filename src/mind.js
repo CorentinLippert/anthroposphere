@@ -240,11 +240,12 @@ function findLabel(b, f) { const e = b.finds[f]; return e && e.known ? FINDS[f].
 
 // ---------------------------------------------------------------- how the average person looks
 function clothing(b) {
-  let sewn = 0, warmS = 0, cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0;
-  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props; if (!n) continue; if (p.wear) { sewn += n; warmS += n * p.wear; } else if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
+  let cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0;
+  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props; if (!n) continue; if (p.wear) continue; if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
   const pop = Math.max(1, b.people.length);
-  const clothed = Math.min(1, (sewn + cloak + mat * .7 + raw * .4) / pop);
-  return { sewn: Math.min(1, sewn / pop), tight: Math.min(1, warmS / pop), cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
+  const out = gmOutfits(b), sewn = out.filter(o => o.keys.length).length, warmS = out.reduce((a, o) => a + o.warm, 0);
+  const clothed = Math.min(1, (warmS + cloak + mat * .7 + raw * .4) / pop);
+  return { out, sewn: Math.min(1, sewn / pop), tight: Math.min(1, warmS / pop), cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
 }
 function looksLine(b) {
   const c = clothing(b), bits = [];

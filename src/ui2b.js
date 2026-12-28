@@ -368,6 +368,7 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
       if (R.type[i] === 1 && !soft) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
+  fbGround(g, vis, z); // what fire left (burnui.js)
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
@@ -480,7 +481,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
 function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   const mark = (d, f, w, h) => { const [px, py] = footAt(x + .5, y + .5); stand(g, d, f, px, py, z * w, z * h); }; // things that fill their tile
-  if (R.burn[i]) for (let k = 0; k < 4; k++) { const u = .2 + hash2(x, k, 12) * .6, v = .2 + hash2(y, k, 13) * .6, [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => flame(g, px, py, z * .5, t + k), px, py, z * .2, z * .6); }
+  if (R.burn[i]) fbWild(g, i, x, y, z, t); // burnui.js
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) stand(g, OVER + x + y, g => drawSrcPin(g, i, cx, cy, z), 0, 0, 0, 0);
   // the band's things on the ground
   if (b && b.tiles[i]) mark(((b.tiles[i].pole || 0) < 3 && !b.tiles[i].log ? FLAT : 0) + x + y + 1.1, g => drawPlaced(g, b.tiles[i], cx, cy, z, i), .6, 1.2);
@@ -594,16 +595,17 @@ let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span
 
 // ------------------------------------------------------------- panels
 // OpenTTD-style windows: several can be open, dragged around, brought to front
-let winZ = 6;
+let winPile = []; // the open windows, the last one touched on top; they stay under the full screens (bench, council) however often they are opened
+function winFront(w) { winPile = winPile.filter(x => x !== w && x.classList.contains('on')).concat(w); winPile.forEach((x, i) => { x.style.zIndex = Math.min(8, 6 + i); }); }
 const WIN_ALIAS = { wTree: ['wRes', 'found'], wFinds: ['wRes', 'found'] };
 function closeWins(but) { document.querySelectorAll('.win.on').forEach(w => { if (w.id !== but) w.classList.remove('on'); }); syncMenu(); }
 function soloWin(id) { if (innerWidth <= 900) return closeWins(id); if ($(id).classList.contains('dock')) document.querySelectorAll('.win.dock.on').forEach(w => { if (w.id !== id) w.classList.remove('on'); }); } // one tab at a time; on a phone one window at a time
-function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) w.style.zIndex = ++winZ; syncMenu(); refreshPanels(true); }
+function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) winFront(w); syncMenu(); refreshPanels(true); }
 function syncMenu() { document.querySelectorAll('#menu [data-w]').forEach(b => b.classList.toggle('on', $(b.dataset.w).classList.contains('on'))); }
 document.querySelectorAll('#menu [data-w]').forEach(b => b.onclick = () => openWin(b.dataset.w));
 document.querySelectorAll('.win').forEach(w => {
   w.querySelector('.wx').onclick = () => { w.classList.remove('on'); syncMenu(); };
-  w.addEventListener('pointerdown', () => { w.style.zIndex = ++winZ; });
+  w.addEventListener('pointerdown', () => { winFront(w); });
   const h = w.querySelector('.wh'); let d = null;
   h.addEventListener('pointerdown', e => { if (e.target.closest('button') || w.classList.contains('dock') || innerWidth <= 900) return; d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove', e => { if (!d) return; const p = w.parentElement; w.style.left = clamp(e.clientX - d[0], -w.offsetWidth + 80, p.clientWidth - 80) + 'px'; w.style.top = clamp(e.clientY - d[1], 0, p.clientHeight - 40) + 'px'; });
@@ -997,6 +999,7 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+  fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
   if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
 }
