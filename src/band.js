@@ -255,7 +255,7 @@ function bandStep(R, planet) {
   const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && p.ord.kind === 'build').length); // builders are at the shelter
   if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
-  const wearOut = (cap, users, one) => { const k = one || caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
+  const wearOut = (cap, users, key) => { const k = key || caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
     d.wear = (d.wear || 0) + u / usesOf(d.props); while (d.wear >= 1 && (b.items[k] || 0) > 0) { d.wear -= 1; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) { d.wear = 0; msg(R, `Your last ${d.name} broke after ${Math.round(d.used)} uses.`, 'warn'); } } };
   // --- water: fetched by hand from the nearest stream, bog pool or lake; a long walk for it costs the day's work
@@ -430,7 +430,7 @@ function bandStep(R, planet) {
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
   b.warm = 1 - cold * (b.fire.lit ? .25 + .4 * (b.fire.smoke || 0) : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45 - wear.tight * .35); // sewn clothes keep the wind out, a cloak only hangs
-  if (cold > .1 && R.day % TICKS_PER_DAY === 7) wearOut('wear', b.people.length);
+  if (cold > .1 && R.day % TICKS_PER_DAY === 7) { const n = {}; for (const o of wear.out) for (const k of o.keys) n[k] = (n[k] || 0) + 1; for (const k in n) wearOut('wear', n[k], k); }
   dangerStep(R, b, caps, s);
   // --- health, births, deaths
   for (const p of b.people) {
