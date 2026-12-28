@@ -17,6 +17,7 @@ function cTopics(R, b) {
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
+  out.push(...rdTopics(R, b));
   for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to hunt, thought up by ${x.who}` });
   for (const x of b.carryIdeas || []) if (!x.aside && !carryKnows(b, x.w)) out.push({ id: 'c' + x.w, kind: 'carry', x, who: x.who, title: CARRY_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to carry, thought up by ${x.who}` });
   for (const x of b.keepIdeas || []) if (!x.aside && !keepKnows(b, x.w)) out.push({ id: 'k' + x.w, kind: 'keep', x, who: x.who, title: KEEP_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `An idea, thought up by ${x.who}` });
@@ -78,7 +79,7 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
   cSettle(R, b);
-  if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
+  if (T.kind !== 'find' && T.kind !== 'riddle' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
   if (T.kind === 'method') {
@@ -123,6 +124,7 @@ function cRaise(R, b, T) {
     say(me, `${needQuestion(q.need)} ${C_NEED_SAY[q.need] ? C_NEED_SAY[q.need][0] : ''}`.trim(), 'yes');
     const lines = (C_NEED_SAY[q.need] || []).slice(1), st = cStances(R, b, T);
     lines.forEach((l, i) => { const p = pick(x => x !== me && st[x.id] === 'yes', 10 + i) || pick(x => x !== me, 20 + i); if (p) say(p, l, 'yes'); });
+  } else if (T.kind === 'riddle') { rdRaise(R, b, T, say, pick);
   } else if (T.kind === 'find') {
     const r = examineThing(R, b, T.k); if (!r.ok) return r; for (const l of r.D.lines.slice(-6)) say(cByName(R, b, l.who), l.t, '');
   }

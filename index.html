@@ -272,6 +272,7 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
 @media(max-width:900px){#mf,#pf{padding:0}#mf .mfbox,#pf .mfbox{height:100%;border-radius:0;border:0;padding:10px}#mfSave,#pfSave{grid-template-columns:1fr}.mflist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 #tq .tqbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0}
 .tqtop{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2a352e}.tqlist{display:flex;gap:6px;flex-wrap:wrap}.tqm{position:relative;padding:3px;border-radius:10px;background:#1d2620;border:1px solid #34433a;min-width:52px;min-height:52px;font-size:24px;color:#a9a48f}.tqm.on{border-color:#f2a43a;background:#2b2416}.tqm.seen{box-shadow:0 0 0 2px #8fd07a inset}.tqm i{position:absolute;left:4px;bottom:1px;font-style:normal;font-size:9px;color:#f2a43a;letter-spacing:-1px}
+#tqRid{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px 0}#tqRid[hidden]{display:none}.rdc{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:24px;background:#2b2117;border:1px solid #5b4529;max-width:100%;overflow-x:auto}.rdc.on{border-color:#f2a43a}.rdc canvas{flex:none}.rdsay{flex:none;width:100%;box-sizing:border-box;background:#241c14;border-left:3px solid #d9b35c;border-radius:6px;padding:6px 12px;font-size:14px;line-height:1.45}.rdsay p{margin:4px 0;color:#efe6d0}
 .tqmodes{display:flex;gap:4px}.tqmodes button{padding:3px 5px;min-height:42px}.tqmodes button.on{border-color:#f2a43a;background:#3a2c14}.tqp canvas.m-place{cursor:grab}.tqp canvas.m-erase{cursor:not-allowed}
 .tqgrp{position:relative}.tqgrp.many>button{position:relative}.tqgrp.many>button::after{content:'';position:absolute;right:3px;bottom:3px;border:3.5px solid transparent;border-right-color:#c9c3b0;border-bottom-color:#c9c3b0}.tqgrp.open>button{background:#2a352e}.tqfly{position:absolute;z-index:3;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#1d2620;border:1px solid #f2a43a;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
 .tqpl,#tqClose{font-size:20px;min-width:44px;min-height:40px}.tqpl.on{border-color:#f2a43a;background:#3a2c14}
@@ -503,7 +504,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '58c270e0a37b';
+const BUILD = '27f6648da30e';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6934,7 +6935,47 @@ const I18N = {"fr":{
 "make dragged frames": "faire des travois",
 "Make dragged frames": "Faire des travois",
 "Dragging loads": "Traîner des charges",
-"{} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.": "{} soulève un bout, se penche en avant, et la charge glisse derrière. À la prochaine longue marche, une seule personne traînera ce que plusieurs devraient porter."
+"{} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.": "{} soulève un bout, se penche en avant, et la charge glisse derrière. À la prochaine longue marche, une seule personne traînera ce que plusieurs devraient porter.",
+"The black dust": "La poussière noire",
+"Where the sticks rub, black dust falls out. For one moment it is red inside. Then it lies on the cold ground and dies, every time.": "Là où les bâtons frottent, une poussière noire tombe. Un instant, elle est rouge à l'intérieur. Puis elle touche le sol froid et meurt, à chaque fois.",
+"So it is born, and there is nothing there to catch it.": "Elle naît donc, et rien n'est là pour la recueillir.",
+"I found a mouse asleep in her nest today. So small, and so warm in there. The red dust is small too. The bare ground is no bed for it.": "Aujourd'hui, j'ai trouvé une souris endormie dans son nid. Si petite, et si bien au chaud. La poussière rouge est petite, elle aussi. Le sol nu n'est pas un lit pour elle.",
+"You want to build a bed for dust?": "Tu veux faire un lit pour de la poussière ?",
+"When the woods burned, the fire ran over the summer meadow faster than a deer. The trees only caught much later. Fire has a favourite food.": "Quand les bois ont brûlé, le feu a couru sur la prairie d'été plus vite qu'un cerf. Les arbres n'ont pris que bien plus tard. Le feu a son plat préféré.",
+"And it lies all around us, once the rain stays away.": "Et il y en a tout autour de nous, dès que la pluie s'arrête.",
+"Sparks that find no home": "Des étincelles sans abri",
+"The sparks of the yellow stone die wherever they land. But the old ones carried fire for days in a horn, and it never once showed a flame. Something in there kept it asleep.": "Les étincelles de la pierre jaune meurent partout où elles tombent. Pourtant les anciens portaient le feu des jours entiers dans une corne, sans jamais une flamme. Quelque chose, là-dedans, le gardait endormi.",
+"I looked into such a horn once. It was no wood, and no grass.": "J'ai regardé un jour dans une corne pareille. Ce n'était ni du bois, ni de l'herbe.",
+"Some old trees grow hooves, as if a horse had kicked them and left its foot behind. Hard outside. I put my thumb into a broken one, and it was soft as the belly of a hare.": "Certains vieux arbres portent des sabots, comme si un cheval leur avait donné un coup et laissé son pied. Dur dehors. J'ai mis le pouce dans un sabot cassé : c'était doux comme le ventre d'un lièvre.",
+"I know those trees. I will look out for them.": "Je connais ces arbres. J'ouvrirai l'œil.",
+"I sat on one of those tree hooves, and it broke. What came out was brown and light as down, and it stuck to everything. A whole hoof is a closed door. This was an open one.": "J'ai posé une pierre sur un de ces sabots d'arbre, et il s'est cassé. Il en est sorti quelque chose de brun, léger comme du duvet, qui collait à tout. Un sabot entier est une porte fermée. Celle-là était ouverte.",
+"Then a spark could walk right in.": "Alors une étincelle pourrait entrer tout droit.",
+"It closes its eye": "Il referme l'œil",
+"It glowed, and then it went dark again. But when the wind came past, just for a moment, it opened its red eye and looked at me.": "C'était rouge, puis tout est redevenu sombre. Mais quand le vent est passé, un court instant, il a ouvert son œil rouge et m'a regardé.",
+"The wind never comes when you call it.": "Le vent ne vient jamais quand on l'appelle.",
+"In the morning my mother never poked the sleeping fire. She knelt down with her face close to it, and we children had to be quiet. When she stood up, it was awake.": "Le matin, ma mère ne remuait jamais le feu endormi. Elle s'agenouillait, le visage tout près, et nous, les enfants, devions nous taire. Quand elle se relevait, il était réveillé.",
+"And she was always a little dizzy.": "Et la tête lui tournait toujours un peu.",
+"One call is not enough": "Un seul appel ne suffit pas",
+"It turned bright, and I thought: now! Then it sank back. I am like that in the morning too. Nobody gets me up by calling once.": "C'est devenu clair, et j'ai pensé : maintenant ! Puis c'est retombé. Le matin, je suis pareil. Personne ne me lève en m'appelant une seule fois.",
+"And if they shout at you, you hide under your hide.": "Et si on te crie dessus, tu te caches sous ta peau de bête.",
+"A storm kills a small fire, and a whisper does nothing. It wants something in between, and it wants it for longer.": "Une tempête tue un petit feu, et un murmure ne fait rien. Il veut quelque chose entre les deux, et plus longtemps.",
+"Like singing a child awake.": "Comme réveiller un enfant en chantant.",
+"It glows but never stands up": "Il rougeoie mais ne se lève jamais",
+"The hoof glows and glows, and never gives a flame. It is good at keeping fire. It is not good at burning.": "Le sabot rougeoie, encore et encore, sans jamais donner de flamme. Il sait garder le feu. Il ne sait pas brûler.",
+"Then the fire needs somebody else to dance with.": "Alors il faut au feu un autre partenaire de danse.",
+"You do not give a newborn a whole leg of deer. First something thin, and right at the mouth. A branch is much too big for a glow this small.": "On ne donne pas une cuisse de cerf à un nouveau-né. D'abord quelque chose de fin, tout contre la bouche. Une branche est bien trop grosse pour une si petite lueur.",
+"Thin and dry. I sleep on something like that.": "Fin et sec. Je dors sur quelque chose comme ça.",
+"{} laughs out loud: that is what they could not stop thinking about.": "{} éclate de rire : voilà ce qui occupait toutes ses pensées.",
+"{} kept an eye on the old trees and brought back a hoof-shaped fungus.": "{} a surveillé les vieux arbres et a rapporté un champignon en forme de sabot.",
+"{} cannot stop thinking about something: \"{}\". Hear it at the council.": "Quelque chose occupe toutes les pensées de {} : « {} ». Écoutez cela au conseil.",
+"A riddle, from {}": "Une énigme, de {}",
+"Listen: costs no topic": "Écouter : ne coûte aucun sujet",
+"Take it to the bench": "L'emporter à l'établi",
+"Work it out with your own hands. The riddle hangs over the bench in pictures.": "À vous de trouver, de vos mains. L'énigme reste au-dessus de l'établi, en images.",
+"Let it rest for now": "Laisser reposer pour l'instant",
+"It stays over the bench. In a few days somebody may remember more.": "Elle reste au-dessus de l'établi. Dans quelques jours, quelqu'un se souviendra peut-être d'autre chose.",
+"They fall silent and look into the dark. The riddle hangs over the bench now.": "Tous se taisent et regardent dans le noir. L'énigme est maintenant au-dessus de l'établi.",
+"Try it on the bench": "Essayer à l'établi"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13366,7 +13407,47 @@ const I18N = {"fr":{
 "make dragged frames": "sleepramen maken",
 "Make dragged frames": "Sleepramen maken",
 "Dragging loads": "Lasten slepen",
-"{} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.": "{} tilt één kant op, leunt naar voren, en de last glijdt erachteraan. Op de volgende lange tocht sleept één persoon wat anders meerdere mensen moesten dragen."
+"{} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.": "{} tilt één kant op, leunt naar voren, en de last glijdt erachteraan. Op de volgende lange tocht sleept één persoon wat anders meerdere mensen moesten dragen.",
+"The black dust": "Het zwarte stof",
+"Where the sticks rub, black dust falls out. For one moment it is red inside. Then it lies on the cold ground and dies, every time.": "Waar de stokken wrijven, valt er zwart stof uit. Heel even is het rood vanbinnen. Dan ligt het op de koude grond en sterft het, elke keer weer.",
+"So it is born, and there is nothing there to catch it.": "Het wordt dus geboren, en er is niets dat het opvangt.",
+"I found a mouse asleep in her nest today. So small, and so warm in there. The red dust is small too. The bare ground is no bed for it.": "Ik vond vandaag een muis, slapend in haar nest. Zo klein, en zo warm daarbinnen. Het rode stof is ook klein. De kale grond is geen bed voor zoiets.",
+"You want to build a bed for dust?": "Wil je een bed maken voor stof?",
+"When the woods burned, the fire ran over the summer meadow faster than a deer. The trees only caught much later. Fire has a favourite food.": "Toen het bos brandde, rende het vuur sneller dan een hert over de zomerweide. De bomen vatten pas veel later vlam. Vuur heeft lievelingseten.",
+"And it lies all around us, once the rain stays away.": "En het ligt overal om ons heen, zodra de regen wegblijft.",
+"Sparks that find no home": "Vonken zonder thuis",
+"The sparks of the yellow stone die wherever they land. But the old ones carried fire for days in a horn, and it never once showed a flame. Something in there kept it asleep.": "De vonken van de gele steen sterven waar ze ook neerkomen. Maar de ouden droegen dagenlang vuur in een hoorn, en er was nooit een vlam te zien. Iets daarbinnen hield het in slaap.",
+"I looked into such a horn once. It was no wood, and no grass.": "Ik heb ooit in zo'n hoorn gekeken. Het was geen hout, en geen gras.",
+"Some old trees grow hooves, as if a horse had kicked them and left its foot behind. Hard outside. I put my thumb into a broken one, and it was soft as the belly of a hare.": "Aan sommige oude bomen groeien hoeven, alsof een paard ertegen schopte en zijn voet achterliet. Hard vanbuiten. Ik stak mijn duim in een kapotte, en die was zo zacht als de buik van een haas.",
+"I know those trees. I will look out for them.": "Ik ken die bomen. Ik zal ernaar uitkijken.",
+"I sat on one of those tree hooves, and it broke. What came out was brown and light as down, and it stuck to everything. A whole hoof is a closed door. This was an open one.": "Ik ging op zo'n boomhoef zitten en hij brak. Wat eruit kwam was bruin en licht als dons, en het plakte overal aan. Een hele hoef is een dichte deur. Deze stond open.",
+"Then a spark could walk right in.": "Dan kan een vonk zo naar binnen lopen.",
+"It closes its eye": "Het doet zijn oog dicht",
+"It glowed, and then it went dark again. But when the wind came past, just for a moment, it opened its red eye and looked at me.": "Het gloeide, en toen werd het weer donker. Maar toen de wind voorbijkwam, heel even maar, deed het zijn rode oog open en keek me aan.",
+"The wind never comes when you call it.": "De wind komt nooit als je hem roept.",
+"In the morning my mother never poked the sleeping fire. She knelt down with her face close to it, and we children had to be quiet. When she stood up, it was awake.": "'s Ochtends porde mijn moeder nooit in het slapende vuur. Ze knielde neer met haar gezicht er vlakbij, en wij kinderen moesten stil zijn. Als ze opstond, was het wakker.",
+"And she was always a little dizzy.": "En ze was altijd een beetje duizelig.",
+"One call is not enough": "Eén keer roepen is niet genoeg",
+"It turned bright, and I thought: now! Then it sank back. I am like that in the morning too. Nobody gets me up by calling once.": "Het werd helder, en ik dacht: nu! Toen zakte het weer weg. Zo ben ik 's ochtends ook. Niemand krijgt me overeind door één keer te roepen.",
+"And if they shout at you, you hide under your hide.": "En als ze tegen je schreeuwen, kruip je weg onder je huid.",
+"A storm kills a small fire, and a whisper does nothing. It wants something in between, and it wants it for longer.": "Een storm doodt een klein vuur, en gefluister doet niets. Het wil iets ertussenin, en het wil het langer.",
+"Like singing a child awake.": "Zoals je een kind wakker zingt.",
+"It glows but never stands up": "Het gloeit maar staat nooit op",
+"The hoof glows and glows, and never gives a flame. It is good at keeping fire. It is not good at burning.": "De hoef gloeit en gloeit, en geeft nooit een vlam. Hij is goed in vuur bewaren. Hij is niet goed in branden.",
+"Then the fire needs somebody else to dance with.": "Dan heeft het vuur iemand anders nodig om mee te dansen.",
+"You do not give a newborn a whole leg of deer. First something thin, and right at the mouth. A branch is much too big for a glow this small.": "Je geeft een pasgeborene geen hele hertenpoot. Eerst iets duns, vlak bij de mond. Een tak is veel te groot voor zo'n kleine gloed.",
+"Thin and dry. I sleep on something like that.": "Dun en droog. Op zoiets slaap ik.",
+"{} laughs out loud: that is what they could not stop thinking about.": "{} lacht hardop: daar ging het al die tijd om.",
+"{} kept an eye on the old trees and brought back a hoof-shaped fungus.": "{} lette op de oude bomen en bracht een zwam mee in de vorm van een hoef.",
+"{} cannot stop thinking about something: \"{}\". Hear it at the council.": "{} moet steeds aan iets denken: \"{}\". Luister ernaar bij de raad.",
+"A riddle, from {}": "Een raadsel, van {}",
+"Listen: costs no topic": "Luisteren: kost geen onderwerp",
+"Take it to the bench": "Neem het mee naar de werkbank",
+"Work it out with your own hands. The riddle hangs over the bench in pictures.": "Zoek het zelf uit, met je handen. Het raadsel hangt in beelden boven de werkbank.",
+"Let it rest for now": "Laat het nu even rusten",
+"It stays over the bench. In a few days somebody may remember more.": "Het blijft boven de werkbank hangen. Over een paar dagen herinnert iemand zich misschien meer.",
+"They fall silent and look into the dark. The riddle hangs over the bench now.": "Ze worden stil en kijken het donker in. Het raadsel hangt nu boven de werkbank.",
+"Try it on the bench": "Probeer het op de werkbank"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -20414,7 +20495,7 @@ function tqApply(R, b, t, out, who) {
       const top = Math.max(0, ...Object.values(caps)); for (const [c2, v] of Object.entries(caps)) if (v >= 15 && v >= top * .7 && typeof USES !== 'undefined' && USES[c2] && !USE_VIA[c2] && !(b.uses && b.uses[c2])) { (b.uses = b.uses || {})[c2] = { who, from: key, day: R.day }; msg(R, `${who} sees that the ${tqProdName(p).toLowerCase()} could be used for ${USES[c2].name.toLowerCase()}. The band can now put such things to work.`, 'good'); } });
   // a find struck on stone gives away what it is
   for (const r of out.log) if (r.reveal) { const e = b.finds[r.reveal], F = FINDS[r.reveal]; if (e && !e.tests.strike) { e.tests.strike = F.tests.strike; if (F.key === 'strike' && !e.known) { e.known = true; e.who = who; msg(R, `${who} struck ${F.look.toLowerCase()} on stone. ${F.use}`, 'good'); } } }
-  out.found = sgApply(R, b, t, out, who);
+  out.found = sgApply(R, b, t, out, who).concat(rdTry(R, b, t, out));
   if (out.fire) { const first = !b.known.fireMade; b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'tq' + t.id; if (first) msg(R, `${who} blew on the glowing tinder and it burst into flame. Fire, made by their own hands, and they know how they did it!`, 'good'); }
   return made;
 }
@@ -20766,6 +20847,67 @@ function cDecideSign(R, b, T, v) {
   if (p) { if (w === 'green') { const s = sgFind(R, b, 'malachite', 'rub', who); text = s && `${who}: ${s}`; } else { if (w === 'tea') { useFind(R, b, 'willow', 1); sgFind(R, b, 'willow', 'taste', who); } text = sgLearn(R, b, p, w); for (const q of b.people) if (q !== p && q.age >= 12 && A.st[q.id] === 'yes') giveSkill(q, w, .2); } }
   if (text) { msg(R, text, 'good'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day }); }
   cEnd(R, b, T, v); return { ok: true }; }
+// ---------------------------------------------------------------- riddles: what somebody cannot stop thinking about
+// Between something strange that happened and an invention lie steps that nobody can see yet. A person who saw how far it got
+// brings that gap to the council as a riddle: what they noticed, never what to do. The player takes it to the bench and works
+// it out there. While it stays unsolved, others add what they remember, each clue a little closer; nothing is ever solved by waiting.
+// A riddle opens and closes on what really happened in a try (rdTry reads the scene), so whoever finds the way alone never hears it.
+// Listening costs no topic. Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
+const RD = { days: 6, tries: 3, look: .22 }; // a further clue comes after so many days, or so many tries in vain; chance a day that foragers bring what a riddle speaks of
+// from, to: what they have and what they want (pictures); on: when it is open; done: what solves it; clues: what is said, and its picture
+const RIDDLES = {
+  dust: { name: 'The black dust', from: 'smoke', to: 'ember', on: s => s.smoke, done: s => s.ember, saw: ['handDrill', 'plough'], clues: [
+    { pic: null, say: 'Where the sticks rub, black dust falls out. For one moment it is red inside. Then it lies on the cold ground and dies, every time.', and: 'So it is born, and there is nothing there to catch it.' },
+    { pic: 'nest', say: 'I found a mouse asleep in her nest today. So small, and so warm in there. The red dust is small too. The bare ground is no bed for it.', and: 'You want to build a bed for dust?' },
+    { pic: 'meadow', say: 'When the woods burned, the fire ran over the summer meadow faster than a deer. The trees only caught much later. Fire has a favourite food.', and: 'And it lies all around us, once the rain stays away.' }] },
+  hoof: { name: 'Sparks that find no home', from: 'sparks', to: 'ember', on: s => s.sparks, done: s => s.sparky, saw: ['strike'], wants: 'fungus', clues: [
+    { pic: 'horn', say: 'The sparks of the yellow stone die wherever they land. But the old ones carried fire for days in a horn, and it never once showed a flame. Something in there kept it asleep.', and: 'I looked into such a horn once. It was no wood, and no grass.' },
+    { pic: 'birch', say: 'Some old trees grow hooves, as if a horse had kicked them and left its foot behind. Hard outside. I put my thumb into a broken one, and it was soft as the belly of a hare.', and: 'I know those trees. I will look out for them.' },
+    { pic: 'crushed', say: 'I sat on one of those tree hooves, and it broke. What came out was brown and light as down, and it stuck to everything. A whole hoof is a closed door. This was an open one.', and: 'Then a spark could walk right in.' }] },
+  breath: { name: 'It closes its eye', from: 'ember', to: 'flame', on: s => s.ember, done: s => s.glow, clues: [
+    { pic: 'wind', say: 'It glowed, and then it went dark again. But when the wind came past, just for a moment, it opened its red eye and looked at me.', and: 'The wind never comes when you call it.' },
+    { pic: 'lips', say: 'In the morning my mother never poked the sleeping fire. She knelt down with her face close to it, and we children had to be quiet. When she stood up, it was awake.', and: 'And she was always a little dizzy.' }] },
+  wake: { name: 'One call is not enough', from: 'ember', to: 'flame', on: s => s.glow && !s.bare, done: s => s.flame, clues: [
+    { pic: 'wind', say: 'It turned bright, and I thought: now! Then it sank back. I am like that in the morning too. Nobody gets me up by calling once.', and: 'And if they shout at you, you hide under your hide.' },
+    { pic: 'lips', say: 'A storm kills a small fire, and a whisper does nothing. It wants something in between, and it wants it for longer.', and: 'Like singing a child awake.' }] },
+  feast: { name: 'It glows but never stands up', from: 'hoof', to: 'flame', on: s => s.glow && s.bare, done: s => s.flame, clues: [
+    { pic: null, say: 'The hoof glows and glows, and never gives a flame. It is good at keeping fire. It is not good at burning.', and: 'Then the fire needs somebody else to dance with.' },
+    { pic: 'nest', say: 'You do not give a newborn a whole leg of deer. First something thin, and right at the mouth. A branch is much too big for a glow this small.', and: 'Thin and dry. I sleep on something like that.' }] },
+};
+const rdKnown = b => String(b.known.fireMadeBy || '').startsWith('tq'); // somebody has made a flame at the bench and knows how
+const rdSaw = b => { const s = b.rdSaw || (b.rdSaw = {}), F = b.mkFound || []; if (F.includes('handDrill') || F.includes('plough')) s.smoke = s.smoke || 1; if (F.includes('strike')) s.sparks = s.sparks || 1; return s; };
+const rdOpen = b => rdKnown(b) ? [] : Object.keys(b.riddles || {}).filter(k => RIDDLES[k] && !b.riddles[k].done);
+const rdHeard = b => rdOpen(b).filter(k => b.riddles[k].heard > 0); // these hang over the bench
+const rdClue = (b, k, n) => RIDDLES[k].clues[(n || b.riddles[k].n) - 1];
+// what a try showed, for real: smoke, sparks, a glow on something that can hold it, breath that wakes it, a flame
+function rdTry(R, b, t, out) {
+  if (rdKnown(b)) return []; const s = rdSaw(b), mat = {}, said = []; for (const p of out.pieces) mat[p.id] = p.mat; const was = { ...s };
+  for (const r of out.log) { for (const e of r.ev) { if (e.k === 'smoke') s.smoke = 1; if (e.k === 'spark') s.sparks = 1; if (e.k === 'ember' && (TQ_MAT[mat[e.on]] || {}).tinder) { s.ember = 1; s.on = mat[e.on]; s.at = e.on; if (r.ev.some(q => q.k === 'spark')) s.sparky = 1; } }
+    if (r.res === 'glow') { const c = r.end.find(o => o.ref === s.at); s.glow = 1; s.bare = s.on === 'fungus' && !r.end.some(o => (mat[o.ref] === 'grass' || mat[o.ref] === 'bark') && (!c || Math.hypot(o.x - c.x, o.y - c.y) < 80)) ? 1 : 0; } } // bare: nothing thin lies near it that could take over
+  if (out.fire) s.glow = s.flame = 1;
+  if (Object.keys(s).some(k => s[k] !== was[k]) || !b.rdAt) b.rdAt = t.id;
+  for (const k of rdOpen(b)) { const r = b.riddles[k]; if (!RIDDLES[k].done(s)) { r.vain = (r.vain || 0) + 1; continue; } r.done = R.day; if (!r.heard) continue; const p = b.people.find(q => q.id === r.pid); if (p) { xp(p, 'thought', 6); p.mood = clamp((p.mood == null ? .7 : p.mood) + .05, 0, 1); }
+    const x = `${r.who} laughs out loud: that is what they could not stop thinking about.`; if (said.includes(x)) continue; said.push(x); msg(R, x, 'good'); }
+  return said; }
+// who speaks: whoever saw it happen begins; what is remembered comes from the others in turn, the older ones first
+function rdWho(R, b, k, n) { const L = cAdults(b).filter(p => p.age >= 14); if (n === 1) { const t = (b.techs || []).find(t => t.draft && (RIDDLES[k].saw || []).includes(t.seen)), p = t && L.find(p => nameOf(R, p) === t.seenBy); if (p) return p; }
+  const last = (b.riddles[k] || {}).pid; return L.filter(p => p.id !== last || L.length < 2).sort((x, y) => (y.age + hash2(y.id, n, R.seed + k.length) * 30) - (x.age + hash2(x.id, n, R.seed + k.length) * 30))[0] || null; }
+function rdStep(R, b) {
+  if (R.day % TICKS_PER_DAY !== 9 || b.trek || rdKnown(b)) return; const s = rdSaw(b), Q = b.riddles || (b.riddles = {});
+  for (const k of rdOpen(b)) if (RIDDLES[k].done(s)) Q[k].done = R.day; // solved before anybody spoke of it
+  // what a riddle speaks of catches the eye of those who are out foraging, once it has been said aloud
+  for (const k of rdHeard(b)) { const f = RIDDLES[k].wants, e = f && b.finds[f]; if (!f || Q[k].heard < 2 || (e && e.n >= 2) || !b.jobs.forage || hash2(R.day, 1511, R.seed) > RD.look) continue; const i = findNear(R, b.camp, f)[0], F = FINDS[f]; if (i < 0 || F.C > b.foodC) continue;
+    srcUse(R, i, 'f:' + f, 1); takeFood(b, F.C); b.C += F.C; const q = e || (b.finds[f] = { n: 0, tests: {}, known: false, day: R.day }); q.n++; q.C = (q.C || 0) + F.C; q.seen = true; const p = someAdult(R, b); msg(R, `${p ? nameOf(R, p) : 'A forager'} kept an eye on the old trees and brought back a hoof-shaped fungus.`, 'good'); }
+  // a riddle nobody has spoken of yet comes before a further clue to an old one
+  const wait = rdOpen(b).find(k => Q[k].n > (Q[k].heard || 0)); if (wait) return; // one at a time: the last one has not been heard yet
+  for (const k of Object.keys(RIDDLES).sort((x, y) => (Q[x] ? Q[x].n : 0) - (Q[y] ? Q[y].n : 0))) { const W = RIDDLES[k], r = Q[k]; if ((r && r.done) || !W.on(s) || W.done(s)) continue; if (W.wants && !(b.finds[W.wants] && b.finds[W.wants].n >= 1) && findNear(R, b.camp, W.wants)[0] < 0) continue; // no use sending them after what does not grow here
+    if (r && (r.n >= W.clues.length || (R.day - r.day < RD.days * TICKS_PER_DAY && (r.vain || 0) < RD.tries))) continue; const n = r ? r.n + 1 : 1, p = rdWho(R, b, k, n); if (!p) return;
+    Q[k] = { n, heard: r ? r.heard : 0, who: nameOf(R, p), pid: p.id, day: R.day, vain: 0 }; msg(R, `${nameOf(R, p)} cannot stop thinking about something: "${W.name}". Hear it at the council.`, 'good'); return; } }
+// ---- at the council
+function rdTopics(R, b) { const c = cTalk(b); return rdOpen(b).filter(k => { const r = b.riddles[k]; return r.n > (r.heard || 0) || (c && !c.done && c.id === 'q' + k + r.n); }).map(k => { const r = b.riddles[k]; return { id: 'q' + k + r.n, kind: 'riddle', k, who: r.who, title: RIDDLES[k].name, sub: `A riddle, from ${r.who}` }; }); }
+function rdRaise(R, b, T, say, pick) { const r = b.riddles[T.k], C = rdClue(b, T.k), me = b.people.find(p => p.id === r.pid) || cByName(R, b, r.who); say(me, C.say, ''); const o = pick(p => p !== me, 4); if (o) say(o, C.and, ''); r.heard = r.n; }
+// the method to go on with: the one that got furthest, or the picture of what somebody saw
+function rdBench(R, b, k) { const T = b.techs || [], t = T.find(t => t.id === b.rdAt && !t.who) || T.find(t => t.draft && !t.who && (RIDDLES[k].saw || []).includes(t.seen)) || T.find(t => t.draft && !t.who); return t || newTech(b, [tqStep()], { place: workPlace(R, b) }); }
 // ---------------------------------------------------------------- can we eat it?
 // Nobody knows which berries, mushrooms and barks are good. Somebody tries a little and the others watch: who eats it among the
 // animals, what it does on the lips, what one small bite does by the next morning, what a handful does. Nothing is told before it
@@ -20849,6 +20991,7 @@ function cTopics(R, b) {
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
+  out.push(...rdTopics(R, b));
   for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to hunt, thought up by ${x.who}` });
   for (const x of b.carryIdeas || []) if (!x.aside && !carryKnows(b, x.w)) out.push({ id: 'c' + x.w, kind: 'carry', x, who: x.who, title: CARRY_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to carry, thought up by ${x.who}` });
   for (const x of b.keepIdeas || []) if (!x.aside && !keepKnows(b, x.w)) out.push({ id: 'k' + x.w, kind: 'keep', x, who: x.who, title: KEEP_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `An idea, thought up by ${x.who}` });
@@ -20910,7 +21053,7 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
   cSettle(R, b);
-  if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
+  if (T.kind !== 'find' && T.kind !== 'riddle' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
   if (T.kind === 'method') {
@@ -20955,6 +21098,7 @@ function cRaise(R, b, T) {
     say(me, `${needQuestion(q.need)} ${C_NEED_SAY[q.need] ? C_NEED_SAY[q.need][0] : ''}`.trim(), 'yes');
     const lines = (C_NEED_SAY[q.need] || []).slice(1), st = cStances(R, b, T);
     lines.forEach((l, i) => { const p = pick(x => x !== me && st[x.id] === 'yes', 10 + i) || pick(x => x !== me, 20 + i); if (p) say(p, l, 'yes'); });
+  } else if (T.kind === 'riddle') { rdRaise(R, b, T, say, pick);
   } else if (T.kind === 'find') {
     const r = examineThing(R, b, T.k); if (!r.ok) return r; for (const l of r.D.lines.slice(-6)) say(cByName(R, b, l.who), l.t, '');
   }
@@ -22172,7 +22316,7 @@ function transplant(R, b, i, k) {
 function keepLost(b) { if (b.skillMax) for (const w in KEEP_WAYS) if (keepKnows(b, w) && !((b.skillMax[w] || 0) >= SKILL_MIN)) { if (w === 'paint') delete b.know.misc.paint; else delete b.know.food[w]; } }
 
 // one call from the band's day, after the food of the day is in
-function seasonStep(R, b) { if (R.day % TICKS_PER_DAY === 3) keepLost(b); cropStep(R); placeStep(R, b); keepIdeaStep(R, b); signStep(R, b); tasteStep(R, b); pitDigStep(R, b); winterStep(R, b); roundTopicStep(R, b); planStep(R, b); }
+function seasonStep(R, b) { if (R.day % TICKS_PER_DAY === 3) keepLost(b); cropStep(R); placeStep(R, b); keepIdeaStep(R, b); signStep(R, b); rdStep(R, b); tasteStep(R, b); pitDigStep(R, b); winterStep(R, b); roundTopicStep(R, b); planStep(R, b); }
 if (typeof module !== 'undefined') module.exports = { seasonStep, placeNear, cDecideRound, cDecideKeep };
 // ---------------------------------------------------------------- showers, and firewood that gets wet
 // The water model lets rain fall as a steady regional flow. At camp it comes in showers: some days stay dry, others
@@ -27191,7 +27335,7 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  tqToolbar(Q);
+  tqToolbar(Q); rdBar(b); // riddles from the council, in pictures
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
   const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
@@ -27332,6 +27476,7 @@ function fireBoxHtml(b) {
     h += `<p class="try"><b>Fire from the sky.</b> ${lit >= 0 ? `Something is burning ${Math.round(dist(R, b.camp, lit))} tiles to the ${dirName(R, b.camp, lit)}. Right-click it to carry fire home.` : 'Lightning sometimes sets the woods alight on hot summer days. Watch for smoke.'}</p>`;
   } else h += `<p class="note">Keep it fed, and keep it out of the rain: if it dies, you are back to wet ashes. Nobody knows yet how to make fire.</p>`;
   if (!made) h += `<p class="try"><b>Keep your eyes open at work.</b> ${drafts.length ? drafts.map(t => `${esc(t.seenBy)} saw something strange. <a href="#" data-tq="${t.id}">See what happened</a>`).join('<br>') : 'People who knap stone, bore holes and shape wood may see something strange. Put someone to making things.'}</p>`;
+  if (!made) h += rdBoxHtml(b);
   if (made && out) h += `<p class="note">Someone knows how to make fire: they will light it again at dusk.</p>`;
   return h + '</div>';
 }
@@ -27360,6 +27505,34 @@ function tqRubTwirl(t, i, preR, st, gs) {
 function tqZig(g, p, pos, n) { const P = tqShape(p); let L = 6; for (const q of P) L = Math.max(L, Math.abs(q[0])); const c = Math.cos(pos[2]), s = Math.sin(pos[2]), k = Math.max(2, Math.round(Math.abs(n) * 2));
   g.save(); g.strokeStyle = TQ_GCOL.twist; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   for (let j = 0; j <= k; j++) { const al = -L * .75 + 1.5 * L * j / k, pe = j % 2 ? 11 : -11, x = pos[0] + al * c - pe * s, y = pos[1] + al * s + pe * c; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
+// ------------------------------------------------------------- riddles in pictures: what they have, what is missing, what they want
+// No words: the gap in the middle is a question mark until somebody at the council has added a picture to it.
+function rdPic(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.lineCap = g.lineJoin = 'round'; const line = (c, w, pts) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.stroke(); };
+  if (k === 'nest') { for (let i = 0; i < 13; i++) { g.strokeStyle = i % 2 ? '#c9ab68' : '#94773f'; g.lineWidth = 1.7; g.beginPath(); g.ellipse(0, 3 + i % 4, 13 - i % 3, 6.5 - i % 4, (i % 5 - 2) * .1, .15 + i * .1, 2.6 + i * .08); g.stroke(); } g.fillStyle = '#7d6a58'; g.beginPath(); g.ellipse(1, 1, 6.5, 4.4, 0, 0, 7); g.fill(); g.beginPath(); g.arc(-4.5, -2.6, 2.2, 0, 7); g.fill(); line('#7d6a58', 1.4, [[7, 2], [10, 0], [9, -4]]); line('#2a1c10', .9, [[-3.4, .6], [-1.8, .6]]); }
+  else if (k === 'meadow') { g.fillStyle = '#ffce62'; g.beginPath(); g.arc(8, -8, 4, 0, 7); g.fill(); for (let i = 0; i < 9; i++) { const u = -12 + i * 3, h = 11 + hash2(i, 2, 5) * 7, b = (hash2(i, 3, 5) - .3) * 6; g.strokeStyle = i % 2 ? '#d8c078' : '#b0924e'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(u, 12); g.quadraticCurveTo(u, 12 - h * .6, u + b, 12 - h); g.stroke(); } }
+  else if (k === 'horn') { g.fillStyle = '#cbb48a'; g.strokeStyle = '#5b452a'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(-9, -10); g.quadraticCurveTo(-8, 10, 13, 9); g.quadraticCurveTo(3, 4, 2, -10); g.closePath(); g.fill(); g.stroke(); g.fillStyle = '#3a2415'; g.beginPath(); g.ellipse(-3.5, -10, 5.5, 2.4, 0, 0, 7); g.fill(); tqGlow(g, -3.5, -10, 0); line('#8a6a42', 1.6, [[-8, -4], [2, -4]]); }
+  else if (k === 'birch') { g.fillStyle = '#e6e2d6'; g.fillRect(-6, -14, 9, 28); for (let i = 0; i < 5; i++) line('#4a453c', 1.4, [[-6 + i % 2 * 5, -11 + i * 5.4], [-2 + i % 2 * 5, -11 + i * 5.4]]); for (const [u, v, z] of [[3, -5, 1], [3, 6, .75]]) { g.fillStyle = '#7a6248'; g.beginPath(); g.moveTo(u, v - 5 * z); g.quadraticCurveTo(u + 11 * z, v - 3 * z, u + 11 * z, v + 3 * z); g.lineTo(u, v + 3 * z); g.closePath(); g.fill(); line('#c4a27a', 1, [[u + 1, v + 3 * z], [u + 10 * z, v + 3 * z]]); } }
+  else if (k === 'crushed') { g.fillStyle = '#7a6248'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * 2, -9); g.quadraticCurveTo(d * 13, -8, d * 13, 2); g.lineTo(d * 4, 2); g.lineTo(d * 2, -3); g.closePath(); g.fill(); } for (let i = 0; i < 26; i++) { g.fillStyle = i % 2 ? '#d0ae84' : '#a5835c'; const u = hash2(i, 1, 8) * 2 - 1; g.fillRect(u * 11, 11 - (1 - Math.abs(u)) * hash2(i, 2, 8) * 11, 2, 2); } }
+  else if (k === 'wind') { g.strokeStyle = '#dfe8ec'; g.lineWidth = 2; for (const [v, w] of [[-7, 9], [0, 13], [7, 7]]) { g.beginPath(); g.moveTo(-13, v); g.lineTo(w - 6, v); g.arc(w - 6, v - 3, 3, Math.PI / 2, -Math.PI, true); g.stroke(); } }
+  else if (k === 'lips') { g.fillStyle = '#c08e68'; g.beginPath(); g.moveTo(-12, 13); g.lineTo(-11, -2); g.quadraticCurveTo(-9, -13, 1, -12); g.quadraticCurveTo(6, -11, 6, -5); g.lineTo(9, 0); g.lineTo(6.5, 1); g.lineTo(9, 3.4); g.lineTo(9, 6); g.lineTo(6, 7); g.quadraticCurveTo(5, 11, 0, 10); g.lineTo(0, 13); g.closePath(); g.fill(); g.fillStyle = '#3a2718'; g.beginPath(); g.moveTo(-13, 6); g.quadraticCurveTo(-16, -14, 0, -14); g.quadraticCurveTo(7, -14, 5, -8); g.quadraticCurveTo(-5, -9, -5, 0); g.quadraticCurveTo(-6, 6, -13, 6); g.fill(); g.fillStyle = '#7e2f22'; g.beginPath(); g.ellipse(9, 4.7, 1.3, 1.6, 0, 0, 7); g.fill(); line('#3a2718', 1.2, [[2.5, -2.5], [5, -2]]); }
+  else if (k === 'hoof') { g.fillStyle = '#7a6248'; g.beginPath(); g.moveTo(-12, 7); g.quadraticCurveTo(-11, -9, 0, -10); g.quadraticCurveTo(11, -9, 12, 7); g.closePath(); g.fill(); tqGlow(g, 0, 1, 0); }
+  else if (k) tqResIcon(g, k, 0, 0, 1);
+  else { g.fillStyle = '#f0dfae'; g.font = 'bold 24px Rubik, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 0, 1); }
+  g.restore(); }
+function rdIcon(k, s) { const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'), u = s / 40; g.scale(dpr, dpr); g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(20 * u, 20 * u, 18 * u, 0, 7); g.fill(); const C = rdClue(R.band, k); rdPic(g, C && C.pic, 20 * u, 20 * u, 1.05 * u); return cv; }
+// have > ? > want, with every picture that has been added so far in the gap
+function rdStrip(b, k) { const W = RIDDLES[k], r = b.riddles[k], mid = W.clues.slice(0, r.heard).map(c => c.pic).filter(Boolean), L = [W.from, ...(mid.length ? mid : [null]), W.to], cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), w = 38, h = 40, tw = L.length * w + (L.length - 1) * 6;
+  cv.width = tw * dpr; cv.height = h * dpr; cv.style.width = tw + 'px'; cv.style.height = h + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr);
+  L.forEach((p, i) => { const x = i * (w + 6) + w / 2, gap = i > 0 && i < L.length - 1; if (gap) { g.fillStyle = 'rgba(240,223,174,.1)'; g.strokeStyle = '#d9b35c'; g.setLineDash([3, 3]); g.lineWidth = 1.2; g.beginPath(); g.roundRect(x - w / 2 + 1, 2, w - 2, h - 4, 9); g.fill(); g.stroke(); g.setLineDash([]); }
+    if (i === L.length - 1) g.globalAlpha = .55; rdPic(g, p, x, h / 2, .95); g.globalAlpha = 1; }); return cv; }
+// over the bench: whose riddle it is and the pictures. A press says again, in their own words, what was told at the council
+function rdBar(b) { let el = $('tqRid'); if (!el) { el = document.createElement('div'); el.id = 'tqRid'; $('tqStrip').before(el); } el.innerHTML = ''; const L = rdHeard(b); el.hidden = !L.length; if (!L.length) return; const Q = ui.tq;
+  for (const k of L) { const r = b.riddles[k], bt = document.createElement('button'), p = b.people.find(q => q.id === r.pid), on = Q.rid === k; bt.className = 'rdc' + (on ? ' on' : ''); bt.setAttribute('aria-expanded', on); bt.setAttribute('aria-label', RIDDLES[k].name); bt.title = RIDDLES[k].name;
+    if (p) { const c = document.createElement('canvas'); c.width = c.height = 72; c.style.width = c.style.height = '36px'; drawFace(c, p); bt.appendChild(c); } bt.appendChild(rdStrip(b, k)); bt.onclick = () => { Q.rid = on ? null : k; rdBar(b); }; el.appendChild(bt); }
+  if (L.includes(Q.rid)) { const d = document.createElement('div'); d.className = 'rdsay'; d.innerHTML = RIDDLES[Q.rid].clues.slice(0, b.riddles[Q.rid].heard).map(c => `<p>${esc(c.say)}</p>`).join(''); el.appendChild(d); } }
+function rdBoxHtml(b) { return rdHeard(b).map(k => `<p class="try"><b>${esc(RIDDLES[k].name)}</b> <span>${esc(rdClue(b, k, b.riddles[k].heard).say)}</span> <a href="#" data-tq="${rdBenchId(b, k)}">Try it on the bench</a></p>`).join(''); }
+const rdBenchId = (b, k) => { const T = b.techs || [], t = T.find(t => t.id === b.rdAt && !t.who) || T.find(t => t.draft && !t.who) || T[T.length - 1]; return t ? t.id : ''; };
+if (window.__game) Object.assign(window.__game, { RIDDLES, rdStep, rdTry, rdOpen, rdHeard, rdSaw, rdBar, cTopics: (...a) => cTopics(...a), cRaise: (...a) => cRaise(...a) }); // for tests
 // ------------------------------------------------------------- drawing a pot or a basket, and how it looks everywhere
 // One window without words. On the left the hand draws one side of the thing from the foot to the rim (or pulls at the line, as a
 // potter pulls at a wall); on the right it is the thing itself, to turn round and to paint, scratch or weave patterns into.
@@ -29294,6 +29467,7 @@ function drawCircleScene(cv, b) {
 function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return iconCanvas(T.k, s, T.kind === 'find');
   const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); const u = s / 40;
   if (T.kind === 'shelter' && typeof shThumb === 'function') { shThumb(cv, T.d, s); return cv; }
+  if (T.kind === 'riddle') return rdIcon(T.k, s);
   if (T.kind === 'carry') { drawCarryWay(g, T.x.w, u); return cv; }
   if (T.kind === 'keep') return keepIcon(T.x.w, s); if (T.kind === 'sign') return signIcon(T.x.w, s); if (T.kind === 'tribe') return tribeFace(T.o, s); if (T.kind === 'herd') return herdWayIcon(R.band, T.x.w, s); if (T.kind === 'round') return roundIcon(T.x, s);
   if (T.kind === 'method') { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(20 * u, 22 * u, 17 * u, 13 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.6 * u; g.lineCap = 'round';
@@ -29303,7 +29477,7 @@ function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return
 // ---- the whole screen
 function renderCircle() {
   if (!R || !$('lab').classList.contains('on')) return; const b = R.band, S = cxState(), tk = cTalk(b), T = cxTopicObj(R, b), topics = cTopics(R, b);
-  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'sign' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round');
+  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'riddle' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'sign' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round');
   $('lTries').innerHTML = (b.tries || 0) > 0 ? `<b>${b.tries}</b> of ${b.triesMax || b.tries} topics left tonight${b.fire.lit ? '' : ' (a fire keeps them talking longer)'}` : `The council is over for tonight. Next council ${meetWhen(R, b)}.`;
   $('cxSub').textContent = b.fire.lit ? 'Night falls. The band sits around the fire and talks over what the day brought.' : 'Night falls. The band sits close together by the cold hearth and talks over what the day brought.';
   $('cxMoons').innerHTML = Array.from({ length: Math.min(8, b.triesMax || 0) }, (_, i) => `<i class="${i < (b.tries || 0) ? 'on' : ''}"></i>`).join('');
@@ -29349,8 +29523,8 @@ function renderCircle() {
   $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
-  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (b.tries || 0) > 0 && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
-    bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
+  for (const x of topics) { const bt = document.createElement('button'), free = x.kind === 'find' || x.kind === 'riddle'; bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (free || (b.tries || 0) > 0) && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
+    bt.disabled = !free && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : x.kind === 'riddle' ? 'Listen: costs no topic' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
   // one press for all of it, there only while it would settle something
   $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
@@ -29402,6 +29576,9 @@ function renderCircle() {
   else if (T && T.kind === 'round') { const need = Math.ceil(A.n / 2), w = T.x.kind === 'winter';
     add(w ? 'Spend the winter there' : 'Go back there', w ? 'They gather food and firewood for the cold months. In spring you will see whether it was enough.' : 'They get ready. When it is time they wait for your word to set off.', () => { const r = cDecideRound(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Not this time', w ? 'You decide day by day, also in the cold.' : 'You can still find the place in the Notebook.', () => { cDecideRound(R, b, T, 'aside'); after(); }); }
+  else if (T && T.kind === 'riddle') { const end = () => { tk.done = 'heard'; };
+    add('Take it to the bench', 'Work it out with your own hands. The riddle hangs over the bench in pictures.', () => { end(); const t = rdBench(R, b, T.k); closeLab(); openTech(t.id); });
+    add('Let it rest for now', 'It stays over the bench. In a few days somebody may remember more.', () => { end(); renderCircle(); refreshTalk(true); }); }
   else if (T && T.kind === 'worry') {
     add('We will look for a way', `${T.who} feels heard. An open question makes the band think harder at each gathering.`, () => { cDecideWorry(R, b, T, 'look'); after(); });
     add('Bear it for now', 'They stop talking about it. Spirits sink a little.', () => { cDecideWorry(R, b, T, 'bear'); after(); }); }
@@ -29427,6 +29604,7 @@ function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') 
   if (T.kind === 'keep' || T.kind === 'herd') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';
   if (T.kind === 'tribe') return v === 'yes' ? 'Agreed. They set off.' : 'Set aside.';
   if (T.kind === 'round') return v === 'yes' ? 'Agreed. The place is marked in the Notebook.' : 'Not this time.';
+  if (T.kind === 'riddle') return 'They fall silent and look into the dark. The riddle hangs over the bench now.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
 // ---------------------------------------------------------------- the land as your people see it, and the watchers' observatory
