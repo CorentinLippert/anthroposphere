@@ -79,8 +79,8 @@ function stepPeople(dt) {
 function personLook(b, p, k) {
   const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
   const rank = (k + .5) / n; // shares out the band's covers person by person
-  const cloaks = c.sewn + c.cloak, wear = rank < c.sewn ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
-  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
+  const o = c.out[k], cloaks = c.sewn + c.cloak, wear = o && o.keys.length ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
+  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
@@ -96,9 +96,9 @@ function bucketPeople() {
 // Pictures of the band: bakedwalkers.js (tools/bake-walkers), one sheet per body and clothing; each skin tone gets a tinted copy
 const WALKS = new Map(), SKIN_LIT = [1.22, 1.06, 1.36, .94];
 function walkSheet(p, L) {
-  const old = p.age >= 55, fem = p.sex === 'f', body = p.age < 12 ? 'k1' : old ? (fem ? 'of' : 'om') : (fem ? 'f' : 'm') + (L.tied || !L.long ? 2 : 1), wear = body === 'k1' ? (L.wear === 'sewn' ? 'sewn' : L.wear === 'raw' || L.wear === 'cloak' || L.wear === 'mat' ? 'cloak' : 'loin') : L.wear, B = BAKED_WALK.s[body + '_' + wear], sick = p.health < .4, tone = SKINS.indexOf(L.skin), key = `${body}_${wear}_${tone}${sick ? 's' : ''}`; let S = WALKS.get(key); if (S) return S;
-  if (WALKS.size > 48) WALKS.clear(); S = { f: B.f, im: null }; WALKS.set(key, S); const im = new Image();
-  im.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; if ('filter' in g) g.filter = `brightness(${SKIN_LIT[tone] || 1})${sick ? ' saturate(.45)' : ''}`; g.drawImage(im, 0, 0); S.im = c; ui.dirty = true; }; im.src = B.u; return S; }
+  const old = p.age >= 55, fem = p.sex === 'f', body = p.age < 12 ? 'k1' : old ? (fem ? 'of' : 'om') : (fem ? 'f' : 'm') + (L.tied || !L.long ? 2 : 1), wear = L.wear === 'sewn' ? 'loin' : body === 'k1' ? (L.wear === 'raw' || L.wear === 'cloak' || L.wear === 'mat' ? 'cloak' : 'loin') : L.wear, B = BAKED_WALK.s[body + '_' + wear], sick = p.health < .4, tone = SKINS.indexOf(L.skin), key = `${body}_${wear}_${tone}${sick ? 's' : ''}${L.wear === 'sewn' && L.outfit ? L.outfit.join() : ''}`; let S = WALKS.get(key); if (S) return S;
+  if (WALKS.size > 48) WALKS.clear(); const lit = `brightness(${SKIN_LIT[tone] || 1})${sick ? ' saturate(.45)' : ''}`, own = L.wear === 'sewn' && L.outfit ? gmWorn(R.band, L.outfit) : []; if (own.length) { S = gmWalk(body, lit, own, () => { ui.dirty = true; }); WALKS.set(key, S); return S; } S = { f: B.f, im: null }; WALKS.set(key, S); const im = new Image();
+  im.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; if ('filter' in g) g.filter = lit; g.drawImage(im, 0, 0); S.im = c; ui.dirty = true; }; im.src = B.u; return S; }
 function drawPerson(g, p, t) {
   const b = R.band, v = p.v, z = cam.z, k = b.people.indexOf(p), L = p._look && p._lookT > t - 2 ? p._look : (p._look = personLook(b, p, k), p._lookT = t, p._look);
   const px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
