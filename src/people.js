@@ -114,7 +114,7 @@ function drawPerson(g, p, t) {
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // the picture for this moment, and where its hands, shoulders and head are
-  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b, p) : null, hasBk = way === 'basket' || !way && !b.trek && v.bk && bkWay(b, v.bk) === 'basket', bkK = v.carry === 'trek' ? v.tbk : v.bk, hold = way === 'basket' ? bkHold(bkK) : null, what = v.carry === 'gather' && p.fetch, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : bkFood(b);
+  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b, p) : null, hasBk = way === 'basket' || !way && !b.trek && v.bk && bkWay(b, v.bk) === 'basket', bkK = v.carry === 'trek' ? v.tbk : v.bk, sack = bkK && b.designs[bkK] && (way === 'sack' || way === 'bag' || !way && !b.trek) && (b.designs[bkK].piece || {}).gm, hold = way === 'basket' ? bkHold(bkK) : null, what = v.carry === 'gather' && p.fetch, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : bkFood(b);
   const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || way === 'bundle' || way === 'bag' || hold === 'arms' || hold === 'hip' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0;
   if (pose === 'walk' || pose === 'run') fr = (full ? 'hold' : 'walk') + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4;
   else if (pose === 'crouch') fr = 'benda'; else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
@@ -124,7 +124,9 @@ function drawPerson(g, p, t) {
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px + (sit ? s * .4 * d : 0), py, s * (sit ? 1 : .7), s * (sit ? .36 : .26), 0, 0, 7); g.fill();
   g.lineCap = 'round'; g.lineJoin = 'round'; const limb = (x1, y1, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
   const S = walkSheet(p, L), F = S.f[fr], q = s * 1.98 / BAKED_WALK.u, X = n => px + F[n] * q * d, Y = n => py + bob + F[n + 1] * q, fx2 = X(6), fy2 = Y(6), bx2 = X(8), by2 = Y(8), shX = X(10), shY = Y(10), hx = X(12), hy = Y(12);
+  const pack = pass => { if (sack && !sit && v.st !== 'work') gbWear(g, sack, shX, shY, s * .0121, 1.25, d, way ? 1 : .35, pass, 1.6); }; pack(0); // larger than life, as the baskets are
   if (S.im) { g.save(); g.translate(px, py + bob); g.scale(d * q, q); g.drawImage(S.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore(); }
+  pack(1); if (sack && v.st === 'work') gmPut(g, Object.assign({}, sack, { sl: [] }), px + s * 1.25 * d, py - s * .3, s * .016);
   if (L.ochre && z > 40) limb(hx + s * .02 * d, hy + s * .1, hx + s * .15 * d, hy + s * .12, Math.max(.8, s * .06), '#b3402a');
   if (p.str && z > 26) limb(hx - s * .12 * d, hy - s * .02, hx + s * .15 * d, hy - s * .02, Math.max(1, s * .09), p.col); // the paint of their people
   if (v.spear) strSpear(g, s, fx2, fy2, d, thr);
@@ -135,7 +137,7 @@ function drawPerson(g, p, t) {
   else if (way === 'hands' || way === 'bundle') { const x = (fx2 + bx2) / 2, y = (fy2 + by2) / 2 - s * .05, w = s * 1.9; // an armful held against the chest, tied round once there is cord
     if (what) g.drawImage(loadPic(what), x - w / 2, y - w * .55, w, w); else { g.fillStyle = ccol; g.beginPath(); g.ellipse(x, y, s * (way === 'bundle' ? .42 : .3), s * (way === 'bundle' ? .28 : .22), 0, 0, 7); g.fill(); }
     if (way === 'bundle') limb(x, y - s * .26, x + s * .04 * d, y + s * .24, Math.max(.8, s * .07), '#d9c38a'); }
-  else if (way === 'bag') bkPouch(g, (fx2 + bx2) / 2, (fy2 + by2) / 2, s, ccol);
+  else if (way === 'bag' && !sack) bkPouch(g, (fx2 + bx2) / 2, (fy2 + by2) / 2, s, ccol);
   else if (hold) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; // the very basket they own, full: nothing hangs on their back
     if (hold === 'head') bkDraw(g, bkK, X(12) - s * .04 * d, py + bob + F[5] * q + s * .2, s, 1, ccol); else if (hold === 'arms') bkDraw(g, bkK, (fx2 + bx2) / 2, (fy2 + by2) / 2 + H * .45, s, 1, ccol); else bkDraw(g, bkK, px + s * .52 * d, Y(8) + H * .7, s, 1, ccol, .1 * d); }
   else if (hasBk) { if (v.st === 'work') bkDraw(g, bkK, px + s * 1.25 * d, py + s * .12, s, .5, p.role === 'forage' ? bkFood(b) : '#8a6a3c'); else if (!sit) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; bkDraw(g, bkK, bx2 + s * .05 * d, by2 + H * .9, s, 0, null, .16 * d); } } // empty in one hand on the way out, on the ground beside them at work

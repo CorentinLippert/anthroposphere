@@ -150,7 +150,7 @@ function doingText(b, p) {
 }
 function carryText(b, p) { const v = p.v || {}; if (!v.carry) return p.role === 'child' ? 'pebbles and sticks' : 'nothing';
   const way = carryWay(b, p), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
-  return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : `${what}, in a ${way}`; }
+  return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : way === 'sack' ? `${what}, in a bag on the back` : `${what}, in a ${way}`; }
 // ---- the card
 // ---- work areas (Banished-style): the player gives one person a job and a stretch of land of their own
 const AREA_VERB = { forage: 'Forage', gather: 'Gather materials', hunt: 'Hunt', fish: 'Fish' }, AREA_R = 4;

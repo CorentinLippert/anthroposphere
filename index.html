@@ -426,7 +426,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div class="tqbot"><div id="tqShelf" class="tqshelf"></div><div class="tqmid"><div id="tqWho" class="tqwho"></div><div class="tqgo"><button id="tqPlay" title="watch it done well">▶</button><button id="tqTry" class="primary" title="try it for real">✋</button></div></div><div id="tqProd" class="tqprod"></div></div>
 </div></div>
 <div class="modal" id="gm" role="dialog" aria-modal="true" aria-label="Cut and sew your own clothes"><div class="vsbox">
-  <div class="vstop"><div id="gmMat" class="vsset"></div><div id="gmSt" class="vsset"></div><span class="spacer"></span><button id="gmClose" title="close" aria-label="close">✕</button></div>
+  <div class="vstop"><div id="gmKind" class="vsset"></div><div id="gmMat" class="vsset"></div><div id="gmSt" class="vsset"></div><span class="spacer"></span><button id="gmClose" title="close" aria-label="close">✕</button></div>
   <div class="vsmain"><canvas id="gmFlat"></canvas><canvas id="gmTurn"></canvas></div><div id="gmHand" class="vsset"></div>
   <div class="vsend"><div id="gmGood"></div><button id="gmOk" class="primary" title="put it on the bench" aria-label="put it on the bench">✓</button></div></div></div>
 <div class="modal" id="vs" role="dialog" aria-modal="true" aria-label="Draw your own pot or basket"><div class="vsbox">
@@ -496,7 +496,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '785a88e856a1';
+const BUILD = '3b495105ca0a';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6762,7 +6762,26 @@ const I18N = {"fr":{
 "Tie, weave and stitch": "Lier, tresser et coudre",
 "Draw a whole thing yourself": "Dessiner un objet entier",
 "Nobody has found clay yet.": "Personne n'a encore trouvé d'argile.",
-"Nobody has found reeds, grass or bark to weave yet.": "Personne n'a encore trouvé de roseaux, d'herbe ou d'écorce à tresser."
+"Nobody has found reeds, grass or bark to weave yet.": "Personne n'a encore trouvé de roseaux, d'herbe ou d'écorce à tresser.",
+"sew clothes": "coudre des vêtements",
+"sew a bag, with or without straps": "coudre un sac, avec ou sans bretelles",
+"sew on a strap: from the bag over a shoulder and back to the bag": "coudre une bretelle : du sac par-dessus l'épaule, puis de nouveau au sac",
+"how much one person carries with it": "ce qu'une personne porte avec",
+"a bag with straps": "un sac à bretelles",
+"{}, in a bag on the back": "{}, dans un sac sur le dos",
+"Rub out": "Effacer",
+"Backpack": "Sac à dos",
+"backpack": "sac à dos",
+"make backpacks": "faire des sacs à dos",
+"Make backpacks": "Faire des sacs à dos",
+"Shoulder bag": "Sac en bandoulière",
+"shoulder bag": "sac en bandoulière",
+"make shoulder bags": "faire des sacs en bandoulière",
+"Make shoulder bags": "Faire des sacs en bandoulière",
+"Sewn bag": "Sac cousu",
+"sewn bag": "sac cousu",
+"make sewn bags": "faire des sacs cousus",
+"Make sewn bags": "Faire des sacs cousus"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13029,7 +13048,26 @@ const I18N = {"fr":{
 "Tie, weave and stitch": "Binden, vlechten en naaien",
 "Draw a whole thing yourself": "Zelf een heel voorwerp tekenen",
 "Nobody has found clay yet.": "Niemand heeft nog klei gevonden.",
-"Nobody has found reeds, grass or bark to weave yet.": "Niemand heeft nog riet, gras of schors gevonden om te vlechten."
+"Nobody has found reeds, grass or bark to weave yet.": "Niemand heeft nog riet, gras of schors gevonden om te vlechten.",
+"sew clothes": "kleren naaien",
+"sew a bag, with or without straps": "een tas naaien, met of zonder draagbanden",
+"sew on a strap: from the bag over a shoulder and back to the bag": "naai een draagband vast: van de tas over een schouder en terug naar de tas",
+"how much one person carries with it": "hoeveel iemand ermee draagt",
+"a bag with straps": "een tas met draagbanden",
+"{}, in a bag on the back": "{}, in een tas op de rug",
+"Rub out": "Wissen",
+"Backpack": "Rugzak",
+"backpack": "rugzak",
+"make backpacks": "rugzakken maken",
+"Make backpacks": "Rugzakken maken",
+"Shoulder bag": "Schoudertas",
+"shoulder bag": "schoudertas",
+"make shoulder bags": "schoudertassen maken",
+"Make shoulder bags": "Schoudertassen maken",
+"Sewn bag": "Genaaide tas",
+"sewn bag": "genaaide tas",
+"make sewn bags": "genaaide tassen maken",
+"Make sewn bags": "Genaaide tassen maken"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -17797,7 +17835,7 @@ const USES = {
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
 const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', shot: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && d.piece.vs && d.piece.vs.m === 'weave')) return true; /* woven to hold things */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && (d.piece.vs && d.piece.vs.m === 'weave' || d.piece.kind === 'bag'))) return true; /* woven to hold things */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },
@@ -19650,7 +19688,7 @@ function tqShape(p) {
   if (p.kind === 'drum') return [[-22, -17], [22, -17], [24, -10], [16, 15], [-16, 15], [-24, -10]];
   if (p.kind === 'beads') return ell(24, 9, 14, 0);
   if (p.kind === 'bow') { const L = Math.min(220, p.len * 145) / 2 * .93, d = tqBowD(p); return [[-L, -d], [L, -d], [L * .86, 0], [L * .5, d * .75], [0, d], [-L * .5, d * .75], [-L * .86, 0]]; }
-  if (p.kind === 'clothes') return gmShape(p.gm);
+  if (p.kind === 'clothes' || p.kind === 'bag') return gmShape(p.gm);
   if (m === 'tool' && p.parts) { const pts = []; for (const q of p.parts) for (const v of tqRot(tqShape(q), q.a || 0, q.dx || 0, q.dy || 0)) pts.push(v); return tqHull(pts); }
   return ell(12, 10, 10, .1);
 }
@@ -20006,7 +20044,7 @@ function tqSim(b, t, ctx) {
 // what a made thing is good for, from its shape and stuff (the same rules as the hands-on bench)
 function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p.cracked ? {} : vsGood(p);
   if (p.shape === 'splinter') return { sew: Math.round(p.holes ? 55 + 45 * p.point : 45 * p.point), pierce: Math.round(12 * p.point) };
-  if (p.kind === 'bow') return { launch: Math.round(100 * p.q) }; if (p.kind === 'clothes') return gmGood(p);
+  if (p.kind === 'bow') return { launch: Math.round(100 * p.q) }; if (p.kind === 'clothes' || p.kind === 'bag') return gmGood(p);
   if (p.mat === 'bone' && p.holes >= 2) return { music: Math.min(85, 45 + 12 * p.holes) }; // each hole is one more note
   if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
@@ -20028,7 +20066,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   return out; }
 function tqProdName(p) { if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
   if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
-  if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes') return gmName(p);
+  if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes' || p.kind === 'bag') return gmName(p);
   if (p.kind) return { drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool' && tqShot(p)) return p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow';
@@ -20057,7 +20095,7 @@ function tqApply(R, b, t, out, who) {
       const props = { cls: cls(p), mass: p.mass, len: p.len, edge: p.edge, point: p.point, caps, C: c, tq: t.id,
         dur: M.stone ? clamp((M.tough || .5) * (.55 + .45 * Math.min(1, p.mass / .25)), .15, 1) : p.mat === 'tool' ? clamp(.25 + .7 * (p.bind || .3), .15, 1) : p.mat === 'cord' ? clamp(p.strength || .3, .1, 1) : p.mat === 'clay' ? (p.fired ? .5 : .12) : clamp((M.tough || .45) * (1 + .4 * (p.hardened || 0) + .5 * (p.smoked || 0)), .1, 1) };
       if (p.mat === 'cord') { props.isCord = 1; props.cordS = p.strength; } if (p.mat === 'mat') props.cover = .8; if (p.mat === 'net') { props.net = .8; props.isCord = 0; } if (p.mat === 'basket') props.contain = .7;
-      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.vs) props.litres = +vsFacts(p.vs, p.mass).L.toFixed(1); if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.kind === 'clothes') { props.wear = +(tqGood(p).wear / 100).toFixed(2); props.zones = gmFacts(p.gm).zones || 'T'; } if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
+      if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.vs) props.litres = +vsFacts(p.vs, p.mass).L.toFixed(1); if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.kind === 'bag') { const F = gmFacts(p.gm); props.litres = F.L; props.straps = F.straps; } if (p.kind === 'clothes') { props.wear = +(tqGood(p).wear / 100).toFixed(2); props.zones = gmFacts(p.gm).zones || 'T'; } if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
       if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 };
       else { const n = Math.min(8, d.n || 1); for (const cap in props.caps) d.props.caps[cap] = Math.round(((d.props.caps[cap] || 0) * n + props.caps[cap]) / (n + 1)); d.n = n + 1; props.C = d.props.C; d.props.edge = props.edge; d.props.mass = props.mass; }
       b.designs[key].piece = tqPlain(p); addItem(b, key, 1); made.push(key);
@@ -20234,11 +20272,11 @@ function vsCheck(q) { const num = (v, lo, hi) => typeof v === 'number' && isFini
   return vsGesture({ m: q.m, src: q.src, fin: q.fin === 1 ? 1 : 0, prof, ink }, q.x, q.y); }
 // ---------------------------------------------------------------- the baskets go along
 // A basket is only worth something in somebody's hands. Whoever goes out for food or materials takes a free one from
-// camp, the best first, and brings it back full: more comes home with them, and only with them. There is nothing to wear on
-// the back yet, so everything is carried as it is: in the arms, on the hip or on the head. Pots stay at camp, they are heavy.
+// camp, the best first, and brings it back full: more comes home with them, and only with them. Only a bag that
+// somebody sewed straps to goes on the back; the rest is carried as it is: in the arms, on the hip or on the head. Pots stay at camp, they are heavy.
 const BK = { min: 15, litre: .65 }; // at least so good at holding things to be worth taking; kg a litre of basket lets one carry beyond bare hands
-const bkGood = (b, k) => { const P = (b.designs[k] || {}).props || {}, v = (P.caps || {}).contain || 0; return P.cls !== 'clay' && v >= BK.min ? v : 0; };
-const bkWay = (b, k) => (b.designs[k].props || {}).scraped ? 'bag' : 'basket';
+const bkGood = (b, k) => { const P = (b.designs[k] || {}).props || {}, v = (P.caps || {}).contain || 0; return P.cls !== 'clay' && v >= BK.min ? v + 12 * (P.straps || 0) : 0; }; // with straps both hands stay free
+const bkWay = (b, k) => { const P = b.designs[k].props || {}; return P.straps ? 'sack' : P.scraped || P.straps === 0 ? 'bag' : 'basket'; }; // sack: on the back, by its straps
 const bkFits = k => LONG[k] == null; // branches and poles stick out of every basket
 // every single basket and bag the band owns, the best first
 function bkAll(b) { const L = []; if (!knowsUse(b, 'contain')) return L; for (const k in b.designs) { const v = bkGood(b, k); if (v) for (let n = Math.floor((b.items[k] || 0) + 1e-6); n > 0 && L.length < 40; n--) L.push({ k, v }); } return L.sort((x, y) => y.v - x.v || (x.k < y.k ? -1 : 1)); }
@@ -20252,7 +20290,7 @@ const bkMore = c => 1 + (c ? c.v : 0) / 120;
 // the same for the gatherers together: some may have to go without
 function bkGather(b, crew) { const L = b.people.filter(p => p.role === 'gather' && p.age >= 12); return L.length ? L.reduce((a, p) => a + bkMore(crew.get(p.id)), 0) / L.length : 1; }
 // kg one grown person moves camp with, in this very basket
-function bkLoad(b, k) { const l = b.designs[k].props.litres; return bkWay(b, k) === 'bag' ? LOAD.bag : l == null ? LOAD.basket : Math.min(LOAD.basket, LOAD.hands + l * BK.litre); }
+function bkLoad(b, k) { const l = b.designs[k].props.litres, s = b.designs[k].props.straps; return s != null ? gbKg(l, s) : bkWay(b, k) === 'bag' ? LOAD.bag : l == null ? LOAD.basket : Math.min(LOAD.basket, LOAD.hands + l * BK.litre); }
 // what this person carries things in right now: v.bk is the basket they took when they left camp
 function carryWay(b, p) { const k = p && p.v && p.v.bk; return k && b.designs[k] ? bkWay(b, k) : bkTied(b) ? 'bundle' : 'hands'; }
 if (typeof module !== 'undefined') module.exports = { bkAll, bkCrew, bkOf, bkMore, bkGather, bkLoad, carryWay };
@@ -20277,21 +20315,23 @@ function gmAt(v, side, x, y) { let L = []; for (const c of v.pcs) { if (c.s && c
 const gmLook = p => p.mat === 'mat' ? 'mat' : p.mat !== 'hide' ? null : (p.smoked || 0) > .3 ? 'smoke' : p.id === 'raw' || p.raw ? 'fur' : 'skin';
 // how a sheet on the shelf looks: k is a heap or something made
 function gmStuff(b, k) { if (k === 'hide') return 'fur'; const p = tqMadePiece(b, k); return p && (p.mat === 'hide' || p.mat === 'mat') && !p.kind ? gmLook(p) : null; }
-function gmFacts(v) { const key = JSON.stringify([v.pcs, v.st]), was = GM_FACTS.get(key); if (was) return was; if (GM_FACTS.size > 200) GM_FACTS.clear();
+function gmFacts(v) { const key = JSON.stringify([v.pcs, v.st, v.bag, v.sl]), was = GM_FACTS.get(key); if (was) return was; if (GM_FACTS.size > 200) GM_FACTS.clear();
   // how much goes into it: every piece is cut whole, also where another lies over it
   const area = {}; let seam = 0; for (const c of v.pcs) { const xs = c.pts.map(q => q[0]), ys = c.pts.map(q => q[1]), sides = c.s ? 1 : 2; let n = 0, per = 0; const x0 = c.m ? -Math.max(...xs.map(Math.abs)) : Math.min(...xs), x1 = c.m ? -x0 : Math.max(...xs); for (let y = Math.min(...ys) + 1.5; y < Math.max(...ys); y += 3) for (let x = x0 + 1.5; x < x1; x += 3) if (gmIn(c, x, y)) n++;
     c.pts.forEach((q, i) => { const w = c.pts[(i + 1) % c.pts.length]; if (!c.m || Math.abs(q[0]) > 1 || Math.abs(w[0]) > 1) per += Math.hypot(w[0] - q[0], w[1] - q[1]); }); if (!c.cut) { area[c.k] = (area[c.k] || 0) + n * 9 * sides * 1.1; seam += per * (c.m ? 2 : 1); } }
+  for (const l of v.sl || []) { area[l.k] = (area[l.k] || 0) + gbLen(l) * GB.wide * 1.2 * (l.m ? 2 : 1); seam += 30 * (l.m ? 2 : 1); }
   const need = {}; for (const k in area) need[k] = Math.max(1, Math.ceil(area[k] / GM.sheet)); const thread = Math.max(1, Math.ceil(seam * [.6, 1, 1.5][v.st - 1] / GM.thread));
+  if (v.bag) { const F = Object.assign({ need, thread, sheets: Object.values(need).reduce((a, n) => a + n, 0), seam, warm: 0, zones: '' }, gbFacts(v)); GM_FACTS.set(key, F); return F; }
   const Z = {}; for (const z in GM_ZONE) Z[z] = { n: 0, on: 0, warm: 0 }; let tough = 0, tn = 0; for (const [z, x, y] of GM_SPOTS) for (const s of [1, 2]) { const L = gmAt(v, s, x, y), q = Z[z]; q.n++; if (!L.length) continue; q.on++; q.warm += 1 - L.reduce((a, c) => a * (1 - GM_LOOK[c.l].warm), 1); tough += Math.max(...L.map(c => GM_LOOK[c.l].tough)); tn++; } // two layers hold more air than one
   let warm = 0; const zones = []; for (const z in GM_ZONE) { warm += GM_ZONE[z] * Z[z].warm / Z[z].n; if (Z[z].on / Z[z].n > .4) zones.push(z); }
   const back = [92, 104, 116, 128], fr = back.filter(y => gmAt(v, 1, 5, y).length || gmAt(v, 1, -5, y).length).length, bk = back.filter(y => gmAt(v, 2, 5, y).length || gmAt(v, 2, -5, y).length).length;
   const F = { need, thread, sheets: Object.values(need).reduce((a, n) => a + n, 0), seam, warm, zones: zones.join(''), some: tn > 0, tough: tn ? tough / tn : 0, robe: [1, 2].some(s => gmAt(v, s, 0, 56).length > 0), cape: bk >= 3 && fr <= 1 }; GM_FACTS.set(key, F); return F; }
 const GM_FACTS = new Map();
 const gmFits = F => F.some && F.sheets <= GM.sheets && F.thread <= GM.sinews;
-const gmGood = p => ({ wear: Math.round(100 * clamp(gmFacts(p.gm).warm * [.8, .92, 1][p.gm.st - 1] * (.72 + .28 * (p.q || .5)) / .78, 0, 1)) }); // through wide stitches the wind comes in
+const gmGood = p => p.gm.bag ? gbGood(p) : ({ wear: Math.round(100 * clamp(gmFacts(p.gm).warm * [.8, .92, 1][p.gm.st - 1] * (.72 + .28 * (p.q || .5)) / .78, 0, 1)) }); // through wide stitches the wind comes in
 const gmLasts = (v, q) => clamp(.08 + .14 * v.st + .22 * q + .35 * gmFacts(v).tough, .1, 1);
 // in plain words, from what it covers
-function gmName(p) { const F = gmFacts(p.gm), has = z => F.zones.includes(z), T = has('T'), legs = has('U') || has('L');
+function gmName(p) { if (p.gm.bag) return ['Sewn bag', 'Shoulder bag', 'Backpack'][gmFacts(p.gm).straps]; const F = gmFacts(p.gm), has = z => F.zones.includes(z), T = has('T'), legs = has('U') || has('L');
   if (T && has('L') && !F.robe) return has('A') ? 'Full suit' : 'Sleeveless suit'; if (F.cape && !has('A')) return 'Cape'; if (T && has('L')) return 'Long robe'; if (T) return has('A') ? 'Sleeved tunic' : has('U') ? 'Long tunic' : 'Tunic';
   if (legs) return F.robe && has('U') ? 'Skirt' : has('U') ? 'Trousers' : 'Leggings'; if (has('F')) return 'Boots'; if (has('A')) return 'Sleeves'; return 'Small clothes'; }
 // two hides or mats closed front and back, as they come out of a plain seam on the bench: no sleeves, no legs
@@ -20305,16 +20345,30 @@ function gmLine(raw, both) { let L = raw.filter((q, i) => !i || Math.hypot(q[0] 
   const S = out.map((q, i) => [0, 1].map(c => (c === 0 && q[0] === 0 && near) ? 0 : q[c] * .6 + (out[(i + 1) % n][c] + out[(i + n - 1) % n][c]) * .2)).map(q => [+clamp(q[0], -79, 79).toFixed(1), +clamp(q[1], 0, GM.h).toFixed(1)]); let a = 0; S.forEach((q, i) => { const w = S[(i + 1) % n]; a += q[0] * w[1] - w[0] * q[1]; }); return Math.abs(a) / 2 < 25 ? null : S; }
 // ---- on the bench
 const GM_PX = .74; // bench px per cm
-const gmBox = v => { let x = 5, y0 = GM.h, y1 = 0; for (const c of v.pcs) if (!c.cut) for (const q of c.pts) { x = Math.max(x, Math.abs(q[0])); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } return { x, y0, y1 }; };
+const gmBox = v => { let x = 5, y0 = GM.h, y1 = 0; for (const c of v.pcs) if (!c.cut) for (const q of c.pts) { x = Math.max(x, Math.abs(q[0])); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } for (const l of v.sl || []) for (const q of l.pts) { x = Math.max(x, Math.abs(q[0]) + 3); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1] + 3); } return { x, y0, y1 }; };
 function gmShape(v) { const B = gmBox(v), m = (B.y0 + B.y1) / 2, R = []; for (let i = 0; i <= 8; i++) { const y = B.y1 - 1 - (B.y1 - B.y0 - 2) * i / 8; let x = B.x; while (x > 3 && ![1, 2].some(s => gmAt(v, s, x, y).length || gmAt(v, s, -x, y).length)) x -= 2; R.push([x * GM_PX, (m - y) * GM_PX]); } return R.concat(R.slice().reverse().map(([x, y]) => [-x, y])); } // the outline, row by row
-const gmGesture = (v, x, y) => ({ k: 'garment', pcs: v.pcs, ink: v.ink || [], st: v.st, x, y, pts: gmShape(v).map(q => [Math.round(q[0] + x), Math.round(q[1] + y)]) });
+const gmGesture = (v, x, y) => Object.assign(v.bag ? { bag: 1, sl: v.sl || [] } : {}, { k: 'garment', pcs: v.pcs, ink: v.ink || [], st: v.st, x, y, pts: gmShape(v).map(q => [Math.round(q[0] + x), Math.round(q[1] + y)]) });
 // done on the bench: enough of every stuff, enough thread, and a needle with an eye. Returns what came out, or null
 function gmMake(gs, live, steady) {
   const F = gmFacts(gs), M = C => TQ_MAT[C.p.mat] || {}, eye = live.find(C => C.p.shape === 'splinter' && C.p.holes > 0 && C.p.point >= .4), thread = live.filter(C => M(C).fibre && M(C).soft && !M(C).sheet).slice(0, F.thread); if (!eye || !gmFits(F) || thread.length < F.thread) return null;
   const used = [], look = {}; for (const k in F.need) { const L = live.filter(C => M(C).sheet && !used.includes(C) && tqBase(C.o.ref) === k).slice(0, F.need[k]); if (L.length < F.need[k]) return null; used.push(...L); look[k] = gmLook(Object.assign({}, L[0].p, { raw: k === 'hide' && !(L[0].p.sewn > 1) })) || 'skin'; }
   const paint = [], ink = []; for (const k of gs.ink || []) { const C = live.find(C => C.p.src === k.c); if (!C) continue; if (!paint.includes(C)) paint.push(C); ink.push(k); }
-  const all = used.concat(thread, paint), bs = thread.reduce((a, C) => a + (C.p.mat === 'cord' ? .5 + .5 * (C.p.strength || .4) : clamp(tqFibre(C.p) * (M(C).tough || .5) * 1.3, .1, 1)), 0) / thread.length, q = clamp(steady * (.4 + .6 * bs) * 1.15, .1, 1), v = { pcs: gs.pcs.map(c => c.cut ? c : Object.assign({}, c, { l: look[c.k] })), ink, st: gs.st };
-  return { used: all, p: { src: 'tool', mat: 'tool', kind: 'clothes', gm: v, over: used.some(C => C.p.mat === 'hide') ? 'hide' : 'mat', q, bind: gmLasts(v, q), binder: thread[0].p.mat, refs: [].concat(...all.map(C => tqRefs(C.p))), mass: +used.reduce((a, C) => a + C.p.mass, 0).toFixed(3), n: used.length, shape: 'whole', scars: [] } }; }
+  const all = used.concat(thread, paint), bs = thread.reduce((a, C) => a + (C.p.mat === 'cord' ? .5 + .5 * (C.p.strength || .4) : clamp(tqFibre(C.p) * (M(C).tough || .5) * 1.3, .1, 1)), 0) / thread.length, q = clamp(steady * (.4 + .6 * bs) * 1.15, .1, 1), v = { pcs: gs.pcs.map(c => c.cut ? c : Object.assign({}, c, { l: look[c.k] })), ink, st: gs.st }; if (gs.bag) { v.bag = 1; v.sl = (gs.sl || []).map(c => Object.assign({}, c, { l: look[c.k] })); }
+  return { used: all, p: { src: 'tool', mat: 'tool', kind: v.bag ? 'bag' : 'clothes', gm: v, over: used.some(C => C.p.mat === 'hide') ? 'hide' : 'mat', q, bind: gmLasts(v, q), binder: thread[0].p.mat, refs: [].concat(...all.map(C => tqRefs(C.p))), mass: +used.reduce((a, C) => a + C.p.mass, 0).toFixed(3), n: used.length, shape: 'whole', scars: [] } }; }
+// ---------------------------------------------------------------- a bag instead of clothes
+// Two sheets sewn round their edge hold something, and straps bring it onto the back. bag: 1, and sl: straps { k, l, m, pts }, open
+// lines from the bag over a shoulder and back to it. A strap that does not reach both times hangs loose and carries nothing.
+const GB = { wide: 5, reach: 10, long: 45, over: 124, kg: [14, 22, 28], sl: 4 }; // strap: cm wide, how near the bag its ends must come, how long and how high at least; kg one person takes with none, one, two straps
+const gbLen = l => l.pts.reduce((a, q, i) => a + (i ? Math.hypot(q[0] - l.pts[i - 1][0], q[1] - l.pts[i - 1][1]) : 0), 0);
+const gbNear = (v, q) => { for (let r = 0; r <= GB.reach; r += 5) for (let a = 0; a < 8; a++) if (gmAt(v, 2, q[0] + Math.cos(a * .785) * r, q[1] + Math.sin(a * .785) * r).length) return true; return false; };
+const gbHolds = (v, l) => gbLen(l) >= GB.long && Math.max(...l.pts.map(q => q[1])) >= GB.over && gbNear(v, l.pts[0]) && gbNear(v, l.pts[l.pts.length - 1]);
+function gbFacts(v) { let y0 = null, y1 = 0, area = 0, tough = 0, tn = 0; for (let y = 1; y < GM.h; y += 2) { let n = 0; for (let x = -79; x < 80; x += 2) { const a = gmAt(v, 1, x, y), c = gmAt(v, 2, x, y); if (a.length && c.length) { n++; tough += Math.max(...a.concat(c).map(q => GM_LOOK[q.l].tough)); tn++; } } if (!n) { if (y0 != null) break; continue; }
+    if (v.pcs.some(c => c.cut && [...Array(80)].some((_, i) => gmIn(c, i * 2 - 79, y) && [1, 2].some(s => (!c.s || c.s === s) && v.pcs.some(d => !d.cut && (!d.s || d.s === s) && gmIn(d, i * 2 - 79, y)) && !gmAt(v, s, i * 2 - 79, y).length)))) { if (y0 == null) y0 = y; break; } // through a hole everything above it falls out
+    if (y0 == null) y0 = y; y1 = y; area += n * 4; }
+  const h = y1 - (y0 || 0), w = h > 0 ? area / h : 0, a = Math.min(w, h), t = Math.max(w, h), L = a > 6 ? Math.max(0, a * a * a * (t / (Math.PI * a) - .142 * (1 - Math.pow(10, -t / a)))) / 1000 : 0; // two flat sheets closed at the edge, filled until they are round
+  const ok = (v.sl || []).filter(l => gbHolds(v, l)); return { L: +L.toFixed(1), straps: Math.min(2, ok.reduce((n, l) => n + (l.m ? 2 : 1), 0)), some: L >= 1, tough: tn ? tough / tn : 0, y0: y0 || 0, y1, w }; }
+const gbKg = (l, straps) => Math.min(GB.kg[straps || 0], LOAD.hands + l * BK.litre);
+const gbGood = p => { const F = gmFacts(p.gm); return { contain: Math.round(100 * F.L / (F.L + 6) * [.8, .95, 1][p.gm.st - 1] * (.6 + .4 * (p.q || .5)) * [.7, .9, 1][F.straps]) }; }; // small things slip out between wide stitches
 // ---------------------------------------------------------------- who wears what
 // the needles there are: a bench method that ends in one, or one that lies at camp
 const gmNeedle = b => Object.keys((b && b.designs) || {}).find(k => { const p = b.designs[k].piece; return p && p.shape === 'splinter' && p.holes > 0 && p.point >= .4; }) || null;
@@ -23807,7 +23861,7 @@ function drawPerson(g, p, t) {
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // the picture for this moment, and where its hands, shoulders and head are
-  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b, p) : null, hasBk = way === 'basket' || !way && !b.trek && v.bk && bkWay(b, v.bk) === 'basket', bkK = v.carry === 'trek' ? v.tbk : v.bk, hold = way === 'basket' ? bkHold(bkK) : null, what = v.carry === 'gather' && p.fetch, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : bkFood(b);
+  const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b, p) : null, hasBk = way === 'basket' || !way && !b.trek && v.bk && bkWay(b, v.bk) === 'basket', bkK = v.carry === 'trek' ? v.tbk : v.bk, sack = bkK && b.designs[bkK] && (way === 'sack' || way === 'bag' || !way && !b.trek) && (b.designs[bkK].piece || {}).gm, hold = way === 'basket' ? bkHold(bkK) : null, what = v.carry === 'gather' && p.fetch, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : bkFood(b);
   const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || way === 'bundle' || way === 'bag' || hold === 'arms' || hold === 'hip' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0;
   if (pose === 'walk' || pose === 'run') fr = (full ? 'hold' : 'walk') + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4;
   else if (pose === 'crouch') fr = 'benda'; else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
@@ -23817,7 +23871,9 @@ function drawPerson(g, p, t) {
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px + (sit ? s * .4 * d : 0), py, s * (sit ? 1 : .7), s * (sit ? .36 : .26), 0, 0, 7); g.fill();
   g.lineCap = 'round'; g.lineJoin = 'round'; const limb = (x1, y1, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
   const S = walkSheet(p, L), F = S.f[fr], q = s * 1.98 / BAKED_WALK.u, X = n => px + F[n] * q * d, Y = n => py + bob + F[n + 1] * q, fx2 = X(6), fy2 = Y(6), bx2 = X(8), by2 = Y(8), shX = X(10), shY = Y(10), hx = X(12), hy = Y(12);
+  const pack = pass => { if (sack && !sit && v.st !== 'work') gbWear(g, sack, shX, shY, s * .0121, 1.25, d, way ? 1 : .35, pass, 1.6); }; pack(0); // larger than life, as the baskets are
   if (S.im) { g.save(); g.translate(px, py + bob); g.scale(d * q, q); g.drawImage(S.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore(); }
+  pack(1); if (sack && v.st === 'work') gmPut(g, Object.assign({}, sack, { sl: [] }), px + s * 1.25 * d, py - s * .3, s * .016);
   if (L.ochre && z > 40) limb(hx + s * .02 * d, hy + s * .1, hx + s * .15 * d, hy + s * .12, Math.max(.8, s * .06), '#b3402a');
   if (p.str && z > 26) limb(hx - s * .12 * d, hy - s * .02, hx + s * .15 * d, hy - s * .02, Math.max(1, s * .09), p.col); // the paint of their people
   if (v.spear) strSpear(g, s, fx2, fy2, d, thr);
@@ -23828,7 +23884,7 @@ function drawPerson(g, p, t) {
   else if (way === 'hands' || way === 'bundle') { const x = (fx2 + bx2) / 2, y = (fy2 + by2) / 2 - s * .05, w = s * 1.9; // an armful held against the chest, tied round once there is cord
     if (what) g.drawImage(loadPic(what), x - w / 2, y - w * .55, w, w); else { g.fillStyle = ccol; g.beginPath(); g.ellipse(x, y, s * (way === 'bundle' ? .42 : .3), s * (way === 'bundle' ? .28 : .22), 0, 0, 7); g.fill(); }
     if (way === 'bundle') limb(x, y - s * .26, x + s * .04 * d, y + s * .24, Math.max(.8, s * .07), '#d9c38a'); }
-  else if (way === 'bag') bkPouch(g, (fx2 + bx2) / 2, (fy2 + by2) / 2, s, ccol);
+  else if (way === 'bag' && !sack) bkPouch(g, (fx2 + bx2) / 2, (fy2 + by2) / 2, s, ccol);
   else if (hold) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; // the very basket they own, full: nothing hangs on their back
     if (hold === 'head') bkDraw(g, bkK, X(12) - s * .04 * d, py + bob + F[5] * q + s * .2, s, 1, ccol); else if (hold === 'arms') bkDraw(g, bkK, (fx2 + bx2) / 2, (fy2 + by2) / 2 + H * .45, s, 1, ccol); else bkDraw(g, bkK, px + s * .52 * d, Y(8) + H * .7, s, 1, ccol, .1 * d); }
   else if (hasBk) { if (v.st === 'work') bkDraw(g, bkK, px + s * 1.25 * d, py + s * .12, s, .5, p.role === 'forage' ? bkFood(b) : '#8a6a3c'); else if (!sit) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; bkDraw(g, bkK, bx2 + s * .05 * d, by2 + H * .9, s, 0, null, .16 * d); } } // empty in one hand on the way out, on the ground beside them at work
@@ -25588,7 +25644,7 @@ function doingText(b, p) {
 }
 function carryText(b, p) { const v = p.v || {}; if (!v.carry) return p.role === 'child' ? 'pebbles and sticks' : 'nothing';
   const way = carryWay(b, p), what = v.carry === 'hunt' ? 'meat' : v.carry === 'fish' ? 'fish' : v.carry === 'gather' && p.fetch ? itemName(p.fetch).toLowerCase() : 'food';
-  return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : `${what}, in a ${way}`; }
+  return way === 'hands' ? `${what}, in ${pronoun(p, 'their')} arms` : way === 'bundle' ? `${what}, tied in a bundle` : way === 'sack' ? `${what}, in a bag on the back` : `${what}, in a ${way}`; }
 // ---- the card
 // ---- work areas (Banished-style): the player gives one person a job and a stretch of land of their own
 const AREA_VERB = { forage: 'Forage', gather: 'Gather materials', hunt: 'Hunt', fish: 'Fish' }, AREA_R = 4;
@@ -26331,7 +26387,7 @@ function tqKind(g, p, x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.lin
     curve(); g.strokeStyle = 'rgba(30,18,8,.55)'; g.lineWidth = w + 1.6; g.stroke(); g.strokeStyle = p.over === 'pole' ? '#8a6a42' : '#7b5a3a'; g.lineWidth = w; g.stroke(); g.strokeStyle = 'rgba(236,206,150,.45)'; g.lineWidth = 1.4; g.stroke();
     g.strokeStyle = bind; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-l, -d); g.lineTo(0, -d - pull); g.lineTo(l, -d); g.stroke(); g.lineWidth = 1.6; for (const s of [-1, 1]) for (const k of [0, 2.6]) { g.beginPath(); g.moveTo(s * (l - k) - 1, -d - 4 + k); g.lineTo(s * (l - k) + 1, -d + 3 + k); g.stroke(); }
     for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 3 - 1, d - w / 2); g.lineTo(k * 3 + 1, d + w / 2); g.stroke(); } g.restore(); return; } // a grip wound round the middle
-  if (p.kind === 'clothes') { gmPut(g, p.gm, 0, 0, GM_PX); g.restore(); return; }
+  if (p.kind === 'clothes' || p.kind === 'bag') { gmPut(g, p.gm, 0, 0, GM_PX); g.restore(); return; }
   if (p.kind === 'drum') { const b0 = g.createLinearGradient(-24, 0, 24, 0), clay = p.over === 'clay'; b0.addColorStop(0, clay ? '#a4623e' : '#b08e50'); b0.addColorStop(1, clay ? '#5e3220' : '#6c5228'); g.fillStyle = b0; g.beginPath(); g.moveTo(-22, -12); g.quadraticCurveTo(-26, 4, -15, 15); g.lineTo(15, 15); g.quadraticCurveTo(26, 4, 22, -12); g.closePath(); g.fill();
     g.fillStyle = '#9a6c44'; g.beginPath(); g.moveTo(-23, -13); for (let k = 0; k <= 8; k++) g.lineTo(-23 + k * 5.75, -3 + (k % 2) * 4); g.lineTo(23, -13); g.closePath(); g.fill(); g.strokeStyle = bind; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-23.5, -7); g.quadraticCurveTo(0, -1, 23.5, -7); g.stroke(); g.lineWidth = 1; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(-18 + k * 9, -4); g.lineTo(-14 + k * 7, 14); g.stroke(); }
     const hd = g.createRadialGradient(-5, -14, 2, 0, -13, 24); hd.addColorStop(0, '#f0dcb4'); hd.addColorStop(1, '#b98f60'); g.fillStyle = hd; g.beginPath(); g.ellipse(0, -13, 23.5, 5.5, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,36,18,.5)'; g.lineWidth = 1; g.stroke(); }
@@ -26849,6 +26905,7 @@ function gmPattern(l) { if (GM_PAT[l]) return GM_PAT[l]; const c = document.crea
 const gmPath = (g, pts, m, X = gmX, Y = gmY) => { g.beginPath(); pts.forEach((q, i) => i ? g.lineTo(X(m ? -q[0] : q[0]), Y(q[1])) : g.moveTo(X(m ? -q[0] : q[0]), Y(q[1]))); g.closePath(); };
 // one side of the clothes, flat: every piece with its edge sewn down, holes cut out, paint on top
 function gmSide(vs, side, far) { const c = document.createElement('canvas'); c.width = GT.w; c.height = GT.h; const g = c.getContext('2d', { willReadFrequently: true }); g.lineJoin = g.lineCap = 'round';
+  for (const v of vs) for (const l of v.sl || []) { const C = GM_COL[l.l] || GM_COL.skin; for (const m of l.m ? [0, 1] : [0]) for (const [c, w] of [[C[1], GB.wide + 1.4], [g.createPattern(gmPattern(l.l), 'repeat'), GB.wide]]) { g.strokeStyle = c; g.lineWidth = w * GT.k; g.beginPath(); l.pts.forEach((q, i) => g[i ? 'lineTo' : 'moveTo'](gmX(m ? -q[0] : q[0]), gmY(q[1]))); g.stroke(); } }
   for (const v of vs) for (const p of v.pcs) { if (p.s && p.s !== side) continue; const both = p.m ? [0, 1] : [0];
     if (p.cut) { g.globalCompositeOperation = 'destination-out'; for (const m of both) { gmPath(g, p.pts, m); g.fill(); } g.globalCompositeOperation = 'source-over'; continue; }
     const q = document.createElement('canvas'); q.width = GT.w; q.height = GT.h; const h = q.getContext('2d'), C = GM_COL[p.l] || GM_COL.skin; h.lineJoin = h.lineCap = 'round'; h.fillStyle = h.createPattern(gmPattern(p.l), 'repeat'); for (const m of both) { gmPath(h, p.pts, m); h.fill(); }
@@ -26860,7 +26917,7 @@ function gmSide(vs, side, far) { const c = document.createElement('canvas'); c.w
   g.globalCompositeOperation = 'source-atop'; for (const v of vs) for (const k of v.ink || []) { if (k.s && k.s !== side) continue; g.strokeStyle = GM_INK[k.c]; g.lineWidth = 6; for (const m of k.m ? [0, 1] : [0]) { g.beginPath(); k.pts.forEach((q, i) => i ? g.lineTo(gmX(m ? -q[0] : q[0]), gmY(q[1])) : g.moveTo(gmX(m ? -q[0] : q[0]), gmY(q[1]))); if (k.pts.length < 2) g.lineTo(gmX(m ? -k.pts[0][0] : k.pts[0][0]) + .5, gmY(k.pts[0][1])); g.stroke(); } }
   return c; }
 const GM_TEX = new Map();
-function gmTex(vs, far) { /* far: for the map, where stitches would only be specks */ const key = (far || '') + JSON.stringify(vs.map(v => [v.pcs, v.ink, v.st])); let T = GM_TEX.get(key); if (T) return T; if (GM_TEX.size > 40) GM_TEX.clear(); const f = gmSide(vs, 1, far), b = gmSide(vs, 2, far), px = c => c.getContext('2d').getImageData(0, 0, GT.w, GT.h).data; T = { f, b, fd: px(f), bd: px(b), robe: vs.some(v => gmFacts(v).robe) }; GM_TEX.set(key, T); return T; }
+function gmTex(vs, far) { /* far: for the map, where stitches would only be specks */ const key = (far || '') + JSON.stringify(vs.map(v => [v.pcs, v.ink, v.st, v.sl])); let T = GM_TEX.get(key); if (T) return T; if (GM_TEX.size > 40) GM_TEX.clear(); const f = gmSide(vs, 1, far), b = gmSide(vs, 2, far), px = c => c.getContext('2d').getImageData(0, 0, GT.w, GT.h).data; T = { f, b, fd: px(f), bd: px(b), robe: vs.some(v => gmFacts(v).robe) }; GM_TEX.set(key, T); return T; }
 // ---- laid over a baked body: suit is the grey picture, map tells where on the clothes each pixel lies
 function gmDye(suit, map, T) { const S = suit.data, M = map.data; for (let i = 0; i < S.length; i += 4) { const z = M[i + 2]; if (z < 64 || !S[i + 3]) { S[i + 3] = 0; continue; } const x = Math.min(GT.w - 1, Math.round(M[i] / 255 * GT.w)), y = clamp(Math.round((GM.h - M[i + 1] / 255 * 160) * GT.k), 0, GT.h - 1), t = z > 191 ? T.fd : T.bd, j = (y * GT.w + x) * 4; if (t[j + 3] < 110) { S[i + 3] = 0; continue; } // bare
     const l = (S[i] * .3 + S[i + 1] * .59 + S[i + 2] * .11) / 176, lit = .3 + .95 * l; S[i] = Math.min(255, t[j] * lit); S[i + 1] = Math.min(255, t[j + 1] * lit); S[i + 2] = Math.min(255, t[j + 2] * lit); } return suit; }
@@ -26886,27 +26943,29 @@ function gmStroke(g, gs, frac) { if (frac == null) { g.save(); g.globalAlpha = .
 // ---------------------------------------------------------------- the window
 const GU = { on: false, W: 400, H: 400, s: 2.28, cx: 200, gy: 386 }; // canvas size, px per cm, the middle and the ground
 const GM_SHOW = [[0, 128], [8, 136], [16, 141], [22, 136], [38, 116], [34, 109], [20, 118], [18, 92], [22, 62], [0, 60]]; // what the ghost hand cuts while nothing is there yet
-const gmMats = (b, t) => tqShelf(b, t).filter(k => gmStuff(b, k)), gmNow = () => ({ pcs: GU.pcs, ink: GU.ink, st: GU.st });
+const gmMats = (b, t) => tqShelf(b, t).filter(k => gmStuff(b, k)), gmNow = () => Object.assign(GU.bag ? { bag: 1, sl: GU.sl } : {}, { pcs: GU.pcs, ink: GU.ink, st: GU.st });
 function gmOpen(gs) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; const nd = gmNeedle(b); if (!nd) return toast('Sewing takes a needle with an eye. Nobody has made one yet.'); const L = gmMats(b, t); if (!L.length) return toast('Nobody has a hide or a woven mat to cut yet.'); if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i]; gs = gs || (st.g || []).find(q => q.k === 'garment') || null;
-  const c = q => JSON.parse(JSON.stringify(q)); Object.assign(GU, { on: true, t, i, nd, src: L.slice().sort((x, y) => tqHave(b, y) - tqHave(b, x))[0], pcs: gs ? c(gs.pcs) : [], ink: gs ? c(gs.ink || []) : [], st: gs ? gs.st : 2, side: 1, both: 1, mir: 1, tool: 'cut', sel: -1, yaw: .45, raw: null, drag: null, spin: true, last: 0, was: [], dirty: true, turned: true, ver: 0, fr: {} }); $('toast').style.display = 'none'; $('gm').classList.add('on'); gmBar(); requestAnimationFrame(gmFrame); }
+  const c = q => JSON.parse(JSON.stringify(q)); Object.assign(GU, { on: true, t, i, nd, src: L.slice().sort((x, y) => tqHave(b, y) - tqHave(b, x))[0], pcs: gs ? c(gs.pcs) : [], ink: gs ? c(gs.ink || []) : [], bag: gs && gs.bag ? 1 : 0, sl: gs ? c(gs.sl || []) : [], st: gs ? gs.st : 2, side: gs && gs.bag ? 2 : 1, both: 1, mir: 1, tool: 'cut', sel: -1, yaw: .45, raw: null, drag: null, spin: true, last: 0, was: [], dirty: true, turned: true, ver: 0, fr: {} }); $('toast').style.display = 'none'; $('gm').classList.add('on'); gmBar(); requestAnimationFrame(gmFrame); }
 function gmClose() { GU.on = false; $('gm').classList.remove('on'); }
-const gmKeep = () => { GU.was.push(JSON.stringify([GU.pcs, GU.ink])); if (GU.was.length > 40) GU.was.shift(); };
+const gmKeep = () => { GU.was.push(JSON.stringify([GU.pcs, GU.ink, GU.sl, GU.bag])); if (GU.was.length > 40) GU.was.shift(); };
 function gmSig() { GU.fr = {}; GU.dirty = GU.turned = true; gmBar(); }
 const gmPen = (g, c = '#efe6d0', w = 2.5) => { g.strokeStyle = c; g.lineWidth = w; };
 function gmBar() { const b = R.band, F = gmFacts(gmNow()), ok = GU.pcs.some(c => !c.cut) && gmFits(F), sel = GU.pcs[GU.sel];
+  const K = $('gmKind'); K.innerHTML = ''; for (const n of [0, 1]) vsBtn(K, GU.bag === n, n ? 'sew a bag, with or without straps' : 'sew clothes', g => gmFit(g, n ? GB_ICON : gmPlainIcon, 18, 18, 30), () => { if (GU.bag === n) return; gmKeep(); GU.pcs = []; GU.ink = []; GU.sl = []; GU.sel = -1; gmKind(n); gmSig(); });
   const M = $('gmMat'); M.innerHTML = ''; for (const k of gmMats(b, GU.t)) { const x = document.createElement('button'), l = gmStuff(b, k), on = GU.tool === 'cut' && (sel && !sel.cut ? sel.k === k : GU.src === k); x.className = on ? 'on' : ''; x.title = itemName(k); x.setAttribute('aria-label', itemName(k)); x.appendChild(iconCanvas(k, 40)); x.onclick = () => { GU.src = k; GU.tool = 'cut'; if (sel && !sel.cut) { gmKeep(); sel.k = k; sel.l = l; } gmSig(); }; M.appendChild(x); }
   const S = $('gmHand'); S.innerHTML = ''; const tool = (k, say, draw) => vsBtn(S, GU.tool === k, say, draw, () => { GU.tool = k; if (k !== 'cut') GU.sel = -1; gmSig(); });
+  if (GU.bag) tool('strap', 'sew on a strap: from the bag over a shoulder and back to the bag', g => { gmPen(g, '#dcb380', 5); g.beginPath(); g.moveTo(9, 26); g.bezierCurveTo(6, 2, 30, 2, 27, 26); g.stroke(); gmPen(g, '#8a5c38', 1.2); g.stroke(); });
   tool('hole', 'cut a hole or trim an edge', g => { gmPen(g, '#d8d2c4', 2.2); g.beginPath(); g.moveTo(8, 6); g.lineTo(23, 25); g.moveTo(28, 6); g.lineTo(13, 25); g.stroke(); gmPen(g, '#c4452c', 2.4); for (const x of [10, 26]) { g.beginPath(); g.arc(x, 28, 4, 0, 7); g.stroke(); } });
   if (b.finds.ochre) tool('f:ochre', 'paint with red ochre', g => { gmPen(g, '#c4452c', 5); g.beginPath(); for (let i = 0; i <= 4; i++) g[i ? 'lineTo' : 'moveTo'](7 + i * 5.5, i % 2 ? 11 : 25); g.stroke(); });
   if (matFound(b, 'charcoal')) tool('charcoal', 'paint with charcoal', g => { g.fillStyle = '#cfc3a6'; g.beginPath(); g.arc(18, 18, 15, 0, 7); g.fill(); gmPen(g, '#0c0b0a', 5); g.beginPath(); for (let i = 0; i <= 4; i++) g[i ? 'lineTo' : 'moveTo'](7 + i * 5.5, i % 2 ? 11 : 25); g.stroke(); });
   const man = (g, x, s, c, back) => { g.fillStyle = c; g.beginPath(); g.arc(x, 8, 4 * s, 0, 7); g.fill(); g.beginPath(); g.roundRect(x - 5 * s, 13, 10 * s, 18, 4); g.fill(); if (!back) { g.fillStyle = '#1b221e'; for (const d of [-1.5, 1.5]) { g.beginPath(); g.arc(x + d, 8, .9, 0, 7); g.fill(); } } };
-  vsBtn(S, false, GU.side === 1 ? 'see the back' : 'see the front', g => { man(g, 18, 1, '#d9a878', GU.side === 1); gmPen(g, '#f2a43a', 2); g.beginPath(); g.ellipse(18, 22, 14, 4.5, 0, .5, 3.9); g.stroke(); g.fillStyle = '#f2a43a'; g.beginPath(); g.moveTo(4, 15); g.lineTo(11, 18); g.lineTo(5, 23); g.fill(); }, () => { GU.side = 3 - GU.side; GU.yaw = GU.side === 1 ? 0 : Math.PI; GU.spin = false; GU.sel = -1; gmSig(); });
-  vsBtn(S, !!GU.both, GU.both ? 'cut for the front and the back' : 'cut for this side only', g => { if (GU.both) man(g, 13, .9, '#9c6c3e', 1); man(g, GU.both ? 23 : 18, .9, '#dcb380', GU.side === 2 && !GU.both); }, () => { GU.both = 1 - GU.both; if (sel) { gmKeep(); sel.s = GU.both ? 0 : GU.side; } gmSig(); });
+  if (!GU.bag) vsBtn(S, false, GU.side === 1 ? 'see the back' : 'see the front', g => { man(g, 18, 1, '#d9a878', GU.side === 1); gmPen(g, '#f2a43a', 2); g.beginPath(); g.ellipse(18, 22, 14, 4.5, 0, .5, 3.9); g.stroke(); g.fillStyle = '#f2a43a'; g.beginPath(); g.moveTo(4, 15); g.lineTo(11, 18); g.lineTo(5, 23); g.fill(); }, () => { GU.side = 3 - GU.side; GU.yaw = GU.side === 1 ? 0 : Math.PI; GU.spin = false; GU.sel = -1; gmSig(); });
+  if (!GU.bag) vsBtn(S, !!GU.both, GU.both ? 'cut for the front and the back' : 'cut for this side only', g => { if (GU.both) man(g, 13, .9, '#9c6c3e', 1); man(g, GU.both ? 23 : 18, .9, '#dcb380', GU.side === 2 && !GU.both); }, () => { GU.both = 1 - GU.both; if (sel) { gmKeep(); sel.s = GU.both ? 0 : GU.side; } gmSig(); });
   vsBtn(S, !!GU.mir, GU.mir ? 'the same left and right' : 'only where it is drawn', g => { gmPen(g, '#7d8a7f', 1.5); g.setLineDash([2, 3]); g.beginPath(); g.moveTo(18, 4); g.lineTo(18, 32); g.stroke(); g.setLineDash([]); for (const d of GU.mir ? [-1, 1] : [1]) { g.fillStyle = '#dcb380'; g.beginPath(); g.moveTo(18 + d * 3, 8); g.lineTo(18 + d * 13, 13); g.lineTo(18 + d * 10, 28); g.lineTo(18 + d * 3, 28); g.fill(); } }, () => { GU.mir = 1 - GU.mir; if (sel) { gmKeep(); sel.m = GU.mir; } gmSig(); });
-  vsBtn(S, false, 'take this piece away', g => { gmPen(g, '#e0a080', 2.4); g.beginPath(); g.moveTo(8, 11); g.lineTo(28, 11); g.moveTo(14, 11); g.lineTo(15, 7); g.lineTo(21, 7); g.lineTo(22, 11); g.moveTo(11, 11); g.lineTo(13, 30); g.lineTo(23, 30); g.lineTo(25, 11); g.stroke(); }, () => { gmKeep(); GU.pcs.splice(GU.sel, 1); GU.sel = -1; gmSig(); }, !sel);
-  vsBtn(S, false, 'take back the last thing you did', g => { gmPen(g); g.beginPath(); g.moveTo(9, 14); g.lineTo(22, 14); g.arc(22, 20, 6, -1.57, 1.57); g.lineTo(13, 26); g.moveTo(14, 9); g.lineTo(9, 14); g.lineTo(14, 19); g.stroke(); }, () => { const w = JSON.parse(GU.was.pop()); GU.pcs = w[0]; GU.ink = w[1]; GU.sel = -1; gmSig(); }, !GU.was.length);
+  vsBtn(S, false, 'take this piece away', g => { gmPen(g, '#e0a080', 2.4); g.beginPath(); g.moveTo(8, 11); g.lineTo(28, 11); g.moveTo(14, 11); g.lineTo(15, 7); g.lineTo(21, 7); g.lineTo(22, 11); g.moveTo(11, 11); g.lineTo(13, 30); g.lineTo(23, 30); g.lineTo(25, 11); g.stroke(); }, () => { gmKeep(); if (sel) GU.pcs.splice(GU.sel, 1); else GU.sl.pop(); GU.sel = -1; gmSig(); }, !sel && !(GU.tool === 'strap' && GU.sl.length));
+  vsBtn(S, false, 'take back the last thing you did', g => { gmPen(g); g.beginPath(); g.moveTo(9, 14); g.lineTo(22, 14); g.arc(22, 20, 6, -1.57, 1.57); g.lineTo(13, 26); g.moveTo(14, 9); g.lineTo(9, 14); g.lineTo(14, 19); g.stroke(); }, () => { const w = JSON.parse(GU.was.pop()); GU.pcs = w[0]; GU.ink = w[1]; GU.sl = w[2]; if (GU.bag !== w[3]) gmKind(w[3]); GU.sel = -1; gmSig(); }, !GU.was.length);
   const N = $('gmSt'); N.innerHTML = ''; for (const n of [1, 2, 3]) vsBtn(N, GU.st === n, ['wide stitches: quick, but the wind comes in', 'even stitches', 'close stitches: warmer and stronger, and more thread'][n - 1], g => { gmPen(g, '#8a5c38', 2); g.beginPath(); g.moveTo(3, 18); g.lineTo(33, 18); g.stroke(); gmPen(g, '#efe0b8', 2.2); const k = [2, 4, 7][n - 1]; for (let i = 0; i < k; i++) { const x = 6 + 24 * (i + .5) / k; g.beginPath(); g.moveTo(x - 1.5, 12); g.lineTo(x + 1.5, 24); g.stroke(); } }, () => { GU.st = n; gmSig(); });
-  const G = $('gmGood'); G.innerHTML = ''; if (GU.pcs.length) { const w = gmGood({ gm: gmNow(), q: .9 }).wear, l = Math.round(100 * gmLasts(gmNow(), .9)); for (const [val, word, draw] of [[w, 'keeps warm', g => tqFlame(g, 26, 44, .95)], [l, 'lasts', g => g.drawImage(symCanvas('needle', 52), 0, 0, 52, 52)]]) { const r = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 52; c.style.width = c.style.height = '26px'; draw(c.getContext('2d')); r.className = 'tqbar'; r.title = word; r.appendChild(c); r.insertAdjacentHTML('beforeend', `<span class="vsb"><i style="width:${ok ? val : 0}%"></i></span>`); G.appendChild(r); }
+  const G = $('gmGood'); G.innerHTML = ''; if (GU.pcs.length) { const w = GU.bag ? Math.round(100 * gbKg(F.L, F.straps) / GB.kg[2]) : gmGood({ gm: gmNow(), q: .9 }).wear, l = Math.round(100 * gmLasts(gmNow(), .9)); for (const [val, word, draw] of [GU.bag ? [w, 'how much one person carries with it', g => { g.lineCap = 'round'; drawSym(g, 'carry', 52); }] : [w, 'keeps warm', g => tqFlame(g, 26, 44, .95)], [l, 'lasts', g => g.drawImage(symCanvas('needle', 52), 0, 0, 52, 52)]]) { const r = document.createElement('div'), c = document.createElement('canvas'); c.width = c.height = 52; c.style.width = c.style.height = '26px'; draw(c.getContext('2d')); r.className = 'tqbar'; r.title = word; r.appendChild(c); r.insertAdjacentHTML('beforeend', `<span class="vsb"><i style="width:${ok ? val : 0}%"></i></span>`); G.appendChild(r); }
     const o = document.createElement('div'); o.className = 'gmneed' + (ok || !F.sheets ? '' : ' vswarn'); o.title = ok ? 'what one of these takes' : 'too much for one piece of clothing'; for (const k in F.need) { o.appendChild(iconCanvas(k, 30)); o.insertAdjacentHTML('beforeend', `<b>${F.need[k]}</b>`); } o.appendChild(iconCanvas(gmThread(b), 30)); o.insertAdjacentHTML('beforeend', `<b>${F.thread}</b>`); if (F.sheets) G.appendChild(o); }
   $('gmOk').disabled = !ok; }
 // what the seams are sewn with: sinew before anything else
@@ -26920,26 +26979,40 @@ function gmDrawFlat(g, now) { const { W, H, s, cx, gy } = GU, f = GU.side === 1 
   const p = GU.pcs[GU.sel]; if (p) { g.strokeStyle = '#f0c870'; g.lineWidth = 2; g.setLineDash([6, 4]); for (const m of p.m ? [0, 1] : [0]) { gmPath(g, p.pts, m, X, Y); g.stroke(); } g.setLineDash([]); for (let i = 0; i < p.pts.length; i += 3) { g.fillStyle = 'rgba(255,240,205,.9)'; g.strokeStyle = 'rgba(20,14,8,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(X(p.pts[i][0]), Y(p.pts[i][1]), 4.5, 0, 7); g.fill(); g.stroke(); } }
   const line = (P, m, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(X(m * q[0]), Y(q[1])) : g.moveTo(X(m * q[0]), Y(q[1]))); g.stroke(); };
   if (GU.raw && GU.raw.length > 1) { const c = GU.tool === 'hole' ? '#ff8a5c' : '#f0c870'; line(GU.raw, 1, c, 3.5); if (GU.mir) line(GU.raw, -1, c === '#f0c870' ? 'rgba(240,200,112,.4)' : 'rgba(255,138,92,.4)', 2.5); return; }
-  if (!GU.pcs.length) { const u = matchMedia('(prefers-reduced-motion:reduce)').matches ? .8 : (now % 4200) / 4200, P = GM_SHOW.concat([GM_SHOW[0]]), x = clamp(u / .65, 0, 1) * (P.length - 1), n = Math.floor(x), e = n >= P.length - 1 ? P[P.length - 1] : [0, 1].map(c => P[n][c] + (P[n + 1][c] - P[n][c]) * (x - n)), Q = P.slice(0, n + 1).concat([e]).map(q => [-f * q[0], q[1]]); g.save(); g.globalAlpha = u > .88 ? (1 - u) / .12 : 1; line(Q, 1, 'rgba(240,200,112,.8)', 4); line(Q, -1, 'rgba(240,200,112,.4)', 3); const h = Q[Q.length - 1]; tqHand(g, X(h[0]) + 6, Y(h[1]) + 16, 1.7, 'rgba(255,244,216,.95)'); g.restore(); } }
+  const wait = GU.bag && GU.pcs.length && !GU.sl.length && GU.tool === 'strap', bb = wait && gmBox(gmNow()); if (!GU.pcs.length || wait) { const u = matchMedia('(prefers-reduced-motion:reduce)').matches ? .8 : (now % 4200) / 4200, P = wait ? [[9, bb.y1 - 2], [10, 134], [17, 138], [25, 126], [24, 108], [Math.max(8, bb.x - 3), bb.y0 + 9]] : (GU.bag ? GB_SHOW : GM_SHOW).concat([(GU.bag ? GB_SHOW : GM_SHOW)[0]]), x = clamp(u / .65, 0, 1) * (P.length - 1), n = Math.floor(x), e = n >= P.length - 1 ? P[P.length - 1] : [0, 1].map(c => P[n][c] + (P[n + 1][c] - P[n][c]) * (x - n)), Q = P.slice(0, n + 1).concat([e]).map(q => [-f * q[0], q[1]]); g.save(); g.globalAlpha = u > .88 ? (1 - u) / .12 : 1; line(Q, 1, 'rgba(240,200,112,.8)', 4); line(Q, -1, 'rgba(240,200,112,.4)', 3); const h = Q[Q.length - 1]; tqHand(g, X(h[0]) + 6, Y(h[1]) + 16, 1.7, 'rgba(255,244,216,.95)'); g.restore(); } }
+// ---- a bag on somebody's back. th: which way they face, 0 to the viewer, a quarter turn to the right; c: px per cm; x, y: between their shoulders
+const GB_SPIN = 1, GB_SHOW = [[0, 120], [15, 120], [18, 112], [19, 88], [15, 78], [0, 77]], GB_ICON = { bag: 1, st: 2, ink: [], pcs: [{ k: 'hide', l: 'skin', s: 0, m: 1, pts: GB_SHOW }], sl: [{ k: 'hide', l: 'smoke', m: 1, pts: [[8, 116], [9, 132], [16, 137], [25, 126], [25, 105], [17, 88]] }] };
+const gbStrap = raw => { const L = raw.filter((q, i) => !i || Math.hypot(q[0] - raw[i - 1][0], q[1] - raw[i - 1][1]) > 1); if (L.length < 3) return null; const n = clamp(Math.round(gbLen({ pts: L }) / 6), 3, 20), d = [0]; for (let i = 1; i < L.length; i++) d.push(d[i - 1] + Math.hypot(L[i][0] - L[i - 1][0], L[i][1] - L[i - 1][1])); let i = 1; return Array.from({ length: n + 1 }, (_, k) => { const s = d[d.length - 1] * k / n; while (i < L.length - 1 && d[i] < s) i++; const u = clamp((s - d[i - 1]) / ((d[i] - d[i - 1]) || 1), 0, 1); return [0, 1].map(c => +(L[i - 1][c] + (L[i][c] - L[i - 1][c]) * u).toFixed(1)); }); };
+const GB_PIC = new Map(); // the bag alone, bulging: lit in the middle, dark towards the edges
+function gbPic(v) { const key = JSON.stringify([v.pcs, v.ink, v.st]); let P = GB_PIC.get(key); if (P) return P; if (GB_PIC.size > 30) GB_PIC.clear(); const u = { pcs: v.pcs, ink: v.ink, st: v.st }, B = gmBox(u), T = gmTex([u], 'worn'), c = document.createElement('canvas'), w = c.width = Math.ceil((B.x * 2 + 4) * GT.k), h = c.height = Math.ceil((B.y1 - B.y0 + 4) * GT.k), g = c.getContext('2d'); g.drawImage(T.b, -gmX(-B.x - 2), -gmY(B.y1 + 2)); g.globalCompositeOperation = 'source-atop';
+  for (const [x1, y1, S] of [[w, 0, [[0, .42], [.3, 0], [.7, 0], [1, .42]]], [0, h, [[0, .05], [.5, 0], [1, .5]]]]) { const q = g.createLinearGradient(0, 0, x1, y1); for (const [o, a] of S) q.addColorStop(o, `rgba(25,14,6,${a})`); g.fillStyle = q; g.fillRect(0, 0, w, h); } P = { c, B }; GB_PIC.set(key, P); return P; }
+// pass 0: what lies behind the body, pass 1: what lies before it. full: 0..1, big: drawn that much larger than life
+function gbWear(g, v, x, y, c, th, d, full, pass, big) { const F = gmFacts(v), P = gbPic(v), B = P.B, co = Math.cos(th), si = Math.sin(th), w = B.x * 2, h = B.y1 - B.y0, dep = w * .6 * (.55 + .45 * full), arms = !F.straps, z = arms ? 13 + dep / 2 : -(9 + dep * big / 2), before = z * co > 0 && Math.abs(co) > .2 || arms && si > .2, X = (a, b) => a * co + b * si, Y = q => -(q - 137), top = arms ? 118 : B.y1; g.save(); g.translate(x, y); g.scale(c * d, c); g.lineCap = g.lineJoin = 'round';
+  if ((pass === 1) === before) { const W = (Math.abs(co) * w + Math.abs(si) * dep) * big; g.drawImage(P.c, X(0, z) - W / 2, Y(top), W, h * big); }
+  for (const l of v.sl || []) if (gbHolds(v, l)) for (const m of l.m ? [1, -1] : [1]) { const a = l.pts[0], e = l.pts[l.pts.length - 1], up = l.pts.reduce((p, q) => q[1] > p[1] ? q : p), hi = Math.abs(a[1]) > Math.abs(e[1]) ? a : e, lo = hi === a ? e : a, sx = clamp(up[0], -15, 15) * m, C = GM_COL[l.l] || GM_COL.skin, L = [[hi[0] * m, Math.min(hi[1], 126), -11], [sx, 131, -6], [sx, 132.5, 1], [sx, 129, 7], [sx * 1.05, 118, 10.5], [sx * .6 + lo[0] * m * .5, (120 + lo[1]) / 2 + 2, 10], [lo[0] * m > 0 ? 17 : -17, (112 + lo[1] * 2) / 3 + 2, 0], [lo[0] * m, lo[1], -11]];
+    const N = []; for (let i = 0; i < L.length - 1; i++) for (let u = 0; u < 4; u++) { const A = [L[Math.max(0, i - 1)], L[i], L[i + 1], L[Math.min(L.length - 1, i + 2)]], t = u / 4; N.push([0, 1, 2].map(c => .5 * (2 * A[1][c] + (A[2][c] - A[0][c]) * t + (2 * A[0][c] - 5 * A[1][c] + 4 * A[2][c] - A[3][c]) * t * t + (3 * A[1][c] - A[0][c] - 3 * A[2][c] + A[3][c]) * t * t * t))); } N.push(L[L.length - 1]); // bent softly
+    for (const [ci, wf] of [[1, .95], [0, .62]]) for (let i = 1; i < N.length; i++) { const p = N[i - 1], q = N[i], dp = ((p[2] + q[2]) * co - (p[0] + q[0]) * si) / 2; if ((pass === 1) !== dp > 0) continue; g.strokeStyle = C[ci]; g.lineWidth = GB.wide * wf * (big > 1 ? 1.15 : 1); g.beginPath(); g.moveTo(X(p[0], p[2]), Y(p[1])); g.lineTo(X(q[0], q[2]), Y(q[1])); g.stroke(); } }
+  g.restore(); }
+const gmKind = n => { GU.bag = n; GU.side = n ? 2 : 1; GU.both = 1; GU.tool = 'cut'; GU.yaw = n ? 2.6 : .45; };
 // ---- the right picture: somebody wears it and turns round
 const gmTurnN = 16;
-function gmTurnPic(i, then) { const n = 'turn' + i, T = GU.pcs.length ? gmTex([gmNow()], 'worn') : null, A = BAKED_WALK.t.m2_loin, B = BAKED_WALK.t[T && T.robe ? 'm2_robe' : 'm2_gar'], key = n; if (GU.fr[key]) return GU.fr[key]; const au = gmImg(A.u, then), iu = gmImg(B.u, then), mu = gmImg(B.m, then); if (![A.u, B.u, B.m].every(u => GM_IMG.get(u).ok)) return null;
+function gmTurnPic(i, then) { const n = 'turn' + i, T = GU.pcs.length && !GU.bag ? gmTex([gmNow()], 'worn') : null, A = BAKED_WALK.t.m2_loin, B = BAKED_WALK.t[T && T.robe ? 'm2_robe' : 'm2_gar'], key = n; if (GU.fr[key]) return GU.fr[key]; const au = gmImg(A.u, then), iu = gmImg(B.u, then), mu = gmImg(B.m, then); if (![A.u, B.u, B.m].every(u => GM_IMG.get(u).ok)) return null;
   const a = A.f[n], q = B.f[n], x0 = Math.min(a[4], q[4]), y0 = Math.min(a[5], q[5]), w = Math.ceil(Math.max(a[4] + a[2], q[4] + q[2]) - x0) + 1, h = Math.ceil(Math.max(a[5] + a[3], q[5] + q[3]) - y0) + 1, c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); g.drawImage(au, a[0], a[1], a[2], a[3], a[4] - x0, a[5] - y0, a[2], a[3]); let map = null;
   if (T) { const px = im => { const c2 = document.createElement('canvas'); c2.width = q[2]; c2.height = q[3]; const k = c2.getContext('2d', { willReadFrequently: true }); k.drawImage(im, q[0], q[1], q[2], q[3], 0, 0, q[2], q[3]); return k; }, S = px(iu); map = px(mu).getImageData(0, 0, q[2], q[3]); S.putImageData(gmDye(S.getImageData(0, 0, q[2], q[3]), map, T), 0, 0); g.drawImage(S.canvas, q[4] - x0, q[5] - y0); }
   return GU.fr[key] = { c, x0, y0, map, mx: q[4], my: q[5], mw: q[2], mh: q[3] }; }
 const gmTurnS = 1.1, gmFrameNo = () => ((Math.round(GU.yaw / 6.28318 * gmTurnN) % gmTurnN) + gmTurnN) % gmTurnN;
-function gmDrawTurn(g) { const { W, H } = GU, bg = g.createRadialGradient(W * .42, H * .4, 20, W / 2, H / 2, W * .75); bg.addColorStop(0, '#46504a'); bg.addColorStop(1, '#1b221e'); g.fillStyle = bg; g.fillRect(0, 0, W, H); const P = gmTurnPic(gmFrameNo(), () => { GU.turned = true; }); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W / 2, H - 22, 76, 17, 0, 0, 7); g.fill(); if (!P) return; g.imageSmoothingQuality = 'high'; g.drawImage(P.c, W / 2 + P.x0 * gmTurnS, H - 24 + P.y0 * gmTurnS, P.c.width * gmTurnS, P.c.height * gmTurnS); GU.pic = P; }
+function gmDrawTurn(g) { const { W, H } = GU, bg = g.createRadialGradient(W * .42, H * .4, 20, W / 2, H / 2, W * .75); bg.addColorStop(0, '#46504a'); bg.addColorStop(1, '#1b221e'); g.fillStyle = bg; g.fillRect(0, 0, W, H); const P = gmTurnPic(gmFrameNo(), () => { GU.turned = true; }); g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.ellipse(W / 2, H - 22, 76, 17, 0, 0, 7); g.fill(); if (!P) return; const bag = pass => { if (GU.bag && GU.pcs.length) gbWear(g, gmNow(), W / 2, H - 24 - 137 * 1.95, 1.95, gmFrameNo() / gmTurnN * 6.28318 * GB_SPIN, 1, 1, pass, 1); }; bag(0); g.imageSmoothingQuality = 'high'; g.drawImage(P.c, W / 2 + P.x0 * gmTurnS, H - 24 + P.y0 * gmTurnS, P.c.width * gmTurnS, P.c.height * gmTurnS); bag(1); GU.pic = P; }
 // which spot of the clothes lies under the hand: [x, y, side], or null
 function gmPick(x, y) { const P = GU.pic; if (!P || !P.map) return null; const i = Math.round((x - GU.W / 2) / gmTurnS - P.mx), j = Math.round((y - GU.H + 24) / gmTurnS - P.my); if (i < 0 || j < 0 || i >= P.mw || j >= P.mh) return null; const k = (j * P.mw + i) * 4, M = P.map.data; return M[k + 2] < 64 ? null : [M[k] / 255 * 160 - 80, M[k + 1] / 255 * 160, M[k + 2] > 191 ? 1 : 2]; }
 function gmFrame(now) { if (!GU.on || !$('tq').classList.contains('on')) return gmClose(); requestAnimationFrame(gmFrame); const dt = Math.min(60, now - (GU.last || now)); GU.last = now; const was = gmFrameNo(); if (GU.spin && GU.pcs.length && !GU.drag && !matchMedia('(prefers-reduced-motion:reduce)').matches) GU.yaw += dt * .0006; if (gmFrameNo() !== was) GU.turned = true;
-  const k = Math.min(2, devicePixelRatio || 1), on = id => { const cv = $(id); if (cv.width !== GU.W * k) { cv.width = GU.W * k; cv.height = GU.H * k; GU.dirty = GU.turned = true; } const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return g; }, a = on('gmFlat'), c = on('gmTurn'); if (GU.dirty || !GU.pcs.length) gmDrawFlat(a, now); if (GU.turned) gmDrawTurn(c); GU.dirty = GU.turned = false; }
+  const k = Math.min(2, devicePixelRatio || 1), on = id => { const cv = $(id); if (cv.width !== GU.W * k) { cv.width = GU.W * k; cv.height = GU.H * k; GU.dirty = GU.turned = true; } const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); return g; }, a = on('gmFlat'), c = on('gmTurn'); if (GU.dirty || !GU.pcs.length || GU.bag && GU.tool === 'strap' && !GU.sl.length) gmDrawFlat(a, now); if (GU.turned) gmDrawTurn(c); GU.dirty = GU.turned = false; }
 function gmInit() { const L = $('gmFlat'), T = $('gmTurn'), at = (cv, e) => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * GU.W / r.width, (e.clientY - r.top) * GU.H / r.height]; }, cm = q => [clamp((q[0] - GU.cx) / GU.s * (GU.side === 1 ? -1 : 1), -79, 79), clamp((GU.gy - q[1]) / GU.s, 0, GM.h)], rnd = q => [+q[0].toFixed(1), +q[1].toFixed(1)], paint = () => GM_INK[GU.tool];
   // near the edge of a piece: pull at it; anywhere else: draw round a new one; a short tap picks a piece
   const edge = q => { let best = null, bd = 5; const try1 = i => { const p = GU.pcs[i]; if (!p || p.s && p.s !== GU.side) return; for (const m of p.m ? [1, -1] : [1]) p.pts.forEach((w, j) => { const d = Math.hypot(q[0] * m - w[0], q[1] - w[1]); if (d < bd) { bd = d; best = { i, j, m }; } }); }; try1(GU.sel); return best; };
   const inkOn = (q, s) => { if (GU.ink.length >= GM.inks) return null; gmKeep(); const k = { c: GU.tool, s: GU.both ? 0 : s, m: GU.mir, pts: [rnd(q)] }; GU.ink.push(k); return k; }, inkTo = (k, q) => { const l = k.pts[k.pts.length - 1]; if (k.pts.length >= GM.inkPts || Math.hypot(q[0] - l[0], q[1] - l[1]) < 2) return; k.pts.push(rnd(q)); GU.fr = {}; GU.dirty = GU.turned = true; };
   L.addEventListener('pointerdown', e => { if (e.button) return; tqCap(L, e); const q = cm(at(L, e)); if (paint()) { const k = GU.pcs.length ? inkOn(q, GU.side) : null; if (k) GU.drag = { k }; return; } const h = GU.sel >= 0 && GU.tool === 'cut' ? edge(q) : null; if (h) { gmKeep(); GU.drag = { pull: h, q0: q, was: GU.pcs[h.i].pts.map(w => w.slice()) }; return; } GU.raw = [q]; GU.drag = { line: 1 }; GU.dirty = true; });
   L.addEventListener('pointermove', e => { const D = GU.drag; if (!D) return; const q = cm(at(L, e)); if (D.k) return inkTo(D.k, q); if (D.line) GU.raw.push(q); else if (D.pull) { const h = D.pull, n = D.was.length, p = GU.pcs[h.i]; p.pts = D.was.map((w, i) => { const d = Math.min(Math.abs(i - h.j), n - Math.abs(i - h.j)), k = Math.exp(-((d / 1.8) ** 2)); return [w[0] === 0 && p.m ? 0 : +clamp(w[0] + (q[0] - D.q0[0]) * h.m * k, -79, 79).toFixed(1), +clamp(w[1] + (q[1] - D.q0[1]) * k, 0, GM.h).toFixed(1)]; }); GU.fr = {}; GU.turned = true; } GU.dirty = true; });
-  const up = () => { const D = GU.drag; if (!D) return; GU.drag = null; if (D.line) { const raw = GU.raw; GU.raw = null; const w = Math.max(...raw.map(q => Math.hypot(q[0] - raw[0][0], q[1] - raw[0][1]))); if (w < 4) { GU.sel = -1; for (let i = GU.pcs.length - 1; i >= 0; i--) { const p = GU.pcs[i]; if ((!p.s || p.s === GU.side) && gmIn(p, ...raw[0])) { GU.sel = i; GU.both = p.s ? 0 : 1; GU.mir = p.m; GU.tool = 'cut'; break; } } } else { const P = GU.pcs.length < GM.pcs && gmLine(raw, GU.mir); if (P) { const hole = GU.tool === 'hole'; if (!hole || GU.pcs.length) { gmKeep(); GU.pcs.push(Object.assign({ k: GU.src, l: gmStuff(R.band, GU.src), s: GU.both ? 0 : GU.side, m: GU.mir, pts: P }, hole ? { cut: 1 } : {})); GU.sel = -1; } } } } gmSig(); }; L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
+  const up = () => { const D = GU.drag; if (!D) return; GU.drag = null; if (D.line) { const raw = GU.raw; GU.raw = null; const w = Math.max(...raw.map(q => Math.hypot(q[0] - raw[0][0], q[1] - raw[0][1]))); if (w < 4) { GU.sel = -1; for (let i = GU.pcs.length - 1; i >= 0; i--) { const p = GU.pcs[i]; if ((!p.s || p.s === GU.side) && gmIn(p, ...raw[0])) { GU.sel = i; GU.both = p.s ? 0 : 1; GU.mir = p.m; GU.tool = 'cut'; break; } } } else if (GU.tool === 'strap') { const l = GU.pcs.length && GU.sl.length < GB.sl && gbStrap(raw); if (l) { gmKeep(); GU.sl.push({ k: GU.src, l: gmStuff(R.band, GU.src), m: GU.mir, pts: l }); } } else { const P = GU.pcs.length < GM.pcs && gmLine(raw, GU.mir); if (P) { const hole = GU.tool === 'hole'; if (!hole || GU.pcs.length) { gmKeep(); GU.pcs.push(Object.assign({ k: GU.src, l: gmStuff(R.band, GU.src), s: GU.both ? 0 : GU.side, m: GU.mir, pts: P }, hole ? { cut: 1 } : {})); GU.sel = -1; } } } } gmSig(); }; L.addEventListener('pointerup', up); L.addEventListener('pointercancel', up);
   T.addEventListener('pointerdown', e => { if (e.button) return; tqCap(T, e); const q = at(T, e), P = paint() && gmPick(...q), k = P && inkOn(P, P[2]); if (k) GU.drag = { k, s: P[2] }; else { GU.spin = false; GU.drag = { x: q[0], yaw: GU.yaw }; } });
   T.addEventListener('pointermove', e => { const D = GU.drag; if (!D) return; const q = at(T, e); if (D.k) { const P = gmPick(...q); if (P && P[2] === D.s && Math.hypot(P[0] - D.k.pts[D.k.pts.length - 1][0], P[1] - D.k.pts[D.k.pts.length - 1][1]) < 25) inkTo(D.k, P); } else if (D.yaw != null) { GU.yaw = D.yaw + (q[0] - D.x) / 60; GU.turned = true; } });
   const done = () => { if (!GU.drag) return; const k = GU.drag.k; GU.drag = null; if (k) gmSig(); }; T.addEventListener('pointerup', done); T.addEventListener('pointercancel', done);
@@ -27900,7 +27973,7 @@ function loadPic(k) { return LOAD_PIC[k] || (RESIM.ready ? (LOAD_PIC[k] = iconCa
 // ------------------------------------------------------------- what comes along: the packing screen, and the things left at old camps
 // Everybody stands there with their load. Below, two heaps: what comes along and what stays here. A tap moves a thing to the
 // other heap. Weights are shown as the people feel them (full arms, a full basket); the numbers are in the Observatory.
-const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', pole: 'a pole for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
+const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', sack: 'a bag with straps', pole: 'a pole for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
 const heftWord = kg => kg >= HEAVY.two ? 'very heavy' : kg >= HEAVY.hand ? 'heavy' : 'light';
 const loadWord = c => c.way === 'none' ? WAY_WORD.none : c.cap <= 0 || c.kg < c.cap * .1 ? 'free hands' : c.kg < c.cap * .6 ? 'light load' : c.kg < c.cap * .95 ? 'heavy load' : 'cannot take more';
 const packN = n => n >= 1 ? fmt(Math.round(n)) : '<1';
