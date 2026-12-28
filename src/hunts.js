@@ -44,7 +44,7 @@ function bigHuntStep(R, b, hunters, reach, hurt) {
   const land = huntKnows(b, 'drive') && n >= HUNT_WAYS.drive.min ? trapLand(R, mam.idx) : '';
   let p = .06 + .04 * (n - need) + reach / 400; if (huntKnows(b, 'ambush')) p *= 1.5; if (land) p *= 2.2;
   p *= hunters.reduce((s, q) => s + (q ? workerSkill(q, 'hunt') : 1), 0) / n;
-  if (R.rnd() < .25 / (land ? 3 : 1)) { const q = hunters.filter(Boolean)[Math.floor(R.rnd() * hunters.filter(Boolean).length)]; if (q) hurt(q, .35 + R.rnd() * .4, 'a mammoth that turned on the hunters'); }
+  if (R.rnd() < .25 / (land ? 3 : 1) * ((b.caps || {}).launch > 30 ? .5 : 1)) { const q = hunters.filter(Boolean)[Math.floor(R.rnd() * hunters.filter(Boolean).length)]; if (q) hurt(q, .35 + R.rnd() * .4, 'a mammoth that turned on the hunters'); }
   if (R.rnd() > p) { if (!b.know.mamTried) { b.know.mamTried = 1; msg(R, 'The hunters circled the mammoths all day, but could not bring one down.', 'info'); } return; }
   const kill = Math.min(mam.C - .02, land ? .2 : .09); mam.C -= kill;
   const by = RAW.hide.C * 4 + RAW.sinew.C * 6 + RAW.bone.C * 12; addItem(b, 'hide', 4); addItem(b, 'sinew', 6); addItem(b, 'bone', 12);
