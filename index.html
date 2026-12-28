@@ -284,7 +284,7 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
   .tqtools button{min-height:36px;padding:2px 12px;font-size:15px}.tqbot{flex-wrap:wrap;padding:6px;gap:8px}.tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;max-height:none}.tqi{flex:none;width:52px;min-height:52px}.tqmid{flex:1;min-width:0}.tqwho{flex-wrap:wrap}}
 #sh .shbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:auto;color:#efe6d0}
 .shviews{display:flex;gap:12px;padding:10px 12px;flex-wrap:wrap;align-items:flex-start}.shv{flex:1 1 360px;min-width:0;max-width:860px;margin:0 auto}.shv canvas{display:block;border-radius:10px;touch-action:none}#shTopV{cursor:crosshair}
-.shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shRain{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
+.shjr{display:flex;align-items:center;gap:8px;margin-top:8px}#shFireN,.fbn{margin:6px 0 0;font-size:14px;line-height:1.35;max-width:70ch}#sh #shFireN{margin:0;padding:5px 14px;max-width:none}#shFireN.safe,.fbn.safe{color:#a8e08a}#shFireN.sparks,.fbn.sparks{color:#f2c46b}#shFireN.sure,.fbn.sure{color:#ff9a78}#shRain,#shFire{font-size:22px;min-width:48px;min-height:42px}.shmid{flex:1;display:flex;flex-direction:column;gap:8px}.shneed{display:flex;gap:6px;flex-wrap:wrap}.shn{display:inline-flex;align-items:center;gap:3px;background:#1d2620;border:1px solid #34433a;border-radius:8px;padding:2px 6px}.shn b{color:#a8e08a;font-size:13px}.shn.miss b{color:#f27a5a}
 #sh .tqtop #shList{flex:1 1 0;min-width:0}#sh button{touch-action:manipulation}#shTabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:8px}#shTabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px}#shTabs canvas{box-shadow:none;border-radius:6px;pointer-events:none}#shTabs span{font-size:12px;line-height:1.1}#shTabs .on{border-color:#f2a43a;background:#3a2c14}#shSet{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;min-height:46px;padding-top:6px;font-size:14px}#shSet button{min-height:40px;min-width:44px;padding:2px 10px;font-size:14px}#shSet b{min-width:48px;text-align:center}#shStart{display:none}#shStart.on{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding-top:4px}#shStart span{grid-column:1/-1;font-size:14px;color:#cfc6b0}#shStart button{display:flex;flex-direction:column;align-items:center;padding:4px}#shStart canvas{box-shadow:none}#shStart small{font-size:12px}#shTools button{display:flex;flex-direction:column;align-items:center;justify-content:center}#shTools small{font-size:10px;line-height:1.1}.shtip{flex:none;padding:8px 14px;font-size:15px;color:#f2d9a0;background:#1d2620;border-bottom:1px solid #2a352e;min-height:20px}#sh .shm{width:76px;display:inline-flex;flex-direction:column;align-items:center}#sh .shm small{font-size:11px;line-height:1.1;color:#cfc6b0}#sh .shm b{bottom:auto;top:2px}#sh .unk{opacity:.4}#sh .shall{flex:none;min-height:52px;padding:4px 12px;max-width:110px}.supl{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:3px 0}.supl b{white-space:nowrap;flex:none}.supl span{opacity:.85}.supl.no b{color:#f0a08a}.supl.make b{color:#a8e08a}.supb{margin-top:6px;min-height:40px}#tqTry.miss{opacity:.6}
 #sh .tqi.on{border-color:#f2a43a;background:#3a2c14}#sh .tqwho input{width:130px}#shClose{font-size:20px;min-width:44px;min-height:40px}
 @media(max-width:900px){#sh .shbox{inset:0;border-radius:0;border:0}#sh .tqtop{flex-wrap:wrap;padding:6px;gap:4px}#sh .tqtop .spacer{display:none}#sh .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}#sh .tqmodes button{flex:1 0 9%;min-width:0;padding:2px;min-height:44px}.shviews{padding:6px;gap:8px}.shv{flex-basis:100%}#sh .tqbot{flex-wrap:wrap}#sh .tqshelf{flex:none;padding:6px;flex-wrap:nowrap;overflow-x:auto}.shv canvas{margin:0 auto;box-shadow:0 0 0 2px #34433a}.shjr{justify-content:center}.shv:first-child::after{content:'';display:block}}
@@ -375,7 +375,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="legend" id="legend">Drag to pan, scroll to zoom. Click a tile to inspect its stores.</div>
     <div class="toast" id="toast"></div>
     <div class="dusk" id="dusk"><b>Dusk.</b> <span id="duskT">The band gathers around the fire.</span><div class="acts"><button class="primary" id="duskGo">Join the council</button><button id="duskNo">Let them talk among themselves</button></div><label class="note"><input type="checkbox" id="duskAuto"> Don't stop at dusk</label></div>
-    <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div id="roamD"></div><div id="roamLeft" class="pkleft"></div><div class="acts"><button class="primary" id="roamGo">Set off</button><button id="roamPack">What comes along</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay here</button><button id="roamSee">Show me</button></div></div>
+    <div class="roam" id="roam"><b id="roamT"></b><p class="note" id="roamN"></p><div id="roamD"></div><div id="roamLeft" class="pkleft"></div><div class="acts"><button class="primary" id="roamGo">Set off</button><button id="roamPack">What comes along</button><button id="roamOut">Put the fire out first</button><button id="roamPick">Choose another place</button><button id="roamStay">Stay here</button><button id="roamSee">Show me</button></div></div>
     <div class="roam plc" id="plc"><b>Where should it stand?</b><p class="note">Click the ground near the fire.</p><div id="plcF"></div><div class="acts"><button id="plcL" title="Turn it left" aria-label="Turn it left">↺</button><button id="plcR" title="Turn it right (R)" aria-label="Turn it right">↻</button><button id="plcBest">Let them choose</button></div><div class="acts"><button class="primary" id="plcGo">Build here</button><button id="plcNo">Not now</button></div></div>
     <div class="roam plc hmv" id="hmv"><b><span>Where should this heap lie?</span> <span id="hmvW"></span></b><p class="note">Click the ground near the fire.</p><p class="sbno" id="hmvF"></p><div class="acts"><button id="hmvNo">Not now</button></div></div>
     <button class="bldchip" id="bldChip" title="See the shelter and its builders"></button>
@@ -490,7 +490,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '8faccbd37fba';
+const BUILD = 'e4897ab05b7d';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6620,7 +6620,71 @@ const I18N = {"fr":{
 "The covering": "La couverture",
 "Copied.": "Copié.",
 "The whole building is copied.": "Tout le bâtiment est copié.",
-"There is no room for it there.": "Il n'y a pas de place pour ça ici."
+"There is no room for it there.": "Il n'y a pas de place pour ça ici.",
+"A wildfire burns right beside the camp, to the {}.": "Un feu de forêt brûle juste à côté du camp, {}.",
+"A wildfire burns {} tiles to the {} of the camp.": "Un feu de forêt brûle à {} cases du camp, {}.",
+"{} Move away, or hope for rain.": "{} Partez, ou espérez la pluie.",
+"Everyone ran out. One of them was hurt by the flames.": "Tout le monde est sorti en courant. Les flammes ont blessé une personne.",
+"Everyone ran out. {} of them were hurt by the flames.": "Tout le monde est sorti en courant. Les flammes ont blessé {} personnes.",
+"It is burning!": "Ça brûle !",
+"I am scared!": "J'ai peur !",
+"Water! Bring water!": "De l'eau ! Apportez de l'eau !",
+"Get everybody out!": "Sortez tout le monde !",
+"Save what you can!": "Sauvez ce que vous pouvez !",
+"Beat it down!": "Étouffez les flammes !",
+"Shaken by the fire.": "Sous le choc de l'incendie.",
+"It is burning! Your people beat at the flames and carry out what they can.": "Ça brûle ! Vos gens frappent les flammes et sortent ce qu'ils peuvent.",
+"It is burning, and nobody is there.": "Ça brûle, et personne n'est là.",
+"It takes {} river stones.": "Il faut {} galets.",
+"needs 6 river stones": "il faut 6 galets",
+"Keep it further from the fire.": "Éloignez-le du feu.",
+"Keep no fire in here": "Ne plus faire de feu ici",
+"Keep the fire in here again": "Refaire du feu ici",
+"Lay stones around the fire": "Poser des pierres autour du feu",
+"Leave the fire burning": "Laisser le feu brûler",
+"Lost with it: {}.": "Perdu dans l'incendie : {}.",
+"Make it higher above the fire, or lay hides on the inside there.": "Montez plus haut au-dessus du feu, ou posez des peaux à l'intérieur à cet endroit.",
+"Make it higher above the fire.": "Montez plus haut au-dessus du feu.",
+"Move the fire further away, or put stones around it.": "Éloignez le feu, ou entourez-le de pierres.",
+"Put the fire out first": "Éteindre d'abord le feu",
+"Ran out of {} while it burned, and got hurt.": "A fui l'incendie avec des blessures : {}.",
+"Saw {} burn down.": "A vu brûler : {}.",
+"Smoke behind you: the embers left at the old camp set the dry land alight.": "De la fumée derrière vous : les braises laissées à l'ancien camp ont mis le feu à la terre sèche.",
+"Smoke curls from the {} in {}: the flames reach it. It will catch fire.": "Une fumée monte ({}, {}) : les flammes y touchent. Ça va prendre feu.",
+"Sparks can reach the {}: sooner or later this burns.": "Des étincelles peuvent atteindre ce matériau ({}) : tôt ou tard, ça brûlera.",
+"The flames reach the {}: this will burn down.": "Les flammes touchent ce matériau ({}) : tout va brûler.",
+"The fire burns well clear of the walls and the roof.": "Le feu brûle bien à l'écart des murs et du toit.",
+"Sparks fly up to the {} in {}. The fire stands too close to it.": "Des étincelles volent ({}, {}). Le feu est trop près.",
+"Sparks from the open fire lit the dry grass. {} stamped it out in time. Stones around the fire would hold the sparks back.": "Des étincelles du feu ont allumé l'herbe sèche. {} l'a éteinte du pied à temps. Des pierres autour du feu retiendraient les étincelles.",
+"Sparks from the open fire set the dry grass around the camp alight, and nobody could stop it!": "Des étincelles du feu ont embrasé l'herbe sèche autour du camp, et personne n'a pu l'arrêter !",
+"Sparks from {} set the land around it alight!": "Des étincelles ont mis le feu aux alentours : {} !",
+"Sparks will fly into the {}. Who watches the fire at night?": "Des étincelles voleront jusque-là ({}). Qui surveille le feu la nuit ?",
+"Stones lie around the fire now. Sparks stay inside.": "Des pierres entourent maintenant le feu. Les étincelles restent dedans.",
+"The covers are wet now, so they catch less easily.": "Les couvertures sont mouillées, elles prennent moins facilement feu.",
+"The fire burns inside again.": "Le feu brûle de nouveau à l'intérieur.",
+"The fire has died down. {} tiles of land burnt because of your people. The ash feeds new grass, but a forest takes many years to come back.": "Le feu s'est éteint. {} cases de terre ont brûlé à cause de vos gens. La cendre nourrit l'herbe nouvelle, mais une forêt met de longues années à revenir.",
+"The fire in {} is too close to the {}. Your people keep their fire outside until you say otherwise.": "Un feu est trop près de la couverture ({}, {}). Vos gens gardent leur feu dehors jusqu'à nouvel ordre.",
+"The fire inside": "Le feu à l'intérieur",
+"The fire is right under the {}. It will burn down with us in it.": "Le feu est juste à côté ({}). Ça brûlera avec nous dedans.",
+"The fire jumped over: {} is burning too!": "Le feu s'est propagé : {} brûle aussi !",
+"The fire stood too close to the {}.": "Le feu était trop près de la couverture ({}).",
+"The heat set the {} alight!": "La chaleur a mis le feu ({}) !",
+"The land is dry as tinder. Sparks from the open fire could set it alight. Lay stones around the fire: right-click the camp.": "La terre est sèche comme de l'amadou. Des étincelles du feu pourraient l'embraser. Posez des pierres autour du feu : clic droit sur le camp.",
+"The land is dry as tinder. Sparks from the open fire could set it alight. Six river stones around it would hold them back.": "La terre est sèche comme de l'amadou. Des étincelles du feu pourraient l'embraser. Six galets autour du feu les retiendraient.",
+"The land is dry: embers left behind can set it alight.": "La terre est sèche : des braises laissées ici peuvent l'embraser.",
+"The wildfire reached {}. It is burning!": "Le feu de forêt a atteint un bâtiment ({}). Il brûle !",
+"The wildfire runs through the camp. What lay in the open is burning.": "Le feu de forêt traverse le camp. Ce qui était dehors brûle.",
+"There are already stones around the fire.": "Il y a déjà des pierres autour du feu.",
+"They keep the fire outside from now on.": "Ils gardent désormais le feu dehors.",
+"They keep their fire outside until you say otherwise.": "Ils gardent leur feu dehors jusqu'à nouvel ordre.",
+"They put the fire out before they go.": "Ils éteignent le feu avant de partir.",
+"They will keep the fire in here, once there is one.": "Ils feront du feu ici dès qu'ils en auront un.",
+"Your people put out the fire in {}. What burnt has to be mended.{}{}": "Vos gens ont éteint l'incendie ({}). Il faut réparer ce qui a brûlé. {} {}",
+"leafy boughs": "branches feuillues",
+"try the fire inside": "essayer le feu à l'intérieur",
+"{} burned to the ground.{}{}": "Entièrement brûlé : {}. {} {}",
+"{} is on fire! The fire pit was fired hot, and the {} caught.": "{} : au feu ! Le foyer a été chauffé très fort et la couverture a pris ({}).",
+"{} is on fire! The hearth lit the {}.": "{} : au feu ! Le foyer a allumé la couverture ({})."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -12751,7 +12815,71 @@ const I18N = {"fr":{
 "The covering": "De bedekking",
 "Copied.": "Gekopieerd.",
 "The whole building is copied.": "Het hele gebouw is gekopieerd.",
-"There is no room for it there.": "Daar is er geen plaats voor."
+"There is no room for it there.": "Daar is er geen plaats voor.",
+"A wildfire burns right beside the camp, to the {}.": "Vlak naast het kamp brandt een natuurbrand, {}.",
+"A wildfire burns {} tiles to the {} of the camp.": "Op {} vakken van het kamp brandt een natuurbrand, {}.",
+"{} Move away, or hope for rain.": "{} Trek weg, of hoop op regen.",
+"Everyone ran out. One of them was hurt by the flames.": "Iedereen rende naar buiten. Eén van hen raakte gewond door de vlammen.",
+"Everyone ran out. {} of them were hurt by the flames.": "Iedereen rende naar buiten. {} van hen raakten gewond door de vlammen.",
+"It is burning!": "Het brandt!",
+"I am scared!": "Ik ben bang!",
+"Water! Bring water!": "Water! Haal water!",
+"Get everybody out!": "Iedereen eruit!",
+"Save what you can!": "Red wat je kunt!",
+"Beat it down!": "Sla het uit!",
+"Shaken by the fire.": "Geschrokken van de brand.",
+"It is burning! Your people beat at the flames and carry out what they can.": "Het brandt! Je mensen slaan op de vlammen en dragen naar buiten wat ze kunnen.",
+"It is burning, and nobody is there.": "Het brandt, en er is niemand.",
+"It takes {} river stones.": "Er zijn {} rivierstenen nodig.",
+"needs 6 river stones": "6 rivierstenen nodig",
+"Keep it further from the fire.": "Leg het verder van het vuur.",
+"Keep no fire in here": "Hier geen vuur meer maken",
+"Keep the fire in here again": "Hier weer vuur maken",
+"Lay stones around the fire": "Stenen rond het vuur leggen",
+"Leave the fire burning": "Het vuur laten branden",
+"Lost with it: {}.": "Mee verloren: {}.",
+"Make it higher above the fire, or lay hides on the inside there.": "Maak het hoger boven het vuur, of leg daar huiden aan de binnenkant.",
+"Make it higher above the fire.": "Maak het hoger boven het vuur.",
+"Move the fire further away, or put stones around it.": "Zet het vuur verder weg, of leg er stenen omheen.",
+"Put the fire out first": "Eerst het vuur doven",
+"Ran out of {} while it burned, and got hurt.": "Vluchtte gewond uit de brand: {}.",
+"Saw {} burn down.": "Zag afbranden: {}.",
+"Smoke behind you: the embers left at the old camp set the dry land alight.": "Rook achter je: de gloeiende resten in het oude kamp hebben het droge land in brand gezet.",
+"Smoke curls from the {} in {}: the flames reach it. It will catch fire.": "Er kringelt rook op ({}, {}): de vlammen raken het. Het gaat vlam vatten.",
+"Sparks can reach the {}: sooner or later this burns.": "Vonken kunnen dit raken ({}): vroeg of laat brandt het af.",
+"The flames reach the {}: this will burn down.": "De vlammen raken dit ({}): dit brandt af.",
+"The fire burns well clear of the walls and the roof.": "Het vuur brandt ruim vrij van de wanden en het dak.",
+"Sparks fly up to the {} in {}. The fire stands too close to it.": "Er vliegen vonken op ({}, {}). Het vuur staat te dichtbij.",
+"Sparks from the open fire lit the dry grass. {} stamped it out in time. Stones around the fire would hold the sparks back.": "Vonken van het open vuur staken het droge gras aan. {} trapte het op tijd uit. Stenen rond het vuur houden de vonken tegen.",
+"Sparks from the open fire set the dry grass around the camp alight, and nobody could stop it!": "Vonken van het open vuur zetten het droge gras rond het kamp in brand, en niemand kon het stoppen!",
+"Sparks from {} set the land around it alight!": "Vonken hebben het land eromheen in brand gezet: {}!",
+"Sparks will fly into the {}. Who watches the fire at night?": "Er zullen vonken in vliegen ({}). Wie let 's nachts op het vuur?",
+"Stones lie around the fire now. Sparks stay inside.": "Er liggen nu stenen rond het vuur. De vonken blijven binnen.",
+"The covers are wet now, so they catch less easily.": "De bedekking is nu nat en vat minder snel vlam.",
+"The fire burns inside again.": "Het vuur brandt weer binnen.",
+"The fire has died down. {} tiles of land burnt because of your people. The ash feeds new grass, but a forest takes many years to come back.": "De brand is uit. {} vakken land zijn verbrand door je mensen. De as voedt nieuw gras, maar een bos heeft vele jaren nodig om terug te komen.",
+"The fire in {} is too close to the {}. Your people keep their fire outside until you say otherwise.": "Een vuur staat te dicht bij de bedekking ({}, {}). Je mensen houden hun vuur buiten tot je iets anders zegt.",
+"The fire inside": "Het vuur binnen",
+"The fire is right under the {}. It will burn down with us in it.": "Het vuur zit er pal onder ({}). Het brandt af met ons erin.",
+"The fire jumped over: {} is burning too!": "Het vuur sloeg over: {} brandt ook!",
+"The fire stood too close to the {}.": "Het vuur stond te dicht bij de bedekking ({}).",
+"The heat set the {} alight!": "De hitte heeft brand veroorzaakt ({})!",
+"The land is dry as tinder. Sparks from the open fire could set it alight. Lay stones around the fire: right-click the camp.": "Het land is kurkdroog. Vonken van het open vuur kunnen het in brand zetten. Leg stenen rond het vuur: klik met rechts op het kamp.",
+"The land is dry as tinder. Sparks from the open fire could set it alight. Six river stones around it would hold them back.": "Het land is kurkdroog. Vonken van het open vuur kunnen het in brand zetten. Zes rivierstenen eromheen houden ze tegen.",
+"The land is dry: embers left behind can set it alight.": "Het land is droog: gloeiende resten kunnen het in brand zetten.",
+"The wildfire reached {}. It is burning!": "De natuurbrand heeft een gebouw bereikt ({}). Het brandt!",
+"The wildfire runs through the camp. What lay in the open is burning.": "De natuurbrand raast door het kamp. Wat buiten lag, brandt.",
+"There are already stones around the fire.": "Er liggen al stenen rond het vuur.",
+"They keep the fire outside from now on.": "Ze houden het vuur voortaan buiten.",
+"They keep their fire outside until you say otherwise.": "Ze houden hun vuur buiten tot je iets anders zegt.",
+"They put the fire out before they go.": "Ze doven het vuur voor ze gaan.",
+"They will keep the fire in here, once there is one.": "Ze houden het vuur hier, zodra er een is.",
+"Your people put out the fire in {}. What burnt has to be mended.{}{}": "Je mensen hebben de brand geblust ({}). Wat verbrand is, moet hersteld worden. {} {}",
+"leafy boughs": "bebladerde takken",
+"try the fire inside": "probeer het vuur binnen",
+"{} burned to the ground.{}{}": "Tot de grond afgebrand: {}. {} {}",
+"{} is on fire! The fire pit was fired hot, and the {} caught.": "{} staat in brand! De vuurkuil werd heet gestookt en de bedekking vatte vlam ({}).",
+"{} is on fire! The hearth lit the {}.": "{} staat in brand! Het haardvuur stak de bedekking aan ({})."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -16446,15 +16574,7 @@ function prehistoryStep(R, T, doy) {
   if (T > 17 && R.rainToday < 3 && R.rnd() < .006) {
     for (let t = 0; t < 50; t++) { const i = Math.floor(R.rnd() * R.N); if (R.type[i] === 0 && R.bioC[i] > 15) { R.fires.push({ idx: i, days: 3 + Math.floor(R.rnd() * 4) }); R.burn[i] = 1; msg(R, 'Lightning set a forest alight. Fire can be carried home from a wildfire.', 'warn'); R.lastStrike = i; break; } }
   }
-  const next = [];
-  for (const f of R.fires) {
-    const i = f.idx, a = airOf(R, i), b = R.bioC[i] * .25, l = R.litC[i] * .4, hb = R.herbC[i] * .5;
-    R.bioC[i] -= b; R.litN[i] += R.bioN[i] * .25; R.bioN[i] *= .75; R.litC[i] -= l; R.herbC[i] -= hb; R.minN[i] += R.herbN[i] * .5; R.herbN[i] *= .5;
-    R.co2[a] += b + l + hb; R.stump[i] = 1;
-    f.days--; if (f.days > 0 && R.rainToday < 3) next.push(f); else R.burn[i] = 0;
-    if (R.rainToday < 1 && R.rnd() < .25) for (const j of nbrs8(R, i)) if (!R.burn[j] && R.type[j] === 0 && R.bioC[j] > 12 && R.rnd() < .2) { R.burn[j] = 1; next.push({ idx: j, days: 2 + Math.floor(R.rnd() * 3) }); }
-  }
-  R.fires = next.slice(0, 60); for (const f of next.slice(60)) R.burn[f.idx] = 0;
+  wfStep(R); // how fire runs through grass and forests (burn.js)
 }
 
 </script>
@@ -17042,8 +17162,8 @@ function bandStep(R, planet) {
   // --- fire: tend it, feed it, or try to make one
   const fireSite = b.tiles[b.camp] || (b.tiles[b.camp] = {});
   if (b.fire.lit) {
-    const ring = (fireSite.stones || 0) >= 6 || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
-    const F = feedFire(R, b, need), fuelC = F.C, open = !fireSite.stones && !R.cave[b.camp] && !(typeof fireInside === 'function' && fireInside(b)); // open: no stones round it, no roof over it (wood.js)
+    const ring = (fireSite.pebble || 0) >= 6 || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1, need = (s === 3 ? 2 : 1) * FIRE_WOOD * ring;
+    const F = feedFire(R, b, need), fuelC = F.C, open = (fireSite.pebble || 0) < 6 && !R.cave[b.camp] && !(typeof fireInside === 'function' && fireInside(b)); // open: no stones round it, no roof over it (wood.js)
     if (typeof flowT === 'function') flowT(b).fuel += F.units;
     R.co2[a] += fuelC; b.stats.fuelC = (b.stats.fuelC || 0) + fuelC; // the observers' instruments track firewood burned
     if (F.heat < need * .5) { b.fire.lit = false; msg(R, F.wet > .5 ? 'The fire went out: only a little wet wood was left.' : 'The fire went out: nobody fed it enough wood.', 'bad'); }
@@ -17136,6 +17256,7 @@ function moveCamp(R, b, i) {
   const from = b.camp, hadFire = b.fire.lit, carryFire = carriesFire(b);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
+  wfLeave(R, b, from, hadFire);
   if (b.fire.lit && !carryFire) b.fire.lit = false;
   { const site = b.tiles[b.camp] || {}; b.oldCamps = (b.oldCamps || []).filter(o => R.day - o.left < 720 && o.i !== b.camp && o.i !== i); // the place left behind fades over two years
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
@@ -18144,6 +18265,7 @@ function kilnRun(R, b, k, load, n) {
     else text += `The ${d.name} came out dry but still raw clay.`;
   } else text += 'It came out scorched, nothing else.';
   if (hit) { const ins = INSIGHTS.find(i => i.k === hit); text += ' ' + ins.s.replace('{n}', who); msg(R, ins.s.replace('{n}', who), 'good'); }
+  if (k.in) text += fbKiln(R, b, k);
   text += kilnWorn(R, b, k);
   k.last = { day: R.day, T, text }; (b.kilnLog = b.kilnLog || []).unshift({ day: R.day, k: k.name, T, text }); b.kilnLog.length = Math.min(b.kilnLog.length, 8);
   return { ok: true, text, hit, T };
@@ -20030,7 +20152,7 @@ function cStances(R, b, T) {
     if (T.kind === 'method') { const t = T.t, F = T.F || (T.F = cMethodFacts(b, t)), knows = nameOf(R, p) === t.who || skillOf(p, 'tq:' + t.id) >= .15;
       const v = F.q + cLean(R, b, p, T) + (cWiseIn(p, 'craft') ? .15 * Math.sign(F.q - .45) : 0) + (F.fire && cWiseIn(p, 'spirit') ? .1 : 0);
       s = knows ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
-    else if (T.kind === 'shelter') { const J = T.J || (T.J = shJudge(T.d, b.caps)), pop = b.people.length, q = (J.stands ? .3 : 0) + .22 * J.rain + .25 * Math.min(1, J.places / Math.max(1, pop / 2)) + .18 * J.warm + (J.wob ? -.05 : 0) + (J.windIn > .3 ? -.06 : 0);
+    else if (T.kind === 'shelter') { const J = T.J || (T.J = shJudge(T.d, b.caps)), pop = b.people.length, q = (J.stands ? .3 : 0) + .22 * J.rain + .25 * Math.min(1, J.places / Math.max(1, pop / 2)) + .18 * J.warm + (J.wob ? -.05 : 0) + (J.windIn > .3 ? -.06 : 0) - (((T.B = T.B || fbJudge(T.d, J, b.caps)) || {}).st === 'sure' ? .16 : (T.B || {}).st === 'sparks' ? .05 : 0);
       const v = q + cLean(R, b, p, T) + (cWiseIn(p, 'build') ? .15 * Math.sign(q - .45) : 0); s = nameOf(R, p) === T.d.who ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'plan') { const hx = ((p.xp || {}).hunt || 0), v = .4 + Math.min(.25, hx / 40) + cLean(R, b, p, T) + ((p.traits || []).includes('bold') ? .1 : 0) - ((p.traits || []).includes('cautious') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'carry') { const v = .42 + Math.min(.2, (b.leftShare || 0) * .5) + cLean(R, b, p, T) + (cWiseIn(p, 'craft') || cWiseIn(p, 'gather') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
@@ -20067,7 +20189,7 @@ function cRaise(R, b, T) {
     b.tries--; const d = T.d, J = T.J = shJudge(d, b.caps), st = cStances(R, b, T), me = cByName(R, b, d.who) || pick(p => st[p.id] === 'yes', 1);
     say(me, J.stands ? `I laid it out with sticks in the dirt. It stands. ${J.places ? `${J.places} of us can sleep in it` : J.rain < .5 && J.sleepers ? 'Nobody would sleep dry in it yet' : 'Nobody fits in it yet'}, and it keeps out ${J.rain >= .8 ? 'the rain' : J.rain >= .4 ? 'some of the rain' : 'little of the rain'}.` : 'I laid it out with sticks in the dirt. Some of it does not stand yet, but look at the idea.', 'yes');
     const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, J.warm > .5 ? 'Warm and dry at night. My old bones would thank you.' : 'A roof over the children when it pours. That alone is worth it.', 'yes');
-    const why = []; if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places && J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
+    const why = [], W = fbJudge(d, J, b.caps); if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (W && W.st !== 'safe') why.push(W.st === 'sure' ? `The fire is right under the ${fbWord(b, W.w)}. It will burn down with us in it.` : `Sparks will fly into the ${fbWord(b, W.w)}. Who watches the fire at night?`); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places && J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
     if (J.windIn > .3) why.push('It opens to the west. The wind comes from there.'); if (J.wob) why.push('The tops are not lashed. One storm and it is down.'); why.push('We move on so often. Is it worth the work?');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, why[i] || why[why.length - 1], 'doubt'));
   } else if (T.kind === 'plan') {
@@ -20569,7 +20691,7 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
 // what mending takes: only the open or worn faces (all of them, or the ones asked for), and poles that fell
 function sbMendSteps(s, caps, keys) {
   const out = [], add = o => out.push(Object.assign({ st: 0, need: {} }, o));
-  if (!keys) for (const p of s.parts) if ((s.down || {})[p.id]) add({ t: 'raise', id: p.id, w: .3, ph: 1 });
+  if (!keys) for (const p of s.parts) if ((s.down || {})[p.id]) add({ t: 'raise', id: p.id, w: .3, ph: 1, need: s.down[p.id] === 2 ? { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } : {} }); // 2: burnt, so a new one is needed
   for (const f of shFrame({ parts: s.parts, cov: s.cov }, caps).faces) { const L = s.cov[f.key] || [], c = sbHeld(s, f.key); if (!L.length || c >= SB.worn || (keys && !keys.includes(f.key))) continue; const need = {}; let w = 0;
     for (const m of L) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
     add({ t: 'patch', key: f.key, need, w, ph: 5 }); }
@@ -20589,17 +20711,17 @@ function shStartBuild(R, b, d, at) {
   at = at || sbBest(R, b, d); if (!at) return 'There is no good ground for it near the fire.';
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
   const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
-  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
+  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true, fw: 1 };
   if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
   (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
   const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
 function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That shelter is gone.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.todo && s.todo.length) return 'They have to finish the work on it first.';
-  if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
+  if (s.burn) return 'It is burning!'; if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
   s.todo = todo; s.tot = todo.length; s.isNew = false; s.ext = true; if (d.name) s.name = d.name; b.shDesigns = shDesigns(b).filter(x => x !== d); sbQueue(R, b, s); msg(R, `Your people start adding on to ${sbName(s)}.`, 'info'); return ''; }
 // a copy of a standing shelter to draw on: what stands stays, the rest can be added
 function sbExtendDesign(R, b, s, who) { const old = shDesigns(b).find(x => x.ext === s.uid); if (old) return old; const c = JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits }));
   const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, areas: 1, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
-function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
+function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.burn) return 'It is burning!'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
   const going = s.todo && s.todo.length; s.todo = (s.todo || []).concat(st); s.tot = going ? s.tot + st.length : st.length; if (!going) { s.isNew = false; s.ext = false; } sbQueue(R, b, s); return ''; }
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
 function sbTake(R, b, s) { sbStop(R, b); b.shBuild = { uid: s.uid, own: false, hand: {}, day: R.day }; }
@@ -20636,6 +20758,7 @@ function sbWork(R, b) {
   if (b.trek) { if (B) { const left = s && s.todo.length && s.isNew; sbStop(R, b); if (left) msg(R, `The half-built ${s.name || 'shelter'} was left behind. If the band comes back in time, they can finish it.`, 'warn'); } return; }
   if (B && (!s || !shNear(R, s, b.camp))) { sbStop(R, b); B = null; }
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
+  if (s.burn) return; // first the fire has to go out
   if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
   const team = sbBuilders(b); for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
   B.wait = ''; let busy = 0;
@@ -20665,7 +20788,7 @@ function sbFinish(R, b, s, team) {
 function sbAlive(s) { return { parts: s.parts.filter(p => !(s.down || {})[p.id]), cov: s.cov, fits: s.fits, fc: s.fc }; }
 function sbRefresh(b, s) { const J = shJudge(sbAlive(s), b.caps, s.site), g = s.site || { damp: 0, shade: 0 }; let a = 0, c = 0; for (const f of J.F.faces) if ((s.cov[f.key] || []).length) { a += f.area; c += f.area * sbHeld(s, f.key); }
   s.cond = a ? c / a : 1; s.rain = J.rain; s.windIn = J.windIn; s.wob = J.wob; s.warm = clamp(J.warm * (1 - .25 * g.damp) * (1.08 - .16 * g.shade), 0, 1); s.stands = J.stands;
-  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; s.dur = shDur(s); }
+  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; if (s.burn) s.places = 0; s.dur = shDur(s); }
 function shPlacesAt(R, b, i) { let n = 0; for (const s of b.shelters || []) if (shNear(R, s, i)) n += s.places; return n; }
 // how much a night inside warms, against sleeping in the open: .6 in an ordinary shelter, more in a tight one out of the wind
 function sbWarmth(R, b) { if (R.cave && R.cave[b.camp]) return .6; let n = 0, w = 0; for (const s of shHere(R, b)) { n += s.places; w += s.places * s.warm; } return n ? clamp(.4 + .5 * w / n, .4, .7) : .6; }
@@ -20685,7 +20808,7 @@ function sbStorm(R, b, W) {
 function shStep(R, b) {
   madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
-  supStep(R, b); sbWork(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
+  supStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
@@ -20694,7 +20817,7 @@ function shStep(R, b) {
   for (const s of b.shelters) { const here = s.here, g = s.site || { damp: 0 }, soft = (1 + .7 * g.damp) * (1.35 - .7 * (s.q || .5));
     let w = 0; if (here) { if (night) w = Math.min(b.people.length, s.places) / (s.places * 90 * s.dur + 1) * soft; } else { w = 1 / 400; s.frame -= 1 / 1500; }
     if (w) { let i = 0; for (const k in s.cov) { const c = sbHeld(s, k); if (c > 0) { s.fc[k] = Math.max(0, c - w * (.6 + .8 * hash2(i, s.uid, 521))); if (!(s.fc[k] > 0)) { s.fc[k] = 1e-9; sbRip(R, b, s, k); s.v = (s.v || 0) + 1; } } i++; } }
-    if (night || (!here && tick === 0)) { sbRefresh(b, s); if (here && s.cond < .5 && !s.warned && !(s.todo || []).length) { s.warned = true; msg(R, `The covers of ${sbName(s)} are wearing thin. Click it on the map to see where it leaks.`, 'warn'); } if (s.cond > .8) s.warned = false; } }
+    if (night || (!here && tick === 0)) { sbRefresh(b, s); if (here && !s.burn && s.cond < .5 && !s.warned && !(s.todo || []).length) { s.warned = true; msg(R, `The covers of ${sbName(s)} are wearing thin. Click it on the map to see where it leaks.`, 'warn'); } if (s.cond > .8) s.warned = false; } }
   for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }
   b.shelters = b.shelters.filter(s => s.frame > 0); }
 if (typeof module !== 'undefined') module.exports = { shStartBuild, shStep, shMend };
@@ -20778,7 +20901,7 @@ function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .
 let MADE = { cov: {}, fit: {} }; // of the band that is played; what a method once gave stays known, because buildings still stand with it
 const coverOf = m => SH_COVER[m] || MADE.cov[m] || SH_COVER.stick;
 const fitOf = f => FITS[f] || (MADE.fit[f] && MADE.fit[f].spec ? MADE.fit[f] : null); // only what has to be built there: fires
-const fitIs = (x, f) => !x.out && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again
+const fitIs = (x, f) => !x.out && !x.cold && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again. cold: no fire is kept in it (burn.js)
 const SEW = { awl: .6 }; // stitching without anything sharp to make the holes
 // the cover a made thing gives (p as it comes out of tqSim), or null
 function madeCover(p) {
@@ -20813,6 +20936,167 @@ function madeLight(R, b, s, x, C) { const F = fitOf(x.f); if (!F || !F.spec) ret
 // cracked: what it was made of goes back to the ground, and the place stays empty until it is mended
 function madeCrack(R, b, k) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x) return; x.out = 1; x.kiln = null; const C = Math.min(k.part || 0, s.C); s.C -= C; b.C -= C; R.litC[s.tile] += C; s.v = (s.v || 0) + 1; }
 if (typeof module !== 'undefined') module.exports = { madeLearn, madePit };
+// ---------------------------------------------------------------- fire that burns: buildings, dry grass and forests
+// Fire follows one rule everywhere. How hot it gets at a spot follows from the size of the flames and the distance: the air above a fire
+// cools as it rises, its glow weakens with the square of the distance. Every material has a heat at which it catches, and water in it
+// has to boil off first. Nothing here is forbidden and no building is a special case: a small fire under a high roof is a good hearth,
+// the same fire under low dry grass burns the hut down.
+// What burns goes up as carbon into the air; the charred rest goes to the soil. Randomness uses hash2, so the world's dice stay the same.
+//
+// s.burn = { day, why, f {side: how far burnt 0..1}, h0 {side: how whole it was}, p {part: how far burnt}, by {side: 1} put out, in (what lies inside has caught), saved, lost [], n }
+// s.soak: how wet the covers are. s.fw: this building was finished since fire can burn. x.cold: no fire is kept in this hearth
+// R.tinder: how dry the land has become since the last rain. R.char[i]: the day tile i last burnt. b.burnt: places where a building burnt down
+const BRN = { kW: 60, winter: 1.35, warn: .7, spark: .06, wet: 260, thick: .1, last: 7 };
+const BURN_AT = { grass: [250, .5], reed: [270, .42], stick: [310, .3], bark: [330, .26], hide: [430, .15], mat: [280, .36], net: [250, .5] }; // degrees at which it catches, share of a side that burns in one tick
+const POLE_AT = 450;
+function burnOf(m) { if (BURN_AT[m]) return BURN_AT[m]; const c = MADE.cov[m]; if (!c) return BURN_AT.stick; return c.kind === 'mat' && BURN_AT[c.src] ? [BURN_AT[c.src][0] + 20, BURN_AT[c.src][1] * .85] : BURN_AT[c.kind] || BURN_AT.mat; }
+const burnThing = f => { if (f === 'food' || f.startsWith('u:') || f.startsWith('f:')) return 0; const M = RAW[f]; return !M || !(M.C > 0) ? 0 : BURN_AT[f] ? BURN_AT[f][0] : M.cls === 'wood' ? 360 : M.cls === 'fiber' || M.cls === 'seed' ? 260 : 0; }; // things that catch from the hearth by themselves
+// ------------------------------------------------------------------ how hot it is where
+// the fires that burn in a building. o: a design or a building. k: a bigger fire than usual (winter, a kiln being fired)
+function fbFires(o, k, only) { return (o.fits || []).filter(x => only ? x === only : fitIs(x, 'hearth')).map(x => { const S = (fitOf(x.f) || {}).spec, ring = S ? S.base === 'ring' : (o.fits || []).some(q => q.f === 'pebble' && beside(q, x));
+  let kW = BRN.kW * k, side = ring ? .6 : 1, z0 = 0; if (S) { if (S.base === 'pit') { z0 = -.25; side *= .6; } if (S.wall !== 'none') side *= .4; if (S.top !== 'none') kW *= .45; if (S.seal) kW *= .2; }
+  return { x: x.x, y: x.y, z0, kW, side, h: .8 * Math.pow(kW / 60, .4), it: x }; }); }
+// lean: how far the wind pushes the flames over, in metres for each metre they rise. thick: how far the material hangs towards the fire
+function fbHeat(f, p, lean, thick) { const z = p[2] - f.z0 - thick, r = Math.max(0, Math.hypot(p[0] - f.x - lean * Math.max(0, z), p[1] - f.y) - thick);
+  const up = z > .05 ? Math.min(850, 25 * Math.pow(f.kW, 2 / 3) * Math.pow(z, -5 / 3)) * Math.exp(-((r / (.16 + .13 * z)) ** 2)) : 0;
+  const dz = z < 0 ? z : z > f.h ? z - f.h : 0, d2 = Math.max(.01, r * r + dz * dz); return 20 + Math.max(up, Math.min(800, 36 * f.kW / 60 * f.side / d2)); }
+function fbGrid(pts) { const o = []; for (let i = 1; i + 1 < pts.length; i++) { const [a, b, c] = [pts[0], pts[i], pts[i + 1]], n = 6; for (let u = 0; u <= n; u++) for (let v = 0; u + v <= n; v++) o.push([0, 1, 2].map(k => a[k] + (b[k] - a[k]) * u / n + (c[k] - a[k]) * v / n)); } return o; }
+// everything in a building that its own fires could light, the most endangered first: { k: cov|part|thing, key, m, T, at, r, p (the hottest spot), fire }
+function fbRisk(o, caps, q = {}) {
+  const fires = fbFires(o, q.size || 1, q.only), out = []; if (!fires.length) return out; const F = q.F || shFrame({ parts: o.parts, cov: o.cov }, caps), lean = q.lean || 0;
+  const look = (k, key, m, at, pts, thick) => { let T = 0, p = null, fire = null; for (const f of fires) for (const a of pts) { const t = fbHeat(f, a, lean, thick); if (t > T) { T = t; p = a; fire = f; } } if (T > 60) out.push({ k, key, m, T, at, r: T / at, p, fire }); };
+  for (const f of F.faces) { const L = (o.cov || {})[f.key] || []; if (!L.length || (o.fc && o.fc[f.key] <= .05)) continue; const m = L[0]; look('cov', f.key, m, burnOf(m)[0], (f.parts || [f.pts]).flatMap(fbGrid), BRN.thick); } // the innermost layer is the one that faces the fire
+  for (const p of o.parts) { if (p.k === 'tie' || (o.down || {})[p.id]) continue; const L = p.k === 'hoop' ? [0, .15, .3, .5, .7, .85, 1].map(f => shHoopPt(p, f)) : (([a, b]) => [0, .1, .2, .3, .4, .5, .6, .7, .8, .9, 1].map(t => [0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t)))(p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, 0], shTop(p)]); look('part', p.id, p.k === 'log' || p.m === 'log' ? 'log' : 'pole', POLE_AT, L, 0); }
+  for (const x of o.fits || []) { const at = burnThing(x.f); if (at && !fitOf(x.f)) look('thing', (o.fits || []).indexOf(x), x.f, at, [[x.x, x.y, .15]], .18); }
+  return out.sort((a, b) => b.r - a.r); }
+const fbLean = J => .35 * (J ? J.windIn : 0); // wind only reaches the flames through an open side
+// what the player is told while drawing: judged as in winter, when the fire is fed twice as much
+function fbJudge(d, J, caps) { if (!fbFires(d, 1).length) return null; const L = fbRisk(d, caps, { size: BRN.winter, lean: fbLean(J), F: J && J.F }), w = L[0]; return { L, w, r: w ? w.r : 0, st: !w || w.r < BRN.warn ? 'safe' : w.r < 1 ? 'sparks' : 'sure' }; }
+const fbWord = (b, w) => w.k === 'part' ? w.m === 'log' ? 'log' : 'pole' : w.m === 'stick' && w.k === 'cov' ? 'leafy boughs' : itemName0(b, w.m).toLowerCase();
+const fbAbove = w => w.p[2] - w.fire.z0 - w.fire.h * .6 > 1.5 * Math.hypot(w.p[0] - w.fire.x, w.p[1] - w.fire.y); // rather above the flames than beside them
+function fbSay(b, W) { if (!W) return ''; if (W.st === 'safe') return 'The fire burns well clear of the walls and the roof.'; const w = W.w, m = fbWord(b, w);
+  return (W.st === 'sure' ? `The flames reach the ${m}: this will burn down.` : `Sparks can reach the ${m}: sooner or later this burns.`) + ' ' + (w.k === 'thing' ? 'Keep it further from the fire.' : fbAbove(w) ? w.k === 'part' || w.at >= BURN_AT.hide[0] ? 'Make it higher above the fire.' : 'Make it higher above the fire, or lay hides on the inside there.' : 'Move the fire further away, or put stones around it.'); }
+// ------------------------------------------------------------------ keeping a hearth lit or cold
+function fbCold(R, b, s, cold) { for (const x of s.fits || []) if (fitOf(x.f)) { if (cold) x.cold = 1; else delete x.cold; } s.litDay = R.day; s.told = 0; s.v = (s.v || 0) + 1; sbRefresh(b, s); }
+const fbHearths = s => (s.fits || []).filter(x => fitOf(x.f) && !x.out);
+const fbLit = (b, s) => b.fire.lit && !s.isNew && fbHearths(s).some(x => !x.cold);
+// the heat in a standing building, worked out again only when something about it changed
+const FBC = new WeakMap();
+function fbNow(R, b, s) { const wind = b.storm && b.storm.w != null && R.day >= b.storm.day ? b.storm.w : .25, win = seasonOf(R) === 3, k = [s.v, s.parts.length, s.fits.length, Math.round(wind * 10), win, Object.keys(s.down || {}).length].join(), c = FBC.get(s); if (c && c.k === k) return c.L; const L = fbRisk(Object.assign({}, sbAlive(s), { down: s.down }), b.caps, { size: win ? BRN.winter : 1, lean: .35 * (s.windIn || 0) * (.5 + wind) }); FBC.set(s, { k, L }); return L; }
+const fbHot = (s, w) => w.r * w.at / (w.at + (w.k === 'thing' ? 0 : BRN.wet * (s.soak || 0))); // the same, with the water that is in it now
+// ------------------------------------------------------------------ one tick for all buildings
+function fbStep(R, b) {
+  const mm = rainHere(R); for (const s of b.shelters || []) {
+    s.soak = clamp((s.soak || 0) + (mm > .5 && R.T > 0 ? Math.min(.3, mm / 22) : -.06 * (R.T > 15 ? 1.5 : R.T > 0 ? 1 : .4) - (s.here && fbLit(b, s) ? .03 : 0)), 0, 1);
+    if (s.burn) { fbBurn(R, b, s, mm); continue; } if (!s.here || s.isNew) continue; if (!fbHearths(s).length) { s.fw = 1; continue; }
+    if (!s.fw) { s.fw = 1; const w = fbRisk(sbAlive(s), b.caps, { size: BRN.winter, lean: .35 * (s.windIn || 0) })[0]; // it was built when fire did no harm: nobody loses it by opening the game
+      if (w && w.r >= BRN.warn) { fbCold(R, b, s, true); msg(R, `The fire in ${sbName(s)} is too close to the ${fbWord(b, w)}. Your people keep their fire outside until you say otherwise.`, 'warn'); } continue; }
+    if (!fbLit(b, s)) { s.litDay = null; continue; } if (s.litDay == null) s.litDay = R.day;
+    const L = fbNow(R, b, s); let w = null, r = 0; for (const x of L) { const v = fbHot(s, x); if (v > r) { r = v; w = x; } } if (!w || r < BRN.warn) continue;
+    if (!s.told) { s.told = R.day || 1; msg(R, r >= 1 ? `Smoke curls from the ${fbWord(b, w)} in ${sbName(s)}: the flames reach it. It will catch fire.` : `Sparks fly up to the ${fbWord(b, w)} in ${sbName(s)}. The fire stands too close to it.`, 'warn'); }
+    if (R.day - s.litDay < 3) continue; // time to see it coming
+    if (hash2(R.day, s.uid, 951) < (r >= 1 ? Math.min(.6, .3 * r) : BRN.spark * Math.pow((r - BRN.warn) / (1 - BRN.warn), 2.5) * (mm > 1 ? .5 : 1))) fbIgnite(R, b, s, w, 'hearth'); }
+  // from one burning building to the next, mostly with the wind
+  for (const s of (b.shelters || []).filter(s => s.burn && s.burn.day < R.day)) { const A = fbArea(b, s); if (A < 1) continue;
+    for (const o of b.shelters) { if (o.burn || o === s) continue; const gap = Math.max(0, Math.hypot(o.x - s.x, o.y - s.y) / SB.m - sbRadius(o) - sbRadius(s)), side = sbSideTo(b, o, s); if (!side || gap > 6) continue; const wind = o.x > s.x ? 1 + (b.storm && b.storm.w || .3) : .8;
+      if (hash2(R.day * 7 + o.uid, s.uid, 952) < clamp(A * .014 * Math.exp(-gap / 1.5) * wind * (1 - (o.soak || 0)) * Math.pow(250 / burnOf(side.m)[0], 3), 0, .5)) fbIgnite(R, b, o, side, 'next', s); } } }
+const FBF = new WeakMap(); // the sides of a building, kept until something is added to it
+function fbSides(b, s) { const k = s.parts.length + '|' + Object.keys(s.cov).join(); let c = FBF.get(s); if (!c || c.k !== k) FBF.set(s, c = { k, F: shFrame({ parts: s.parts, cov: s.cov }, b.caps) }); return c.F.faces.filter(f => (s.cov[f.key] || []).length); }
+const fbArea = (b, s) => fbSides(b, s).reduce((a, f) => a + (s.burn.f[f.key] > 0 && s.burn.f[f.key] < 1 && !s.burn.by[f.key] ? f.area : 0), 0);
+function sbSideTo(b, o, s) { let best = null, bd = 1e9; for (const f of fbSides(b, o)) { if (!(sbHeld(o, f.key) > .05)) continue; const d = Math.hypot(o.x + f.mid[0] * SB.m - s.x, o.y + f.mid[1] * SB.m - s.y); if (d < bd) { bd = d; const L = o.cov[f.key]; best = { k: 'cov', key: f.key, m: L[L.length - 1], p: f.mid }; } } return best; }
+function fbIgnite(R, b, s, w, why, from) {
+  if (s.burn) return; const B = s.burn = { day: R.day, why, m: w.m, k: w.k, f: {}, h0: {}, p: {}, by: {}, in: w.k === 'thing' ? .4 : 0, saved: 0, lost: [], n: 0 }; if (w.k === 'cov') { B.f[w.key] = .03; B.h0[w.key] = sbHeld(s, w.key); } else if (w.k === 'part') B.p[w.key] = .1;
+  s.v = (s.v || 0) + 1; b.alarm = { day: R.day, uid: s.uid, x: s.x, y: s.y }; const nm = sbCapit(sbName(s));
+  msg(R, why === 'next' ? `The fire jumped over: ${sbName(s)} is burning too!` : why === 'wild' ? `The wildfire reached ${sbName(s)}. It is burning!` : why === 'kiln' ? `${nm} is on fire! The fire pit was fired hot, and the ${fbWord(b, w)} caught.` : `${nm} is on fire! The hearth lit the ${fbWord(b, w)}.`, 'bad');
+  const t = R.day % TICKS_PER_DAY, night = t >= DUSK_TICK || t < 2; if (night && s.here && !s.isNew) { let n = 0; for (const p of b.people.slice(0, s.places)) if (hash2(p.id, R.day, 953) < .3 * (burnOf(w.m)[1] > .35 ? 1 : .5)) { p.health = Math.max(.12, p.health - .1 - .2 * hash2(p.id, R.day, 954)); n++; lifeLog(R, p, `Ran out of ${sbName(s)} while it burned, and got hurt.`); } // nobody dies in it, but some get hurt
+    if (n) msg(R, n === 1 ? 'Everyone ran out. One of them was hurt by the flames.' : `Everyone ran out. ${n} of them were hurt by the flames.`, 'bad'); }
+  for (const p of b.people) if (typeof moodFx === 'function') moodFx(R, p, -.15, TICKS_PER_DAY * 3, 'fire'); }
+const sbCapit = t => t ? t[0].toUpperCase() + t.slice(1) : t;
+// carbon that burns leaves the building: most of it into the air, some as charcoal into the soil
+function fbUp(R, b, s, C, i) { C = Math.min(C, s.C); if (!(C > 0)) return; s.C -= C; b.C -= C; R.co2[airOf(R, s.tile)] += C * .9; R.somC[s.tile] += C * .1; }
+const fbFaceC = (b, s, f) => (s.cov[f.key] || []).reduce((a, m) => a + Math.max(1, Math.ceil(f.area / coverOf(m).area)) * itemC(b, m), 0);
+const fbRate = (s, k) => { const L = s.cov[k] || []; return L.length ? L.reduce((a, m) => a + burnOf(m)[1], 0) / L.length : .3; };
+// how much of a fire (square metres of dry grass in a tick) those at camp can put out: with water in something, with their hands, or only by beating at it
+function fbHands(R, b) { const t = R.day % TICKS_PER_DAY, home = t >= DUSK_TICK || t < 2 ? .9 : .55, n = b.people.filter(p => p.age >= 12 && p.health > .3).length * home; return n * (b.water ? (b.caps || {}).contain >= 30 ? .5 : .2 : .1); }
+function fbBurn(R, b, s, mm) {
+  const B = s.burn, near = s.here && !b.trek, S = fbSides(b, s), wet = 1 - .6 * (s.soak || 0); let left = (near ? fbHands(R, b) : 0) + mm * .15; B.n++;
+  // people save what is inside first, for as long as they can go in
+  const hot = Object.values(B.f).filter(v => v > .3).length; if (near && B.in < .3) B.saved = Math.min(.9, B.saved + .04 * fbHands(R, b) + .1);
+  for (const f of S.filter(f => B.f[f.key] > 0 && B.f[f.key] < 1 && !B.by[f.key]).sort((x, y) => B.f[x.key] * x.area - B.f[y.key] * y.area)) { const k = f.key, v = fbRate(s, k) * wet, need = f.area * v * 6 * (.4 + B.f[k]);
+    if (left >= need) { left -= need; B.by[k] = 1; continue; } const d = Math.min(1 - B.f[k], v * (B.f[k] < .1 ? .7 : 1) * Math.max(.45, 1 - left / need)); left = 0; fbUp(R, b, s, d * fbFaceC(b, s, f) * B.h0[k]); B.f[k] = B.f[k] + d > .97 ? 1 : B.f[k] + d; s.fc[k] = B.f[k] >= 1 ? 0 : B.h0[k] * (1 - B.f[k]); }
+  // to the sides next to it, and up
+  const live = S.filter(f => B.f[f.key] > .2 && !B.by[f.key]); for (const f of S) { const k = f.key; if (B.f[k] || !(sbHeld(s, k) > .05)) continue; const g = live.find(g => g !== f && fbTouch(f, g)); if (!g && !(B.in > .8)) continue;
+    if (hash2(R.day * 3 + Math.round(f.mid[0] * 40), Math.round(f.mid[1] * 40) + s.uid, 955) < clamp(fbRate(s, k) * wet * 1.7 * (g && g.mid[2] < f.mid[2] ? 1.3 : 1), .1, .95)) { B.f[k] = .06; B.h0[k] = sbHeld(s, k); delete B.by[k]; } }
+  // the frame chars more slowly than the cover on it
+  for (const p of s.parts) { if (s.down[p.id] === 2 || p.k === 'tie') continue; const E = p.k === 'hoop' ? [shHoopPt(p, .5), [p.x, p.y, 0], [p.x2, p.y2, 0]] : p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, 0], shTop(p)], by = live.filter(f => f.pts.some(q => E.some(e => shD3(e, q) < .45))).length, was = B.p[p.id] || 0; if (!by && !(was > .35 && was < 1) && !(was && !Object.keys(B.f).length)) continue;
+    if (!by && left > .6) { left -= .6; B.p[p.id] = .3; continue; } const big = p.k === 'log' || p.m === 'log', d = Math.min(1 - was, (by ? .13 + .05 * Math.min(3, by) : .14) * (big ? .5 : 1) * wet), C = itemC(b, p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole'); fbUp(R, b, s, d * C); B.p[p.id] = was + d > .97 ? 1 : was + d; if (B.p[p.id] >= 1) s.down[p.id] = 2;
+    if (!Object.keys(B.f).length && was > .3) { const f = S.find(f => sbHeld(s, f.key) > .05 && f.pts.some(q => E.some(e => shD3(e, q) < .45))); if (f) { B.f[f.key] = .05; B.h0[f.key] = sbHeld(s, f.key); } } }
+  if (!s.isNew && (hot || B.in)) { const w = B.in; B.in = Math.min(1, B.in + .22 * Math.max(1, hot)); if (w < .5 && B.in >= .5) fbLose(R, b, s); if (B.in >= .4 && !Object.keys(B.f).length && S.length) { const f = S.slice().sort((x, y) => x.mid[2] - y.mid[2])[0]; B.f[f.key] = .05; B.h0[f.key] = sbHeld(s, f.key); } }
+  s.v = (s.v || 0) + 1; sbRefresh(b, s); if (b.alarm && b.alarm.uid === s.uid) b.alarm.day = R.day;
+  if (typeof wfSparks === 'function') wfSparks(R, b, s, live.reduce((a, f) => a + f.area, 0));
+  const sides = S.some(f => B.f[f.key] > 0 && B.f[f.key] < 1 && !B.by[f.key]), frame = Object.values(B.p).some(v => v > .35 && v < 1); if ((sides || frame) && B.n < 40) return; fbOver(R, b, s); }
+const fbTouch = (f, g) => f.pts.some(p => g.pts.some((q, i) => shSegDist(p, q, g.pts[(i + 1) % g.pts.length])[0] < .3)) || g.pts.some(p => f.pts.some((q, i) => shSegDist(p, q, f.pts[(i + 1) % f.pts.length])[0] < .3));
+// what lay inside and nobody could save
+function fbLose(R, b, s) { const a = airOf(R, s.tile), go = 1 - s.burn.saved, lost = s.burn.lost;
+  for (const p of keptSpots(b).filter(p => p.s === s && p.n > 0)) { const f = p.f, n = p.n * go;
+    if (f === 'food') { const all = foodPortions(b), k = all > 0 ? Math.min(1, n / all) : 0; let C = 0; for (const q in b.food) { let c = b.food[q]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + q] || 0; c = Math.max(0, c) * k; b.food[q] -= c; C += c; } if (C > 0) { b.foodC -= C; b.C -= C; R.co2[a] += C; lost.push(['food', n]); } }
+    else if (f.startsWith('f:')) { const e = b.finds[f.slice(2)], m = Math.floor(n); if (FINDS[f.slice(2)].C > 0 && e && m >= 1 && useFind(R, b, f.slice(2), Math.min(m, e.n))) lost.push([f, m]); }
+    else for (const k of f.startsWith('u:') ? thingItems(b, f) : [f]) { const c = itemC(b, k), m = f.startsWith('u:') ? Math.floor(Math.min(n, b.items[k])) : n; if (!(c > 0) || !(m > 0) || (RAW[k] && RAW[k].cls === 'clay')) continue; const got = useItem(b, k, m); R.co2[a] += got * c; if (got >= 1) lost.push([k, got]); if (b.wet && b.wet[k]) b.wet[k] = Math.min(b.wet[k], b.items[k]); } } }
+// the fire is out: is there still a building?
+function fbOver(R, b, s) { const B = s.burn, wood = s.parts.filter(p => p.k !== 'tie'), gone = wood.filter(p => s.down[p.id] === 2).length / Math.max(1, wood.length), S = fbSides(b, s), whole = S.filter(f => sbHeld(s, f.key) > .3).length / Math.max(1, S.length), nm = sbCapit(sbName(s)); delete s.burn; s.v++;
+  const lost = {}; for (const [k, n] of B.lost) lost[k] = (lost[k] || 0) + n; const what = Object.keys(lost).map(k => k === 'food' ? 'food' : k.startsWith('f:') ? FINDS[k.slice(2)].name.toLowerCase() : `${Math.round(lost[k])} × ${itemName0(b, k).toLowerCase()}`).join(', '), also = what ? ` Lost with it: ${what}.` : '';
+  if (gone > .45 || (whole < .15 && (gone > .15 || s.isNew))) { const C = s.C; R.co2[airOf(R, s.tile)] += C * .3; R.somC[s.tile] += C * .2; R.litC[s.tile] += C * .5; b.C -= C; s.C = 0; // charred wood and ash stay on the ground
+    if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); b.shelters = b.shelters.filter(x => x !== s); b.shDesigns = shDesigns(b).filter(d => d.ext !== s.uid); (b.burnt = b.burnt || []).unshift({ x: s.x, y: s.y, r: sbRadius(s), day: R.day, id: s.uid }); b.burnt.length = Math.min(b.burnt.length, 12);
+    msg(R, `${nm} burned to the ground.${also}${B.why === 'hearth' ? ` The fire stood too close to the ${fbWord(b, B)}.` : ''}`, 'bad'); for (const p of b.people) if (p.age >= 12 && hash2(p.id, R.day, 956) < .4) lifeLog(R, p, `Saw ${sbName(s)} burn down.`); return; }
+  sbRefresh(b, s); if (B.why === 'hearth' || B.why === 'kiln') fbCold(R, b, s, true); msg(R, `Your people put out the fire in ${sbName(s)}. What burnt has to be mended.${also}${B.why === 'hearth' ? ' They keep their fire outside until you say otherwise.' : ''}`, 'warn'); }
+// a fire pit inside is fired: for a few hours it burns far bigger than a hearth
+function fbKiln(R, b, k) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x || s.burn) return ''; const w = fbRisk(sbAlive(s), b.caps, { size: 2.2, only: x, lean: .35 * (s.windIn || 0) })[0]; if (!w || fbHot(s, w) < 1 || hash2(R.day, s.uid, 957) > .6) return ''; fbIgnite(R, b, s, w, 'kiln'); return ` The heat set the ${fbWord(b, w)} alight!`; }
+
+// ================================================================== fire in the open: grass, forests, camps
+// The land dries out from the day of the last rain. Dry grass and forests carry fire from tile to tile, faster with the west wind and
+// uphill; rivers, lakes, bogs, bare rock and ground that burnt lately stop it, and rain puts it out. Lightning starts some fires. The others
+// come from people: an open campfire without stones, embers left behind at an old camp, a burning building.
+const WF = { max: 500, dry: .38 };
+function wfInit(R) { if (R.tinder == null) R.tinder = .3; if (!R.char) R.char = new Float32Array(R.N).fill(-1e6); }
+const wfRing = (R, b, i) => !!((R.cave && R.cave[i]) || ((b.tiles[i] || {}).pebble || 0) >= 6); // stones around it, or bare rock: sparks find nothing to burn
+const wfOpen = (R, b) => b.fire.lit && !b.trek && !wfRing(R, b, b.camp) && !fireInside(b);
+function wfStones(R, b) { const have = (b.tiles[b.camp] || {}).pebble || 0; if (have >= 6) return 'There are already stones around the fire.'; const n = Math.ceil(6 - have); if ((b.items.pebble || 0) < n) return `It takes ${n} river stones.`; placeOnTile(R, b, b.camp, 'pebble', n); return ''; }
+// how readily tile i burns: 0 not at all .. 1 like tinder
+function wfFuel(R, i) { if (R.type[i] !== 0 || (R.marsh && R.marsh[i]) || R.field[i]) return 0; const b = R.band, camp = b && !b.trek && i === b.camp ? .4 : 1; // trampled bare around the hearth
+  return clamp(R.bioC[i] / 22, 0, 1) * .6 + clamp(R.herbC[i] / .9, 0, 1) * .55 > .12 ? clamp((clamp(R.bioC[i] / 22, 0, 1) * .6 + clamp(R.herbC[i] / .9, 0, 1) * .55) * clamp((R.day - R.char[i]) / 270, 0, 1), 0, 1) * camp : 0; }
+const wfDry = (R, i) => R.tinder * clamp((R.T + 2) / 18, .1, 1) * (.35 + .65 * clamp(1.25 - R.soilW[i] / (CFG.SOIL_CAP * .7), 0, 1));
+const wfWood = (R, i) => R.bioC[i] > 6;
+function wfLight(R, i, by) { if (R.burn[i] || R.type[i] !== 0) return false; wfInit(R); R.burn[i] = 1; const h = hash2(i, R.day, 961); R.fires.push({ idx: i, days: wfWood(R, i) ? 3 + Math.floor(h * 3) : 1 + Math.floor(h * 2), by }); return true; }
+function wfStep(R) {
+  wfInit(R); const mm = R.shower == null ? R.rainToday : R.shower, b = R.band, S = R.S; R.tinder = clamp(R.tinder + (mm > .5 ? -mm * .09 : .011 * clamp((R.T + 2) / 16, 0, 1.6)), 0, 1);
+  if (!R.fires.length) return; const next = [], wind = b && b.storm && b.storm.w || .35;
+  for (const f of R.fires) { const i = f.idx, a = airOf(R, i), hard = .2 + .25 * clamp(wfDry(R, i), 0, 1), b0 = R.bioC[i] * hard, l = R.litC[i] * .4, hb = R.herbC[i] * .5;
+    R.bioC[i] -= b0; R.litN[i] += R.bioN[i] * hard; R.bioN[i] *= 1 - hard; R.litC[i] -= l; R.herbC[i] -= hb; R.minN[i] += R.herbN[i] * .5; R.herbN[i] *= .5; R.co2[a] += b0 + l + hb; if (b0 > .5) R.stump[i] = 1; // the ash feeds the soil
+    R.char[i] = R.day; f.days--; if (f.by && b && !f.n) { b.wild = b.wild || { n: 0 }; b.wild.n++; f.n = 1; }
+    if (f.days > 0 && mm < 3 + 5 * hash2(i, R.day, 962)) next.push(f); else R.burn[i] = 0;
+    if (mm > .8) continue; const x = i % S, y = (i / S) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= S || v >= S) continue; const j = v * S + u; if (R.burn[j]) continue; const q = wfFuel(R, j); if (!q) continue; const D = wfDry(R, j) - WF.dry; if (D <= 0) continue;
+      if (hash2(j + R.day * 5, i, 963) < clamp(.75 * D * q * (dx && dy ? .6 : 1) * (1 + dx * (.35 + .5 * wind)) * clamp(1 + (R.elev[j] - R.elev[i]) * 6, .5, 1.8), 0, .8)) { R.burn[j] = 1; next.push({ idx: j, days: wfWood(R, j) ? 2 + Math.floor(hash2(j, R.day, 964) * 3) : 1 + Math.floor(hash2(j, R.day, 965) * 2), by: f.by }); } } }
+  R.fires = next.slice(0, WF.max); for (const f of next.slice(WF.max)) R.burn[f.idx] = 0;
+  for (const h of R.herds) if (R.burn[h.idx]) { const j = nbrs8(R, h.idx).filter(j => R.type[j] === 0 && !R.burn[j]).sort((p, q) => R.char[p] - R.char[q])[0]; if (j != null) h.idx = j; } } // the animals run
+// a burning building throws sparks into the grass around it
+function wfSparks(R, b, s, A) { const D = wfDry(R, s.tile) - WF.dry; if (A > 0 && D > 0 && wfFuel(R, s.tile) > 0 && hash2(R.day, s.uid, 966) < clamp(A * .05 * D, 0, .4) && wfLight(R, s.tile, 'house')) { b.wild = { n: 0, day: R.day }; msg(R, `Sparks from ${sbName(s)} set the land around it alight!`, 'bad'); } }
+// what people have to do with it, once a tick
+function wfBand(R, b) {
+  wfInit(R); const i = b.camp, D = wfDry(R, i) - WF.dry, storm = b.storm && b.storm.w || .3;
+  if (wfOpen(R, b) && D > 0 && wfFuel(R, i) > 0 && hash2(R.day, 967, R.seed) < .012 * D * (1 + storm)) { // sparks from an open fire: the first time someone sees it in time
+    const n = b.sparks = (b.sparks || 0) + 1, p = someAdult(R, b), stop = n === 1 || hash2(R.day, 968, R.seed) < .45 + .3 * (b.water ? 1 : 0) - .5 * D; if (stop) msg(R, `Sparks from the open fire lit the dry grass. ${p ? nameOf(R, p) : 'Someone'} stamped it out in time. Stones around the fire would hold the sparks back.`, 'warn'); else if (wfLight(R, i, 'camp')) { b.wild = { n: 0, day: R.day }; msg(R, 'Sparks from the open fire set the dry grass around the camp alight, and nobody could stop it!', 'bad'); b.warnWild = b.warnCamp = R.day; b.alarm = { day: R.day, uid: 0, x: i % R.S + .5, y: ((i / R.S) | 0) + .5 }; } }
+  if (wfOpen(R, b) && D > .3 && R.day - (b.dryTold == null ? -1e9 : b.dryTold) > 120) { b.dryTold = R.day; msg(R, (b.items.pebble || 0) >= 6 ? 'The land is dry as tinder. Sparks from the open fire could set it alight. Lay stones around the fire: right-click the camp.' : 'The land is dry as tinder. Sparks from the open fire could set it alight. Six river stones around it would hold them back.', 'warn'); }
+  if (b.embers && R.day >= b.embers.day) { const e = b.embers; b.embers = null; const d = wfDry(R, e.i) - WF.dry; if (d > 0 && wfFuel(R, e.i) > 0 && hash2(e.day, 969, R.seed) < clamp(d * 1.6, 0, .85) && wfLight(R, e.i, 'left')) { b.wild = { n: 0, day: R.day }; msg(R, 'Smoke behind you: the embers left at the old camp set the dry land alight.', 'bad'); } }
+  if (R.fires.length) { let bd = 1e9, bi = -1; for (const f of R.fires) { const d = dist(R, f.idx, i); if (d < bd) { bd = d; bi = f.idx; } }
+    if (!b.trek && bd <= 5 && bd > 0 && R.day - (b.warnWild == null ? -1e9 : b.warnWild) > 20) { b.warnWild = R.day; b.alarm = { day: R.day, uid: 0, x: bi % R.S + .5, y: ((bi / R.S) | 0) + .5 }; msg(R, `${bd <= 1.5 ? `A wildfire burns right beside the camp, to the ${dirName(R, i, bi)}.` : `A wildfire burns ${Math.round(bd)} tiles to the ${dirName(R, i, bi)} of the camp.`} Move away, or hope for rain.`, 'bad'); }
+    if (!b.trek && bd <= 1.5) { let left = fbHands(R, b) * .22; for (const f of R.fires) if (dist(R, f.idx, i) <= 1.5) { const need = .3 + wfFuel(R, f.idx) + R.bioC[f.idx] / 25; if (left < need) continue; left -= need; f.days = 0; R.burn[f.idx] = 0; R.char[f.idx] = R.day; } R.fires = R.fires.filter(f => R.burn[f.idx]); } // they beat out what comes right up to the camp
+    for (const s of b.shelters || []) if (!s.burn && R.burn[s.tile] && hash2(R.day, s.uid, 970) < .6 * (1 - (s.soak || 0))) { const f = fbSides(b, s).filter(f => sbHeld(s, f.key) > .05).sort((p, q) => p.mid[2] - q.mid[2])[0]; if (f) fbIgnite(R, b, s, { k: 'cov', key: f.key, m: s.cov[f.key][s.cov[f.key].length - 1], p: f.mid }, 'wild'); }
+    if (R.burn[i] && !b.trek) { const a = airOf(R, i); let any = 0; for (const k of ['grass', 'stick', 'reed', 'bark']) { const n = heapOf(b, k) * .3; if (n < 1) continue; R.co2[a] += useItem(b, k, n) * RAW[k].C; if (b.wet && b.wet[k]) b.wet[k] = Math.min(b.wet[k], b.items[k]); any = 1; } for (const p of b.people) if (hash2(p.id, R.day, 971) < .15) p.health = Math.max(.12, p.health - .08); if (any && R.day - (b.warnCamp || -1e9) > 20) { b.warnCamp = R.day; msg(R, 'The wildfire runs through the camp. What lay in the open is burning.', 'bad'); } } }
+  else if (b.wild && b.wild.day != null) { const n = b.wild.n; b.wild = null; if (n >= 3) { b.wildN = (b.wildN || 0) + n; msg(R, `The fire has died down. ${n} tiles of land burnt because of your people. The ash feeds new grass, but a forest takes many years to come back.`, 'warn'); } } }
+const wfRisky = (R, b) => wfOpen(R, b) && wfDry(R, b.camp) - WF.dry > .08 && wfFuel(R, b.camp) > 0;
+// the band leaves: is a fire left burning in dry grass? b.douse: the player had them put it out first
+function wfLeave(R, b, from, lit) { const out = b.douse; b.douse = false; if (lit && !out && !wfRing(R, b, from) && !fireInside(b)) b.embers = { i: from, day: R.day + 3 }; }
+if (typeof module !== 'undefined') module.exports = { fbRisk, fbJudge, fbStep, wfStep };
 // ---------------------------------------------------------------- big game and the ways of the hunt
 // Mammoths walk the cold valleys in small herds: a mountain of meat, hide, sinew and bone, but a single hunter who
 // goes near one is trampled. Only many hunters together, with a plan, bring one down. Plans are ideas: a hunter who
@@ -20905,7 +21189,7 @@ function resOf(b, k) {
 // the units the fire eats: one dead branch = 1, a log = 20
 const FUEL_UNITS = { stick: 1, log: 20, charcoal: 3 };
 function fuelHeld(b) { let n = 0; for (const k in FUEL_UNITS) n += (b.items[k] || 0) * FUEL_UNITS[k]; return n; }
-function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1); }
+function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].pebble >= 6) || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1); }
 // counters filled by bandStep during a day, then folded into running averages (about one play-day of memory)
 function flowT(b) { return b.flowT || (b.flowT = { found: 0, eaten: 0, spoil: 0, fuel: 0 }); }
 function stockStep(R, b) {
@@ -22618,6 +22902,7 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
       if (R.type[i] === 1 && !soft) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
+  fbGround(g, vis, z); // what fire left (burnui.js)
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
@@ -22730,7 +23015,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
 function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   const mark = (d, f, w, h) => { const [px, py] = footAt(x + .5, y + .5); stand(g, d, f, px, py, z * w, z * h); }; // things that fill their tile
-  if (R.burn[i]) for (let k = 0; k < 4; k++) { const u = .2 + hash2(x, k, 12) * .6, v = .2 + hash2(y, k, 13) * .6, [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => flame(g, px, py, z * .5, t + k), px, py, z * .2, z * .6); }
+  if (R.burn[i]) fbWild(g, i, x, y, z, t); // burnui.js
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) stand(g, OVER + x + y, g => drawSrcPin(g, i, cx, cy, z), 0, 0, 0, 0);
   // the band's things on the ground
   if (b && b.tiles[i]) mark(((b.tiles[i].pole || 0) < 3 && !b.tiles[i].log ? FLAT : 0) + x + y + 1.1, g => drawPlaced(g, b.tiles[i], cx, cy, z, i), .6, 1.2);
@@ -23247,6 +23532,7 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+  fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
   if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
 }
@@ -23293,7 +23579,7 @@ function workSpot(b, p) {
 const SIT_T = .7; // seconds to sit down or get up
 const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
-  const b = R.band; if (!b || b.gone) return; assignRoles(b);
+  const b = R.band; if (!b || b.gone) return; assignRoles(b); fbWatch(b);
   const moving = ui.speed > 0, rush = HURRY[ui.speed] || 0;
   if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
   const n = b.people.length;
@@ -23315,6 +23601,7 @@ function stepPeople(dt) {
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       let m = v._pk; if (inWay(b, v.x, v.y)) while (m + 1 < P.length && inWay(b, P[m + 1] % S + .5, ((P[m + 1] / S) | 0) + .5)) m++; // out of the camp in one go
       const n = P[m]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
+    if (fbPeople(b, p, v, goTo, walk, moving)) return; // something burns (burnui.js)
     if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
     if (v.carry === 'build' || v.carry === 'trek' || v.carry === 'haul') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
@@ -23371,7 +23658,7 @@ function drawPerson(g, p, t) {
   if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
   else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
   else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
-  if ((p.role === 'order' || v.mt) && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
+  if ((p.role === 'order' || v.mt || v.ff) && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
   // nobody slides along the ground: whoever moves walks, and sitting down or getting up takes a moment
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
@@ -24289,11 +24576,12 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]], fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
   const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([cvPoleDepth((A[2] + C[2]) / 2 - .01, [0, 1, 2].map(i => (a[i] + c[i]) / 2), sides), () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
+  const char = p => down[p.id] === 2 || (s.burn && s.burn.p[p.id] > .45);
   const part = (p, up) => { // up: 0 lies on the ground .. 1 stands in its place
-    const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
+    const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = char(p) ? '#1b1310' : p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
     if (p.k === 'pole' || p.k === 'log') { const t = shTip(p), L = p.cut ? shD3([p.x, p.y, 0], t) : SH_LEN[p.k], h = Math.hypot(t[0] - p.x, t[1] - p.y), a = h > .05 ? Math.atan2(t[1] - p.y, t[0] - p.x) : .6, e = Math.atan2(t[2], h) * up; line([p.x, p.y, 0], [p.x + Math.cos(a) * Math.cos(e) * L, p.y + Math.sin(a) * Math.cos(e) * L, Math.sin(e) * L + .02], w, col); }
     else if (p.k === 'ridge') line([p.a[0], p.a[1], p.a[2] * up], [p.b[0], p.b[1], p.b[2] * up], w, col);
-    else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, '#7d8a4e'); }
+    else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, char(p) ? '#1b1310' : '#7d8a4e'); }
     else if (p.k === 'tie' && z >= 40) { const A = P([p.x, p.y, p.z]); items.push([A[2] + .02, () => { g.strokeStyle = '#e6c27a'; g.lineWidth = Math.max(1, z * .016); g.beginPath(); g.ellipse(A[0], A[1], z * .03, z * .016, 0, 0, 7); g.stroke(); }]); } };
   { const r = sbRadius({ parts: s.plan || s.parts }); g.fillStyle = s.todo && s.todo.length ? 'rgba(120,92,60,.35)' : 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(ox, oy, r * k * 1.35, r * k * .68, 0, 0, 7); g.fill(); }
   // what is still to come, as thin dashes on the ground and in the air
@@ -24305,12 +24593,13 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
     sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
-    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost) leaks.push(f); });
+    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost && !s.burn) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
   if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
+  if (s.burn && !ghost) fbDraw(g, s, F, P, k, performance.now() / 1000);
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
     g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }
 }
@@ -25057,6 +25346,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
     else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
+    if (t === b.camp && wfOpen(R, b)) add('Lay stones around the fire', () => toast(wfStones(R, b) || 'Stones lie around the fire now. Sparks stay inside.'), (b.items.pebble || 0) < 6 ? 'needs 6 river stones' : '');
     if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter()); }
     if (R.type[t] === 0 && !b.trek && dist(R, t, b.camp) <= 2.5) {
       for (const d of shDesigns(b).filter(d => shState(d) === 'yes')) { add(`Build ${d.name || 'the shelter ' + d.who + ' designed'}`, () => d.ext ? (toast(shStartBuild(R, b, d) || 'They start building.'), refreshPanels(true)) : startPlacing(d, ...(t === b.camp ? [] : [t % R.S + .5, ((t / R.S) | 0) + .5]))); }
@@ -25239,7 +25529,7 @@ setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').t
 
 function moodLine(p) { const fx = (p.moodFx || []).slice().sort((a, c) => Math.abs(c.v) - Math.abs(a.v))[0]; if (!fx) return '';
   if (fx.why.startsWith('grief:')) return `Grieving for ${fx.why.slice(6)}.`;
-  return { 'a newborn': 'Overjoyed by the newborn.', respected: 'Proud: the band listens to ' + pronoun(p, 'them') + ' now.', built: 'Proud of the shelter ' + pronoun(p, 'they') + ' helped to build.', wish: 'Happy: ' + pronoun(p, 'they') + ' got what ' + pronoun(p, 'they') + ' wished for.', unheard: 'A little hurt that nobody listened to ' + pronoun(p, 'them') + '.', loss: 'Saddened by a death in the band.' }[fx.why] || ''; }
+  return { 'a newborn': 'Overjoyed by the newborn.', respected: 'Proud: the band listens to ' + pronoun(p, 'them') + ' now.', built: 'Proud of the shelter ' + pronoun(p, 'they') + ' helped to build.', wish: 'Happy: ' + pronoun(p, 'they') + ' got what ' + pronoun(p, 'they') + ' wished for.', fire: 'Shaken by the fire.', unheard: 'A little hurt that nobody listened to ' + pronoun(p, 'them') + '.', loss: 'Saddened by a death in the band.' }[fx.why] || ''; }
 // ---- thoughts over their heads
 const THINK = {
   forage: ['These berries are ripe.', 'Roots here, good ones.', 'My hands are full.', 'Sweet smell… honey?'], hunt: ['Quiet… they smell us.', 'Downwind. Slowly.', 'Fresh tracks!', 'Meat tonight, if we are lucky.'],
@@ -25250,6 +25540,7 @@ const THINK = {
 const THINK_TR = { curious: ['What is that, over there?', 'I have never seen that before.'], storyteller: ['Have I told you about the great winter?'], thoughtful: ['Why does the river never stop?', 'Where do the stars go by day?'], sociable: ['Come and sit with us!', 'Did you hear what happened?'], playful: ['Race you to the tree!'], bold: ['I am not afraid of wolves.'], cautious: ['Better back before dark.'], solitary: ['Peace and quiet at last.'], patient: ['Slowly does it.'], stubborn: ['I know my own way.'] };
 function thoughtFor(b, p) {
   const nm = q => nameOf(R, q), o = p.ord, r = Math.random(), tr = p.traits || [];
+  if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
   if (p.wish && r < .45) return { job: 'I want to ' + wishText(R, b, p).replace(/^wants to |^would like to |^would rather /, '') + '.', learn: 'If only ' + (personById(b, p.wish.master) ? nm(personById(b, p.wish.master)) : 'the master') + ' would teach me…', scout: 'What lies beyond those hills?', rest: 'I need to lie down…' }[p.wish.kind];
@@ -25378,7 +25669,7 @@ function sndTick() {
   if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
-  sndSet('fire', b && b.fire.lit ? campNear * .5 : 0);
+  sndSet('fire', b && fbNear(b) ? Math.max(.15, campNear) : b && b.fire.lit ? campNear * .5 : 0);
   const resting = b ? b.people.filter(p => p.v && p.v.st === 'rest' && p.age >= 12).length : 0;
   sndSet('murmur', campNear * close * clamp(resting / 6, 0, 1) * .12);
   if (!run) return;
@@ -26524,7 +26815,7 @@ function renderShelter() {
   bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
   bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
   who.appendChild(bb);
-  svTabs(); drawShTop(); drawShJudge(J);
+  S.fire = null; fbPanel(d, J); svTabs(); drawShTop(); drawShJudge(J);
 }
 // a cover goes on the side under the finger, or the nearest one when it lands just beside
 function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'There is no side to cover yet: join two posts with a beam first.' : 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.');
@@ -26594,13 +26885,13 @@ function madeIcon(g, k, s) { const c = MADE.cov[k], u = s / 48; if (!c) return !
 const PIT_OPEN = { base: 'open', wall: 'none', top: 'none', tunnels: 0, tubes: 0, bellows: 0 };
 const thingIcon = f => f === 'food' ? 'food:' + (Object.keys(R.band.food).sort((x, y) => R.band.food[y] - R.band.food[x])[0] || 'berries') : f.startsWith('u:') ? thingItems(R.band, f)[0] || '' : f;
 const thingName = f => fitOf(f) ? fitOf(f).name : f === 'food' ? 'Food' : f.startsWith('u:') ? thingItems(R.band, f).length ? itemName(thingItems(R.band, f)[0]) : CAPS[f.slice(2)] : itemName(f);
-function fitDraw(g, P, x, t, n) { const F = fitOf(x.f); if (F) return pitDraw(g, P, x.x, x.y, F.spec || PIT_OPEN, !x.out, t);
+function fitDraw(g, P, x, t, n) { const F = fitOf(x.f); if (F) return pitDraw(g, P, x.x, x.y, F.spec || PIT_OPEN, !x.out, t, x.cold);
   const A = P([x.x, x.y, 0]), m = Math.max(Math.hypot(P([x.x + 1, x.y, 0])[0] - A[0], P([x.x, x.y + 1, 0])[0] - A[0]), Math.abs(P([x.x, x.y, 1])[1] - A[1])), flat = Math.abs(P([x.x + .5, x.y + .5, 0])[1] - P([x.x - .5, x.y - .5, 0])[1]) / m;
   if (n < 1) { g.save(); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(255,240,205,.6)'; g.lineWidth = 1; g.beginPath(); g.ellipse(A[0], A[1], m * .26, Math.max(2, m * .26 * clamp(flat, .1, 1)), 0, 0, 7); g.stroke(); g.restore(); return; }
   if (x.f === 'food' ? Object.values(R.band.food).some(v => v > 1e-6) : RAW[x.f]) return drawHeap(g, x.f, Math.round(n), A[0], A[1], m * 1.7, Math.round(x.x * 31 + x.y * 57));
   const k = thingIcon(x.f), s = m * .5, at = [[-.5, -.85], [-.85, -.62], [-.15, -.6]].slice(0, Math.min(3, Math.floor(n))); for (const [dx, dy] of at) { g.save(); g.translate(A[0] + dx * s, A[1] + dy * s); k ? drawIcon(g, k, s) : thingMark(g, s); g.restore(); } }
 function thingMark(g, s) { g.fillStyle = 'rgba(239,230,208,.85)'; g.font = `bold ${Math.round(s * .7)}px Rubik, sans-serif`; g.fillText('?', s * .3, s * .75); } // a thing nobody here has made yet
-function pitDraw(g, P, x, y, S, whole, t) { // the player's fire pit: ring or pit, walls, dome, chimney, air ways, and the fire in it
+function pitDraw(g, P, x, y, S, whole, t, cold) { // the player's fire pit: ring or pit, walls, dome, chimney, air ways, and the fire in it
   const r = .42, items = [], N = 14, pt = (a, q, z) => P([x + Math.cos(a) * q, y + Math.sin(a) * q, z]), face = (Q, col) => { const n = Q.reduce((a, p) => a + p[2], 0) / Q.length; items.push([n, () => { g.beginPath(); Q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fillStyle = col; g.fill(); g.strokeStyle = 'rgba(25,14,6,.35)'; g.lineWidth = .8; g.stroke(); }]); };
   const u = Math.abs(P([x, y, 1])[1] - P([x, y, 0])[1]), ux = Math.hypot(P([x + 1, y, 0])[0] - P([x, y, 0])[0], P([x, y + 1, 0])[0] - P([x, y, 0])[0]), m = Math.max(u, ux), disc = (q, z, col) => { g.beginPath(); for (let i = 0; i < 24; i++) { const p = pt(i / 24 * 6.283, q, z); i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1]); } g.closePath(); g.fillStyle = col; g.fill(); };
   const clay = S.wall === 'clay', wallH = S.wall === 'none' ? 0 : .42, tone = (a, k) => { const l = clamp(.72 + .28 * Math.cos(a - 2.4) + (k || 0), .45, 1.12), c = clay || k ? [168, 112, 74] : [146, 140, 130]; return `rgb(${c.map(v => Math.min(255, Math.round(v * l))).join()})`; };
@@ -26613,7 +26904,7 @@ function pitDraw(g, P, x, y, S, whole, t) { // the player's fire pit: ring or pi
   if (S.top !== 'none' || S.seal) { const z0 = S.seal && S.top === 'none' ? wallH || .02 : wallH, H = S.seal && S.top === 'none' ? .28 : .36, tip = S.top === 'chimney' ? .3 : 0, R = (k) => r * Math.cos(k * 1.5708), col = a => S.seal ? `rgb(${[104, 80, 56].map(v => Math.round(v * clamp(.75 + .25 * Math.cos(a - 2.4), .5, 1.1))).join()})` : tone(a, .04);
     for (let k = 0; k < 3; k++) for (let i = 0; i < N; i++) { const a = i / N * 6.283, c = (i + 1) / N * 6.283, k0 = k / 3 * (tip ? .8 : 1), k1 = (k + 1) / 3 * (tip ? .8 : 1); face([pt(a, R(k0), z0 + H * Math.sin(k0 * 1.5708)), pt(c, R(k0), z0 + H * Math.sin(k0 * 1.5708)), pt(c, R(k1), z0 + H * Math.sin(k1 * 1.5708)), pt(a, R(k1), z0 + H * Math.sin(k1 * 1.5708))], col((a + c) / 2)); }
     if (tip) for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283, c = (i + 1) / 8 * 6.283; face([pt(a, .13, z0 + H * .9), pt(c, .13, z0 + H * .9), pt(c, .11, z0 + H + .42), pt(a, .11, z0 + H + .42)], tone((a + c) / 2)); } }
-  const A = P([x, y, .06]); if (whole && !S.seal) items.push([A[2] - .001, () => { const f = 1 + .12 * Math.sin((t || 0) * 9), h = (S.top !== 'none' ? .3 : .5) * m * f, w = .2 * m; for (const [k, c] of [[1, '#e8641e'], [.68, '#f7a52e'], [.36, '#ffe07a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(A[0] - w * k, A[1]); g.quadraticCurveTo(A[0] - w * k * .5, A[1] - h * k * .6, A[0], A[1] - h * k); g.quadraticCurveTo(A[0] + w * k * .6, A[1] - h * k * .5, A[0] + w * k, A[1]); g.quadraticCurveTo(A[0], A[1] + w * k * .4, A[0] - w * k, A[1]); g.fill(); } }]);
+  const A = P([x, y, .06]); if (whole && !cold && !S.seal) items.push([A[2] - .001, () => { const f = 1 + .12 * Math.sin((t || 0) * 9), h = (S.top !== 'none' ? .3 : .5) * m * f, w = .2 * m; for (const [k, c] of [[1, '#e8641e'], [.68, '#f7a52e'], [.36, '#ffe07a']]) { g.fillStyle = c; g.beginPath(); g.moveTo(A[0] - w * k, A[1]); g.quadraticCurveTo(A[0] - w * k * .5, A[1] - h * k * .6, A[0], A[1] - h * k); g.quadraticCurveTo(A[0] + w * k * .6, A[1] - h * k * .5, A[0] + w * k, A[1]); g.quadraticCurveTo(A[0], A[1] + w * k * .4, A[0] - w * k, A[1]); g.fill(); } }]);
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (!whole) { g.strokeStyle = '#1c130c'; g.lineWidth = 2; const a = P([x - .2, y, .35]), c = P([x + .2, y, .02]); g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo((a[0] + c[0]) / 2 + 4, (a[1] + c[1]) / 2); g.lineTo(c[0], c[1]); g.stroke(); } }
 function fitIconCv(f, s) { const F = fitOf(f), cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr);
@@ -26831,11 +27122,11 @@ function svDraw(g, C, W, H, big, rainT) {
     if (F.cp > .5) { const e = F.right, x = [-e[0] * 2.95, -e[1] * 2.95], lv = F.sp < .2; g.font = '12px Rubik, sans-serif'; for (let m = 1; m <= 4; m++) { const [, y] = P([x[0], x[1], m]); g.strokeStyle = 'rgba(20,40,40,.22)'; g.lineWidth = 1; g.beginPath(); g.moveTo(0, y); g.lineTo(lv ? W : 12, y); g.stroke(); g.fillStyle = 'rgba(20,35,35,.8)'; g.fillText(m + ' m', lv ? 4 : 15, y + (lv ? -3 : 4)); } } }
   // what lies on the ground below each piece shows how deep it is
   g.lineCap = 'round'; if (big) { g.strokeStyle = 'rgba(15,25,5,.28)'; g.lineWidth = 4; for (const p of d.parts) if (p.k !== 'tie') for (const [a, b] of svLines(p)) L([a[0], a[1], 0], [b[0], b[1], 0]); }
-  const items = [], sides = [], eye = [Math.sin(C.rot) * F.cp, Math.cos(C.rot) * F.cp, F.sp], cMid = J.F.faces.length ? cvMid(J.F.faces) : [0, 0, 0], seeIn = big && ['pole', 'log', 'part', 'move', 'tie'].includes(S.mode); // while working on the poles they show through the cover
-  if (!seeIn && !(big && S.mode === 'fit')) for (const t of cvTops(J.F.faces.filter(f => !f.over.length), f => (d.cov || {})[f.key], { eye })) items.push([Math.max(...t.F.map(f => P(f.mid)[2])), () => t.draw(g, P)]);
+  const items = [], sides = [], eye = [Math.sin(C.rot) * F.cp, Math.cos(C.rot) * F.cp, F.sp], cMid = J.F.faces.length ? cvMid(J.F.faces) : [0, 0, 0], seeIn = big && !S.fire && ['pole', 'log', 'part', 'move', 'tie'].includes(S.mode); // while working on the poles they show through the cover
+  const trial = big && S.fire; if (!seeIn && !trial && !(big && S.mode === 'fit')) for (const t of cvTops(J.F.faces.filter(f => !f.over.length), f => (d.cov || {})[f.key], { eye })) items.push([Math.max(...t.F.map(f => P(f.mid)[2])), () => t.draw(g, P)]);
   for (const f of J.F.faces) { const C2 = (d.cov || {})[f.key] || [], pts = f.pts.map(P), n = cvDepth(f, q => P([q[0], q[1], f.mid[2]])[2]); if (shArea(pts) < s * s * .03) continue;
-    if (C2.length) { const al = big && S.mode === 'fit' ? .3 : seeIn ? .8 : 1, o = { eye, mid: cMid, seed: Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) }, back = cvDot(cvSide(f, cMid).n, eye) < 0; if (!seeIn) sides.push({ pts: f.pts, back, d: n - .02 });
-      items.push([n - .02, () => { if (al < 1) svGhost(g, W, H, al, c => cvLay(c, P, f, C2, o)); else cvLay(g, P, f, C2, o); if (big && S.mode === 'cover') { const q = P(f.mid), c = '●'.repeat(C2.length); g.font = 'bold 12px Rubik, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(20,12,4,.75)'; g.strokeText(c, q[0], q[1] + 4); g.fillStyle = shTight(C2, f.slope) >= 1 ? '#c8f0b0' : '#fff'; g.fillText(c, q[0], q[1] + 4); g.textAlign = 'left'; } }]); }
+    if (C2.length) { const al = trial ? .92 : big && S.mode === 'fit' ? .3 : seeIn ? .8 : 1, o = { eye, mid: cMid, seed: Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)), held: trial ? 1 - fbGone(f.key) : 1 }, back = cvDot(cvSide(f, cMid).n, eye) < 0; if (!seeIn) sides.push({ pts: f.pts, back, d: n - .02 });
+      items.push([n - .02, () => { if (al < 1) svGhost(g, W, H, al, c => cvLay(c, P, f, C2, o)); else cvLay(g, P, f, C2, o); if (big && S.mode === 'cover' && !trial) { const q = P(f.mid), c = '●'.repeat(C2.length); g.font = 'bold 12px Rubik, sans-serif'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(20,12,4,.75)'; g.strokeText(c, q[0], q[1] + 4); g.fillStyle = shTight(C2, f.slope) >= 1 ? '#c8f0b0' : '#fff'; g.fillText(c, q[0], q[1] + 4); g.textAlign = 'left'; } }]); }
     else if (big && S.mode === 'cover' && !f.over.length) items.push([n - .02, () => { path(pts); g.fillStyle = 'rgba(242,196,107,.2)'; g.fill(); g.setLineDash([4, 4]); g.strokeStyle = '#f2c46b'; g.lineWidth = 1.5; g.stroke(); g.setLineDash([]); }]);
     else if (big && S.mode === 'part' && ['roof', 'floor'].includes(S.part) && svCells([f]).length) items.push([n + 9, () => { path(pts); g.fillStyle = 'rgba(255,214,120,.45)'; g.fill(); g.strokeStyle = '#ffe0a0'; g.lineWidth = 2; g.stroke(); }]); }
   for (const p of d.parts) { if (p.k === 'tie') { const q = P([p.x, p.y, p.z]); items.push([q[2] + .1, () => { g.strokeStyle = '#ffe0a0'; g.lineWidth = big ? 3 : 1.2; g.beginPath(); g.ellipse(q[0], q[1], big ? 8 : 2.5, big ? 5 : 1.6, 0, 0, 7); g.stroke(); }]); continue; }
@@ -26843,7 +27134,7 @@ function svDraw(g, C, W, H, big, rainT) {
     items.push([cvPoleDepth(P(mid)[2] + .01, mid, sides), () => { for (const pass of big ? [0, 1] : [1]) { g.strokeStyle = !pass ? 'rgba(30,18,8,.6)' : !ok ? '#e8603c' : lit ? '#ffd678' : p.k === 'hoop' ? '#a8c070' : thick ? '#8a6238' : p.k === 'ridge' ? '#b98d55' : '#d8b27a'; g.lineWidth = (big ? thick ? 8 : 5 : thick ? 2.2 : 1.4) + (pass ? 0 : 2); for (const [a, c] of ls) L(a, c); } }]); }
   if (big) { for (const x of d.fits || []) { const A = P([x.x, x.y, 0]); items.push([A[2], () => fitDraw(g, P, x, 0, 12)]); }
     const e = F.right, q = [e[0] * 2.2 + (F.sp > .2 ? F.right[1] * -1.2 : 0), e[1] * 2.2 + (F.sp > .2 ? F.right[0] * 1.2 : 0), 0], A = P(q); if (F.cp > .4) items.push([A[2], () => { g.globalAlpha = .75; shPerson(g, A[0], A[1], s * 1.6 * F.cp); g.globalAlpha = 1; }]); } // someone of 1.6 m, for the size
-  items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f(); if (!big) return F;
+  items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f(); if (!big) return F; if (!rainT) fbOverlay(g, F, d, S.B); if (trial) return F;
   if (F.cp > .2) shIcon(g, 'wind', W - 24, 20, .9); { const a = F.dir([1, 0, 0]), l = Math.hypot(...a) || 1; g.save(); g.translate(W - 24, 46); g.rotate(Math.atan2(a[1], a[0])); g.globalAlpha = l / s; g.strokeStyle = '#fff'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(-10, 0); g.lineTo(9, 0); g.moveTo(3, -5); g.lineTo(9, 0); g.lineTo(3, 5); g.stroke(); g.restore(); } // where the west wind blows to
   if (rainT) return svRain(g, F, d, J, rainT), F;
   if (S.mark) smMark(g, F, d, S.mark);
@@ -27032,6 +27323,76 @@ function smInit() { const el = $('shTopV'); el.addEventListener('contextmenu', e
     const r = el.getBoundingClientRect(), F = svEye(), px = SM.at[0] - r.left, py = SM.at[1] - r.top; if (k === 'v') return smClip() && smDo(smPaste(d, S, F, px, py)); const w = smAt(d, S, F, px, py), own = w.p || w.f || w.i >= 0; if (del || k === 'x') { if (!own) return; if (k === 'x' && !smFixed(d, w)) smTake(d, w); return smDo(smRemove(d, w)); }
     if (smTake(d, w)) toast(own ? 'Copied.' : 'The whole building is copied.'); }, true); }
 smInit();
+// ---------------------------------------------------------------- fire that burns, for the eye (rules in burn.js)
+// The same flames as the hearth (flame() in ui2b.js), set along whatever burns; dark smoke above; black ground where it has been.
+const FBV = { spots: new Map(), scorch: null, last: null };
+// where on a side the flames stand: always the same places, so they do not jump about
+function fbSpots(f, n) { const k = cvSig(f.pts) + n; let o = FBV.spots.get(k); if (o) return o; o = []; const A = f.parts || [f.pts]; for (let i = 0; o.length < n && i < n * 8; i++) { const Q = A[i % A.length], a = Q[0], t = 1 + i % Math.max(1, Q.length - 2), b = Q[t], c = Q[t + 1] || Q[1]; let u = hash2(i, 1, 981), v = hash2(i, 2, 981); if (u + v > 1) { u = 1 - u; v = 1 - v; } o.push([0, 1, 2].map(j => a[j] + (b[j] - a[j]) * u + (c[j] - a[j]) * v)); }
+  if (FBV.spots.size > 300) FBV.spots.clear(); FBV.spots.set(k, o); return o; }
+// flames on one side. k: pixels a metre, v: how far it has burnt, 0..1. They begin in one place, then run up and over the whole side
+function fbFlames(g, P, f, v, k, t, seed) { if (!(v > 0) || v >= 1) return; const n = clamp(Math.round(f.area * 2.2), 3, 9), L = fbSpots(f, n).slice().sort((a, b) => a[2] - b[2]), on = Math.max(1, Math.ceil(n * Math.min(1, v * 2.2))), high = Math.min(1, .35 + v * 2) * (v > .75 ? (1 - v) * 3 + .25 : 1);
+  for (let i = 0; i < on; i++) { const A = P(L[i]); flame(g, A[0], A[1], k * (.9 + .5 * hash2(i, seed, 982)) * high, t + i * 1.7 + seed); } }
+// thick smoke: brown where it leaves the fire, thinner and greyer as the wind takes it (to the right, like all smoke here)
+function fbPuffs() { return FBV.puff = FBV.puff || [0, 1, 2, 3, 4].map(n => { const c = document.createElement('canvas'), v = 66 + 30 * n; c.width = c.height = 48; const g = c.getContext('2d'), q = g.createRadialGradient(24, 24, 0, 24, 24, 24); q.addColorStop(0, `rgba(${v},${v - 5},${v - 10},1)`); q.addColorStop(.5, `rgba(${v},${v - 5},${v - 10},.5)`); q.addColorStop(1, `rgba(${v},${v - 5},${v - 10},0)`); g.fillStyle = q; g.fillRect(0, 0, 48, 48); return c; }); }
+function fbSmoke(g, x, y, k, t, a, n = 11) { const I = fbPuffs(), a0 = g.globalAlpha; for (let i = 0; i < n; i++) { const f = (t * .13 + i / n) % 1, r = k * (.3 + f * 1.05), px = x + k * (f * 1.7 + .14 * Math.sin(f * 7 + i * 2)), py = y - k * f * 3.1; g.globalAlpha = a0 * Math.min(1, f * 6) * Math.pow(1 - f, .9) * .8 * a; g.drawImage(I[Math.min(4, f * 5 | 0)], px - r, py - r, r * 2, r * 2); } g.globalAlpha = a0; }
+// everything that burns on a building of the map
+function fbDraw(g, s, F, P, k, t) { const B = s.burn; if (!B) return; let hot = 0, top = 0;
+  for (const f of F.faces.slice().sort((a, b) => (a.mid[0] + a.mid[1]) - (b.mid[0] + b.mid[1]))) { const v = B.f[f.key] || 0; if (v > 0 && v < 1 && !B.by[f.key]) { fbFlames(g, P, f, v, k, t, Math.round(Math.abs(f.mid[0] * 7 + f.mid[1] * 3))); hot += f.area * Math.min(1, v * 3); } top = Math.max(top, f.mid[2]); }
+  for (const p of s.parts) { const v = B.p[p.id] || 0; if (!(v > .3 && v < 1) || s.down[p.id]) continue; const E = p.k === 'hoop' ? [shHoopPt(p, .3), shHoopPt(p, .7)] : p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, .2], shTip(p)]; for (const q of [.3, .75]) { const A = P([0, 1, 2].map(j => E[0][j] + (E[1][j] - E[0][j]) * q)); flame(g, A[0], A[1], k * .5, t + p.id + q); } hot += .4; }
+  if (B.in > .4 && B.in < 1) { const A = P([0, 0, .1]); flame(g, A[0], A[1], k * 1.7, t * 1.1); hot += 2; }
+  const A = P([0, 0, top]); if (hot) fbSmoke(g, A[0], A[1], k, t, clamp(.4 + hot / 8, 0, 1)); }
+// black ground where a building stood, with what is left of its poles. It fades in the course of a year
+function fbPatch(g, q, px, py, z, day) { const a = clamp(1 - (day - q.day) / 360, 0, 1); if (!a) return; const k = z * SB.m, r = Math.max(.9, q.r) * k * 1.25; g.save(); g.globalAlpha = a; g.drawImage(fbScorch(), px - r * 1.5, py - r * .75, r * 3, r * 1.5);
+  if (z > 24) for (let i = 0; i < 6; i++) { const u = hash2(i, q.id, 983) * 6.283, d = r * (.2 + .6 * hash2(i, q.id, 984)), x = px + Math.cos(u) * d, y = py + Math.sin(u) * d * .5, l = k * (.3 + .5 * hash2(i, q.id, 985)), w = hash2(i, q.id, 986) * 3; g.lineCap = 'round'; g.strokeStyle = '#120d0a'; g.lineWidth = Math.max(1.2, z * .017); g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(w) * l, y + Math.sin(w) * l * .4 - (i % 3 ? 0 : l * .5)); g.stroke(); g.strokeStyle = 'rgba(150,142,134,.5)'; g.lineWidth = Math.max(.6, z * .006); g.stroke(); }
+  g.restore(); }
+function fbScorch() { if (FBV.scorch) return FBV.scorch; const c = FBV.scorch = document.createElement('canvas'); c.width = 192; c.height = 96; const g = c.getContext('2d'); for (let i = 0; i < 90; i++) { const a = hash2(i, 1, 987) * 6.283, d = Math.pow(hash2(i, 2, 987), .7) * 74, x = 96 + Math.cos(a) * d, y = 48 + Math.sin(a) * d * .5, r = 9 + 15 * (1 - d / 80), v = i % 6 ? 20 : 112, q = g.createRadialGradient(x, y, 0, x, y, r); q.addColorStop(0, `rgba(${v},${v - 5},${v - 9},.2)`); q.addColorStop(1, `rgba(${v},${v - 5},${v - 9},0)`); g.fillStyle = q; g.fillRect(x - r, y - r, r * 2, r * 2); } return c; }
+// the black land a fire leaves, part of the landscape picture: under the trees, soon green again. Also where a building burnt
+function fbGround(g, vis, z) { if (R.char) for (const i of vis) { const old = R.day - R.char[i]; if (!(old < 150) && !R.burn[i] || R.type[i] !== 0) continue; const [px, py] = footAt(i % R.S + .5, ((i / R.S) | 0) + .5); g.save(); g.globalAlpha = R.burn[i] ? .85 : .85 * (1 - old / 150); g.drawImage(fbScorch(), px - z * 1.5, py - z * .75, z * 3, z * 1.5); g.restore(); }
+  const b = R.band; for (const q of b && b.burnt || []) { const [px, py] = footAt(q.x, q.y); fbPatch(g, q, px, py, z, R.day); } }
+// a forest fire has hundreds of flames: these are painted beforehand, sixteen moments of a flame, so that a phone keeps up
+function fbStamp(g, x, y, s, t) { const L = FBV.fl = FBV.fl || Array.from({ length: 48 }, (_, n) => { const c = document.createElement('canvas'); c.width = 96; c.height = 128; flame(c.getContext('2d'), 48, 116, 116, (n % 16) * .09 + (n >> 4) * 37.3); return c; }), i = (((t * 11) | 0) + 16e3) % 16, v = Math.floor(hash2(Math.round(s * 100), 1, 17) * 3), k = s / 116; g.drawImage(L[v * 16 + i], x - 48 * k, y - 116 * k, 96 * k, 128 * k); }
+// a tile in a wildfire: in grass low flames run along the ground, in a forest they stand up into the crowns
+function fbWild(g, i, x, y, z, t) { const wood = R.bioC[i] > 6, many = R.fires.length > 30, n = z < 16 ? 1 : many ? 4 : 6;
+  for (let k = 0; k < n; k++) { const u = .15 + hash2(i, k, 12) * .7, v = .15 + hash2(i, k, 13) * .7, [px, py] = footAt(x + u, y + v), s = z * (wood ? .7 + 1.1 * hash2(i, k, 14) : .35 + .25 * hash2(i, k, 14)), up = wood ? z * (k % 2 ? .9 : .15) * (.6 + .6 * hash2(i, k, 15)) : 0; stand(g, (wood ? OVER * .5 : 0) + x + u + y + v, g => fbStamp(g, px, py - up, s, t + k * 1.3 + hash2(i, k, 16) * 5), px, py, 0, 0); }
+  if (!(many ? i % 3 : i % 2)) { const [px, py] = footAt(x + .5, y + .5); stand(g, OVER * .5 + x + y + 1.6, g => fbSmoke(g, px, py - z * (wood ? .9 : .2), z * (wood ? .75 : .35), t + hash2(i, 5, 14) * 9, .9, many ? 7 : 11), px, py, 0, 0); } }
+// in the dark: the glow on the land, and the flames themselves over it
+function fbNight(g, z, t, d) { const b = R.band; for (const s of b && b.shelters || []) if (s.burn) { const [px, py] = footAt(s.x, s.y), k = z * SB.m, P = q => [px + (q[0] - q[1]) * k, py + (q[0] + q[1]) * k * .5 - q[2] * k], r = z * (2.6 + .2 * Math.sin(t * 6)), q = g.createRadialGradient(px, py, 2, px, py, r); g.save(); g.globalCompositeOperation = 'lighter'; q.addColorStop(0, `rgba(255,140,50,${.55 * d})`); q.addColorStop(1, 'rgba(255,120,40,0)'); g.fillStyle = q; g.fillRect(px - r, py - r, r * 2, r * 2); g.restore(); g.save(); g.globalAlpha = Math.min(1, d * 1.1); fbDraw(g, s, shFrameOf(s), P, k, t); g.restore(); } }
+// ------------------------------------------------------------------ people: some run for water and back, the children keep away
+const fbNear = b => (b.shelters || []).find(s => s.burn && s.here) || null;
+function fbPeople(b, p, v, goTo, walk, moving) {
+  let at = null, r = .5, s = fbNear(b); if (s) { at = [s.x, s.y]; r = sbRadius(s) * SB.m + .16; } else if (R.fires.length) { const f = R.fires.find(f => dist(R, f.idx, b.camp) <= 1.5 && f.idx !== b.camp); if (f) at = [f.idx % R.S + .5, ((f.idx / R.S) | 0) + .5]; }
+  if (!at) { if (v.ff) { v.ff = 0; v.opose = null; v.carry = null; v.st = 'back'; } return false; }
+  if (p.ord && !['build', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true;
+  const a = hash2(p.id, 63, 1) * 6.283, ring = q => [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q], look = () => { const sx = (at[0] - at[1]) - (v.x - v.y); if (Math.abs(sx) > .02) v.dir = sx > 0 ? 1 : -1; }, dry = q => R.type[clamp(q[1] | 0, 0, R.S - 1) * R.S + clamp(q[0] | 0, 0, R.S - 1)] === 0;
+  if (p.age < 12) { const q = ring(1.5 + .4 * hash2(p.id, 64, 1)), h = [b.camp % R.S + .3, ((b.camp / R.S) | 0) + .3]; if (goTo(...(dry(q) ? q : h), walk * 1.9)) { v.opose = 'stand'; look(); } else v.opose = 'walk'; return true; }
+  if (!FBV.w || FBV.w.c !== b.camp) { const w = waterNear(R, b.camp, 3); FBV.w = { c: b.camp, w: w >= 0 ? w : -1 }; } const w = FBV.w.w, src = w >= 0 ? [w % R.S + .5 + (at[0] - w % R.S - .5) * .45, ((w / R.S) | 0) + .5 + (at[1] - ((w / R.S) | 0) - .5) * .45] : ring(r + .5);
+  const to = v.fs ? src : ring(r); if (goTo(...(dry(to) ? to : ring(r + .2)), walk * 1.9)) { if (v.ft == null) v.ft = 1.1; v.ft -= .016 * (HURRY[ui.speed] || 1); v.opose = v.fs ? 'bend' : 'heave'; look(); if (v.ft <= 0) { v.ft = null; v.fs = v.fs ? 0 : 1; } } else v.opose = 'walk'; return true; }
+// something caught fire: time slows down, so there is time to see it
+function fbWatch(b) { const A = b.alarm; if (!A || FBV.last === A.uid + ':' + (A.t0 || (A.t0 = A.day)) || R.day - A.t0 > 3) return; FBV.last = A.uid + ':' + A.t0; ui.skip = false; for (const p of b.people) p.thought = null; if (ui.speed > 1) setSpeed(1); const s = sbById(b, A.uid); if (R.msgs[0]) toast((R.msgs.find(m => m.k === 'bad') || R.msgs[0]).t); if (s && (cam.z < 30 || !onScreen(s.x, s.y))) { ui.dirty = true; centerOn(s.tile); } }
+function onScreen(x, y) { const [px, py] = footAt(x, y), r = map.getBoundingClientRect(); return px > 0 && py > 0 && px < r.width && py < r.height; }
+// ------------------------------------------------------------------ while drawing: where it would catch, and a way to try the fire
+function fbPanel(d, J) {
+  const S = ui.sh, b = R.band, row = document.querySelector('.shjr'); let el = $('shFireN'), bt = $('shFire'); if (!el) { bt = document.createElement('button'); bt.id = 'shFire'; bt.textContent = '🔥'; bt.title = 'try the fire inside'; bt.setAttribute('aria-label', 'try the fire inside'); bt.onclick = fbTry; row.appendChild(bt); el = document.createElement('p'); el.id = 'shFireN'; el.setAttribute('role', 'status'); $('shTip').after(el); }
+  const W = S.B = fbJudge(d, J, b.caps); el.style.display = bt.style.display = W ? '' : 'none'; if (!W) return; el.className = W.st; el.textContent = fbSay(b, W); }
+function fbTry() { const S = ui.sh, d = shCur(), W = S.B; if (!W) return; S.rain = 0; const F = S.J.F, start = {}, bt = W.st === 'sure' ? 1.2 : 2.6, cov = F.faces.filter(f => ((d.cov || {})[f.key] || []).length), rate = f => { const L = d.cov[f.key]; return L.reduce((a, m) => a + burnOf(m)[1], 0) / L.length; };
+  if (W.st !== 'safe') { const w = W.w, f0 = w.k === 'cov' ? cov.find(f => f.key === w.key) : cov.slice().sort((p, q) => shD3(p.mid, w.p) - shD3(q.mid, w.p))[0]; if (f0) { start[f0.key] = bt; const todo = [f0]; while (todo.length) { const f = todo.shift(); for (const g of cov) if (start[g.key] == null && fbTouch(f, g)) { start[g.key] = start[f.key] + .35 / rate(f) * .6; todo.push(g); } } } }
+  const end = W.st === 'safe' ? 4 : Math.max(bt + 2, ...cov.filter(f => start[f.key] != null).map(f => start[f.key] + 1.1 / rate(f))) + 1.2; const T = S.fire = { t0: performance.now(), start, end, at: bt, rate: Object.fromEntries(cov.map(f => [f.key, rate(f)])) };
+  const go = () => { if (S.fire !== T || !$('sh').classList.contains('on')) { if (S.fire === T) S.fire = null; return; } if ((performance.now() - T.t0) / 1000 > T.end) S.fire = null; drawShTop(); if (S.fire) requestAnimationFrame(go); }; go(); }
+const fbTime = () => (performance.now() - ui.sh.fire.t0) / 1000;
+const fbGone = k => { const T = ui.sh.fire, a = T.start[k]; return a == null ? 0 : clamp((fbTime() - a) * T.rate[k] / 1.1, 0, 1); }; // how far a side has burnt while trying
+// over the picture: what is too hot glows; while trying, the flames
+function fbOverlay(g, F, d, W) { const S = ui.sh, P = F.P, T = S.fire; if (!W) return;
+  if (T) { const t = fbTime(), sp = t < T.at || W.st === 'safe'; for (const f of W.L.length ? [W.L[0].fire] : fbFires(d, 1)) { const A = P([f.x, f.y, f.z0 + .1]); flame(g, A[0], A[1], F.s * f.h * 2.1, t, { sparks: 1 }); if (sp && W.st !== 'safe') { const B = P(W.w.p); for (let i = 0; i < 9; i++) { const u = (t * .8 + i / 9) % 1; g.fillStyle = `rgba(255,${200 - 90 * u | 0},90,${1 - u * .5})`; g.beginPath(); g.arc(A[0] + (B[0] - A[0]) * u + Math.sin(i * 3 + u * 8) * 7, A[1] + (B[1] - A[1]) * u, 2.2, 0, 7); g.fill(); } } else if (sp) drawFireSmoke(g, A[0], A[1] - F.s * .5, F.s * 1.3, t, .35); }
+    let n = 0, top = 0; for (const f of S.J.F.faces) if (T.start[f.key] != null) { const v = fbGone(f.key); if (v > 0 && v < 1) { fbFlames(g, P, f, v, F.s, t, Math.round(Math.abs(f.mid[0] * 7 + f.mid[1] * 3))); n += f.area; } top = Math.max(top, f.mid[2]); } if (n) { const A = P([0, 0, top]); fbSmoke(g, A[0], A[1], F.s * .8, t, clamp(.4 + n / 8, 0, 1)); } return; }
+  const hot = W.L.filter(w => w.r >= BRN.warn).slice(0, 6); for (const w of hot) { const A = P(w.p), r = F.s * .42, c = w.r >= 1 ? '255,70,20' : '255,170,40', q = g.createRadialGradient(A[0], A[1], 0, A[0], A[1], r); q.addColorStop(0, `rgba(${c},.95)`); q.addColorStop(.5, `rgba(${c},.45)`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(A[0], A[1], r, 0, 7); g.fill(); }
+  if (hot[0]) { const w = hot[0], A = P([w.fire.x, w.fire.y, w.fire.z0 + .15]), B = P(w.p); g.save(); g.setLineDash([4, 5]); g.strokeStyle = 'rgba(255,225,150,.9)'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(B[0], B[1]); g.stroke(); g.restore(); } }
+// ------------------------------------------------------------------ in the window of a standing building
+const fbSig = (b, s) => s.burn ? 'B' + s.burn.n : fbHearths(s).map(x => x.cold ? 1 : 0).join() + (b.fire.lit ? 1 : 0) + Math.round((s.soak || 0) * 3);
+function fbHtml(b, s) { if (s.burn) return `<p class="fbn sure">${s.here ? 'It is burning! Your people beat at the flames and carry out what they can.' : 'It is burning, and nobody is there.'}</p>`; if (s.isNew || !s.here || !fbHearths(s).length) return '';
+  const cold = !fbHearths(s).some(x => !x.cold), o = Object.assign({}, sbAlive(s), { down: s.down, fits: s.fits.map(x => Object.assign({}, x, { cold: 0 })) }), W = fbJudge(o, { windIn: s.windIn || 0 }, b.caps);
+  return `<h3>The fire inside</h3>${W ? `<p class="fbn ${W.st}">${esc(fbSay(b, W))}</p>` : ''}${(s.soak || 0) > .4 && W && W.st !== 'safe' ? '<p class="note">The covers are wet now, so they catch less easily.</p>' : ''}<div class="acts"><button id="fbCold">${cold ? 'Keep the fire in here again' : 'Keep no fire in here'}</button></div>`; }
+function fbWire(b, s, again) { const x = $('fbCold'); if (x) x.onclick = () => { const cold = fbHearths(s).some(x => !x.cold); fbCold(R, b, s, cold); for (const d of shDesigns(b)) if (d.ext === s.uid) for (const q of d.fits || []) { const f = s.fits.find(x => x.f === q.f && x.x === q.x && x.y === q.y); if (f) { if (f.cold) q.cold = 1; else delete q.cold; } } toast(cold ? 'They keep the fire outside from now on.' : b.fire.lit ? 'The fire burns inside again.' : 'They will keep the fire in here, once there is one.'); again(); }; }
+if (window.__game) Object.assign(window.__game, { fbRisk, fbJudge, fbStep, fbIgnite, fbSay, fbLit, fbCold, fbTry, wfStep, wfLight, wfFuel, wfDry, wfBand, wfStones, wfRing, FITS }); // for tests
 // ---------------------------------------------------------------- building on the map: choosing the spot, the builders, the leaks
 // The player picks the ground with a see-through shelter under the pointer, sees who carries what, can change the
 // builders at any time, and clicks an open side to have just that side mended. The rules are in build.js.
@@ -27085,7 +27446,7 @@ function refreshBuild(force) {
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
   const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
-  const sig = [s.uid, here.length, s.v, open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
+  const sig = [s.uid, here.length, s.v, fbSig(b, s), open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { sbDrawCard(cv0, s); return; } ui._shSig = sig;
   const F = shFrameOf(s), J = shJudge(sbAlive(s), b.caps, s.site), done = s.tot - open.length, busy = open.some(t => t.t === 'raise' || t.t === 'patch');
   const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
@@ -27097,8 +27458,8 @@ function refreshBuild(force) {
   ${B && B.uid === s.uid ? `<div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${nameOf(R, p)}</b><small>${sbLevel(p)}</small>${masters[p.id] ? `<small>learns from ${nameOf(R, masters[p.id])}</small>` : ''}</span><button data-drop="${p.id}" title="Send ${nameOf(R, p)} back to other work" aria-label="Send ${nameOf(R, p)} back to other work">×</button></div>`).join('')}</div>
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
-  ${mend.length ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
-  ${s.here && !s.isNew ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
+  ${mend.length && !s.burn ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
+  ${fbHtml(b, s)}${s.here && !s.isNew ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
   ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
   { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
@@ -27108,6 +27469,7 @@ function refreshBuild(force) {
   el.querySelectorAll('[data-su]').forEach(x => x.onclick = () => { ui.shSel = +x.dataset.su; refreshBuild(true); });
   el.querySelectorAll('[data-drop]').forEach(x => x.onclick = () => { const p = b.people.find(p => p.id === +x.dataset.drop); if (p) sbDrop(R, b, p); refreshBuild(true); });
   el.querySelectorAll('[data-mend]').forEach(x => x.onclick = () => say(shMend(R, b, s, [x.dataset.mend]), 'They will mend that side.'));
+  fbWire(b, s, () => { ui._shSig = null; refreshBuild(true); });
   if ($('sbAll')) $('sbAll').onclick = () => say(shMend(R, b, s), 'They will mend it.');
   if ($('sbNow')) $('sbNow').onclick = () => { sbTake(R, b, s); refreshBuild(true); };
   if ($('sbAuto')) $('sbAuto').onclick = e => { e.preventDefault(); if (b.shBuild) b.shBuild.own = false; refreshBuild(true); };
@@ -27256,16 +27618,17 @@ function leftIcons(b, L) { const all = {}; for (const c of L) for (const k in c.
 function roamBox() {
   const b = R && R.band, el = $('roam'); if (!el) return; const T = b && !b.gone && b.trek, to = b ? moveTarget(b) : -1, h6 = Math.floor(R ? R.day / 6 : 0);
   const pk = to >= 0 ? (b._pk && b._pk.h === h6 && b._pk.to === to && b._pk.pack === JSON.stringify(b.pack || 0) ? b._pk : (b._pk = Object.assign(packLine(b), { h: h6, to, pack: JSON.stringify(b.pack || 0) }))) : null;
-  const sig = to >= 0 ? 'L' + to + ':' + h6 + pk.sig + (b.plan ? b.plan.go : '') : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
+  const sig = to >= 0 ? 'L' + to + ':' + h6 + pk.sig + (b.plan ? b.plan.go : '') + (b.douse ? 'd' : '') + wfRisky(R, b) : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
   if (to >= 0) { const P = placeNear(b, to, R), wait = ui.mv !== to && b.plan, L = placeFacts(R, b, to).walk, near = (routeTiles(R, b.camp, to) || []).length <= LOAD.near;
     $('roamT').textContent = wait ? `They are ready to go back to ${planWord(R, b, b.plan)}, and wait for your word.` : P && P.i !== b.camp && dist(R, P.i, b.camp) > ROUND.near ? `Move camp to ${placeWord(P)}?` : 'Move camp to this place?';
-    $('roamN').textContent = `To the ${dirName(R, b.camp, to)}, ${dur(L)} of walking.${b.fire.lit && !carriesFire(b) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).some(s => s.here && s.isNew) ? ' The unfinished shelter will stay behind.' : ''}`;
+    $('roamN').textContent = `To the ${dirName(R, b.camp, to)}, ${dur(L)} of walking.${b.fire.lit && !carriesFire(b) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).some(s => s.here && s.isNew) ? ' The unfinished shelter will stay behind.' : ''}${wfRisky(R, b) ? b.douse ? ' They put the fire out before they go.' : ' The land is dry: embers left behind can set it alight.' : ''}`; $('roamOut').textContent = b.douse ? 'Leave the fire burning' : 'Put the fire out first';
     $('roamD').innerHTML = moveTable(b, to); icons($('roamD')); renderPackLine(b, near ? [] : pk.S); }
   else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamD').innerHTML = ''; $('roamLeft').style.display = 'none'; }
-  for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay']) $(k).style.display = to >= 0 ? '' : 'none';
+  for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay']) $(k).style.display = to >= 0 ? '' : 'none'; $('roamOut').style.display = to >= 0 && wfRisky(R, b) ? '' : 'none';
 }
 $('roamGo').onclick = () => { const i = moveTarget(R.band); if (i >= 0) setOff(i); };
 $('roamPick').onclick = () => { ui.mv = -1; if (R.band.plan && R.band.plan.ready) R.band.plan.hush = 1; setTool('move'); toast('Click the place where the band should make camp.'); roamBox(); };
+$('roamOut').onclick = () => { R.band.douse = !R.band.douse; roamBox(); };
 $('roamStay').onclick = () => { const b = R.band; if (ui.mv >= 0) ui.mv = -1; else if (b.plan) b.plan.hush = 1; ui.dirty = true; roamBox(); };
 $('roamSee').onclick = () => { const b = R.band, i = moveTarget(b); centerOn(i >= 0 ? i : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
 // where they are going: a ring and a dotted line, drawn over the land; and the names of the places they know, while the player is choosing

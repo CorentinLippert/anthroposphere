@@ -368,6 +368,7 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
       if (R.type[i] === 1 && !soft) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
+  fbGround(g, vis, z); // what fire left (burnui.js)
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
@@ -480,7 +481,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
 function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   const mark = (d, f, w, h) => { const [px, py] = footAt(x + .5, y + .5); stand(g, d, f, px, py, z * w, z * h); }; // things that fill their tile
-  if (R.burn[i]) for (let k = 0; k < 4; k++) { const u = .2 + hash2(x, k, 12) * .6, v = .2 + hash2(y, k, 13) * .6, [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => flame(g, px, py, z * .5, t + k), px, py, z * .2, z * .6); }
+  if (R.burn[i]) fbWild(g, i, x, y, z, t); // burnui.js
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) stand(g, OVER + x + y, g => drawSrcPin(g, i, cx, cy, z), 0, 0, 0, 0);
   // the band's things on the ground
   if (b && b.tiles[i]) mark(((b.tiles[i].pole || 0) < 3 && !b.tiles[i].log ? FLAT : 0) + x + y + 1.1, g => drawPlaced(g, b.tiles[i], cx, cy, z, i), .6, 1.2);
@@ -997,6 +998,7 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+  fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
   if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
 }

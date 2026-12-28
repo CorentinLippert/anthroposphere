@@ -808,13 +808,5 @@ function prehistoryStep(R, T, doy) {
   if (T > 17 && R.rainToday < 3 && R.rnd() < .006) {
     for (let t = 0; t < 50; t++) { const i = Math.floor(R.rnd() * R.N); if (R.type[i] === 0 && R.bioC[i] > 15) { R.fires.push({ idx: i, days: 3 + Math.floor(R.rnd() * 4) }); R.burn[i] = 1; msg(R, 'Lightning set a forest alight. Fire can be carried home from a wildfire.', 'warn'); R.lastStrike = i; break; } }
   }
-  const next = [];
-  for (const f of R.fires) {
-    const i = f.idx, a = airOf(R, i), b = R.bioC[i] * .25, l = R.litC[i] * .4, hb = R.herbC[i] * .5;
-    R.bioC[i] -= b; R.litN[i] += R.bioN[i] * .25; R.bioN[i] *= .75; R.litC[i] -= l; R.herbC[i] -= hb; R.minN[i] += R.herbN[i] * .5; R.herbN[i] *= .5;
-    R.co2[a] += b + l + hb; R.stump[i] = 1;
-    f.days--; if (f.days > 0 && R.rainToday < 3) next.push(f); else R.burn[i] = 0;
-    if (R.rainToday < 1 && R.rnd() < .25) for (const j of nbrs8(R, i)) if (!R.burn[j] && R.type[j] === 0 && R.bioC[j] > 12 && R.rnd() < .2) { R.burn[j] = 1; next.push({ idx: j, days: 2 + Math.floor(R.rnd() * 3) }); }
-  }
-  R.fires = next.slice(0, 60); for (const f of next.slice(60)) R.burn[f.idx] = 0;
+  wfStep(R); // how fire runs through grass and forests (burn.js)
 }

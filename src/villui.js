@@ -57,6 +57,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     head(t === b.camp ? 'Your camp' : R.type[t] === 2 ? (typeof isFord === 'function' && isFord(R, t) ? 'A shallow ford' : 'The river') : R.cave[t] ? 'A cave' : 'This place');
     if (R.flat && R.flat[t]) add(R.cave[t] ? 'Work at the flat stone in the cave' : 'Work at this flat stone', () => openTech(null, 'stone'), dist(R, t, b.camp) <= 3 ? '' : 'too far from camp');
     else if (t === b.camp) add(workPlace(R, b) === 'stone' ? 'Work at the flat stone by the camp' : 'Sit down and work here', () => openTech(null, workPlace(R, b)));
+    if (t === b.camp && wfOpen(R, b)) add('Lay stones around the fire', () => toast(wfStones(R, b) || 'Stones lie around the fire now. Sparks stay inside.'), (b.items.pebble || 0) < 6 ? 'needs 6 river stones' : '');
     if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter()); }
     if (R.type[t] === 0 && !b.trek && dist(R, t, b.camp) <= 2.5) {
       for (const d of shDesigns(b).filter(d => shState(d) === 'yes')) { add(`Build ${d.name || 'the shelter ' + d.who + ' designed'}`, () => d.ext ? (toast(shStartBuild(R, b, d) || 'They start building.'), refreshPanels(true)) : startPlacing(d, ...(t === b.camp ? [] : [t % R.S + .5, ((t / R.S) | 0) + .5]))); }
@@ -239,7 +240,7 @@ setInterval(() => { if (!R) return; renderVill(); renderStrip(); $('closeBtn').t
 
 function moodLine(p) { const fx = (p.moodFx || []).slice().sort((a, c) => Math.abs(c.v) - Math.abs(a.v))[0]; if (!fx) return '';
   if (fx.why.startsWith('grief:')) return `Grieving for ${fx.why.slice(6)}.`;
-  return { 'a newborn': 'Overjoyed by the newborn.', respected: 'Proud: the band listens to ' + pronoun(p, 'them') + ' now.', built: 'Proud of the shelter ' + pronoun(p, 'they') + ' helped to build.', wish: 'Happy: ' + pronoun(p, 'they') + ' got what ' + pronoun(p, 'they') + ' wished for.', unheard: 'A little hurt that nobody listened to ' + pronoun(p, 'them') + '.', loss: 'Saddened by a death in the band.' }[fx.why] || ''; }
+  return { 'a newborn': 'Overjoyed by the newborn.', respected: 'Proud: the band listens to ' + pronoun(p, 'them') + ' now.', built: 'Proud of the shelter ' + pronoun(p, 'they') + ' helped to build.', wish: 'Happy: ' + pronoun(p, 'they') + ' got what ' + pronoun(p, 'they') + ' wished for.', fire: 'Shaken by the fire.', unheard: 'A little hurt that nobody listened to ' + pronoun(p, 'them') + '.', loss: 'Saddened by a death in the band.' }[fx.why] || ''; }
 // ---- thoughts over their heads
 const THINK = {
   forage: ['These berries are ripe.', 'Roots here, good ones.', 'My hands are full.', 'Sweet smell… honey?'], hunt: ['Quiet… they smell us.', 'Downwind. Slowly.', 'Fresh tracks!', 'Meat tonight, if we are lucky.'],
@@ -250,6 +251,7 @@ const THINK = {
 const THINK_TR = { curious: ['What is that, over there?', 'I have never seen that before.'], storyteller: ['Have I told you about the great winter?'], thoughtful: ['Why does the river never stop?', 'Where do the stars go by day?'], sociable: ['Come and sit with us!', 'Did you hear what happened?'], playful: ['Race you to the tree!'], bold: ['I am not afraid of wolves.'], cautious: ['Better back before dark.'], solitary: ['Peace and quiet at last.'], patient: ['Slowly does it.'], stubborn: ['I know my own way.'] };
 function thoughtFor(b, p) {
   const nm = q => nameOf(R, q), o = p.ord, r = Math.random(), tr = p.traits || [];
+  if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
   if (p.wish && r < .45) return { job: 'I want to ' + wishText(R, b, p).replace(/^wants to |^would like to |^would rather /, '') + '.', learn: 'If only ' + (personById(b, p.wish.master) ? nm(personById(b, p.wish.master)) : 'the master') + ' would teach me…', scout: 'What lies beyond those hills?', rest: 'I need to lie down…' }[p.wish.kind];
