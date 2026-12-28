@@ -48,7 +48,7 @@ function pitTip(p) { const el = $('srcTip'), [x, y] = pitFoot(p.i); el.innerHTML
 function drawPlaceMarks(g, i, x, y, z) {
   const b = R.band; if (z < 14) return; const pit = pitAt(b, i), P = b.places.find(P => P.i === i); if (!pit && !P) return;
   const el = (g, x, y, rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); };
-  if (pit) { const [px, py] = pitFoot(i); stand(g, FLAT + x + PIT_AT[0] + y + PIT_AT[1], g => { el(g, px, py, z * .2, z * .1, '#4b3522'); el(g, px, py - z * .03, z * .17, z * .085, '#6f5236'); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.283; el(g, px + Math.cos(a) * z * .17, py - z * .02 + Math.sin(a) * z * .08, z * .045, z * .032, k % 2 ? '#8f8c84' : '#a5a196'); } }, px, py + z * .1, z * .22, z * .25); }
+  if (pit) { const [px, py] = pitFoot(i); stand(g, FLAT + x + PIT_AT[0] + y + PIT_AT[1], g => { stampRes(g, 'foodpit', px, py, z, .92); }, px, py + z * .1, z * .22, z * .25); }
   if (!P) return; P.graves.slice(-4).forEach((n, k) => { const u = 1.15 + (k % 2) * .28, v = .1 + (k >> 1) * .32, d = x + u + y + v, [px, py] = footAt(x + u, y + v);
     stand(g, FLAT + d, g => { el(g, px, py + z * .02, z * .15, z * .07, 'rgba(0,0,0,.28)'); el(g, px, py, z * .14, z * .065, '#7a4030'); el(g, px, py - z * .025, z * .1, z * .045, '#a8432a'); for (const [a, c] of [[-.12, 0], [.12, .01], [-.05, .05], [.06, .05]]) el(g, px + a * z, py + c * z, z * .035, z * .026, '#9a968a'); }, px, py + z * .1, z * .16, z * .2);
     stand(g, d, g => el(g, px, py - z * .08, z * .035, z * .07, '#8a867a'), px, py, z * .05, z * .16); });

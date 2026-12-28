@@ -359,7 +359,7 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
         const [cx, cy] = iso(x + .5, y + .5, i); for (const G of soft && m && byWater(i) ? [g, m] : [g]) { const g = G;
         if (soft) riverStones(g, i, x, y, cx, cy, z);
         else for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
-        if (R.marsh && R.marsh[i]) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
+        if (!soft && bogHere(i)) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
         forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
         if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
@@ -398,7 +398,7 @@ function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = 
 function stepCache(now, budget) {
   const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
   J.q = J.q || []; SCN = { L: J.q };
-  try { withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (x + y !== J.row) { J.row = x + y; sceneFlush(J.q, J.row); } drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && byWater(i)) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } if (J.pos >= J.list.length) sceneFlush(J.q, 1e9); }); } finally { SCN = null; }
+  try { withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (x + y !== J.row) { J.row = x + y; sceneFlush(J.q, J.row); } drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && (byWater(i) || bogNear(i))) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } if (J.pos >= J.list.length) sceneFlush(J.q, 1e9); }); } finally { SCN = null; }
   if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; WIND.spare = ui.cache.wind; } ui.cache = J; ui.job = null; }
 }
 const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
@@ -445,7 +445,7 @@ function drawIso(now) {
 }
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
-  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : () => false; // nothing of the meadow lies in the river or on a rock wall
+  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false; // nothing of the meadow lies in the river or on a rock wall
   const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = isStony(R, i), n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
   g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
   for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
@@ -459,8 +459,8 @@ function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, (
 function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * .5]; }
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
-  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : () => false;
-  if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { const col = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; for (let k = 0; k < 4; k++) { const u = hash2(x, y, k + 40), v = hash2(y, x, k + 41); if (wet(u, v)) continue; const [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); }, px, py, 3, z * .2); if (SCN && SCN.still && SCN.L.length) SCN.L[SCN.L.length - 1].low = true; } }
+  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false;
+  if (R.herbC[i] > .35 && z > 12 && !R.field[i] && !bogHere(i)) { const col = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; for (let k = 0; k < 4; k++) { const u = hash2(x, y, k + 40), v = hash2(y, x, k + 41); if (wet(u, v)) continue; const [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); }, px, py, 3, z * .2); if (SCN && SCN.still && SCN.L.length) SCN.L[SCN.L.length - 1].low = true; } }
   if (!(SCN && SCN.still)) stand(g, x + y, g => { // flat on the ground: painted once, with the landscape
   if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
@@ -472,6 +472,7 @@ function drawTileThings(g, i, x, y, cx, cy, z, t) {
   // trees, drawn back to front inside the tile
   const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
   drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i), typeof campClear === 'function' ? campClear(i) : null); // species, ages and layers: see forest.js
+  if (bogHere(i)) drawBogPlants(g, i, x, y, z, campClear(i));
   if (R.srcs) drawSource(g, i, x, y, cx, cy, z); // the spot things come from: a gravel bar, a berry patch, an ochre scar (after the trees: it stands in their clearing)
   if (R.flat && R.flat[i] === 2) { const [px, py] = footAt(x + .55, y + .6); stand(g, FLAT + x + y + 1.15, g => { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }, px, py, z * .5, z * .3); }
   if (R.cave && R.cave[i]) { const [px, py] = footAt(x + .2, y + .2); stand(g, x + y + CAVE.front, g => drawCaveRock(g, cx, cy, z), px, py, z * 1.3, z * 1.8); } // cave.js
@@ -489,19 +490,12 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
-  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) { const [px, py] = footAt(x + .78, y + .3), low = !k.spec.seal && k.spec.top === 'none' && k.spec.wall === 'none'; // an open fire pit lies flat, only its flame stands
-    stand(g, (low ? FLAT : 0) + x + y + 1.08, g => drawKilnMap(g, k, px, py, z), px, py, z * .3, z * .5); if (k.built && k.last && R.day - k.last.day < 1) stand(g, x + y + 1.081, g => flame(g, px, py - z * .064, z * .35, t), px, py, z * .3, z * .6); }
+  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) { const [px, py] = footAt(x + .78, y + .3), low = specLow(k.spec); // an open fire pit lies flat, only its flame stands
+    stand(g, (low ? FLAT : 0) + x + y + 1.08, g => drawKilnMap(g, k, px, py, z, t), px, py, z * .3, z * .55); if (k.built && k.last && R.day - k.last.day < 1) stand(g, x + y + 1.081, g => hearthFire(g, k.spec, px, py, z, t, low ? .85 : .9), px, py, z * .3, z * .6); }
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') mark(x + y + 1, g => drawProjMap(g, P, cx, cy, z), 1, 1);
 }
-function drawKilnMap(g, k, px, py, z) { // a small structure off to the side of the hearth; it glows for a day after a firing
-  const s = z * .16, S = k.spec, col = S.wall === 'clay' || S.top !== 'none' ? '#9a6a48' : '#8f8c84';
-  g.globalAlpha = k.built ? 1 : .55;
-  if (S.seal) { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(px, py, s * 1.4, s * .8, 0, Math.PI, 0); g.fill(); }
-  else if (S.top !== 'none') { g.fillStyle = col; g.beginPath(); g.ellipse(px, py, s * 1.1, s * 1.3, 0, Math.PI, 0); g.fill(); if (S.top === 'chimney') g.fillRect(px - s * .2, py - s * 1.9, s * .4, s * .7); g.fillStyle = '#1a120c'; g.fillRect(px - s * .3, py - s * .45, s * .6, s * .45); }
-  else if (S.wall !== 'none') { g.fillStyle = col; g.fillRect(px - s, py - s * .8, s * 2, s * .8); g.fillStyle = '#1a120c'; g.beginPath(); g.ellipse(px, py - s * .8, s, s * .3, 0, 0, 7); g.fill(); }
-  else { g.fillStyle = '#2a2018'; g.beginPath(); g.ellipse(px, py, s * 1.1, s * .45, 0, 0, 7); g.fill(); if (S.base === 'ring') for (let a = 0; a < 6; a++) { g.fillStyle = '#8f8c84'; g.beginPath(); g.ellipse(px + Math.cos(a) * s * 1.1, py + Math.sin(a) * s * .45, s * .25, s * .17, 0, 0, 7); g.fill(); } }
-  g.globalAlpha = 1;
-}
+function drawKilnMap(g, k, px, py, z, t) { // a fire place or oven off to the side of the hearth (firepits.js); it glows for a day after a firing
+  g.globalAlpha = k.built ? 1 : .55; if (specLow(k.spec)) hearthLies(g, k.spec, px, py, z, t, .85, k.built && k.last && R.day - k.last.day < 1); else ovenStands(g, k.spec, px, py, z, .9); g.globalAlpha = 1; }
 // The fire on the map, made like the council's: many soft tongues that rise, thin out and cool. By day light alone would be lost on the bright grass,
 // so a body of deeper orange lies under the light. The tongues are painted once per shade and then stamped.
 const FIRE = { im: null };
@@ -515,13 +509,6 @@ function flame(g, x, y, s, t, o) { // s: twice its height, about; o.sparks: a re
       g.globalAlpha = a0 * Math.min(1, l * 8) * Math.pow(1 - l, .8) * (k0 ? .55 : .8); const a = Math.sin(t * 2.3 + q) * .16 - side * .25, c = Math.cos(a), e = Math.sin(a); g.save(); g.transform(c, e, -e, c, px, py); g.drawImage(L[Math.min(5, Math.floor(l * 6 + Math.abs(side) * 1.2))], -w, -w * 2.25, w * 2, w * 4.5); g.restore(); } }
   if (o && o.sparks && h > 12) for (let k = 0; k < 7; k++) { const sp = .35 + .3 * hash2(k, 5, 43), c = t * sp + hash2(k, 6, 43), l = c % 1, r = Math.floor(c); g.globalAlpha = a0 * (1 - l) * Math.min(1, l * 6) * .9; g.fillStyle = l < .5 ? '#ffd98a' : '#ff9a3c'; g.beginPath(); g.arc(x + (hash2(k, r, 44) - .5) * h * .5 + Math.sin(c * 9 + k) * h * .08 + h * l * .25, y - h * (.3 + l * 1.5), Math.max(.7, h * .014), 0, 7); g.fill(); }
   g.restore(); }
-// the hearth: ash, charred wood and a bed of embers that breathes
-function hearthBed(g, x, y, z, ash, lit, t) { const el = (px, py, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(px, py, a, b, 0, 0, 7); g.fill(); };
-  el(x, y, z * ash, z * ash * .5, 'rgba(66,60,54,.85)'); el(x - z * .012, y - z * .006, z * ash * .82, z * ash * .38, 'rgba(136,130,121,.8)'); el(x, y, z * .1, z * .046, '#1d1511');
-  if (lit) { const f = .8 + .2 * Math.sin(t * 2.6) * Math.sin(t * 1.1 + 1), q = g.createRadialGradient(x, y, 0, x, y, z * .11); q.addColorStop(0, `rgba(255,196,92,${.95 * f})`); q.addColorStop(.45, `rgba(255,104,28,${.8 * f})`); q.addColorStop(1, 'rgba(150,30,8,0)'); g.save(); g.translate(x, y); g.scale(1, .5); g.translate(-x, -y); g.fillStyle = q; g.beginPath(); g.arc(x, y, z * .11, 0, 7); g.fill(); g.restore(); }
-  g.lineCap = 'round'; const r = Math.max(1.4, z * .034); for (let k = 0; k < 5; k++) { const a = k * 1.257 + .5, x1 = x + Math.cos(a) * z * .145, y1 = y + Math.sin(a) * z * .068, x2 = x + Math.cos(a) * z * .025, y2 = y + Math.sin(a) * z * .012 - z * .028; // sticks laid in a star, burning at the inner end
-    const ln = (w, c, o) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1 + o); g.lineTo(x2, y2 + o); g.stroke(); }; ln(r, 'rgba(18,12,8,.6)', r * .35); ln(r, '#3b2819', 0); ln(r * .45, '#6d4c30', -r * .2);
-    if (lit) { g.strokeStyle = `rgba(255,${130 + 50 * Math.sin(t * 3 + k * 2) | 0},50,.85)`; g.lineWidth = r * .7; g.beginPath(); g.moveTo(x2 + (x1 - x2) * .3, y2 + (y1 - y2) * .3); g.lineTo(x2, y2); g.stroke(); } } }
 // warm light on the ground around a fire, flickering
 function fireLight(g, x, y, r, t, a = 1) { const f = 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13); g.save(); g.translate(x, y); g.scale(1, .5); for (const [m, R0, c] of [['soft-light', r * 1.25, '255,190,90'], ['lighter', r * .7, '255,120,30']]) { g.globalCompositeOperation = m; const q = g.createRadialGradient(0, 0, 0, 0, 0, R0 * f); q.addColorStop(0, `rgba(${c},${(m === 'lighter' ? .3 : .8) * a})`); q.addColorStop(.5, `rgba(${c},${(m === 'lighter' ? .08 : .35) * a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R0 * f, 0, 7); g.fill(); } g.restore(); }
 function drawPlaced(g, t, cx, cy, z, i) {
@@ -998,7 +985,7 @@ function drawNight(g, W, H, z, t) {
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
   // fires shine through the dark; not over someone who stands before them
-  if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
+  if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .03, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); if (campRing(b)) fireFront(g, px, py, z, t); g.restore(); } }
 }
 function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';

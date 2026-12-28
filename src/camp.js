@@ -32,13 +32,9 @@ function campGround(g, z) {
       softPatch(g, px, py, r, r * .5, old ? '120,100,72' : '138,110,76', (old ? .3 : .38) * (.4 + .6 * life), x * 31 + y + k);
     }
     { const [px, py] = iso(fx, fy, i); softPatch(g, px, py, z * .34, z * .17, '112,88,60', .35 * life + .1, x + y * 7); } // the most worn: round the fire
-    if (old) { // a cold hearth: a black ring of charcoal, and the stones that ringed it, kicked about
+    if (old) { // a cold hearth: ash and charcoal, and the stones that ringed it
       const [px, py] = iso(fx, fy, i), al = clamp(life * 1.4, 0, 1);
-      g.fillStyle = `rgba(30,24,20,${.55 * al})`; g.beginPath(); g.ellipse(px, py, z * .15, z * .07, 0, 0, 7); g.fill();
-      g.fillStyle = `rgba(90,86,80,${.5 * al})`; g.beginPath(); g.ellipse(px, py, z * .08, z * .035, 0, 0, 7); g.fill();
-      const ns = old.pebble >= 6 ? 7 : 2;
-      for (let k = 0; k < ns; k++) { const a = k / ns * 6.283 + hash2(x, k, 910), d = .2 + hash2(y, k, 911) * .12 * (1 - life), [sx, sy] = iso(fx + Math.cos(a) * d, fy + Math.sin(a) * d, i);
-        g.fillStyle = `rgba(120,116,106,${al})`; g.beginPath(); g.ellipse(sx, sy, z * .045, z * .03, 0, 0, 7); g.fill(); g.fillStyle = `rgba(160,156,146,${al})`; g.beginPath(); g.ellipse(sx - z * .008, sy - z * .008, z * .03, z * .018, 0, 0, 7); g.fill(); }
+      g.globalAlpha = al; firePlace(g, px, py, z, 0, { base: old.pebble >= 6 ? 'ring' : 'open', wood: false, life }); g.globalAlpha = 1;
       continue;
     }
     // the path people wear going for water, once they have stayed a few days
@@ -59,6 +55,7 @@ function campWater(i) {
     const wet = R.type[j] === 2 || R.type[j] === 1 || (typeof isBrook === 'function' && isBrook(j)); if (!wet || !(dx || dy)) continue; const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = [xx + .5 - dx / Math.hypot(dx, dy) * .35, yy + .5 - dy / Math.hypot(dx, dy) * .35]; } }
   return best;
 }
+const campRing = b => ((b.tiles[b.camp] || {}).pebble || 0) >= 6; // six stones make a ring round the fire
 // the camp itself, drawn every frame (the fire flickers, the woodpile shrinks): everything sorted back to front
 function drawCamp(g, cx, cy, z, t) {
   const b = R.band, site = b.tiles[b.camp] || {}, life = campLife(b), n = b.people.length, it = b.items, x = b.camp % R.S, y = (b.camp / R.S) | 0;
@@ -70,21 +67,15 @@ function drawCamp(g, cx, cy, z, t) {
   // hearth: ash bed, charred wood, a stone ring if there are stones, the flame
   flat(FU, FV, g => {
     const [fx, fy] = P(FU, FV);
-    if (b.fire.lit) fireLight(g, fx, fy, z * .85, t, 1 - .5 * (b.fire.smoke || 0)); hearthBed(g, fx, fy, z, .15 + .05 * life, b.fire.lit, t);
-    if ((site.pebble || 0) >= 6) for (let k = 0; k < 10; k++) { const a = k / 10 * 6.283, sx = fx + Math.cos(a) * z * .2, sy = fy + Math.sin(a) * z * .095, r = z * (.04 + hash2(x, k, 920) * .015);
-      g.fillStyle = '#6f6a60'; g.beginPath(); g.ellipse(sx, sy + r * .25, r * 1.15, r * .75, 0, 0, 7); g.fill(); g.fillStyle = '#a7a194'; g.beginPath(); g.ellipse(sx - r * .15, sy, r, r * .6, 0, 0, 7); g.fill(); }
+    if (b.fire.lit) fireLight(g, fx, fy, z * .85, t, 1 - .5 * (b.fire.smoke || 0)); firePlace(g, fx, fy, z, t, { base: campRing(b) ? 'ring' : 'open', lit: b.fire.lit, life });
   });
-  if (b.fire.lit) add(FU, FV, g => { const [fx, fy] = P(FU, FV); { const sm = b.fire.smoke || 0; drawFireSmoke(g, fx, fy - z * .12, z, t, Math.max(.13, sm)); flame(g, fx, fy - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); } }, .3, .7);
+  if (b.fire.lit) add(FU, FV, g => { const [fx, fy] = P(FU, FV); { const sm = b.fire.smoke || 0; drawFireSmoke(g, fx, fy - z * .12, z, t, Math.max(.13, sm)); flame(g, fx, fy - z * .03, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); if (campRing(b)) fireFront(g, fx, fy, z, t); } }, .3, .7);
   const rock = inCave(b); if (rock && b.fire.lit) add(CAVE.at, CAVE.at + .03, g => { const [px, py] = P(CAVE.at, CAVE.at); drawCaveGlow(g, px, py, z, t); });
   // seats round the fire: logs if they have logs, else flat stones; one per person sitting, more as the camp settles
   const nSeat = Math.min(n, 2 + Math.floor(life * 6));
   for (let k = 0; k < nSeat; k++) { const a = k / Math.max(1, n) * 6.283 + .4, u = FU + Math.cos(a) * .34, v = FV + Math.sin(a) * .34; if (!land(u, v)) continue; const isLog = (it.log || 0) >= 1 ? k % 2 === 0 : (it.stick || 0) > 20 && k % 3 === 0;
     (isLog ? add : flat)(u - .04, v - .04, g => { const [px, py] = P(u, v);
-      if (isLog) { const ta = a + 1.57, [ex, ey] = [Math.cos(ta) - Math.sin(ta), (Math.cos(ta) + Math.sin(ta)) * .5], L = z * .1, ll = Math.hypot(ex, ey) || 1, dx = ex / ll * L, dy = ey / ll * L, r = z * .035;
-        g.strokeStyle = '#5b3e24'; g.lineWidth = r * 2.2; g.lineCap = 'round'; g.beginPath(); g.moveTo(px - dx, py - dy + r * .3); g.lineTo(px + dx, py + dy + r * .3); g.stroke();
-        g.strokeStyle = '#7a5532'; g.lineWidth = r * 1.6; g.beginPath(); g.moveTo(px - dx, py - dy); g.lineTo(px + dx, py + dy); g.stroke();
-        g.fillStyle = '#c9a56e'; g.beginPath(); g.ellipse(px + dx, py + dy, r * .75, r * .6, 0, 0, 7); g.fill(); }
-      else { const r = z * .05; g.fillStyle = '#716c62'; g.beginPath(); g.ellipse(px, py + r * .2, r * 1.3, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#9d978a'; g.beginPath(); g.ellipse(px, py - r * .05, r * 1.15, r * .5, 0, 0, 7); g.fill(); } }); }
+      if (isLog) stampRes(g, 'seatlog_' + Math.round((a + 1.571) / .3927) % 8, px, py, z, .95); else stampRes(g, 'seat_' + k % 3, px, py, z, .9); }); }
   // sleeping places at the back, away from the smoke (in a cave they are inside, out of sight): hides if the band has them, else heaped grass and leaves
   if (life > .03 && !rock) { const inside = typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0, nb = Math.ceil(Math.max(0, n - inside) / 2.2), hides = Math.min(nb, Math.floor((it.hide || 0) / 1.5)), dry = R.day % 360 > 230 || R.T < 0;
     const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (land(u, v)) cand.push([a, u, v]); if (cand.length >= nb) break; }
@@ -147,7 +138,7 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
-  if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0)]); } } // what is inside, seen through the open side
+  if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
     g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }

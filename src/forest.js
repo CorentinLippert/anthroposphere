@@ -164,7 +164,7 @@ function landDecor(g, i, x, y, cx, cy, z, wet) {
 }
 // the forest floor, drawn with the ground: leaf litter, moss, ferns and fallen trunks under the canopy
 function forestFloor(g, i, x, y, cx, cy, z) {
-  const bio = R.bioC[i], cover = clamp(bio / CFG.FOREST_K, 0, 1); if (cover < .25 || R.field[i]) return;
+  const bio = R.bioC[i], cover = clamp(bio / CFG.FOREST_K, 0, 1); if (cover < .25 || R.field[i] || bogHere(i)) return;
   const season = seasonOf(R), snow = R.T < 0, n = Math.round(cover * (z >= 30 ? 10 : 5));
   for (let k = 0; k < n; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 800), hash2(y, x, k + 801)), r = z * (.04 + hash2(x, k, 802) * .05);
     g.fillStyle = snow ? 'rgba(255,255,255,.25)' : k % 3 === 0 ? 'rgba(60,90,40,.35)' : season === 2 ? 'rgba(170,100,40,.3)' : 'rgba(95,70,40,.25)'; g.beginPath(); g.ellipse(px, py, r * 1.6, r * .7, 0, 0, 7); g.fill(); }

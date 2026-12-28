@@ -69,15 +69,18 @@ vec4 river(vec2 p) { vec2 q = p * ${RIV_K}. - .5; ivec2 a = ivec2(floor(q)), m =
   return mix(mix(A, B, t.x), mix(C, D, t.x), t.y); }
 #define K(a, b, x) clamp(((x) - (a)) / ((b) - (a)), 0., 1.)
 const vec3 ICE = vec3(214., 230., 238.);
+// a bog: above 0 is open water (bogPool in bog.js works out the same)
+float pool(vec2 p, float bg) { vec2 q = p + vec2(nz(p * 1.1, 92, 2), nz(p * 1.1, 93, 2)) * .9; return nz(q * 1.5, 90, 2) * 1.5 + nz(p * 5., 91, 2) * .2 - .05 - (1. - K(.16, .5, bg)) * .7 + .3 * K(.34, .54, bg) * (1. - K(.6, .85, bg)); } // a small bog always keeps a pool in its middle
 void main() {
   float det = K(8., 34., z), px = 1. / z; vec2 u = w; ivec2 a = ivec2(floor(u)); vec2 s = fract(u) - .5; vec3 wx = bw(s.x), wy = bw(s.y), gx = vec3(s.x - .5, -2. * s.x, s.x + .5), gy = vec3(s.y - .5, -2. * s.y, s.y + .5);
-  float land = 0., lake = 0., firm = 0.; vec2 sl = vec2(0.);
-  for (int q = 0; q < 3; q++) for (int k = 0; k < 3; k++) { vec4 c = texelFetch(tH, cl(a + ivec2(k - 1, q - 1)), 0); land += c.y * wx[k] * wy[q]; firm += c.w * wx[k] * wy[q]; lake += c.z * wx[k] * wy[q]; sl += c.x * vec2(gx[k] * wy[q], wx[k] * gy[q]); }
+  float land = 0., lake = 0., firm = 0., bg = 0.; vec2 sl = vec2(0.);
+  for (int q = 0; q < 3; q++) for (int k = 0; k < 3; k++) { vec4 c = texelFetch(tH, cl(a + ivec2(k - 1, q - 1)), 0); land += c.y * wx[k] * wy[q]; float sw = step(1.5, c.w); firm += (c.w - 2. * sw) * wx[k] * wy[q]; bg += sw * wx[k] * wy[q]; lake += c.z * wx[k] * wy[q]; sl += c.x * vec2(gx[k] * wy[q], wx[k] * gy[q]); }
+  bg -= 1.5 * (1. - land + lake); // no bog pools at the edge of the sea or a lake
   bool shore = land < .999 && land > .001; float bL = nz(u * .8, 5, 3) * .35 + nz(u * 3.5, 6, 2) * .12, L = shore ? land + bL + firm * .5 : land, W = lake > .001 ? lake + bL * .8 - firm * .5 : 0.;
   float foam = 0.; for (int k = 0; k < 12; k++) if (fl[k].z > 0. && hg.x < fl[k].w) foam = max(foam, 1. - length(u - fl[k].xy) / fl[k].z); // round the foot of a waterfall lies a pool
   foam *= 1. - K(.45, .95, length(hg.yz)); if (foam > 0.) W = max(W, .5 + (foam - .42 + nz(u * 3., 78, 2) * .35) * .9);
   bool mv = anim > .5; float cover = mv ? texture(tM, vec2(gl_FragCoord.x * px2.x, px2.y - gl_FragCoord.y * px2.x) * mk.zw + mk.xy).a : 0.; // what stands before the water
-  if (mv && (cover > .97 || (L >= .5 && W < .45 && abs(river(u).x) > 8.))) { o = vec4(0.); return; }
+  if (mv && (cover > .97 || (L >= .5 && W < .45 && bg < .02 && abs(river(u).x) > 8.))) { o = vec4(0.); return; }
   vec3 c;
   if (L < .5) {
     c = soft(tS, u, vec3(104., 182., 184.));
@@ -102,7 +105,17 @@ void main() {
       float led = K(.06, .2, thin * .5 + nz(vec2(al * 2.2, hh * 5.), 77, 3) + .02) * (1. - arid) * (1. - K(1.6, 3.2, hh) * .8); rock = mix(rock, mix(vec3(58., 88., 42.), vec3(96., 128., 58.), K(-.2, .2, fine)) * (.62 + .4 * nn.y), led * .8 * (1. - ice * .6)); rock = mix(rock, vec3(226., 232., 236.), ice * .35 * K(0., .2, lay));
       c = mix(c, rock, wall); }
     if (shore) { float b = clamp(1. - (L - .5) / .33 + nz(u * 2., 14, 2) * .5, 0., 1.); c = mix(c, mix(vec3(226., 208., 156.), vec3(228., 232., 232.), ice), min(.9, b * 1.25)); if (L < .535) c = mix(c, vec3(168., 148., 108.), .6); }
-    float wet = 0.; vec4 r = river(u); float d = abs(r.x); bool fall = r.w > 15.; if (fall) r.w -= 20.;
+    float wet = 0.;
+    if (bg > .02) { float pl = pool(u, bg), sod = K(.04, .5, bg + nz(u * 1.6, 94, 2) * .5) * (1. - K(150., 205., min(c.r, c.b)) * .85); // sodden ground: peat, green moss, and here and there red
+      if (!mv) { float m1 = nz(u * 3.1, 95, 3), m2 = nz(u * 13., 96, 2); vec3 sd = mix(vec3(88., 78., 50.), vec3(112., 124., 58.), K(-.12, .1, m1 + m2 * .4)); sd = mix(sd, vec3(136., 88., 58.), K(.1, .24, nz(u * 2.3, 97, 2) + m2 * .35) * .6); sd *= 1. + m2 * .5 * det;
+      c = mix(c, sd, sod * .82); c = mix(c, vec3(60., 51., 34.), K(-.16, -.01, pl) * .72 * (1. - ice * .5)); }
+      float e = .035; if (!mv && pl < 0.) { c = mix(c, vec3(40., 30., 20.), K(-.02, .05, pool(u + e, bg)) * .85); c = mix(c, vec3(150., 146., 92.), K(-.055, -.005, pl) * K(.0, -.08, pool(u + e, bg)) * .3); } // the far bank shows its cut peat, the near one a lip of light
+      float pw = smoothstep(-.012, .012, pl); if (pw > 0.) { float dp = K(0., .3, pl); vec3 q = mix(vec3(98., 92., 58.), vec3(40., 56., 54.), pow(dp, .55)); // water brown as tea, with the sky in it
+        float al = u.x - u.y, ac = u.x + u.y, sk = nz(vec2(al * .8 + T * .02, ac * 1.7 - T * .03), 98, 2) + nz(vec2(al * 2.4 - T * .05, ac * 9. + T * .06), 99, 2) * .35; q = mix(q, vec3(138., 172., 178.), K(-.06, .26, sk) * (.25 + .4 * dp));
+        q *= 1. - .5 * K(.02, -.1, pool(u - e * 1.5, bg)); // the bank throws its shadow and its likeness on the water
+        float dw = nz(u * 21., 100, 2) * .7 + nz(u * 4., 101, 2) + .1 - pl * 1.1; q = mix(q, mix(vec3(98., 126., 48.), vec3(138., 158., 72.), K(-.2, .2, nz(u * 40., 102, 1))), K(.1, .16, dw) * .85 * det * (1. - arid * .6)); // duckweed drifts to the edges
+        q = mix(q, ICE - nz(u * 6., 103, 3) * 40., ice * .85); c = mix(c, q, mv ? 1. : pw); wet = pw; } }
+    vec4 r = river(u); float d = abs(r.x); bool fall = r.w > 15.; if (fall) r.w -= 20.;
     if (r.x < 8. && d - r.y < .75) { bool B = r.w > 5.; float bend = B ? r.w - 10. : r.w, sg = r.x < 0. ? -1. : 1., al = r.z;
       float drop = K(.8, 2.2, gl), hw = (1. + drop * .35) * max(r.y * flow * (1. + nz(vec2(al * 1.6, sg * 9. + 3.), 23, 2) * .5) + nz(u * 6., 24, 2) * .05 * min(1., r.y * 5.), px * .8), e = d - hw;
       float inn = B ? clamp(-sg * bend + nz(vec2(al * .5, sg * 4.), 25, 2) * .9, 0., 1.) : 0., bar = B ? .03 + inn * .26 : .012, fr = nz(u * 7., 26, 2);
@@ -121,7 +134,7 @@ void main() {
         vec3 f = mix(vec3(150., 188., 198.), vec3(250., 253., 253.), K(-.24, .16, s1 * .8 + s2 * .7)); f *= 1. - .12 * K(.4, 1., abs(x)); q = mix(q, f, drop); }
       if (shore) q = mix(q, vec3(118., 188., 182.), K(.8, .5, L) * .8);
       q = mix(mix(q, vec3(196., 206., 178.), K(-.018, 0., e) * .35), ICE, ice * .75);
-      float ed = smoothstep(-.6 * px, .6 * px, e); if (gl > .5) { float x = abs(r.x) / max(hw, .01), th = nz(vec2(r.x * 19., 3.), 37, 2) + nz(vec2(r.x * 9., hg.x * .7), 38, 2) * .5; ed = max(ed, fall ? drop * smoothstep(.0, .22, x * .62 - .42 + th * .8) : K(.55, 1.05, gl)); } /* water runs down a wall only where the river goes over the edge */ wet = 1. - ed; c = mv ? q : mix(q, g, ed); }
+      float ed = smoothstep(-.6 * px, .6 * px, e); if (gl > .5) { float x = abs(r.x) / max(hw, .01), th = nz(vec2(r.x * 19., 3.), 37, 2) + nz(vec2(r.x * 9., hg.x * .7), 38, 2) * .5; ed = max(ed, fall ? drop * smoothstep(.0, .22, x * .62 - .42 + th * .8) : K(.55, 1.05, gl)); } /* water runs down a wall only where the river goes over the edge */ wet = mv ? max(1. - ed, wet * ed) : 1. - ed; c = mv && wet <= 1. - ed ? q : mix(q, g, ed); } // a bog pool may lie close by the river
     if (W > .34) { float d2 = K(.5, 1., W) + nz(u * 1.3, 40, 2) * .3; vec3 q = mix(vec3(138., 178., 150.), vec3(84., 150., 160.), K(0., .3, d2)); q = mix(q, vec3(52., 112., 134.), K(.3, 1., d2)); q *= 1. + nz(vec2(u.x + u.y * .4 - T * .2, u.y * 4. - u.x * 2. + T * .12), 41, 2) * .14 * det; float lr = nz(vec2(u.x * 1.4 - T * .16, u.y * 4.), 42, 2) + nz(vec2(u.x * 1.8 + T * .1, u.y * 5. + u.x), 43, 2); q = mix(q, vec3(178., 214., 220.), K(.2, .44, lr) * .32 * det); if (foam > 0.) q = mix(q, vec3(238., 246., 246.), clamp((foam - .55) * 1.6 + (nz(u * 7. - T * .25, 79, 3) + nz(u * 4. + T * .2, 80, 2)) * 1.3 * K(.2, .6, foam), 0., .92)); q = mix(q, ICE, ice * .75);
       c = mix(c, vec3(86., 122., 60.), K(.34, .42, W) * .5 * (1. - ice)); c = mix(c, vec3(182., 170., 130.), K(.43, .47, W) * .8); c = mix(c, vec3(110., 104., 76.), K(.48, .5, W) * .5); float lw = smoothstep(-.6, .6, (W - .5) * z * 1.6); c = mv ? (lw > 0. ? mix(wet > 0. ? c : q, q, lw) : c) : mix(c, q, lw); wet = max(wet, lw); }
     if (mv) { o = vec4(clamp(c, 0., 255.) / 255., 1.) * wet * (1. - cover); return; }
@@ -181,7 +194,7 @@ function drawGround(g, r) {
   const gl = groundInit(); if (!gl) return false; const S = R.S, z = cam.z, U = GND.u; vertexHeights();
   if (GND.seed !== R.seed || GND.R !== R) { if (S * RIV_K > GND.max) { GND.off = true; return false; }
     const M = groundMesh(), H = new Float32Array(R.N * 4), C = new Uint8Array(R.N * 4);
-    for (let i = 0; i < R.N; i++) { const sea = R.type[i] === 1; H[i * 4] = sea ? 0 : vShown(R.elev[i]); H[i * 4 + 1] = sea ? 0 : 1; H[i * 4 + 2] = isLake(i) ? 1 : 0; H[i * 4 + 3] = R.cave && R.cave[i] ? 1 : 0; /* the shore does not eat into a cave */ if (sea) { const c = seaCol(i, i % S, (i / S) | 0); C.set([c[0], c[1], c[2], 255], i * 4); } }
+    for (let i = 0; i < R.N; i++) { const sea = R.type[i] === 1; H[i * 4] = sea ? 0 : vShown(R.elev[i]); H[i * 4 + 1] = sea ? 0 : 1; H[i * 4 + 2] = isLake(i) ? 1 : 0; H[i * 4 + 3] = (R.cave && R.cave[i] ? 1 : 0) + (R.marsh && R.marsh[i] ? 2 : 0); /* the shore does not eat into a cave */ if (sea) { const c = seaCol(i, i % S, (i / S) | 0); C.set([c[0], c[1], c[2], 255], i * 4); } }
     gl.bufferData(gl.ARRAY_BUFFER, M.V, gl.STATIC_DRAW); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, M.I, gl.STATIC_DRAW); GND.rows = M.rows; GND.top = M.top; groundTex(gl, 0, S, H); groundTex(gl, 2, S, C); groundTex(gl, 3, S * RIV_K, riverMap()); gl.uniform4fv(U.fl, M.falls); GND.seed = R.seed; GND.R = R; }
   const G = new Uint8Array(R.N * 4); for (let i = 0; i < R.N; i++) if (R.type[i] !== 1) { const c = groundCol(i, true); G[i * 4] = clamp(c[0], 0, 255); G[i * 4 + 1] = clamp(c[1], 0, 255); G[i * 4 + 2] = clamp(c[2], 0, 255); G[i * 4 + 3] = 255; } groundTex(gl, 1, S, G);
   const cv = gl.canvas, q = Math.min(g.getTransform().a || 1, Math.sqrt((GND.px || 3.5e6) / (r.width * r.height)), GND.max / r.width, GND.max / r.height), w = Math.round(r.width * q), h = Math.round(r.height * q); // soft colours need no more than 3.5 million points, slow cards get fewer
