@@ -23,11 +23,20 @@ function fog() {
 }
 // ------------------------------------------------------------- isometric view
 const map = $('map'); let mg = map.getContext('2d');
-function resizeMap() { const r = map.getBoundingClientRect(), dpr = devicePixelRatio || 1; map.width = Math.max(1, r.width * dpr); map.height = Math.max(1, r.height * dpr); mg = map.getContext('2d'); mg.setTransform(dpr, 0, 0, dpr, 0, 0); ui.dirty = true; }
+// Giving a canvas a new size empties it, and the browser shows it like that before the next picture is due: a flash.
+// So the size is only touched when it really changes, and the picture is drawn again at once.
+function resizeMap() {
+  const r = map.getBoundingClientRect(), dpr = devicePixelRatio || 1, w = Math.max(1, Math.floor(r.width * dpr)), h = Math.max(1, Math.floor(r.height * dpr)); if (map.width === w && map.height === h) return;
+  map.width = w; map.height = h; mg = map.getContext('2d'); mg.setTransform(dpr, 0, 0, dpr, 0, 0); ui.dirty = true;
+  if (R && ui.cache) try { drawIso(performance.now()); } catch (e) { showErr('map', e); }
+}
 new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
+const MAPQ = { dpr: 2, t: -1e9 }; // how sharp the landscape picture is: sharper than 2 costs a phone too much memory
 function canvasWiped() {
+  for (const c of [ui.cache && ui.cache.cv, ui.job && ui.job.cv, ui.spare]) if (c) c.width = c.height = 0; // give the room back now, not when the browser gets round to it: otherwise the next picture is one too many again
+  const now = performance.now(); if (now - MAPQ.t > 3000) MAPQ.dpr = Math.max(1, MAPQ.dpr - .35); MAPQ.t = now; // and ask for a little less each time (one shortage reports several canvases)
   ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; WIND.spare = WIND.C = null; if (++WIND.wiped > 0) WIND.on = false; /* short of memory: the forest stands still */ forestContact = null; FOREST.m.clear(); FOREST.px = 0; HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
@@ -388,7 +397,7 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
 // the old cache stays on screen until the new one is complete.
 const CACHE_M = 1.6; // the cache covers this many view widths, so short pans need no redraw
 function startCache(now, W, H) {
-  const dpr = Math.min(2, devicePixelRatio || 1), M = CACHE_M, old = ui.job; // sharper than 2 costs a phone too much memory
+  const dpr = Math.min(MAPQ.dpr, devicePixelRatio || 1), M = CACHE_M, old = ui.job;
   let cv = (old && old.cv) || ui.spare; ui.spare = null; if (!cv) { cv = document.createElement('canvas'); cv.addEventListener('contextrestored', canvasWiped); }
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
