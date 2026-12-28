@@ -224,7 +224,7 @@ function riverUp(R) {
   R._up = up; return up;
 }
 function fordLimit(R) { if (R._fordLim != null) return R._fordLim; const up = riverUp(R), v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2 && !(R.lake && R.lake[i])) v.push(up[i]); v.sort((a, c) => a - c); R._fordLim = v.length ? v[Math.floor(v.length * .3)] : 0; return R._fordLim; }
-function isFord(R, i) { return R.type[i] === 2 && !(R.lake && R.lake[i]) && riverUp(R)[i] <= fordLimit(R); } // the smallest third of the streams (a lake is never waded)
+function isFord(R, i) { return R.type[i] === 2 && !(R.lake && R.lake[i]) && riverUp(R)[i] <= fordLimit(R) && !(R.tall && fallsOf(R).some(f => f[0] === i || f[1] === i)); } // the smallest third of the streams (a lake is never waded, nor a waterfall)
 function passable(R, i) { return R.type[i] === 0 || R.type[i] === 2 && (isFord(R, i) || !!(R.cross && R.cross[i])); }
 // a wall of rock stops people: they go round to where the slope is gentle
 const stepOk = (R, i, j) => !R.tall || Math.abs(R.elev[i] - R.elev[j]) <= CLIFF;

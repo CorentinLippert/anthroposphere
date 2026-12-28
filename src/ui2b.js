@@ -47,7 +47,7 @@ function vertexHeights() {
   for (let vy = 0; vy <= S; vy++) for (let vx = 0; vx <= S; vx++) {
     let s = 0, n = 0, sea = false;
     for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const x = vx + dx, y = vy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] === 1) sea = true; s += R.elev[i]; n++; }
-    const e = s / n; VH[vy * (S + 1) + vx] = sea ? 0 : Math.max(.015, e - .12 + Math.pow(Math.max(0, e - .8), 1.3) * 2.2); // the heights are drawn steeper, so mountains read as mountains
+    const e = s / n; VH[vy * (S + 1) + vx] = sea ? 0 : vShown(e); // ground.js
   }
   VHseed = R.seed; wallHeights(); return VH;
 }
@@ -57,7 +57,7 @@ const WALL = { lo: null, hi: null, k: null };
 function wallHeights() {
   WALL.k = null; if (!R.tall) return; const n = R.S + 1, lo = new Float32Array(n * n), hi = new Float32Array(n * n), k = new Float32Array(n * n);
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 1e9, b = -1e9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= n || v >= n) continue; const h = VH[v * n + u]; a = Math.min(a, h); b = Math.max(b, h); }
-    const i = y * n + x, t = clamp((b - a - .5) / .5, 0, 1); lo[i] = a; hi[i] = b; k[i] = t * t * (3 - 2 * t); }
+    const i = y * n + x, t = clamp((b - a - .42) / .3, 0, 1); lo[i] = a; hi[i] = b; k[i] = t * t * (3 - 2 * t); }
   const r = new Float32Array(n * n).fill(1); for (const [i, d] of fallsOf(R)) for (const t of [i, d]) { const v = ((t / R.S) | 0) * n + t % R.S; r[v] = r[v + 1] = r[v + n] = r[v + n + 1] = .1; } // running water has worn the rock smooth
   Object.assign(WALL, { lo, hi, k, r, hid: null });
 }
@@ -65,6 +65,7 @@ function wallHeights() {
 function behindWall(i) {
   vertexHeights(); if (!WALL.k) return 0; const S = R.S; if (!WALL.hid) { const H = WALL.hid = new Uint8Array(R.N); for (let k = 0; k < R.N; k++) { const x = k % S + .5, y = ((k / S) | 0) + .5, h = groundH(x, y); for (let s = .5; s < 12 && x + s < S && y + s < S; s += .5) if ((groundH(x + s, y + s) - h) * 2.4 > s + .45) { H[k] = 1; break; } } }
   return WALL.hid[i]; }
+const nearWall = i => { const K = WALL.k; if (!K) return false; const n = R.S + 1, v = ((i / R.S) | 0) * n + i % R.S; return !!(K[v] || K[v + 1] || K[v + n] || K[v + n + 1]); }; // a tile with a piece of rock wall on it
 const highLand = i => !!R.tall && (R.elev[i] > (R.climate.coastal ? 1 : 1.25) || cliffAt(R, i) > .8 && R.elev[i] > .55);
 function groundH(x, y) { // height at any point, in the units of VH
   const S = R.S, n = S + 1, x0 = clamp(Math.floor(x), 0, S - 1), y0 = clamp(Math.floor(y), 0, S - 1), fx = clamp(x - x0, 0, 1), fy = clamp(y - y0, 0, 1), i = y0 * n + x0;
@@ -446,7 +447,7 @@ function drawIso(now) {
 }
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
-  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false; // nothing of the meadow lies in the river or on a rock wall
+  if (nearWall(i)) return; const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false; // nothing of the meadow lies in the river or on a rock wall
   const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = isStony(R, i), n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
   g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
   for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
@@ -455,18 +456,18 @@ function closeGround(g, i, x, y, cx, cy, z) {
     g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(px, py + r * .3, r * 1.2, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#a9a394'; g.beginPath(); g.ellipse(px - r * .2, py, r, r * .6, 0, 0, 7); g.fill(); }
   if (!dry && herb > .4) for (let k = 0; k < 4; k++) { if (hash2(x, y, 97 + k) > .5 || wet(hash2(x, k, 98), hash2(y, k, 99))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 98), hash2(y, k, 99)); g.fillStyle = ['#e8d36a', '#f1efe6', '#b98fd0', '#e89a5a'][k]; g.beginPath(); g.arc(px, py - z * .03, Math.max(1.2, z * .012), 0, 7); g.fill(); }
 }
-function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - z * .5); g.lineTo(cx + z, cy); g.lineTo(cx, cy + z * .5); g.lineTo(cx - z, cy); g.closePath(); g.stroke(); }
+function outline(i, c) { const g = mg, x = i % R.S, y = (i / R.S) | 0; g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 32; k++) { const f = (k % 8) / 8, s = k >> 3; g.lineTo(...footAt(x + [f, 1, 1 - f, 0][s], y + [0, f, 1, 1 - f][s])); } g.closePath(); g.stroke(); } // follows the ground, also over a wall
 // local tile coords (u,v in 0..1) → screen
 function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * .5]; }
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
-  const wall = R.tall && cliffAt(R, i) > .1, wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false;
+  const wall = nearWall(i), wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false;
   if (R.herbC[i] > .35 && z > 12 && !R.field[i] && !bogHere(i)) { const col = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; for (let k = 0; k < 4; k++) { const u = hash2(x, y, k + 40), v = hash2(y, x, k + 41); if (wet(u, v)) continue; const [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); }, px, py, 3, z * .2); if (SCN && SCN.still && SCN.L.length) SCN.L[SCN.L.length - 1].low = true; } }
   if (!(SCN && SCN.still)) stand(g, x + y, g => { // flat on the ground: painted once, with the landscape
   if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
-  if (isStony(R, i) && !(R.tall && cliffAt(R, i) > .5) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
-  landDecor(g, i, x, y, cx, cy, z, wet);
+  if (isStony(R, i) && !wall && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
+  if (!wall) landDecor(g, i, x, y, cx, cy, z, wet);
   if (R.dug[i]) { const [px, py] = tp(cx, cy, z, .5, .5); g.fillStyle = '#3a2717'; g.beginPath(); g.ellipse(px, py, z * .38, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#5d4128'; g.beginPath(); g.ellipse(px, py - 2, z * .38, z * .12, 0, Math.PI, 0); g.fill(); }
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
   });
@@ -538,10 +539,11 @@ function overlayVal(i) {
   return null;
 }
 // picking: test the diamonds front to back
+function groundPick(mx, my, step = .08) { // the spot under a point of the screen: along the line of sight, from the nearest ground back to the farthest, the first that covers it
+  const z = cam.z, S = R.S, a = (mx + cam.x) / z, t1 = Math.min(2 * S, (my + cam.y + 6 * HS()) / z * 2); for (let t = t1; t >= 0; t -= step) { const x = (t + a) / 2, y = (t - a) / 2; if (x < 0 || y < 0 || x >= S || y >= S) continue; const sy = t * z * .5 - groundH(x, y) * HS() - cam.y; if (sy <= my) return my - sy > z * 3 ? null : [x, y]; } return null; }
 function tileAt(e) {
   if (!R) return -1; const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, z = cam.z, S = R.S;
-  if (WALL.k) { const a = (mx + cam.x) / z; // along the line of sight, from the nearest ground back to the farthest: the first that covers this point
-    for (let t = 2 * S; t >= 0; t -= .08) { const x = (t + a) / 2, y = (t - a) / 2; if (x < 0 || y < 0 || x >= S || y >= S) continue; if (t * z * .5 - groundH(x, y) * HS() - cam.y <= my) return my - (t * z * .5 - groundH(x, y) * HS() - cam.y) > z * 3 ? -1 : (y | 0) * S + (x | 0); } return -1; }
+  if (WALL.k) { const p = groundPick(mx, my); return p ? (p[1] | 0) * S + (p[0] | 0) : -1; }
   for (let s = 2 * S - 2; s >= 0; s--) {
     const xa = Math.max(0, s - S + 1), xb = Math.min(S - 1, s);
     for (let x = xa; x <= xb; x++) { const y = s - x, i = y * S + x, [cx, cy] = iso(x + .5, y + .5, i); if (Math.abs(mx - cx) / z + Math.abs(my - cy) / (z * .5) <= 1) return i; }
