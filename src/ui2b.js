@@ -769,17 +769,16 @@ function refreshTalk(force) {
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
 }
 function refreshFinds(force) {
-  const b = R.band, el = $('pFinds');
-  const sig = JSON.stringify([Object.entries(b.finds).map(([k, e]) => [k, e.n, Object.keys(e.tests).length, e.known]), b.fire.lit]);
+  const b = R.band, el = $('pFinds'), fk = Object.keys(b.finds).filter(f => FINDS[f]);
+  const sig = JSON.stringify([fk.map(k => { const e = b.finds[k]; return [k, e.n, Object.keys(e.tests).length, e.known, e.shun, (e.tried || []).length]; }), (b.tasting || []).length]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
-  const fk = Object.keys(b.finds);
-  let h = `<p class="note">Foragers bring back things nobody understands. Strike one on stone in a way of doing things, and see what it does.</p>`;
-  h += fk.length ? fk.map(f => { const F = FINDS[f], e = b.finds[f]; return `<div class="find"><span class="sw" style="background:${F.col}"></span><b>${esc(F.look)}</b> × ${fmt(e.n)}${e.known ? `<br><span style="color:var(--good)">${esc(F.use)}</span>${e.who ? ` <small class="note">(${esc(e.who)} found out)</small>` : ''}` : ''}${Object.keys(e.tests).length ? `<ul>${Object.entries(e.tests).map(([t, r]) => `<li>${esc(TESTS[t])}: ${esc(r)}</li>`).join('')}</ul>` : ''}</div>`; }).join('') + `<button class="primary" id="fBench" style="width:100%;margin-top:8px">Try them in a way of doing things</button>` : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>';
-  el.innerHTML = h;
-  if ($('fBench')) $('fBench').onclick = () => openTech();
+  const row = f => { const F = FINDS[f], e = b.finds[f], run = TASTE[f] && tsRun(b, f), notes = (e.tried || []).slice(-3).map(x => `<li><b>${esc(x.who)}:</b> ${esc(x.t)}</li>`).concat(Object.entries(e.tests).map(([t, r]) => `<li>${esc(TESTS[t])}: ${esc(r)}</li>`));
+    return `<div class="find"><div class="fhead"><i data-ic="f:${f}" data-s="34"></i><span><b>${esc(F.look)}</b>${e.n >= 1 ? ` × ${fmt(e.n)}` : ''}${e.known ? `<br><span style="color:var(--good)">${esc(F.use)}</span>${e.who ? ` <small class="note">(${esc(e.who)} found out)</small>` : ''}` : e.shun ? '<br><small class="note">Everyone leaves it alone.</small>' : ''}</span></div>${notes.length ? `<ul>${notes.join('')}</ul>` : ''}${e.known ? '' : run ? `<button data-ts="${f}">${esc(run.who)} is trying it. Wait and see.</button>` : TASTE[f] ? `<button class="primary" data-ts="${f}">${F.food ? 'Find out if it can be eaten' : 'Find out what it does'}</button>` : `<button data-tb="${f}">Try it on the workbench</button>`}</div>`; };
+  el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
+  icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
 const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
-function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
+function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
   const nodes = new Map(), edges = new Set();

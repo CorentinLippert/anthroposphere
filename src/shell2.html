@@ -192,6 +192,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .portrait{display:flex;gap:10px;align-items:center;background:var(--panel2);border-radius:10px;padding:6px;margin-bottom:8px}.portrait canvas{width:150px;height:180px;flex:none;border-radius:8px}.portrait p{margin:0;font-size:13.5px}
 .idea{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.idea .acts{margin-top:6px}
 .find{background:var(--panel2);border-radius:8px;padding:8px;margin:6px 0;font-size:14px}.foods{width:100%;font-size:14px;border-collapse:collapse}.foods td,.foods th{padding:3px 4px;text-align:left}.foods .n{text-align:right}.foods .sw,.find .sw{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.fhead{display:flex;gap:8px;align-items:center}.fhead span{flex:1;min-width:0}.find>button{width:100%;margin-top:8px;min-height:44px}
+.tsbox{max-width:760px}#tsBody{overflow:auto;min-height:0}#tsBody h3{margin:14px 0 6px}.tstop{display:flex;gap:14px;align-items:center}.tstop>i{flex:none}.tstop ul{margin:0;padding:0;list-style:none}.tstop li{margin:3px 0}.tstop li.bad{color:var(--bad)}.tstop li.good{color:var(--good)}
+.tsfolk{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}.tsfolk button{flex:none;width:84px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:3px}.tsfolk button.on{border-color:var(--fire);background:#2c2416}.tsfolk small{color:var(--mute);font-size:12px}
+.tsways{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tsways button{text-align:left;padding:9px 12px;min-height:56px}.tsways b,.tsways small{display:block}.tsways small{color:var(--mute);font-size:13px;margin-top:2px}.tsways .r3{border-color:#a8503a}.tsrun i{flex:none}.tsrun{display:flex;gap:12px;align-items:center;margin:14px 0}@media(max-width:900px){#ts{padding:0}#ts .pkbox{height:100%;border:0;border-radius:0;padding:10px}.tsways{grid-template-columns:1fr}}
 .find .tests{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.find .tests button{font-size:12.5px;padding:4px 8px}.find ul{margin:5px 0 0 16px;padding:0;font-size:13px;color:var(--mute)}
 .knowl{font-size:13.5px;margin:3px 0}.knowl b{font-weight:600}
 .menu{display:flex;gap:3px;flex-wrap:wrap;padding-left:6px;border-left:1px solid var(--line)}.menu button{min-height:32px;padding:4px 10px;font-size:14px;border-radius:6px;background:#1b2721}.menu button.on{background:#3a5644;border-color:var(--leaf)}
@@ -441,6 +445,9 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <p class="note" id="packNote"></p><div id="packBody"></div>
   <div class="pkbot"><button id="packAuto">Let them choose</button><span class="spacer"></span><button id="packDone"></button><button id="packGo" class="primary"></button></div>
 </div></div>
+<div class="modal" id="ts" role="dialog" aria-modal="true" aria-labelledby="tsT"><div class="pkbox tsbox">
+  <div class="mftop"><h2 id="tsT"></h2><button id="tsClose" title="close" aria-label="Close">✕</button></div>
+  <div id="tsBody"></div></div></div>
 <div class="modal" id="sh"><div class="shbox">
   <div class="tqtop"><div id="shList" class="tqlist"></div><button id="shKeep" class="tqpl" title="Save this building" aria-label="Save this building"></button><button id="shLib" class="tqpl" title="Your saved buildings" aria-label="Your saved buildings"></button><span class="spacer"></span><div id="shTools" class="tqmodes"></div><span class="spacer"></span><button id="shClose" title="close">✕</button></div>
   <div id="shTip" class="shtip"></div>
