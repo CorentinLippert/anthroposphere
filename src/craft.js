@@ -48,7 +48,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Carrying together',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Dragging loads',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);

@@ -503,7 +503,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '78bb1fbad44e';
+const BUILD = '58c270e0a37b';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6929,13 +6929,12 @@ const I18N = {"fr":{
 "recognise the bitter bark": "reconnaître l'écorce amère",
 "Recognise the white crust that keeps meat": "Reconnaître la croûte blanche qui conserve la viande",
 "recognise the white crust that keeps meat": "reconnaître la croûte blanche qui conserve la viande",
-"Carrying mat": "Civière tressée",
-"carrying mat": "civière tressée",
-"make carrying mats": "faire des civières tressées",
-"Make carrying mats": "Faire des civières tressées",
-"a carrying mat for two": "une civière à deux",
-"Carrying together": "Porter à deux",
-"{} lays a load on the mat, and two of them lift it with ease. On the next long walk, it carries what would have stayed behind.": "{} pose une charge sur la natte, et à deux ils la soulèvent sans peine. À la prochaine longue marche, elle portera ce qui serait resté derrière."
+"Dragged frame": "Travois",
+"dragged frame": "travois",
+"make dragged frames": "faire des travois",
+"Make dragged frames": "Faire des travois",
+"Dragging loads": "Traîner des charges",
+"{} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.": "{} soulève un bout, se penche en avant, et la charge glisse derrière. À la prochaine longue marche, une seule personne traînera ce que plusieurs devraient porter."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13362,13 +13361,12 @@ const I18N = {"fr":{
 "recognise the bitter bark": "de bittere schors herkennen",
 "Recognise the white crust that keeps meat": "De witte korst herkennen die vlees goed houdt",
 "recognise the white crust that keeps meat": "de witte korst herkennen die vlees goed houdt",
-"Carrying mat": "Draagmat",
-"carrying mat": "draagmat",
-"make carrying mats": "draagmatten maken",
-"Make carrying mats": "Draagmatten maken",
-"a carrying mat for two": "een draagmat voor twee",
-"Carrying together": "Samen dragen",
-"{} lays a load on the mat, and two of them lift it with ease. On the next long walk, it carries what would have stayed behind.": "{} legt een last op de mat, en met z'n tweeën tillen ze hem moeiteloos op. Op de volgende lange tocht draagt hij wat anders was achtergebleven."
+"Dragged frame": "Sleepraam",
+"dragged frame": "sleepraam",
+"make dragged frames": "sleepramen maken",
+"Make dragged frames": "Sleepramen maken",
+"Dragging loads": "Lasten slepen",
+"{} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.": "{} tilt één kant op, leunt naar voren, en de last glijdt erachteraan. Op de volgende lange tocht sleept één persoon wat anders meerdere mensen moesten dragen."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -17119,7 +17117,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Carrying together',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Dragging loads',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);
@@ -19966,7 +19964,7 @@ function tqShape(p) {
   if (m === 'fire') return [[-38, 8], [-26, -3], [0, -7], [26, -3], [38, 8]];
   if (m === 'water') return [[-52, -12], [52, -12], [50, 9], [-50, 9]]; // a pool: things placed in it sink to the bottom and stay wet
   if (p.kind === 'bellows') return [[-34, -4], [-26, -13], [-8, -14], [8, -8], [46, -3], [46, 3], [8, 8], [-8, 13], [-26, 13], [-34, 4]];
-  if (p.kind === 'litter') { const L = Math.min(220, p.len * 145) / 2; return [[-L, -14], [L, -14], [L, 14], [-L, 14]]; }
+  if (p.kind === 'travois') { const L = tqHalf(p), h = p.lay === 'side' ? 14 : 20, e = p.lay === 'joined' ? 5 : h; return [[-L, -h], [L, -e], [L, e], [-L, h]]; }
   if (p.kind === 'drum') return [[-22, -17], [22, -17], [24, -10], [16, 15], [-16, 15], [-24, -10]];
   if (p.kind === 'beads') return ell(24, 9, 14, 0);
   if (p.kind === 'bow') { const L = Math.min(220, p.len * 145) / 2 * .93, d = tqBowD(p); return [[-L, -d], [L, -d], [L * .86, 0], [L * .5, d * .75], [0, d], [-L * .5, d * .75], [-L * .86, 0]]; }
@@ -19974,6 +19972,17 @@ function tqShape(p) {
   if (m === 'tool' && p.parts) { const pts = []; for (const q of p.parts) for (const v of tqRot(tqShape(q), q.a || 0, q.dx || 0, q.dy || 0)) pts.push(v); return tqHull(pts); }
   return ell(12, 10, 10, .1);
 }
+const tqHalf = p => Math.min(220, p.len * 145) / 2; // half the length of a long piece of wood, as it lies in the scene
+const tqEnds = o => tqRot([[-tqHalf(o.p), 0], [tqHalf(o.p), 0]], o.a || 0, o.x, o.y);
+// where two straight pieces cross: how far along each (0 .. 1), or null
+function tqCross(A, B) { const [a, b] = tqEnds(A), [c, d] = tqEnds(B), ux = b[0] - a[0], uy = b[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], z = ux * vy - uy * vx; if (Math.abs(z) < 1) return null;
+  const s = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / z, t = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / z; return s >= 0 && s <= 1 && t >= 0 && t <= 1 ? [s, t] : null; }
+// how two long poles lie together: crossed, joined at one end, or side by side. a: the way they point, from the hands to the end that drags
+function tqLay(A, B) { let b = B.a || 0; const a = A.a || 0; while (b - a > Math.PI / 2) b -= Math.PI; while (b - a < -Math.PI / 2) b += Math.PI; const turn = Math.abs(b - a), m = (a + b) / 2, ux = Math.cos(m), uy = Math.sin(m); if (turn > 1.1) return null;
+  const mid = [(A.x + B.x) / 2, (A.y + B.y) / 2], along = q => (q[0] - mid[0]) * ux + (q[1] - mid[1]) * uy, L = Math.min(tqHalf(A.p), tqHalf(B.p)), X = tqCross(A, B), res = (k, at) => ({ k, a: m + (at ? Math.PI : 0) });
+  if (X) { const e = tqEnds(A), at = along([e[0][0] + (e[1][0] - e[0][0]) * X[0], e[0][1] + (e[1][1] - e[0][1]) * X[0]]); if (Math.abs(at) < L * .7) return res('crossed', at > L * .1); return res('joined', at < 0); }
+  if (turn > .06) { let bd = 24, at = 0; for (const p of tqEnds(A)) for (const q of tqEnds(B)) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; at = along(p); } } if (bd < 24) return res('joined', at < 0); }
+  return turn < .35 && Math.abs(along([A.x, A.y]) - along([B.x, B.y])) < L ? res('side', 0) : null; }
 const tqRot = (pts, a, x, y) => { const c = Math.cos(a), s = Math.sin(a); return pts.map(([px, py]) => [x + px * c - py * s, y + px * s + py * c]); };
 function tqAxes(P) { const out = []; for (let i = 0; i < P.length; i++) { const [x1, y1] = P[i], [x2, y2] = P[(i + 1) % P.length], dx = x2 - x1, dy = y2 - y1, l = Math.hypot(dx, dy) || 1; out.push([-dy / l, dx / l]); } return out; }
 function tqSAT(A, B) { let best = 1e9, nb = null; for (const ax of tqAxes(A).concat(tqAxes(B))) { let a0 = 1e9, a1 = -1e9, b0 = 1e9, b1 = -1e9; for (const [x, y] of A) { const d = x * ax[0] + y * ax[1]; a0 = Math.min(a0, d); a1 = Math.max(a1, d); } for (const [x, y] of B) { const d = x * ax[0] + y * ax[1]; b0 = Math.min(b0, d); b1 = Math.max(b1, d); }
@@ -20188,11 +20197,13 @@ function tqSim(b, t, ctx) {
     const centre = Cs => { let x = 0, y = 0; for (const C of Cs) { x += C.x; y += C.y; } return [x / Cs.length, y / Cs.length]; };
     const string = (binder, bored, f) => { const used = bored.concat([binder]), [cx, cy] = centre(bored); for (const C of used) goneB(C, f);
       born1({ src: 'tool', mat: 'tool', kind: 'beads', n: bored.length, q: clamp(.4 + .15 * bored.length, 0, 1), bind: .5, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2); r.res = 'beads'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign('ornament'); };
-    // two long straight pieces of wood side by side and a mat or a hide between them: two people can carry a load on it, whether it is tied, woven or stitched on
-    const rails = Cs => { const L = Cs.filter(C => (TQ_MAT[C.p.mat] || {}).wood && C.p.len >= .8); return Cs.length === 2 && L.length === 2 && Math.abs(Math.sin(L[0].a - L[1].a)) < .35 ? L : null; };
-    const litter = (two, rest, over, binder, hold, f) => { const used = two.concat(rest), [cx, cy] = centre(two); for (const C of used) goneB(C, f);
-      born1({ src: 'tool', mat: 'tool', kind: 'litter', over, q: clamp(.4 + .6 * hold, .05, 1), bind: hold, binder, wood: two[0].p.mat, len: Math.min(two[0].p.len, two[1].p.len), refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, two[0].a, f + 2);
-      r.res = 'litter'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); };
+    // two long poles tied together, crossed or joined at one end, make a frame that one person drags; so do two that lie side by side once
+    // something holds them: a mat, a hide or a net between them (tied, woven or stitched on), or sticks laid across
+    const rails = Cs => { const L = Cs.filter(C => (TQ_MAT[C.p.mat] || {}).wood && C.p.len >= .8), P = L.filter(C => C.p.len >= 1.2), two = P.length === 2 ? P : L.length === 2 ? L : null; if (!two || L.length < Cs.length) return null;
+      const lay = tqLay(two[0], two[1]), across = L.filter(C => !two.includes(C)); return lay && across.every(C => Math.abs(Math.sin(C.a - lay.a)) > .5) ? { two, across, lay } : null; };
+    const dragged = (V, rest, over, binder, hold, f) => { const used = V.two.concat(V.across, rest), n = V.across.length, bed = over || (n ? 'stick' : null), [cx, cy] = centre(V.two); for (const C of used) goneB(C, f);
+      born1({ src: 'tool', mat: 'tool', kind: 'travois', lay: V.lay.k, over: bed, n, q: clamp(.3 + .4 * hold + (over ? .3 : .1 * Math.min(3, n)), .05, 1), bind: hold, binder, wood: V.two[0].p.mat, len: Math.min(...V.two.map(C => C.p.len)), refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, V.lay.a, f + 2);
+      r.res = 'travois'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); };
     for (const gst of st.g || []) { const pts = gst.pts; if (!pts || pts.length < 2) continue; const L = tqStrokeLen(pts), f = TQ_N;
       if (gst.k === 'shape') { // built up or woven by hand into the shape the player drew (vessel.js)
         const V = vsMake(gst, live(), steady); if (!V) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: gst.x, y: gst.y }); continue; } for (const C of V.used) goneB(C, f);
@@ -20217,7 +20228,7 @@ function tqSim(b, t, ctx) {
         if (strands.length < 3 || rev < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
         const frame = live().find(C => TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].wood && hitsStroke(polyOf(C), pts)), cords = strands.every(C => C.p.mat === 'cord'), two = rails(live().filter(C => (TQ_MAT[C.p.mat] || {}).wood && hitsStroke(polyOf(C), pts)));
         const q = clamp(strands.reduce((a, C) => a + (TQ_MAT[C.p.mat].tough || .3) + .4 * (TQ_MAT[C.p.mat].weave || 0), 0) / strands.length * clamp(rev / 6, .35, 1) * steady * (1 + .05 * Math.min(4, strands.length - 3)), .05, 1);
-        if (two) { litter(two, strands, cords ? 'net' : 'mat', strands[0].p.mat, q, f); sign('weave'); continue; }
+        if (two) { dragged(two, strands, cords ? 'net' : 'mat', strands[0].p.mat, q, f); sign('weave'); continue; }
         const used = frame ? strands.concat([frame]) : strands, [cx, cy] = centre(used); for (const C of used) goneB(C, f);
         born1({ src: frame ? 'basket' : cords ? 'net' : 'mat', mat: frame ? 'basket' : cords ? 'net' : 'mat', refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: strands.length, q, shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
         r.res = frame ? 'basket' : cords ? 'net' : 'mat'; sign('weave'); r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
@@ -20259,13 +20270,17 @@ function tqSim(b, t, ctx) {
         if (!binder) { loose('noTie'); continue; }
         const things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed);
         if (things.length === 1 && tqTip(things[0].p) > .15 && things[0].p.mass < .12) { const stem = inHull(C => C.p.mat === 'reed' && C !== binder)[0]; if (stem) things.unshift(stem); } // a light tip sits well on a light stem
+        // a frame that was tied before gets something to lay the load on: a mat or a hide, or sticks across
+        const bare = things.find(C => C.p.kind === 'travois' && !C.p.over), on = bare && things.filter(C => C !== bare); if (bare && on.every(C => (TQ_MAT[C.p.mat] || {}).wood)) { const sheet = sheetB(binder) ? binder : inHull(C => C !== binder && (TQ_MAT[C.p.mat] || {}).sheet)[0];
+          if (sheet || on.length) { const used = [bare, binder].concat(on, sheet && sheet !== binder ? [sheet] : []); for (const C of used) goneB(C, f);
+            born1(Object.assign({}, bare.p, { gone: 0, over: sheet ? sheet.p.mat : 'stick', n: on.length, q: clamp(bare.p.q + (sheet ? .3 : .1 * Math.min(3, on.length)), .05, 1), refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0) }), bare.x, bare.y, bare.a, f + 2); r.res = 'travois'; r.ev.push({ f: f + 2, k: 'made', x: bare.x, y: bare.y }); continue; } }
         if (things.length < 2) { loose('oneTie'); continue; }
         let per = 0; for (let k = 0; k < hull.length; k++) { const a = hull[k], c = hull[(k + 1) % hull.length]; per += Math.hypot(c[0] - a[0], c[1] - a[1]); }
         const passes = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)); // over and under again: two passes are one turn, also when the turns are spread along the poles
         const bm = binder.p, bs = bm.mat === 'cord' ? (bm.strength || .4) : (TQ_MAT[bm.mat].fibre || .4) * (TQ_MAT[bm.mat].tough || .5) * 1.4, wetB = bm.wet > .3 && (bm.mat === 'sinew' || bm.mat === 'hide') ? 1.3 : 1; // wet sinew and rawhide shrink as they dry: the tightest bindings
         const glue = live().some(C => C.p.molten && things.some(D => tqSAT(polyOf(C), polyOf(D)))) ? .25 : 0;
         const bind = clamp(bs * wetB * clamp(Math.max(L / per / 3, passes / 10), .3, 1) * steady + glue, .05, 1), [cx, cy] = centre(things);
-        const two = rails(things), sheet = two && (sheetB(binder) ? binder : inHull(C => C !== binder && (TQ_MAT[C.p.mat] || {}).sheet)[0]); if (sheet) { litter(two, sheet === binder ? [binder] : [sheet, binder], sheet.p.mat, bm.mat, bind, f); sign('lash'); continue; }
+        const two = rails(things), sheet = two && (sheetB(binder) ? binder : inHull(C => C !== binder && (TQ_MAT[C.p.mat] || {}).sheet)[0]); if (two && (sheet || two.across.length || two.lay.k !== 'side')) { dragged(two, sheet && sheet !== binder ? [sheet, binder] : [binder], sheet && sheet.p.mat, bm.mat, bind, f); sign('lash'); continue; }
         const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }));
         const reed = parts.find(q => q.mat === 'reed'), tip = reed && parts.length === 2 && parts.find(q => q !== reed && tqTip(q) > .15 && q.mass < .12); if (tip) { const ux = Math.cos(reed.a), uy = Math.sin(reed.a), al = (tip.dx - reed.dx) * ux + (tip.dy - reed.dy) * uy; tip.dx = Math.round(reed.dx + al * ux); tip.dy = Math.round(reed.dy + al * uy); tip.a = reed.a + (al < 0 ? Math.PI : 0); } // set in the split end, in line with the stem
         for (const C of things.concat([binder])) goneB(C, f);
@@ -20276,7 +20291,7 @@ function tqSim(b, t, ctx) {
         const bored = live().filter(C => C.p.mat === 'bone' && C.p.shape !== 'splinter' && C.p.holes > 0 && hitsStroke(polyOf(C), pts)); if (binder && bored.length && !live().some(C => (TQ_MAT[C.p.mat] || {}).sheet && hitsStroke(polyOf(C), pts))) { string(binder, bored, f); continue; } // threaded one by one
         const sheets = live().filter(C => (TQ_MAT[C.p.mat] || {}).sheet && C.p.mat !== 'net' && hitsStroke(polyOf(C), pts)), rev = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)), meets = sheets.length > 1 && sheets.every(C => sheets.some(D => D !== C && [[0, 0], [8, 0], [-8, 0], [0, 8], [0, -8]].some(([ox, oy]) => tqSAT(tqRot(C.shape, C.a, C.x + ox, C.y + oy), polyOf(D)))));
         const two = binder && rev >= 2 && sheets.length && rails(live().filter(C => (TQ_MAT[C.p.mat] || {}).wood && hitsStroke(polyOf(C), pts)));
-        if (two) { litter(two, sheets.concat([binder]), sheets[0].p.mat, binder.p.mat, clamp((binder.p.mat === 'cord' ? .5 + .5 * (binder.p.strength || .4) : tqFibre(binder.p)) * clamp(rev / 6, .4, 1) * steady, .05, 1), f); continue; }
+        if (two) { dragged(two, sheets.concat([binder]), sheets[0].p.mat, binder.p.mat, clamp((binder.p.mat === 'cord' ? .5 + .5 * (binder.p.strength || .4) : tqFibre(binder.p)) * clamp(rev / 6, .4, 1) * steady, .05, 1), f); continue; }
         if (!binder || !meets || rev < 2) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: pts[0][0], y: pts[0][1] }); continue; }
         const eye = live().some(C => C.p.shape === 'splinter' && C.p.holes > 0 && C.p.point >= .4), awl = eye ? 1.3 : live().some(C => C.p.point >= .3 || C.p.mat === 'bone' || C.p.edge >= .3) || sheets.every(C => C.p.mat === 'mat') ? 1 : SEW.awl, bs = binder.p.mat === 'cord' ? .5 + .5 * (binder.p.strength || .4) : clamp(tqFibre(binder.p) * (TQ_MAT[binder.p.mat].tough || .5) * 1.3, .1, 1);
         const q = clamp(bs * clamp(rev / 6, .4, 1) * steady * awl, .05, 1), used = sheets.concat([binder]), [cx, cy] = centre(sheets), hide = sheets.some(C => C.p.mat === 'hide');
@@ -20342,7 +20357,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   if (p.shape === 'splinter') return { sew: Math.round(p.holes ? 55 + 45 * p.point : 45 * p.point), pierce: Math.round(12 * p.point) };
   if (p.kind === 'bow') return { launch: Math.round(100 * p.q) }; if (p.kind === 'clothes' || p.kind === 'bag') return gmGood(p);
   if (p.mat === 'bone' && p.holes >= 2) return { music: Math.min(85, 45 + 12 * p.holes) }; // each hole is one more note
-  if (p.kind === 'litter') return { haul: Math.round(100 * p.q) }; if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
+  if (p.kind === 'travois') return { haul: Math.round(100 * p.q) }; if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
     out.cut = Math.round(100 * p.edge * clamp(p.mass / .03, .3, 1)); out.scrape = Math.round(85 * p.edge); out.pound = Math.round(100 * hand * round * M.tough);
     out.chop = Math.round(100 * p.edge * clamp(p.mass / .5, 0, 1) * .8); out.throw = Math.round(60 * clamp(1 - Math.abs(p.mass - .3) / .5, 0, 1)); }
@@ -20363,7 +20378,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
 function tqProdName(p) { if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
   if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
   if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes' || p.kind === 'bag') return gmName(p);
-  if (p.kind) return { litter: 'Carrying mat', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
+  if (p.kind) return { travois: 'Dragged frame', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool' && tqShot(p)) return p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow';
   if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
@@ -20392,7 +20407,7 @@ function tqApply(R, b, t, out, who) {
         dur: M.stone ? clamp((M.tough || .5) * (.55 + .45 * Math.min(1, p.mass / .25)), .15, 1) : p.mat === 'tool' ? clamp(.25 + .7 * (p.bind || .3), .15, 1) : p.mat === 'cord' ? clamp(p.strength || .3, .1, 1) : p.mat === 'clay' ? (p.fired ? .5 : .12) : clamp((M.tough || .45) * (1 + .4 * (p.hardened || 0) + .5 * (p.smoked || 0)), .1, 1) };
       if (p.mat === 'cord') { props.isCord = 1; props.cordS = p.strength; } if (p.mat === 'mat') props.cover = .8; if (p.mat === 'net') { props.net = .8; props.isCord = 0; } if (p.mat === 'basket') props.contain = .7;
       if (p.mat === 'clay') { props.contain = p.shape === 'pot' ? .6 : 0; props.fired = p.fired ? 1 : 0; props.holdsWater = p.fired && p.shape === 'pot' ? 1 : 0; } if (p.vs) props.litres = +vsFacts(p.vs, p.mass).L.toFixed(1); if (p.shape === 'tube') { props.isTube = 1; props.holdsWater = 0; } if (p.holes) props.holes = p.holes; if (p.kind === 'bag') { const F = gmFacts(p.gm); props.litres = F.L; props.straps = F.straps; } if (p.kind === 'clothes') { props.wear = +(tqGood(p).wear / 100).toFixed(2); props.zones = gmFacts(p.gm).zones || 'T'; } if (p.mat === 'hide') { props.cover = .9; if (!(p.sewn > 1)) props.scraped = 1; }
-      if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 }, p.kind === 'litter' && msg(R, `${who} lays a load on the mat, and two of them lift it with ease. On the next long walk, it carries what would have stayed behind.`, 'good');
+      if (!d) b.designs[key] = { name: tqProdName(p), design: { parts: [{ src: RAW[src0] ? src0 : 'pebble', ops: [] }], joints: [], cross: false }, props, agreed: true, made: true, bench: true, keep: 0, by: who, tq: t.id, n: 1 }, p.kind === 'travois' && msg(R, `${who} lifts one end, leans forward, and the load slides along behind. On the next long walk, one person drags what several would have to carry.`, 'good');
       else { const n = Math.min(8, d.n || 1); for (const cap in props.caps) d.props.caps[cap] = Math.round(((d.props.caps[cap] || 0) * n + props.caps[cap]) / (n + 1)); d.n = n + 1; props.C = d.props.C; d.props.edge = props.edge; d.props.mass = props.mass; }
       b.designs[key].piece = tqPlain(p); addItem(b, key, 1); made.push(key);
       // seeing a thing work is how a use is found
@@ -20432,7 +20447,7 @@ function tqHas(b, t) { return tqMain(b, t).reduce((n, k) => n + (b.items[k] || 0
 // stands, and, only if the player likes, a number of their own (t.keep) that is always kept at hand.
 const TQ_STORE = 3, TQ_HANDS = 4, TQ_MANY = { shot: 12, wear: 60, contain: 6 }; // the reserve of a workshop; at most so many tools for one kind of work, but a quiver holds more, and everybody wants clothes
 const coldWinters = R => !R.climate || R.climate.baseT - (R.climate.amp || 0) < 8;
-function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage + J.gather, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, haul: Math.min(2, Math.floor(b.people.filter(p => strengthOf(p) >= .7).length / 2)), launch: J.hunt, shot: (b.caps || {}).launch ? 3 * J.hunt : 0, wear: coldWinters(R) ? b.people.length : 0, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
+function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage + J.gather, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, haul: Math.min(2, b.people.filter(p => strengthOf(p) >= .7).length), launch: J.hunt, shot: (b.caps || {}).launch ? 3 * J.hunt : 0, wear: coldWinters(R) ? b.people.length : 0, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0;
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
@@ -22278,7 +22293,7 @@ if (typeof module !== 'undefined') module.exports = { heapMove, heapStep, heapSh
 // slowly rots, animals and other people help themselves, and whatever is left is found again when the band comes back.
 // Left alone the band packs sensibly by itself; the player only says what must come (b.pack[k] = 1) or may stay (-1).
 // Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
-const LOAD = { hands: 5, bundle: 12, basket: 18, bag: 22, pole: 20, travois: 36, litter: 32, near: 4 }; // kg one grown person carries (pole: each of the two under it, litter: each of the two at its ends, travois: dragged; see carry.js); a move of up to 'near' tiles is walked several times, so nothing stays
+const LOAD = { hands: 5, bundle: 12, basket: 18, bag: 22, pole: 20, travois: 36, near: 4 }; // kg one grown person carries (pole: each of the two under it, travois: dragged; see carry.js); a move of up to 'near' tiles is walked several times, so nothing stays
 const PORTION = { meat: 1, fish: 1, greens: 1.3, berries: 1.2, roots: 1, nuts: .4, grain: .4, beans: .4, squash: 2, seedmeal: .35, milk: 1.5 }; // kg of one portion (one person, one day)
 const PORTION_C = FOOD_PER_DAY * 18; // tC in a portion
 const ROTS = { fiber: .06, reed: .06, hide: .05, wood: .012, bone: .01, resin: .01, seed: .1 }; // share lost per day in the open; stone, clay and metal stay
@@ -22300,7 +22315,7 @@ function packPlan(R, b) {
   for (const k in b.items) if (b.items[k] > 1e-6) all[k] = b.items[k]; for (const k in b.food) if (b.food[k] > 1e-9) all['food:' + k] = b.food[k] / PORTION_C;
   let kg = 0, total = 0; for (const k in all) total += all[k] * kgOf(b, k);
   const gear = carryGear(b, W, total), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
-  if (gear.pole) take.pole = gear.pole; if (gear.cord) take[gear.key] = gear.cord; for (const k in gear.lit) take[k] = gear.lit[k]; const held = Object.assign({}, take);
+  if (gear.pole) take.pole = gear.pole; if (gear.cord) take[gear.key] = gear.cord; for (const k in gear.own) take[k] = gear.own[k]; const held = Object.assign({}, take);
   const whole = k => !k.startsWith('food:'), pin = k => want[whole(k) ? k : 'food'] || 0;
   const put = (k, max) => { const kg = kgOf(b, k), left = Math.min(all[k] - (take[k] || 0), max == null ? 1e9 : max); let n = Math.min(left, free / kg); if (whole(k) && n < left) n = Math.floor(n + 1e-9); if (n > 0) { take[k] = (take[k] || 0) + n; free -= n * kg; } };
   const foods = Object.keys(all).filter(k => !whole(k)).sort((x, y) => FOODS[x.slice(5)].rot - FOODS[y.slice(5)].rot), rank = k => { const i = PACK_ORDER.indexOf(k), j = PACK_LAST.indexOf(k); return b.designs[k] ? 0 : i >= 0 ? 1 + i : j >= 0 ? 100 + j : 50 + kgOf(b, k); };
@@ -22371,13 +22386,14 @@ const CARRY_WAYS = {
     took: n => `The council took up ${n}'s idea: from now on, they drag loads on two poles tied together.` },
 };
 const CARRY_GEAR = { pole: { poles: 1, hands: 2 }, travois: { poles: 2, hands: 1 } };
+const haulOf = (b, k) => (((b.designs[k] || {}).props || {}).caps || {}).haul || 0; // how good a thing made on the bench is for dragging a load
 function carryKnows(b, w) { return !!(b.carryWays && b.carryWays[w]); }
 // someone who had to leave things behind thinks of a better way; sooner if the band promised to look for one
 function carryIdeaStep(R, b) {
   if (R.day % TICKS_PER_DAY !== 10 || b.trek) return; const L = b.carryIdeas || (b.carryIdeas = []);
   const asked = (b.questions || []).some(q => q.need === 'carry' && !q.answered && q.promised != null), felt = (b.leftShare || 0) > .1; if (!asked && !felt) return;
   if (!knowsFlag(b, 'lash') || !hasCord(b) || !((b.items.pole || 0) >= 1)) return; // they must have tied things, and have a straight pole to look at
-  const w = !carryKnows(b, 'pole') ? 'pole' : !carryKnows(b, 'travois') && b.know.poleMoved ? 'travois' : null; if (!w || L.some(x => x.w === w && (!x.aside || R.day - x.aside < WONDER_COOLDOWN / 2))) return;
+  const w = !carryKnows(b, 'pole') ? 'pole' : !carryKnows(b, 'travois') && b.know.poleMoved && !Object.keys(b.designs).some(k => haulOf(b, k) > 0) ? 'travois' : null; if (!w || L.some(x => x.w === w && (!x.aside || R.day - x.aside < WONDER_COOLDOWN / 2))) return;
   if (hash2(R.day, 811, R.seed) > (asked ? .4 : .15)) return; const p = suffererOf(R, b, 'carry'); if (!p) return;
   b.carryIdeas = L.filter(x => x.w !== w); b.carryIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day });
   msg(R, `${nameOf(R, p)} has an idea for carrying: "${CARRY_WAYS[w].name}". Talk it over at the council.`, 'good');
@@ -22391,18 +22407,17 @@ function cDecideCarry(R, b, T, v) {
 }
 // hand out poles until everything fits or the poles, the cord or the strong people run out. W: from carriers()
 function carryGear(b, W, total) {
-  const use = { pole: 0, cord: 0, lit: {} }, tie = hasCord(b); let cap = W.reduce((a, c) => a + c.cap, 0);
+  const use = { pole: 0, cord: 0, own: {} }, tie = hasCord(b); let cap = W.reduce((a, c) => a + c.cap, 0);
   const free = () => W.filter(c => c.s >= .7 && !c.gear).sort((x, y) => x.cap - y.cap || x.p.id - y.p.id); // those with the least in their hands first
-  const both = T => { if (T[1]) { T[0].mate = T[1].p.id; T[1].mate = T[0].p.id; } };
-  // carrying mats made on the bench need no council and no loose poles: two people take one as soon as there is too much for their arms
-  const good = k => ((b.designs[k].props || {}).caps || {}).haul || 0, mats = Object.keys(b.designs).filter(k => good(k) > 0 && b.items[k] >= 1 && !((b.pack || {})[k] < 0)).sort((x, y) => good(y) - good(x));
-  for (const k of mats) for (let n = Math.floor(b.items[k]); n > 0 && cap < total; n--) { const T = free().slice(0, 2), was = T.reduce((a, c) => a + c.cap, 0), now = T.length < 2 ? 0 : 2 * LOAD.litter * Math.min(T[0].s, T[1].s) * clamp(.7 + .4 * good(k) / 70, .7, 1); if (now <= was) break;
-    use.lit[k] = (use.lit[k] || 0) + 1; cap += now - was; for (const c of T) { c.gear = c.way = 'litter'; c.cap = now / 2; } both(T); }
+  // frames made on the bench need no council and no loose poles: somebody drags one as soon as there is too much for their arms
+  const mats = Object.keys(b.designs).filter(k => haulOf(b, k) > 0 && b.items[k] >= 1 && !((b.pack || {})[k] < 0)).sort((x, y) => haulOf(b, y) - haulOf(b, x));
+  for (const k of mats) for (let n = Math.floor(b.items[k]); n > 0 && cap < total; n--) { const c = free()[0], now = c ? LOAD.travois * c.s * clamp(.5 + .01 * haulOf(b, k), .5, 1) : 0; if (!c || now <= c.cap) break;
+    use.own[k] = (use.own[k] || 0) + 1; cap += now - c.cap; c.gear = c.way = 'travois'; c.lay = (b.designs[k].piece || {}).lay; c.cap = now; }
   if (!tie || (b.pack || {}).pole < 0) return use;
   let poles = Math.floor(b.items.pole || 0), cords = Math.floor(b.items[tie] || 0); use.key = tie;
   const take = w => { const G = CARRY_GEAR[w], F = free(); if (!carryKnows(b, w) || poles < G.poles || cords < 1 || F.length < G.hands) return false;
     const T = F.slice(0, G.hands), was = T.reduce((a, c) => a + c.cap, 0), s = Math.min(...T.map(c => c.s)), now = LOAD[w] * s * G.hands; if (now <= was) return false;
-    poles -= G.poles; cords--; use.pole += G.poles; use.cord++; cap += now - was; for (const c of T) { c.gear = c.way = w; c.cap = LOAD[w] * s; } both(T); return true; };
+    poles -= G.poles; cords--; use.pole += G.poles; use.cord++; cap += now - was; for (const c of T) { c.gear = c.way = w; c.cap = LOAD[w] * s; } if (T[1]) { T[0].mate = T[1].p.id; T[1].mate = T[0].p.id; } return true; };
   while (cap < total && (take('travois') || take('pole'))); return use;
 }
 if (typeof module !== 'undefined') module.exports = { carryIdeaStep, carryGear, cDecideCarry };
@@ -22581,7 +22596,7 @@ function herdIdeaStep(R, b) {
   const L = b.herdIdeas || (b.herdIdeas = []), grown = b.animals.filter(a => aniGrown(R, a)), able = {
     choose: (b.aniBorn || 0) > 0 || grown.some(x => !aniDef(x).noBreed && x.sex === 'f' && grown.some(y => y.k === x.k && y.sex === 'm')),
     hunt: herdDogs(R, b).length > 0 && b.stats.hunted > 0, milk: grown.some(a => a.milk > R.day && aniDef(a).good === 'milk' && a.trust > .5),
-    pull: hasCord(b) && knowsFlag(b, 'lash') && grown.some(a => aniLoad(R, a) > 0 && (!isDog(a) || carryKnows(b, 'travois'))) };
+    pull: hasCord(b) && knowsFlag(b, 'lash') && grown.some(a => aniLoad(R, a) > 0 && (!isDog(a) || carryKnows(b, 'travois') || Object.keys(b.designs).some(k => haulOf(b, k) > 0))) };
   for (const w in HERD_WAYS) { if (!able[w] || herdKnows(b, w) || L.some(x => x.w === w && (!x.aside || R.day - x.aside < WONDER_COOLDOWN / 2)) || hash2(R.day, 921 + w.length, R.seed) > .2) continue;
     const a = grown[0], p = b.people.find(q => q.age >= 12 && a && q.id === a.carer) || b.people.filter(q => q.age >= 12).sort((x, y) => aniCarerScore(R, y) - aniCarerScore(R, x))[0]; if (!p) return;
     b.herdIdeas = L.filter(x => x.w !== w); b.herdIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day }); msg(R, `${nameOf(R, p)} has an idea about the animals: "${HERD_WAYS[w].name}". Talk it over at the council.`, 'good'); return; } }
@@ -24396,7 +24411,7 @@ function drawPerson(g, p, t) {
   if (v.spear) strSpear(g, s, fx2, fy2, d, thr);
   if (L.bone && z > 40) { g.fillStyle = '#efe6cf'; for (let n = -1; n <= 1; n++) { g.beginPath(); g.arc(shX + (n * s * .1 + s * .08) * d, shY + s * (.1 - Math.abs(n) * .05), Math.max(.8, s * .05), 0, 7); g.fill(); } }
   if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
-  if (v.carry === 'trek' && (CARRY_WAYS[way] || way === 'litter')) drawCarryGear(g, p, v, shX, shY, s);
+  if (v.carry === 'trek' && CARRY_WAYS[way]) drawCarryGear(g, p, v, shX, shY, s);
   else if (v.carry === 'haul' || v.carry === 'trek' && way === 'hands') { const c = loadPic(v.tk), w = s * 2.3; g.drawImage(c, (fx2 + bx2) / 2 - w / 2, (fy2 + by2) / 2 - w * .62, w, w); }
   else if (way === 'hands' || way === 'bundle') { const x = (fx2 + bx2) / 2, y = (fy2 + by2) / 2 - s * .05, w = s * 1.9; // an armful held against the chest, tied round once there is cord
     if (what) g.drawImage(loadPic(what), x - w / 2, y - w * .55, w, w); else { g.fillStyle = ccol; g.beginPath(); g.ellipse(x, y, s * (way === 'bundle' ? .42 : .3), s * (way === 'bundle' ? .28 : .22), 0, 0, 7); g.fill(); }
@@ -25570,7 +25585,7 @@ function drawIcon(g, k, s) {
     else if (find === 'malachite') { blob(g, 24 * u, 28 * u, 14 * u, 10 * u, '#2f7a52'); g.strokeStyle = '#6fcf9a'; g.lineWidth = 1.4 * u; for (const r of [4, 7, 10]) { g.beginPath(); g.ellipse(22 * u, 28 * u, r * u, r * .6 * u, .3, 0, 7); g.stroke(); } }
     else if (find === 'salt') { for (const [x, y] of [[18, 30], [28, 28], [24, 22], [32, 33]]) { g.fillStyle = col; g.beginPath(); g.moveTo(x * u, (y - 6) * u); g.lineTo((x + 5) * u, y * u); g.lineTo(x * u, (y + 5) * u); g.lineTo((x - 5) * u, y * u); g.fill(); } }
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
-  } else if (des && des.piece && (des.piece.kind || des.piece.shape === 'tube' || des.piece.shape === 'splinter' || tqShot(des.piece) && des.piece.mat === 'tool')) { g.save(); g.translate(24 * u, 25 * u); g.scale(.72 * u, .72 * u); const pc = des.piece, big = pc.kind === 'bow' || pc.kind === 'litter' ? 44 / Math.max(...tqShape(pc).map(q => q[0])) * .62 : pc.mat === 'tool' && !pc.kind ? .5 : pc.gm ? 44 / Math.max(gmBox(pc.gm).x * 2, gmBox(pc.gm).y1 - gmBox(pc.gm).y0) / GM_PX : 1; g.scale(big, big); tqBody(g, pc, pc.kind === 'bellows' ? -4 : 0, 0, pc.kind === 'bow' ? -1.2 : pc.kind ? 0 : -.5); g.restore();
+  } else if (des && des.piece && (des.piece.kind || des.piece.shape === 'tube' || des.piece.shape === 'splinter' || tqShot(des.piece) && des.piece.mat === 'tool')) { g.save(); g.translate(24 * u, 25 * u); g.scale(.72 * u, .72 * u); const pc = des.piece, big = pc.kind === 'bow' || pc.kind === 'travois' ? 44 / Math.max(...tqShape(pc).map(q => q[0])) * .62 : pc.mat === 'tool' && !pc.kind ? .5 : pc.gm ? 44 / Math.max(gmBox(pc.gm).x * 2, gmBox(pc.gm).y1 - gmBox(pc.gm).y0) / GM_PX : 1; g.scale(big, big); tqBody(g, pc, pc.kind === 'bellows' ? -4 : 0, 0, pc.kind === 'bow' ? -1.2 : pc.kind ? 0 : -.5); g.restore();
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
     if ((caps.music || 0) >= 45 && parts.some(q => q.ops.includes('scrape')) && !p.holes) { g.fillStyle = '#7a4a2a'; g.beginPath(); g.moveTo(13 * u, 18 * u); g.lineTo(35 * u, 18 * u); g.quadraticCurveTo(30 * u, 30 * u, 33 * u, 42 * u); g.lineTo(15 * u, 42 * u); g.quadraticCurveTo(18 * u, 30 * u, 13 * u, 18 * u); g.fill(); g.fillStyle = '#e8d6b0'; g.beginPath(); g.ellipse(24 * u, 18 * u, 11 * u, 4 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = u; for (let i = 0; i < 4; i++) strokeL(g, [[(15 + i * 6) * u, 19 * u], [(17 + i * 5) * u, 40 * u]], '#d9c38a', u); }
@@ -26855,7 +26870,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'noTie': case 'oneTie': case 'fewTurns': { // why a knot does not hold: what is missing is dashed in red
       const bar = (y, no) => { g.setLineDash(no ? [3, 3] : []); g.strokeStyle = no ? '#d06a40' : '#a87c4c'; g.lineWidth = no ? 2 : 4; g.beginPath(); g.moveTo(-13, y); g.lineTo(13, y); g.stroke(); }, turn = (x, no) => { g.setLineDash(no ? [2.5, 2.5] : []); g.strokeStyle = no ? '#d06a40' : '#efe2c4'; g.lineWidth = 2; g.beginPath(); g.ellipse(x, 0, 3, 10, .25, 0, 7); g.stroke(); };
       bar(-5); bar(5, res === 'oneTie'); for (const k of [-1, 0, 1]) turn(k * 6, res === 'noTie' || (res === 'fewTurns' && k > -1)); g.setLineDash([]); } break;
-    case 'litter': g.save(); g.translate(-15, -15); drawCarryWay(g, 'litter', .75); g.restore(); break;
+    case 'travois': g.save(); g.translate(-15, -15); drawCarryWay(g, 'travois', .75); g.restore(); break;
     case 'knock': case 'rhythm': g.strokeStyle = '#c9a06a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 10); g.lineTo(4, -2); g.moveTo(12, 10); g.lineTo(-4, -2); g.stroke(); g.strokeStyle = '#ffe0a0'; g.lineWidth = 1.8; for (let k = 0; k < (res === 'rhythm' ? 3 : 1); k++) { g.beginPath(); g.arc(0, -2, 5 + k * 4, -2.3, -.85); g.stroke(); } break;
     case 'hole': case 'flute': g.fillStyle = '#e8e0cc'; g.beginPath(); g.roundRect(-13, -4, 26, 8, 4); g.fill(); g.fillStyle = '#3a2a1a'; for (const k of res === 'flute' ? [-6, 0, 6] : [0]) { g.beginPath(); g.arc(k, 0, 1.9, 0, 7); g.fill(); } break;
     case 'beads': case 'drum': case 'bellows': g.save(); g.scale(.36, .36); tqBody(g, { mat: 'tool', kind: res, n: 5, id: res }, 0, 0, 0); g.restore(); break;
@@ -26962,9 +26977,16 @@ function tqKind(g, p, x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.lin
     g.strokeStyle = bind; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-l, -d); g.lineTo(0, -d - pull); g.lineTo(l, -d); g.stroke(); g.lineWidth = 1.6; for (const s of [-1, 1]) for (const k of [0, 2.6]) { g.beginPath(); g.moveTo(s * (l - k) - 1, -d - 4 + k); g.lineTo(s * (l - k) + 1, -d + 3 + k); g.stroke(); }
     for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 3 - 1, d - w / 2); g.lineTo(k * 3 + 1, d + w / 2); g.stroke(); } g.restore(); return; } // a grip wound round the middle
   if (p.kind === 'clothes' || p.kind === 'bag') { gmPut(g, p.gm, 0, 0, GM_PX); g.restore(); return; }
-  if (p.kind === 'litter') { const L = Math.min(220, p.len * 145) / 2, m = L * .62, hide = p.over === 'hide', w = p.wood === 'pole' ? 8 : 6.5; g.fillStyle = TQ_COL[p.over] || '#b8a060'; g.beginPath(); g.rect(-m, -10, 2 * m, 20); g.fill(); g.strokeStyle = hide ? 'rgba(40,24,12,.4)' : p.over === 'net' ? '#e6d2a0' : '#6e5a30'; g.lineWidth = 1; g.stroke(); // a mat held open between two poles
-    if (!hide) { g.save(); g.clip(); for (let k = -m; k < m + 12; k += 6) { g.beginPath(); g.moveTo(k, -10); g.lineTo(k - 8, 10); g.moveTo(k - 8, -10); g.lineTo(k, 10); g.stroke(); } g.restore(); }
-    for (const y of [-10, 10]) { g.strokeStyle = 'rgba(30,18,8,.55)'; g.lineWidth = w + 1.4; g.beginPath(); g.moveTo(-L, y); g.lineTo(L, y); g.stroke(); g.strokeStyle = p.wood === 'pole' ? '#8a6a42' : '#7b5a3a'; g.lineWidth = w; g.stroke(); g.strokeStyle = bind; g.lineWidth = 1.6; for (let k = -m + 4; k < m; k += 13) { g.beginPath(); g.moveTo(k - 1.5, y - w / 2 - 1); g.lineTo(k + 1.5, y + w / 2 + 1); g.stroke(); } } g.restore(); return; }
+  if (p.kind === 'travois') { // seen from above: on the left the hands, on the right the end that drags
+    const L = tqHalf(p), J = p.lay === 'joined', X = p.lay === 'crossed', c = -L * .15, w = p.wood === 'pole' ? 8 : 6.5, half = u => J ? 2 + 14 * (L - u) / (2 * L) : X ? 17 * (u - c) / (L - c) : 10, [b0, b1] = X ? [L * .28, L * .82] : J ? [-L * .55, L * .15] : [-L * .55, L * .55], line = (pts, col, lw) => { g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); pts.forEach((q, k) => k ? g.lineTo(...q) : g.moveTo(...q)); g.stroke(); };
+    const bar = (q0, q1, lw, col) => { line([q0, q1], 'rgba(30,18,8,.55)', lw + 1.4); line([q0, q1], col, lw); }, tie = (u, v) => { for (const k of [-3, 0, 3]) line([[u + k - 1.5, v - w / 2 - 1], [u + k + 1.5, v + w / 2 + 1]], bind, 1.6); };
+    const wood = p.wood === 'pole' ? '#8a6a42' : '#7b5a3a', net = p.over === 'net', hide = p.over === 'hide';
+    if (p.over && p.over !== 'stick') { g.fillStyle = TQ_COL[p.over] || '#b8a060'; g.beginPath(); g.moveTo(b0, -half(b0)); g.lineTo(b1, -half(b1)); g.lineTo(b1, half(b1)); g.lineTo(b0, half(b0)); g.closePath(); g.fill(); g.strokeStyle = hide ? 'rgba(40,24,12,.4)' : net ? '#e6d2a0' : '#6e5a30'; g.lineWidth = 1; g.stroke();
+      if (!hide) { g.save(); g.clip(); for (let k = b0; k < b1 + 12; k += 6) { line([[k, -18], [k - 12, 18]], g.strokeStyle, 1); line([[k - 12, -18], [k, 18]], g.strokeStyle, 1); } g.restore(); } }
+    for (const d of [-1, 1]) bar([-L, d * half(-L)], [L, d * half(L)], w, wood);
+    if (p.over === 'stick') for (let k = 0, n = Math.max(2, p.n || 0); k < n; k++) { const u = b0 + (b1 - b0) * (n > 1 ? k / (n - 1) : .5), h = Math.abs(half(u)) + 8; bar([u, -h], [u, h], 5, '#7b5a3a'); }
+    for (const d of [-1, 1]) if (p.over) for (let u = b0 + 4; u <= b1; u += p.over === 'stick' ? (b1 - b0 - 8) / Math.max(1, Math.max(2, p.n || 0) - 1) : (b1 - b0 - 8) / 3) tie(u, d * half(u)); if (X) for (const k of [-4, 0, 4]) line([[c + k - 1.5, -8], [c + k + 1.5, 8]], bind, 2); if (J) for (const k of [-5, 0, 5]) line([[L - 16 + k - 1.5, -8], [L - 16 + k + 1.5, 8]], bind, 2);
+    g.restore(); return; }
   if (p.kind === 'drum') { const b0 = g.createLinearGradient(-24, 0, 24, 0), clay = p.over === 'clay'; b0.addColorStop(0, clay ? '#a4623e' : '#b08e50'); b0.addColorStop(1, clay ? '#5e3220' : '#6c5228'); g.fillStyle = b0; g.beginPath(); g.moveTo(-22, -12); g.quadraticCurveTo(-26, 4, -15, 15); g.lineTo(15, 15); g.quadraticCurveTo(26, 4, 22, -12); g.closePath(); g.fill();
     g.fillStyle = '#9a6c44'; g.beginPath(); g.moveTo(-23, -13); for (let k = 0; k <= 8; k++) g.lineTo(-23 + k * 5.75, -3 + (k % 2) * 4); g.lineTo(23, -13); g.closePath(); g.fill(); g.strokeStyle = bind; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-23.5, -7); g.quadraticCurveTo(0, -1, 23.5, -7); g.stroke(); g.lineWidth = 1; for (let k = 0; k < 5; k++) { g.beginPath(); g.moveTo(-18 + k * 9, -4); g.lineTo(-14 + k * 7, 14); g.stroke(); }
     const hd = g.createRadialGradient(-5, -14, 2, 0, -13, 24); hd.addColorStop(0, '#f0dcb4'); hd.addColorStop(1, '#b98f60'); g.fillStyle = hd; g.beginPath(); g.ellipse(0, -13, 23.5, 5.5, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(60,36,18,.5)'; g.lineWidth = 1; g.stroke(); }
@@ -27071,7 +27093,11 @@ function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.l
   if (tqInside([x, y], P) || Math.hypot(x - o.x, y - o.y) < 12) return o; } return null; }
 function tqSettleIn(t, i, r, o) { tqSettle(o, tqShape((r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5)), tqPolysOf(t, i, r, o)); }
 // a thing stays where it is put: if it would fall from there, a hand holds it; close to resting, it settles
-function tqPut(t, i, r, o) { if (o.ref === 'air' || o.mv || o.tn || o.pr) return; const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
+// a pole laid well across another, or a stick across a pole, stays that way: one lies in front of the other, a hand keeps them there.
+// Two sticks do not: there the one on top is a drill or a rubbing stick, and rests on the other
+function tqLaidOver(t, i, r, o) { const pOf = q => (r && r.pre[q.ref]) || tqFresh(q.ref, true, () => .5), long = p => (TQ_MAT[p.mat] || {}).wood && p.len >= .8, p = pOf(o); if (!long(p)) return false;
+  return t.steps[i].objs.some(q => { if (q === o || q.ref === 'air') return false; const s = pOf(q), A = { p, x: o.x, y: o.y, a: o.a }, B = { p: s, x: q.x, y: q.y, a: q.a }; if (!long(s) || Math.max(p.len, s.len) < 1.2) return false; const X = tqCross(A, B); return !!X && [[X[0], p], [X[1], s]].every(([f, e]) => Math.min(f, 1 - f) * 2 * tqHalf(e) > 20); }); }
+function tqPut(t, i, r, o) { if (o.ref === 'air' || o.mv || o.tn || o.pr) return; if (tqLaidOver(t, i, r, o)) { o.hold = 1; return; } const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
 function tqHand(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   g.moveTo(-6, 9); g.lineTo(-7, 0); for (let k = 0; k < 4; k++) { const fx = -6 + k * 4; g.lineTo(fx, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -2); } g.lineTo(9, 1); g.lineTo(11, -3); g.lineTo(7, 9); g.closePath(); g.stroke(); g.restore(); }
 // on a phone there is no drag and drop: a finger drags a ghost of the thing onto the trying place
@@ -27160,7 +27186,7 @@ function renderTech() {
   const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const seen = tqSeen(t); const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + (m.draft && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
-    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); { const z = p.kind === 'litter' ? 20 / Math.max(...tqShape(p).map(q => q[0])) : .5; g.scale(z, z); } tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { const lr = tqAllSeenBefore(sn, m.steps.length) && o.log.filter(r => r.sg.length || r.rub).pop(); if (lr) tqResIcon(g, lr.res, 22, 22, 1.3); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); } }
+    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); { const z = p.kind === 'travois' ? 20 / Math.max(...tqShape(p).map(q => q[0])) : .5; g.scale(z, z); } tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { const lr = tqAllSeenBefore(sn, m.steps.length) && o.log.filter(r => r.sg.length || r.rub).pop(); if (lr) tqResIcon(g, lr.res, 22, 22, 1.3); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); } }
     const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.seenBy ? `${m.seenBy} saw this happen at work` : m.from === 'file' ? 'From another game: nobody here has done it yet' : 'Not done yet';
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
@@ -27248,7 +27274,7 @@ function renderTech() {
   $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { if ((out.found || []).length) toast(out.found.join(' ')); }); };
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
-  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); { const z = pr.kind === 'litter' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
+  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); { const z = pr.kind === 'travois' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
     const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['haul', 'carry'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow'], ['launch', 'bend'], ['shot', 'arrow'], ['sew', 'needle'], ['wear', 'clothes'], ['keep', 'keep'], ['serve', 'serve']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     if (!tqAccepted(t)) prod.appendChild(tqCouncilBtn(t)); else {
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="they make it when it is needed; ask for a number if you always want some at hand">${Math.floor(tqHas(b, t))} · ${tqKeepWord(t)}</output><button data-k="1" title="more">+</button>`;
@@ -28614,16 +28640,16 @@ function trekWalk(b, p, k, dt, goRaw) {
   p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
 }
 // what each walker has on their back: worked out once, when they set off
-function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads = {}; T.rank = {}; let n = 0; const W = packPlan(R, b).W, put = p => { if (p && T.rank[p.id] == null) { T.rank[p.id] = n; const c = W.find(q => q.p === p); n += c && c.way === 'travois' && T.loads[p.id] ? 1.8 : 1; } }; // a dragged frame needs room behind it
-  for (const c of W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way, bk: c.bk, mate: c.mate }; }
+function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads = {}; T.rank = {}; let n = 0; const W = packPlan(R, b).W, put = p => { if (p && T.rank[p.id] == null) { T.rank[p.id] = n; const c = W.find(q => q.p === p); n += c && c.way === 'travois' && T.loads[p.id] ? 3.4 : 1; } }; // a dragged frame needs room behind it
+  for (const c of W) { const k = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x))[0]; if (k) T.loads[c.p.id] = { k, way: c.way, bk: c.bk, mate: c.mate, lay: c.lay }; }
   for (const p of b.people) { put(p); const c = W.find(q => q.p === p); if (c && c.mate != null) put(b.people.find(q => q.id === c.mate)); } return T.loads; } // the two under one pole walk one behind the other
-function trekLoad(b, p) { const l = trekLoads(b)[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tbk = l.bk; p.v.tmate = l.mate; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
+function trekLoad(b, p) { const l = trekLoads(b)[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tlay = l.lay; p.v.tbk = l.bk; p.v.tmate = l.mate; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
 const LOAD_PIC = {};
 function loadPic(k) { return LOAD_PIC[k] || (RESIM.ready ? (LOAD_PIC[k] = iconCanvas(k, 48)) : iconCanvas(k, 48)); } // the thing itself, held in both arms
 // ------------------------------------------------------------- what comes along: the packing screen, and the things left at old camps
 // Everybody stands there with their load. Below, two heaps: what comes along and what stays here. A tap moves a thing to the
 // other heap. Weights are shown as the people feel them (full arms, a full basket); the numbers are in the Observatory.
-const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', sack: 'a bag with straps', pole: 'a pole for two', litter: 'a carrying mat for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
+const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', sack: 'a bag with straps', pole: 'a pole for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
 const heftWord = kg => kg >= HEAVY.two ? 'very heavy' : kg >= HEAVY.hand ? 'heavy' : 'light';
 const loadWord = c => c.way === 'none' ? WAY_WORD.none : c.cap <= 0 || c.kg < c.cap * .1 ? 'free hands' : c.kg < c.cap * .6 ? 'light load' : c.kg < c.cap * .95 ? 'heavy load' : 'cannot take more';
 const packN = n => n >= 1 ? fmt(Math.round(n)) : '<1';
@@ -28663,19 +28689,21 @@ function loadsCard(b) { const P = packPlan(R, b), C = b.caches || [], row = (n, 
 // ---- the two ways to carry that the council can take up: a small sketch for the council, and the real thing on the walk
 function drawCarryWay(g, w, u) { const body = (x, y) => { g.fillStyle = '#c98f63'; g.beginPath(); g.arc(x * u, (y - 9) * u, 3 * u, 0, 7); g.fill(); strokeL(g, [[x * u, (y - 5) * u], [x * u, (y + 5) * u]], '#a8724a', 4 * u); strokeL(g, [[(x - 3) * u, (y + 13) * u], [x * u, (y + 5) * u], [(x + 3) * u, (y + 13) * u]], '#a8724a', 2.4 * u); };
   const load = (x, y) => { g.fillStyle = '#8a6040'; g.beginPath(); g.ellipse(x * u, y * u, 6 * u, 5 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = 1.2 * u; g.beginPath(); g.moveTo((x - 6) * u, y * u); g.lineTo((x + 6) * u, y * u); g.stroke(); };
-  if (w === 'litter') { body(5, 20); body(35, 20); strokeL(g, [[2 * u, 23 * u], [38 * u, 23 * u]], '#d0a468', 2.4 * u); strokeL(g, [[10 * u, 23 * u], [30 * u, 23 * u]], '#d9c38a', 3.6 * u); load(20, 17); }
-  else if (w === 'pole') { body(7, 20); body(33, 20); strokeL(g, [[3 * u, 15 * u], [37 * u, 15 * u]], '#d0a468', 2.4 * u); strokeL(g, [[20 * u, 15 * u], [20 * u, 22 * u]], '#d9c38a', 1.2 * u); load(20, 25); }
+  if (w === 'pole') { body(7, 20); body(33, 20); strokeL(g, [[3 * u, 15 * u], [37 * u, 15 * u]], '#d0a468', 2.4 * u); strokeL(g, [[20 * u, 15 * u], [20 * u, 22 * u]], '#d9c38a', 1.2 * u); load(20, 25); }
   else { body(31, 20); strokeL(g, [[33 * u, 14 * u], [4 * u, 33 * u]], '#d0a468', 2.2 * u); strokeL(g, [[34 * u, 17 * u], [10 * u, 34 * u]], '#a8834f', 2.2 * u); load(15, 24); } }
 // drawn over the walker: (sx, sy) their shoulder, s their size
 function drawCarryGear(g, p, v, sx, sy, s) {
   const pic = loadPic(v.tk), w = s * 2.3, lash = '#d9c38a';
-  if (v.tway === 'travois') { const L = s * 3.6, bx = sx - (v.wx || v.dir || 1) * L, by = sy + s * 1.9 - (v.wy || 0) * L; // the far ends scrape the ground behind them
-    for (const o of [-.28, .28]) strokeL(g, [[sx, sy + s * .1], [bx + o * s * 1.6 * (v.wy || .3), by + o * s * 1.4]], '#a8834f', Math.max(1.4, s * .16));
-    const at = f => [sx + (bx - sx) * f, sy + (by - sy) * f]; strokeL(g, [at(.45), at(.5)], lash, s * .5); const [lx, ly] = at(.62); g.drawImage(pic, lx - w / 2, ly - w * .68, w, w); return; }
-  const m = R.band.people.find(q => q.id === v.tmate); if (!m || !m.v || p.id > m.id) return; const z = cam.z, dx = m.v.x - v.x, dy = m.v.y - v.y; if (Math.hypot(dx, dy) > 1) return; // one of the two draws the pole, or the mat
+  if (v.tway === 'travois') { // one end in the hands, the other scraping over the ground; the poles join there, or cross behind the walker and end apart (v.tlay)
+    let fx = v.wx || 0, fy = v.wy || 0; const fl = Math.hypot(fx, fy); if (fl < .05) { fx = (v.dir || 1) * .9; fy = .45; } else { fx /= fl; fy /= fl; } const E = 4.3, X = v.tlay === 'crossed', J = !v.tlay || v.tlay === 'joined', nr = fx > 0 ? 1 : -1; // nr: which side is nearer to us
+    const half = t => X ? .62 * (1.5 - t) / 1.9 : J ? .62 * (1 - t / (E + .15)) : .5, at = (t, d) => [sx - fx * t * s - 2 * fy * d * s, sy + s * (.72 + 1.2 * clamp(t, 0, 9) / E * (t > E ? E / t : 1)) - fy * t * s + fx * .5 * d * s];
+    const ln = (t0, d0, t1, d1, c, w) => strokeL(g, [at(t0, d0), at(t1, d1)], c, w), wd = Math.max(1.4, s * .15), side = (d, t0, t1) => ln(t0, d * half(t0), t1, d * half(t1), d === nr ? '#a8834f' : '#8a6a42', wd);
+    for (const d of J ? [0] : [-1, 1]) ln(E, d * half(E), E + 2.2, d * half(E), 'rgba(58,40,24,.28)', Math.max(1.4, s * .16)); // the groove they leave
+    side(-nr, .35, E); const b0 = X ? 2.3 : .95, b1 = X ? 3.7 : 2.5; for (let k = 0; k < 5; k++) { const t = b0 + (b1 - b0) * k / 4, h = Math.abs(half(t)) + .14; ln(t, -h, t, h, '#7b5a3a', Math.max(1, s * .1)); }
+    side(nr, -.45, E); { const t = X ? 1.5 : E - .5, q = at(t, 0); if (X || J) strokeL(g, [[q[0], q[1] - s * .13], [q[0], q[1] + s * .13]], lash, Math.max(1.2, s * .2)); }
+    const [lx, ly] = at((b0 + b1) / 2, 0); g.drawImage(pic, lx - w / 2, ly - w * .72, w, w); g.strokeStyle = 'rgba(50,34,20,.8)'; g.lineWidth = Math.max(.8, s * .06); for (const o of [-.22, .22]) { g.beginPath(); g.moveTo(lx + o * w - s * .1, ly); g.quadraticCurveTo(lx + o * w * .6, ly - w * .62, lx + o * w + s * .1, ly); g.stroke(); } return; }
+  const m = R.band.people.find(q => q.id === v.tmate); if (!m || !m.v || p.id > m.id) return; const z = cam.z, dx = m.v.x - v.x, dy = m.v.y - v.y; if (Math.hypot(dx, dy) > 1) return; // one of the two draws the pole
   const ex = sx + (dx - dy) * z, ey = sy + (dx + dy) * z * .5 - (hAt(m.v.x, m.v.y) - hAt(v.x, v.y)), cx = (sx + ex) / 2, cy = (sy + ey) / 2, o = s * .35 / (Math.hypot(ex - sx, ey - sy) || 1);
-  if (v.tway === 'litter') { const h = s * .55, k = s * .2, x0 = sx - (ex - sx) * o, y0 = sy + h - (ey - sy) * o, x1 = ex + (ex - sx) * o, y1 = ey + h + (ey - sy) * o, at = (f, d) => [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f + d]; // held low by the ends of its two poles
-    g.fillStyle = '#c2a865'; g.beginPath(); [at(.2, -k), at(.8, -k), at(.8, k), at(.2, k)].forEach((q, n) => n ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); for (const d of [-k, k]) strokeL(g, [at(0, d), at(1, d)], '#8a6a42', Math.max(1.2, s * .13)); g.drawImage(pic, cx - w / 2, cy + h - w * .72, w, w); return; }
   strokeL(g, [[sx - (ex - sx) * o, sy - (ey - sy) * o], [ex + (ex - sx) * o, ey + (ey - sy) * o]], '#a8834f', Math.max(1.4, s * .17)); strokeL(g, [[cx, cy], [cx, cy + s * .5]], lash, Math.max(1, s * .08)); g.drawImage(pic, cx - w / 2, cy + s * .1, w, w); }
 // ------------------------------------------------------------- the Notebook: the turning of the year and the places they remember
 // No dates and no numbers: four seasons in a ring, a small sun where the year stands now, and in each season the foods the

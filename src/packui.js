@@ -1,7 +1,7 @@
 // ------------------------------------------------------------- what comes along: the packing screen, and the things left at old camps
 // Everybody stands there with their load. Below, two heaps: what comes along and what stays here. A tap moves a thing to the
 // other heap. Weights are shown as the people feel them (full arms, a full basket); the numbers are in the Observatory.
-const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', sack: 'a bag with straps', pole: 'a pole for two', litter: 'a carrying mat for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
+const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', sack: 'a bag with straps', pole: 'a pole for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
 const heftWord = kg => kg >= HEAVY.two ? 'very heavy' : kg >= HEAVY.hand ? 'heavy' : 'light';
 const loadWord = c => c.way === 'none' ? WAY_WORD.none : c.cap <= 0 || c.kg < c.cap * .1 ? 'free hands' : c.kg < c.cap * .6 ? 'light load' : c.kg < c.cap * .95 ? 'heavy load' : 'cannot take more';
 const packN = n => n >= 1 ? fmt(Math.round(n)) : '<1';
@@ -41,17 +41,19 @@ function loadsCard(b) { const P = packPlan(R, b), C = b.caches || [], row = (n, 
 // ---- the two ways to carry that the council can take up: a small sketch for the council, and the real thing on the walk
 function drawCarryWay(g, w, u) { const body = (x, y) => { g.fillStyle = '#c98f63'; g.beginPath(); g.arc(x * u, (y - 9) * u, 3 * u, 0, 7); g.fill(); strokeL(g, [[x * u, (y - 5) * u], [x * u, (y + 5) * u]], '#a8724a', 4 * u); strokeL(g, [[(x - 3) * u, (y + 13) * u], [x * u, (y + 5) * u], [(x + 3) * u, (y + 13) * u]], '#a8724a', 2.4 * u); };
   const load = (x, y) => { g.fillStyle = '#8a6040'; g.beginPath(); g.ellipse(x * u, y * u, 6 * u, 5 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = 1.2 * u; g.beginPath(); g.moveTo((x - 6) * u, y * u); g.lineTo((x + 6) * u, y * u); g.stroke(); };
-  if (w === 'litter') { body(5, 20); body(35, 20); strokeL(g, [[2 * u, 23 * u], [38 * u, 23 * u]], '#d0a468', 2.4 * u); strokeL(g, [[10 * u, 23 * u], [30 * u, 23 * u]], '#d9c38a', 3.6 * u); load(20, 17); }
-  else if (w === 'pole') { body(7, 20); body(33, 20); strokeL(g, [[3 * u, 15 * u], [37 * u, 15 * u]], '#d0a468', 2.4 * u); strokeL(g, [[20 * u, 15 * u], [20 * u, 22 * u]], '#d9c38a', 1.2 * u); load(20, 25); }
+  if (w === 'pole') { body(7, 20); body(33, 20); strokeL(g, [[3 * u, 15 * u], [37 * u, 15 * u]], '#d0a468', 2.4 * u); strokeL(g, [[20 * u, 15 * u], [20 * u, 22 * u]], '#d9c38a', 1.2 * u); load(20, 25); }
   else { body(31, 20); strokeL(g, [[33 * u, 14 * u], [4 * u, 33 * u]], '#d0a468', 2.2 * u); strokeL(g, [[34 * u, 17 * u], [10 * u, 34 * u]], '#a8834f', 2.2 * u); load(15, 24); } }
 // drawn over the walker: (sx, sy) their shoulder, s their size
 function drawCarryGear(g, p, v, sx, sy, s) {
   const pic = loadPic(v.tk), w = s * 2.3, lash = '#d9c38a';
-  if (v.tway === 'travois') { const L = s * 3.6, bx = sx - (v.wx || v.dir || 1) * L, by = sy + s * 1.9 - (v.wy || 0) * L; // the far ends scrape the ground behind them
-    for (const o of [-.28, .28]) strokeL(g, [[sx, sy + s * .1], [bx + o * s * 1.6 * (v.wy || .3), by + o * s * 1.4]], '#a8834f', Math.max(1.4, s * .16));
-    const at = f => [sx + (bx - sx) * f, sy + (by - sy) * f]; strokeL(g, [at(.45), at(.5)], lash, s * .5); const [lx, ly] = at(.62); g.drawImage(pic, lx - w / 2, ly - w * .68, w, w); return; }
-  const m = R.band.people.find(q => q.id === v.tmate); if (!m || !m.v || p.id > m.id) return; const z = cam.z, dx = m.v.x - v.x, dy = m.v.y - v.y; if (Math.hypot(dx, dy) > 1) return; // one of the two draws the pole, or the mat
+  if (v.tway === 'travois') { // one end in the hands, the other scraping over the ground; the poles join there, or cross behind the walker and end apart (v.tlay)
+    let fx = v.wx || 0, fy = v.wy || 0; const fl = Math.hypot(fx, fy); if (fl < .05) { fx = (v.dir || 1) * .9; fy = .45; } else { fx /= fl; fy /= fl; } const E = 4.3, X = v.tlay === 'crossed', J = !v.tlay || v.tlay === 'joined', nr = fx > 0 ? 1 : -1; // nr: which side is nearer to us
+    const half = t => X ? .62 * (1.5 - t) / 1.9 : J ? .62 * (1 - t / (E + .15)) : .5, at = (t, d) => [sx - fx * t * s - 2 * fy * d * s, sy + s * (.72 + 1.2 * clamp(t, 0, 9) / E * (t > E ? E / t : 1)) - fy * t * s + fx * .5 * d * s];
+    const ln = (t0, d0, t1, d1, c, w) => strokeL(g, [at(t0, d0), at(t1, d1)], c, w), wd = Math.max(1.4, s * .15), side = (d, t0, t1) => ln(t0, d * half(t0), t1, d * half(t1), d === nr ? '#a8834f' : '#8a6a42', wd);
+    for (const d of J ? [0] : [-1, 1]) ln(E, d * half(E), E + 2.2, d * half(E), 'rgba(58,40,24,.28)', Math.max(1.4, s * .16)); // the groove they leave
+    side(-nr, .35, E); const b0 = X ? 2.3 : .95, b1 = X ? 3.7 : 2.5; for (let k = 0; k < 5; k++) { const t = b0 + (b1 - b0) * k / 4, h = Math.abs(half(t)) + .14; ln(t, -h, t, h, '#7b5a3a', Math.max(1, s * .1)); }
+    side(nr, -.45, E); { const t = X ? 1.5 : E - .5, q = at(t, 0); if (X || J) strokeL(g, [[q[0], q[1] - s * .13], [q[0], q[1] + s * .13]], lash, Math.max(1.2, s * .2)); }
+    const [lx, ly] = at((b0 + b1) / 2, 0); g.drawImage(pic, lx - w / 2, ly - w * .72, w, w); g.strokeStyle = 'rgba(50,34,20,.8)'; g.lineWidth = Math.max(.8, s * .06); for (const o of [-.22, .22]) { g.beginPath(); g.moveTo(lx + o * w - s * .1, ly); g.quadraticCurveTo(lx + o * w * .6, ly - w * .62, lx + o * w + s * .1, ly); g.stroke(); } return; }
+  const m = R.band.people.find(q => q.id === v.tmate); if (!m || !m.v || p.id > m.id) return; const z = cam.z, dx = m.v.x - v.x, dy = m.v.y - v.y; if (Math.hypot(dx, dy) > 1) return; // one of the two draws the pole
   const ex = sx + (dx - dy) * z, ey = sy + (dx + dy) * z * .5 - (hAt(m.v.x, m.v.y) - hAt(v.x, v.y)), cx = (sx + ex) / 2, cy = (sy + ey) / 2, o = s * .35 / (Math.hypot(ex - sx, ey - sy) || 1);
-  if (v.tway === 'litter') { const h = s * .55, k = s * .2, x0 = sx - (ex - sx) * o, y0 = sy + h - (ey - sy) * o, x1 = ex + (ex - sx) * o, y1 = ey + h + (ey - sy) * o, at = (f, d) => [x0 + (x1 - x0) * f, y0 + (y1 - y0) * f + d]; // held low by the ends of its two poles
-    g.fillStyle = '#c2a865'; g.beginPath(); [at(.2, -k), at(.8, -k), at(.8, k), at(.2, k)].forEach((q, n) => n ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.fill(); for (const d of [-k, k]) strokeL(g, [at(0, d), at(1, d)], '#8a6a42', Math.max(1.2, s * .13)); g.drawImage(pic, cx - w / 2, cy + h - w * .72, w, w); return; }
   strokeL(g, [[sx - (ex - sx) * o, sy - (ey - sy) * o], [ex + (ex - sx) * o, ey + (ey - sy) * o]], '#a8834f', Math.max(1.4, s * .17)); strokeL(g, [[cx, cy], [cx, cy + s * .5]], lash, Math.max(1, s * .08)); g.drawImage(pic, cx - w / 2, cy + s * .1, w, w); }
