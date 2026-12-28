@@ -4,7 +4,7 @@
 // slowly rots, animals and other people help themselves, and whatever is left is found again when the band comes back.
 // Left alone the band packs sensibly by itself; the player only says what must come (b.pack[k] = 1) or may stay (-1).
 // Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
-const LOAD = { hands: 5, bundle: 12, basket: 18, bag: 22, pole: 20, travois: 36, near: 4 }; // kg one grown person carries (pole: each of the two under it, travois: dragged; see carry.js); a move of up to 'near' tiles is walked several times, so nothing stays
+const LOAD = { hands: 5, bundle: 12, basket: 18, bag: 22, pole: 20, travois: 36, litter: 32, near: 4 }; // kg one grown person carries (pole: each of the two under it, litter: each of the two at its ends, travois: dragged; see carry.js); a move of up to 'near' tiles is walked several times, so nothing stays
 const PORTION = { meat: 1, fish: 1, greens: 1.3, berries: 1.2, roots: 1, nuts: .4, grain: .4, beans: .4, squash: 2, seedmeal: .35, milk: 1.5 }; // kg of one portion (one person, one day)
 const PORTION_C = FOOD_PER_DAY * 18; // tC in a portion
 const ROTS = { fiber: .06, reed: .06, hide: .05, wood: .012, bone: .01, resin: .01, seed: .1 }; // share lost per day in the open; stone, clay and metal stay
@@ -26,7 +26,7 @@ function packPlan(R, b) {
   for (const k in b.items) if (b.items[k] > 1e-6) all[k] = b.items[k]; for (const k in b.food) if (b.food[k] > 1e-9) all['food:' + k] = b.food[k] / PORTION_C;
   let kg = 0, total = 0; for (const k in all) total += all[k] * kgOf(b, k);
   const gear = carryGear(b, W, total), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
-  if (gear.pole) take.pole = gear.pole; if (gear.cord) take[gear.key] = gear.cord; const held = Object.assign({}, take);
+  if (gear.pole) take.pole = gear.pole; if (gear.cord) take[gear.key] = gear.cord; for (const k in gear.lit) take[k] = gear.lit[k]; const held = Object.assign({}, take);
   const whole = k => !k.startsWith('food:'), pin = k => want[whole(k) ? k : 'food'] || 0;
   const put = (k, max) => { const kg = kgOf(b, k), left = Math.min(all[k] - (take[k] || 0), max == null ? 1e9 : max); let n = Math.min(left, free / kg); if (whole(k) && n < left) n = Math.floor(n + 1e-9); if (n > 0) { take[k] = (take[k] || 0) + n; free -= n * kg; } };
   const foods = Object.keys(all).filter(k => !whole(k)).sort((x, y) => FOODS[x.slice(5)].rot - FOODS[y.slice(5)].rot), rank = k => { const i = PACK_ORDER.indexOf(k), j = PACK_LAST.indexOf(k); return b.designs[k] ? 0 : i >= 0 ? 1 + i : j >= 0 ? 100 + j : 50 + kgOf(b, k); };
