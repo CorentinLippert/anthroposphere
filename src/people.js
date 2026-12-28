@@ -32,7 +32,7 @@ function workSpot(b, p) {
 const SIT_T = .7; // seconds to sit down or get up
 const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
-  const b = R.band; if (!b || b.gone) return; assignRoles(b);
+  const b = R.band; if (!b || b.gone) return; assignRoles(b); fbWatch(b);
   const moving = ui.speed > 0, rush = HURRY[ui.speed] || 0;
   if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
   const n = b.people.length;
@@ -54,6 +54,7 @@ function stepPeople(dt) {
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       let m = v._pk; if (inWay(b, v.x, v.y)) while (m + 1 < P.length && inWay(b, P[m + 1] % S + .5, ((P[m + 1] / S) | 0) + .5)) m++; // out of the camp in one go
       const n = P[m]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
+    if (fbPeople(b, p, v, goTo, walk, moving)) return; // something burns (burnui.js)
     if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
     if (v.carry === 'build' || v.carry === 'trek' || v.carry === 'haul') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
@@ -109,7 +110,7 @@ function drawPerson(g, p, t) {
   if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
   else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
   else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
-  if ((p.role === 'order' || v.mt) && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
+  if ((p.role === 'order' || v.mt || v.ff) && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
   // nobody slides along the ground: whoever moves walks, and sitting down or getting up takes a moment
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;

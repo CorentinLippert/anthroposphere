@@ -63,18 +63,18 @@ const SKILL_MIN = .15;
 // the band is fed, warm, sheltered, safe and healthy. When the last person who knows it dies, it is lost.
 function skillOf(p, k) { return (p.skills && p.skills[k]) || 0; }
 function giveSkill(p, k, v) { p.skills = p.skills || {}; p.skills[k] = Math.max(p.skills[k] || 0, v); }
-function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (b.known.fireMade) ks.push('fire'); for (const t of b.techs || []) if (t.who && (typeof tqAccepted !== 'function' || tqAccepted(t))) ks.push('tq:' + t.id); return ks; }
+function skillKeys(b) { const ks = INSIGHTS.map(i => i.k).filter(k => knowsFlag(b, k)); if (typeof TASTE !== 'undefined') for (const f in TASTE) if (b.finds[f] && b.finds[f].known) ks.push('f:' + f); if (b.known.fireMade) ks.push('fire'); for (const t of b.techs || []) if (t.who && (typeof tqAccepted !== 'function' || tqAccepted(t))) ks.push('tq:' + t.id); return ks; }
 function bestOf(b, k) { let best = null, v = 0; for (const p of b.people) if (skillOf(p, k) > v) { v = skillOf(p, k); best = p; } return [best, v]; }
 function skillStep(R, b) {
   const prev = b.skillMax || {}, now = {};
   for (const p of b.people) for (const k in (p.skills || {})) now[k] = Math.max(now[k] || 0, p.skills[k]);
-  for (const k in prev) if (prev[k] >= SKILL_MIN && !((now[k] || 0) >= SKILL_MIN)) {
+  for (const k in prev) if (!k.startsWith('f:') && prev[k] >= SKILL_MIN && !((now[k] || 0) >= SKILL_MIN)) {
     const name = k === 'fire' ? 'make fire' : techName0(k).toLowerCase();
     msg(R, `Nobody left alive knows how to ${name}. ${k === 'fire' ? 'Keep the fire burning, or find out again how to make it.' : 'It must be found again in the council.'}`, 'bad');
   }
   b.skillMax = now;
 }
-const techName0 = k => k.startsWith('tq:') && typeof tqName === 'function' ? tqName(k) : (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
+const techName0 = k => k.startsWith('f:') && TASTE[k.slice(2)] ? TASTE[k.slice(2)].know : k.startsWith('tq:') && typeof tqName === 'function' ? tqName(k) : (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
 // how well basic needs are met (0..1) and what that does to thinking and learning
 function needsOf(R, b) {
   const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;
@@ -212,7 +212,7 @@ function findStep(R, b) {
   const s = seasonOf(R);
   for (let k = 0; k < b.jobs.forage; k++) {
     if (R.rnd() > .03) continue;
-    const keys = Object.keys(FINDS).filter(f => findNear(R, b.camp, f)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)));
+    const keys = Object.keys(FINDS).filter(f => findNear(R, b.camp, f)[0] >= 0 && !(FINDS[f].seasons && !FINDS[f].seasons.includes(s)) && !(FINDS[f].food && b.finds[f] && (b.finds[f].known || b.finds[f].shun)));
     if (!keys.length) continue;
     const f = keys[Math.floor(R.rnd() * keys.length)], F = FINDS[f];
     const n = 1 + Math.floor(R.rnd() * 3), c = F.C * n;
@@ -228,27 +228,13 @@ function findStep(R, b) {
     if (R.rnd() < .05 * b.jobs.gather) { const [i] = findNear(R, b.camp, f); if (i >= 0) { e.n += 1; if (typeof srcUse === 'function') srcUse(R, i, 'f:' + f, 1); } } }
   // until people know better, poisonous finds get eaten by mistake
   for (const f in b.finds) {
-    const F = FINDS[f], e = b.finds[f]; if (!F.poison || e.known || !b.jobs.forage) continue;
-    if (R.rnd() < .006) { const p = someAdult(R, b); if (p) { p.health -= F.poison * .4; e.ill = (e.ill || 0) + 1; const nm = nameOf(R, p);
-      if (e.ill >= 3) { e.known = true; e.who = nm; msg(R, `${nm} fell ill again after eating ${F.look.toLowerCase()}. The band learned the hard way: ${F.use}`, 'warn'); }
-      else msg(R, `${nm} fell ill after eating ${F.look.toLowerCase()} while foraging.`, 'bad'); } }
+    const F = FINDS[f], e = b.finds[f]; if (!F.poison || e.shun || !b.jobs.forage) continue;
+    if (R.rnd() < .006) { const p = someAdult(R, b); if (p && !tsAvoid(b, p, f)) { p.health -= F.poison * .4; e.ill = (e.ill || 0) + 1; const nm = nameOf(R, p);
+      if (e.ill >= 3 || e.known) { const had = e.known; tsLearn(R, b, p, f); if (!had) msg(R, `${nm} fell ill again after eating ${F.look.toLowerCase()}. The band learned the hard way: ${F.use}`, 'warn'); }
+      if (e.ill < 3 || e.who !== nm) msg(R, `${nm} fell ill after eating ${F.look.toLowerCase()} while foraging.`, 'bad'); } }
   }
 }
 function useFind(R, b, f, n) { const e = b.finds[f]; if (!e || e.n < n) return 0; const c = e.n ? e.C * n / e.n : 0; e.n -= n; e.C -= c; b.C -= c; R.co2[airOf(R, b.camp)] += c; return n; } // used up: any carbon returns to the air
-function testFind(R, b, f, test) {
-  const F = FINDS[f], e = b.finds[f]; if (!e || e.n < 1) return 'There is none left to test.';
-  if (test === 'fire' && !b.fire.lit) return 'You need a burning fire for that test.';
-  if (test === 'strike' && !((b.items.pebble || 0) + (b.items.flint || 0) >= 1)) return 'You need a loose stone to strike it against.';
-  const p = someAdult(R, b); if (!p) return 'Nobody can do it.';
-  const who = nameOf(R, p); useFind(R, b, f, 1);
-  if (test === 'taste' && F.poison) p.health -= F.poison;
-  if (test === 'taste' && f === 'willow') p.health = Math.min(1, p.health + .1);
-  e.tests[test] = F.tests[test];
-  let out = `${who}: ${F.tests[test]}`;
-  if (test === F.key && !e.known) { e.known = true; e.who = who; out += ` Now the band knows: ${F.use}`; msg(R, `${who} tested ${F.look.toLowerCase()}. ${F.tests[test]} ${F.use}`, F.poison ? 'warn' : 'good'); }
-  if (test === 'taste' && F.poison) { const dead = b.people.filter(q => q.health <= 0); for (const q of dead) { b.people.splice(b.people.indexOf(q), 1); b.deaths++; msg(R, `${nameOf(R, q)} died from what they tasted.`, 'bad'); } }
-  return out;
-}
 const knownFind = (b, f, min = 1) => b.finds && b.finds[f] && b.finds[f].known && b.finds[f].n >= min;
 function findLabel(b, f) { const e = b.finds[f]; return e && e.known ? FINDS[f].look + ' (' + FINDS[f].use.split(':')[0].split('.')[0].toLowerCase() + ')' : FINDS[f].look; }
 

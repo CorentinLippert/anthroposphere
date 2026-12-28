@@ -4,7 +4,7 @@
 // somebody sewed straps to goes on the back; the rest is carried as it is: in the arms, on the hip or on the head. Pots stay at camp, they are heavy.
 const BK = { min: 15, litre: .65 }; // at least so good at holding things to be worth taking; kg a litre of basket lets one carry beyond bare hands
 const bkGood = (b, k) => { const P = (b.designs[k] || {}).props || {}, v = (P.caps || {}).contain || 0; return P.cls !== 'clay' && v >= BK.min ? v + 12 * (P.straps || 0) : 0; }; // with straps both hands stay free
-const bkWay = (b, k) => { const P = b.designs[k].props || {}; return P.straps ? 'sack' : P.scraped || P.straps === 0 ? 'bag' : 'basket'; }; // sack: on the back, by its straps
+const bkWay = (b, k) => { const P = (b.designs[k] || {}).props || {}; return P.straps ? 'sack' : P.scraped || P.straps === 0 ? 'bag' : 'basket'; }; // sack: on the back, by its straps
 const bkFits = k => LONG[k] == null; // branches and poles stick out of every basket
 // every single basket and bag the band owns, the best first
 function bkAll(b) { const L = []; if (!knowsUse(b, 'contain')) return L; for (const k in b.designs) { const v = bkGood(b, k); if (v) for (let n = Math.floor((b.items[k] || 0) + 1e-6); n > 0 && L.length < 40; n--) L.push({ k, v }); } return L.sort((x, y) => y.v - x.v || (x.k < y.k ? -1 : 1)); }
