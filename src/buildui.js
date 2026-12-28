@@ -87,7 +87,7 @@ $('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b
 const SB_CARRY = { part: 'long', raise: '', cov: 'arm', patch: 'arm', fit: 'arm', level: '' };
 function stepBuilder(b, p, v, seat, goTo, sp) {
   const B = b.shBuild, s = B && sbById(b, B.uid), h = B && B.hand[p.id], t = h && s && s.todo[h.i], S = R.S; if (!s) { v.opose = 'stand'; return; }
-  const key = t ? s.uid + ':' + h.i : ''; if (v.bk !== key) { v.bk = key; v.bs = key && Object.keys(t.need).length ? 'pile' : 'site'; v.carry = null; }
+  const key = t ? s.uid + ':' + h.i : ''; if (v.bkey !== key) { v.bkey = key; v.bs = key && Object.keys(t.need).length ? 'pile' : 'site'; v.carry = null; }
   const a = hash2(p.id, 61, 1) * 6.283, r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .12, by = t && (t.t === 'part' ? (t.p.k === 'ridge' ? t.p.a : t.p.k === 'tie' ? null : [t.p.x, t.p.y]) : t.key ? ((shFrameOf(s).faces.find(f => f.key === t.key) || {}).mid) : null);
   const l = by ? Math.hypot(by[0], by[1]) || 1 : 1, spot = by ? [s.x + by[0] / l * r, s.y + by[1] / l * r] : [s.x + Math.cos(a) * r, s.y + Math.sin(a) * r], dry = R.type[sbTile(R, spot[0], spot[1])] === 0 ? spot : [s.x, s.y];
   if (v.bs === 'pile') { v.opose = 'walk'; v.st = 'ord'; if (goTo(b.camp % S + .85, ((b.camp / S) | 0) + .22, sp)) { v.bs = 'site'; v.carry = 'build'; v.cway = SB_CARRY[t.t]; v.cm = t.m || Object.keys(t.need)[0]; } return; }
