@@ -313,7 +313,7 @@ function bandStep(R, planet) {
   roamStep(R, b); // they say how much food is left; the player decides whether to go (roam.js)
   seasonStep(R, b); // what they remember of places, the yearly round, food pits, the winter camp (seasons.js)
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
-  const reach = Math.max(caps.throw || 0, (caps.launch || 0) * (pointedLight(b) ? 1 : .2), (caps.pierce || 0) * .6);
+  const reach = Math.max(caps.throw || 0, (caps.launch || 0) * 1.25 * (.6 + .4 * Math.min(1, (caps.shot || 0) / 45)), (caps.pierce || 0) * .6);
   for (const hp of onWay ? [] : workersOf(b, 'hunt')) {
     const A = workArea(b, hp), from = A ? A.c : b.camp;
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
@@ -330,7 +330,7 @@ function bandStep(R, planet) {
     }
   }
   if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
-  if (b.jobs.hunt && !onWay) { const hw = typeof weaponsDry === 'function' && weaponsDry(b) ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); } // kept dry inside, spears last longer
+  if (b.jobs.hunt && !onWay) { const hw = typeof weaponsDry === 'function' && weaponsDry(b) ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); if (caps.launch > 5) wearOut('shot', hw); } // kept dry inside, spears last longer
   // --- fishing: needs something that spears or a mesh
   const fishCap = Math.max(caps.pierce || 0, (caps.net || 0) * 1.3);
   const [riv, rd] = nearestSrc(R, b.camp, 'wet', 10);
@@ -429,7 +429,8 @@ function bandStep(R, planet) {
   const shelter = shelterAt(R, b, b.camp); b.shelter = shelter;
   const cold = clamp((10 - T) / 18, 0, 1);
   const wear = clothing(b); b.clothed = wear.clothed;
-  b.warm = 1 - cold * (b.fire.lit ? .25 + .4 * (b.fire.smoke || 0) : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45);
+  b.warm = 1 - cold * (b.fire.lit ? .25 + .4 * (b.fire.smoke || 0) : 1) * (1 - Math.min(1, shelter / pop) * (typeof sbWarmth === 'function' ? sbWarmth(R, b) : .6)) * (1 - wear.clothed * .45 - wear.tight * .35); // sewn clothes keep the wind out, a cloak only hangs
+  if (cold > .1 && R.day % TICKS_PER_DAY === 7) wearOut('wear', b.people.length);
   dangerStep(R, b, caps, s);
   // --- health, births, deaths
   for (const p of b.people) {
@@ -461,7 +462,6 @@ function bandStep(R, planet) {
   // people wander between camp and work for the picture
   for (const p of b.people) { if (R.rnd() < .3) { const r = p.age < 12 ? 1.2 : 4; p.tx = b.camp % R.S + .5 + (R.rnd() - .5) * r * 2; p.ty = ((b.camp / R.S) | 0) + .5 + (R.rnd() - .5) * r * 2; } }
 }
-function pointedLight(b) { for (const k in b.designs) { const p = b.designs[k].props; if ((b.items[k] || 0) > 0 && p.point && p.mass < 1 && p.len >= .5) return true; } return false; }
 function capLine(c) { const e = Object.entries(c || {}).sort((a, b) => b[1] - a[1]).slice(0, 3); return e.length ? 'Good for ' + e.map(([k, v]) => `${CAPS[k].toLowerCase()} (${v})`).join(', ') + '.' : 'It does not seem good for anything yet.'; }
 // covers wear with every night people sleep under them; the weakest cover goes first
 const COVER_T = { hide: .8, bark: .5, reed: .3, mat: .6 };

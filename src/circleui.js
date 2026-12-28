@@ -76,7 +76,7 @@ function cxFlame(g, x, y, h, t) { g.save(); g.globalCompositeOperation = 'lighte
   g.restore(); }
 // ---- the people, baked from small 3D models (bakedpeople.js, tools/bake-people)
 function cxFigure(p, L) { if (typeof initVillager === 'function') initVillager(R, R.band, p); const fem = p.sex === 'f' ? 1 : 0, old = p.age >= 55 ? 1 : 0, c = BAKED_FOLK.types.map((_, k) => k).filter(k => BAKED_FOLK.types[k].fem === fem && BAKED_FOLK.types[k].old === old);
-  return { k: c[Math.floor(hash2(p.id, 27, 5) * c.length)], fur: L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size: p.age < 15 ? .86 : 1 }; }
+  return { k: c[Math.floor(hash2(p.id, 27, 5) * c.length)], fur: L.wear === 'sewn' || L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size: p.age < 15 ? .86 : 1 }; }
 const CX_SHEETS = BAKED_FOLK.types.map(() => ({}));
 function cxSheet(k, lit) { const c = CX_SHEETS[k]; if (!c.im) { c.im = new Image(); c.im.onload = () => { c.ok = 1; const m = $('cMini'); if (m && R && R.band) drawCircleScene(m, R.band); }; c.im.src = BAKED_FOLK.types[k].u; }
   if (!c.ok) return null; if (lit) return c.im;

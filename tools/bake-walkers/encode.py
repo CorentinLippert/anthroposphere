@@ -17,5 +17,7 @@ for g, poses in groups.items():
     for p, c, m in cells: s.paste(c, tuple(pos[p][:2]))
     b = io.BytesIO(); s.save(b, 'WEBP', quality=62, method=6, alpha_quality=35); sheets[g] = {'u': 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), 'f': pos}
 u = next(iter(meta.values()))['u'] * F
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'bakedwalkers.js')
+if os.path.exists(out): sheets = {**json.loads(open(out).read().split('const BAKED_WALK = ')[1].rstrip().rstrip(';'))['s'], **sheets}  # sheets that were not baked this time stay as they are
 js = '// The band on the map, baked from 3D models by tools/bake-walkers; frames are explained in its encode.py. u: pixels for one metre.\nconst BAKED_WALK = ' + json.dumps({'u': round(u, 2), 's': sheets}, separators=(',', ':')) + ';\n'
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'bakedwalkers.js'), 'w').write(js); print(len(sheets), 'sheets', len(js) // 1024, 'KB')
+open(out, 'w').write(js); print(len(sheets), 'sheets', len(js) // 1024, 'KB')

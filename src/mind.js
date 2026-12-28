@@ -44,6 +44,7 @@ const INSIGHTS = [
   { k: 'rhythm', t: 'spirit', s: '{n} beat two sticks together in a steady rhythm. Everyone joined in, and the evening became a song.' },
   { k: 'hollow', t: 'op', s: '{n} burned a pit into a log with embers and scraped out the char, again and again, until it was hollow.' },
   { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
+  { k: 'needle', t: 'op', s: '{n} ground a splinter of bone to a point and made an eye in its blunt end. The thread follows the point through the hide, and the seam closes tight.' },
   { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
   { k: 'fireClay', t: 'op', s: '{n} took the shaped clay out of the hot kiln. It rang like stone and no longer softens in water: pottery.' },
   // fire technology: hotter fires come from holding the heat in and pushing more air through
@@ -116,7 +117,7 @@ function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b
 function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => knows(b, k)).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => knows(b, k)).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
-const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'] };
+const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'], needle: ['bone', 'hide'] };
 function inspiredBy(b, k, caps) {
   return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
 }
@@ -253,16 +254,17 @@ function findLabel(b, f) { const e = b.finds[f]; return e && e.known ? FINDS[f].
 
 // ---------------------------------------------------------------- how the average person looks
 function clothing(b) {
-  let cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0;
-  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props; if (!n) continue; if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
+  let sewn = 0, warmS = 0, cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0;
+  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props; if (!n) continue; if (p.wear) { sewn += n; warmS += n * p.wear; } else if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
   const pop = Math.max(1, b.people.length);
-  const clothed = Math.min(1, (cloak + mat * .7 + raw * .4) / pop);
-  return { cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
+  const clothed = Math.min(1, (sewn + cloak + mat * .7 + raw * .4) / pop);
+  return { sewn: Math.min(1, sewn / pop), tight: Math.min(1, warmS / pop), cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
 }
 function looksLine(b) {
   const c = clothing(b), bits = [];
   const thin = b.fed < .85 ? 'thin and hungry-eyed' : b.fed > .97 ? 'well fed' : 'lean';
   bits.push(thin);
+  if (c.sewn > .5) bits.push('in sewn clothes that fit close'); else if (c.sewn > 0) bits.push('a few wear sewn clothes');
   if (c.cloak > .5) bits.push('wrapped in a scraped hide cloak'); else if (c.cloak > 0) bits.push('a few wear scraped hide cloaks');
   if (c.mat > .3) bits.push('a woven cape or skirt');
   if (c.raw > .3 && c.cloak < .5) bits.push('stiff, smelly raw hides over the shoulders');
@@ -296,8 +298,8 @@ const USES = {
 };
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
-const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && d.piece.vs && d.piece.vs.m === 'weave')) return true; /* woven to hold things */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', shot: 'string', net: 'weave', hammer: 'pound' };
+function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && d.piece.vs && d.piece.vs.m === 'weave')) return true; /* woven to hold things */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },

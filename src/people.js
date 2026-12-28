@@ -78,7 +78,7 @@ function stepPeople(dt) {
 function personLook(b, p, k) {
   const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
   const rank = (k + .5) / n; // shares out the band's covers person by person
-  const wear = rank < c.cloak ? 'cloak' : rank < c.cloak + c.mat ? 'mat' : rank < c.cloak + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
+  const cloaks = c.sewn + c.cloak, wear = rank < c.sewn ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
   return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
 }
 function drawPeopleOn(g, i, t) {
@@ -95,7 +95,7 @@ function bucketPeople() {
 // Pictures of the band: bakedwalkers.js (tools/bake-walkers), one sheet per body and clothing; each skin tone gets a tinted copy
 const WALKS = new Map(), SKIN_LIT = [1.22, 1.06, 1.36, .94];
 function walkSheet(p, L) {
-  const old = p.age >= 55, fem = p.sex === 'f', body = p.age < 12 ? 'k1' : old ? (fem ? 'of' : 'om') : (fem ? 'f' : 'm') + (L.tied || !L.long ? 2 : 1), wear = body === 'k1' ? (L.wear === 'raw' || L.wear === 'cloak' || L.wear === 'mat' ? 'cloak' : 'loin') : L.wear, B = BAKED_WALK.s[body + '_' + wear], sick = p.health < .4, tone = SKINS.indexOf(L.skin), key = `${body}_${wear}_${tone}${sick ? 's' : ''}`; let S = WALKS.get(key); if (S) return S;
+  const old = p.age >= 55, fem = p.sex === 'f', body = p.age < 12 ? 'k1' : old ? (fem ? 'of' : 'om') : (fem ? 'f' : 'm') + (L.tied || !L.long ? 2 : 1), wear = body === 'k1' ? (L.wear === 'sewn' ? 'sewn' : L.wear === 'raw' || L.wear === 'cloak' || L.wear === 'mat' ? 'cloak' : 'loin') : L.wear, B = BAKED_WALK.s[body + '_' + wear], sick = p.health < .4, tone = SKINS.indexOf(L.skin), key = `${body}_${wear}_${tone}${sick ? 's' : ''}`; let S = WALKS.get(key); if (S) return S;
   if (WALKS.size > 48) WALKS.clear(); S = { f: B.f, im: null }; WALKS.set(key, S); const im = new Image();
   im.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; if ('filter' in g) g.filter = `brightness(${SKIN_LIT[tone] || 1})${sick ? ' saturate(.45)' : ''}`; g.drawImage(im, 0, 0); S.im = c; ui.dirty = true; }; im.src = B.u; return S; }
 function drawPerson(g, p, t) {
@@ -139,10 +139,15 @@ function drawPerson(g, p, t) {
   else if (hold) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; // the very basket they own, full: nothing hangs on their back
     if (hold === 'head') bkDraw(g, bkK, X(12) - s * .04 * d, py + bob + F[5] * q + s * .2, s, 1, ccol); else if (hold === 'arms') bkDraw(g, bkK, (fx2 + bx2) / 2, (fy2 + by2) / 2 + H * .45, s, 1, ccol); else bkDraw(g, bkK, px + s * .52 * d, Y(8) + H * .7, s, 1, ccol, .1 * d); }
   else if (hasBk) { if (v.st === 'work') bkDraw(g, bkK, px + s * 1.25 * d, py + s * .12, s, .5, p.role === 'forage' ? bkFood(b) : '#8a6a3c'); else if (!sit) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; bkDraw(g, bkK, bx2 + s * .05 * d, by2 + H * .9, s, 0, null, .16 * d); } } // empty in one hand on the way out, on the ground beside them at work
-  const tw = Math.max(1.4, s * .1), toolK = p.role === 'hunt' ? (src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
+  const tw = Math.max(1.4, s * .1), bow = p.role === 'hunt' && (caps.launch || 0) > 5 && !p.str ? src.launch : null, toolK = p.role === 'hunt' ? (bow || src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
   if (toolK && p.age >= 12 && !sit) {
     const dd = b.designs[toolK], ld = Math.hypot(fx2 - shX, fy2 - shY) || 1, ux = thr ? d * .97 : (fx2 - shX) / ld * .7 + .3 * d, uy = thr ? (fr === 'throwa' ? -.25 : .25) : (fy2 - shY) / ld;
-    if (p.role === 'hunt' || p.role === 'fish') { const ex = fx2 + (thr ? ux : .2 * d) * s * 2.6, ey = fy2 + (thr ? uy : -1) * s * 2.6; limb(fx2 - (ex - fx2) * .35, fy2 - (ey - fy2) * .35, ex, ey, tw, '#8a5c33'); g.fillStyle = dd && dd.design.parts.some(q => q.src === 'flint' || q.src === 'pebble') ? '#a9a59a' : '#5a3a20'; g.beginPath(); g.arc(ex, ey, tw, 0, 7); g.fill(); }
+    if (bow) { // held upright in front; when they shoot, an arrow lies on the string
+      const aim = thr && fr === 'throwa' && (bx2 - fx2) * d > 0, X0 = aim ? bx2 : fx2 + .06 * s * d, Y0 = aim ? by2 : fy2, th = aim ? Math.atan2(by2 - fy2, Math.abs(bx2 - fx2)) * .7 : 0, bl = s * (thr ? 1.15 : .95), cv = s * .42, pull = aim ? Math.hypot(bx2 - fx2, by2 - fy2) : cv * .7;
+      g.save(); g.translate(X0, Y0); g.scale(d, 1); g.rotate(th); g.lineCap = 'round'; g.strokeStyle = '#7b5230'; g.lineWidth = tw; g.beginPath(); g.moveTo(-cv * .7, -bl); g.quadraticCurveTo(cv * .8, 0, -cv * .7, bl); g.stroke();
+      g.strokeStyle = '#eadfbd'; g.lineWidth = Math.max(.7, s * .035); g.beginPath(); g.moveTo(-cv * .7, -bl); g.lineTo(-pull, 0); g.lineTo(-cv * .7, bl); g.stroke();
+      if (aim) { limb(-pull, 0, s * .6, 0, Math.max(.9, s * .05), '#d8bd84'); g.fillStyle = '#a9a59a'; g.beginPath(); g.arc(s * .65, 0, Math.max(1, s * .07), 0, 7); g.fill(); } g.restore(); }
+    else if (p.role === 'hunt' || p.role === 'fish') { const ex = fx2 + (thr ? ux : .2 * d) * s * 2.6, ey = fy2 + (thr ? uy : -1) * s * 2.6; limb(fx2 - (ex - fx2) * .35, fy2 - (ey - fy2) * .35, ex, ey, tw, '#8a5c33'); g.fillStyle = dd && dd.design.parts.some(q => q.src === 'flint' || q.src === 'pebble') ? '#a9a59a' : '#5a3a20'; g.beginPath(); g.arc(ex, ey, tw, 0, 7); g.fill(); }
     else { const ex = fx2 + ux * s * 1.1, ey = fy2 + uy * s * 1.1; limb(fx2, fy2, ex, ey, tw, '#8a5c33'); if (dd && dd.design.cross) { g.fillStyle = '#a9a59a'; g.fillRect(ex - tw * 1.4, ey - tw * 1.4, tw * 2.8, tw * 2.8); } }
   }
   if (pose === 'knap' && Math.sin(tt * 7) > .9) { g.fillStyle = '#ffe9b0'; g.fillRect(fx2 + 2 * d, fy2 - 2, 1.5, 1.5); }
