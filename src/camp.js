@@ -118,11 +118,12 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]], fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
   const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([cvPoleDepth((A[2] + C[2]) / 2 - .01, [0, 1, 2].map(i => (a[i] + c[i]) / 2), sides), () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
+  const char = p => down[p.id] === 2 || (s.burn && s.burn.p[p.id] > .45);
   const part = (p, up) => { // up: 0 lies on the ground .. 1 stands in its place
-    const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
+    const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = char(p) ? '#1b1310' : p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
     if (p.k === 'pole' || p.k === 'log') { const t = shTip(p), L = p.cut ? shD3([p.x, p.y, 0], t) : SH_LEN[p.k], h = Math.hypot(t[0] - p.x, t[1] - p.y), a = h > .05 ? Math.atan2(t[1] - p.y, t[0] - p.x) : .6, e = Math.atan2(t[2], h) * up; line([p.x, p.y, 0], [p.x + Math.cos(a) * Math.cos(e) * L, p.y + Math.sin(a) * Math.cos(e) * L, Math.sin(e) * L + .02], w, col); }
     else if (p.k === 'ridge') line([p.a[0], p.a[1], p.a[2] * up], [p.b[0], p.b[1], p.b[2] * up], w, col);
-    else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, '#7d8a4e'); }
+    else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, char(p) ? '#1b1310' : '#7d8a4e'); }
     else if (p.k === 'tie' && z >= 40) { const A = P([p.x, p.y, p.z]); items.push([A[2] + .02, () => { g.strokeStyle = '#e6c27a'; g.lineWidth = Math.max(1, z * .016); g.beginPath(); g.ellipse(A[0], A[1], z * .03, z * .016, 0, 0, 7); g.stroke(); }]); } };
   { const r = sbRadius({ parts: s.plan || s.parts }); g.fillStyle = s.todo && s.todo.length ? 'rgba(120,92,60,.35)' : 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(ox, oy, r * k * 1.35, r * k * .68, 0, 0, 7); g.fill(); }
   // what is still to come, as thin dashes on the ground and in the air
@@ -134,12 +135,13 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
     sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
-    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost) leaks.push(f); });
+    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost && !s.burn) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
   if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
+  if (s.burn && !ghost) fbDraw(g, s, F, P, k, performance.now() / 1000);
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here
     g.fillStyle = '#9fd0f0'; g.beginPath(); g.moveTo(x, y - q * 1.5); g.quadraticCurveTo(x + q * 1.3, y + q * .4, x, y + q * .8); g.quadraticCurveTo(x - q * 1.3, y + q * .4, x, y - q * 1.5); g.fill(); }
 }
