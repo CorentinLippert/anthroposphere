@@ -241,8 +241,8 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
 #vs{z-index:42}#vs .vsbox{box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.vstop,.vsset,.vsend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vstop{gap:18px}.vstop .spacer{flex:1}.vsset button{padding:3px;min-width:46px;min-height:46px;display:grid;place-items:center}.vsset button.on{border-color:#f2a43a;background:#3a2c14}#vsAmt output{display:flex;align-items:center;gap:4px;min-width:62px;justify-content:center;font-size:18px}#vsClose{font-size:20px;min-width:46px;min-height:46px}
 .vsmain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.vsmain canvas{display:block}#vsLine,#vsTurn{width:100%;height:auto;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;max-height:62vh;object-fit:contain}.vsr{display:flex;flex-direction:column;gap:8px}.vsend{justify-content:space-between;flex-wrap:nowrap}#vsGood{flex:1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#vsGood .tqbar{width:200px}.vsb{display:flex}.tqbar .vsb u{display:block;height:100%;background:#7a5a2c}.vswarn{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #f2a43a;border-radius:8px;font-size:20px;color:#f2a43a;animation:tqpulse 1.6s infinite}#vsOk{font-size:28px;min-width:84px;min-height:54px}
-.tqp{position:relative}.vsinv{position:absolute;left:0;right:0;top:56px;display:flex;justify-content:center;gap:16px;pointer-events:none}.vsinv button{pointer-events:auto;position:relative;padding:6px;border-radius:12px;background:rgba(20,26,22,.82);border:2px solid #f0c870}.vsinv button canvas{width:104px!important;height:104px!important}.vsinv button canvas+canvas{position:absolute;right:4px;bottom:4px;width:30px!important;height:30px!important}.dragging .vsinv button{pointer-events:none}.tqmodes .vsmode{border-color:#f0c870}.vsgo{animation:tqpulse 1.4s infinite;border-color:#f2a43a!important}
-@media(max-width:900px){#vs{padding:0}#vs .vsbox{border-radius:0;border:0;padding:8px;height:100%}#vs .vsend{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#141a16;border-top:1px solid #34433a}#vsMat button,#vsAmt button{min-width:42px}.vstop{gap:8px}.vsmain{grid-template-columns:1fr;justify-items:center}#vsLine,#vsTurn{width:min(100%,31vh);max-height:none}.vsr{align-items:center;width:100%}#vsGood .tqbar{width:28%;min-width:90px}.vsset{justify-content:center}.vsinv{top:40px}}
+.tqp{position:relative}.vsgo{animation:tqpulse 1.4s infinite;border-color:#f2a43a!important}
+@media(max-width:900px){#vs{padding:0}#vs .vsbox{border-radius:0;border:0;padding:8px;height:100%}#vs .vsend{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#141a16;border-top:1px solid #34433a}#vsMat button,#vsAmt button{min-width:42px}.vstop{gap:8px}.vsmain{grid-template-columns:1fr;justify-items:center}#vsLine,#vsTurn{width:min(100%,31vh);max-height:none}.vsr{align-items:center;width:100%}#vsGood .tqbar{width:28%;min-width:90px}.vsset{justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
 #inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -269,6 +269,7 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
 #tq .tqbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0}
 .tqtop{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2a352e}.tqlist{display:flex;gap:6px;flex-wrap:wrap}.tqm{position:relative;padding:3px;border-radius:10px;background:#1d2620;border:1px solid #34433a;min-width:52px;min-height:52px;font-size:24px;color:#a9a48f}.tqm.on{border-color:#f2a43a;background:#2b2416}.tqm.seen{box-shadow:0 0 0 2px #8fd07a inset}.tqm i{position:absolute;left:4px;bottom:1px;font-style:normal;font-size:9px;color:#f2a43a;letter-spacing:-1px}
 .tqmodes{display:flex;gap:4px}.tqmodes button{padding:3px 5px;min-height:42px}.tqmodes button.on{border-color:#f2a43a;background:#3a2c14}.tqp canvas.m-place{cursor:grab}.tqp canvas.m-erase{cursor:not-allowed}
+.tqgrp{position:relative}.tqgrp.many>button{position:relative}.tqgrp.many>button::after{content:'';position:absolute;right:3px;bottom:3px;border:3.5px solid transparent;border-right-color:#c9c3b0;border-bottom-color:#c9c3b0}.tqgrp.open>button{background:#2a352e}.tqfly{position:absolute;z-index:3;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#1d2620;border:1px solid #f2a43a;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
 .tqpl,#tqClose{font-size:20px;min-width:44px;min-height:40px}.tqpl.on{border-color:#f2a43a;background:#3a2c14}
 .tqstrip{flex:1;display:flex;gap:14px;align-items:flex-start;overflow:auto;padding:16px}.tqdraw{flex:none;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 30px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4);border:1px solid #4a3a28}.tqdraw.wall{border-color:#5a544a}.tqdraw canvas{display:block;cursor:pointer}.tqp{background:#1d2620;border:1px solid #34433a;border-radius:12px;padding:6px;flex:none}.tqp.sel{border-color:#f2a43a}.tqp.drop{border-color:#8fd07a;box-shadow:0 0 0 2px #8fd07a}.tqp.play{border-color:#fff3b0}.tqp canvas{display:block;border-radius:8px;cursor:crosshair}
 .tqrow{display:flex;gap:3px;margin-top:6px;align-items:center}.tqrow button{padding:2px 3px;min-height:32px;background:#2a352e;border:1px solid #34433a;border-radius:7px}.tqrow button.on{border-color:#f2a43a;background:#3a2c14}.tqrow .sp{flex:1}.tqrow canvas{display:block}
@@ -279,6 +280,7 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
 .tqgo{display:flex;gap:8px}.tqgo button{font-size:24px;min-width:64px;min-height:48px}.tqprod{width:200px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tqprod .q{font-size:38px;color:#6d6a5c}.tqbar{display:flex;align-items:center;gap:6px;width:100%}.tqbar span{flex:1;height:7px;background:#2a2a24;border-radius:4px;overflow:hidden}.tqbar i{display:block;height:100%;background:#f2a43a}.tqkeep{display:flex;align-items:center;gap:6px;margin-top:4px}.tqkeep output{min-width:44px;text-align:center}.tqi.none{opacity:.45}.tqcouncil{padding:2px 6px;margin-top:4px;border-radius:10px}.tqcouncil.new,.tqcouncil.better{border-color:#f2a43a;animation:tqpulse 1.6s infinite}@keyframes tqpulse{50%{box-shadow:0 0 0 3px rgba(242,164,58,.35)}}.tqcbox .st{display:flex;align-items:center;gap:8px;margin:6px 0;flex-wrap:wrap}.tqcbox .st span{flex:1;min-width:140px}.tqcbox .st small{display:block;color:#a9a48f}
 @media(max-width:900px){#tq .tqbox *{box-sizing:border-box}#tq .tqbox{inset:0;border-radius:0;border:0;overflow:auto}.tqtop{flex-wrap:wrap;padding:6px;gap:4px}.tqtop .spacer{display:none}.tqlist{flex-wrap:nowrap;overflow-x:auto;flex:1 0 100%;min-width:0}.tqm{min-width:44px;min-height:44px;flex:none}
   .tqmodes{order:3;width:100%;flex-wrap:wrap;justify-content:space-between}.tqmodes button{flex:1 0 14%;min-height:44px}.tqpl,#tqClose{min-width:40px}
+  #tqModes{position:relative;flex-wrap:nowrap}#tqModes .tqgrp{position:static;flex:1 1 0;min-width:0}#tqModes .tqgrp>button{width:100%}.tqfly{left:0;right:0;transform:none}
   .tqstrip{flex:none;flex-direction:column;align-items:stretch;padding:8px;gap:8px;overflow:visible}.tqp{order:-3;width:auto}.tqstrip .tqshelf{order:-2;flex:none}.tqadd{order:-1;width:100%;height:44px;margin:0;font-size:28px}.tqdraw{width:auto}
   .tqdraw canvas,.tqp canvas{width:100%!important;height:auto!important}.tqdraw canvas{touch-action:pan-y}
   .tqtools button{min-height:36px;padding:2px 12px;font-size:15px}.tqbot{flex-wrap:wrap;padding:6px;gap:8px}.tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;max-height:none}.tqi{flex:none;width:52px;min-height:52px}.tqmid{flex:1;min-width:0}.tqwho{flex-wrap:wrap}}
@@ -490,7 +492,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'def9a886dc6c';
+const BUILD = 'ecba9572ae9a';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -6678,7 +6680,13 @@ const I18N = {"fr":{
 "sewn woven clothes": "vêtements tressés cousus",
 "make sewn woven clothes": "faire des vêtements tressés cousus",
 "Make sewn woven clothes": "Faire des vêtements tressés cousus",
-"· {} out with people": "· {} emportés par les gens"
+"· {} out with people": "· {} emportés par les gens",
+"Place, turn and hold": "Placer, tourner et tenir",
+"Move, press, rub, blow and dig": "Bouger, appuyer, frotter, souffler et creuser",
+"Tie, weave and stitch": "Lier, tresser et coudre",
+"Draw a whole thing yourself": "Dessiner un objet entier",
+"Nobody has found clay yet.": "Personne n'a encore trouvé d'argile.",
+"Nobody has found reeds, grass or bark to weave yet.": "Personne n'a encore trouvé de roseaux, d'herbe ou d'écorce à tresser."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -12867,7 +12875,13 @@ const I18N = {"fr":{
 "sewn woven clothes": "genaaide geweven kleren",
 "make sewn woven clothes": "genaaide geweven kleren maken",
 "Make sewn woven clothes": "Genaaide geweven kleren maken",
-"· {} out with people": "· {} mee met de mensen"
+"· {} out with people": "· {} mee met de mensen",
+"Place, turn and hold": "Plaatsen, draaien en vasthouden",
+"Move, press, rub, blow and dig": "Bewegen, drukken, wrijven, blazen en graven",
+"Tie, weave and stitch": "Binden, vlechten en naaien",
+"Draw a whole thing yourself": "Zelf een heel voorwerp tekenen",
+"Nobody has found clay yet.": "Niemand heeft nog klei gevonden.",
+"Nobody has found reeds, grass or bark to weave yet.": "Niemand heeft nog riet, gras of schors gevonden om te vlechten."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -23042,16 +23056,17 @@ let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span
 
 // ------------------------------------------------------------- panels
 // OpenTTD-style windows: several can be open, dragged around, brought to front
-let winZ = 6;
+let winPile = []; // the open windows, the last one touched on top; they stay under the full screens (bench, council) however often they are opened
+function winFront(w) { winPile = winPile.filter(x => x !== w && x.classList.contains('on')).concat(w); winPile.forEach((x, i) => { x.style.zIndex = Math.min(8, 6 + i); }); }
 const WIN_ALIAS = { wTree: ['wRes', 'found'], wFinds: ['wRes', 'found'] };
 function closeWins(but) { document.querySelectorAll('.win.on').forEach(w => { if (w.id !== but) w.classList.remove('on'); }); syncMenu(); }
 function soloWin(id) { if (innerWidth <= 900) return closeWins(id); if ($(id).classList.contains('dock')) document.querySelectorAll('.win.dock.on').forEach(w => { if (w.id !== id) w.classList.remove('on'); }); } // one tab at a time; on a phone one window at a time
-function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) w.style.zIndex = ++winZ; syncMenu(); refreshPanels(true); }
+function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) winFront(w); syncMenu(); refreshPanels(true); }
 function syncMenu() { document.querySelectorAll('#menu [data-w]').forEach(b => b.classList.toggle('on', $(b.dataset.w).classList.contains('on'))); }
 document.querySelectorAll('#menu [data-w]').forEach(b => b.onclick = () => openWin(b.dataset.w));
 document.querySelectorAll('.win').forEach(w => {
   w.querySelector('.wx').onclick = () => { w.classList.remove('on'); syncMenu(); };
-  w.addEventListener('pointerdown', () => { w.style.zIndex = ++winZ; });
+  w.addEventListener('pointerdown', () => { winFront(w); });
   const h = w.querySelector('.wh'); let d = null;
   h.addEventListener('pointerdown', e => { if (e.target.closest('button') || w.classList.contains('dock') || innerWidth <= 900) return; d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove', e => { if (!d) return; const p = w.parentElement; w.style.left = clamp(e.clientX - d[0], -w.offsetWidth + 80, p.clientWidth - 80) + 'px'; w.style.top = clamp(e.clientY - d[1], 0, p.clientHeight - 40) + 'px'; });
@@ -25223,7 +25238,7 @@ function selectVillager(p) {
   const b = villB(); if (!b) return; if (!p) { ui.vsel = null; ui.watch = false; $('wVill').classList.remove('on'); syncMenu(); renderStrip(); return; }
   initVillager(R, b, p); ui.vsel = p.id; ui.vPick = null; ui.vGather = null; ui._vSig = null;
   const w = $('wVill'); if (!w.classList.contains('on')) { const mw = w.parentElement.clientWidth; w.style.left = Math.max(10, mw - 420) + 'px'; w.style.top = '56px'; }
-  soloWin('wVill'); w.classList.add('on'); w.style.zIndex = ++winZ; syncMenu(); renderVill(true); renderStrip(); ui.dirty = true;
+  soloWin('wVill'); w.classList.add('on'); winFront(w); syncMenu(); renderVill(true); renderStrip(); ui.dirty = true;
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
@@ -26012,7 +26027,16 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
   g.restore(); }
 const TQ_SKIN = { cobble: ['#9a9488', '#c2bcae'], flint: ['#e4ddcb', '#2d3037'], pyrite: ['#b9a04a', '#d8c070'], find: ['#999', '#bbb'] };
 const TQ_Z = 1.35;
-const TQ_MODES = ['place', 'spin', 'hold', 'move', 'rub', 'press', 'blow', 'wrap', 'weave', 'sew', 'dig', 'shape', 'erase']; // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
+// the tools of the hand, in families: the bar shows one button for each family, with the tool of it used last; a click opens the others
+const TQ_GROUPS = [
+  { k: 'hand', name: 'Place, turn and hold', tools: ['place', 'spin', 'hold'] },
+  { k: 'force', name: 'Move, press, rub, blow and dig', tools: ['move', 'press', 'rub', 'blow', 'dig'] }, // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
+  { k: 'fibre', name: 'Tie, weave and stitch', tools: ['wrap', 'weave', 'sew'] },
+  { k: 'draw', name: 'Draw a whole thing yourself', tools: ['pot', 'basket'] },
+  { k: 'erase', name: 'Rub out', tools: ['erase'] },
+];
+const TQ_OPENS = { pot: () => vsOpen('clay'), basket: () => vsOpen('weave') }; // tools that open a window of their own instead of working in the picture
+const TQ_TOOL_SAY = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', pot: 'draw your own pot', basket: 'draw your own basket', erase: 'rub out a stroke or motion, then the hand, then the thing' };
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
@@ -26130,7 +26154,9 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'wrap') { g.fillStyle = '#efe6d0'; g.fillRect(-12, -3, 24, 6); g.strokeStyle = TQ_GCOL.wrap; for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(k * 5, 0, 3, 8, .3, 0, 7); g.stroke(); } }
   else if (m === 'weave') { g.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 7, -11); g.lineTo(k * 7, 11); g.stroke(); } g.strokeStyle = TQ_GCOL.weave; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.lineTo(12, -6); g.lineTo(-12, 0); g.lineTo(12, 0); g.lineTo(-12, 6); g.lineTo(12, 6); g.stroke(); }
   else if (m === 'sew') { g.fillStyle = '#c4935e'; g.fillRect(-12, -3, 11, 13); g.fillRect(1, -3, 11, 13); g.strokeStyle = TQ_GCOL.sew; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-5, k * 4.5 + .5); g.lineTo(5, k * 4.5 - 2); g.stroke(); } g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(1, -5); g.lineTo(10, -13); g.stroke(); }
-  else if (m === 'shape') { g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke(); g.setLineDash([]); g.lineWidth = 2.4; for (const [d, c] of [[-1, 'rgba(240,200,112,.45)'], [1, '#f0c870']]) { g.strokeStyle = c; g.beginPath(); g.moveTo(d * 5, 12); g.bezierCurveTo(d * 15, 5, d * 11, -4, d * 5, -7); g.lineTo(d * 7, -12); g.stroke(); } }
+  else if (m === 'pot' || m === 'basket') { const pot = m === 'pot', side = d => { if (pot) { g.moveTo(d * 5, 12); g.bezierCurveTo(d * 15, 5, d * 11, -4, d * 5, -7); g.lineTo(d * 7, -12); } else { g.moveTo(d * 6, 11); g.quadraticCurveTo(d * 12, 6, d * 13, -7); } }; // the left half is the thing, the right half the line that is drawn
+    g.save(); g.beginPath(); g.rect(-16, -16, 16, 32); g.clip(); g.beginPath(); side(-1); g.lineTo(0, pot ? -12 : -7); g.lineTo(0, pot ? 12 : 11); g.closePath(); g.fillStyle = pot ? '#a86a48' : '#8f7a40'; g.fill(); if (!pot) { g.clip(); g.strokeStyle = '#e0cc88'; g.lineWidth = 1.3; for (let k = 0; k < 5; k++) for (let i = 0; i < 4; i++) { const u = -14 + i * 4 + k % 2 * 2; g.beginPath(); g.moveTo(u, -5 + k * 3.6); g.lineTo(u + 2.4, -5 + k * 3.6); g.stroke(); } } g.restore();
+    g.lineWidth = 1.2; g.setLineDash([2, 3]); g.beginPath(); g.moveTo(0, -14); g.lineTo(0, 14); g.stroke(); g.setLineDash([]); g.lineWidth = 2.6; g.strokeStyle = '#f0c870'; g.beginPath(); side(1); g.stroke(); }
   else if (m === 'dig') { g.beginPath(); g.moveTo(-12, 4); g.lineTo(-6, 4); g.quadraticCurveTo(0, 14, 6, 4); g.lineTo(12, 4); g.stroke(); g.strokeStyle = TQ_GCOL.dig; g.lineWidth = 2.5; g.beginPath(); g.moveTo(8, -12); g.lineTo(0, 6); g.stroke(); }
   g.restore(); }
 // the hourglass: how long a moment lasts (a little while, a good while, a long time)
@@ -26269,6 +26295,17 @@ function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr =
   if (all && out.fire) { const [x, y] = at[n - 1]; g.save(); g.globalAlpha = ink.a; tqFlame(g, x + TQ_VW / 2 + 60, y + 14, .7); g.restore(); }
   else if (all && out.prods.length) { const [x, y] = at[n - 1], p = out.prods[out.prods.length - 1]; tqSketchThing(g, p, x + TQ_VW / 2 + 62, y, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0, .55, ink, 77); }
   if (tqFar(R, b, t)) { g.fillStyle = 'rgba(20,18,16,.45)'; g.fillRect(0, 0, TQ_DW, TQ_DH); } }
+// ---------------------------------------------------------------- the tools
+function tqToolbar(Q) { const bar = $('tqModes'); bar.innerHTML = ''; Q.last = Q.last || {};
+  const button = (m, say) => { const x = document.createElement('button'), c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); x.title = say; x.setAttribute('aria-label', say); return x; };
+  for (const G of TQ_GROUPS) { const on = G.tools.includes(Q.mode), m = on ? Q.mode : Q.last[G.k] || G.tools[0], many = G.tools.length > 1, open = many && Q.fly === G.k, box = document.createElement('div'); box.className = 'tqgrp' + (many ? ' many' : '') + (open ? ' open' : '');
+    const x = button(m, many ? G.name : TQ_TOOL_SAY[m]); x.classList.toggle('on', on); if (many) { x.setAttribute('aria-haspopup', 'true'); x.setAttribute('aria-expanded', open); }
+    x.onclick = () => { if (!TQ_OPENS[m]) Q.last[G.k] = Q.mode = m; Q.fly = Q.fly === G.k || !many ? null : G.k; renderTech(); const b = $('tqModes').children[TQ_GROUPS.indexOf(G)]; if (b) b.firstChild.focus({ preventScroll: true }); }; box.appendChild(x); // the tool that shows is in the hand at once; its family opens under it
+    if (open) { const fly = document.createElement('div'); fly.className = 'tqfly'; for (const n of G.tools) { const y = button(n, TQ_TOOL_SAY[n]); y.classList.toggle('on', n === Q.mode); y.onclick = () => { Q.last[G.k] = n; Q.fly = null; if (!TQ_OPENS[n]) Q.mode = n; renderTech(); if (TQ_OPENS[n]) TQ_OPENS[n](); }; fly.appendChild(y); } box.appendChild(fly); }
+    bar.appendChild(box); } }
+function tqFlyClose() { if (!ui.tq || !ui.tq.fly) return false; ui.tq.fly = null; const o = document.querySelector('#tqModes .open'); if (o) { o.classList.remove('open'); o.querySelector('.tqfly').remove(); o.firstChild.setAttribute('aria-expanded', false); } return true; }
+document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#tqModes .open')) tqFlyClose(); }, true); // working on closes the family, and the same touch already works
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tq').classList.contains('on') && !$('vs').classList.contains('on') && tqFlyClose()) e.stopPropagation(); }, true);
 // ---------------------------------------------------------------- the screen
 function renderTech() {
   const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; if (!t.steps.length) t.steps.push(tqStep()); /* there is always a picture to draw in */ Q.mode = Q.mode === 'turn' || Q.mode === 'twist' ? 'rub' : Q.mode || 'place';
@@ -26280,8 +26317,7 @@ function renderTech() {
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
-  const modes = $('tqModes'); modes.innerHTML = ''; for (const m of TQ_MODES) { const x = document.createElement('button'); x.className = Q.mode === m ? 'on' : ''; x.title = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', turn: 'draw turns around the thing', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', twist: 'twist: scribble loops along strands of fibre laid together', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', shape: 'draw your own pot or basket', erase: 'rub out a stroke or motion, then the hand, then the thing' }[m];
-    const c = document.createElement('canvas'); c.width = c.height = 64; c.style.width = c.style.height = '32px'; tqModeIcon(c.getContext('2d'), m, 32, 32, 1.6); x.appendChild(c); if (m === 'shape') x.classList.add('vsmode'); x.onclick = () => { if (m === 'shape') return vsOpen(); Q.mode = m; renderTech(); }; modes.appendChild(x); }
+  tqToolbar(Q);
   const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
   const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
@@ -26333,7 +26369,7 @@ function renderTech() {
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
-    strip.appendChild(card); if (!far && !st.objs.length && !(st.g || []).length) vsInvite(card, b, t); });
+    strip.appendChild(card); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
     const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
   // the heaps, things that came off in earlier pictures, and a puff of air
@@ -26504,7 +26540,7 @@ const vsUnit = k => tqFresh(k, true, () => .5).mass;
 const VU = { on: false, W: 400, H: 400, gy: 372, s: 9.6 }; // canvas size, the ground, px per cm
 const VS_SHOW = [[[5, 0], [8, 4], [10, 9], [9, 14], [5, 18], [4, 21], [5.5, 24]], [[4, 0], [8, 2], [11, 5], [13, 9]], [[7, 0], [8, 8], [9, 16], [10, 22]]]; // what the ghost hand sketches while nothing is drawn yet: only to show how it is done
 function vsOpen(kind, gs) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i]; gs = gs || (st.g || []).find(q => q.k === 'shape') || null; if (gs && kind && gs.m !== kind) gs = null;
-  const L = vsMats(b, t); if (!L.length) return toast('Nobody has found clay, reeds or anything else to shape yet.'); const src = gs && L.includes(gs.src) ? gs.src : kind && vsBest(b, L, kind) || L.find(k => st.objs.some(o => tqBase(o.ref) === k)) || L[0], n = gs ? st.objs.filter(o => tqBase(o.ref) === gs.src).length : 0;
+  const L = vsMats(b, t); if (!L.length) return toast('Nobody has found clay, reeds or anything else to shape yet.'); if (kind && !gs && !vsBest(b, L, kind)) return toast(kind === 'clay' ? 'Nobody has found clay yet.' : 'Nobody has found reeds, grass or bark to weave yet.'); const src = gs && L.includes(gs.src) ? gs.src : kind && vsBest(b, L, kind) || L.find(k => st.objs.some(o => tqBase(o.ref) === k)) || L[0], n = gs ? st.objs.filter(o => tqBase(o.ref) === gs.src).length : 0;
   Object.assign(VU, { on: true, t, i, gs, src, prof: gs ? gs.prof.map(q => q.slice()) : null, ink: gs ? JSON.parse(JSON.stringify(gs.ink || [])) : [], fin: gs ? gs.fin || 0 : 0, n: n || 3, own: n > 0, brush: 'turn', rep: 1, yaw: .5, raw: null, drag: null, spin: true, last: 0, T: null, dirty: true }); $('toast').style.display = 'none'; $('vs').classList.add('on'); vsBar(); requestAnimationFrame(vsFrame); }
 function vsClose() { VU.on = false; $('vs').classList.remove('on'); }
 // what to begin with: the stuff there is plenty of at camp
@@ -26558,11 +26594,6 @@ const vsRound = q => [+q[0].toFixed(3), +q[1].toFixed(3)];
 function vsApply() { const t = VU.t, i = VU.i, st = t.steps[i], v = vsNow(); if (!v.prof || !st) return; const old = new Set([v.src, 'f:ochre', 'charcoal'].concat(VU.gs ? [VU.gs.src] : [])); st.objs = st.objs.filter(o => !old.has(tqBase(o.ref))); st.g = (st.g || []).filter(q => q.k !== 'shape');
   const put = (k, x, y, a) => { const o = { ref: tqNewRef(t, i, k), x, y, a }; st.objs.push(o); tqSettleIn(t, i, null, o); }, clay = v.m === 'clay'; for (let j = 0; j < VU.n; j++) clay ? put(v.src, 24 + (j % 4) * 37, 150 - 30 * Math.floor(j / 4), 0) : put(v.src, 82, 120, +((j - (VU.n - 1) / 2) * Math.min(.08, .8 / VU.n)).toFixed(3)); [...new Set(v.ink.map(k => k.c))].filter(c => c !== 'cut').forEach((c, j) => put(c, 296, 150 - j * 30, 0));
   const floor = t.place === 'stone' ? TQ_SLAB.y : TQ_GY; st.g.push(vsGesture(v, 222, Math.round(floor - v.prof[VS.n - 1][1] * VS.px / 2))); vsClose(); ui.tq.mode = 'place'; tqEdited(t); tqPlay(t, ui.tq.ideal, i); }
-// ---- where it starts: on an empty picture two hands sketch, one in clay and one in reed
-function vsInvite(card, b, t) { const L = vsMats(b, t), box = document.createElement('div'); box.className = 'vsinv'; for (const m of ['clay', 'weave']) { const src = vsBest(b, L, m); if (!src) continue; const x = document.createElement('button'), c = document.createElement('canvas'), say = m === 'clay' ? 'draw your own pot' : 'draw your own basket'; x.title = say; x.setAttribute('aria-label', say); c.width = c.height = 208; c.style.width = c.style.height = '104px'; x.appendChild(c); x.appendChild(iconCanvas(src, 30)); x.onclick = () => vsOpen(m); box.appendChild(x);
-    const v = { m, src, fin: 0, prof: vsEven(VS_SHOW[m === 'clay' ? 0 : 2]), ink: [] }, p = vsPiece(v, m === 'clay' ? 4 : .6), g = c.getContext('2d'), still = matchMedia('(prefers-reduced-motion:reduce)').matches; let shown = false; (function go(now) { if (c.isConnected) shown = true; else if (shown) return; requestAnimationFrame(go); const u = still ? .8 : ((now / 3600) + (m === 'clay' ? 0 : .5)) % 1, f = clamp(u / .5, 0, 1), s = 3.1, n = Math.max(2, Math.ceil(f * VS.n)); g.setTransform(2, 0, 0, 2, 0, 0); g.clearRect(0, 0, 104, 104); g.translate(50, 90);
-      if (f >= 1) { g.globalAlpha = clamp((u - .5) / .1, 0, 1) * clamp((1 - u) / .08, 0, 1); vsPut(g, p, 0, 0, s, .3); g.globalAlpha = 1; return; } g.strokeStyle = 'rgba(239,230,208,.4)'; g.setLineDash([2, 5]); g.beginPath(); g.moveTo(0, -84); g.lineTo(0, 0); g.stroke(); g.setLineDash([]); g.strokeStyle = '#f0c870'; g.lineWidth = 3; g.lineCap = 'round'; g.beginPath(); v.prof.slice(0, n).forEach((q, k) => k ? g.lineTo(q[0] * s, -q[1] * s) : g.moveTo(q[0] * s, 0)); g.stroke(); const e = v.prof[n - 1]; tqHand(g, e[0] * s + 4, -e[1] * s + 12, 1.1, '#fff3dc'); })(performance.now()); }
-  if (box.children.length) card.appendChild(box); }
 // what the player can do next with something they shaped: try it for real, then go on with it
 function vsNext(t, ideal, known) { const p = known && ideal.prods[ideal.prods.length - 1], own = p && p.vs, tried = tqTriedN(t) >= t.steps.length; $('tqTry').classList.toggle('vsgo', !!own && !tried); const add = document.querySelector('#tqStrip .tqadd'); if (add) add.classList.toggle('vsgo', !!own && tried && p.mat === 'clay' && !p.fired); }
 if (window.__game) Object.assign(window.__game, { VU, vsOpen, vsApply, vsBar, vsGood: (...a) => vsGood(...a), vsFacts: (...a) => vsFacts(...a), vsSprite, tqSim: (...a) => tqSim(...a), tqTry: (...a) => tqTry(...a), tqCouncilTalk: (...a) => tqCouncilTalk(...a), tqGoal: (...a) => tqGoal(...a), iconCanvas, mfMethod: (...a) => mfMethod(...a), foodKeeping: (...a) => foodKeeping(...a) }); // for tests

@@ -594,16 +594,17 @@ let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span
 
 // ------------------------------------------------------------- panels
 // OpenTTD-style windows: several can be open, dragged around, brought to front
-let winZ = 6;
+let winPile = []; // the open windows, the last one touched on top; they stay under the full screens (bench, council) however often they are opened
+function winFront(w) { winPile = winPile.filter(x => x !== w && x.classList.contains('on')).concat(w); winPile.forEach((x, i) => { x.style.zIndex = Math.min(8, 6 + i); }); }
 const WIN_ALIAS = { wTree: ['wRes', 'found'], wFinds: ['wRes', 'found'] };
 function closeWins(but) { document.querySelectorAll('.win.on').forEach(w => { if (w.id !== but) w.classList.remove('on'); }); syncMenu(); }
 function soloWin(id) { if (innerWidth <= 900) return closeWins(id); if ($(id).classList.contains('dock')) document.querySelectorAll('.win.dock.on').forEach(w => { if (w.id !== id) w.classList.remove('on'); }); } // one tab at a time; on a phone one window at a time
-function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) w.style.zIndex = ++winZ; syncMenu(); refreshPanels(true); }
+function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) winFront(w); syncMenu(); refreshPanels(true); }
 function syncMenu() { document.querySelectorAll('#menu [data-w]').forEach(b => b.classList.toggle('on', $(b.dataset.w).classList.contains('on'))); }
 document.querySelectorAll('#menu [data-w]').forEach(b => b.onclick = () => openWin(b.dataset.w));
 document.querySelectorAll('.win').forEach(w => {
   w.querySelector('.wx').onclick = () => { w.classList.remove('on'); syncMenu(); };
-  w.addEventListener('pointerdown', () => { w.style.zIndex = ++winZ; });
+  w.addEventListener('pointerdown', () => { winFront(w); });
   const h = w.querySelector('.wh'); let d = null;
   h.addEventListener('pointerdown', e => { if (e.target.closest('button') || w.classList.contains('dock') || innerWidth <= 900) return; d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove', e => { if (!d) return; const p = w.parentElement; w.style.left = clamp(e.clientX - d[0], -w.offsetWidth + 80, p.clientWidth - 80) + 'px'; w.style.top = clamp(e.clientY - d[1], 0, p.clientHeight - 40) + 'px'; });
