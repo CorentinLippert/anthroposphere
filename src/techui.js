@@ -234,6 +234,7 @@ function tqStroke(g, gs, frac, pts0) { if (gs.k === 'shape') return vsStroke(g, 
   if (frac != null) tqHand(g, e[0] + 2, e[1] - 12, .8, 'rgba(239,230,208,.9)'); else { g.save(); g.translate(pts[0][0], pts[0][1]); g.fillStyle = 'rgba(20,26,22,.7)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore(); tqModeIcon(g, gs.k, pts[0][0], pts[0][1], .42); } g.restore(); }
 function tqPanel(cv, t, i, r, view) {
   const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cam = view && view.cam; if (cam) g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (TQ_PW / 2 - cam.x * cam.z), dpr * (TQ_PH / 2 - cam.y * cam.z)); // closer to what happens
   const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, late = frame && view.f > TQ_N + 2;
   tqBg(g, t.place, r ? (after || late ? r.holes : r.holes0) : []);
   if (after && r) { const polys = tqPolysOf(t, i, r, null, true); const ws = []; for (const o of r.end) { const p = r.post[o.ref]; if (!p || o.gone || p.gone) continue; if (p.mat === 'water') { ws.push([p, o]); continue; } tqBody(g, p, o.x, o.y, o.a, tqDrape(o, p, tqPolysOf(t, i, r, o, true))); } for (const [p, o] of ws) tqBody(g, p, o.x, o.y, o.a); }
@@ -263,9 +264,19 @@ function tqPanel(cv, t, i, r, view) {
       if ((e.k === 'grit' || e.k === 'shave') && q < 16) for (let k = 0; k < 8; k++) { g.fillStyle = e.k === 'shave' ? '#d8b884' : '#c2bcae'; g.fillRect(e.x + (hash2(k, 5, 9) - .5) * 4 * q, e.y + q * q * .3 * hash2(k, 6, 9), 2.5, 2.5); }
       if ((e.k === 'smoke' || e.k === 'ember') && e.x != null) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * Math.max(0, 1 - q / 30)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + k * 5, e.y); g.bezierCurveTo(e.x - 8 + k * 5, e.y - q, e.x + 8 + k * 5, e.y - q * 1.5, e.x + k * 5, e.y - q * 2.2); g.stroke(); }
       if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
+  if (cam) g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (st.dur > 1 && !frame) tqHourglass(g, 18, TQ_PH - 18, .8, st.dur);
   if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); if (!vsBadge(g, r, TQ_PW - 22, 22, 26) && !gmBadge(g, r, TQ_PW - 22, 22, 26)) tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
   g.fillStyle = 'rgba(239,230,208,.45)'; g.font = 'bold 13px system-ui'; g.fillText(String(i + 1), 8, 18); }
+// where to look while a picture plays, on a phone: at what moves and what happens, up to twice as close, never past the edge of the picture
+const TQ_FULL = { x: TQ_PW / 2, y: TQ_PH / 2, z: 1 };
+function tqAim(t, i, r) { const st = t.steps[i]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const grow = (x, y, d) => { x0 = Math.min(x0, x - d); y0 = Math.min(y0, y - d); x1 = Math.max(x1, x + d); y1 = Math.max(y1, y + d); };
+  const size = o => { let m = 8; for (const q of tqShape(r.pre[o.ref] || tqFresh(o.ref, true, () => .5))) m = Math.max(m, Math.hypot(q[0], q[1])); return m; };
+  st.objs.forEach((o, k) => { const F = r.frames.map(f => f[k]).filter(Boolean), a = F[0]; if (!a) return; const moved = o.mv || o.pr || o.tn || F.some(q => Math.hypot(q[0] - a[0], q[1] - a[1]) > 3 || Math.abs(q[2] - a[2]) > .1); if (!moved && !r.ev.some(e => e.on === o.ref)) return; const d = o.ref === 'air' ? 10 : size(o); for (const q of F) grow(q[0], q[1], d); });
+  for (const e of r.ev) { if (e.x != null) { grow(e.x, e.y, 26); grow(e.x, Math.min(e.y + 24, TQ_GY), 20); } for (const q of e.path || []) grow(q[0], q[1], 8); }
+  for (const n of r.born) grow(n.x, n.y, 18); for (const gs of st.g || []) for (const q of gs.pts) grow(q[0], q[1], 14);
+  if (x1 < x0) return TQ_FULL; const z = clamp(Math.min(TQ_PW / (x1 - x0 + 16), TQ_PH / (y1 - y0 + 16)), 1, 2), hw = TQ_PW / 2 / z, hh = TQ_PH / 2 / z;
+  return { x: clamp((x0 + x1) / 2, hw, TQ_PW - hw), y: clamp((y0 + y1) / 2, hh, TQ_PH - hh), z }; }
 // when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
 function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && !/heat|ember|flame|gone|beat|pull/.test(e.k)).map(e => e.f); if (own.length) return Math.min(...own);
   const strip = q => q && Object.assign({}, q, { heat: 0, ember: 0, flame: 0, burnt: 0, gone: 0, fromFire: 0, ash: 0 }), pre = strip(r.pre[ref]), post = strip(r.post[ref]); if (pre && post && JSON.stringify(pre) === JSON.stringify(post)) return 0;
@@ -363,6 +374,12 @@ function tqFlyClose() { if (!ui.tq || !ui.tq.fly) return false; ui.tq.fly = null
 document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#tqModes .open')) tqFlyClose(); }, true); // working on closes the family, and the same touch already works
 window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tq').classList.contains('on') && !$('vs').classList.contains('on') && tqFlyClose()) e.stopPropagation(); }, true);
 // ---------------------------------------------------------------- the screen
+// on a phone the picture, the shelf and the play buttons stay put, and the drawing, the result and the rest scroll between them
+const TQ_SMALL = matchMedia('(max-width:900px)'); TQ_SMALL.addEventListener('change', () => { if (R && $('tq').classList.contains('on')) renderTech(); });
+function tqLayout() { const phone = TQ_SMALL.matches, box = document.querySelector('#tq .tqbox'), k = phone ? 'phone' : 'wide'; if (box.dataset.lay === k) return phone; box.dataset.lay = k; const bot = box.querySelector('.tqbot');
+  if (phone) { $('tqHold').append($('tqShelf')); $('tqRest').prepend($('tqProd')); $('tqMore').append($('tqKeepB'), $('tqSurfB')); }
+  else { bot.prepend($('tqShelf')); bot.append($('tqProd')); $('tqList').after($('tqKeepB')); $('tqClose').before($('tqSurfB')); }
+  return phone; }
 function renderTech() {
   const b = R.band, t = tqCur(b), Q = ui.tq; if (!t) return; if (!t.steps.length) t.steps.push(tqStep()); /* there is always a picture to draw in */ Q.mode = Q.mode === 'turn' || Q.mode === 'twist' ? 'rub' : Q.mode || 'place';
   const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const seen = tqSeen(t); const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
@@ -374,7 +391,7 @@ function renderTech() {
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
   // the tools of the hand: place things, draw a move, a turn, a press, or rub out
   tqToolbar(Q);
-  const strip = $('tqStrip'), shelfEl = $('tqShelf'), botEl = document.querySelector('#tq .tqbot'); if (shelfEl.parentElement !== botEl) botEl.prepend(shelfEl); strip.innerHTML = ''; Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
+  const phone = tqLayout(), strip = $('tqStrip'), slid = ['tqShelf', 'tqWho', 'tqList'].map(id => [$(id), $(id).scrollLeft]); strip.innerHTML = ''; $('tqHold').querySelectorAll('.tqp').forEach(x => x.remove()); Q.sel = clamp(Q.sel || 0, 0, Math.max(0, t.steps.length - 1)); const far = tqFar(R, b, t);
   // the drawing: every moment of the method as a small sketch on the ground or the wall, linked by the path of what happens
   const dw = document.createElement('div'); dw.className = 'tqdraw' + (tqSurface(t) === 'wall' ? ' wall' : ''); const cvD = document.createElement('canvas'); cvD.style.width = TQ_DW + 'px'; cvD.style.height = TQ_DH + 'px'; dw.appendChild(cvD); strip.appendChild(dw); Q.cvD = cvD;
   tqDrawing(cvD, t, run || ideal, Q.sel);
@@ -386,13 +403,13 @@ function renderTech() {
     cvD.addEventListener('pointerup', () => { if (!dd) return; const i = dd.i; dd = null; Q.sel = i; renderTech(); }); }
   t.steps.forEach((st, i) => { if (i !== Q.sel) return; const card = document.createElement('div'); card.className = 'tqp' + (Q.sel === i ? ' sel' : ''); const cv = document.createElement('canvas'); cv.style.width = TQ_PW * TQ_Z + 'px'; cv.style.height = TQ_PH * TQ_Z + 'px'; card.appendChild(cv);
     const R0 = (run || ideal).log[i]; tqPanel(cv, t, i, R0, run ? { after: 1, badge: 1 } : { badge: seen.has(i), fresh: !tqAllSeenBefore(seen, i) }); cv.dataset.i = i; cv.classList.add('m-' + Q.mode);
-    const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="how long this moment lasts: a little while, a good while, a long time" data-dur></button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>◀</button><button title="move right" data-r>▶</button><button title="remove this picture" data-x>✕</button>`;
+    const tools = document.createElement('div'); tools.className = 'tqtools'; tools.innerHTML = `<button title="watch what happens" data-see>◎</button><button title="how long this moment lasts: a little while, a good while, a long time" data-dur></button><button title="copy this picture" data-dup>⧉</button><button title="move left" data-l>←</button><button title="move right" data-r>→</button><button title="remove this picture" data-x>✕</button>`;
     tools.querySelector('[data-see]').onclick = () => tqPlay(t, run || ideal, i);
     { const hb = tools.querySelector('[data-dur]'), hc = document.createElement('canvas'); hc.width = hc.height = 40; hc.style.width = hc.style.height = '20px'; tqHourglass(hc.getContext('2d'), 20, 20, 1.6, st.dur || 1); hb.appendChild(hc); hb.onclick = () => { st.dur = ((st.dur || 1) % 3) + 1; tqEdited(t); }; }
     tools.querySelector('[data-dup]').onclick = () => { t.steps.splice(i + 1, 0, JSON.parse(JSON.stringify(st))); Q.sel = i + 1; tqEdited(t); };
     tools.querySelector('[data-l]').onclick = () => { if (i) { t.steps.splice(i - 1, 0, t.steps.splice(i, 1)[0]); Q.sel = i - 1; tqEdited(t); } };
     tools.querySelector('[data-r]').onclick = () => { if (i < t.steps.length - 1) { t.steps.splice(i + 1, 0, t.steps.splice(i, 1)[0]); Q.sel = i + 1; tqEdited(t); } };
-    tools.querySelector('[data-x]').disabled = t.steps.length < 2 && tqBare(t);
+    tools.querySelector('[data-l]').disabled = !i; tools.querySelector('[data-r]').disabled = i >= t.steps.length - 1; tools.querySelector('[data-x]').disabled = t.steps.length < 2 && tqBare(t);
     tools.querySelector('[data-x]').onclick = () => { t.steps.splice(i, 1); Q.sel = Math.max(0, i - 1); tqEdited(t); }; card.appendChild(tools);
     const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_PW / r.width, y: (e.clientY - r.top) * TQ_PH / r.height }; };
     let drag = null; const preR = ideal.log[i];
@@ -425,9 +442,9 @@ function renderTech() {
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
-    strip.appendChild(card); });
+    if (phone) $('tqHold').prepend(card); else strip.appendChild(card); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
-    const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; strip.querySelector('.tqp').after(add); if (matchMedia('(max-width:900px)').matches) add.before(shelfEl); // on a phone the shelf sits right under the trying place
+    const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
   // the heaps, things that came off in earlier pictures, and a puff of air
   const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = [], triedN = tqTriedN(t); ideal.log.forEach((r, i) => { if (i < triedN) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once someone has really done it
   for (const k of tqShelf(b, t).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
@@ -440,10 +457,11 @@ function renderTech() {
   for (const p of ad) { const sk = skillOf(p, 'tq:' + t.id), el = document.createElement('button'); el.className = 'tqf' + (p.id === Q.pid ? ' on' : ''); const c = document.createElement('canvas'); c.width = c.height = 88; c.style.width = c.style.height = '44px'; drawFace(c, p);
     const g = c.getContext('2d'); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(44, 44, 40, 0, 7); g.stroke(); if (sk > 0) { g.strokeStyle = sk >= .15 ? '#f2a43a' : '#8a8676'; g.beginPath(); g.arc(44, 44, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * sk); g.stroke(); }
     el.appendChild(c); el.insertAdjacentHTML('beforeend', `<i>${'•'.repeat(tqTriesLeft(R, b, p))}</i>`); el.title = `${nameOf(R, p)}${sk >= .15 ? ' knows this' : sk > 0 ? ' has tried this' : ''}`; el.onclick = () => { Q.pid = p.id; renderTech(); }; who.appendChild(el); }
+  for (const [el, x] of slid) el.scrollLeft = x; if (phone && Q.whoSeen !== Q.pid) { const f = who.querySelector('.on'); if (f) who.scrollLeft = f.offsetLeft - who.offsetLeft - 40; } Q.whoSeen = Q.pid; // rows keep their place when the screen is drawn again
   const okStone = tqPlaceOk(R, b, 'stone'); $('tqGround').classList.toggle('on', t.place !== 'stone'); $('tqStone').classList.toggle('on', t.place === 'stone'); $('tqStone').disabled = !okStone; $('tqStone').title = okStone ? 'on a big flat stone' : 'no flat stone near camp';
   for (const [id, surf] of [['tqDirt', 'ground'], ['tqWall', 'wall']]) { const bt = $(id); if (bt.dataset.drawn) continue; bt.dataset.drawn = 1; bt.textContent = ''; const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(56 / TQ_DW * 1, 56 / TQ_DH); tqSurfaceBg(g, surf); g.setTransform(1, 0, 0, 1, 0, 0);
     const ink = tqInk(surf, 0); if (surf === 'wall') { g.fillStyle = ink.line; g.beginPath(); g.ellipse(28, 33, 9, 11, 0, 0, 7); g.fill(); for (let k = 0; k < 5; k++) { g.save(); g.translate(28, 30); g.rotate(-1.2 + k * .55); g.fillRect(-2.5, -24, 5, 14); g.restore(); } }
-    else tqScratch(g, [[8, 38], [18, 18], [30, 34], [42, 14], [50, 28]], ink, 3, false, null, 3); bt.appendChild(c); }
+    else tqScratch(g, [[8, 38], [18, 18], [30, 34], [42, 14], [50, 28]], ink, 3, false, null, 3); bt.appendChild(stillPic(c)); }
   const wallOk = tqWallOk(R, b), onWall = tqSurface(t) === 'wall'; $('tqDirt').classList.toggle('on', !onWall); $('tqWall').classList.toggle('on', onWall); $('tqWall').disabled = !onWall && !wallOk;
   $('tqWall').title = onWall ? (far ? 'painted on a cave wall far from here: go back there to change it' : 'painted on the cave wall: it stays, and others can learn from it') : wallOk ? 'paint it on the cave wall: it stays, and others can learn from it' : !(R.cave && R.cave[b.camp]) ? 'only in a cave' : 'nobody has thought of painting on rock yet';
   $('tqDirt').title = onWall ? 'scratch a copy in the dirt here' : 'scratched in the dirt: it fades unless someone keeps it in their head';
@@ -453,7 +471,7 @@ function renderTech() {
   const P = b.people.find(p => p.id === Q.pid), miss = tqMissing(b, t), tired = P && !tqTriesLeft(R, b, P), placeBad = !tqPlaceOk(R, b, t.place), empty = !t.steps.some(s => s.objs.length);
   $('tqPlay').onclick = () => tqPlay(t, ideal); $('tqPlay').disabled = empty;
   $('tqTry').disabled = !P || tired || placeBad || empty; $('tqTry').title = miss.length ? 'still to be fetched: ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
-  $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { if ((out.found || []).length) toast(out.found.join(' ')); }); };
+  $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { $('tqRest').scrollTop = 0; /* what came of it */ if ((out.found || []).length) toast(out.found.join(' ')); }); };
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); { const z = pr.kind === 'travois' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
@@ -497,10 +515,11 @@ function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v
 const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
 function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
 // play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame
-function tqPlay(t, out, only, done) { if (tqAnim) tqAnim.stop = 1; const cv = document.querySelector('#tqStrip .tqp > canvas'), cvD = ui.tq.cvD; if (!cv) return; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
-  const END = TQ_N + 30; if (cvD) tqDrawing(cvD, t, out, i);
+function tqPlay(t, out, only, done) { if (tqAnim) tqAnim.stop = 1; const cv = document.querySelector('#tq .tqp > canvas'), cvD = ui.tq.cvD; if (!cv) return; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
+  const END = TQ_N + 30, close = TQ_SMALL.matches, cam = Object.assign({}, TQ_FULL); let look = null; if (cvD) tqDrawing(cvD, t, out, i);
   (function step(now) { if (A.stop || !$('tq').classList.contains('on')) return; if (i >= t.steps.length || (only != null && i > only)) { A.stop = 1; renderTech(); if (done) done(); return; }
-    if (now - last > 30) { last = now; const r = out.log[i]; if (!r) { i++; f = 0; if (cvD && i < t.steps.length) tqDrawing(cvD, t, out, i); } else { tqPanel(cv, t, i, r, f > TQ_N ? { f: Math.min(f, END), badge: f >= END } : { f }); cv.parentElement.classList.add('play');
+    if (now - last > (close ? 46 : 30)) { last = now; const r = out.log[i]; if (close && r) { if (!f) look = tqAim(t, i, r); for (const k in cam) cam[k] += (look[k] - cam[k]) * .22; } // on a phone slower and closer
+      if (!r) { i++; f = 0; if (cvD && i < t.steps.length) tqDrawing(cvD, t, out, i); } else { tqPanel(cv, t, i, r, Object.assign(f > TQ_N ? { f: Math.min(f, END), badge: f >= END } : { f }, close ? { cam } : null)); cv.parentElement.classList.add('play');
       for (const e of r.ev) if (e.f === f && /hit|flake|split|bruise|beat|twang/.test(e.k) && !clacked[i + e.k + (e.k === 'beat' ? f : '')]) { clacked[i + e.k + (e.k === 'beat' ? f : '')] = 1; clackSound(); }
       f++; if (f > END) { cv.parentElement.classList.remove('play'); tqMarkSeen(t, i); i++; f = 0; if (cvD) tqDrawing(cvD, t, out, Math.min(i, t.steps.length - 1)); } } }
     requestAnimationFrame(step); })(performance.now()); }
