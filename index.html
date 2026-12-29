@@ -503,7 +503,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '00500e754c7a';
+const BUILD = '9dfce699c9db';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -30082,6 +30082,22 @@ function sgInit() {
   let go = null; try { go = sessionStorage.getItem('anthro.open'); sessionStorage.removeItem('anthro.open'); } catch (e) { } if (go) $('inStart').hidden = true;
   sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
+// PREVIEW ONLY, never merge: a camp with everything for the three new things. Two fish traps lie in the river, and the bench opens with the three methods drawn on it
+{ const go = () => { if (!R || !R.band || R.demoFish || !$('intro').hidden) return; const b = R.band; if (b.gone) return; R.demoFish = 1; if (R.day > 3) return;
+  tqInit(b); for (const [k, n] of [['bone', 20], ['flint', 12], ['pebble', 30], ['stick', 40], ['pole', 10], ['nettle', 30], ['birchbark', 20], ['hide', 10], ['reed', 40], ['clay', 20]]) { b.mats[k] = 3; addItem(b, k, n); } b.miles = Object.assign(b.miles || {}, { tool: 0, fire: 0 }); b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 9);
+  const circ = (cx, cy, rx, ry, n) => { const p = []; for (let k = 0; k <= n * 16; k++) p.push([Math.round(cx + rx * Math.cos(k / 16 * 6.283)), Math.round(cy + ry * Math.sin(k / 16 * 6.283))]); return p; };
+  const bk = (x, y, q) => ({ dur: 1, objs: [{ ref: 'stick#' + q, x, y, a: 0 }, ...[0, 1, 2, 3].map(k => ({ ref: 'reed#' + (q * 4 + k), x, y: y - 9 + k * 6, a: 0 }))], g: [{ k: 'weave', pts: Array.from({ length: 9 }, (_, k) => [x + (k % 2 ? 30 : -30), y - 14 + k * 4]) }] });
+  const S = [
+    [bk(100, 100, 0), bk(220, 100, 1), { dur: 1, objs: [{ ref: 'o:0', x: 150, y: 110, a: 0 }, { ref: 'o:1', x: 158, y: 108, a: 0 }, { ref: 'nettle#0', x: 186, y: 110, a: 0 }], g: [{ k: 'wrap', pts: circ(152, 110, 34, 26, 2) }] }],
+    [{ dur: 1, objs: [{ ref: 'bone#0', x: 160, y: 180, a: 0 }, { ref: 'pebble#0', x: 160, y: 90, a: 0, mv: { dx: 0, dy: 80 } }] }, { dur: 3, objs: [{ ref: 'fire#0', x: 80, y: 190, a: 0 }, { ref: 'pebble#1', x: 80, y: 172, a: 0 }, { ref: 'pebble#2', x: 96, y: 176, a: 0 }] }, { dur: 2, objs: [{ ref: 'water#0', x: 200, y: 200, a: 0 }, { ref: 'pebble#1', x: 190, y: 194, a: 0 }, { ref: 'pebble#2', x: 206, y: 194, a: 0 }, { ref: 'bone#0', x: 200, y: 190, a: 0 }] }],
+    [{ dur: 2, objs: [{ ref: 'stick#9', x: 150, y: 190, a: 1.5 }], g: [{ k: 'dig', pts: [[125, 202], [178, 204], [126, 205], [175, 206]] }] }, { dur: 3, objs: [{ ref: 'birchbark#0', x: 150, y: 212, a: 0 }, { ref: 'clay#0', x: 150, y: 200, a: 0 }, { ref: 'fire#0', x: 150, y: 188, a: 0 }] }]];
+  b.techs = []; const T = S.map(st => newTech(b, st, { place: 'ground' })), who = b.people.find(p => p.age >= 16);
+  for (let k = 0; k < 6 && !trItem(b); k++) tqRun(R, b, T[0], who); const k = trItem(b); if (k) { b.items[k] += 2; b.C += 2 * itemC(b, k); for (let q = 0; q < 2; q++) { const i = trPlace(R, b); if (i >= 0) trSet(R, b, i, k); } trMemo = {}; }
+  const A = b.traps[0]; if (A) { b.items.stick -= TRAP.sticks; A.fence = 1; A.fC = TRAP.sticks * itemC(b, 'stick'); const c = Math.min(.006, R.fishC / 20); R.fishC -= c; A.C += c; b.C += c; cam.z = 110; ui.sel = A.i; }
+  for (const p of b.people.filter(p => p.age >= 14).slice(-2)) p.role = 'fish'; b.jobs.fish = Math.max(b.jobs.fish, 2);
+  for (const p of b.people) for (let q = 0, i = A ? A.i : b.camp, d = 6; q < R.N; q++) if (Math.hypot(q % R.S - i % R.S, ((q / R.S) | 0) - ((i / R.S) | 0)) < d) fog().explored[q] = 1;
+  ui.dirty = true; centerOn(A ? A.i : b.camp); setTimeout(() => { $('toast').style.display = 'none'; openTech(T[0].id); }, 5000); };
+  setInterval(go, 400); }
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
