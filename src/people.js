@@ -14,6 +14,7 @@ function seatOf(p, k, n) { const [fx, fy] = firePos(), a = k / Math.max(1, n) * 
 function workSpot(b, p) {
   const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, rnd = Math.random;
   const near = (tag, d) => { const [i] = nearestSrc(R, b.camp, tag, d); return i >= 0 ? [i % R.S + .2 + rnd() * .6, ((i / R.S) | 0) + .2 + rnd() * .6] : null; };
+  const tr = trGo(b, p); if (tr) return tr; // to the trap in the river
   const A = typeof workArea === 'function' ? workArea(b, p) : null, ac = A ? A.c : b.camp; // their own work area, if the player gave one
   if (A && p.role === 'forage') { const sp = (foodSpots(R, A.c, A.r) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8); const q = sp.length ? sp[Math.floor(rnd() * sp.length)] : null, t = q ? q.idx : A.c; return [t % R.S + .25 + rnd() * .5, ((t / R.S) | 0) + .25 + rnd() * .5]; }
   if (A && p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k]) continue; const [si] = matNear(R, A.c, k, A.r); if (si >= 0) { p.fetch = k; return [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6]; } } return [A.c % R.S + rnd(), ((A.c / R.S) | 0) + rnd()]; }

@@ -56,7 +56,7 @@ function tribeSetup(R, o, x) {
   o.arms = o.temper === 'fierce' ? .5 : o.temper === 'proud' ? .35 : .2; o.leader = { id: 90000 + o.id * 100, sex: h(9) < .5 ? 'f' : 'm', age: 32 + Math.floor(h(8) * 25), health: 1 }; o.leader.name = personName(o.leader.id, R.seed); tribeGoods(R, o); }
 // ---------------------------------------------------------------- what they have, what they lack, what a thing is worth
 const TRADE_KINDS = ['flint', 'hide', 'bark', 'resin', 'clay', 'reed', 'bone', 'sinew', 'pole', 'seeds'].concat(Object.keys(FIBRE_PLANTS)), TRADE_FINDS = ['ochre', 'salt'];
-const WORTH = { stick: .08, pebble: .08, grass: .08, reed: .12, clay: .2, bark: .3, pole: .5, log: .6, flint: 1, hide: 2, sinew: .4, bone: .4, resin: .6, seeds: .3, charcoal: .5, copper: 6, 'f:ochre': 1.2, 'f:salt': 1.5 };
+const WORTH = { stick: .08, pebble: .08, grass: .08, reed: .12, clay: .2, bark: .3, birchbark: .3, pole: .5, log: .6, flint: 1, hide: 2, sinew: .4, bone: .4, resin: .6, seeds: .3, charcoal: .5, copper: 6, 'f:ochre': 1.2, 'f:salt': 1.5 };
 function worthOf(b, k) { if (WORTH[k] != null) return WORTH[k]; if (k.startsWith('food:')) return .5; const d = b.designs[k]; if (d) return 1.2 + Math.min(4, Object.values(d.props.caps || {}).reduce((a, v) => Math.max(a, v), 0) / 22); return .25; }
 function tribeWorth(b, o, k) { return worthOf(b, k) * (k.startsWith('food:') ? (o.fed < .75 ? 2.2 : .9) : o.lack && o.lack.includes(k) ? 1.8 : (o.have[k] || 0) >= 3 ? .5 : 1); }
 const tribeFinds = (R, at, k) => (R.srcs || []).some(s => SRC_KINDS[s.k].gives && SRC_KINDS[s.k].gives[k] && dist(R, s.idx, at) <= 9); // on their ground, whether your people have seen it or not
