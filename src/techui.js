@@ -455,10 +455,11 @@ function renderTech() {
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
     if (phone) $('tqHold').prepend(card); else strip.appendChild(card); });
-  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
-    const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
+  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const v = JSON.stringify(t.steps);
+    const go = () => { if (tqCur(R.band) !== t || JSON.stringify(t.steps) !== v) return; t.steps.push({ objs: tqCarry(ideal) }); Q.sel = t.steps.length - 1; tqEdited(t); };
+    if (ideal.log.some(r => r.born.length) && !tqAllSeenBefore(seen, t.steps.length)) tqPlay(t, ideal, null, go); else go(); }; /* what comes off is watched first, then it lies ready in the next picture */ if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
   // the heaps, things that came off in earlier pictures, and a puff of air
-  const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = [], triedN = tqTriedN(t); ideal.log.forEach((r, i) => { if (i < triedN) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once someone has really done it
+  const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach((r, i) => { if (tqAllSeenBefore(seen, i + 1)) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once it has been watched, or really done
   for (const k of tqShelf(b, t).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'arm') { g.translate(21, 21); g.scale(.3, .42); tqBody(g, { mat: 'arm', id: 'arm', shape: 'whole', mass: 99 }, 0, 0, 0); el.appendChild(c); el.title = 'somebody who is hurt holds out an arm'; }
     else if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); el.appendChild(c);
@@ -520,8 +521,10 @@ function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new A
 // the picture of an idea about something new, for the council
 // what has been watched since the method was last changed: results stay hidden until then, so nothing shows before it happens
 // (moments that somebody really did stay seen, also when more moments are drawn after them)
-function tqSeen(t) { const S = t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
-function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { t.seenV = v; t.seenS = []; } if (!t.seenS.includes(i)) t.seenS.push(i); }
+// moments watched before stay seen as long as they and those before them have not changed
+function tqSame(t, v) { let a = []; try { a = JSON.parse(v || '[]'); } catch (e) {} let n = 0; while (n < a.length && n < t.steps.length && JSON.stringify(a[n]) === JSON.stringify(t.steps[n])) n++; return n; }
+function tqSeen(t) { const m = tqSame(t, t.seenV), S = new Set((t.seenS || []).filter(i => i < m)); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
+function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { const m = tqSame(t, t.seenV); t.seenS = (t.seenS || []).filter(k => k < m); t.seenV = v; } if (!t.seenS.includes(i)) t.seenS.push(i); }
 const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
 function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
 // play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame

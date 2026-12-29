@@ -272,7 +272,7 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
 @media(max-width:900px){#mf,#pf{padding:0}#mf .mfbox,#pf .mfbox{height:100%;border-radius:0;border:0;padding:10px}#mfSave,#pfSave{grid-template-columns:1fr}.mflist{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 #tq .tqbox{position:absolute;inset:14px;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;color:#efe6d0}
 .tqtop{display:flex;align-items:center;gap:8px;padding:10px 12px;border-bottom:1px solid #2a352e}.tqlist{display:flex;gap:6px;flex-wrap:wrap}.tqm{position:relative;padding:3px;border-radius:10px;background:#1d2620;border:1px solid #34433a;min-width:52px;min-height:52px;font-size:24px;color:#a9a48f}.tqm.on{border-color:#f2a43a;background:#2b2416}.tqm.seen{box-shadow:0 0 0 2px #8fd07a inset}.tqm i{position:absolute;left:4px;bottom:1px;font-style:normal;font-size:9px;color:#f2a43a;letter-spacing:-1px}
-#tqIdea{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px 0}#tqIdea[hidden]{display:none}.idc{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:24px;background:#2b2117;border:1px solid #5b4529;max-width:100%;overflow-x:auto}.idc.on{border-color:#f2a43a}.idc canvas{flex:none}.idsay{flex:none;width:100%;box-sizing:border-box;background:#241c14;border-left:3px solid #d9b35c;border-radius:6px;padding:6px 12px;font-size:14px;line-height:1.45}.idsay p{margin:4px 0;color:#efe6d0}
+#tqIdea{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px 0}#tqIdea[hidden]{display:none}.idc{display:flex;align-items:center;gap:8px;padding:4px 10px 4px 5px;border-radius:24px;background:#2b2117;border:1px solid #5b4529;max-width:100%;overflow-x:auto}.idc.on{border-color:#f2a43a}.idc canvas{flex:none}.idask{margin:6px 0 2px;min-height:40px;padding:6px 14px;border-radius:20px;background:#3a2c1c;border:1px solid #f2a43a;color:#ffd98a;font:inherit;cursor:pointer}.idsay{flex:none;width:100%;box-sizing:border-box;background:#241c14;border-left:3px solid #d9b35c;border-radius:6px;padding:6px 12px;font-size:14px;line-height:1.45}.idsay p{margin:4px 0;color:#efe6d0}
 .tqmodes{display:flex;gap:4px}.tqmodes button{padding:3px 5px;min-height:42px}.tqmodes button.on{border-color:#f2a43a;background:#3a2c14}.tqp canvas.m-place{cursor:grab}.tqp canvas.m-erase{cursor:not-allowed}
 .tqgrp{position:relative}.tqgrp.many>button{position:relative}.tqgrp.many>button::after{content:'';position:absolute;right:3px;bottom:3px;border:3.5px solid transparent;border-right-color:#c9c3b0;border-bottom-color:#c9c3b0}.tqgrp.open>button{background:#2a352e}.tqfly{position:absolute;z-index:3;top:calc(100% + 8px);left:50%;transform:translateX(-50%);display:flex;gap:4px;padding:6px;background:#1d2620;border:1px solid #f2a43a;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
 .tqpart{display:contents}#tqHold,#tqMore{display:none}.tqpl img{display:block;pointer-events:none}
@@ -516,7 +516,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '59ae220eef2c';
+const BUILD = 'eb6a5f7152f5';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7039,7 +7039,24 @@ const I18N = {"fr":{
 "We throw the bones away, and there is fat in every one of them. I dropped a stone from the fire into the water, and the water jumped. Hot water could draw that fat out.": "Nous jetons les os, et il y a de la graisse dans chacun. J'ai laissé tomber une pierre du feu dans l'eau, et l'eau a bondi. L'eau chaude pourrait faire sortir cette graisse.",
 "But one stone cools down too soon, and a whole bone gives almost nothing. I have not found the right way yet.": "Mais une seule pierre refroidit trop vite, et un os entier ne donne presque rien. Je n'ai pas encore trouvé la bonne manière.",
 "Birch bark sweats black drops just before it burns, and they stick like nothing else.": "L'écorce de bouleau transpire des gouttes noires juste avant de brûler, et elles collent comme rien d'autre.",
-"But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.": "Mais ensuite la flamme les mange. L'écorce doit devenir très chaude sans jamais brûler, et je ne sais pas comment."
+"But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.": "Mais ensuite la flamme les mange. L'écorce doit devenir très chaude sans jamais brûler, et je ne sais pas comment.",
+"Something soft and wide, wound round the arm more than once, would hold it closed.": "Quelque chose de souple et de large, enroulé plus d'une fois autour du bras, le tiendrait fermé.",
+"What closes the cut of the pine is sticky. Have you tried to press some of that on the wound?": "Ce qui ferme la coupure du pin est collant. As-tu essayé d'en presser un peu sur la plaie ?",
+"A hide that lies in the water for long turns the water brown. The bark could lie in water too, for a long time.": "Une peau qui reste longtemps dans l'eau la rend brune. L'écorce pourrait aussi rester dans l'eau, très longtemps.",
+"Do it again, and then again. My feet were waiting for the second knock.": "Refais-le, et encore une fois. Mes pieds attendaient le deuxième coup.",
+"Do not hit it. Take a sharp flake, press it on one spot and turn it, for a long time.": "Ne le frappe pas. Prends un éclat tranchant, appuie-le sur un seul endroit et tourne-le, longtemps.",
+"A cord slides off what is smooth. Make a hole with a sharp flake that you press and turn, and tie the cord afterwards.": "Un cordon glisse sur ce qui est lisse. Fais un trou avec un éclat tranchant que tu appuies et que tu tournes, puis noue le cordon.",
+"The cord lies there already. Wind it round one end, and then round the other end, while the branch is still pressed down.": "La corde est déjà là. Enroule-la autour d'un bout, puis autour de l'autre, pendant que la branche est encore pressée vers le bas.",
+"A thread holds on to a hole. Put the sharp flake on the thick end of the splinter, press it down and turn it.": "Un fil tient dans un trou. Pose l'éclat tranchant sur le gros bout de l'esquille, appuie et tourne.",
+"Make a second basket and put it in the mouth of the first. Then tie the two together, so that the fish cannot push them apart.": "Fais un deuxième panier et mets-le dans la bouche du premier. Puis attache les deux ensemble, pour que les poissons ne les écartent pas.",
+"Heat many stones at once, and leave them in the fire for long. And break the bones first: the fat is inside.": "Chauffe plusieurs pierres à la fois, et laisse-les longtemps dans le feu. Et casse d'abord les os : la graisse est dedans.",
+"Under the ground nothing burns. Dig a hole for the bark, close it with clay, and make the fire on top.": "Sous la terre, rien ne brûle. Creuse un trou pour l'écorce, ferme-le avec de l'argile, et fais le feu dessus.",
+"My ochre leaves a line when I rub it on a hard stone. Rub yours, and look at the line.": "Mon ocre laisse un trait quand je le frotte sur une pierre dure. Frotte la tienne, et regarde le trait.",
+"We carry a wind inside us. Blow on the embers from close by.": "Nous portons un vent en nous. Souffle sur les braises, de tout près.",
+"A reed is empty inside. Lay one between your mouth and the fire.": "Un roseau est vide à l'intérieur. Mets-en un entre ta bouche et le feu.",
+"Leave something in it. Roll the clay round a stick, and pull the stick out at the end.": "Laisse quelque chose dedans. Roule l'argile autour d'un bâton, et retire le bâton à la fin.",
+"Tie the hide tightly round a hollow reed. Then the air has only one way out.": "Attache la peau bien serrée autour d'un roseau creux. Alors l'air n'a plus qu'une sortie.",
+"Ask the others for advice": "Demander conseil aux autres"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13563,7 +13580,24 @@ const I18N = {"fr":{
 "We throw the bones away, and there is fat in every one of them. I dropped a stone from the fire into the water, and the water jumped. Hot water could draw that fat out.": "We gooien de botten weg, en in elk bot zit vet. Ik liet een steen uit het vuur in het water vallen, en het water sprong op. Heet water zou dat vet eruit kunnen halen.",
 "But one stone cools down too soon, and a whole bone gives almost nothing. I have not found the right way yet.": "Maar één steen koelt te snel af, en een heel bot geeft bijna niets. Ik heb de juiste manier nog niet gevonden.",
 "Birch bark sweats black drops just before it burns, and they stick like nothing else.": "Berkenbast zweet zwarte druppels vlak voordat hij brandt, en die plakken als niets anders.",
-"But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.": "Maar dan eet de vlam ze op. De bast moet heel heet worden zonder ooit te branden, en ik weet niet hoe."
+"But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.": "Maar dan eet de vlam ze op. De bast moet heel heet worden zonder ooit te branden, en ik weet niet hoe.",
+"Something soft and wide, wound round the arm more than once, would hold it closed.": "Iets zachts en breeds, meer dan één keer om de arm gewonden, zou hem dicht houden.",
+"What closes the cut of the pine is sticky. Have you tried to press some of that on the wound?": "Wat de snee van de den sluit, is kleverig. Heb je al geprobeerd daar wat van op de wond te drukken?",
+"A hide that lies in the water for long turns the water brown. The bark could lie in water too, for a long time.": "Een huid die lang in het water ligt, maakt het water bruin. De schors kan ook in water liggen, heel lang.",
+"Do it again, and then again. My feet were waiting for the second knock.": "Doe het nog eens, en dan nog eens. Mijn voeten wachtten op de tweede klop.",
+"Do not hit it. Take a sharp flake, press it on one spot and turn it, for a long time.": "Sla er niet op. Neem een scherpe scherf, druk die op één plek en draai, een hele tijd.",
+"A cord slides off what is smooth. Make a hole with a sharp flake that you press and turn, and tie the cord afterwards.": "Een koord glijdt van iets glads. Maak een gat met een scherpe scherf die je drukt en draait, en knoop daarna het koord vast.",
+"The cord lies there already. Wind it round one end, and then round the other end, while the branch is still pressed down.": "Het koord ligt er al. Wind het om het ene uiteinde en dan om het andere, terwijl de tak nog omlaag gedrukt wordt.",
+"A thread holds on to a hole. Put the sharp flake on the thick end of the splinter, press it down and turn it.": "Een draad houdt vast in een gat. Zet de scherpe scherf op het dikke eind van de splinter, druk en draai.",
+"Make a second basket and put it in the mouth of the first. Then tie the two together, so that the fish cannot push them apart.": "Maak een tweede mand en steek die in de mond van de eerste. Bind ze dan aan elkaar, zodat de vissen ze niet uit elkaar duwen.",
+"Heat many stones at once, and leave them in the fire for long. And break the bones first: the fat is inside.": "Verhit veel stenen tegelijk en laat ze lang in het vuur. En breek eerst de botten: het vet zit binnenin.",
+"Under the ground nothing burns. Dig a hole for the bark, close it with clay, and make the fire on top.": "Onder de grond brandt niets. Graaf een gat voor de schors, sluit het met klei en maak het vuur erbovenop.",
+"My ochre leaves a line when I rub it on a hard stone. Rub yours, and look at the line.": "Mijn oker laat een streep na als ik ermee over een harde steen wrijf. Wrijf met de jouwe en kijk naar de streep.",
+"We carry a wind inside us. Blow on the embers from close by.": "Wij dragen zelf wind in ons. Blaas van dichtbij op de gloeiende kolen.",
+"A reed is empty inside. Lay one between your mouth and the fire.": "Een riet is hol vanbinnen. Leg er een tussen je mond en het vuur.",
+"Leave something in it. Roll the clay round a stick, and pull the stick out at the end.": "Laat er iets in zitten. Rol de klei om een stok en trek de stok er op het eind uit.",
+"Tie the hide tightly round a hollow reed. Then the air has only one way out.": "Bind de huid strak om een hol riet. Dan heeft de lucht maar één uitweg.",
+"Ask the others for advice": "De anderen om raad vragen"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -20674,6 +20708,8 @@ function tqTry(R, b, t, pid) {
   t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; t.tried = JSON.parse(JSON.stringify(t.steps)); return out;
 }
 // how many moments, from the first, are just as someone really tried them: only what came out of those is in the band's hands
+// what lies there when a method ends, laid out for the picture that comes next
+function tqCarry(out) { const l = out.log[out.log.length - 1]; return l ? l.end.filter(o => o.ref !== 'air' && !o.gone && !(l.post[o.ref] && l.post[o.ref].gone)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : []; }
 function tqTriedN(t) { const a = t.tried || []; let n = 0; while (n < t.steps.length && n < a.length && JSON.stringify(a[n]) === JSON.stringify(t.steps[n])) n++; return n; }
 // ---------------------------------------------------------------- makers repeat known methods; the fire-maker relights at dusk
 function tqKnowers(b, t) { return b.people.filter(p => p.age >= 12 && skillOf(p, 'tq:' + t.id) >= .15).sort((x, y) => skillOf(y, 'tq:' + t.id) - skillOf(x, 'tq:' + t.id)); }
@@ -20964,37 +21000,37 @@ function sgLook(R, b) { for (const t of b.techs || []) { if (t.sg || !t.who || !
 const sgSeen = (b, ...ks) => ks.some(k => matFound(b, k));
 const SIGN_WAYS = {
   bandage: { name: 'Stop the bleeding', by: ['heal', 'gather'], hurt: 1, fan: 'My brother bled for a whole day. I would have tried anything.', ready: b => sgSeen(b, 'bark', 'hide', 'grass'), doubt: ['It will stick to the wound.'],
-    pitch: 'When I press my hand on a cut, it stops bleeding.', gap: 'But I cannot sit there all night. Something else should do the pressing, and stay where it is when they move.' },
+    pitch: 'When I press my hand on a cut, it stops bleeding.', gap: 'But I cannot sit there all night. Something else should do the pressing, and stay where it is when they move.', tip: 'Something soft and wide, wound round the arm more than once, would hold it closed.' },
   poultice: { name: 'Close a cut like a tree does', by: ['heal', 'gather'], hurt: 1, fan: 'The trees do know how to heal.', ready: b => sgSeen(b, 'resin'), doubt: ['We are not trees.'],
-    pitch: 'When a pine is cut, it closes the cut by itself, and nothing rots under it. Our skin just stays open.', gap: 'I want to close this wound the way the pine does, but I have not found out how.' },
+    pitch: 'When a pine is cut, it closes the cut by itself, and nothing rots under it. Our skin just stays open.', gap: 'I want to close this wound the way the pine does, but I have not found out how.', tip: 'What closes the cut of the pine is sticky. Have you tried to press some of that on the wound?' },
   tea: { name: 'The bark that stills pain', by: ['heal', 'nature'], hurt: 1, fan: 'If it takes the pain away, let it be bitter.', ready: b => !!(b.finds.willow && b.finds.willow.n >= 1), doubt: ['Bitter things are poison.'],
-    pitch: 'I chewed this bark from the riverside, and my tooth went quiet.', gap: 'But the sick are too weak to chew, and the children spit it out. There must be an easier way to get what is in it.' },
+    pitch: 'I chewed this bark from the riverside, and my tooth went quiet.', gap: 'But the sick are too weak to chew, and the children spit it out. There must be an easier way to get what is in it.', tip: 'A hide that lies in the water for long turns the water brown. The bark could lie in water too, for a long time.' },
   rhythm: { name: 'The sound of two sticks', by: ['story', 'music'], fan: 'My feet moved before I knew it.', ready: (b, R) => b.fire.lit && b.fed > .85 && R.day > 12 * TICKS_PER_DAY, doubt: ['It will bring the wolves.'],
-    pitch: 'Last night one stick fell on another, and everyone looked up. There is something in that sound.', gap: 'But it was over at once. A single knock is only a noise. I want it to become something that we can all feel.' },
+    pitch: 'Last night one stick fell on another, and everyone looked up. There is something in that sound.', gap: 'But it was over at once. A single knock is only a noise. I want it to become something that we can all feel.', tip: 'Do it again, and then again. My feet were waiting for the second knock.' },
   bore: { name: 'A bone that sings', by: ['music', 'craft'], fan: 'It sounded like a bird that knows us.', ready: b => knows(b, 'rhythm') && sgSeen(b, 'bone') && sgSeen(b, 'flint'), doubt: ['It wails like a ghost.'],
-    pitch: 'The wind sang in a broken bone today. With a hole in its side, I could change the sound with my finger.', gap: 'But when I hit the bone, it splits. I need a way through it that does not break it.' },
+    pitch: 'The wind sang in a broken bone today. With a hole in its side, I could change the sound with my finger.', gap: 'But when I hit the bone, it splits. I need a way through it that does not break it.', tip: 'Do not hit it. Take a sharp flake, press it on one spot and turn it, for a long time.' },
   ornament: { name: 'A bone to wear', by: ['spirit', 'craft'], fan: 'Then a stranger can see from afar that I am one of you.', ready: b => sgSeen(b, 'bone') && !!hasCord(b), doubt: ['It is one more thing to carry.'],
-    pitch: 'I want to wear a piece of the first deer I killed, on a cord round my neck. We could all wear one, and know each other by it.', gap: 'But the bone slides off the cord. I have lost it twice already.' },
-  string: { name: 'The strength of a bent branch', by: ['hunt', 'craft'], fan: 'It threw a twig right over the fire. Did you see?', ready: b => sgSeen(b, 'pole', 'stick') && !!hasCord(b) && b.stats.hunted > 0, doubt: ['My father hunted with a spear, and we ate.'],
-    pitch: 'The deer hear me long before my spear can reach them. But a bent branch snaps back faster than my arm, and it could throw something light for us.', gap: 'I just cannot keep it bent. As soon as I let go, it is a straight branch again. Something has to hold both ends.' },
+    pitch: 'I want to wear a piece of the first deer I killed, on a cord round my neck. We could all wear one, and know each other by it.', gap: 'But the bone slides off the cord. I have lost it twice already.', tip: 'A cord slides off what is smooth. Make a hole with a sharp flake that you press and turn, and tie the cord afterwards.' },
+  string: { name: 'The strength of a bent branch', first: 1, /* the picture that its icon shows */ by: ['hunt', 'craft'], fan: 'It threw a twig right over the fire. Did you see?', ready: b => sgSeen(b, 'pole', 'stick') && !!hasCord(b) && b.stats.hunted > 0, doubt: ['My father hunted with a spear, and we ate.'],
+    pitch: 'The deer hear me long before my spear can reach them. But a bent branch snaps back faster than my arm, and it could throw something light for us.', gap: 'I just cannot keep it bent. As soon as I let go, it is a straight branch again. Something has to hold both ends.', tip: 'The cord lies there already. Wind it round one end, and then round the other end, while the branch is still pressed down.' },
   needle: { name: 'A splinter that pulls a thread', by: ['craft', 'gather'], fan: 'The wind comes in everywhere, under this hide.', ready: (b, R) => sgSeen(b, 'bone') && sgSeen(b, 'hide') && (!!hasCord(b) || sgSeen(b, 'sinew')) && coldWinters(R), doubt: ['You will only prick your fingers.'],
-    pitch: 'A good blow on a bone gives a long thin splinter. One of those could slip through a hide and pull a thread after it, and then the hide would stay closed round us.', gap: 'But the thread does not hold on to it. The splinter needs more work, and I do not know what kind.' },
+    pitch: 'A good blow on a bone gives a long thin splinter. One of those could slip through a hide and pull a thread after it, and then the hide would stay closed round us.', gap: 'But the thread does not hold on to it. The splinter needs more work, and I do not know what kind.', tip: 'A thread holds on to a hole. Put the sharp flake on the thick end of the splinter, press it down and turn it.' },
   fishtrap: { name: 'A basket that keeps the fish', by: ['fish', 'gather'], fan: 'Then the river works, and we sleep.', ready: (b, R) => knows(b, 'weave') && !!hasCord(b) && trWater(R, b), doubt: ['A fish is not that stupid.'],
-    pitch: 'A fish swam into my basket today, all by itself. A basket could catch fish while we sleep.', gap: 'But it turned round and was gone. Going in must be easy, and coming out must be hard, and one basket alone cannot do that.' },
+    pitch: 'A fish swam into my basket today, all by itself. A basket could catch fish while we sleep.', gap: 'But it turned round and was gone. Going in must be easy, and coming out must be hard, and one basket alone cannot do that.', tip: 'Make a second basket and put it in the mouth of the first. Then tie the two together, so that the fish cannot push them apart.' },
   fatBoil: { name: 'The fat inside the bones', by: ['gather', 'hunt'], fan: 'My tongue still remembers the last marrow.', ready: b => b.fire.lit && sgSeen(b, 'bone') && b.water !== false && b.stats.hunted > 0, doubt: ['The stones will burst and take an eye.'],
-    pitch: 'We throw the bones away, and there is fat in every one of them. I dropped a stone from the fire into the water, and the water jumped. Hot water could draw that fat out.', gap: 'But one stone cools down too soon, and a whole bone gives almost nothing. I have not found the right way yet.' },
+    pitch: 'We throw the bones away, and there is fat in every one of them. I dropped a stone from the fire into the water, and the water jumped. Hot water could draw that fat out.', gap: 'But one stone cools down too soon, and a whole bone gives almost nothing. I have not found the right way yet.', tip: 'Heat many stones at once, and leave them in the fire for long. And break the bones first: the fat is inside.' },
   tar: { name: 'Black drops from white bark', by: ['craft', 'nature'], fan: 'It is still on my thumb. It has been there for three days.', ready: b => b.fire.lit && sgSeen(b, 'birchbark'), doubt: ['Without air a fire dies.'],
-    pitch: 'Birch bark sweats black drops just before it burns, and they stick like nothing else.', gap: 'But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.' },
+    pitch: 'Birch bark sweats black drops just before it burns, and they stick like nothing else.', gap: 'But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.', tip: 'Under the ground nothing burns. Dig a hole for the bark, close it with clay, and make the fire on top.' },
   green: { name: 'The stone that leaves its colour', by: ['nature', 'gather'], fan: 'I have never seen a stone with the colour of leaves.', ready: b => !!(b.finds.malachite && b.finds.malachite.n >= 1), doubt: ['Stones are heavy enough already.'],
-    pitch: 'I carried this green stone all day, and the colour stayed on my hand. No other stone does that.', gap: 'I want to know what is in it. We should try it on other things and look closely.' },
+    pitch: 'I carried this green stone all day, and the colour stayed on my hand. No other stone does that.', gap: 'I want to know what is in it. We should try it on other things and look closely.', tip: 'My ochre leaves a line when I rub it on a hard stone. Rub yours, and look at the line.' },
   draft: { name: 'White embers', by: ['build'], fan: 'I saw it glow white. I had to step back.', ready: b => b.fire.lit && (sgSeen(b, 'clay') || !!(b.finds.malachite && b.finds.malachite.n >= 1)), doubt: ['Sparks will fly into the beds.'],
-    pitch: 'When the wind blows into the embers, they turn white, and I can hardly stand beside them.', gap: 'But the wind comes when it likes. We need our own.' },
+    pitch: 'When the wind blows into the embers, they turn white, and I can hardly stand beside them.', gap: 'But the wind comes when it likes. We need our own.', tip: 'We carry a wind inside us. Blow on the embers from close by.' },
   blowpipe: { name: 'All of the breath in one spot', by: ['build'], fan: 'Clever. I would keep my eyebrows.', ready: b => knows(b, 'draft') && sgSeen(b, 'reed'), doubt: ['I get dizzy from blowing.'],
-    pitch: 'My breath makes the embers hotter, but most of it goes past them. It should all land on one spot.', gap: 'Something between my mouth and the fire has to lead it there. I am still looking for the right thing.' },
+    pitch: 'My breath makes the embers hotter, but most of it goes past them. It should all land on one spot.', gap: 'Something between my mouth and the fire has to lead it there. I am still looking for the right thing.', tip: 'A reed is empty inside. Lay one between your mouth and the fire.' },
   tube: { name: 'A pipe that does not burn', by: ['build', 'craft'], fan: 'Clay does not burn. That is what we need.', ready: b => knows(b, 'draft') && sgSeen(b, 'clay'), doubt: ['It will crack.'],
-    pitch: 'A pipe of clay could lie right inside the fire. Clay does not burn.', gap: 'But when I push a hole into wet clay, it closes again behind my finger. I need something that keeps it open while I work.' },
+    pitch: 'A pipe of clay could lie right inside the fire. Clay does not burn.', gap: 'But when I push a hole into wet clay, it closes again behind my finger. I need something that keeps it open while I work.', tip: 'Leave something in it. Roll the clay round a stick, and pull the stick out at the end.' },
   bellows: { name: 'A bag that breathes', by: ['build', 'craft'], fan: 'A giant that never runs out of breath!', ready: b => (knows(b, 'tube') || knows(b, 'blowpipe')) && sgSeen(b, 'hide') && !!hasCord(b), doubt: ['That is a good hide you want to ruin.'],
-    pitch: 'We blow until we fall over. A hide holds more air than all of us together, and if we squeeze it, it breathes for us.', gap: 'But the air escapes on every side. It has to come out in one place only, and that part is not solved.' },
+    pitch: 'We blow until we fall over. A hide holds more air than all of us together, and if we squeeze it, it breathes for us.', gap: 'But the air escapes on every side. It has to come out in one place only, and that part is not solved.', tip: 'Tie the hide tightly round a hollow reed. Then the air has only one way out.' },
 };
 const sgKnows = (b, w) => w === 'green' ? !!(b.finds.malachite && b.finds.malachite.known) : knows(b, w);
 // who comes up with it: whoever has done that work longest, if it was long enough
@@ -21016,18 +21052,23 @@ function signStep(R, b) {
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
 const idO = (ref, x, y, a, more) => Object.assign({ ref, x, y, a: a || 0 }, more || {});
 const idS = (objs, ...gap) => { const s = { objs }; if (gap.length && !gap[0]) s.g = gap.slice(1); else if (gap.length) s.gap = { n: objs.length, at: gap }; return s; }; // gap: open places; they close as soon as anything has been added to the picture
-const idOpenGap = st => st.gap && Array.isArray(st.gap.at) && st.objs.length + (st.g || []).length <= st.gap.n ? st.gap.at : [];
+// with several open places, each closes when something is done near it
+const idLeft = (st, n) => n <= 0 ? st.gap.at : n >= st.gap.at.length ? [] : st.gap.at.filter(([x, y]) => !(st.g || []).some(q => q.pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 40)) && !st.objs.slice(st.gap.n).some(o => Math.hypot(o.x - x, o.y - y) < 40));
+const idOpenGap = st => st.gap && Array.isArray(st.gap.at) ? idLeft(st, Math.max(st.objs.length + (st.g || []).length - st.gap.n, st.gap.was && st.gap.was !== JSON.stringify(st.objs) ? 1 : 0)) : [];
+const idGo = (...at) => Object.assign(idS([], ...at), { go: [] }); // an open picture that goes on from the one before it; go, put: only these things, and where
+const idCord = b => { const k = ['sinew', 'bark'].find(k => b && tqHave(b, k) >= 5) || 'sinew'; return { objs: [40, 100, 160, 220, 270].map((x, i) => idO(k + (i ? '#' + (i + 1) : ''), x, 200)), g: [{ k: 'twist', pts: Array.from({ length: 25 }, (_, i) => [20 + Math.round(280 * i / 24), 200 + (i % 2 ? 8 : -8)]) }] }; };
 // the sketch that comes with each idea of SIGN_WAYS
 const ID_DRAW = {
   bandage: b => [idS([idO('arm', 160, 190)], [165, 180])],
   poultice: b => [idS([idO('arm', 160, 190)], [165, 180])],
   tea: b => [idS([idO('f:willow', 110, 196)], [200, 190])],
-  rhythm: b => [idS([idO('stick', 160, 202), idO('stick#2', 160, 130, 0, { mv: { dx: 0, dy: 66 } })]), idS([], [160, 150])],
+  rhythm: b => [idS([idO('stick', 160, 202), idO('stick#2', 160, 130, 0, { mv: { dx: 0, dy: 66 } })]), idGo([160, 120])],
   bore: b => [idS([idO('bone', 160, 200)], [160, 168])],
   ornament: b => [idS([idO('bone', 160, 200)], [160, 168])],
-  string: b => [idS([idO('pole', 160, 198, 0, { pr: { dx: 0, dy: 50 } })], [66, 180], [254, 180])],
-  needle: b => [idS([idO('bone', 160, 200), idO('pebble', 160, 110, 0, { mv: { dx: 0, dy: 78 } })]), idS([], [160, 150])],
-  fishtrap: b => [idS([idO('reed', 160, 180), idO('reed#2', 160, 188), idO('reed#3', 160, 196), idO('stick', 160, 203)], null, { k: 'weave', pts: [[130, 176], [190, 180], [130, 183], [190, 186], [130, 190], [190, 194], [130, 197], [190, 200], [130, 204]] }), idS([], [160, 150])],
+  string: b => [idCord(b), Object.assign(idS([idO('pole', 160, 198, 0, { pr: { dx: 0, dy: 50 } })], [66, 180], [254, 180]), { go: ['o:0'], put: { 'o:0': [160, 186] } })], // the cord they can already make lies ready
+  needle: b => [idS([idO('bone', 160, 200), idO('pebble', 160, 110, 0, { mv: { dx: 0, dy: 78 } })]), idS([idO('flint', 160, 188), idO('pebble', 190, 110, 0, { mv: { dx: 0, dy: 90 } })]),
+    Object.assign(idGo([141, 176]), { go: ['o:0', 'o:1'], put: { 'o:0': [160, 200], 'o:1': [250, 200] } })], // the splinter and a sharp flake
+  fishtrap: b => [idS([idO('reed', 160, 180), idO('reed#2', 160, 188), idO('reed#3', 160, 196), idO('stick', 160, 203)], null, { k: 'weave', pts: [[130, 176], [190, 180], [130, 183], [190, 186], [130, 190], [190, 194], [130, 197], [190, 200], [130, 204]] }), idGo([70, 190])],
   fatBoil: b => [idS([idO('fire', 90, 196), idO('pebble', 90, 180)]), idS([idO('water', 190, 200), idO('pebble', 190, 190), idO('bone', 245, 200)], [130, 185])],
   tar: b => [idS([idO('fire', 200, 196), idO('birchbark', 110, 200)], [155, 170])],
   green: b => [idS([idO('f:malachite', 160, 150)], [160, 192])],
@@ -21113,7 +21154,10 @@ function idOpen(R, b, k) { const r = idRec(b, k), W = idWay(k), have = idTech(b,
       if (e) { const d = k === 'feast' ? 34 : 70; steps = base.concat([idS(left, [e.x - d < 30 ? e.x + d : e.x - d, Math.min(190, e.y - (k === 'feast' ? 0 : 6))])]); } }
     if (!steps) steps = FIRE_IDEAS[idSaw(b).sparky ? 'hoof' : 'dust'].draw(b).concat([idS([], [160, 150])]); }
   else steps = (W.draw || ID_DRAW[k])(b);
-  return newTech(b, steps, { idea: k, seenBy: r.who, place: workPlace(R, b), touch: tqDay(R) }); }
+  // an open picture begins with all that lies there when the one before it ends, and what they did themselves counts as seen
+  const n = steps.findIndex(s => s.gap); if (n > 0) { const s = steps[n]; if (s.go) { const L = s.go.length ? null : tqCarry(tqSim(b, { steps: steps.slice(0, n), place: workPlace(R, b) }, { ideal: true })), have = s.objs; s.objs = have.concat(s.go.length ? s.go.map(ref => idO(ref, ...s.put[ref])) : L); delete s.go; delete s.put; s.gap.n = s.objs.length; s.gap.was = JSON.stringify(s.objs); } }
+  const seen = n > 0 ? { seenV: JSON.stringify(steps), seenS: steps.slice(0, n).map((_, i) => i) } : {};
+  return newTech(b, steps, { ...seen, idea: k, seenBy: r.who, place: workPlace(R, b), touch: tqDay(R) }); }
 function idAside(R, b, T) { const r = T.r; if (r.w) r.aside = R.day; const c = cTalk(b); if (c) c.done = 'aside'; }
 // ---------------------------------------------------------------- can we eat it?
 // Nobody knows which berries, mushrooms and barks are good. Somebody tries a little and the others watch: who eats it among the
@@ -27717,10 +27761,11 @@ function renderTech() {
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
     if (phone) $('tqHold').prepend(card); else strip.appendChild(card); });
-  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const last = ideal.log[ideal.log.length - 1];
-    const tn = tqTriedN(t); t.steps.push({ objs: last ? last.end.filter(o => o.ref !== 'air' && !o.gone && !(last.post[o.ref] && last.post[o.ref].gone) && (!o.ref.startsWith('o:') || tn >= t.steps.length)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : [] }); Q.sel = t.steps.length - 1; tqEdited(t); }; if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
+  const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const v = JSON.stringify(t.steps);
+    const go = () => { if (tqCur(R.band) !== t || JSON.stringify(t.steps) !== v) return; t.steps.push({ objs: tqCarry(ideal) }); Q.sel = t.steps.length - 1; tqEdited(t); };
+    if (ideal.log.some(r => r.born.length) && !tqAllSeenBefore(seen, t.steps.length)) tqPlay(t, ideal, null, go); else go(); }; /* what comes off is watched first, then it lies ready in the next picture */ if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
   // the heaps, things that came off in earlier pictures, and a puff of air
-  const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = [], triedN = tqTriedN(t); ideal.log.forEach((r, i) => { if (i < triedN) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once someone has really done it
+  const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach((r, i) => { if (tqAllSeenBefore(seen, i + 1)) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once it has been watched, or really done
   for (const k of tqShelf(b, t).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'arm') { g.translate(21, 21); g.scale(.3, .42); tqBody(g, { mat: 'arm', id: 'arm', shape: 'whole', mass: 99 }, 0, 0, 0); el.appendChild(c); el.title = 'somebody who is hurt holds out an arm'; }
     else if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); el.appendChild(c);
@@ -27782,8 +27827,10 @@ function clackSound() { try { const ac = window.__tqAC || (window.__tqAC = new A
 // the picture of an idea about something new, for the council
 // what has been watched since the method was last changed: results stay hidden until then, so nothing shows before it happens
 // (moments that somebody really did stay seen, also when more moments are drawn after them)
-function tqSeen(t) { const S = t.seenV === JSON.stringify(t.steps) ? new Set(t.seenS || []) : new Set(); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
-function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { t.seenV = v; t.seenS = []; } if (!t.seenS.includes(i)) t.seenS.push(i); }
+// moments watched before stay seen as long as they and those before them have not changed
+function tqSame(t, v) { let a = []; try { a = JSON.parse(v || '[]'); } catch (e) {} let n = 0; while (n < a.length && n < t.steps.length && JSON.stringify(a[n]) === JSON.stringify(t.steps[n])) n++; return n; }
+function tqSeen(t) { const m = tqSame(t, t.seenV), S = new Set((t.seenS || []).filter(i => i < m)); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
+function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { const m = tqSame(t, t.seenV); t.seenS = (t.seenS || []).filter(k => k < m); t.seenV = v; } if (!t.seenS.includes(i)) t.seenS.push(i); }
 const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
 function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
 // play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame
@@ -27840,17 +27887,20 @@ function idGap(g, x, y, r, ink) { g.save(); g.setLineDash([Math.max(3, r * .28),
   g.fillStyle = ink || '#ffd98a'; g.font = `bold ${Math.round(r * 1.15)}px Rubik, system-ui`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', x, y + r * .06); g.restore(); }
 // what the idea begins with, and a small question mark
 function idIcon(k, s) { const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = idWay(k); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'), u = s / 40; g.scale(dpr * u, dpr * u); g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(20, 20, 18, 0, 7); g.fill();
-  if (W.icon) tqResIcon(g, W.icon, 19, 19, 1.05); else { const o = ID_DRAW[k]()[0].objs[0], p = tqFresh(o.ref, true, () => .5); g.save(); g.beginPath(); g.arc(20, 20, 17, 0, 7); g.clip(); g.translate(19, p.mat === 'fire' ? 26 : 20); const w = Math.max(...tqShape(p).map(q => Math.hypot(q[0], q[1]))), z = Math.min(.8, 15 / w); g.scale(z, z); tqBody(g, p, 0, 0, w > 40 ? -.6 : 0); g.restore(); }
+  if (W.icon) tqResIcon(g, W.icon, 19, 19, 1.05); else { const o = ID_DRAW[k]()[W.first || 0].objs[0], p = tqFresh(o.ref, true, () => .5); g.save(); g.beginPath(); g.arc(20, 20, 17, 0, 7); g.clip(); g.translate(19, p.mat === 'fire' ? 26 : 20); const w = Math.max(...tqShape(p).map(q => Math.hypot(q[0], q[1]))), z = Math.min(.8, 15 / w); g.scale(z, z); tqBody(g, p, 0, 0, w > 40 ? -.6 : 0); g.restore(); }
   g.fillStyle = '#2b2117'; g.beginPath(); g.arc(32, 31, 8, 0, 7); g.fill(); g.fillStyle = '#ffd98a'; g.font = 'bold 12px Rubik, system-ui'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', 32, 31.5); return cv; }
 // over the bench: a face for every idea that lies here. A press lays its sketch out and says again, in their own words, how far they got
 function idBar(b) { let el = $('tqIdea'); if (!el) { el = document.createElement('div'); el.id = 'tqIdea'; $('tqStrip').before(el); } el.innerHTML = ''; const L = idBench(b), Q = ui.tq, cur = tqCur(b); el.hidden = !L.length; if (!L.length) return;
   for (const k of L) { const r = idRec(b, k), W = idWay(k), bt = document.createElement('button'), p = b.people.find(q => q.id === r.pid), here = cur && cur.idea === k, on = here && Q.idea === k; bt.className = 'idc' + (here ? ' on' : ''); bt.setAttribute('aria-expanded', !!on); bt.title = `${W.name}: an unfinished idea of ${r.who}`; bt.setAttribute('aria-label', bt.title);
     if (p) { const c = document.createElement('canvas'); c.width = c.height = 72; c.style.width = c.style.height = '36px'; drawFace(c, p); bt.appendChild(c); } bt.appendChild(idIcon(k, 36));
     bt.onclick = () => { if (here) { Q.idea = on ? null : k; return idBar(b); } Q.idea = k; Q.run = null; Q.sel = idGapStep(idTech(b, k)); Q.id = idTech(b, k).id; tqTidy(b, Q.id); renderTech(); }; el.appendChild(bt); }
-  if (cur && cur.idea && cur.idea === Q.idea && L.includes(Q.idea)) { const d = document.createElement('div'); d.className = 'idsay'; d.innerHTML = idSaid(b, Q.idea).map(s => `<p>${esc(s)}</p>`).join(''); el.appendChild(d); } }
+  if (cur && cur.idea && cur.idea === Q.idea && L.includes(Q.idea)) { const d = document.createElement('div'); d.className = 'idsay'; const r = idRec(b, Q.idea), tip = idWay(Q.idea).tip; d.innerHTML = idSaid(b, Q.idea).map(s => `<p>${esc(s)}</p>`).join('') + (r.tip ? `<p><b>${esc(r.tip)}:</b> <span>${esc(tip)}</span></p>` : '');
+    if (tip && !r.tip) { const a = document.createElement('button'); a.className = 'idask'; a.textContent = 'Ask the others for advice'; a.onclick = () => { const L = b.people.filter(p => p.age >= 14 && p.id !== r.pid); if (!L.length) return; r.tip = nameOf(R, L[Math.floor(hash2(r.pid, tip.length, R.seed) * L.length) % L.length]); idBar(b); }; d.appendChild(a); } el.appendChild(d); } }
 const idGapStep = t => Math.max(0, t.steps.findIndex(s => idOpenGap(s).length));
 function idToBench(b, k) { const fresh = !idTech(b, k), t = idOpen(R, b, k); if (fresh && t.steps.length === 1) for (const o of t.steps[0].objs) tqSettleIn(t, 0, null, o);
-  closeLab(); openTech(t.id); ui.tq.idea = k; ui.tq.sel = idGapStep(t); renderTech(); }
+  closeLab(); openTech(t.id); const Q = ui.tq, n = idGapStep(t); Q.idea = k; Q.sel = fresh ? 0 : n; renderTech(); if (!fresh || !n) return;
+  // first they show what they did themselves, then the open picture goes on from there
+  const v = JSON.stringify(t.steps), ok = () => tqCur(b) === t && JSON.stringify(t.steps) === v, show = i => { if (!ok()) return; Q.sel = i; renderTech(); if (i < n) tqPlay(t, tqSim(b, t, { ideal: true }), i, () => { if (Q.sel === i) show(i + 1); }); }; show(0); }
 function idBoxHtml(b) { return idBench(b).filter(k => FIRE_IDEAS[k]).map(k => `<p class="try"><b>${esc(FIRE_IDEAS[k].name)}</b> <span>${esc(FIRE_IDEAS[k].gap)}</span> <a href="#" data-tq="${idTech(b, k).id}">Go on at the bench</a></p>`).join(''); }
 if (window.__game) Object.assign(window.__game, { FIRE_IDEAS, SIGN_WAYS, ID_DRAW, idStep, idTry, idFire, idBench, idOpen, idToBench, idGapStep, signStep, sgKnows, cTopics: (...a) => cTopics(...a), cRaise: (...a) => cRaise(...a) }); // for tests
 // ------------------------------------------------------------- drawing a pot or a basket, and how it looks everywhere
@@ -30293,10 +30343,10 @@ function sgInit() {
   sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
 // PREVIEW ONLY, never merge: three masters with unfinished ideas are waiting, and the council opens by itself
-{ const go = () => { if (!R || !R.band || R.demoIdeas || !$('intro').hidden) return; const b = R.band; if (b.gone) return; R.demoIdeas = 1; if (R.day > 3) return;
+{ const go = () => { if (!R || !R.band || R.demoIdeas === 2 || !$('intro').hidden) return; const b = R.band; if (b.gone) return; const old = R.demoIdeas === 1; R.demoIdeas = 2; if (R.day > 3 && !old) return; if (old) { b.techs = (b.techs || []).filter(t => t.who || !SIGN_WAYS[t.idea]); if (ui.tq) ui.tq.id = null; }
   tqInit(b); for (const [k, n] of [['bone', 20], ['flint', 20], ['pebble', 20], ['stick', 40], ['pole', 10], ['sinew', 40], ['bark', 20], ['hide', 20], ['grass', 40], ['reed', 20], ['clay', 20]]) { b.mats[k] = 3; addItem(b, k, n); } b.miles = Object.assign(b.miles || {}, { tool: 0, fire: 0 }); b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 9);
   const P = b.people.filter(p => p.age >= 14), put = (w, d, p) => { (p.enl = p.enl || {})[d] = 1; (p.xp = p.xp || {})[d] = Math.max(p.xp[d] || 0, 130); return { w, who: nameOf(R, p), pid: p.id, day: R.day }; };
-  b.signIdeas = [put('string', 'hunt', P[0]), put('needle', 'craft', P[1 % P.length]), put('rhythm', 'story', P[2 % P.length])]; b.metDay = R.day; b.tries = Math.max(b.tries || 0, 3);
+  b.signIdeas = old ? (b.signIdeas || []).filter(x => sgKnows(b, x.w)) : []; b.signIdeas = [put('string', 'hunt', P[0]), put('needle', 'craft', P[1 % P.length]), put('rhythm', 'story', P[2 % P.length])]; b.metDay = R.day; b.tries = Math.max(b.tries || 0, 3);
   ui.dirty = true; centerOn(b.camp); setTimeout(() => { $('toast').style.display = 'none'; openLab(); let n = 0; const h = setInterval(() => { $('dusk').classList.remove('on'); if (++n > 15) clearInterval(h); }, 100); }, 600); };
   setInterval(go, 400); }
 
