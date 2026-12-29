@@ -10,12 +10,13 @@ const RAW = {
   flint:  { name: 'Flint nodule', cls: 'stone', len: .12, mass: .8, hard: 7, tough: .4, knap: .95, C: 0, note: 'Breaks in shells with razor edges.' },
   grass:  { name: 'Dry grass', cls: 'fiber', len: .6, mass: .1, hard: 0, tough: .2, cord: .25, tinder: .9, C: .00004, note: 'Weak fibre. Catches a spark easily.' },
   bark:   { name: 'Bark strips', cls: 'fiber', len: 1, mass: .2, hard: 1, tough: .5, cord: .6, tinder: .5, cover: .5, C: .0001, note: 'Inner bark (bast) twists into strong cord.' },
+  birchbark: { name: 'Birch bark', cls: 'fiber', len: .6, mass: .15, hard: 1, tough: .5, cord: .2, weave: .5, tinder: .8, cover: .6, C: .0001, note: 'White and oily. Burns even when it is damp.' },
   reed:   { name: 'Reeds', cls: 'reed', len: 1.5, mass: .1, hard: 1, tough: .3, cord: .15, weave: .8, cover: .6, C: .00004, note: 'Hollow stems for weaving.' },
   clay:   { name: 'Wet clay', cls: 'clay', len: .2, mass: 2, hard: 1, tough: .1, C: 0, note: 'Plastic when wet. Fire changes it.' },
   resin:  { name: 'Pine resin', cls: 'resin', len: 0, mass: .1, hard: 0, tough: 0, glue: .7, tinder: .8, C: .00008, note: 'Sticky. Melts in fire into glue.' },
   hide:   { name: 'Raw hide', cls: 'hide', len: 1.2, mass: 3, hard: 1, tough: .8, cover: .5, C: .0006, note: 'From game. Rots unless scraped.' },
   sinew:  { name: 'Sinew', cls: 'fiber', len: .5, mass: .05, hard: 0, tough: .9, cord: .9, C: .00003, note: 'Tendon. Dries into very strong binding.' },
-  bone:   { name: 'Bone', cls: 'bone', len: .3, mass: .3, hard: 5, tough: .6, C: .00005, note: 'Hard and grindable.' },
+  bone:   { name: 'Bone', cls: 'bone', len: .3, mass: .3, hard: 5, tough: .6, C: .0002, note: 'Hard and grindable. There is fat inside.' },
   charcoal: { name: 'Charcoal', cls: 'charcoal', len: .1, mass: .2, hard: 1, tough: .1, tinder: .4, C: .002, note: 'Wood charred with little air. Burns far hotter than wood, without smoke.' },
   copper: { name: 'Copper', cls: 'metal', len: .12, mass: .5, hard: 3.5, tough: .95, C: 0, note: 'Soft red metal. Hammered cold it grows harder and holds an edge.' },
   seeds:  { name: 'Wild grass seed', cls: 'seed', len: 0, mass: .5, hard: 0, tough: 0, C: .0002, note: 'Edible. Some might grow if put in the ground.' },
@@ -48,7 +49,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Dragging loads',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Dragging loads', trap: 'Catching fish by itself',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);
@@ -173,7 +174,7 @@ function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
 function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
-  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0, shot: 0, sew: 0, wear: 0, haul: 0 };
+  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0, shot: 0, sew: 0, wear: 0, haul: 0, trap: 0 };
   const src = {};
   // an object only counts for a use the band has thought of (see USES in mind.js)
   const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);

@@ -583,7 +583,8 @@
    "wonder": [
     "hunger"
    ],
-   "pillar": "food"
+   "pillar": "food",
+   "game": "ins:fatBoil"
   },
   {
    "id": "heat_treated_flint",
@@ -889,11 +890,12 @@
    "needs": "Basket or stakes in a river",
    "unlocks": "Steady fish at one place",
    "basis": "Mesolithic weirs",
-   "status": "new",
+   "status": "in",
    "wonder": [
     "hunger"
    ],
-   "pillar": "food"
+   "pillar": "food",
+   "game": "ins:fishtrap"
   },
   {
    "id": "nets",
