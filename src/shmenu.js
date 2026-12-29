@@ -8,7 +8,7 @@ const smRedos = d => SM.redo.get(d) || [];
 function shUndo(d) { if (!d || !(d.hist || []).length) return; const L = smRedos(d); L.push(smState(d)); SM.redo.set(d, L); svUndo(d); renderShelter(); }
 function shRedo(d) { const L = d ? smRedos(d) : []; if (!L.length) return; (d.hist = d.hist || []).push(smState(d)); d.hist.push(L.pop()); svUndo(d); renderShelter(); }
 // after a change: covers follow the areas they lay on
-function shChanged(d, was) { was = was || (d.hist && d.hist.length && JSON.parse(d.hist[d.hist.length - 1]).parts); if (was) shCarry(shParted(was, d.parts, R.band.caps), d.cov, d.base && d.base.cov); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); }
+function shChanged(d, was) { was = was || (d.hist && d.hist.length && JSON.parse(d.hist[d.hist.length - 1]).parts); shLean(d, R.band.caps); if (was) shCarry(shParted(was, d.parts, R.band.caps), d.cov, d.base && d.base.cov); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); }
 // ---- what lies under the point: { p } a piece, { f } an area, { i } a thing on the floor, or {} the ground
 function smAt(d, S, F, px, py) { const G = svGround(F, px, py), i = !G ? -1 : (d.fits || []).findIndex(f => Math.hypot(f.x - G[0], f.y - G[1]) < .35), f0 = shCurFaces().length ? svFaceAt(F, px, py) : null, f = f0 && shInPoly([px, py], f0.pts.map(F.P)) ? f0 : null, thick = f && (d.cov[f.key] || []).length > 0, open = ['pole', 'log', 'part', 'move', 'tie', 'hoop'].includes(S.mode);
   if (i >= 0 && (S.mode === 'fit' || !thick)) return { i }; if (S.mode === 'cover' && f) return { f };
