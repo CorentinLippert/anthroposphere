@@ -8,18 +8,23 @@
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
 const idO = (ref, x, y, a, more) => Object.assign({ ref, x, y, a: a || 0 }, more || {});
 const idS = (objs, ...gap) => { const s = { objs }; if (gap.length && !gap[0]) s.g = gap.slice(1); else if (gap.length) s.gap = { n: objs.length, at: gap }; return s; }; // gap: open places; they close as soon as anything has been added to the picture
-const idOpenGap = st => st.gap && Array.isArray(st.gap.at) && st.objs.length + (st.g || []).length <= st.gap.n ? st.gap.at : [];
+// with several open places, each closes when something is done near it
+const idLeft = (st, n) => n <= 0 ? st.gap.at : n >= st.gap.at.length ? [] : st.gap.at.filter(([x, y]) => !(st.g || []).some(q => q.pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 40)) && !st.objs.slice(st.gap.n).some(o => Math.hypot(o.x - x, o.y - y) < 40));
+const idOpenGap = st => st.gap && Array.isArray(st.gap.at) ? idLeft(st, st.objs.length + (st.g || []).length - st.gap.n) : [];
+const idGo = (...at) => Object.assign(idS([], ...at), { go: [] }); // an open picture that goes on from the one before it; go, put: only these things, and where
+const idCord = b => { const k = ['sinew', 'bark'].find(k => tqHave(b, k) >= 5) || 'sinew'; return { objs: [40, 100, 160, 220, 270].map((x, i) => idO(k + (i ? '#' + (i + 1) : ''), x, 200)), g: [{ k: 'twist', pts: Array.from({ length: 25 }, (_, i) => [20 + Math.round(280 * i / 24), 200 + (i % 2 ? 8 : -8)]) }] }; };
 // the sketch that comes with each idea of SIGN_WAYS
 const ID_DRAW = {
   bandage: b => [idS([idO('arm', 160, 190)], [165, 180])],
   poultice: b => [idS([idO('arm', 160, 190)], [165, 180])],
   tea: b => [idS([idO('f:willow', 110, 196)], [200, 190])],
-  rhythm: b => [idS([idO('stick', 160, 202), idO('stick#2', 160, 130, 0, { mv: { dx: 0, dy: 66 } })]), idS([], [160, 150])],
+  rhythm: b => [idS([idO('stick', 160, 202), idO('stick#2', 160, 130, 0, { mv: { dx: 0, dy: 66 } })]), idGo([160, 120])],
   bore: b => [idS([idO('bone', 160, 200)], [160, 168])],
   ornament: b => [idS([idO('bone', 160, 200)], [160, 168])],
-  string: b => [idS([idO('pole', 160, 198, 0, { pr: { dx: 0, dy: 50 } })], [66, 180], [254, 180])],
-  needle: b => [idS([idO('bone', 160, 200), idO('pebble', 160, 110, 0, { mv: { dx: 0, dy: 78 } })]), idS([], [160, 150])],
-  fishtrap: b => [idS([idO('reed', 160, 180), idO('reed#2', 160, 188), idO('reed#3', 160, 196), idO('stick', 160, 203)], null, { k: 'weave', pts: [[130, 176], [190, 180], [130, 183], [190, 186], [130, 190], [190, 194], [130, 197], [190, 200], [130, 204]] }), idS([], [160, 150])],
+  string: b => [idCord(b), Object.assign(idS([idO('pole', 160, 198, 0, { pr: { dx: 0, dy: 50 } })], [66, 180], [254, 180]), { go: ['o:0'], put: { 'o:0': [160, 186] } })], // the cord they can already make lies ready
+  needle: b => [idS([idO('bone', 160, 200), idO('pebble', 160, 110, 0, { mv: { dx: 0, dy: 78 } })]), idS([idO('flint', 160, 188), idO('pebble', 190, 110, 0, { mv: { dx: 0, dy: 90 } })]),
+    Object.assign(idGo([141, 176]), { go: ['o:0', 'o:1'], put: { 'o:0': [160, 200], 'o:1': [250, 200] } })], // the splinter and a sharp flake
+  fishtrap: b => [idS([idO('reed', 160, 180), idO('reed#2', 160, 188), idO('reed#3', 160, 196), idO('stick', 160, 203)], null, { k: 'weave', pts: [[130, 176], [190, 180], [130, 183], [190, 186], [130, 190], [190, 194], [130, 197], [190, 200], [130, 204]] }), idGo([70, 190])],
   fatBoil: b => [idS([idO('fire', 90, 196), idO('pebble', 90, 180)]), idS([idO('water', 190, 200), idO('pebble', 190, 190), idO('bone', 245, 200)], [130, 185])],
   tar: b => [idS([idO('fire', 200, 196), idO('birchbark', 110, 200)], [155, 170])],
   green: b => [idS([idO('f:malachite', 160, 150)], [160, 192])],
@@ -105,5 +110,8 @@ function idOpen(R, b, k) { const r = idRec(b, k), W = idWay(k), have = idTech(b,
       if (e) { const d = k === 'feast' ? 34 : 70; steps = base.concat([idS(left, [e.x - d < 30 ? e.x + d : e.x - d, Math.min(190, e.y - (k === 'feast' ? 0 : 6))])]); } }
     if (!steps) steps = FIRE_IDEAS[idSaw(b).sparky ? 'hoof' : 'dust'].draw(b).concat([idS([], [160, 150])]); }
   else steps = (W.draw || ID_DRAW[k])(b);
-  return newTech(b, steps, { idea: k, seenBy: r.who, place: workPlace(R, b), touch: tqDay(R) }); }
+  // an open picture begins with all that lies there when the one before it ends, and what they did themselves counts as seen
+  const n = steps.findIndex(s => s.gap); if (n > 0) { const s = steps[n]; if (s.go) { const L = s.go.length ? null : tqCarry(tqSim(b, { steps: steps.slice(0, n), place: workPlace(R, b) }, { ideal: true })), have = s.objs; s.objs = have.concat(s.go.length ? s.go.map(ref => idO(ref, ...s.put[ref])) : L); delete s.go; delete s.put; s.gap.n = s.objs.length; } }
+  const seen = n > 0 ? { seenV: JSON.stringify(steps), seenS: steps.slice(0, n).map((_, i) => i) } : {};
+  return newTech(b, steps, { ...seen, idea: k, seenBy: r.who, place: workPlace(R, b), touch: tqDay(R) }); }
 function idAside(R, b, T) { const r = T.r; if (r.w) r.aside = R.day; const c = cTalk(b); if (c) c.done = 'aside'; }

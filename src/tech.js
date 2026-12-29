@@ -597,6 +597,8 @@ function tqTry(R, b, t, pid) {
   t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; t.tried = JSON.parse(JSON.stringify(t.steps)); return out;
 }
 // how many moments, from the first, are just as someone really tried them: only what came out of those is in the band's hands
+// what lies there when a method ends, laid out for the picture that comes next
+function tqCarry(out) { const l = out.log[out.log.length - 1]; return l ? l.end.filter(o => o.ref !== 'air' && !o.gone && !(l.post[o.ref] && l.post[o.ref].gone)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : []; }
 function tqTriedN(t) { const a = t.tried || []; let n = 0; while (n < t.steps.length && n < a.length && JSON.stringify(a[n]) === JSON.stringify(t.steps[n])) n++; return n; }
 // ---------------------------------------------------------------- makers repeat known methods; the fire-maker relights at dusk
 function tqKnowers(b, t) { return b.people.filter(p => p.age >= 12 && skillOf(p, 'tq:' + t.id) >= .15).sort((x, y) => skillOf(y, 'tq:' + t.id) - skillOf(x, 'tq:' + t.id)); }
