@@ -71,7 +71,7 @@ function stampTree(g, sp, age, vr, px, py, z, sc) { const L = TREE_LOOK[sp] || T
 // ------------------------------------------------------------- a tile's stand
 // everything that stands or lies on a tile, back to front: { q, s, sp, st, u, v, h } for the trees, { bush } for the undergrowth
 function standOf(i, bio, spot, clear) {
-  const x = i % R.S, y = (i / R.S) | 0, T = R.tr, out = [], room = spot ? .5 : 1, dry = byWater(i), wall = R.tall && cliffAt(R, i) > .1, add = o => { if (!(dry && wetSpot(x + o.u, y + o.v, 0)) && !(wall && wallSpot(x + o.u, y + o.v))) out.push(o); }; // no trunk stands in the river or on a rock wall
+  const x = i % R.S, y = (i / R.S) | 0, T = R.tr, out = [], room = spot ? .5 : 1, dry = byWater(i), wall = nearWall(i), add = o => { if (!(dry && wetSpot(x + o.u, y + o.v, 0)) && !(wall && wallSpot(x + o.u, y + o.v))) out.push(o); }; // no trunk stands in the river or on a rock wall
   if (T) for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = T.st[q]; if (!st) continue; const [u, v] = treeUV(R, i, s); add({ q, s, st, sp: treeKind(R, q), u: u * room, v: v * room, h: treeH(R, q) }); }
   if (spot && out.length > 4) { out.sort((a, b) => b.h - a.h); out.length = 4; } // room for what the spot offers
   // hazel and elder under the trees, most where the wood is half open, few where it is dry

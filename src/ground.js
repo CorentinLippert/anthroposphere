@@ -2,7 +2,7 @@
 // soils melt into each other, slopes are lit softly, shores curve and rivers wind between banks and gravel.
 // The simulation keeps its tiles; this only paints. Without WebGL2 the older drawing in ui2b.js is used.
 const GND = { gl: null, off: false, seed: -1 }, RIV_K = 12; // RIV_K: river cells along one tile
-const vShown = e => Math.max(.015, e - .12 + Math.pow(Math.max(0, e - .8), 1.3) * 2.2); // as in vertexHeights
+const vShown = e => Math.max(.015, R.tall ? (Math.min(e, 1.3) - .12) * (R.hs || .85) + Math.max(0, e - 1.3) * .7 : e - .12 + Math.pow(Math.max(0, e - .8), 1.3) * 2.2); // the height a place is drawn at. Low hills are drawn steeper; in mountains the scale is that of the trees, so a rock wall is a little higher than a grown tree
 const gNoise = (u, v, k, o) => fbm(u + 40, v + 40, 900 + k, o) - .5;
 const overWall = i => { const d = R.down[i]; return !!R.tall && d >= 0 && R.elev[i] - R.elev[d] > CLIFF * .8; }; // here the water falls
 // every watercourse as a winding line of close points, in tiles: place, direction, distance run, half width, how hard it bends
@@ -18,7 +18,7 @@ function riverLines() {
     const M = Q.map((q, k) => { const a = Q[Math.max(0, k - 4)], b = Q[Math.min(Q.length - 1, k + 4)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; if (k) s += Math.hypot(q[0] - Q[k - 1][0], q[1] - Q[k - 1][1]);
       const o = (gNoise(s * .42, id * 7.3, 20, 2) * 1.5 + gNoise(s * 1.3, id * 3.1, 21, 2) * .4) * clamp(q[2] * 3, .35, 1) * Math.min(1, s / 1.2, (Q.length - 1 - k) * .06) * (1 - .9 * q[3]); let x = q[0] - (b[1] - a[1]) / l * o, y = q[1] + (b[0] - a[0]) / l * o;
       for (const [cx, cy] of caves) { const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy) || 1e-6, need = q[2] * .75 + .8; if (d < need) { x = cx + dx / d * need; y = cy + dy / d * need; } } // the river bends round the ground before a cave
-      if (WALL.k && !q[3]) for (let n = 0; n < 8; n++) { const e = q[2] * .6 + .12, gx = (groundH(x + e, y) - groundH(x - e, y)) / e / 2, gy = (groundH(x, y + e) - groundH(x, y - e)) / e / 2, l = Math.hypot(gx, gy); if (l < .55) break; x -= gx / l * .07; y -= gy / l * .07; } // and keeps off the foot of a rock wall
+      if (WALL.k && !q[3]) for (let n = 0; n < 14; n++) { const e = q[2] * .62 + .2, gx = (groundH(x + e, y) - groundH(x - e, y)) / e / 2, gy = (groundH(x, y + e) - groundH(x, y - e)) / e / 2, l = Math.hypot(gx, gy); if (l < .32) break; x -= gx / l * .07; y -= gy / l * .07; } // and keeps off the foot of a rock wall
       return [x, y, s, q[2]]; });
     const L = M.map((m, k) => { const a = M[Math.max(0, k - 6)], b = M[Math.min(M.length - 1, k + 6)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, tx = (b[0] - a[0]) / l, ty = (b[1] - a[1]) / l;
       return { x: m[0], y: m[1], tx, ty, s: m[2], hw: Math.max(.032, m[3] * .43 * (1 + gNoise(m[2] * .8, id * 5.7, 22, 2) * 1.3)), bend: clamp(((m[1] - (a[1] + b[1]) / 2) * tx - (m[0] - (a[0] + b[0]) / 2) * ty) * 9, -1, 1), big: m[3] > .14, fall: Q[k][3] > 0 }; });
@@ -67,6 +67,8 @@ vec4 river(vec2 p) { vec2 q = p * ${RIV_K}. - .5; ivec2 a = ivec2(floor(q)), m =
   float lo = min(min(A.x, B.x), min(C.x, D.x)), hi = max(max(A.x, B.x), max(C.x, D.x)), la = min(min(A.z, B.z), min(C.z, D.z)), ha = max(max(A.z, B.z), max(C.z, D.z));
   if (hi - lo > .4 || ha - la > .8 || abs(A.w - D.w) > 5. || abs(B.w - C.w) > 5.) return t.x < .5 ? (t.y < .5 ? A : C) : (t.y < .5 ? B : D); // between two streams: no blending
   return mix(mix(A, B, t.x), mix(C, D, t.x), t.y); }
+vec2 blocks(vec2 p, int s) { float r = floor(p.y), x = p.x + hsh(ivec2(int(r), 3), s) * 7. , c = floor(x); vec2 f = vec2(fract(x), fract(p.y)); float w = .35 + .5 * hsh(ivec2(int(c), int(r)), s + 1); // tone of the block, and how close to its joints
+  float side = f.x < w ? min(f.x, w - f.x) : min(f.x - w, 1. - f.x); return vec2(hsh(ivec2(int(c) * 2 + (f.x < w ? 0 : 1), int(r)), s + 1), min(smoothstep(0., .07, side), smoothstep(0., .22, f.y)) * (.8 + .2 * f.y)); }
 #define K(a, b, x) clamp(((x) - (a)) / ((b) - (a)), 0., 1.)
 const vec3 ICE = vec3(214., 230., 238.);
 // a bog: above 0 is open water (bogPool in bog.js works out the same)
@@ -97,11 +99,12 @@ void main() {
     float sand = arid * K(30., 75., c.r - c.b) * K(0., 16., c.r - c.g); if (sand > 0.) { float rp = sin((u.x * .8 + u.y * .35 + nz(u * .7, 60, 2) * 1.8) * 17.); c *= 1. + rp * .05 * sand * K(16., 40., z) * K(-.1, .15, nz(u * .22, 61, 2)); } // the wind draws ripples in the sand
     float l = tanh((-sl.x * 16. - sl.y * 6.) * 1.25) * .27; c *= 1. + l * (l < 0. ? vec3(1.1, 1., .82) : vec3(1.05, 1., .85));
     c *= 1. + (nz(u * 6., 11, 2) * .17 + nz(u * 23., 12, 2) * .1 * K(30., 70., z)) * det;
-    float gl = length(hg.yz), wall = K(.9, 1.9, gl + nz(u * 4., 70, 2) * .5); vec3 rock = vec3(0.); // a wall of rock: layers of stone, cracks, and green on the ledges
-    if (gl > .5) { float al = u.x - u.y, hh = hg.x, tint = hsh(ivec2(3, 9), 71); vec3 A = mix(mix(vec3(150., 142., 130.), vec3(172., 146., 112.), tint), vec3(196., 128., 84.), arid), B = mix(mix(vec3(92., 88., 86.), vec3(112., 92., 74.), tint), vec3(140., 78., 52.), arid);
+    float gl = length(hg.yz), wall = K(.66, .84, gl + nz(u * 5., 70, 3) * .5); vec3 rock = vec3(0.); // a wall of rock: layers of stone, cracks, and green on the ledges
+    if (gl > .35) { float al = u.x - u.y, hh = hg.x, tint = hsh(ivec2(3, 9), 71); vec3 A = mix(mix(vec3(178., 170., 156.), vec3(192., 168., 134.), tint), vec3(214., 150., 104.), arid), B = mix(mix(vec3(128., 122., 114.), vec3(142., 122., 100.), tint), vec3(168., 100., 68.), arid);
       float wv = nz(vec2(al * .5, hh * .8), 72, 2) * .5, lay = nz(vec2(al * .22, (hh + wv * .5) * 5.5), 73, 3), thin = nz(vec2(al * .8, (hh + wv * .3) * 26.), 74, 2), cr = nz(vec2(al * 2.6 + wv * 3., hh * 2.6), 75, 4), fine = nz(vec2(al * 22., hh * 16.), 76, 2);
-      rock = mix(B, A, K(-.2, .17, lay + cr * .5)); rock *= 1. + thin * .34 + fine * .22 * det; rock *= 1. - .34 * K(.12, .3, -cr); rock = mix(rock, vec3(206., 196., 176.), K(.14, .3, cr + lay * .5) * .35);
-      vec3 nn = normalize(vec3(-hg.yz, 1.5)); rock *= .62 + .66 * max(0., dot(nn, normalize(vec3(-.5, .62, .5))));
+      float jx = nz(vec2(al * 1.7, hh * 3.1), 85, 3), jy = nz(vec2(al * 1.1, hh * 1.3), 86, 3); vec2 b1 = blocks(vec2(al * 1.1 + jx * 1.1, hh * 3.4 + jy * 2.6), 82), b2 = blocks(vec2(al * 3.4 + jx * 3.2, hh * 9. + jy * 6.5), 84); float jo = K(-.16, .2, nz(vec2(al * .9, hh * 2.2), 87, 3)), jp = K(-.1, .24, nz(vec2(al * 1.9 + 9., hh * 4.), 88, 3)); // crooked beds of stone, broken into blocks, and the blocks into smaller ones
+      rock = mix(B, A, clamp(.5 + lay * 1.1 + (b1.x - .5) * .55 + (b2.x - .5) * .4 + cr * .5, 0., 1.)); rock *= 1. + thin * .16 + fine * .26 * det; rock *= mix(1., .62 + .38 * b1.y, .25 + .65 * jo) * mix(1., .74 + .26 * b2.y, .9 * jp * det); rock *= 1. + jx * .5; // the joints open in some places and close in others
+      vec3 nn = normalize(vec3(-hg.yz, 1.8)); rock *= .7 + .56 * max(0., dot(nn, normalize(vec3(-.5, .62, .5))));
       float led = K(.06, .2, thin * .5 + nz(vec2(al * 2.2, hh * 5.), 77, 3) + .02) * (1. - arid) * (1. - K(1.6, 3.2, hh) * .8); rock = mix(rock, mix(vec3(58., 88., 42.), vec3(96., 128., 58.), K(-.2, .2, fine)) * (.62 + .4 * nn.y), led * .8 * (1. - ice * .6)); rock = mix(rock, vec3(226., 232., 236.), ice * .35 * K(0., .2, lay));
       c = mix(c, rock, wall); }
     if (shore) { float b = clamp(1. - (L - .5) / .33 + nz(u * 2., 14, 2) * .5, 0., 1.); c = mix(c, mix(vec3(226., 208., 156.), vec3(228., 232., 232.), ice), min(.9, b * 1.25)); if (L < .535) c = mix(c, vec3(168., 148., 108.), .6); }
@@ -117,7 +120,7 @@ void main() {
         q = mix(q, ICE - nz(u * 6., 103, 3) * 40., ice * .85); c = mix(c, q, mv ? 1. : pw); wet = pw; } }
     vec4 r = river(u); float d = abs(r.x); bool fall = r.w > 15.; if (fall) r.w -= 20.;
     if (r.x < 8. && d - r.y < .75) { bool B = r.w > 5.; float bend = B ? r.w - 10. : r.w, sg = r.x < 0. ? -1. : 1., al = r.z;
-      float drop = K(.8, 2.2, gl), hw = (1. + drop * .35) * max(r.y * flow * (1. + nz(vec2(al * 1.6, sg * 9. + 3.), 23, 2) * .5) + nz(u * 6., 24, 2) * .05 * min(1., r.y * 5.), px * .8), e = d - hw;
+      float drop = K(.8, 2.2, gl), hw = (1. + drop * .35) * max(r.y * flow * (1. + nz(vec2(al * 1.6, sg * 9. + 3.), 23, 2) * .5) + nz(u * 6., 24, 2) * .05 * min(1., r.y * 5.), px * .8); if (fall) hw = max(hw, .1 * drop); float e = d - hw;
       float inn = B ? clamp(-sg * bend + nz(vec2(al * .5, sg * 4.), 25, 2) * .9, 0., 1.) : 0., bar = B ? .03 + inn * .26 : .012, fr = nz(u * 7., 26, 2);
       vec3 g0 = c, g = mix(c, vec3(82., 122., 56.), clamp(1. - (e - bar) / (B ? .42 : .16) + fr * .9, 0., 1.) * .6 * (1. - ice)); // lush strip, gravel inside the bends, dark wet earth
       float gr = clamp((bar - e) / .06 + fr * 1.6, 0., 1.), h = hsh(ivec2(u * 38.), 27); g = mix(g, mix(vec3(174., 162., 126.), h > .72 ? vec3(198., 190., 166.) : h < .2 ? vec3(128., 120., 100.) : vec3(174., 162., 126.), det), gr * .9);
@@ -130,11 +133,11 @@ void main() {
       g = mix(g, g0 * (1. - .35 * K(.3, 0., e)), drop); // no gravel on a wall: wet dark rock beside the fall
       float rap = K(.25, .9, gl) * (1. - drop); q = mix(q, vec3(232., 242., 242.), rap * K(-.12, .16, nz(vec2(run * 3., r.x * 11.), 33, 3)) * (B ? .9 : .6)); // rapids
       if (foam > 0.) q = mix(q, vec3(240., 247., 247.), clamp(foam * 1.5 + nz(vec2(run * 2.2, r.x * 6.) + T * .3, 34, 3) * 1.6 * step(.02, foam), 0., .95));
-      if (drop > 0.) { float x = r.x / max(hw, .01), v = hg.x * 1.1 + T * 1.7, s1 = nz(vec2(r.x * 30. + 4., v * .8), 35, 3), s2 = nz(vec2(r.x * 11., v * 1.9 + s1), 36, 2); // the water falls in long white threads
-        vec3 f = mix(vec3(150., 188., 198.), vec3(250., 253., 253.), K(-.24, .16, s1 * .8 + s2 * .7)); f *= 1. - .12 * K(.4, 1., abs(x)); q = mix(q, f, drop); }
+      if (drop > 0.) { float x = r.x / max(hw, .01), v = hg.x * 2.6 + T * 2.4, s1 = nz(vec2(r.x * 34. + 4., v * .9), 35, 3), s2 = nz(vec2(r.x * 15., v * 2.2 + s1), 36, 2); // the water falls in long white threads
+        vec3 f = mix(vec3(158., 194., 204.), vec3(252., 254., 254.), K(-.3, .1, s1 * .8 + s2 * .8)); f *= 1. - .12 * K(.4, 1., abs(x)); q = mix(q, f, drop); }
       if (shore) q = mix(q, vec3(118., 188., 182.), K(.8, .5, L) * .8);
       q = mix(mix(q, vec3(196., 206., 178.), K(-.018, 0., e) * .35), ICE, ice * .75);
-      float ed = smoothstep(-.6 * px, .6 * px, e); if (gl > .5) { float x = abs(r.x) / max(hw, .01), th = nz(vec2(r.x * 19., 3.), 37, 2) + nz(vec2(r.x * 9., hg.x * .7), 38, 2) * .5; ed = max(ed, fall ? drop * smoothstep(.0, .22, x * .62 - .42 + th * .8) : K(.55, 1.05, gl)); } /* water runs down a wall only where the river goes over the edge */ wet = mv ? max(1. - ed, wet * ed) : 1. - ed; c = mv && wet <= 1. - ed ? q : mix(q, g, ed); } // a bog pool may lie close by the river
+      float ed = smoothstep(-.6 * px, .6 * px, e); if (gl > .3) { float x = abs(r.x) / max(hw, .01), th = nz(vec2(r.x * 19., 3.), 37, 2) + nz(vec2(r.x * 9., hg.x * .7), 38, 2) * .5; ed = max(ed, fall ? drop * smoothstep(.0, .22, x * .62 - .42 + th * .8) : K(.4, .75, gl)); } /* water runs down a wall only where the river goes over the edge */ wet = mv ? max(1. - ed, wet * ed) : 1. - ed; c = mv && wet <= 1. - ed ? q : mix(q, g, ed); } // a bog pool may lie close by the river
     if (W > .34) { float d2 = K(.5, 1., W) + nz(u * 1.3, 40, 2) * .3; vec3 q = mix(vec3(138., 178., 150.), vec3(84., 150., 160.), K(0., .3, d2)); q = mix(q, vec3(52., 112., 134.), K(.3, 1., d2)); q *= 1. + nz(vec2(u.x + u.y * .4 - T * .2, u.y * 4. - u.x * 2. + T * .12), 41, 2) * .14 * det; float lr = nz(vec2(u.x * 1.4 - T * .16, u.y * 4.), 42, 2) + nz(vec2(u.x * 1.8 + T * .1, u.y * 5. + u.x), 43, 2); q = mix(q, vec3(178., 214., 220.), K(.2, .44, lr) * .32 * det); if (foam > 0.) q = mix(q, vec3(238., 246., 246.), clamp((foam - .55) * 1.6 + (nz(u * 7. - T * .25, 79, 3) + nz(u * 4. + T * .2, 80, 2)) * 1.3 * K(.2, .6, foam), 0., .92)); q = mix(q, ICE, ice * .75);
       c = mix(c, vec3(86., 122., 60.), K(.34, .42, W) * .5 * (1. - ice)); c = mix(c, vec3(182., 170., 130.), K(.43, .47, W) * .8); c = mix(c, vec3(110., 104., 76.), K(.48, .5, W) * .5); float lw = smoothstep(-.6, .6, (W - .5) * z * 1.6); c = mv ? (lw > 0. ? mix(wet > 0. ? c : q, q, lw) : c) : mix(c, q, lw); wet = max(wet, lw); }
     if (mv) { o = vec4(clamp(c, 0., 255.) / 255., 1.) * wet * (1. - cover); return; }
@@ -180,7 +183,7 @@ function puff() { if (_puff) return _puff; const c = document.createElement('can
 function drawSpray(g, W, H, z, t) {
   if (!R.tall || z < 9 || frozen()) return; const F = ui.noFog ? null : fog(), fl = riverFlow();
   // clouds hang about the high walls and drift with the west wind; more of them in rain
-  if (z < 70) { const n = rainHere(R) > 1 ? 11 : 6, im = puff(); for (let k = 0; k < n; k++) { const S = R.S, x = ((t * (.05 + .04 * hash2(k, 1, 78)) + hash2(k, 2, 78) * (S + 16)) % (S + 16)) - 8, y = 2 + hash2(k, 3, 78) * S * .3, cx = clamp(x, 0, S - .01), h = groundH(cx, clamp(y + 3, 0, S - .01)); if (h < .9) continue;
+  if (z < 70) { const n = rainHere(R) > 1 ? 11 : 6, im = puff(); for (let k = 0; k < n; k++) { const S = R.S, x = ((t * (.05 + .04 * hash2(k, 1, 78)) + hash2(k, 2, 78) * (S + 16)) % (S + 16)) - 8, y = 2 + hash2(k, 3, 78) * S * .3, cx = clamp(x, 0, S - .01), h = groundH(cx, clamp(y + 3, 0, S - .01)); if (h < .7) continue;
     const px = (x - y) * z - cam.x, py = (x + y) * z * .5 - (h + .5) * HS() - cam.y, w = z * (3 + 3 * hash2(k, 4, 78)); if (px < -w * 2 || px > W + w * 2 || py < -w || py > H + w) continue; const near = clamp((x + 8) / 8, 0, 1) * clamp((S + 8 - x) / 8, 0, 1);
     stand(g, x + y + 5, g => { g.save(); for (let q = 0; q < 6; q++) { g.globalAlpha = (.2 + .1 * hash2(k, q, 79)) * near; const u = (q - 2.5) * w * .36 + Math.sin(t * .05 + q + k) * w * .06, s = w * (.5 + .4 * hash2(q, k, 80)) * (1 - Math.abs(q - 2.5) * .13); g.drawImage(im, px + u - s, py + (hash2(k, q, 81) - .5) * w * .16 - s * .3, s * 2, s * .62); } g.restore(); }, px, py, w * 1.6, w * .4); } }
   for (const f of fallFeet()) { if (F && !F.explored[f.d] || behindWall(f.d)) continue; const px = (f.x - f.y) * z - cam.x, py = (f.x + f.y) * z * .5 - f.h0 * HS() - cam.y, hh = f.drop * HS(), r = f.r * z; if (px < -hh || px > W + hh || py < -hh || py - hh * 1.3 > H) continue;
@@ -188,7 +191,7 @@ function drawSpray(g, W, H, z, t) {
       for (let k = 0; k < n; k++) { const l = t * (.09 + .05 * hash2(k, f.i, 71)) + hash2(k, f.i, 72), c = Math.floor(l), q = l - c, a = hash2(k, c, 73) - .5, w = r * (1.1 + q * 2.6) * (.8 + .6 * hash2(k, c, 74)); g.globalAlpha = Math.sin(Math.PI * Math.pow(q, .6)) * (f.big ? .34 : .22) * Math.min(1.2, fl); g.drawImage(im, px + a * r * 2.6 + q * r * 1.1 - w, py - q * hh * (.3 + .4 * hash2(k, c, 75)) - w * .7, w * 2, w * 1.5); }
       const sun = 1 - darkness(dayPhase()); if (f.big && z > 13 && sun > .6 && !(rainHere(R) > 1)) { const cx = px + r * 1.4, cy = py + r * .3, R0 = Math.max(r * 2.6, hh * .4), gr = g.createRadialGradient(cx, cy, R0 * .86, cx, cy, R0); ['255,90,90', '255,190,90', '250,240,120', '120,220,140', '110,170,250', '170,120,230'].forEach((c, k) => gr.addColorStop(.12 + .15 * (5 - k), `rgba(${c},.5)`)); gr.addColorStop(0, 'rgba(170,120,230,0)'); gr.addColorStop(1, 'rgba(255,90,90,0)');
         g.globalAlpha = .5 * (sun - .6) / .4 * (.75 + .25 * Math.sin(t * .4 + f.i)); g.strokeStyle = gr; g.lineWidth = R0 * .14; g.beginPath(); g.arc(cx, cy, R0 * .93, Math.PI * 1.08, Math.PI * 1.62); g.stroke(); }
-      g.restore(); }, px, py, hh * .5, hh * .9); } }
+      g.restore(); }, px + r * .5, py, r * 4.6 + hh * .1, hh * .8 + r * 3); } }
 // paints what the camera sees into g; false when this device cannot, so the older drawing takes over
 function drawGround(g, r) {
   const gl = groundInit(); if (!gl) return false; const S = R.S, z = cam.z, U = GND.u; vertexHeights();
@@ -207,7 +210,7 @@ function drawGround(g, r) {
 }
 // boulders in the shallows and on the gravel
 function riverStones(g, i, x, y, cx, cy, z) {
-  const l = riverLines().at.get(i); if (!l || isLake(i)) return; const fl = riverFlow();
+  const l = riverLines().at.get(i); if (!l || isLake(i) || nearWall(i)) return; const fl = riverFlow();
   for (let k = 0; k < l.length; k += 3) { const p = l[k], h = hash2(p.s * 40 | 0, i, 33); if (!p.big || h > .3) continue; const o = p.hw * fl * (.85 + hash2(k, i, 35) * .35) * (hash2(k, i, 34) > .5 ? 1 : -1), u = p.x - p.ty * o - x, v = p.y + p.tx * o - y; if (u < 0 || v < 0 || u > 1 || v > 1) continue;
     const [px, py] = tp(cx, cy, z, u, v), rr = z * (.025 + h * .16);
     g.fillStyle = 'rgba(28,44,44,.35)'; g.beginPath(); g.ellipse(px + rr * .15, py + rr * .3, rr * 1.3, rr * .7, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, rr * 1.1, rr * .72, h * 2, 0, 7); g.fill(); g.fillStyle = '#aaa597'; g.beginPath(); g.ellipse(px - rr * .15, py - rr * .2, rr * .8, rr * .42, h * 2, 0, 7); g.fill(); }
@@ -216,7 +219,7 @@ function riverStones(g, i, x, y, cx, cy, z) {
 // A small mask (J.mask) knows what stands before the water: trees, stones, fords. It is drawn along with the landscape.
 const MASK_Q = .5, WAVE = { q: 1, gap: 45, slow: 0, on: true, last: 0, n: 0 }; // q: sharpness, gap: ms between two pictures; both give way on slow devices
 function maskStart(J, w, h) { if (!WAVE.on || GND.off) return null; let cv = ui.maskSpare; ui.maskSpare = null; if (!cv) cv = document.createElement('canvas'); const mw = Math.ceil(w * MASK_Q), mh = Math.ceil(h * MASK_Q); if (cv.width !== mw || cv.height !== mh) { cv.width = mw; cv.height = mh; } const m = cv.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.clearRect(0, 0, mw, mh); m.setTransform(MASK_Q, 0, 0, MASK_Q, 0, 0); J.maskG = m; J.mask = cv; return m; }
-const wallSpot = (x, y) => !!WALL.k && cliffAt(R, clamp(Math.floor(y), 0, R.S - 1) * R.S + clamp(Math.floor(x), 0, R.S - 1)) > .1 && Math.hypot(groundH(x + .06, y) - groundH(x - .06, y), groundH(x, y + .06) - groundH(x, y - .06)) > .1; // too steep for anything to lie or grow on
+const wallSpot = (x, y) => nearWall(clamp(Math.floor(y), 0, R.S - 1) * R.S + clamp(Math.floor(x), 0, R.S - 1)) && Math.hypot(groundH(x + .06, y) - groundH(x - .06, y), groundH(x, y + .06) - groundH(x, y - .06)) > .1; // too steep for anything to lie or grow on
 function byWater(i) { // can something on this tile stand before water?
   if (!R._byW || R._byWSeed !== R.seed) { const S = R.S, F = new Uint8Array(R.N), { at } = riverLines(); for (let k = 0; k < R.N; k++) { if (R.type[k] === 0 && !at.has(k)) continue; const x = k % S, y = (k / S) | 0; for (let b = -1; b <= 5; b++) for (let a = -1; a <= 5; a++) if (Math.abs(a - b) < 4 && x + a >= 0 && y + b >= 0 && x + a < S && y + b < S) F[(y + b) * S + x + a] = 1; } R._byW = F; R._byWSeed = R.seed; }
   return R._byW[i]; }

@@ -116,7 +116,7 @@ function makeRegion(planet, ci, opts = {}) {
   };
   R.cell = { x: cell.x, y: cell.y };
   // mountains only where the world map has them. tall: how high they stand here (0 = a land of hills)
-  R.tall = cell.mount > .15 ? .55 + .45 * cell.mount : 0; const range = R.tall && mountainRange(R, coastal);
+  R.tall = cell.mount > .15 ? .55 + .45 * cell.mount : 0; if (R.tall) R.hs = 1.02; /* how steeply its heights are drawn; lands made before 28 December 2026 have higher walls and no such number */ const range = R.tall && mountainRange(R, coastal);
   // terrain: rising from a western coast to eastern hills
   for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) {
     const i = y * S + x;
@@ -231,21 +231,21 @@ function makeRegion(planet, ci, opts = {}) {
 
 // ---- a mountain range along the north of a region: high snowy crests, below them a hanging upland where rain gathers, and
 // a wall of hard rock down to the main valley. Where the upland's streams go over the edge they have eaten a hollow back
-// into the wall, and there they fall. Between the falls the wall gives way to a slope, so people can climb up.
+// into the wall, and there they fall. The wall is a little higher than a grown tree; beside the falls it gives way to a slope, so people can walk up.
 // (It lies in the north because the map is seen from the south-east: walls that face south and east show their face.)
 const CLIFF = .22; // a step higher than this from one tile to the next is a wall nobody walks up
 function mountainRange(R, coastal) {
   const { S, seed } = R, M = R.tall, h = k => hash2(k, 5, seed + 300), sm = t => { t = clamp(t, 0, 1); return t * t * (3 - 2 * t); };
-  const p1 = S * (.36 + .2 * h(1)), p2 = p1 + S * (.26 + .08 * h(2)), way = (p1 + p2) / 2 + (h(3) - .5) * 3, back = [5 + 3 * h(4), 3 + 2 * h(5)], broad = [4.2 + 1.6 * h(6), 3 + h(7)];
+  const p1 = S * (.36 + .2 * h(1)), p2 = p1 + S * (.26 + .08 * h(2)), back = [5 + 3 * h(4), 3 + 2 * h(5)], broad = [4.2 + 1.6 * h(6), 3 + h(7)];
   const hollow = (x, p, k) => back[k] * Math.exp(-Math.pow((x - p) / broad[k], 4));
   return (x, y, e) => {
     const foot = S * (.4 + (fbm(x / 15, 1.3, seed + 41, 3) - .5) * .3) + (fbm(x / 2.6, 7.1, seed + 42, 2) - .5) * 2.4 - hollow(x, p1, 0) - hollow(x, p2, 1), d = foot - y; // tiles into the range
-    const side = sm((x / S - .1) / .16), climb = Math.exp(-Math.pow((x - way) / 2.2, 2)) + sm((x / S - .9) / .1), w = 1.1 + 11 * clamp(climb, 0, 1) + (1 - side) * 7;
+    const side = sm((x / S - .1) / .16), off = Math.min(Math.abs(x - p1) - broad[0], Math.abs(x - p2) - broad[1]), w = 1.1 + 13 * sm((off - 1.5) / 4) + (1 - side) * 7; // the wall stands only round the falls: beside it the same hill is a gentle slope
     const up = sm(d / w), inn = clamp((d - w) / 6, 0, 1), low = Math.min(e, .2 + e * .55); // the valley floor lies low and even
     const bowl = Math.min(Math.abs(x - p1) * .016, .1 + Math.abs(x - p2) * .016), ridge = 1 - Math.abs(2 * fbm(x / 9, y / 9, seed + 43, 4) - 1);
-    const crest = sm((d - 7 - 3 * fbm(x / 6, 2.2, seed + 44, 2)) / 13) * (.35 + 1.25 * ridge * ridge);
+    const crest = sm((d - 8 - 3 * fbm(x / 6, 2.2, seed + 44, 2)) / 17) * (.5 + .9 * ridge * ridge);
     const spur = .1 * sm((d + 6) / 6) * (1 - up); // scree and foothills under the wall
-    return low + side * (spur + up * M * (1 + .1 * inn) + up * (bowl * inn + clamp(d, 0, 30) * .006 + (e - low) * .25) + crest * M); };
+    return low + side * (spur + up * (.62 + .18 * M + .08 * inn) + up * (bowl * inn + clamp(d, 0, 30) * .006 + (e - low) * .25) + crest * M); };
 }
 // how much of a wall a tile is, 0 to 1: from the height of its steepest step
 function cliffAt(R, i) {
