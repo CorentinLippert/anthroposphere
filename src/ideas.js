@@ -10,9 +10,9 @@ const idO = (ref, x, y, a, more) => Object.assign({ ref, x, y, a: a || 0 }, more
 const idS = (objs, ...gap) => { const s = { objs }; if (gap.length && !gap[0]) s.g = gap.slice(1); else if (gap.length) s.gap = { n: objs.length, at: gap }; return s; }; // gap: open places; they close as soon as anything has been added to the picture
 // with several open places, each closes when something is done near it
 const idLeft = (st, n) => n <= 0 ? st.gap.at : n >= st.gap.at.length ? [] : st.gap.at.filter(([x, y]) => !(st.g || []).some(q => q.pts.some(p => Math.hypot(p[0] - x, p[1] - y) < 40)) && !st.objs.slice(st.gap.n).some(o => Math.hypot(o.x - x, o.y - y) < 40));
-const idOpenGap = st => st.gap && Array.isArray(st.gap.at) ? idLeft(st, st.objs.length + (st.g || []).length - st.gap.n) : [];
+const idOpenGap = st => st.gap && Array.isArray(st.gap.at) ? idLeft(st, Math.max(st.objs.length + (st.g || []).length - st.gap.n, st.gap.was && st.gap.was !== JSON.stringify(st.objs) ? 1 : 0)) : [];
 const idGo = (...at) => Object.assign(idS([], ...at), { go: [] }); // an open picture that goes on from the one before it; go, put: only these things, and where
-const idCord = b => { const k = ['sinew', 'bark'].find(k => tqHave(b, k) >= 5) || 'sinew'; return { objs: [40, 100, 160, 220, 270].map((x, i) => idO(k + (i ? '#' + (i + 1) : ''), x, 200)), g: [{ k: 'twist', pts: Array.from({ length: 25 }, (_, i) => [20 + Math.round(280 * i / 24), 200 + (i % 2 ? 8 : -8)]) }] }; };
+const idCord = b => { const k = ['sinew', 'bark'].find(k => b && tqHave(b, k) >= 5) || 'sinew'; return { objs: [40, 100, 160, 220, 270].map((x, i) => idO(k + (i ? '#' + (i + 1) : ''), x, 200)), g: [{ k: 'twist', pts: Array.from({ length: 25 }, (_, i) => [20 + Math.round(280 * i / 24), 200 + (i % 2 ? 8 : -8)]) }] }; };
 // the sketch that comes with each idea of SIGN_WAYS
 const ID_DRAW = {
   bandage: b => [idS([idO('arm', 160, 190)], [165, 180])],
@@ -111,7 +111,7 @@ function idOpen(R, b, k) { const r = idRec(b, k), W = idWay(k), have = idTech(b,
     if (!steps) steps = FIRE_IDEAS[idSaw(b).sparky ? 'hoof' : 'dust'].draw(b).concat([idS([], [160, 150])]); }
   else steps = (W.draw || ID_DRAW[k])(b);
   // an open picture begins with all that lies there when the one before it ends, and what they did themselves counts as seen
-  const n = steps.findIndex(s => s.gap); if (n > 0) { const s = steps[n]; if (s.go) { const L = s.go.length ? null : tqCarry(tqSim(b, { steps: steps.slice(0, n), place: workPlace(R, b) }, { ideal: true })), have = s.objs; s.objs = have.concat(s.go.length ? s.go.map(ref => idO(ref, ...s.put[ref])) : L); delete s.go; delete s.put; s.gap.n = s.objs.length; } }
+  const n = steps.findIndex(s => s.gap); if (n > 0) { const s = steps[n]; if (s.go) { const L = s.go.length ? null : tqCarry(tqSim(b, { steps: steps.slice(0, n), place: workPlace(R, b) }, { ideal: true })), have = s.objs; s.objs = have.concat(s.go.length ? s.go.map(ref => idO(ref, ...s.put[ref])) : L); delete s.go; delete s.put; s.gap.n = s.objs.length; s.gap.was = JSON.stringify(s.objs); } }
   const seen = n > 0 ? { seenV: JSON.stringify(steps), seenS: steps.slice(0, n).map((_, i) => i) } : {};
   return newTech(b, steps, { ...seen, idea: k, seenBy: r.who, place: workPlace(R, b), touch: tqDay(R) }); }
 function idAside(R, b, T) { const r = T.r; if (r.w) r.aside = R.day; const c = cTalk(b); if (c) c.done = 'aside'; }
