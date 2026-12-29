@@ -504,7 +504,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'a68aa0d3d0b0';
+const BUILD = 'cd3049950d29';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -29967,6 +29967,13 @@ function sgInit() {
   let go = null; try { go = sessionStorage.getItem('anthro.open'); sessionStorage.removeItem('anthro.open'); } catch (e) { } if (go) $('inStart').hidden = true;
   sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
+// PREVIEW ONLY, never merge: three masters with unfinished ideas are waiting, and the council opens by itself
+{ const go = () => { if (!R || !R.band || R.demoIdeas || !$('intro').hidden) return; const b = R.band; if (b.gone) return; R.demoIdeas = 1; if (R.day > 3) return;
+  tqInit(b); for (const [k, n] of [['bone', 20], ['flint', 20], ['pebble', 20], ['stick', 40], ['pole', 10], ['sinew', 40], ['bark', 20], ['hide', 20], ['grass', 40], ['reed', 20], ['clay', 20]]) { b.mats[k] = 3; addItem(b, k, n); } b.miles = Object.assign(b.miles || {}, { tool: 0, fire: 0 }); b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 9);
+  const P = b.people.filter(p => p.age >= 14), put = (w, d, p) => { (p.enl = p.enl || {})[d] = 1; (p.xp = p.xp || {})[d] = Math.max(p.xp[d] || 0, 130); return { w, who: nameOf(R, p), pid: p.id, day: R.day }; };
+  b.signIdeas = [put('string', 'hunt', P[0]), put('needle', 'craft', P[1 % P.length]), put('rhythm', 'story', P[2 % P.length])]; b.metDay = R.day; b.tries = Math.max(b.tries || 0, 3);
+  ui.dirty = true; centerOn(b.camp); setTimeout(() => { $('toast').style.display = 'none'; openLab(); let n = 0; const h = setInterval(() => { $('dusk').classList.remove('on'); if (++n > 15) clearInterval(h); }, 100); }, 600); };
+  setInterval(go, 400); }
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
