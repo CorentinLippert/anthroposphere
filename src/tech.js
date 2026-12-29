@@ -545,7 +545,7 @@ function tqApply(R, b, t, out, who) {
       const top = Math.max(0, ...Object.values(caps)); for (const [c2, v] of Object.entries(caps)) if (v >= 15 && v >= top * .7 && typeof USES !== 'undefined' && USES[c2] && !USE_VIA[c2] && !(b.uses && b.uses[c2])) { (b.uses = b.uses || {})[c2] = { who, from: key, day: R.day }; msg(R, `${who} sees that the ${tqProdName(p).toLowerCase()} could be used for ${USES[c2].name.toLowerCase()}. The band can now put such things to work.`, 'good'); } });
   // a find struck on stone gives away what it is
   for (const r of out.log) if (r.reveal) { const e = b.finds[r.reveal], F = FINDS[r.reveal]; if (e && !e.tests.strike) { e.tests.strike = F.tests.strike; if (F.key === 'strike' && !e.known) { e.known = true; e.who = who; msg(R, `${who} struck ${F.look.toLowerCase()} on stone. ${F.use}`, 'good'); } } }
-  out.found = sgApply(R, b, t, out, who).concat(rdTry(R, b, t, out));
+  out.found = sgApply(R, b, t, out, who).concat(idTry(R, b, t, out, who));
   if (out.fire) { const first = !b.known.fireMade; b.fire.lit = true; b.fire.fuel = Math.max(b.fire.fuel || 0, 1); b.known.fireMade = 1; b.known.fireMadeBy = 'tq' + t.id; if (first) msg(R, `${who} blew on the glowing tinder and it burst into flame. Fire, made by their own hands, and they know how they did it!`, 'good'); }
   return made;
 }
@@ -617,7 +617,7 @@ function tqCouncilTalk(R, b, t) {
   const text = `The council talked over how to ${name}. ${who}: ${say}`; msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text: text, day: R.day }); return { v, text }; }
 function tqSetAside(b, t) { t.council = 'aside'; t.councilV = JSON.stringify(t.steps); t.keep = 0; }
 function tqSurface(t) { return t.medium === 'wall' ? 'wall' : 'ground'; }
-function tqFade(R, b, t) { if (tqSurface(t) === 'wall' || (t.from === 'file' && !t.who)) return 0; /* brought from another game: it waits until someone does it */ if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
+function tqFade(R, b, t) { if (tqSurface(t) === 'wall' || ((t.from === 'file' || t.idea) && !t.who)) return 0; /* brought from another game: it waits until someone does it */ if (t.touch == null) t.touch = tqDay(R); return clamp((tqDay(R) - t.touch - 3) / 12, 0, 1); }
 function tqWallOk(R, b) { return !!(R.cave && R.cave[b.camp]) && knows(b, 'paint'); }
 function tqFar(R, b, t) { return tqSurface(t) === 'wall' && t.wall != null && dist(R, b.camp, t.wall) > 3; }
 // pictures last as long as their surface: scratched in the dirt they fade, and a method nobody holds in their head is gone with them;

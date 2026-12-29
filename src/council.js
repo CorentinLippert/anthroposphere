@@ -17,11 +17,10 @@ function cTopics(R, b) {
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
-  out.push(...rdTopics(R, b));
+  out.push(...idTopics(R, b));
   for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to hunt, thought up by ${x.who}` });
   for (const x of b.carryIdeas || []) if (!x.aside && !carryKnows(b, x.w)) out.push({ id: 'c' + x.w, kind: 'carry', x, who: x.who, title: CARRY_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to carry, thought up by ${x.who}` });
   for (const x of b.keepIdeas || []) if (!x.aside && !keepKnows(b, x.w)) out.push({ id: 'k' + x.w, kind: 'keep', x, who: x.who, title: KEEP_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `An idea, thought up by ${x.who}` });
-  for (const x of b.signIdeas || []) if (!x.aside && !sgKnows(b, x.w)) out.push({ id: 'i' + x.w, kind: 'sign', x, who: x.who, title: SIGN_WAYS[x.w].name, sub: `An idea, thought up by ${x.who}` });
   for (const x of b.herdIdeas || []) if (!x.aside && !herdKnows(b, x.w)) out.push({ id: 'a' + x.w, kind: 'herd', x, who: x.who, title: HERD_WAYS[x.w].name, sub: `An idea about the animals, by ${x.who}` });
   for (const x of b.triIdeas || []) { const o = !x.aside && tribeById(R, x.o); if (o) out.push({ id: 'n' + x.w + x.o, kind: 'tribe', x, o, who: x.who, title: TRI_ASK[x.w].title(o), sub: `Asked by ${x.who}` }); }
   for (const x of b.homing || []) if (!x.aside) out.push({ id: 'r' + x.id, kind: 'round', x, who: x.who, title: roundTitle(R, b, x), sub: x.kind === 'winter' ? `Before the cold, says ${x.who}` : `A place ${x.who} remembers` });
@@ -63,7 +62,6 @@ function cStances(R, b, T) {
     else if (T.kind === 'plan') { const hx = ((p.xp || {}).hunt || 0), v = .4 + Math.min(.25, hx / 40) + cLean(R, b, p, T) + ((p.traits || []).includes('bold') ? .1 : 0) - ((p.traits || []).includes('cautious') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'carry') { const v = .42 + Math.min(.2, (b.leftShare || 0) * .5) + cLean(R, b, p, T) + (cWiseIn(p, 'craft') || cWiseIn(p, 'gather') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'keep') { const v = .44 + Math.min(.15, ((b.felt || {}).spoil || 0) * .2) + cLean(R, b, p, T) + (cWiseIn(p, T.x.w === 'paint' ? 'spirit' : 'gather') ? .15 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
-    else if (T.kind === 'sign') { const W = SIGN_WAYS[T.x.w], v = .47 + (W.hurt && sgHurt(b).length ? .1 : 0) + cLean(R, b, p, T) + (W.by.some(d => cWiseIn(p, d)) ? .15 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'herd') { const v = .46 + cLean(R, b, p, T) + (cWiseIn(p, 'nature') ? .15 : 0) + ((b.animals || []).some(a => a.carer === p.id) ? .15 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'tribe') { const v = triLean(R, b, p, T.x) + cLean(R, b, p, T); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'round') { const v = roundLean(R, b, p, T.x); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
@@ -79,7 +77,7 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
   cSettle(R, b);
-  if (T.kind !== 'find' && T.kind !== 'riddle' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
+  if (T.kind !== 'find' && T.kind !== 'idea' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
   if (T.kind === 'method') {
@@ -106,8 +104,8 @@ function cRaise(R, b, T) {
     b.tries--; const W = CARRY_WAYS[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
     say(me, T.x.seen || W.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, (b.leftShare || 0) > .1 ? 'Think of all we left at the old camp. Never again.' : 'My arms are not enough. Let us try it.', 'yes');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, W.doubt[i], 'doubt'));
-  } else if (T.kind === 'keep' || T.kind === 'herd' || T.kind === 'sign') {
-    b.tries--; const W = (T.kind === 'herd' ? HERD_WAYS : T.kind === 'sign' ? SIGN_WAYS : KEEP_WAYS)[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
+  } else if (T.kind === 'keep' || T.kind === 'herd') {
+    b.tries--; const W = (T.kind === 'herd' ? HERD_WAYS : KEEP_WAYS)[T.x.w], st = cStances(R, b, T), me = b.people.find(p => p.id === T.x.pid) || cByName(R, b, T.x.who);
     say(me, T.x.seen || W.pitch, 'yes'); const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, W.fan, 'yes');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, W.doubt[i], 'doubt'));
   } else if (T.kind === 'tribe') {
@@ -124,7 +122,7 @@ function cRaise(R, b, T) {
     say(me, `${needQuestion(q.need)} ${C_NEED_SAY[q.need] ? C_NEED_SAY[q.need][0] : ''}`.trim(), 'yes');
     const lines = (C_NEED_SAY[q.need] || []).slice(1), st = cStances(R, b, T);
     lines.forEach((l, i) => { const p = pick(x => x !== me && st[x.id] === 'yes', 10 + i) || pick(x => x !== me, 20 + i); if (p) say(p, l, 'yes'); });
-  } else if (T.kind === 'riddle') { rdRaise(R, b, T, say, pick);
+  } else if (T.kind === 'idea') { idRaise(R, b, T, say, pick);
   } else if (T.kind === 'find') {
     const r = examineThing(R, b, T.k); if (!r.ok) return r; for (const l of r.D.lines.slice(-6)) say(cByName(R, b, l.who), l.t, '');
   }
@@ -178,7 +176,7 @@ function cDecideWorry(R, b, T, v) {
 }
 // Agreement counts, also when nobody presses the choice: what most of the circle agrees on is accepted once the talk about it stops.
 // Where to go, other peoples, hardships and new finds stay with the player. cSettle gives the topic that was settled
-const cYes = { shelter: (R, b, T, v) => cDecideShelter(R, b, T, v), method: (R, b, T, v) => cDecideMethod(R, b, T, v), plan: (R, b, T, v) => cDecidePlan(R, b, T, v), carry: (R, b, T, v) => cDecideCarry(R, b, T, v), keep: (R, b, T, v) => cDecideKeep(R, b, T, v), herd: (R, b, T, v) => cDecideHerd(R, b, T, v), sign: (R, b, T, v) => cDecideSign(R, b, T, v) };
+const cYes = { shelter: (R, b, T, v) => cDecideShelter(R, b, T, v), method: (R, b, T, v) => cDecideMethod(R, b, T, v), plan: (R, b, T, v) => cDecidePlan(R, b, T, v), carry: (R, b, T, v) => cDecideCarry(R, b, T, v), keep: (R, b, T, v) => cDecideKeep(R, b, T, v), herd: (R, b, T, v) => cDecideHerd(R, b, T, v) };
 function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || !cYes[T.kind]) return null;
   const A = cAgree(R, b, T); return A.yes * 2 >= A.n && !cYes[T.kind](R, b, T, 'yes').why ? T : null; }
 // they settle what waits by the fire among themselves: on an evening without the player, or when the player leaves it to them
