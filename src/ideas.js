@@ -7,7 +7,7 @@
 // Listening costs no topic and nobody has to agree: nothing is known before somebody has done it. Randomness uses hash2, never R.rnd.
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
 const idO = (ref, x, y, a, more) => Object.assign({ ref, x, y, a: a || 0 }, more || {});
-const idS = (objs, ...gap) => { const s = { objs }; if (gap.length) s.gap = { n: objs.length, at: gap }; return s; }; // gap: open places; they close as soon as anything has been added to the picture
+const idS = (objs, ...gap) => { const s = { objs }; if (gap.length && !gap[0]) s.g = gap.slice(1); else if (gap.length) s.gap = { n: objs.length, at: gap }; return s; }; // gap: open places; they close as soon as anything has been added to the picture
 const idOpenGap = st => st.gap && Array.isArray(st.gap.at) && st.objs.length + (st.g || []).length <= st.gap.n ? st.gap.at : [];
 // the sketch that comes with each idea of SIGN_WAYS
 const ID_DRAW = {
@@ -19,6 +19,9 @@ const ID_DRAW = {
   ornament: b => [idS([idO('bone', 160, 200)], [160, 168])],
   string: b => [idS([idO('pole', 160, 198, 0, { pr: { dx: 0, dy: 50 } })], [66, 180], [254, 180])],
   needle: b => [idS([idO('bone', 160, 200), idO('pebble', 160, 110, 0, { mv: { dx: 0, dy: 78 } })]), idS([], [160, 150])],
+  fishtrap: b => [idS([idO('reed', 160, 180), idO('reed#2', 160, 188), idO('reed#3', 160, 196), idO('stick', 160, 203)], null, { k: 'weave', pts: [[130, 176], [190, 180], [130, 183], [190, 186], [130, 190], [190, 194], [130, 197], [190, 200], [130, 204]] }), idS([], [160, 150])],
+  fatBoil: b => [idS([idO('fire', 90, 196), idO('pebble', 90, 180)]), idS([idO('water', 190, 200), idO('pebble', 190, 190), idO('bone', 245, 200)], [130, 185])],
+  tar: b => [idS([idO('fire', 200, 196), idO('birchbark', 110, 200)], [155, 170])],
   green: b => [idS([idO('f:malachite', 160, 150)], [160, 192])],
   draft: b => [idS([idO('fire', 200, 196)], [90, 188])],
   blowpipe: b => [idS([idO('fire', 205, 196), idO('air', 40, 190, 0, { mv: { dx: 90, dy: 0 } })], [125, 188])],
