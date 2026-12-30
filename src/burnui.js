@@ -37,7 +37,7 @@ const fbNear = b => (b.shelters || []).find(s => s.burn && s.here) || null;
 function fbPeople(b, p, v, goTo, walk, moving) {
   let at = null, r = .5, s = fbNear(b); if (s) { at = [s.x, s.y]; r = sbRadius(s) * SB.m + .16; } else if (R.fires.length) { const f = R.fires.find(f => dist(R, f.idx, b.camp) <= 1.5 && f.idx !== b.camp); if (f) at = [f.idx % R.S + .5, ((f.idx / R.S) | 0) + .5]; }
   if (!at) { if (v.ff) { v.ff = 0; v.opose = null; v.carry = null; v.st = 'back'; } return false; }
-  if (p.ord && !['build', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true;
+  if (p.ord && !['build', 'kiln', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true;
   const a = hash2(p.id, 63, 1) * 6.283, ring = q => [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q], look = () => { const sx = (at[0] - at[1]) - (v.x - v.y); if (Math.abs(sx) > .02) v.dir = sx > 0 ? 1 : -1; }, dry = q => R.type[clamp(q[1] | 0, 0, R.S - 1) * R.S + clamp(q[0] | 0, 0, R.S - 1)] === 0;
   if (p.age < 12) { const q = ring(1.5 + .4 * hash2(p.id, 64, 1)), h = [b.camp % R.S + .3, ((b.camp / R.S) | 0) + .3]; if (goTo(...(dry(q) ? q : h), walk * 1.9)) { v.opose = 'stand'; look(); } else v.opose = 'walk'; return true; }
   if (!FBV.w || FBV.w.c !== b.camp) { const w = waterNear(R, b.camp, 3); FBV.w = { c: b.camp, w: w >= 0 ? w : -1 }; } const w = FBV.w.w, src = w >= 0 ? [w % R.S + .5 + (at[0] - w % R.S - .5) * .45, ((w / R.S) | 0) + .5 + (at[1] - ((w / R.S) | 0) - .5) * .45] : ring(r + .5);

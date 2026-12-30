@@ -256,7 +256,7 @@ function bandStep(R, planet) {
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   hungerShift(b, n - sum); sum = Object.values(b.jobs).reduce((a, v) => a + v, 0);
   const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
-  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && p.ord.kind === 'build').length); // builders are at the shelter
+  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && (p.ord.kind === 'build' || p.ord.kind === 'kiln')).length); // builders are at the shelter or the fire pit
   if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users, key) => { const k = key || caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
@@ -378,8 +378,7 @@ function bandStep(R, planet) {
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
   let cl = onWay ? 0 : b.jobs.craft + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b, true) : 0);
-  // kilns and fire pits under construction take the makers' time first
-  if (typeof kilnBuildStep === 'function') cl = kilnBuildStep(R, b, cl);
+  if (typeof kilnBuildStep === 'function') kilnBuildStep(R, b); // fire pits and kilns have their own builders
   let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
   while (cl > 0 && qi < b.queue.length) {
     const q = b.queue[qi], d = b.designs[q.key];

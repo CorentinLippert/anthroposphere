@@ -38,7 +38,6 @@ function wiseDay(R, b) {
   workXp(R, b, 'hunt', J.hunt, 1); workXp(R, b, 'fish', J.fish, 1);
   if ((b.caps || {}).chop >= 15 || (b.items.log || 0) > 0) workXp(R, b, 'wood', J.gather, .7);
   if (b.queue.length) { workXp(R, b, 'craft', J.craft, 1); const d = b.designs[b.queue[0].key]; if (d && ((d.props.caps || {}).pierce >= 15 || (d.props.caps || {}).throw >= 15)) workXp(R, b, 'weapons', J.craft, 1); }
-  if ((b.kilns || []).some(k => !k.built && k.near)) workXp(R, b, 'build', J.craft, 1.5);
   if (b.fire.lit) workXp(R, b, 'build', J.fire || 1, .25);
   const sick = b.people.filter(p => p.health < .7).length; if (sick && (knows(b, 'tea') || knows(b, 'poultice') || knows(b, 'bandage'))) workXp(R, b, 'heal', 1, 1); else if (sick) workXp(R, b, 'heal', 1, .3);
 }

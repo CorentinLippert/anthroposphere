@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '618f9582be63';
+const BUILD = 'bfaaec0e6e28';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7114,7 +7114,26 @@ const I18N = {"fr":{
 "Taking the covers off": "Enlève la couverture",
 "Taking the frame apart": "Démonte la charpente",
 "Taking the fire pit apart": "Démonte le foyer",
-"{} helps to take the building down, and then goes back to {} own work.": "{} aide au démontage, puis retourne à son propre travail."
+"{} helps to take the building down, and then goes back to {} own work.": "{} aide au démontage, puis retourne à son propre travail.",
+"{} helps to build the fire pit. When it is done, {} goes back to {} own work.": "{} aide à construire le foyer, puis retournera à ses propres tâches.",
+"{} of work.": "{} de travail.",
+"The band started building \"{}\". It takes {} of work.": "Le groupe a commencé à construire « {} ». Cela demande {} de travail.",
+"It is finished already.": "C'est déjà terminé.",
+"Help to build the fire pit": "Aider à construire le foyer",
+"Building the fire pit": "Construit le foyer",
+"Walking to the fire pit": "Marche vers le foyer",
+"fire pit, being built by {}": "foyer, en construction par {}",
+"fire pit, nobody is building it": "foyer, personne n'y travaille",
+"It stays at the old camp. The band can only finish it there.": "Il reste à l'ancien camp. Le groupe ne peut le terminer que là-bas.",
+"They work on it as soon as you close this window and time runs.": "Ils y travaillent dès que vous fermez cette fenêtre et que le temps s'écoule.",
+"Nobody is working on it. Choose who builds it.": "Personne n'y travaille. Choisissez qui le construit.",
+"Somebody starts on it as soon as you close this window and time runs. You can also choose who.": "Quelqu'un s'y met dès que vous fermez cette fenêtre et que le temps s'écoule. Vous pouvez aussi choisir qui.",
+"Build another inside": "En construire un autre à l'intérieur",
+"A building plan": "Un plan de bâtiment",
+"It is then no longer built out here. The materials go back to the pile.": "Il n'est alors plus construit dehors. Les matériaux retournent au tas.",
+"Build it": "Construire",
+"It has a place inside, as far from the walls as it can be. Press \"Build it\" and they begin.": "Il a sa place à l'intérieur, le plus loin possible des murs. Appuyez sur « Construire » et ils commencent.",
+"It is in the plan now. It will be built together with the building.": "Il est maintenant dans le plan. Il sera construit avec le bâtiment."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13711,7 +13730,26 @@ const I18N = {"fr":{
 "Taking the covers off": "Haalt de bedekking eraf",
 "Taking the frame apart": "Haalt het geraamte uit elkaar",
 "Taking the fire pit apart": "Haalt de vuurplaats uit elkaar",
-"{} helps to take the building down, and then goes back to {} own work.": "{} helpt met afbreken en gaat daarna terug naar het eigen werk."
+"{} helps to take the building down, and then goes back to {} own work.": "{} helpt met afbreken en gaat daarna terug naar het eigen werk.",
+"{} helps to build the fire pit. When it is done, {} goes back to {} own work.": "{} helpt de vuurkuil te bouwen. Als die klaar is, gaat {} terug naar het eigen werk.",
+"{} of work.": "{} werk.",
+"The band started building \"{}\". It takes {} of work.": "De groep is begonnen aan \"{}\". Het vraagt {} werk.",
+"It is finished already.": "Het is al klaar.",
+"Help to build the fire pit": "Helpen bouwen aan de vuurkuil",
+"Building the fire pit": "Bouwt aan de vuurkuil",
+"Walking to the fire pit": "Loopt naar de vuurkuil",
+"fire pit, being built by {}": "vuurkuil, wordt gebouwd door {}",
+"fire pit, nobody is building it": "vuurkuil, niemand bouwt eraan",
+"It stays at the old camp. The band can only finish it there.": "Hij blijft in het oude kamp. De groep kan hem alleen daar afmaken.",
+"They work on it as soon as you close this window and time runs.": "Ze werken eraan zodra je dit venster sluit en de tijd loopt.",
+"Nobody is working on it. Choose who builds it.": "Niemand werkt eraan. Kies wie hem bouwt.",
+"Somebody starts on it as soon as you close this window and time runs. You can also choose who.": "Iemand begint eraan zodra je dit venster sluit en de tijd loopt. Je kunt ook zelf kiezen wie.",
+"Build another inside": "Bouw er nog een binnen",
+"A building plan": "Een bouwplan",
+"It is then no longer built out here. The materials go back to the pile.": "Hij wordt dan niet meer buiten gebouwd. De materialen gaan terug naar de hoop.",
+"Build it": "Bouwen",
+"It has a place inside, as far from the walls as it can be. Press \"Build it\" and they begin.": "Hij heeft een plek binnen, zo ver mogelijk van de muren. Druk op \"Bouwen\" en ze beginnen.",
+"It is in the plan now. It will be built together with the building.": "Hij staat nu in het plan. Hij wordt samen met het gebouw gebouwd."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -17861,7 +17899,7 @@ function bandStep(R, planet) {
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   hungerShift(b, n - sum); sum = Object.values(b.jobs).reduce((a, v) => a + v, 0);
   const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
-  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && p.ord.kind === 'build').length); // builders are at the shelter
+  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && (p.ord.kind === 'build' || p.ord.kind === 'kiln')).length); // builders are at the shelter or the fire pit
   if (typeof projStep === 'function') projStep(R, b, projHands);
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users, key) => { const k = key || caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
@@ -17983,8 +18021,7 @@ function bandStep(R, planet) {
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
   let cl = onWay ? 0 : b.jobs.craft + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b, true) : 0);
-  // kilns and fire pits under construction take the makers' time first
-  if (typeof kilnBuildStep === 'function') cl = kilnBuildStep(R, b, cl);
+  if (typeof kilnBuildStep === 'function') kilnBuildStep(R, b); // fire pits and kilns have their own builders
   let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
   while (cl > 0 && qi < b.queue.length) {
     const q = b.queue[qi], d = b.designs[q.key];
@@ -19038,20 +19075,30 @@ function kilnStart(R, b, S, name) {
   const pr = kCheck(b, S); if (pr.length) return { ok: false, text: pr[0] };
   const c = kCost(b, S); for (const k in c.items) if ((b.items[k] || 0) < c.items[k]) return { ok: false, text: `Not enough ${itemName0(b, k).toLowerCase()} (need ${c.items[k]}).` };
   let held = 0; for (const k in c.items) { held += itemC(b, k) * c.items[k]; useItem(b, k, c.items[k]); } // carbon in hide and cord stays with the structure
-  b.kilns = b.kilns || []; const k = { id: 'k' + (b.nextId++), name: name || 'Fire pit', spec: Object.assign({}, S), tile: b.camp, left: c.days, built: false, C: held, day: R.day, runs: 0 };
+  b.kilns = b.kilns || []; const k = { id: 'k' + (b.nextId++), name: name || 'Fire pit', spec: Object.assign({}, S), tile: b.camp, left: c.days, built: false, C: held, day: R.day, runs: 0, paid: c.items };
   b.C += held; k.near = true; b.kilns.push(k);
-  msg(R, `The band started building "${k.name}". ${b.jobs.craft ? 'The makers will take ' + dur(c.days) + '.' : 'Nobody is assigned to make things yet.'}`, 'info');
+  msg(R, `The band started building "${k.name}". It takes ${dur(c.days)} of work.`, 'info');
   return { ok: true, k };
 }
-function kilnBuildStep(R, b, cl) {
+// ---- who digs and builds it: people with a name, like the builders of a shelter (build.js). k.own: the player chose them
+const KCREW = 2;
+const kilnCrew = (b, k) => b.people.filter(p => p.ord && p.ord.kind === 'kiln' && p.ord.k === k.id);
+const kilnOpen = b => (b.kilns || []).find(k => !k.built && k.near) || null; // the one being worked on now
+function kilnAdd(R, b, k, p, auto) { if (!k || k.built) return 'It is finished already.'; if (b.trek) return 'They are still walking. Wait until they have made camp.'; if (!kNear(R, b, k)) return 'It is too far from camp.'; if (p.ord && p.ord.kind === 'kiln' && p.ord.k === k.id) return '';
+  const why = giveOrder(R, b, p, { kind: 'kiln', k: k.id, idx: -1, auto: !!auto }); if (!why && !auto) k.own = true; return why; }
+function kilnDrop(R, b, p) { const k = (b.kilns || []).find(k => p.ord && k.id === p.ord.k); if (k) k.own = true; endOrder(R, b, p, true); }
+function kilnHands(R, b, k) { // left to themselves: whoever is free comes, and if everybody has a job one of them leaves it for a while
+  if (k.own) return; const team = kilnCrew(b, k), want = b.fed < .8 ? 1 : KCREW, fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
+  while (team.length < want) { assignRoles(b); const L = b.people.filter(fit).sort(by), of = r => L.find(p => p.role === r), p = of('idle') || (b.queue.length ? null : of('craft')) || (!team.length || b.jobs.gather > 1 ? of('gather') : null) || (!team.length ? of('craft') || of('forage') || of('fish') || of('hunt') || of('fire') : null); if (!p || kilnAdd(R, b, k, p, true)) return; team.push(p); } }
+// the player changes their mind before it is finished: the materials go back to the pile
+function kilnCancel(R, b, k) { if (k.built || k.in) return; for (const p of kilnCrew(b, k)) endOrder(R, b, p, true); let C = 0; const it = k.paid || {}; for (const i in it) { C += itemC(b, i) * it[i]; addItem(b, i, it[i]); } b.C -= C; const rest = Math.max(0, (k.C || 0) - C); b.C -= rest; R.litC[k.tile] += rest; b.kilns = b.kilns.filter(x => x !== k); }
+function kilnBuildStep(R, b) {
   if ((b.kilns || []).some(k => k.in && !sbById(b, k.in))) b.kilns = b.kilns.filter(k => !k.in || sbById(b, k.in)); // the building over it is gone
-  for (const k of b.kilns || []) {
-    k.near = kNear(R, b, k);
-    if (k.built || !kNear(R, b, k) || cl <= 0) continue;
-    const w = Math.min(cl, k.left); k.left -= w; cl -= w;
-    if (k.left <= 1e-9) kilnReady(R, b, k);
-  }
-  return cl;
+  for (const k of b.kilns || []) k.near = kNear(R, b, k);
+  const k = b.trek ? null : kilnOpen(b); for (const p of b.people) if (p.ord && p.ord.kind === 'kiln' && (!k || p.ord.k !== k.id)) endOrder(R, b, p, true);
+  if (!k) return; kilnHands(R, b, k);
+  for (const p of kilnCrew(b, k)) { const w = Math.min(k.left, workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1)); k.left -= w; xp(p, 'build', w * 1.5 * xpMult(p, 'build')); }
+  if (k.left <= 1e-9) { for (const p of kilnCrew(b, k)) endOrder(R, b, p, true); kilnReady(R, b, k); }
 }
 // finished: it can be fired from now on
 function kilnReady(R, b, k) { k.built = true; const ph = kPhysics(b, k.spec); k.T = ph.T;
@@ -19145,7 +19192,6 @@ function wiseDay(R, b) {
   workXp(R, b, 'hunt', J.hunt, 1); workXp(R, b, 'fish', J.fish, 1);
   if ((b.caps || {}).chop >= 15 || (b.items.log || 0) > 0) workXp(R, b, 'wood', J.gather, .7);
   if (b.queue.length) { workXp(R, b, 'craft', J.craft, 1); const d = b.designs[b.queue[0].key]; if (d && ((d.props.caps || {}).pierce >= 15 || (d.props.caps || {}).throw >= 15)) workXp(R, b, 'weapons', J.craft, 1); }
-  if ((b.kilns || []).some(k => !k.built && k.near)) workXp(R, b, 'build', J.craft, 1.5);
   if (b.fire.lit) workXp(R, b, 'build', J.fire || 1, .25);
   const sick = b.people.filter(p => p.health < .7).length; if (sick && (knows(b, 'tea') || knows(b, 'poultice') || knows(b, 'bandage'))) workXp(R, b, 'heal', 1, 1); else if (sick) workXp(R, b, 'heal', 1, .3);
 }
@@ -25138,6 +25184,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
   if (v.wait > 0) { v.wait -= dt; v.opose = 'stand'; return; } // stubborn: a moment's grumbling first
   if (o.kind === 'visit') { stepEnvoy(b, p, v, walk, dt / (HURRY[ui.speed] || 1)); return; }
   if (o.kind === 'build') { stepBuilder(b, p, v, seat, goTo, walk * (p.age >= 55 ? .85 : 1)); return; }
+  if (o.kind === 'kiln') { stepDigger(b, p, v, goTo, walk * (p.age >= 55 ? .85 : 1)); return; } // digging a fire pit (kilnui.js)
   if (o.kind === 'haul') { stepHaul(b, p, v, seat, goTo, walk * (p.age >= 55 ? .8 : 1), dt); return; } // moving a heap (heapsui.js)
   const sp = walk * ((p.traits || []).includes('cautious') && o.kind === 'scout' ? .85 : 1) * (p.age >= 55 ? .8 : 1);
   const centre = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .5, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .5];
@@ -26444,10 +26491,13 @@ function renderKiln() {
   if (!sel) {
     const pr = kCheck(b, S), c = kCost(b, S), short = Object.entries(c.items).filter(([k, n]) => (b.items[k] || 0) < n);
     h = `<h3>Build it at camp</h3><input id="kName" placeholder="Name it (e.g. pottery pit)" value="${esc(K.name)}" maxlength="28">`;
-    h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} for the makers.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
+    h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} of work.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
     if (pr.length) h += `<p class="kprob">${pr.map(esc).join('<br>')}</p>`; else if (short.length) h += `<p class="kprob">Short of ${short.map(([k]) => esc(itemName(k).toLowerCase())).join(', ')}. Ask gatherers for more in the Stores window.</p>`;
-    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><button class="big" id="kKeep" ${pr.length || S.base === 'open' && S.wall === 'none' ? 'disabled' : ''}>Put it inside a building</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
-  } else if (!sel.built) h = `<h3>Being built</h3><p>The makers need ${dur(sel.left)} more${b.jobs.craft ? '' : ', but nobody is assigned to make things'}.</p>`;
+    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button>${pr.length ? '' : kInside(b, null)}<p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
+  } else if (!sel.built) { const team = kilnCrew(b, sel), free = b.people.filter(p => p.age >= 12 && !team.includes(p) && p.health > .35).sort((x, y) => sbXp(y) - sbXp(x));
+    h = `<h3>Being built</h3>${!sel.near ? '<p class="kprob">It stays at the old camp. The band can only finish it there.</p>' : `<p class="note">${team.length ? 'They work on it as soon as you close this window and time runs.' : sel.own ? 'Nobody is working on it. Choose who builds it.' : 'Somebody starts on it as soon as you close this window and time runs. You can also choose who.'}</p>
+    <div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${esc(nameOf(R, p))}</b><small>${sbLevel(p)}</small></span><button data-kdrop="${p.id}" title="Send ${esc(nameOf(R, p))} back to other work" aria-label="Send ${esc(nameOf(R, p))} back to other work">×</button></div>`).join('')}</div>
+    <label class="vrow">Add a builder <select id="kAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${esc(nameOf(R, p))} (${sbLevel(p)})</option>`).join('')}</select></label>${sel.own ? '<p class="note"><a href="#" id="kAuto">Let them sort it out themselves</a></p>' : ''}`}${sel.in ? '' : kInside(b, sel)}`; }
   else {
     const loads = kLoads(b), L0 = loads.find(x => x.k === K.load) ? K.load : ''; K.load = L0;
     const max = L0 === '' ? 0 : L0.startsWith('f:') ? b.finds[L0.slice(2)].n : b.items[L0] || 0; K.n = Math.max(1, Math.min(K.n, max || 1));
@@ -26455,15 +26505,42 @@ function renderKiln() {
     if (L0) h += `<div class="place2"><span>How many</span><button id="kN-" aria-label="fewer">−</button><output>${K.n}</output><button id="kN+" aria-label="more">+</button></div>`;
     h += `<button class="primary big" id="kFire" style="margin-top:8px">Light it</button>`;
     if (sel.last) h += `<div class="res">${esc(sel.last.text)}</div>`;
+    if (!sel.in) h += kInside(b, sel);
   }
   $('kAct').innerHTML = h; $('kAct').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 22)));
   $('kAct').querySelectorAll('[data-load]').forEach(x => { if (x.dataset.load) x.prepend(iconCanvas(x.dataset.load, 40)); x.onclick = () => { K.load = x.dataset.load; K.n = x.dataset.load === 'stick' ? 20 : x.dataset.load.startsWith('f:') ? 2 : 1; renderKiln(); }; });
   if ($('kName')) $('kName').oninput = e => { K.name = e.target.value; };
-  if ($('kBuild')) $('kBuild').onclick = () => { const r = kilnStart(R, b, Object.assign({}, S), (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); if (!r.ok) return toast(r.text); K.sel = r.k.id; K.name = ''; renderKiln(); refreshPanels(true); };
-  if ($('kKeep')) $('kKeep').onclick = () => { const key = madePit(b, S, (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); K.name = ''; const id = K.back; K.back = null; closeKiln(); openShelter(id || undefined); ui.sh.mode = 'fit'; ui.sh.fit = key; renderShelter(); toast('Now tap the ground inside the building to put it there.'); };
+  if ($('kBuild')) $('kBuild').onclick = () => { const r = kilnStart(R, b, Object.assign({}, S), (K.name || '').trim() || kDefName(S)); if (!r.ok) return toast(r.text); kilnHands(R, b, r.k); K.sel = r.k.id; K.name = ''; renderKiln(); refreshPanels(true); };
+  $('kAct').querySelectorAll('[data-kin]').forEach(x => x.onclick = () => kPutInside(b, S, sel, x.dataset.kin));
+  $('kAct').querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); });
+  $('kAct').querySelectorAll('[data-kdrop]').forEach(x => x.onclick = () => { const p = b.people.find(p => p.id === +x.dataset.kdrop); if (p) kilnDrop(R, b, p); renderKiln(); });
+  if ($('kAddS')) $('kAddS').onchange = e => { const p = b.people.find(p => p.id === +e.target.value); if (p) toast(kilnAdd(R, b, sel, p) || `${nameOf(R, p)} comes to help.`); renderKiln(); };
+  if ($('kAuto')) $('kAuto').onclick = e => { e.preventDefault(); sel.own = false; kilnHands(R, b, sel); renderKiln(); };
   if ($('kN-')) { $('kN-').onclick = () => { K.n = Math.max(1, K.n - (K.load === 'stick' ? 10 : 1)); renderKiln(); }; $('kN+').onclick = () => { K.n += K.load === 'stick' ? 10 : 1; renderKiln(); }; }
   if ($('kFire')) $('kFire').onclick = () => { const r = kilnRun(R, b, sel, K.load || null, K.n); if (!r.ok) return toast(r.text); kFlash = performance.now(); renderKiln(); refreshTalk(true); };
 }
+const kDefName = S => S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth';
+// the same design inside a building: one that stands at camp, or a plan. sel: the pit it is taken from
+function kInside(b, sel) {
+  const S = sel ? sel.spec : ui.kiln.spec; if (S.base === 'open' && S.wall === 'none') return ''; const back = !sel && ui.kiln.back && shDesigns(b).find(d => d.id === ui.kiln.back);
+  if (back) return '<button class="big" data-kin="back">Put it inside a building</button>';
+  const up = b.trek ? [] : (b.shelters || []).filter(s => s.here && !s.isNew && !s.strip && !s.burn && !(s.todo && s.todo.length));
+  return `<h3 style="margin-top:14px">${sel && sel.built ? 'Build another inside' : 'Put it inside a building'}</h3><div class="krow">${up.map(s => `<button class="jc" data-kin="${s.uid}"><span>${esc(sbCap(s.name || roleName(s)))}</span></button>`).join('')}<button class="jc" data-kin="plan"><span>A building plan</span></button></div>${sel && !sel.built ? '<p class="note">It is then no longer built out here. The materials go back to the pile.</p>' : ''}`; }
+function kPutInside(b, S, sel, where) {
+  const K = ui.kiln, key = madePit(b, S, sel ? sel.name : (K.name || '').trim() || kDefName(S)); if (!key) return; let id = where === 'back' ? K.back : undefined;
+  if (where !== 'back' && where !== 'plan') { const s = sbById(b, +where); if (!s) return; id = sbExtendDesign(R, b, s, shMaker(b)).id; } else if (where === 'plan') { const d = shDesigns(b).filter(d => !d.ext && shState(d) !== 'aside').pop(); id = d && d.id; }
+  if (sel && !sel.built) { kilnCancel(R, b, sel); K.sel = null; } if (!sel) K.name = ''; K.back = null; closeKiln(); openShelter(id); ui.sh.mode = 'fit'; ui.sh.fit = key; renderShelter();
+  const d = shCur(), G = d && kSpot(d, ui.sh); if (!G) return toast('Now tap the ground inside the building to put it there.');
+  shPush(d); (d.fits = d.fits || []).push({ f: key, x: G[0], y: G[1] }); renderShelter(); toast(d.ext ? 'It has a place inside, as far from the walls as it can be. Press "Build it" and they begin.' : 'It is in the plan now. It will be built together with the building.'); }
+// the free spot inside that lies furthest from the walls, or null
+function kSpot(d, S) { const H = S.J && S.J.hull; if (!H || H.length < 3) return null; let best = null, bd = 0; const xs = H.map(p => p[0]), ys = H.map(p => p[1]);
+  for (let x = Math.min(...xs); x <= Math.max(...xs); x += .1) for (let y = Math.min(...ys); y <= Math.max(...ys); y += .1) { const G = [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; if (shFitWhy(d, S, G)) continue; let m = 1e9; H.forEach((p, i) => { const q = H[(i + 1) % H.length], u = [q[0] - p[0], q[1] - p[1]], t = clamp(((G[0] - p[0]) * u[0] + (G[1] - p[1]) * u[1]) / (u[0] * u[0] + u[1] * u[1] || 1), 0, 1); m = Math.min(m, Math.hypot(G[0] - p[0] - t * u[0], G[1] - p[1] - t * u[1])); }); if (m > bd + 1e-6) { bd = m; best = G; } }
+  return best; }
+// a builder of a fire pit, for the eye only: they walk over to it and dig
+function stepDigger(b, p, v, goTo, sp) {
+  const k = (b.kilns || []).find(k => k.id === p.ord.k); if (!k) { v.opose = 'stand'; return; } const crew = kilnCrew(b, k), side = crew.indexOf(p) % 2 ? 1 : -1, back = crew.indexOf(p) > 1 ? .2 : 0, x = k.tile % R.S + .78, y = ((k.tile / R.S) | 0) + .3;
+  if (!goTo(x + side * (.24 + back), y - side * (.24 + back), sp)) { v.opose = 'walk'; v.st = 'ord'; return; }
+  v.st = 'work'; v.dir = side > 0 ? -1 : 1; v.opose = 'bend'; }
 let kFlash = 0;
 // a cut-through drawing of the structure, with the heat as colour and a thermometer marked with real thresholds
 function drawKilnScene(cv, S, T, ph, mini) {
@@ -26818,6 +26895,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     add(`Watch ${nm}`, () => { selectVillager(q); ui.watch = true; if (cam.z < CLOSE_Z) closeUp(true); });
     if (q.age >= 12) add('Send to rest by the fire', () => { selectVillager(q); orderTo(q, { kind: 'rest', idx: -1 }); }, q.health >= .95 ? 'not hurt or ill' : '');
     if (q.age >= 12 && b.shBuild && !(q.ord && q.ord.kind === 'build')) add('Help to build the shelter', () => { toast(sbAdd(R, b, q) || `${nm} comes to help.`); refreshBuild(true); });
+    { const k = kilnOpen(b); if (q.age >= 12 && k && !b.trek && !(q.ord && q.ord.kind === 'kiln')) add('Help to build the fire pit', () => { toast(kilnAdd(R, b, k, q) || `${nm} comes to help.`); refreshPanels(true); }); }
     if (q.ord) add('Call back', () => { selectVillager(q); callBack(q); });
     if (p && p !== q && p.age >= 12) { const best = Object.keys(q.xp || {}).sort((x, y) => q.xp[y] - q.xp[x])[0]; if (best && q.xp[best] > 3) add(`${nameOf(R, p)}: learn ${DISC[best].name.toLowerCase()} from ${nm}`, () => orderTo(p, { kind: 'learn', idx: -1, master: q.id, disc: best })); } }
   if (t >= 0 && !q) {
@@ -26857,7 +26935,7 @@ function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrde
   toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'fell' ? `${nm} goes to the tree.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
   if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
   ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
-function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if (o.kind === 'fell' && o.load) { o.last = true; } else if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
+function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if (o.kind === 'fell' && o.load) { o.last = true; } else if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'kiln') kilnDrop(R, b, p); else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
 // the camera follows the watched person
 function villFollow() { if (!ui.watch) return; const p = selPerson(); if (!p || !p.v) { ui.watch = false; return; }
   const r = map.getBoundingClientRect(), [px, py] = screenOf(p), cw = $('wVill').classList.contains('on') ? Math.min(400, r.width * .35) : 0, dx = px - (r.width - cw) / 2, dy = py - cam.z * .25 - r.height / 2;
@@ -26916,6 +26994,7 @@ function doingText(b, p) {
     if (o.kind === 'visit') return envoyDoing(b, p);
     if (o.kind === 'haul') { const w = o.k === 'food' ? 'food' : itemName(o.k).toLowerCase(); return o.n > 0 ? `Carrying ${w} to its new place` : `Fetching ${w} from the old heap`; }
     if (o.kind === 'rest') return 'Resting by the fire to heal';
+    if (o.kind === 'kiln') return v.st === 'work' ? 'Building the fire pit' : 'Walking to the fire pit';
     if (o.kind === 'build') { const B = b.shBuild, s = B && sbById(b, B.uid), t = s && B.hand[p.id] && s.todo[B.hand[p.id].i]; return !t ? 'Waiting at the shelter for the next piece' : v.bback ? 'Carrying it back to the heaps' : v.bs === 'pile' ? 'Fetching material from the pile' : v.carry ? 'Carrying it to the shelter' : { level: 'Digging the floor flat', cov: 'Laying covers on the shelter', patch: 'Mending an open side', fit: 'Setting things up inside', strip: 'Taking the covers off', pull: 'Taking the frame apart', unfit: 'Taking the fire pit apart', raise: 'Raising a fallen pole', part: t.p && t.p.k === 'tie' ? 'Lashing the tops together' : 'Raising a pole' }[t.t]; } }
   if (p.role === 'child') return 'Playing near the camp';
   const st = v.st, job = { forage: ['foraging for food', 'Walking out to forage', 'Bringing food home'], hunt: ['hunting', 'Following the herd', 'Bringing back the kill'], fish: ['fishing in the shallows', 'Walking to the water', 'Bringing fish home'], gather: [p.fetch ? 'gathering ' + itemName(p.fetch).toLowerCase() : 'gathering', 'Walking out to gather', 'Carrying things back to camp'], craft: ['making things by the fire', 'Going to the work place', 'Back at camp'], fire: [b.fire.lit ? 'tending the fire' : 'trying to make fire', 'Going to the hearth', 'Back at the hearth'] }[p.role];
@@ -26966,7 +27045,7 @@ function renderVill(force) {
   <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
   ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Own will</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
   ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>${p.area ? `<p class="note">Works ${pr('their')} own area, ${Math.round(dist(R, p.area.c, b.camp) * 100)} m ${typeof dirName === 'function' && p.area.c !== b.camp ? dirName(R, b.camp, p.area.c) + ' ' : ''}of camp. <a href="#" id="vArea">Stop</a></p>` : ''}` : ''}
-  <p class="note">${(p.ord && p.ord.kind === 'build' ? b.shBuild && (sbById(b, b.shBuild.uid) || {}).strip ? '{n} helps to take the building down, and then goes back to {their} own work.' : '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'haul' ? '{n} moves a heap. When it lies in its new place, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
+  <p class="note">${(p.ord && p.ord.kind === 'build' ? b.shBuild && (sbById(b, b.shBuild.uid) || {}).strip ? '{n} helps to take the building down, and then goes back to {their} own work.' : '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'kiln' ? '{n} helps to build the fire pit. When it is done, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'haul' ? '{n} moves a heap. When it lies in its new place, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
   ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>
@@ -28626,7 +28705,7 @@ function renderShelter() {
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
   cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { if (J.stands && J.F.faces.length && J.rain < .5 && S.warned !== d.id) { S.warned = d.id; S.mode = 'cover'; renderShelter(); return toast('The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.'); } d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; if (!d.ext) who.appendChild(cb);
-  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); 
+  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); if (d.ext && work > 0 && J.stands) bb.append(Object.assign(document.createElement('span'), { textContent: 'Build it' })); // on a building that stands, one press and they begin
   bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
   bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
   who.appendChild(bb);
@@ -29182,7 +29261,7 @@ const fbNear = b => (b.shelters || []).find(s => s.burn && s.here) || null;
 function fbPeople(b, p, v, goTo, walk, moving) {
   let at = null, r = .5, s = fbNear(b); if (s) { at = [s.x, s.y]; r = sbRadius(s) * SB.m + .16; } else if (R.fires.length) { const f = R.fires.find(f => dist(R, f.idx, b.camp) <= 1.5 && f.idx !== b.camp); if (f) at = [f.idx % R.S + .5, ((f.idx / R.S) | 0) + .5]; }
   if (!at) { if (v.ff) { v.ff = 0; v.opose = null; v.carry = null; v.st = 'back'; } return false; }
-  if (p.ord && !['build', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true;
+  if (p.ord && !['build', 'kiln', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true;
   const a = hash2(p.id, 63, 1) * 6.283, ring = q => [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q], look = () => { const sx = (at[0] - at[1]) - (v.x - v.y); if (Math.abs(sx) > .02) v.dir = sx > 0 ? 1 : -1; }, dry = q => R.type[clamp(q[1] | 0, 0, R.S - 1) * R.S + clamp(q[0] | 0, 0, R.S - 1)] === 0;
   if (p.age < 12) { const q = ring(1.5 + .4 * hash2(p.id, 64, 1)), h = [b.camp % R.S + .3, ((b.camp / R.S) | 0) + .3]; if (goTo(...(dry(q) ? q : h), walk * 1.9)) { v.opose = 'stand'; look(); } else v.opose = 'walk'; return true; }
   if (!FBV.w || FBV.w.c !== b.camp) { const w = waterNear(R, b.camp, 3); FBV.w = { c: b.camp, w: w >= 0 ? w : -1 }; } const w = FBV.w.w, src = w >= 0 ? [w % R.S + .5 + (at[0] - w % R.S - .5) * .45, ((w / R.S) | 0) + .5 + (at[1] - ((w / R.S) | 0) - .5) * .45] : ring(r + .5);
@@ -30438,7 +30517,7 @@ function refreshBuildTab() {
   if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `${s.strip ? 'being taken down' : 'being built'}: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${sleepersIn(b, s).length} of ${s.places || 0} sleeping places taken`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
   const off = plans.filter(d => !mine.includes(d)); if (off.length) h += `<h3>Under other tabs</h3>` + off.map(d => { const t = THEMES.find(t => t.k === themeOf(d.fits)); return `<button class="uprow" data-t="${t.k}"><b>${esc(planName(d))}</b><small><span>${t.name}</span>${shState(d) === 'yes' ? ' · <span>ready to build</span>' : ''}</small></button>`; }).join('');
-  if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
+  if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : kilnCrew(b, k).length ? `fire pit, being built by ${esc(kilnCrew(b, k).map(p => nameOf(R, p)).join(', '))}` : 'fire pit, nobody is building it'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }
   if (ui.theme === 'cult' && projOn(b)) h += `<button id="bProj" class="wide">${projActive(b) ? 'Shared work: ' + esc(projActive(b).name) : 'Plan a shared work'}</button>`;
   h += `<button class="primary wide" id="bNew">Draw a new plan</button><button class="wide" id="bLib">Choose from your saved buildings</button><p class="note">You draw it, the council talks it over, and then it stays here, ready to build again at every camp.</p>`;
   if (!htmlIf(el, h)) return; icons(el);
@@ -30449,7 +30528,7 @@ function refreshBuildTab() {
   el.querySelectorAll('[data-br]').forEach(x => x.onclick = () => { const d = plans.find(q => q.id == x.dataset.br), J = shJudge(d, b.caps); if (!J.stands || J.rain < .5) { closeWins(); openShelter(d.id); return toast(J.stands ? 'The rain still comes in, so nobody could sleep dry in it. Cover every side first.' : 'It does not stand yet. Give the red pieces something to rest on first.'); }
     d.who = d.who || shMaker(b); d.ready = true; toast(`${d.who} will bring it to the council tonight.`); refreshBuildTab(); });
   el.querySelectorAll('[data-up]').forEach(x => x.onclick = () => openShelterCard(here.find(s => s.uid == x.dataset.up)));
-  el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m) return; ui.designer = nameOf(R, m); ui.designerId = m.id; openKiln(x.dataset.kn || undefined); });
+  el.querySelectorAll('[data-kn]').forEach(x => x.onclick = () => { const m = kilnMaster(b); if (!m && !x.dataset.kn) return; ui.designer = m ? nameOf(R, m) : ''; ui.designerId = m && m.id; openKiln(x.dataset.kn || undefined); });
   if ($('bProj')) $('bProj').onclick = () => openProj(); $('bNew').onclick = () => { closeWins(); drawPlan(ui.theme); }; $('bLib').onclick = () => pfOpen(); }
 // ---- the Research tab: council, ways of doing things, discoveries
 function resSub(k) { ui.rsub = k; document.querySelectorAll('#wRes [data-rs]').forEach(x => x.classList.toggle('on', x.dataset.rs === k)); document.querySelectorAll('#wRes .sub').forEach(x => x.classList.toggle('on', x.id === 'rs_' + k)); if (R) refreshPanels(true); }

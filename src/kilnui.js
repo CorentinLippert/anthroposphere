@@ -52,10 +52,13 @@ function renderKiln() {
   if (!sel) {
     const pr = kCheck(b, S), c = kCost(b, S), short = Object.entries(c.items).filter(([k, n]) => (b.items[k] || 0) < n);
     h = `<h3>Build it at camp</h3><input id="kName" placeholder="Name it (e.g. pottery pit)" value="${esc(K.name)}" maxlength="28">`;
-    h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} for the makers.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
+    h += `<div class="kcost">${Object.entries(c.items).map(([k, n]) => `<span class="${(b.items[k] || 0) >= n ? '' : 'short'}"><i class="pi" data-ic="${k}"></i>${n} ${esc(itemName(k).toLowerCase())} <small>(have ${fmt(b.items[k] || 0)})</small></span>`).join('') || '<span>No materials, only work.</span>'}<span>${dur(c.days).replace('about', 'About')} of work.</span><span>Each firing burns ${ph.fuelN} ${S.fuel === 'log' ? "logs' worth of wood (or 10 dead branches per log)" : 'charcoal'}.</span></div>`;
     if (pr.length) h += `<p class="kprob">${pr.map(esc).join('<br>')}</p>`; else if (short.length) h += `<p class="kprob">Short of ${short.map(([k]) => esc(itemName(k).toLowerCase())).join(', ')}. Ask gatherers for more in the Stores window.</p>`;
-    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button><button class="big" id="kKeep" ${pr.length || S.base === 'open' && S.wall === 'none' ? 'disabled' : ''}>Put it inside a building</button><p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
-  } else if (!sel.built) h = `<h3>Being built</h3><p>The makers need ${dur(sel.left)} more${b.jobs.craft ? '' : ', but nobody is assigned to make things'}.</p>`;
+    h += `<button class="primary big" id="kBuild" ${pr.length || short.length ? 'disabled' : ''}>Build it here</button>${pr.length ? '' : kInside(b, null)}<p class="note">It stays where you build it. If the band moves on, it is left behind.</p>`;
+  } else if (!sel.built) { const team = kilnCrew(b, sel), free = b.people.filter(p => p.age >= 12 && !team.includes(p) && p.health > .35).sort((x, y) => sbXp(y) - sbXp(x));
+    h = `<h3>Being built</h3>${!sel.near ? '<p class="kprob">It stays at the old camp. The band can only finish it there.</p>' : `<p class="note">${team.length ? 'They work on it as soon as you close this window and time runs.' : sel.own ? 'Nobody is working on it. Choose who builds it.' : 'Somebody starts on it as soon as you close this window and time runs. You can also choose who.'}</p>
+    <div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${esc(nameOf(R, p))}</b><small>${sbLevel(p)}</small></span><button data-kdrop="${p.id}" title="Send ${esc(nameOf(R, p))} back to other work" aria-label="Send ${esc(nameOf(R, p))} back to other work">×</button></div>`).join('')}</div>
+    <label class="vrow">Add a builder <select id="kAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${esc(nameOf(R, p))} (${sbLevel(p)})</option>`).join('')}</select></label>${sel.own ? '<p class="note"><a href="#" id="kAuto">Let them sort it out themselves</a></p>' : ''}`}${sel.in ? '' : kInside(b, sel)}`; }
   else {
     const loads = kLoads(b), L0 = loads.find(x => x.k === K.load) ? K.load : ''; K.load = L0;
     const max = L0 === '' ? 0 : L0.startsWith('f:') ? b.finds[L0.slice(2)].n : b.items[L0] || 0; K.n = Math.max(1, Math.min(K.n, max || 1));
@@ -63,15 +66,42 @@ function renderKiln() {
     if (L0) h += `<div class="place2"><span>How many</span><button id="kN-" aria-label="fewer">−</button><output>${K.n}</output><button id="kN+" aria-label="more">+</button></div>`;
     h += `<button class="primary big" id="kFire" style="margin-top:8px">Light it</button>`;
     if (sel.last) h += `<div class="res">${esc(sel.last.text)}</div>`;
+    if (!sel.in) h += kInside(b, sel);
   }
   $('kAct').innerHTML = h; $('kAct').querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 22)));
   $('kAct').querySelectorAll('[data-load]').forEach(x => { if (x.dataset.load) x.prepend(iconCanvas(x.dataset.load, 40)); x.onclick = () => { K.load = x.dataset.load; K.n = x.dataset.load === 'stick' ? 20 : x.dataset.load.startsWith('f:') ? 2 : 1; renderKiln(); }; });
   if ($('kName')) $('kName').oninput = e => { K.name = e.target.value; };
-  if ($('kBuild')) $('kBuild').onclick = () => { const r = kilnStart(R, b, Object.assign({}, S), (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); if (!r.ok) return toast(r.text); K.sel = r.k.id; K.name = ''; renderKiln(); refreshPanels(true); };
-  if ($('kKeep')) $('kKeep').onclick = () => { const key = madePit(b, S, (K.name || '').trim() || (S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth')); K.name = ''; const id = K.back; K.back = null; closeKiln(); openShelter(id || undefined); ui.sh.mode = 'fit'; ui.sh.fit = key; renderShelter(); toast('Now tap the ground inside the building to put it there.'); };
+  if ($('kBuild')) $('kBuild').onclick = () => { const r = kilnStart(R, b, Object.assign({}, S), (K.name || '').trim() || kDefName(S)); if (!r.ok) return toast(r.text); kilnHands(R, b, r.k); K.sel = r.k.id; K.name = ''; renderKiln(); refreshPanels(true); };
+  $('kAct').querySelectorAll('[data-kin]').forEach(x => x.onclick = () => kPutInside(b, S, sel, x.dataset.kin));
+  $('kAct').querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); });
+  $('kAct').querySelectorAll('[data-kdrop]').forEach(x => x.onclick = () => { const p = b.people.find(p => p.id === +x.dataset.kdrop); if (p) kilnDrop(R, b, p); renderKiln(); });
+  if ($('kAddS')) $('kAddS').onchange = e => { const p = b.people.find(p => p.id === +e.target.value); if (p) toast(kilnAdd(R, b, sel, p) || `${nameOf(R, p)} comes to help.`); renderKiln(); };
+  if ($('kAuto')) $('kAuto').onclick = e => { e.preventDefault(); sel.own = false; kilnHands(R, b, sel); renderKiln(); };
   if ($('kN-')) { $('kN-').onclick = () => { K.n = Math.max(1, K.n - (K.load === 'stick' ? 10 : 1)); renderKiln(); }; $('kN+').onclick = () => { K.n += K.load === 'stick' ? 10 : 1; renderKiln(); }; }
   if ($('kFire')) $('kFire').onclick = () => { const r = kilnRun(R, b, sel, K.load || null, K.n); if (!r.ok) return toast(r.text); kFlash = performance.now(); renderKiln(); refreshTalk(true); };
 }
+const kDefName = S => S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth';
+// the same design inside a building: one that stands at camp, or a plan. sel: the pit it is taken from
+function kInside(b, sel) {
+  const S = sel ? sel.spec : ui.kiln.spec; if (S.base === 'open' && S.wall === 'none') return ''; const back = !sel && ui.kiln.back && shDesigns(b).find(d => d.id === ui.kiln.back);
+  if (back) return '<button class="big" data-kin="back">Put it inside a building</button>';
+  const up = b.trek ? [] : (b.shelters || []).filter(s => s.here && !s.isNew && !s.strip && !s.burn && !(s.todo && s.todo.length));
+  return `<h3 style="margin-top:14px">${sel && sel.built ? 'Build another inside' : 'Put it inside a building'}</h3><div class="krow">${up.map(s => `<button class="jc" data-kin="${s.uid}"><span>${esc(sbCap(s.name || roleName(s)))}</span></button>`).join('')}<button class="jc" data-kin="plan"><span>A building plan</span></button></div>${sel && !sel.built ? '<p class="note">It is then no longer built out here. The materials go back to the pile.</p>' : ''}`; }
+function kPutInside(b, S, sel, where) {
+  const K = ui.kiln, key = madePit(b, S, sel ? sel.name : (K.name || '').trim() || kDefName(S)); if (!key) return; let id = where === 'back' ? K.back : undefined;
+  if (where !== 'back' && where !== 'plan') { const s = sbById(b, +where); if (!s) return; id = sbExtendDesign(R, b, s, shMaker(b)).id; } else if (where === 'plan') { const d = shDesigns(b).filter(d => !d.ext && shState(d) !== 'aside').pop(); id = d && d.id; }
+  if (sel && !sel.built) { kilnCancel(R, b, sel); K.sel = null; } if (!sel) K.name = ''; K.back = null; closeKiln(); openShelter(id); ui.sh.mode = 'fit'; ui.sh.fit = key; renderShelter();
+  const d = shCur(), G = d && kSpot(d, ui.sh); if (!G) return toast('Now tap the ground inside the building to put it there.');
+  shPush(d); (d.fits = d.fits || []).push({ f: key, x: G[0], y: G[1] }); renderShelter(); toast(d.ext ? 'It has a place inside, as far from the walls as it can be. Press "Build it" and they begin.' : 'It is in the plan now. It will be built together with the building.'); }
+// the free spot inside that lies furthest from the walls, or null
+function kSpot(d, S) { const H = S.J && S.J.hull; if (!H || H.length < 3) return null; let best = null, bd = 0; const xs = H.map(p => p[0]), ys = H.map(p => p[1]);
+  for (let x = Math.min(...xs); x <= Math.max(...xs); x += .1) for (let y = Math.min(...ys); y <= Math.max(...ys); y += .1) { const G = [Math.round(x * 100) / 100, Math.round(y * 100) / 100]; if (shFitWhy(d, S, G)) continue; let m = 1e9; H.forEach((p, i) => { const q = H[(i + 1) % H.length], u = [q[0] - p[0], q[1] - p[1]], t = clamp(((G[0] - p[0]) * u[0] + (G[1] - p[1]) * u[1]) / (u[0] * u[0] + u[1] * u[1] || 1), 0, 1); m = Math.min(m, Math.hypot(G[0] - p[0] - t * u[0], G[1] - p[1] - t * u[1])); }); if (m > bd + 1e-6) { bd = m; best = G; } }
+  return best; }
+// a builder of a fire pit, for the eye only: they walk over to it and dig
+function stepDigger(b, p, v, goTo, sp) {
+  const k = (b.kilns || []).find(k => k.id === p.ord.k); if (!k) { v.opose = 'stand'; return; } const crew = kilnCrew(b, k), side = crew.indexOf(p) % 2 ? 1 : -1, back = crew.indexOf(p) > 1 ? .2 : 0, x = k.tile % R.S + .78, y = ((k.tile / R.S) | 0) + .3;
+  if (!goTo(x + side * (.24 + back), y - side * (.24 + back), sp)) { v.opose = 'walk'; v.st = 'ord'; return; }
+  v.st = 'work'; v.dir = side > 0 ? -1 : 1; v.opose = 'bend'; }
 let kFlash = 0;
 // a cut-through drawing of the structure, with the heat as colour and a thermometer marked with real thresholds
 function drawKilnScene(cv, S, T, ph, mini) {
