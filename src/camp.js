@@ -76,18 +76,10 @@ function drawCamp(g, cx, cy, z, t) {
   for (let k = 0; k < nSeat; k++) { const a = k / Math.max(1, n) * 6.283 + .4, u = FU + Math.cos(a) * .34, v = FV + Math.sin(a) * .34; if (!land(u, v)) continue; const isLog = (it.log || 0) >= 1 ? k % 2 === 0 : (it.stick || 0) > 20 && k % 3 === 0;
     (isLog ? add : flat)(u - .04, v - .04, g => { const [px, py] = P(u, v);
       if (isLog) stampRes(g, 'seatlog_' + Math.round((a + 1.571) / .3927) % 8, px, py, z, .95); else stampRes(g, 'seat_' + k % 3, px, py, z, .9); }); }
-  // sleeping places at the back, away from the smoke (in a cave they are inside, out of sight): hides if the band has them, else heaped grass and leaves
-  if (life > .03 && !rock) { const inside = typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0, nb = Math.ceil(Math.max(0, n - inside) / 2.2), hides = Math.min(nb, Math.floor((it.hide || 0) / 1.5)), dry = R.day % 360 > 230 || R.T < 0;
-    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (land(u, v)) cand.push([a, u, v]); if (cand.length >= nb) break; }
-    for (let k = 0; k < cand.length; k++) { const [a, u, v] = cand[k], hide = k < hides;
-      flat(u, v, g => { const ta = a + 1.57, tu = Math.cos(ta), tv = Math.sin(ta), ru = Math.cos(a), rv = Math.sin(a), L = .19, W = .1, pts = [];
-        for (let q = 0; q < 14; q++) { const s = q / 14 * 6.283, w = W * (1 + .12 * Math.sin(s * 3 + k)); pts.push(P(u + Math.cos(s) * L * tu + Math.sin(s) * w * ru, v + Math.cos(s) * L * tv + Math.sin(s) * w * rv)); }
-        const shape = dy => { g.beginPath(); pts.forEach(([px, py], q) => q ? g.lineTo(px, py + dy) : g.moveTo(px, py + dy)); g.closePath(); };
-        g.fillStyle = 'rgba(40,30,20,.25)'; shape(z * .02); g.fill();
-        g.fillStyle = hide ? '#8a5e3a' : dry ? '#b8a462' : '#9cab5a'; shape(0); g.fill();
-        const [mx, my] = P(u, v); g.strokeStyle = hide ? '#b7895c' : dry ? '#d6c486' : '#c3c97a'; g.lineWidth = Math.max(1, z / 80);
-        g.beginPath(); for (let q = 0; q < 7; q++) { const [px, py] = pts[(q * 2 + k) % 14]; g.moveTo(px * .55 + mx * .45, py * .55 + my * .45); g.lineTo(px * .3 + mx * .7 + z * .01, py * .3 + my * .7 - z * .02); } g.stroke();
-        const [hx, hy] = P(u + tu * L * .7, v + tv * L * .7); g.fillStyle = hide ? '#a77b52' : dry ? '#a08e50' : '#87964c'; g.beginPath(); g.ellipse(hx, hy - z * .015, z * .05, z * .03, 0, 0, 7); g.fill(); }); } } // a rolled-up bundle for a pillow
+  // sleeping places at the back, away from the smoke, for those without a bed in a building (in a cave they are inside, out of sight): hides if any are left, else heaped grass and leaves
+  if (life > .03 && !rock) { const nb = Math.ceil(sleepersOut(b).length / BED_FOR), hides = bedHidesFor(b, null), dry = bedDry();
+    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (cand.length >= nb) break; if (land(u, v)) cand.push([a, u, v]); }
+    cand.forEach(([a, u, v], k) => flat(u, v, g => drawBed(g, (du, dv) => P(u + du, v + dv), a, k < hides, dry, k, z))); }
   // the heaps: branches, stones, straw, food and all the rest (piles.js)
   campHeaps(b, P, z, (u, v, f) => add(u, v, f));
   // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
@@ -135,10 +127,11 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
     sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
-    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost && !s.burn) leaks.push(f); });
+    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } const off = hands.find(t => t.t === 'strip' && t.key === f.key); if (c > .05) cover(f, L, c, off && L.length < 2 ? 1 - sbDoneShare(s, off) : 1); if (c < .45 && !ghost && !s.burn && !s.strip) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
-  for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
+  for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); const dn = up && hands.find(t => t.t === 'pull' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : dn ? 1 - sbDoneShare(s, dn) : up); }
+  if (z >= 30 && !ghost) items.push(...bedItems(g, s, P, z)); // the beds of those who sleep in it (homesui.js)
   if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (s.burn && !ghost) fbDraw(g, s, F, P, k, performance.now() / 1000);

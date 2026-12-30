@@ -239,7 +239,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:700px){.bldchip{bottom:64px}.roam.plc{position:fixed;left:8px;right:8px;top:auto;bottom:70px;max-width:none;padding:8px 10px}.plc .note{display:none}#plcF{display:flex;flex-wrap:wrap;gap:2px 12px;margin:4px 0}#plcF .sbf{margin:0;gap:5px;font-size:12.5px}#plcF .sbno{margin:2px 0}.plc .acts{display:inline-flex;gap:6px;margin-top:4px}.plc .acts button{padding:6px 10px}}
 .shrole{display:block;color:#f2c46b;font-size:17px}.sbin{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}.sbin>span{display:flex;align-items:center;gap:5px;padding:3px 8px;border-radius:8px;background:rgba(255,255,255,.05)}#pf{z-index:40}#pfPic{margin:auto}
 #shCard{display:block;width:100%!important;height:auto!important;border-radius:10px;cursor:pointer}.sbst{display:flex;gap:14px;margin:8px 0;font-weight:600}.sbst span{display:flex;align-items:center;gap:4px}.sbst i{line-height:0}.sbtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}.sbtabs .on{border-color:var(--fire)}
-.sbteam>div,.sbl{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:8px;padding:6px 8px;margin:5px 0}.sbteam span:nth-child(2),.sbl span{flex:1}.sbteam small,.sbl small{display:block;color:var(--mute);font-size:12.5px}.sbface{line-height:0;cursor:pointer}.sbface canvas{border-radius:50%}.sbw{color:#ead9a0}
+.sbteam>div,.sbl{display:flex;align-items:center;gap:10px;background:var(--panel2);border-radius:8px;padding:6px 8px;margin:5px 0}.sbteam span:nth-child(2),.sbl span{flex:1}.sbteam small,.sbl small{display:block;color:var(--mute);font-size:12.5px}.sbface{line-height:0;cursor:pointer}.hmin{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.hmin>span{display:flex;flex-direction:column;align-items:center;width:58px;cursor:pointer}.hmin i{line-height:0}.hmin canvas{border-radius:50%}.hmin small{font-size:12px;color:var(--mute);max-width:58px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tdbox{margin-top:12px;padding:10px 12px;border-radius:10px;background:var(--panel2)}.sbface canvas{border-radius:50%}.sbw{color:#ead9a0}
 @media(max-width:900px){.win#wCave{max-height:78%}}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
 @media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '020838f50fa7';
+const BUILD = '768ca327be59';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7065,7 +7065,56 @@ const I18N = {"fr":{
 "bends well enough": "se courbe assez bien",
 "stiff, it may snap while they bend it": "raide, il peut casser quand on le courbe",
 "The sapling snapped while {} was bending it: {} is too stiff for arches. They look for another one.": "Le jeune arbre a cassé pendant que {} le courbait : ce bois ({}) est trop raide pour les arceaux. Ils en cherchent un autre.",
-"wild fig": "figuier sauvage"
+"wild fig": "figuier sauvage",
+"Who sleeps here": "Qui dort ici",
+"Nobody: it is burning.": "Personne : ça brûle.",
+"Nobody yet.": "Personne pour l'instant.",
+"Nobody: the rain comes in.": "Personne : la pluie entre.",
+"Nobody: there is no room for a bed.": "Personne : il n'y a pas de place pour une couche.",
+"{} of {} places taken.": "{} places occupées sur {}.",
+"{} of {} sleeping places taken": "{} couchages occupés sur {}",
+"The things inside take the room of {} sleeper.": "Ce qui est rangé dedans prend la place d'{} dormeur.",
+"The things inside take the room of {} sleepers.": "Ce qui est rangé dedans prend la place de {} dormeurs.",
+"{} person still sleeps beside the fire.": "{} personne dort encore près du feu.",
+"{} people still sleep beside the fire.": "{} personnes dorment encore près du feu.",
+"{} person still sleeps in the cave.": "{} personne dort encore dans la grotte.",
+"{} people still sleep in the cave.": "{} personnes dorment encore dans la grotte.",
+"Stop, and put it back up": "Arrêter et tout remonter",
+"Give up building it": "Abandonner ce chantier",
+"Take it down": "Démonter",
+"Take down {}?": "Démonter : {} ?",
+"About this much can be used again:": "À peu près ceci pourra resservir :",
+"Nothing of it can be used again.": "Rien ne pourra resservir.",
+"Those who sleep here will have to sleep beside the fire.": "Ceux qui dorment ici devront dormir près du feu.",
+"Those who sleep here will have to sleep in the cave.": "Ceux qui dorment ici devront dormir dans la grotte.",
+"{} of those who sleep here will have to sleep beside the fire.": "{} de ceux qui dorment ici devront dormir près du feu.",
+"{} of those who sleep here will have to sleep in the cave.": "{} de ceux qui dorment ici devront dormir dans la grotte.",
+"Those who sleep here find a bed in another building.": "Ceux qui dorment ici trouveront une couche dans une autre hutte.",
+"What lies inside goes back to the heaps outside.": "Ce qui est rangé dedans retourne sur les tas dehors.",
+"Leave it standing": "La laisser debout",
+"What was brought for it lies on the heaps again.": "Ce qu'on avait apporté est de nouveau sur les tas.",
+"They start with the covers.": "Ils commencent par la couverture.",
+"They put back what they took off.": "Ils remettent ce qu'ils avaient enlevé.",
+"It was never finished.": "Il n'a jamais été terminé.",
+"They are already taking it down.": "Ils sont déjà en train de le démonter.",
+"They are taking it down.": "Ils sont en train de le démonter.",
+"Sleeps in {}": "Dort ici : {}",
+"Sleeps in the cave": "Dort dans la grotte",
+"Sleeps beside the fire": "Dort près du feu",
+"Your people gave up building {}.": "Vos gens abandonnent ce chantier : {}.",
+"Your people start taking down {}, the covers first.": "Vos gens commencent à démonter : {}, la couverture d'abord.",
+"{} is taken down.": "{} : démontage terminé.",
+"Back on the heaps: {}.": "De retour sur les tas : {}.",
+"Taking it down": "Le démontage",
+"Taking down {}: {} of {} pieces": "Démontage : {}, {} pièces sur {}",
+"being taken down: {} of {} pieces": "en démontage : {} pièces sur {}",
+"Take down {}": "Démonter : {}",
+"Give up building {}": "Abandonner le chantier : {}",
+"Carrying it back to the heaps": "Le rapporte sur les tas",
+"Taking the covers off": "Enlève la couverture",
+"Taking the frame apart": "Démonte la charpente",
+"Taking the fire pit apart": "Démonte le foyer",
+"{} helps to take the building down, and then goes back to {} own work.": "{} aide au démontage, puis retourne à son propre travail."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13613,7 +13662,56 @@ const I18N = {"fr":{
 "bends well enough": "buigt goed genoeg",
 "stiff, it may snap while they bend it": "stijf, het kan breken bij het buigen",
 "The sapling snapped while {} was bending it: {} is too stiff for arches. They look for another one.": "Het boompje brak terwijl {} het boog: dit hout ({}) is te stijf voor bogen. Ze zoeken een ander.",
-"wild fig": "wilde vijg"
+"wild fig": "wilde vijg",
+"Who sleeps here": "Wie hier slaapt",
+"Nobody: it is burning.": "Niemand: het brandt.",
+"Nobody yet.": "Nog niemand.",
+"Nobody: the rain comes in.": "Niemand: het regent binnen.",
+"Nobody: there is no room for a bed.": "Niemand: er is geen plaats voor een bed.",
+"{} of {} places taken.": "{} van {} plaatsen bezet.",
+"{} of {} sleeping places taken": "{} van {} slaapplaatsen bezet",
+"The things inside take the room of {} sleeper.": "De spullen binnen nemen de plaats in van {} slaper.",
+"The things inside take the room of {} sleepers.": "De spullen binnen nemen de plaats in van {} slapers.",
+"{} person still sleeps beside the fire.": "{} persoon slaapt nog bij het vuur.",
+"{} people still sleep beside the fire.": "{} mensen slapen nog bij het vuur.",
+"{} person still sleeps in the cave.": "{} persoon slaapt nog in de grot.",
+"{} people still sleep in the cave.": "{} mensen slapen nog in de grot.",
+"Stop, and put it back up": "Stoppen en weer opbouwen",
+"Give up building it": "De bouw opgeven",
+"Take it down": "Afbreken",
+"Take down {}?": "Afbreken: {}?",
+"About this much can be used again:": "Ongeveer dit kan opnieuw gebruikt worden:",
+"Nothing of it can be used again.": "Niets ervan kan opnieuw gebruikt worden.",
+"Those who sleep here will have to sleep beside the fire.": "Wie hier slaapt, moet dan bij het vuur slapen.",
+"Those who sleep here will have to sleep in the cave.": "Wie hier slaapt, moet dan in de grot slapen.",
+"{} of those who sleep here will have to sleep beside the fire.": "{} van wie hier slapen, moeten dan bij het vuur slapen.",
+"{} of those who sleep here will have to sleep in the cave.": "{} van wie hier slapen, moeten dan in de grot slapen.",
+"Those who sleep here find a bed in another building.": "Wie hier slaapt, vindt een bed in een ander gebouw.",
+"What lies inside goes back to the heaps outside.": "Wat binnen ligt, gaat terug naar de hopen buiten.",
+"Leave it standing": "Laten staan",
+"What was brought for it lies on the heaps again.": "Wat ervoor gebracht was, ligt weer op de hopen.",
+"They start with the covers.": "Ze beginnen met de bedekking.",
+"They put back what they took off.": "Ze zetten terug wat ze eraf haalden.",
+"It was never finished.": "Het is nooit afgemaakt.",
+"They are already taking it down.": "Ze zijn het al aan het afbreken.",
+"They are taking it down.": "Ze zijn het aan het afbreken.",
+"Sleeps in {}": "Slaapt in {}",
+"Sleeps in the cave": "Slaapt in de grot",
+"Sleeps beside the fire": "Slaapt bij het vuur",
+"Your people gave up building {}.": "Je mensen geven de bouw op: {}.",
+"Your people start taking down {}, the covers first.": "Je mensen beginnen af te breken: {}, eerst de bedekking.",
+"{} is taken down.": "{} is afgebroken.",
+"Back on the heaps: {}.": "Terug op de hopen: {}.",
+"Taking it down": "Het afbreken",
+"Taking down {}: {} of {} pieces": "Afbreken: {}, {} van {} stukken",
+"being taken down: {} of {} pieces": "wordt afgebroken: {} van {} stukken",
+"Take down {}": "{} afbreken",
+"Give up building {}": "De bouw opgeven: {}",
+"Carrying it back to the heaps": "Brengt het terug naar de hopen",
+"Taking the covers off": "Haalt de bedekking eraf",
+"Taking the frame apart": "Haalt het geraamte uit elkaar",
+"Taking the fire pit apart": "Haalt de vuurplaats uit elkaar",
+"{} helps to take the building down, and then goes back to {} own work.": "{} helpt met afbreken en gaat daarna terug naar het eigen werk."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -21897,7 +21995,7 @@ function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That sh
 // a copy of a standing shelter to draw on: what stands stays, the rest can be added
 function sbExtendDesign(R, b, s, who) { const old = shDesigns(b).find(x => x.ext === s.uid); if (old) return old; const c = JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits }));
   const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, areas: 1, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
-function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.burn) return 'It is burning!'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
+function shMend(R, b, s, keys) { if (s.strip) return 'They are taking it down.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.burn) return 'It is burning!'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
   const going = s.todo && s.todo.length; s.todo = (s.todo || []).concat(st); s.tot = going ? s.tot + st.length : st.length; if (!going) { s.isNew = false; s.ext = false; } sbQueue(R, b, s); return ''; }
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
 function sbTake(R, b, s) { sbStop(R, b); b.shBuild = { uid: s.uid, own: false, hand: {}, day: R.day }; }
@@ -21965,10 +22063,12 @@ function sbWork(R, b) {
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
+  if (TD_STEP[t.t]) return tdDone(R, b, s, t); // taking it down (homes.js)
   if (t.t === 'part') { const was = s.parts.slice(); s.parts.push(t.p); if (t.p.k !== 'tie' && Object.keys(s.cov).length) shCarry(shParted(was, s.parts, b.caps), s.cov, s.fc); } else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
+  if (s.strip) return tdFinish(R, b, s);
   const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
   const role = shopRole(b, s), shop = role === 'house' ? '' : ROLES[role].name; if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
   msg(R, `${who} finished ${sbName(s)}${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${s.places} to sleep dry`}.`, 'good');
@@ -21977,7 +22077,7 @@ function sbFinish(R, b, s, team) {
 function sbAlive(s) { return { parts: s.parts.filter(p => !(s.down || {})[p.id]), cov: s.cov, fits: s.fits, fc: s.fc }; }
 function sbRefresh(b, s) { const J = shJudge(sbAlive(s), b.caps, s.site), g = s.site || { damp: 0, shade: 0 }; let a = 0, c = 0; for (const f of J.F.faces) if ((s.cov[f.key] || []).length) { a += f.area; c += f.area * sbHeld(s, f.key); }
   s.cond = a ? c / a : 1; s.rain = J.rain; s.windIn = J.windIn; s.wob = J.wob; s.warm = clamp(J.warm * (1 - .25 * g.damp) * (1.08 - .16 * g.shade), 0, 1); s.stands = J.stands;
-  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; if (s.burn) s.places = 0; s.dur = shDur(s); }
+  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; if (s.burn || s.strip) s.places = 0; s.dur = shDur(s); }
 function shPlacesAt(R, b, i) { let n = 0; for (const s of b.shelters || []) if (shNear(R, s, i)) n += s.places; return n; }
 // how much a night inside warms, against sleeping in the open: .6 in an ordinary shelter, more in a tight one out of the wind
 function sbWarmth(R, b) { if (R.cave && R.cave[b.camp]) return .6; let n = 0, w = 0; for (const s of shHere(R, b)) { n += s.places; w += s.places * s.warm; } return n ? clamp(.4 + .5 * w / n, .4, .7) : .6; }
@@ -22001,15 +22101,74 @@ function shStep(R, b) {
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
-  if (!b.shelters || !b.shelters.length) return; const night = tick === DUSK_TICK; if (night) shopEvening(R, b);
+  if (!b.shelters || !b.shelters.length) return homesStep(R, b); const night = tick === DUSK_TICK; if (night) shopEvening(R, b);
   // covers wear with every night slept under them, faster on damp ground and where the work was poor; empty shelters fall apart and return to the soil
   for (const s of b.shelters) { const here = s.here, g = s.site || { damp: 0 }, soft = (1 + .7 * g.damp) * (1.35 - .7 * (s.q || .5));
     let w = 0; if (here) { if (night) w = Math.min(b.people.length, s.places) / (s.places * 90 * s.dur + 1) * soft; } else { w = 1 / 400; s.frame -= 1 / 1500; }
     if (w) { let i = 0; for (const k in s.cov) { const c = sbHeld(s, k); if (c > 0) { s.fc[k] = Math.max(0, c - w * (.6 + .8 * hash2(i, s.uid, 521))); if (!(s.fc[k] > 0)) { s.fc[k] = 1e-9; sbRip(R, b, s, k); s.v = (s.v || 0) + 1; } } i++; } }
     if (night || (!here && tick === 0)) { sbRefresh(b, s); if (here && !s.burn && s.cond < .5 && !s.warned && !(s.todo || []).length) { s.warned = true; msg(R, `The covers of ${sbName(s)} are wearing thin. Click it on the map to see where it leaks.`, 'warn'); } if (s.cond > .8) s.warned = false; } }
   for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }
-  b.shelters = b.shelters.filter(s => s.frame > 0); }
+  b.shelters = b.shelters.filter(s => s.frame > 0); homesStep(R, b); }
 if (typeof module !== 'undefined') module.exports = { shStartBuild, shStep, shMend };
+// ---------------------------------------------------------------- who sleeps where, and taking a building down again
+// Bedding goes into the buildings as far as there is room: every place in a building is a bed, two things kept inside take the
+// room of one. Families stay together; small children with their mothers and the old come in first. Whoever finds no place
+// sleeps beside the fire. p.home is the building (its uid) a person sleeps in, 0 for outside.
+//
+// A building is taken apart in the opposite order from how it was raised: the covers first, from the top, then the frame. What is
+// still good goes back to the heaps; worn straw and cut lashings stay on the ground and rot there, so no matter is lost.
+// s.strip = { day, was {parts, cov, fits}: how it stood when they began (null for one that was never finished), back {item: n} }
+const bedRooms = b => (b.shelters || []).filter(s => s.here && !s.strip && !s.burn && s.places > 0);
+function homeOrder(b) { // who comes in first
+  const kids = new Set(b.people.filter(p => p.age < 6 && p.mother != null).map(p => p.mother)), v = p => p.age < 12 ? 0 : kids.has(p.id) ? 1 : p.age >= 55 ? 2 : 3;
+  return b.people.slice().sort((x, y) => v(x) - v(y) || y.age - x.age || x.id - y.id); }
+function homesStep(R, b) {
+  const L = bedRooms(b), sig = [b.people.map(p => p.id).join(), L.map(s => s.uid + ':' + s.places).join(), R.day % (TICKS_PER_DAY * 20) === 0].join('|'); if (sig === b.homeSig) return; b.homeSig = sig;
+  const free = new Map(L.map(s => [s.uid, s.places])), room = L.reduce((n, s) => n + s.places, 0), inn = homeOrder(b).slice(0, room), wait = []; for (const p of b.people) if (!inn.includes(p)) p.home = 0;
+  for (const p of inn) if (p.home && free.get(p.home) > 0) free.set(p.home, free.get(p.home) - 1); else { p.home = 0; wait.push(p); } // nobody moves without a reason
+  const kin = (p, q) => p.partner === q.id || q.partner === p.id || p.mother === q.id || q.mother === p.id || (p.mother != null && p.mother === q.mother);
+  while (wait.length) { const p = wait[0], fam = [p]; for (const q of fam) for (const r of wait) if (!fam.includes(r) && kin(q, r)) fam.push(r);
+    const near = b.people.find(q => q.home && free.get(q.home) > 0 && fam.some(r => kin(r, q))), open = L.filter(s => free.get(s.uid) > 0).sort((x, y) => { const f = free.get(x.uid), g = free.get(y.uid), n = fam.length; return (g >= n) - (f >= n) || (f >= n ? f - g : g - f); }); // with their own people, else the smallest that holds them all, else where most fit
+    const to = near ? near.home : open[0].uid; for (const q of fam.slice(0, free.get(to))) { q.home = to; free.set(to, free.get(to) - 1); wait.splice(wait.indexOf(q), 1); } } }
+const homeOf = (b, p) => p.home ? sbById(b, p.home) : null;
+const sleepersIn = (b, s) => b.people.filter(p => p.home === s.uid);
+const sleepersOut = b => b.people.filter(p => !homeOf(b, p) || !homeOf(b, p).here);
+// ------------------------------------------------------------------ taking it down
+const TD_STEP = { strip: 1, pull: 1, unfit: 1 };
+const TD_KEEP = { hide: .9, bark: .6, reed: .5, grass: .5, stick: .7 }; // how much of a whole cover can be used again; made things hold together better
+const tdKeep = m => TD_KEEP[m] || .85;
+const tdItem = p => p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole';
+function tdSteps(s, caps) { const out = [];
+  for (const t of sbSteps({}, { parts: s.parts, cov: s.cov, fits: s.fits }, caps)) { const ph = 20 - t.ph; if (t.t === 'cov') { const f = shFrameFace(s, caps, t.key); out.push({ t: 'strip', key: t.key, m: t.m, n: t.n, w: .07 * t.n, ph: ph - (f ? f.mid[2] * .1 : 0) }); } else if (t.t === 'part') out.push({ t: 'pull', id: t.p.id, w: t.p.k === 'tie' ? .08 : t.w * .5, ph }); else if (t.t === 'fit') out.push({ t: 'unfit', x: s.fits.find(x => x === t.f || (x.f === t.f.f && x.x === t.f.x && x.y === t.f.y)), w: t.w * .4, ph: 9 }); }
+  return out.map(t => Object.assign({ st: 0, need: {} }, t)).sort((a, c) => a.ph - c.ph); }
+let TDF = null; function shFrameFace(s, caps, key) { const k = s.uid + '|' + (s.v || 0) + '|' + s.parts.length; if (!TDF || TDF.k !== k) TDF = { k, F: shFrame({ parts: s.parts, cov: s.cov }, caps).faces }; return TDF.F.find(f => f.key === key); }
+// what comes of one step: [item, how many good ones, how many went into it]
+function tdYield(s, t) { if (t.t === 'strip') return [t.m, t.n * sbHeld(s, t.key) * tdKeep(t.m), t.n]; if (t.t === 'pull') { const p = s.parts.find(p => p.id === t.id); if (!p || p.k === 'tie') return null; return [tdItem(p), (s.down || {})[t.id] === 2 ? 0 : 1, 1]; } return null; }
+const tdStones = (x) => { const T = x && fitOf(x.f), n = {}; if (T) for (const k in T.need) if (RAW[k] && RAW[k].cls === 'stone') n[k] = T.need[k]; return n; };
+const tdBrought = s => (s.todo || []).filter(t => t.have && t.st !== 2 && !TD_STEP[t.t]).flatMap(t => Object.entries(t.need).filter(([k]) => k !== 'tie')); // lies there, not used yet
+function tdExpect(b, s) { const n = {}, add = (k, v) => { n[k] = (n[k] || 0) + v; }; for (const t of tdSteps(s, b.caps)) { const y = tdYield(s, t); if (y) add(y[0], y[1]); if (t.t === 'unfit') for (const [k, v] of Object.entries(tdStones(t.x))) add(k, v); } for (const [k, v] of tdBrought(s)) add(k, v); for (const k in n) if ((n[k] = Math.round(n[k])) < 1) delete n[k]; return n; }
+// n of k go from the building back to the heap; the rest of what it was made of (all: how many went in) stays on the ground
+function tdGive(R, b, s, k, n, all) { const c = itemC(b, k); n = RAW[k] || b.designs[k] ? Math.floor(n) : 0; if (c > 0) n = Math.min(n, Math.floor(s.C / c + 1e-6)); if (n > 0) { const C = Math.min(s.C, n * c); s.C -= C; b.C -= C; addItem(b, k, n); if (s.strip) s.strip.back[k] = (s.strip.back[k] || 0) + n; } tdRot(R, b, s, Math.max(0, all - n) * c); }
+function tdRot(R, b, s, C) { C = Math.min(C, s.C); if (!(C > 0)) return; s.C -= C; b.C -= C; R.litC[s.tile] += C; }
+const tdWhyNot = (R, b, s) => !shNear(R, s, b.camp) || b.trek ? 'That shelter stands at another camp.' : s.burn ? 'It is burning!' : s.strip ? 'They are already taking it down.' : '';
+function shTakeDown(R, b, s) {
+  const why = tdWhyNot(R, b, s); if (why) return why; const nm = sbName(s), fresh = s.isNew; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b);
+  const extra = tdBrought(s); s.strip = { day: R.day, was: fresh ? null : JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits })), back: {} }; for (const [k, n] of extra) tdGive(R, b, s, k, n, n);
+  b.shDesigns = shDesigns(b).filter(d => d.ext !== s.uid); s.isNew = s.ext = false; s.plan = s.bring = null; s.todo = tdSteps(s, b.caps); s.tot = s.todo.length; s.v = (s.v || 0) + 1;
+  if (!s.todo.length) { tdGone(R, b, s); msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
+  sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
+// they put back what they took off
+function tdUndo(R, b, s) { const T = s.strip; if (!T || !T.was) return 'It was never finished.'; if (s.burn) return 'It is burning!'; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); delete s.strip;
+  const D = T.was, gone = D.fits.filter(x => fitOf(x.f) && !s.fits.some(y => y.f === x.f && y.x === x.x && y.y === x.y)).map(x => { x = Object.assign({}, x); delete x.kiln; return x; }); s.todo = sbSteps(s, { parts: D.parts, cov: D.cov, fits: s.fits.concat(gone) }, b.caps, null); s.tot = s.todo.length; s.v = (s.v || 0) + 1; sbRefresh(b, s); homesStep(R, b); if (s.todo.length) sbQueue(R, b, s); return ''; }
+function tdDone(R, b, s, t) {
+  if (t.t === 'strip') { const [m, good, all] = tdYield(s, t), L = s.cov[t.key]; tdGive(R, b, s, m, good + hash2(s.todo.indexOf(t), s.uid, 541), all); if (L) { L.pop(); if (!L.length) { delete s.cov[t.key]; delete s.fc[t.key]; } } }
+  else if (t.t === 'pull') { const y = tdYield(s, t); if (y) tdGive(R, b, s, ...y); s.parts = s.parts.filter(p => p.id !== t.id); delete s.down[t.id]; }
+  else if (t.t === 'unfit') { const x = s.fits.find(x => x.f === t.x.f && x.x === t.x.x && x.y === t.x.y); for (const [k, n] of Object.entries(tdStones(t.x))) tdGive(R, b, s, k, n, n); if (x) { s.fits = s.fits.filter(q => q !== x); if (x.kiln) b.kilns = b.kilns.filter(k => k.id !== x.kiln); } }
+  s.v = (s.v || 0) + 1; sbRefresh(b, s); }
+function tdGone(R, b, s) { tdRot(R, b, s, s.C); b.shelters = b.shelters.filter(x => x !== s); homesStep(R, b); }
+function tdFinish(R, b, s) { const T = s.strip, L = Object.entries(T.back).map(([k, n]) => `${Math.round(n)} × ${itemName0(b, k).toLowerCase()}`).join(', '); sbStop(R, b); tdGone(R, b, s);
+  msg(R, `${sbCapit(sbName(s))} is taken down.${L ? ` Back on the heaps: ${L}.` : ''}`, 'good'); }
+if (typeof module !== 'undefined') module.exports = { homesStep, shTakeDown, tdUndo };
 // ---------------------------------------------------------------- what is inside decides what a building is
 // There is no list of building types to choose from. The player puts real things on the floor of a building: straw, firewood,
 // food, stones, hides, weapons, instruments, a fire. Such a spot is where the band keeps that thing from then on, and what lies
@@ -22052,7 +22211,7 @@ const roleTop = o => Object.keys(o).sort((a, c) => o[c] - o[a])[0] || 'house';
 const planRole = fits => roleTop(rolesOf(fits, () => 1)); // what a plan will be, once its things are there
 // ---- the stock, spread over the spots kept for it in the buildings at camp
 function keptSpots(b) { const by = {}, out = [];
-  for (const s of b.shelters || []) if (s.here && !s.isNew && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
+  for (const s of b.shelters || []) if (s.here && !s.isNew && !s.strip && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
   let jars = null; for (const f in by) { const L = by[f]; let n = Math.max(0, thingN(b, f)); jars = jars || Object.keys(by).filter(k => thingKind(k) === 'jar' && thingN(b, k) >= 1).flatMap(k => by[k]);
     for (const p of L) p.room = (THING_ROOM[f] || (f.startsWith('u:') ? 12 : 40)) * (jars.some(j => j !== p && j.s === p.s && beside(j.x, p.x)) ? 2 : 1);
     L.sort((p, q) => p.room - q.room).forEach((p, i) => { p.n = Math.min(p.room, n / (L.length - i)); n -= p.n; out.push(p); }); }
@@ -22082,7 +22241,7 @@ const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', f
 // evenings among instruments, ochre and bones, or healing plants train those who take part
 function shopEvening(R, b) { if (typeof workXp !== 'function') return; const K = keptSpots(b), on = r => b.shelters.some(s => shopRoles(b, s, K)[r] > 0);
   if (on('music')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (on('spirit')) workXp(R, b, 'spirit', 1, .6); if (on('heal')) workXp(R, b, 'heal', 1, .4); }
-function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
+function hasFit(b, f) { return (b.shelters || []).some(s => s.here && !s.strip && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
 // ---------------------------------------------------------------- what the band's own ways of doing things give to a building
 // A method worked out at the bench and accepted at the council is a building material like any other: a woven mat, hides stitched
 // or smoked, a net to hold straw down. The player's own fire pits can go inside too.
@@ -22168,7 +22327,7 @@ function fbSay(b, W) { if (!W) return ''; if (W.st === 'safe') return 'The fire 
   return (W.st === 'sure' ? `The flames reach the ${m}: this will burn down.` : `Sparks can reach the ${m}: sooner or later this burns.`) + ' ' + (w.k === 'thing' ? 'Keep it further from the fire.' : fbAbove(w) ? w.k === 'part' || w.at >= BURN_AT.hide[0] ? 'Make it higher above the fire.' : 'Make it higher above the fire, or lay hides on the inside there.' : 'Move the fire further away, or put stones around it.'); }
 // ------------------------------------------------------------------ keeping a hearth lit or cold
 function fbCold(R, b, s, cold) { for (const x of s.fits || []) if (fitOf(x.f)) { if (cold) x.cold = 1; else delete x.cold; } s.litDay = R.day; s.told = 0; s.v = (s.v || 0) + 1; sbRefresh(b, s); }
-const fbHearths = s => (s.fits || []).filter(x => fitOf(x.f) && !x.out);
+const fbHearths = s => s.strip ? [] : (s.fits || []).filter(x => fitOf(x.f) && !x.out);
 const fbLit = (b, s) => b.fire.lit && !s.isNew && fbHearths(s).some(x => !x.cold);
 // the heat in a standing building, worked out again only when something about it changed
 const FBC = new WeakMap();
@@ -22198,7 +22357,7 @@ function fbIgnite(R, b, s, w, why, from) {
   if (s.burn) return; const B = s.burn = { day: R.day, why, m: w.m, k: w.k, f: {}, h0: {}, p: {}, by: {}, in: w.k === 'thing' ? .4 : 0, saved: 0, lost: [], n: 0 }; if (w.k === 'cov') { B.f[w.key] = .03; B.h0[w.key] = sbHeld(s, w.key); } else if (w.k === 'part') B.p[w.key] = .1;
   s.v = (s.v || 0) + 1; b.alarm = { day: R.day, uid: s.uid, x: s.x, y: s.y }; const nm = sbCapit(sbName(s));
   msg(R, why === 'next' ? `The fire jumped over: ${sbName(s)} is burning too!` : why === 'wild' ? `The wildfire reached ${sbName(s)}. It is burning!` : why === 'kiln' ? `${nm} is on fire! The fire pit was fired hot, and the ${fbWord(b, w)} caught.` : `${nm} is on fire! The hearth lit the ${fbWord(b, w)}.`, 'bad');
-  const t = R.day % TICKS_PER_DAY, night = t >= DUSK_TICK || t < 2; if (night && s.here && !s.isNew) { let n = 0; for (const p of b.people.slice(0, s.places)) if (hash2(p.id, R.day, 953) < .3 * (burnOf(w.m)[1] > .35 ? 1 : .5)) { p.health = Math.max(.12, p.health - .1 - .2 * hash2(p.id, R.day, 954)); n++; lifeLog(R, p, `Ran out of ${sbName(s)} while it burned, and got hurt.`); } // nobody dies in it, but some get hurt
+  const t = R.day % TICKS_PER_DAY, night = t >= DUSK_TICK || t < 2; if (night && s.here && !s.isNew) { let n = 0; for (const p of sleepersIn(b, s)) if (hash2(p.id, R.day, 953) < .3 * (burnOf(w.m)[1] > .35 ? 1 : .5)) { p.health = Math.max(.12, p.health - .1 - .2 * hash2(p.id, R.day, 954)); n++; lifeLog(R, p, `Ran out of ${sbName(s)} while it burned, and got hurt.`); } // nobody dies in it, but some get hurt
     if (n) msg(R, n === 1 ? 'Everyone ran out. One of them was hurt by the flames.' : `Everyone ran out. ${n} of them were hurt by the flames.`, 'bad'); }
   for (const p of b.people) if (typeof moodFx === 'function') moodFx(R, p, -.15, TICKS_PER_DAY * 3, 'fire'); }
 const sbCapit = t => t ? t[0].toUpperCase() + t.slice(1) : t;
@@ -25748,7 +25907,7 @@ function caveRound(b, x, y, tx, ty) {
 // what lies inside, in words
 function caveList(b) { return heapList(b).filter(h => caveKeeps(h.k)).map(h => ({ k: h.k, n: Math.floor(h.n - keptOf(b, h.k) + 1e-6) })).filter(h => h.n >= 1); }
 function caveAtScreen(mx, my) { const b = R && R.band; if (!inCave(b) || cam.z < 22) return false; const z = cam.z, [x, y] = caveDoor(b), px = (x - y) * z - cam.x, py = (x + y) * z * .5 - hAt(x, y) - cam.y; return Math.pow((mx - px) / (z * .85), 2) + Math.pow((my - py + z * .55) / (z * .68), 2) < 1; }
-function caveTip(mx, my) { const b = R.band, el = $('srcTip'), n = Math.max(0, b.people.length - (typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0)), L = caveList(b).sort((x, y) => y.n - x.n);
+function caveTip(mx, my) { const b = R.band, el = $('srcTip'), n = sleepersOut(b).length, L = caveList(b).sort((x, y) => y.n - x.n);
   el.innerHTML = `<b>In the cave</b><small>${n === 1 ? '1 person sleeps here' : `${n} people sleep here`}</small>${L.map(h => { const [w, c] = heapWord(b, h); return `<br><small>${esc(w)}: ${h.k === 'food' ? esc(c) : h.n}</small>`; }).join('')}`;
   el.style.borderColor = '#d9b46a'; el.style.left = Math.min(mx + 14, map.clientWidth - 190) + 'px'; el.style.top = (my + 10) + 'px'; el.style.display = 'block'; }
 // The camp as a lived-in place: a trampled clearing that grows the longer the band stays, a hearth with ash and
@@ -25829,18 +25988,10 @@ function drawCamp(g, cx, cy, z, t) {
   for (let k = 0; k < nSeat; k++) { const a = k / Math.max(1, n) * 6.283 + .4, u = FU + Math.cos(a) * .34, v = FV + Math.sin(a) * .34; if (!land(u, v)) continue; const isLog = (it.log || 0) >= 1 ? k % 2 === 0 : (it.stick || 0) > 20 && k % 3 === 0;
     (isLog ? add : flat)(u - .04, v - .04, g => { const [px, py] = P(u, v);
       if (isLog) stampRes(g, 'seatlog_' + Math.round((a + 1.571) / .3927) % 8, px, py, z, .95); else stampRes(g, 'seat_' + k % 3, px, py, z, .9); }); }
-  // sleeping places at the back, away from the smoke (in a cave they are inside, out of sight): hides if the band has them, else heaped grass and leaves
-  if (life > .03 && !rock) { const inside = typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0, nb = Math.ceil(Math.max(0, n - inside) / 2.2), hides = Math.min(nb, Math.floor((it.hide || 0) / 1.5)), dry = R.day % 360 > 230 || R.T < 0;
-    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (land(u, v)) cand.push([a, u, v]); if (cand.length >= nb) break; }
-    for (let k = 0; k < cand.length; k++) { const [a, u, v] = cand[k], hide = k < hides;
-      flat(u, v, g => { const ta = a + 1.57, tu = Math.cos(ta), tv = Math.sin(ta), ru = Math.cos(a), rv = Math.sin(a), L = .19, W = .1, pts = [];
-        for (let q = 0; q < 14; q++) { const s = q / 14 * 6.283, w = W * (1 + .12 * Math.sin(s * 3 + k)); pts.push(P(u + Math.cos(s) * L * tu + Math.sin(s) * w * ru, v + Math.cos(s) * L * tv + Math.sin(s) * w * rv)); }
-        const shape = dy => { g.beginPath(); pts.forEach(([px, py], q) => q ? g.lineTo(px, py + dy) : g.moveTo(px, py + dy)); g.closePath(); };
-        g.fillStyle = 'rgba(40,30,20,.25)'; shape(z * .02); g.fill();
-        g.fillStyle = hide ? '#8a5e3a' : dry ? '#b8a462' : '#9cab5a'; shape(0); g.fill();
-        const [mx, my] = P(u, v); g.strokeStyle = hide ? '#b7895c' : dry ? '#d6c486' : '#c3c97a'; g.lineWidth = Math.max(1, z / 80);
-        g.beginPath(); for (let q = 0; q < 7; q++) { const [px, py] = pts[(q * 2 + k) % 14]; g.moveTo(px * .55 + mx * .45, py * .55 + my * .45); g.lineTo(px * .3 + mx * .7 + z * .01, py * .3 + my * .7 - z * .02); } g.stroke();
-        const [hx, hy] = P(u + tu * L * .7, v + tv * L * .7); g.fillStyle = hide ? '#a77b52' : dry ? '#a08e50' : '#87964c'; g.beginPath(); g.ellipse(hx, hy - z * .015, z * .05, z * .03, 0, 0, 7); g.fill(); }); } } // a rolled-up bundle for a pillow
+  // sleeping places at the back, away from the smoke, for those without a bed in a building (in a cave they are inside, out of sight): hides if any are left, else heaped grass and leaves
+  if (life > .03 && !rock) { const nb = Math.ceil(sleepersOut(b).length / BED_FOR), hides = bedHidesFor(b, null), dry = bedDry();
+    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (cand.length >= nb) break; if (land(u, v)) cand.push([a, u, v]); }
+    cand.forEach(([a, u, v], k) => flat(u, v, g => drawBed(g, (du, dv) => P(u + du, v + dv), a, k < hides, dry, k, z))); }
   // the heaps: branches, stones, straw, food and all the rest (piles.js)
   campHeaps(b, P, z, (u, v, f) => add(u, v, f));
   // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
@@ -25888,10 +26039,11 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
     sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
-    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } if (c > .05) cover(f, L, c, 1); if (c < .45 && !ghost && !s.burn) leaks.push(f); });
+    if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } const off = hands.find(t => t.t === 'strip' && t.key === f.key); if (c > .05) cover(f, L, c, off && L.length < 2 ? 1 - sbDoneShare(s, off) : 1); if (c < .45 && !ghost && !s.burn && !s.strip) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
   for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
-  for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : up); }
+  for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); const dn = up && hands.find(t => t.t === 'pull' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : dn ? 1 - sbDoneShare(s, dn) : up); }
+  if (z >= 30 && !ghost) items.push(...bedItems(g, s, P, z)); // the beds of those who sleep in it (homesui.js)
   if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (s.burn && !ghost) fbDraw(g, s, F, P, k, performance.now() / 1000);
@@ -26653,7 +26805,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (t === b.camp && typeof openShelter === 'function') { add('Design a shelter', () => openShelter()); }
     if (R.type[t] === 0 && !b.trek && dist(R, t, b.camp) <= 2.5) {
       for (const d of shDesigns(b).filter(d => shState(d) === 'yes')) { add(`Build ${d.name || 'the shelter ' + d.who + ' designed'}`, () => d.ext ? (toast(shStartBuild(R, b, d) || 'They start building.'), refreshPanels(true)) : startPlacing(d, ...(t === b.camp ? [] : [t % R.S + .5, ((t / R.S) | 0) + .5]))); }
-      for (const s of (b.shelters || []).filter(s => sbTile(R, s.x, s.y) === t)) { add(`Look at ${sbName(s)}`, () => openShelterCard(s)); if (s.here && !s.isNew && (s.cond < .85 || Object.keys(s.down).length)) add(`Mend ${sbName(s)}`, () => toast(shMend(R, b, s) || 'They will mend it.')); } }
+      for (const s of (b.shelters || []).filter(s => sbTile(R, s.x, s.y) === t)) { add(`Look at ${sbName(s)}`, () => openShelterCard(s)); if (s.here && !s.isNew && !s.strip && (s.cond < .85 || Object.keys(s.down).length)) add(`Mend ${sbName(s)}`, () => toast(shMend(R, b, s) || 'They will mend it.')); if (s.here && !s.strip && !s.burn) add(s.isNew ? `Give up building ${sbName(s)}` : `Take down ${sbName(s)}`, () => { ui.tdAsk = s.uid; openShelterCard(s); const x = $('tdGo'); if (x) x.scrollIntoView({ block: 'nearest' }); }); } }
     if (R.type[t] === 0 && t !== b.camp) add('Move camp here', () => askMove(t));
     if (R.type[t] === 0) add('Dig a pit here', () => { b.orders.push({ kind: 'dig', idx: t }); toast('Gatherers will dig here.'); }, (b.caps && b.caps.dig >= 15) ? '' : 'needs something that digs (15+)');
     if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });
@@ -26735,7 +26887,7 @@ function doingText(b, p) {
     if (o.kind === 'visit') return envoyDoing(b, p);
     if (o.kind === 'haul') { const w = o.k === 'food' ? 'food' : itemName(o.k).toLowerCase(); return o.n > 0 ? `Carrying ${w} to its new place` : `Fetching ${w} from the old heap`; }
     if (o.kind === 'rest') return 'Resting by the fire to heal';
-    if (o.kind === 'build') { const B = b.shBuild, s = B && sbById(b, B.uid), t = s && B.hand[p.id] && s.todo[B.hand[p.id].i]; return !t ? 'Waiting at the shelter for the next piece' : v.bs === 'pile' ? 'Fetching material from the pile' : v.carry ? 'Carrying it to the shelter' : { level: 'Digging the floor flat', cov: 'Laying covers on the shelter', patch: 'Mending an open side', fit: 'Setting things up inside', raise: 'Raising a fallen pole', part: t.p && t.p.k === 'tie' ? 'Lashing the tops together' : 'Raising a pole' }[t.t]; } }
+    if (o.kind === 'build') { const B = b.shBuild, s = B && sbById(b, B.uid), t = s && B.hand[p.id] && s.todo[B.hand[p.id].i]; return !t ? 'Waiting at the shelter for the next piece' : v.bback ? 'Carrying it back to the heaps' : v.bs === 'pile' ? 'Fetching material from the pile' : v.carry ? 'Carrying it to the shelter' : { level: 'Digging the floor flat', cov: 'Laying covers on the shelter', patch: 'Mending an open side', fit: 'Setting things up inside', strip: 'Taking the covers off', pull: 'Taking the frame apart', unfit: 'Taking the fire pit apart', raise: 'Raising a fallen pole', part: t.p && t.p.k === 'tie' ? 'Lashing the tops together' : 'Raising a pole' }[t.t]; } }
   if (p.role === 'child') return 'Playing near the camp';
   const st = v.st, job = { forage: ['foraging for food', 'Walking out to forage', 'Bringing food home'], hunt: ['hunting', 'Following the herd', 'Bringing back the kill'], fish: ['fishing in the shallows', 'Walking to the water', 'Bringing fish home'], gather: [p.fetch ? 'gathering ' + itemName(p.fetch).toLowerCase() : 'gathering', 'Walking out to gather', 'Carrying things back to camp'], craft: ['making things by the fire', 'Going to the work place', 'Back at camp'], fire: [b.fire.lit ? 'tending the fire' : 'trying to make fire', 'Going to the hearth', 'Back at the hearth'] }[p.role];
   if (!job) return st === 'stroll' ? 'Strolling about the camp' : 'Resting at camp, with no job';
@@ -26773,7 +26925,7 @@ function renderVill(force) {
   const disc = Object.keys(DISC).map(d => ({ d, x: (p.xp || {})[d] || 0 })).filter(e => e.x > .5).sort((a, c) => c.x - a.x).slice(0, 5);
   const tech = Object.entries(p.skills || {}).filter(([, v]) => v >= .15).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase());
   const masters = b.people.filter(q => q !== p && q.age >= 12 && q.xp).map(q => { const best = Object.keys(q.xp).sort((x, y) => q.xp[y] - q.xp[x])[0]; return best && q.xp[best] > 3 ? { q, d: best } : null; }).filter(Boolean).sort((a, c) => (c.q.xp[c.d]) - (a.q.xp[a.d]));
-  const sig = [p.id, p.mode, p.pin, p.ord && p.ord.kind + p.ord.st, (p.life || []).length, (p.life || [])[0] && p.life[0].day, disc.map(e => e.d + Math.round(e.x)).join(), tech.join(), ui.vPick, ui.vGather, ui.watch, p.wish && p.wish.day, Math.round(p.age), b.people.length, masters.length].join('|');
+  const sig = [p.id, p.mode, p.pin, p.ord && p.ord.kind + p.ord.st, (p.life || []).length, (p.life || [])[0] && p.life[0].day, disc.map(e => e.d + Math.round(e.x)).join(), tech.join(), ui.vPick, ui.vGather, ui.watch, p.wish && p.wish.day, Math.round(p.age), b.people.length, masters.length, homeLine(b, p)].join('|');
   if (!force && sig === ui._vSig) { updVill(b, p); return; } ui._vSig = sig;
   const jobs = JOB_ORDER.map(j => `<option value="${j}" ${p.pin === j ? 'selected' : ''}>${JOB_NAME[j]}</option>`).join('');
   const kid = p.age < 12, m = p.mode || 'auto';
@@ -26781,11 +26933,11 @@ function renderVill(force) {
   if (ui.vGather != null) { const opts = gatherOptions(R, b, ui.vGather);
     gatherBox = `<div class="vgath"><b>What should ${nm} bring back from there?</b>${opts.length ? opts.map(o => `<button data-gm="${o.k}" ${o.why ? 'disabled' : ''} title="${o.why || ''}">${o.sample ? 'Bring a sample of ' + (SAMPLE[o.k] ? SAMPLE[o.k].look : 'something unknown') : itemName(o.k)}${o.why ? ` <small>(${o.why})</small>` : ''}</button>`).join('') : '<p class="note">Nothing there can be carried home by hand.</p>'}<button data-gm="">Cancel</button></div>`; }
   $('pVill').innerHTML = `
-  <div class="vtop"><span id="vFace"></span><div><div class="vname">${nm}</div><div class="vwho">${Math.floor(p.age)} years · ${p.sex === 'f' ? 'woman' : 'man'}${kid ? ' (child)' : ''} · ${p.role === 'order' ? 'on an order' : p.role === 'child' ? 'too young to work' : p.role === 'idle' ? 'no job' : JOB_NAME[p.role] || ''}</div><div class="vwho">${familyLine(R, b, p) || ''}</div>
+  <div class="vtop"><span id="vFace"></span><div><div class="vname">${nm}</div><div class="vwho">${Math.floor(p.age)} years · ${p.sex === 'f' ? 'woman' : 'man'}${kid ? ' (child)' : ''} · ${p.role === 'order' ? 'on an order' : p.role === 'child' ? 'too young to work' : p.role === 'idle' ? 'no job' : JOB_NAME[p.role] || ''}</div><div class="vwho">${familyLine(R, b, p) || ''}</div><div class="vwho">${homeLine(b, p)}</div>
   <div class="vtraits">${(p.traits || []).map(t => `<span title="${TRAITS[t].fx}">${TRAITS[t].name}</span>`).join('')}</div></div></div>
   ${kid ? '<p class="note">Children play near camp and learn by watching. Send them to learn beside a master.</p>' : `<div class="vmodes" role="group" aria-label="How ${nm} works"><button data-vm="auto" class="${m === 'auto' ? 'on' : ''}">Own will</button><button data-vm="pin" class="${m === 'pin' ? 'on' : ''}">Assigned</button><button data-vm="order" class="${m === 'order' ? 'on' : ''}" ${m === 'order' ? '' : 'disabled'}>Ordered</button></div>
   ${m === 'pin' ? `<label class="vrow">Job <select id="vJob">${jobs}</select></label>${p.area ? `<p class="note">Works ${pr('their')} own area, ${Math.round(dist(R, p.area.c, b.camp) * 100)} m ${typeof dirName === 'function' && p.area.c !== b.camp ? dirName(R, b.camp, p.area.c) + ' ' : ''}of camp. <a href="#" id="vArea">Stop</a></p>` : ''}` : ''}
-  <p class="note">${(p.ord && p.ord.kind === 'build' ? '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'haul' ? '{n} moves a heap. When it lies in its new place, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
+  <p class="note">${(p.ord && p.ord.kind === 'build' ? b.shBuild && (sbById(b, b.shBuild.uid) || {}).strip ? '{n} helps to take the building down, and then goes back to {their} own work.' : '{n} helps to build the shelter. When it stands, {they} goes back to {their} own work.' : p.ord && p.ord.kind === 'haul' ? '{n} moves a heap. When it lies in its new place, {they} goes back to {their} own work.' : MODE_HELP[m]).replace('{n}', nm).replace(/\{they\}/g, pr('they')).replace(/\{them\}/g, pr('them')).replace(/\{their\}/g, pr('their'))}</p>`}
   <div class="vnow"><small>DOING NOW</small><div id="vDo"></div><div class="note" id="vCarry"></div></div>
   ${p.wish ? `<div class="vwish"><span><b>${nm}</b> ${wishText(R, b, p)}.</span><button data-vo="grant">Grant it</button></div>` : ''}
   <div class="vneeds" id="vNeeds"></div>
@@ -29047,7 +29199,7 @@ function drawStorm(g, W, H, t) { const b = R.band, S = b && b.storm; if (!S || S
     if (k % 6 === 0) { g.globalAlpha *= 3; g.fillStyle = k % 12 ? '#b98a3a' : '#7d8a3e'; g.beginPath(); g.ellipse(x, y + Math.sin(t * 5 + k) * 9, 4, 2, t * 6 + k, 0, 7); g.fill(); continue; } g.strokeStyle = '#d8e8f2'; g.lineWidth = 1.2; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + L * .5, y + L * .2, x + L, y + L * .5); g.stroke(); } g.restore(); }
 // ------------------------------------------------------------------ the shelter window
 function shelterAtScreen(mx, my) { const b = villB(); if (!b || !b.shelters || cam.z < 22) return null; const z = cam.z, k = z * SB.m; let best = null, bd = -1e9; for (const s of b.shelters) { const ox = (s.x - s.y) * z - cam.x, oy = (s.x + s.y) * z * .5 - hAt(s.x, s.y) - cam.y, r = sbRadius({ parts: s.plan || s.parts }) * k; if (Math.abs(mx - ox) < r * 1.25 && my < oy + r * .6 && my > oy - 2.5 * k && s.x + s.y > bd) { bd = s.x + s.y; best = s; } } return best; }
-function openShelterCard(s) { ui.shSel = s.uid; ui._shSig = null; const w = $('wShel'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } openWin('wShel', true); refreshBuild(true); }
+function openShelterCard(s) { if (ui.tdAsk !== s.uid) ui.tdAsk = null; ui.shSel = s.uid; ui._shSig = null; const w = $('wShel'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } openWin('wShel', true); refreshBuild(true); }
 const sbLevel = p => enl(p, 'build') ? 'master builder' : sbXp(p) > 50 ? 'skilled' : sbXp(p) > 12 ? 'practised' : sbXp(p) > 2 ? 'has helped before' : 'new to it';
 function sbWaitText(b, s) { const B = b.shBuild; if (!B || B.uid !== s.uid) return 'This work waits its turn.'; if (B.wait === 'hands') return 'Nobody is working on it.'; const l = sbLack(b, s.todo.filter(t => t.st !== 2)), ks = Object.keys(l); if (!ks.length) return ''; const what = ks.map(k => `${l[k]} ${sbItemWord(b, k)}`).join(', '); return B.wait === 'stuff' ? `Waiting for material: ${what}.` : `Still to be found: ${what}.`; }
 function sbDrawCard(cv, s) { const W = 340, H = 210, g = shCv(cv, W, H), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#8fb4c4'); sky.addColorStop(1, '#7d8d55'); g.fillStyle = sky; g.fillRect(0, 0, W, H); const r = Math.max(1.4, sbRadius({ parts: s.plan || s.parts })), z = Math.min(W / (r * 2.9), H / (r * 1.5 + 2.7)) / SB.m; ui._shV = { ox: W / 2, oy: H - r * z * SB.m * .8, z }; drawShelterShadow(g, s, ui._shV.ox, ui._shV.oy, z); drawShelterAt(g, s, ui._shV.ox, ui._shV.oy, z); }
@@ -29056,30 +29208,32 @@ function refreshBuild(force) {
   const b = villB(), chip = $('bldChip'); if (!b) { chip.classList.remove('on'); return; } const B = b.shBuild, js = B && sbById(b, B.uid);
   const plan = !js && !b.trek && !(b.shelters || []).some(s => s.here) ? shDesigns(b).filter(d => !d.ext && shState(d) === 'yes').pop() : null; ui.chipD = plan; // an accepted shelter that stands nowhere yet: the way back to choosing its place
   chip.classList.toggle('on', (!!js || !!plan) && !ui.place); if (plan) { const t = 'Choose where to build the shelter'; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.remove('wait'); } }
-  if (js) { const n = js.todo.filter(t => t.st === 2).length, t = `${sbCap(sbName(js))}: ${n} of ${js.tot} pieces${B.wait === 'stuff' ? ', waiting for material' : B.wait === 'hands' ? ', nobody works on it' : ''}`; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.toggle('wait', !!B.wait); } }
+  if (js) { const n = js.todo.filter(t => t.st === 2).length, t = `${js.strip ? 'Taking down ' + sbName(js) : sbCap(sbName(js))}: ${n} of ${js.tot} pieces${B.wait === 'stuff' ? ', waiting for material' : B.wait === 'hands' ? ', nobody works on it' : ''}`; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.toggle('wait', !!B.wait); } }
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
   const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
-  const sig = [s.uid, here.length, s.v, fbSig(b, s), open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
+  const sig = [s.uid, here.length, s.v, fbSig(b, s), homeSig(b, s), open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { sbDrawCard(cv0, s); return; } ui._shSig = sig;
   const F = shFrameOf(s), J = shJudge(sbAlive(s), b.caps, s.site), done = s.tot - open.length, busy = open.some(t => t.t === 'raise' || t.t === 'patch');
-  const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
+  const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew || s.strip ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew || s.strip ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
   const masters = team.length > 1 ? Object.fromEntries(team.map(p => [p.id, sbMaster(p, team)])) : {}, free = b.people.filter(p => p.age >= 12 && !team.includes(p) && p.health > .35).sort((x, y) => sbXp(y) - sbXp(x)), shop = s.isNew ? '' : ROLES[shopRole(b, s)].name, inn = keptSpots(b).filter(p => p.s === s);
   el.innerHTML = `${here.length > 1 ? `<div class="sbtabs">${here.map((x, i) => `<button data-su="${x.uid}" class="${x === s ? 'on' : ''}">${esc(x.name || 'Shelter') + ' ' + (i + 1)}</button>`).join('')}</div>` : ''}
   <h3>${s.name ? `${esc(sbCap(s.name))}${shop ? ` <small class="note">${shop}</small>` : ''}` : shop || 'The shelter'}</h3><canvas id="shCard" title="Click an open or worn side to have it mended"></canvas>
   <div class="sbst"><span title="how many can sleep in it"><i data-si="sleep"></i>${s.places}</span><span title="how much of the rain it keeps out"><i data-si="rain"></i>${Math.round(s.rain * 100)}%</span><span title="how warm it is inside"><i data-si="warm"></i>${Math.round(s.warm * 100)}%</span><span title="how well it was made: practised builders make it hold better in a storm"><i data-si="build"></i>${Math.round(s.q * 100)}%</span></div>
-  ${open.length ? `<h3>The work</h3><div class="vsk"><span>${done} of ${s.tot} pieces</span>${bar(done / Math.max(1, s.tot), 'var(--fire)')}<b></b></div>${wait ? `<p class="note sbw">${wait}</p>` : ''}${supHtml(b, how)}
+  ${s.isNew || s.strip ? '' : homeHtml(b, s) + tdHtml(b, s)}
+  ${open.length ? `<h3>${s.strip ? 'Taking it down' : 'The work'}</h3><div class="vsk"><span>${done} of ${s.tot} pieces</span>${bar(done / Math.max(1, s.tot), 'var(--fire)')}<b></b></div>${wait ? `<p class="note sbw">${wait}</p>` : ''}${supHtml(b, how)}
   ${B && B.uid === s.uid ? `<div class="sbteam">${team.map(p => `<div data-p="${p.id}"><span class="sbface"></span><span><b>${nameOf(R, p)}</b><small>${sbLevel(p)}</small>${masters[p.id] ? `<small>learns from ${nameOf(R, masters[p.id])}</small>` : ''}</span><button data-drop="${p.id}" title="Send ${nameOf(R, p)} back to other work" aria-label="Send ${nameOf(R, p)} back to other work">×</button></div>`).join('')}</div>
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
-  ${mend.length && !s.burn ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
-  ${fbHtml(b, s)}${s.here && !s.isNew ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
+  ${s.isNew || s.strip ? tdHtml(b, s) : ''}${mend.length && !s.burn ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
+  ${fbHtml(b, s)}${s.here && !s.isNew && !s.strip ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
   ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
+  homeWire(b, s, el, () => { ui._shSig = null; refreshBuild(true); });
   { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
   sbIcons(el); const cv = $('shCard'); sbDrawCard(cv, s); el.querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); x.querySelector('.sbface').onclick = () => selectVillager(p); });
   const say = (m, ok) => { toast(m || ok); ui._shSig = null; refreshBuild(true); };
-  cv.onclick = e => { if (s.isNew || !s.here) return; const f = sbFaceAt(s, e, cv); if (!f) return; if (sbHeld(s, f.key) >= SB.worn) return toast('That side is still sound.'); say(shMend(R, b, s, [f.key]), 'They will mend that side.'); };
+  cv.onclick = e => { if (s.isNew || s.strip || !s.here) return; const f = sbFaceAt(s, e, cv); if (!f) return; if (sbHeld(s, f.key) >= SB.worn) return toast('That side is still sound.'); say(shMend(R, b, s, [f.key]), 'They will mend that side.'); };
   el.querySelectorAll('[data-su]').forEach(x => x.onclick = () => { ui.shSel = +x.dataset.su; refreshBuild(true); });
   el.querySelectorAll('[data-drop]').forEach(x => x.onclick = () => { const p = b.people.find(p => p.id === +x.dataset.drop); if (p) sbDrop(R, b, p); refreshBuild(true); });
   el.querySelectorAll('[data-mend]').forEach(x => x.onclick = () => say(shMend(R, b, s, [x.dataset.mend]), 'They will mend that side.'));
@@ -29097,17 +29251,64 @@ $('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b
 const SB_CARRY = { part: 'long', raise: '', cov: 'arm', patch: 'arm', fit: 'arm', level: '' };
 function stepBuilder(b, p, v, seat, goTo, sp) {
   const B = b.shBuild, s = B && sbById(b, B.uid), h = B && B.hand[p.id], t = h && s && s.todo[h.i], S = R.S; if (!s) { v.opose = 'stand'; return; }
-  const key = t ? s.uid + ':' + h.i : ''; if (v.bkey !== key) { v.bkey = key; v.bs = key && Object.keys(t.need).length ? 'pile' : 'site'; v.carry = null; }
-  const a = hash2(p.id, 61, 1) * 6.283, r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .12, by = t && (t.t === 'part' ? (t.p.k === 'ridge' ? t.p.a : t.p.k === 'tie' ? null : [t.p.x, t.p.y]) : t.key ? ((shFrameOf(s).faces.find(f => f.key === t.key) || {}).mid) : null);
+  const key = t ? s.uid + ':' + h.i : ''; if (v.bkey !== key) { if (v.btd) v.bback = v.btd; v.btd = t && t.t === 'strip' ? ['arm', t.m] : t && t.t === 'pull' ? ['long', tdItem(s.parts.find(p => p.id === t.id) || {})] : null; v.bkey = key; v.bs = key && Object.keys(t.need).length ? 'pile' : 'site'; v.carry = null; }
+  if (v.buid !== s.uid) { v.buid = s.uid; v.bback = null; }
+  if (v.bback) { v.opose = 'walk'; v.st = 'ord'; v.carry = 'build'; [v.cway, v.cm] = v.bback; if (goTo(b.camp % S + .85, ((b.camp / S) | 0) + .22, sp)) { v.bback = null; v.carry = null; } return; } // what they took off goes to the heaps
+  const a = hash2(p.id, 61, 1) * 6.283, r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .12, by = t && (t.t === 'part' ? (t.p.k === 'ridge' ? t.p.a : t.p.k === 'tie' ? null : [t.p.x, t.p.y]) : t.t === 'pull' ? (q => !q || q.k === 'tie' ? null : q.k === 'ridge' ? q.a : [q.x, q.y])(s.parts.find(q => q.id === t.id)) : t.key ? ((shFrameOf(s).faces.find(f => f.key === t.key) || {}).mid) : null);
   const l = by ? Math.hypot(by[0], by[1]) || 1 : 1, spot = by ? [s.x + by[0] / l * r, s.y + by[1] / l * r] : [s.x + Math.cos(a) * r, s.y + Math.sin(a) * r], dry = R.type[sbTile(R, spot[0], spot[1])] === 0 ? spot : [s.x, s.y];
   if (v.bs === 'pile') { v.opose = 'walk'; v.st = 'ord'; if (goTo(b.camp % S + .85, ((b.camp / S) | 0) + .22, sp)) { v.bs = 'site'; v.carry = 'build'; v.cway = SB_CARRY[t.t]; v.cm = t.m || Object.keys(t.need)[0]; } return; }
   if (!goTo(dry[0], dry[1], sp * (v.carry ? .85 : 1))) { v.opose = 'walk'; v.st = 'ord'; return; }
   v.carry = null; v.st = 'work'; const sx = (s.x - s.y) - (v.x - v.y); if (Math.abs(sx) > .02) v.dir = sx > 0 ? 1 : -1;
-  v.opose = !t ? 'stand' : t.t === 'level' ? 'bend' : t.t === 'part' && t.p.k === 'tie' ? 'reach' : t.t === 'part' || t.t === 'raise' ? 'heave' : 'reach'; }
+  v.opose = !t ? 'stand' : t.t === 'level' ? 'bend' : t.t === 'part' && t.p.k === 'tie' ? 'reach' : t.t === 'part' || t.t === 'raise' || t.t === 'pull' ? 'heave' : 'reach'; }
 // what a builder carries: a pole over the shoulder, or an armful of covers
 function drawCarried(g, v, x, y, s, d) { if (v.cway === 'long') { const L = cam.z * SB.m * (v.cm === 'log' ? 1.7 : 1.2), w = Math.max(1.4, s * (v.cm === 'log' ? .32 : .16)); g.strokeStyle = v.cm === 'log' ? '#6b4a2c' : '#8a6238'; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(x - L * .9, y + L * .12); g.lineTo(x + L * .9, y - L * .12); g.stroke(); return; }
   const c = (v.cm && coverCol(v.cm)) || ['#8a6a3c', '#a88850']; g.fillStyle = c[0]; g.beginPath(); g.ellipse(x + s * .55 * d, y + s * .5, s * .62, s * .42, 0, 0, 7); g.fill(); g.strokeStyle = c[1]; g.lineWidth = 1; g.beginPath(); for (let q = -2; q <= 2; q++) { g.moveTo(x + s * (.2 + .02 * q) * d, y + s * (.5 + q * .12)); g.lineTo(x + s * 1 * d, y + s * (.45 + q * .12)); } g.stroke(); }
 if (window.__game) Object.assign(window.__game, { shCur, openTech, renderShelter, startPlacing, placeTo, endPlacing, openShelterCard, refreshBuild, shMend, sbStorm, sbById, sbAdd, sbDrop, shNew, shTop, shFrame, addItem, sbBuilders, sbExtendDesign, stepDay, sbRip, sbRefresh }); // for tests
+// ---------------------------------------------------------------- bedding, in the buildings and beside the fire; the window for taking one down
+// A bed is wide enough for two. The hides go to the beds under a roof first. The rules are in homes.js.
+const BED_FOR = 2;
+const bedsIn = (b, s) => s.here && !s.strip ? Math.ceil(sleepersIn(b, s).length / BED_FOR) : 0;
+const bedHides = b => Math.floor((b.items.hide || 0) / 1.5); // beds the band can lay with hides
+function bedHidesFor(b, s) { let n = bedHides(b); for (const x of b.shelters || []) { if (x === s) return clamp(n, 0, bedsIn(b, s)); n -= bedsIn(b, x); } return Math.max(0, n); } // s null: what is left for the beds outside
+const bedDry = () => R.day % 360 > 230 || R.T < 0;
+// one bed: at(du, dv) gives the place on the screen, in tiles from its middle; a: which way it lies; k: its shape
+function drawBed(g, at, a, hide, dry, k, z, w = 1) {
+  const ta = a + 1.57, tu = Math.cos(ta), tv = Math.sin(ta), ru = Math.cos(a), rv = Math.sin(a), L = .19, W = .1 * w, pts = [];
+  for (let q = 0; q < 14; q++) { const s = q / 14 * 6.283, w = W * (1 + .12 * Math.sin(s * 3 + k)); pts.push(at(Math.cos(s) * L * tu + Math.sin(s) * w * ru, Math.cos(s) * L * tv + Math.sin(s) * w * rv)); }
+  const shape = dy => { g.beginPath(); pts.forEach(([px, py], q) => q ? g.lineTo(px, py + dy) : g.moveTo(px, py + dy)); g.closePath(); };
+  g.fillStyle = 'rgba(40,30,20,.25)'; shape(z * .02); g.fill();
+  g.fillStyle = hide ? '#8a5e3a' : dry ? '#b8a462' : '#9cab5a'; shape(0); g.fill();
+  const [mx, my] = at(0, 0); g.strokeStyle = hide ? '#b7895c' : dry ? '#d6c486' : '#c3c97a'; g.lineWidth = Math.max(1, z / 80);
+  g.beginPath(); for (let q = 0; q < 7; q++) { const [px, py] = pts[(q * 2 + k) % 14]; g.moveTo(px * .55 + mx * .45, py * .55 + my * .45); g.lineTo(px * .3 + mx * .7 + z * .01, py * .3 + my * .7 - z * .02); } g.stroke();
+  const [hx, hy] = at(tu * L * .7, tv * L * .7); g.fillStyle = hide ? '#a77b52' : dry ? '#a08e50' : '#87964c'; g.beginPath(); g.ellipse(hx, hy - z * .015, z * .05, z * .03, 0, 0, 7); g.fill(); } // a rolled-up bundle for a pillow
+// where the beds lie on the floor of a building: clear of what is kept in it and of each other, as far as that goes. In metres: [x, y, way]
+const BEDS = new WeakMap();
+function bedPlaces(s, n) {
+  const k = [s.v, s.parts.length, s.fits.length, n].join(), c = BEDS.get(s); if (c && c.k === k) return c.L; const pts = []; for (const p of s.parts) { if (p.k === 'tie' || (s.down || {})[p.id]) continue; if (p.k === 'ridge') { for (const q of [p.a, p.b]) if (q[2] < .3) pts.push(q); } else { pts.push([p.x, p.y]); if (p.k === 'hoop') pts.push([p.x2, p.y2]); } }
+  const H = shHull(pts), L = []; if (H.length >= 3) { const cx = H.reduce((a, p) => a + p[0], 0) / H.length, cy = H.reduce((a, p) => a + p[1], 0) / H.length; let long = 0, way = 0; for (let i = 0; i < H.length; i++) { const p = H[i], q = H[(i + 1) % H.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]); if (l > long + .05) { long = l; way = Math.atan2(q[1] - p[1], q[0] - p[0]); } }
+    const at = (x, y) => [cx + Math.cos(way) * x - Math.sin(way) * y, cy + Math.sin(way) * x + Math.cos(way) * y], cand = [];
+    for (const turn of [0, 1]) for (let x = -3; x <= 3; x += .2) for (let y = -3; y <= 3; y += .2) { const [hl, hw] = turn ? [.8, .4] : [.4, .8], C = [[-hl, -hw], [hl, -hw], [hl, hw], [-hl, hw]]; if (C.every(([u, v]) => { const q = at(x + u * .8, y + v * .8); return shInside(q, H); })) { const q = at(x, y), f = Math.min(9, ...s.fits.map(f => Math.hypot(f.x - q[0], f.y - q[1]))); cand.push({ x, y, hl, hw, q, turn, f }); } }
+    const lap = (a, c) => Math.max(0, a.hl + c.hl - Math.abs(a.x - c.x)) * Math.max(0, a.hw + c.hw - Math.abs(a.y - c.y)), got = [];
+    for (let i = 0; i < n && cand.length; i++) { let best = null, bv = -1e9; for (const c of cand) { const v = -got.reduce((t, o) => t + lap(c, o), 0) * 6 - Math.max(0, .7 - c.f) * 5 + Math.hypot(c.x, c.y) * .25 - c.turn * .05; if (v > bv) { bv = v; best = c; } } got.push(best); L.push([best.q[0], best.q[1], way + (best.turn ? 1.571 : 0)]); } } // along the walls first, the middle stays free
+  BEDS.set(s, { k, L }); return L; }
+function bedItems(g, s, P, z) { const b = R.band; if (!b || !(s.uid > 0) || s.isNew) return []; const n = bedsIn(b, s), hides = n ? bedHidesFor(b, s) : 0, dry = bedDry();
+  return bedPlaces(s, n).map(([x, y, way], k) => [P([x, y, 0])[2] - .6, () => drawBed(g, (du, dv) => P([x + du / SB.m, y + dv / SB.m, .02]), way, k < hides, dry, k + s.uid, z, .85)]); }
+// ------------------------------------------------------------------ in the window of a building
+const homeSig = (b, s) => sleepersIn(b, s).map(p => p.id).join() + '/' + sleepersOut(b).length + (s.strip ? 'd' : '') + (ui.tdAsk === s.uid ? 'a' : '');
+function homeHtml(b, s) { if (!s.here || s.strip || s.isNew) return ''; const L = sleepersIn(b, s), out = sleepersOut(b).length, taken = Math.floor((s.fits || []).length / 2), cave = inCave(b), left = s.places - L.length;
+  return `<h3>Who sleeps here</h3><div class="hmin">${L.map(p => `<span data-hm="${p.id}" title="${esc(nameOf(R, p))}"><i></i><small>${esc(nameOf(R, p))}</small></span>`).join('') || `<p class="note">${s.burn ? 'Nobody: it is burning.' : s.places ? 'Nobody yet.' : s.rain < .3 ? 'Nobody: the rain comes in.' : 'Nobody: there is no room for a bed.'}</p>`}</div>
+  <p class="note">${s.places ? `<span>${L.length} of ${s.places} places taken.</span> ` : ''}${taken ? `<span>The things inside take the room of ${taken} ${taken === 1 ? 'sleeper' : 'sleepers'}.</span> ` : ''}${out && left <= 0 ? `<span>${out} ${out === 1 ? 'person still sleeps' : 'people still sleep'} ${cave ? 'in the cave' : 'beside the fire'}.</span>` : ''}</p>`; }
+function tdHtml(b, s) { if (s.strip) return s.strip.was ? '<button id="tdUndo">Stop, and put it back up</button>' : ''; if (!s.here || s.burn || b.trek) return '';
+  if (ui.tdAsk !== s.uid) return `<div class="acts" style="margin-top:12px"><button id="tdAsk">${s.isNew ? 'Give up building it' : 'Take it down'}</button></div>`;
+  const E = Object.entries(tdExpect(b, s)), n = sleepersIn(b, s).length, free = bedRooms(b).filter(x => x !== s).reduce((a, x) => a + x.places - sleepersIn(b, x).length, 0), out = Math.max(0, n - free);
+  return `<div class="tdbox"><b>Take down ${esc(sbName(s))}?</b><p class="note">${E.length ? 'About this much can be used again:' : 'Nothing of it can be used again.'}</p>${E.length ? `<div class="sbin">${E.map(([k, v]) => `<span><i data-in="${esc(k)}"></i><b>${v}</b><small>${esc(itemName(k))}</small></span>`).join('')}</div>` : ''}${n ? `<p class="note">${out ? out === n ? `Those who sleep here will have to sleep ${inCave(b) ? 'in the cave' : 'beside the fire'}.` : `${out} of those who sleep here will have to sleep ${inCave(b) ? 'in the cave' : 'beside the fire'}.` : 'Those who sleep here find a bed in another building.'}</p>` : ''}${!s.isNew && (s.fits || []).some(x => !fitOf(x.f)) ? '<p class="note">What lies inside goes back to the heaps outside.</p>' : ''}<div class="acts"><button class="primary" id="tdGo">Take it down</button><button id="tdNo">Leave it standing</button></div></div>`; }
+function homeWire(b, s, el, again) {
+  el.querySelectorAll('[data-hm]').forEach(x => { const p = personById(b, +x.dataset.hm); if (p) { x.querySelector('i').appendChild(faceCanvas(p, 34)); x.onclick = () => selectVillager(p); } });
+  const on = (id, f) => { const x = $(id); if (x) x.onclick = f; }; on('tdAsk', () => { ui.tdAsk = s.uid; again(); const x = $('tdGo'); if (x) x.scrollIntoView({ block: 'nearest' }); }); on('tdNo', () => { ui.tdAsk = null; again(); });
+  on('tdGo', () => { ui.tdAsk = null; const why = shTakeDown(R, b, s); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; if (why) toast(why); else if (!sbById(b, s.uid)) { openWin('wShel', false); toast('What was brought for it lies on the heaps again.'); return; } else toast('They start with the covers.'); again(); });
+  on('tdUndo', () => { toast(tdUndo(R, b, s) || 'They put back what they took off.'); again(); }); }
+const homeLine = (b, p) => { if (b.trek) return ''; const s = homeOf(b, p); return s && s.here ? `Sleeps in ${esc(sbName(s))}` : inCave(b) ? 'Sleeps in the cave' : 'Sleeps beside the fire'; };
+if (window.__game) Object.assign(window.__game, { shTakeDown, tdUndo, tdExpect, homesStep, sleepersIn, sleepersOut, bedPlaces, addItem, sbDone, sbFinish, shJudge, svStartOf: k => SV_START[k][1] }); // for tests
 // ------------------------------------------------------------- saved buildings: drawn once, used again in any game
 // The same idea as the saved methods (techfile.js): the player's own list in the browser, and a file to carry it elsewhere.
 // A saved building is its poles, covers and the things inside. The council of the new game still has to agree to it, and the
@@ -29753,8 +29954,8 @@ if (window.__game) Object.assign(window.__game, { openTribe, refreshTribes, step
 function openCave() { const w = $('wCave'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } $('srcTip').style.display = 'none'; ui._cvT = 0; openWin('wCave', true); drawCaveIn(); }
 const caveHome = (b, p) => { const [x, y] = firePos(); return !!p.v && Math.hypot(p.v.x - x, p.v.y - y) < 1.3; };
 // who has a bed here: those without a place in a shelter, small children sleep beside their mother
-function caveBeds(b) { const inn = typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0, L = [], put = p => { if (p && !L.includes(p) && b.people.includes(p)) { L.push(p); if (p.partner != null) put(personById(b, p.partner)); for (const c of b.people) if (c.mother === p.id && c.age < 16) put(c); } };
-  for (const p of b.people.slice().sort((x, y) => y.age - x.age)) put(p); return L.slice(0, Math.max(0, b.people.length - inn)); }
+function caveBeds(b) { const L = [], put = p => { if (p && !L.includes(p) && b.people.includes(p)) { L.push(p); if (p.partner != null) put(personById(b, p.partner)); for (const c of b.people) if (c.mother === p.id && c.age < 16) put(c); } };
+  for (const p of b.people.slice().sort((x, y) => y.age - x.age)) put(p); return L.filter(p => sleepersOut(b).includes(p)); }
 function caveRock(W, H, N) { // the still part of the picture, drawn once per size
   const k = W + 'x' + H; if (ui._cvBg && ui._cvBg.k === k) return ui._cvBg.c; const dpr = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
   const h = (a, s) => hash2(a, s, 5), cx = W / 2, cy = H * .43, blob = (rx, ry, n, j, seed, dy = 0) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = i % n / n * 6.2832, r = 1 + (h(i % n, seed) - .5) * j; g.lineTo(cx + Math.cos(a) * rx * r, cy + dy + Math.sin(a) * ry * r); } g.closePath(); };
@@ -30180,7 +30381,7 @@ function refreshBuildTab() {
   const cnt = k => plans.filter(d => themeOf(d.fits) === k).length + (k === 'fire' ? kl.length : 0);
   let h = `<div class="themes">${THEMES.map(t => `<button data-t="${t.k}" class="${t.k === ui.theme ? 'on' : ''}">${gi(t.ic)}<span>${t.name}</span>${cnt(t.k) ? `<b>${cnt(t.k)}</b>` : ''}</button>`).join('')}</div>`;
   const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOfRole(shopRole(b, s)) === ui.theme);
-  if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `being built: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${s.places || 0} sleeping places`}</small></button>`).join('');
+  if (up.length) h += `<h3>Standing at camp</h3>` + up.map(s => `<button class="uprow" data-up="${s.uid}"><b>${esc(s.name || roleName(s))}</b><small>${s.todo && s.todo.length ? `${s.strip ? 'being taken down' : 'being built'}: ${s.todo.filter(t => t.st === 2).length} of ${s.tot || s.todo.length} pieces` : `${sleepersIn(b, s).length} of ${s.places || 0} sleeping places taken`}</small></button>`).join('');
   h += `<h3>Your plans</h3>` + (mine.length ? mine.map(d => planCard(b, d)).join('') : `<p class="note">${T.none}</p>`);
   const off = plans.filter(d => !mine.includes(d)); if (off.length) h += `<h3>Under other tabs</h3>` + off.map(d => { const t = THEMES.find(t => t.k === themeOf(d.fits)); return `<button class="uprow" data-t="${t.k}"><b>${esc(planName(d))}</b><small><span>${t.name}</span>${shState(d) === 'yes' ? ' · <span>ready to build</span>' : ''}</small></button>`; }).join('');
   if (ui.theme === 'fire') { const m = kilnMaster(b); for (const k of kl) if (!k.in || k.near) h += `<button class="uprow" data-kn="${k.id}"><b>${esc(k.name)}</b><small>${k.built ? 'fire pit, ready' : 'fire pit, being dug'}</small></button>`; h += m ? `<button data-kn="" class="wide">Draw a fire pit with ${esc(nameOf(R, m))}</button>` : '<p class="note">Hotter fire pits and kilns come later, once someone knows fire better than the rest.</p>'; }

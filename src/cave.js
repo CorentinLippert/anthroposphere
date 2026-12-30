@@ -24,6 +24,6 @@ function caveRound(b, x, y, tx, ty) {
 // what lies inside, in words
 function caveList(b) { return heapList(b).filter(h => caveKeeps(h.k)).map(h => ({ k: h.k, n: Math.floor(h.n - keptOf(b, h.k) + 1e-6) })).filter(h => h.n >= 1); }
 function caveAtScreen(mx, my) { const b = R && R.band; if (!inCave(b) || cam.z < 22) return false; const z = cam.z, [x, y] = caveDoor(b), px = (x - y) * z - cam.x, py = (x + y) * z * .5 - hAt(x, y) - cam.y; return Math.pow((mx - px) / (z * .85), 2) + Math.pow((my - py + z * .55) / (z * .68), 2) < 1; }
-function caveTip(mx, my) { const b = R.band, el = $('srcTip'), n = Math.max(0, b.people.length - (typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0)), L = caveList(b).sort((x, y) => y.n - x.n);
+function caveTip(mx, my) { const b = R.band, el = $('srcTip'), n = sleepersOut(b).length, L = caveList(b).sort((x, y) => y.n - x.n);
   el.innerHTML = `<b>In the cave</b><small>${n === 1 ? '1 person sleeps here' : `${n} people sleep here`}</small>${L.map(h => { const [w, c] = heapWord(b, h); return `<br><small>${esc(w)}: ${h.k === 'food' ? esc(c) : h.n}</small>`; }).join('')}`;
   el.style.borderColor = '#d9b46a'; el.style.left = Math.min(mx + 14, map.clientWidth - 190) + 'px'; el.style.top = (my + 10) + 'px'; el.style.display = 'block'; }

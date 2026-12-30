@@ -40,7 +40,7 @@ const roleTop = o => Object.keys(o).sort((a, c) => o[c] - o[a])[0] || 'house';
 const planRole = fits => roleTop(rolesOf(fits, () => 1)); // what a plan will be, once its things are there
 // ---- the stock, spread over the spots kept for it in the buildings at camp
 function keptSpots(b) { const by = {}, out = [];
-  for (const s of b.shelters || []) if (s.here && !s.isNew && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
+  for (const s of b.shelters || []) if (s.here && !s.isNew && !s.strip && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
   let jars = null; for (const f in by) { const L = by[f]; let n = Math.max(0, thingN(b, f)); jars = jars || Object.keys(by).filter(k => thingKind(k) === 'jar' && thingN(b, k) >= 1).flatMap(k => by[k]);
     for (const p of L) p.room = (THING_ROOM[f] || (f.startsWith('u:') ? 12 : 40)) * (jars.some(j => j !== p && j.s === p.s && beside(j.x, p.x)) ? 2 : 1);
     L.sort((p, q) => p.room - q.room).forEach((p, i) => { p.n = Math.min(p.room, n / (L.length - i)); n -= p.n; out.push(p); }); }
@@ -70,4 +70,4 @@ const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', f
 // evenings among instruments, ochre and bones, or healing plants train those who take part
 function shopEvening(R, b) { if (typeof workXp !== 'function') return; const K = keptSpots(b), on = r => b.shelters.some(s => shopRoles(b, s, K)[r] > 0);
   if (on('music')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (on('spirit')) workXp(R, b, 'spirit', 1, .6); if (on('heal')) workXp(R, b, 'heal', 1, .4); }
-function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
+function hasFit(b, f) { return (b.shelters || []).some(s => s.here && !s.strip && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }

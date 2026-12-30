@@ -4,8 +4,8 @@
 function openCave() { const w = $('wCave'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } $('srcTip').style.display = 'none'; ui._cvT = 0; openWin('wCave', true); drawCaveIn(); }
 const caveHome = (b, p) => { const [x, y] = firePos(); return !!p.v && Math.hypot(p.v.x - x, p.v.y - y) < 1.3; };
 // who has a bed here: those without a place in a shelter, small children sleep beside their mother
-function caveBeds(b) { const inn = typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0, L = [], put = p => { if (p && !L.includes(p) && b.people.includes(p)) { L.push(p); if (p.partner != null) put(personById(b, p.partner)); for (const c of b.people) if (c.mother === p.id && c.age < 16) put(c); } };
-  for (const p of b.people.slice().sort((x, y) => y.age - x.age)) put(p); return L.slice(0, Math.max(0, b.people.length - inn)); }
+function caveBeds(b) { const L = [], put = p => { if (p && !L.includes(p) && b.people.includes(p)) { L.push(p); if (p.partner != null) put(personById(b, p.partner)); for (const c of b.people) if (c.mother === p.id && c.age < 16) put(c); } };
+  for (const p of b.people.slice().sort((x, y) => y.age - x.age)) put(p); return L.filter(p => sleepersOut(b).includes(p)); }
 function caveRock(W, H, N) { // the still part of the picture, drawn once per size
   const k = W + 'x' + H; if (ui._cvBg && ui._cvBg.k === k) return ui._cvBg.c; const dpr = Math.min(2, devicePixelRatio || 1), c = document.createElement('canvas'); c.width = W * dpr; c.height = H * dpr; const g = c.getContext('2d'); g.scale(dpr, dpr);
   const h = (a, s) => hash2(a, s, 5), cx = W / 2, cy = H * .43, blob = (rx, ry, n, j, seed, dy = 0) => { g.beginPath(); for (let i = 0; i <= n; i++) { const a = i % n / n * 6.2832, r = 1 + (h(i % n, seed) - .5) * j; g.lineTo(cx + Math.cos(a) * rx * r, cy + dy + Math.sin(a) * ry * r); } g.closePath(); };
