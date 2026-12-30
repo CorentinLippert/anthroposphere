@@ -6198,7 +6198,6 @@
 "make small clothes": "faire des petits vêtements",
 "Make small clothes": "Faire des petits vêtements",
 "Place, turn and hold": "Placer, tourner et tenir",
-"Move, press, rub, blow and dig": "Bouger, appuyer, frotter, souffler et creuser",
 "Tie, weave and stitch": "Lier, tresser et coudre",
 "Draw a whole thing yourself": "Dessiner un objet entier",
 "Nobody has found clay yet.": "Personne n'a encore trouvé d'argile.",
@@ -6536,5 +6535,7 @@
 "I want the fire to turn white, also on a day without wind. We have breath too, so why wait for the sky?": "Je veux que le feu devienne blanc, même un jour sans vent. Nous avons aussi du souffle, alors pourquoi attendre le ciel ?",
 "I want all of my breath to land on one spot of the fire. It should travel through something long and hollow.": "Je veux que tout mon souffle tombe sur un seul endroit du feu. Il devrait voyager dans quelque chose de long et de creux.",
 "I want a pipe made of clay. The clay should lie round something straight, which we take away afterwards.": "Je veux un tuyau en argile. L'argile devrait entourer quelque chose de droit, qu'on enlève ensuite.",
-"I want a hide to breathe for us. Closed everywhere, with one hollow mouth where the air comes out.": "Je veux une peau qui respire pour nous. Fermée partout, avec une seule bouche creuse par où l'air sort."
+"I want a hide to breathe for us. Closed everywhere, with one hollow mouth where the air comes out.": "Je veux une peau qui respire pour nous. Fermée partout, avec une seule bouche creuse par où l'air sort.",
+"Move, press, scrape, rub, blow and dig": "Bouger, appuyer, racler, frotter, souffler et creuser",
+"scrape: take a thing and rub to and fro with it, left and right": "racler : prenez un objet et frottez avec, de gauche à droite et retour"
 }
