@@ -54,7 +54,7 @@ function newTech(b, steps, extra) { tqInit(b); const t = Object.assign({ id: b.t
 // a method with nothing drawn in it is not kept once the player turns away from it (id: the one on the bench stays).
 // One that somebody has really done is never lost that way: its drawing comes back as the council accepted it, or as it was last tried.
 const tqBare = t => !t.steps.some(s => s.objs.length || (s.g && s.g.length));
-function tqTidy(b, id) { tqInit(b); b.techs = b.techs.filter(t => { if (t.id === id || !tqBare(t)) return true; if (!t.who) return false;
+function tqTidy(b, id) { tqInit(b); b.techs = b.techs.filter(t => { if (t.id === id || !tqBare(t) || (t.idea && idBench(b).includes(t.idea))) return true; if (!t.who) return false;
   const was = t.council === 'yes' && t.councilV ? JSON.parse(t.councilV) : t.tried; if (was && was.length) t.steps = JSON.parse(JSON.stringify(was)); return true; }); }
 // ---------------------------------------------------------------- one run of the method: a little scene, seen from the side
 // Every picture is a free scene: things lie where the player put them, at the angle they chose, and rest on what is under them.
