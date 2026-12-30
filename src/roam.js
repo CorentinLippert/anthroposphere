@@ -12,6 +12,9 @@ function foodLeftAt(R, c, q, rad = ROAM.rad) { let f = 0; for (const s of foodSp
 // how many days that food feeds the whole band
 function campDays(R, b, c, q) { return foodLeftAt(R, c, q == null ? seasonOf(R) : q) / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY); }
 function carriesFire(b) { return !!b.fire.lit && ((b.caps && b.caps.contain || 0) >= 50 || !!knownFind(b, 'fungus')); }
+// a few steps away, somebody simply walks over with a burning branch; farther, only embers that are kept well arrive alive
+const FIRE_WALK = 3;
+function fireGoes(R, b, to) { if (!b.fire.lit) return false; if (carriesFire(b)) return true; const p = routeTiles(R, b.camp, to); return !!p && p.length <= FIRE_WALK; }
 // once a day, after dusk: they count what is left and say so. Where to go, and when, is the player's word alone
 function foodAhead(R, b) { return campDays(R, b, b.camp) + b.foodC / Math.max(1e-9, b.people.length * FOOD_PER_DAY * TICKS_PER_DAY); }
 function roamStep(R, b) {

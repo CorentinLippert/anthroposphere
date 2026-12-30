@@ -28,7 +28,7 @@ function srcShift(i, k) { if (!byWater(i) || ['gravel', 'reeds', 'willows'].incl
   for (let q = 0; q < 33; q++) { const r = Math.ceil(q / 8) * .2, a = q * .785, u = Math.cos(a) * r, v = Math.sin(a) * r; let n = r * .1; for (let e = 0; e < 9; e++) n += wetSpot(x + u + (e % 3 - 1) * .3, y + v + (Math.floor(e / 3) - 1) * .3, .05); if (n < bn) { bn = n; best = [u, v]; } } M.set(i, best); return best; }
 function srcGround(g, i, x, y, cx, cy, z) {
   const s = srcOf(R, i); if (!s || z < 9) return; const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;
-  const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (s.k !== 'gravel' && byWater(i) && wetSpot(x + u + du, y + v + dv, .05)) continue; const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
+  const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (wallSpot(x + u + du, y + v + dv) || (s.k !== 'gravel' && byWater(i) && wetSpot(x + u + du, y + v + dv, .05))) continue; const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
   if (RESIM.ready) { const [px, py] = P(.5, .5); switch (s.k) {
     case 'flintbed': softPatch(g, px, py, Z * .45, Z * .2, '222,216,198', .7, sl); lie('stone', 3, 60, .7, .2, .8); lie('flint', 2 + Math.round(8 * f), 61, 1.15, .24, .76); rimTufts(g, px, py, Z * .42, Z * .19, z, sl); return;
     case 'claybank': softPatch(g, px, py, Z * .46, Z * .2, '132,100,70', .6, sl); softPatch(g, px, py, Z * .3 * (.5 + .5 * f), Z * .12 * (.5 + .5 * f), '170,122,88', .7, sl + 7); lie('clod', 2 + Math.round(9 * f), 62, 1.6, .2, .8); rimTufts(g, px, py, Z * .44, Z * .19, z, sl); return;
@@ -108,7 +108,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
 }
 // what the people call a spot, shown when the pointer rests on it
 function srcTipAt(e, t) {
-  const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return q.c ? cacheTip(q) : heapTip(q); if (caveAtScreen(...mapXY(e)) && !personAtScreen(...mapXY(e))) return caveTip(...mapXY(e)); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null;
+  const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return q.c ? cacheTip(q) : heapTip(q); const cv = caveAtScreen(...mapXY(e)); if (cv >= 0 && !personAtScreen(...mapXY(e))) return caveTip(...mapXY(e), cv); const pt = pitAtScreen(...mapXY(e)); if (pt && !personAtScreen(...mapXY(e))) return pitTip(pt); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null; if (t >= 0 && R && (ui.noFog || fog().explored[t])) { const T = treeAtScreen(...mapXY(e)); if (T && !personAtScreen(...mapXY(e)) && !(s && T.i !== t && T.st < 3)) return treeTip(e, T); }
   if (!s || !(ui.noFog || fog().explored[t])) { el.style.display = 'none'; return; }
   const b = R.band, K = SRC_KINDS[s.k], known = srcKnown(b, s);
   el.innerHTML = `<b>${esc(srcLabel(R, b, s))}</b><small>${esc(srcState(R, s))}${known ? '' : ' · nobody knows what it is yet'}</small>`;

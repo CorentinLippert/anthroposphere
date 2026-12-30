@@ -173,7 +173,7 @@ function herdIdeaStep(R, b) {
   const L = b.herdIdeas || (b.herdIdeas = []), grown = b.animals.filter(a => aniGrown(R, a)), able = {
     choose: (b.aniBorn || 0) > 0 || grown.some(x => !aniDef(x).noBreed && x.sex === 'f' && grown.some(y => y.k === x.k && y.sex === 'm')),
     hunt: herdDogs(R, b).length > 0 && b.stats.hunted > 0, milk: grown.some(a => a.milk > R.day && aniDef(a).good === 'milk' && a.trust > .5),
-    pull: hasCord(b) && knowsFlag(b, 'lash') && grown.some(a => aniLoad(R, a) > 0 && (!isDog(a) || carryKnows(b, 'travois'))) };
+    pull: hasCord(b) && knowsFlag(b, 'lash') && grown.some(a => aniLoad(R, a) > 0 && (!isDog(a) || carryKnows(b, 'travois') || Object.keys(b.designs).some(k => haulOf(b, k) > 0))) };
   for (const w in HERD_WAYS) { if (!able[w] || herdKnows(b, w) || L.some(x => x.w === w && (!x.aside || R.day - x.aside < WONDER_COOLDOWN / 2)) || hash2(R.day, 921 + w.length, R.seed) > .2) continue;
     const a = grown[0], p = b.people.find(q => q.age >= 12 && a && q.id === a.carer) || b.people.filter(q => q.age >= 12).sort((x, y) => aniCarerScore(R, y) - aniCarerScore(R, x))[0]; if (!p) return;
     b.herdIdeas = L.filter(x => x.w !== w); b.herdIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day }); msg(R, `${nameOf(R, p)} has an idea about the animals: "${HERD_WAYS[w].name}". Talk it over at the council.`, 'good'); return; } }

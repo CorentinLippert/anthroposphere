@@ -30,6 +30,10 @@ const SFX = {
     const o = c.createOscillator(), og = c.createGain(); o.frequency.value = 2200 + Math.random() * 600; env(og, t, .001, v * .12, .05); o.connect(og); og.connect(pan(x)); o.start(t); o.stop(t + .1); },
   chop(x, v) { const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(170, t); o.frequency.exponentialRampToValueAtTime(70, t + .12); env(g, t, .002, v * .8, .16); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + .2);
     const s = c.createBufferSource(); s.buffer = SND.brown; const sg = c.createGain(); env(sg, t, .001, v * .6, .08); s.connect(sg); sg.connect(pan(x)); s.start(t, Math.random(), .1); },
+  treefall(x, v) { const c = SND.ctx, t = c.currentTime; // the last fibres tear, the crown rushes through the air, then the ground shakes
+    for (let k = 0; k < 7; k++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), a = t + k * k * .022 + Math.random() * .05; s.buffer = SND.white; f.type = 'bandpass'; f.frequency.value = 700 + Math.random() * 1300; f.Q.value = 3; env(g, a, .001, v * .5, .05); s.connect(f); f.connect(g); g.connect(pan(x)); s.start(a, Math.random(), .1); }
+    { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(); s.buffer = SND.white; s.loop = true; f.type = 'lowpass'; f.frequency.setValueAtTime(500, t + .7); f.frequency.exponentialRampToValueAtTime(3200, t + 1.65); g.gain.setValueAtTime(.0001, t + .7); g.gain.exponentialRampToValueAtTime(v * .3, t + 1.65); g.gain.exponentialRampToValueAtTime(.0001, t + 2.5); s.connect(f); f.connect(g); g.connect(pan(x)); s.start(t + .7); s.stop(t + 2.6); }
+    { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t + 1.66); o.frequency.exponentialRampToValueAtTime(34, t + 2.1); env(g, t + 1.66, .004, v * 1.1, .5); o.connect(g); g.connect(pan(x)); o.start(t + 1.66); o.stop(t + 2.4); } },
   bird(x, v) { const c = SND.ctx; let t = c.currentTime + .02; const base = 2200 + Math.random() * 2200, n = 2 + Math.floor(Math.random() * 5), kind = Math.random();
     for (let k = 0; k < n; k++) { const o = c.createOscillator(), g = c.createGain(); o.type = 'sine'; const f0 = base * (1 + (Math.random() - .5) * .25), d = .05 + Math.random() * .08;
       if (kind < .5) { o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f0 * 1.5, t + d); } else { o.frequency.setValueAtTime(f0 * 1.4, t); o.frequency.exponentialRampToValueAtTime(f0 * .8, t + d); }
@@ -72,18 +76,19 @@ function sndTick() {
   let river = 0, forest = 0, n = 0; const x0 = ci % S, y0 = (ci / S) | 0;
   for (let dy = -rad; dy <= rad; dy += 1) for (let dx = -rad; dx <= rad; dx += 1) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, w = 1 / (1 + Math.hypot(dx, dy) * 2 / rad); n += w; if (R.type[i] === 2) river += w * Math.min(3, .5 + Math.log1p(R.sw[i]) * .4); if (R.bioC[i] > 20) forest += w; }
   river /= Math.max(1, n); forest /= Math.max(1, n);
+  let fall = 0; if (R.tall && !frozen()) for (const f of fallFeet()) { const [px, py] = footAt(f.x, f.y); fall = Math.max(fall, clamp(1 - Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H, z * 9), 0, 1) ** 2 * clamp(f.drop * f.r * 1.4, .15, 1)); } // a waterfall roars from afar
   // wind comes in gusts: almost still, then a breath that rises and falls
   const G = SND.gust || (SND.gust = { t0: now + 3, len: 4, pk: .1 }); if (now > G.t0 + G.len + 2) { G.t0 = now + 3 + Math.random() * 12; G.len = 2.5 + Math.random() * 5; G.pk = (.05 + Math.random() * .12) * (1.3 - close * .6) * (winter ? 1.6 : 1); }
   const gp = now < G.t0 ? 0 : now > G.t0 + G.len ? 0 : Math.sin(Math.PI * (now - G.t0) / G.len) ** 2;
   sndSet('wind', .012 + G.pk * gp, .5); SND.beds.wind.fl.frequency.setTargetAtTime(260 + 500 * gp, now, .6);
   // the river: a low, quiet wash that wobbles, with burbles and drips on top (see below)
-  SND.beds.river.fl.frequency.setTargetAtTime(500 + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
-  sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close), .25);
+  SND.beds.river.fl.frequency.setTargetAtTime(500 + 500 * fall + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
+  sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close) + fall * .13 * (.45 + .55 * close), .25);
   sndSet('rain', rainHere(R) > 1 && R.T >= 0 ? clamp(rainHere(R) / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
   if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
-  sndSet('fire', b && b.fire.lit ? campNear * .5 : 0);
+  sndSet('fire', b && fbNear(b) ? Math.max(.15, campNear) : b && b.fire.lit ? campNear * .5 : 0);
   const resting = b ? b.people.filter(p => p.v && p.v.st === 'rest' && p.age >= 12).length : 0;
   sndSet('murmur', campNear * close * clamp(resting / 6, 0, 1) * .12);
   if (!run) return;
