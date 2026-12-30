@@ -6629,5 +6629,9 @@
 "Nobody lives in this cave. It would keep the whole band and everything they store dry, and a fire in it stays lit in the rain.": "Er woont niemand in deze grot. De hele groep en al hun voorraad zouden er droog zitten, en een vuur blijft er branden in de regen.",
 "Move into this cave": "In deze grot gaan wonen",
 "Look inside the cave": "In de grot kijken",
-"Your people move over, and carry the fire along on a burning branch.": "Je mensen verhuizen en nemen het vuur mee op een brandende tak."
+"Your people move over, and carry the fire along on a burning branch.": "Je mensen verhuizen en nemen het vuur mee op een brandende tak.",
+"needs {}": "nodig: {}",
+"The building still needs {}.": "Voor het gebouw is nog nodig: {}.",
+"fetched first, something waits for it": "wordt eerst gehaald, er wordt op gewacht",
+"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen."
 }

@@ -71,6 +71,7 @@ function sbNeed(todo) { const n = {}; for (const t of todo || []) if (t.st !== 2
 function sbHave(b, k) { if (k === 'tie') { return supHeld(b, k); } return b.items[k] || 0; }
 function sbLack(b, todo) { const n = sbNeed(todo), out = {}; for (const k in n) if (sbHave(b, k) < n[k]) out[k] = Math.ceil(n[k] - sbHave(b, k)); return out; }
 const sbItemWord = (b, k) => k === 'tie' ? 'lashing' : itemName0(b, k).toLowerCase();
+const sbCount = (b, k, n) => k === 'pole' ? `${n} ${n === 1 ? 'pole' : 'poles'}` : `${n} ${sbItemWord(b, k)}`;
 const sbName = s => s.name || 'the shelter';
 // ------------------------------------------------------------------ starting, adding on, mending
 function shStartBuild(R, b, d, at) {
