@@ -6538,5 +6538,11 @@
 "I want a pipe made of clay. The clay should lie round something straight, which we take away afterwards.": "Je veux un tuyau en argile. L'argile devrait entourer quelque chose de droit, qu'on enlève ensuite.",
 "I want a hide to breathe for us. Closed everywhere, with one hollow mouth where the air comes out.": "Je veux une peau qui respire pour nous. Fermée partout, avec une seule bouche creuse par où l'air sort.",
 "Move, press, scrape, rub, blow and dig": "Bouger, appuyer, racler, frotter, souffler et creuser",
-"scrape: take a thing and rub to and fro with it, left and right": "racler : prenez un objet et frottez avec, de gauche à droite et retour"
+"scrape: take a thing and rub to and fro with it, left and right": "racler : prenez un objet et frottez avec, de gauche à droite et retour",
+"Wood for the arches, {}: {}": "Bois pour les arceaux, {} : {}",
+"bends easily and gives with the wind": "se courbe facilement et plie sous le vent",
+"bends well enough": "se courbe assez bien",
+"stiff, it may snap while they bend it": "raide, il peut casser quand on le courbe",
+"The sapling snapped while {} was bending it: {} is too stiff for arches. They look for another one.": "Le jeune arbre a cassé pendant que {} le courbait : ce bois ({}) est trop raide pour les arceaux. Ils en cherchent un autre.",
+"wild fig": "figuier sauvage"
 }

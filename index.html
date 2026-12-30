@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '1fc29c1e028c';
+const BUILD = '020838f50fa7';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7059,7 +7059,13 @@ const I18N = {"fr":{
 "I want a pipe made of clay. The clay should lie round something straight, which we take away afterwards.": "Je veux un tuyau en argile. L'argile devrait entourer quelque chose de droit, qu'on enlève ensuite.",
 "I want a hide to breathe for us. Closed everywhere, with one hollow mouth where the air comes out.": "Je veux une peau qui respire pour nous. Fermée partout, avec une seule bouche creuse par où l'air sort.",
 "Move, press, scrape, rub, blow and dig": "Bouger, appuyer, racler, frotter, souffler et creuser",
-"scrape: take a thing and rub to and fro with it, left and right": "racler : prenez un objet et frottez avec, de gauche à droite et retour"
+"scrape: take a thing and rub to and fro with it, left and right": "racler : prenez un objet et frottez avec, de gauche à droite et retour",
+"Wood for the arches, {}: {}": "Bois pour les arceaux, {} : {}",
+"bends easily and gives with the wind": "se courbe facilement et plie sous le vent",
+"bends well enough": "se courbe assez bien",
+"stiff, it may snap while they bend it": "raide, il peut casser quand on le courbe",
+"The sapling snapped while {} was bending it: {} is too stiff for arches. They look for another one.": "Le jeune arbre a cassé pendant que {} le courbait : ce bois ({}) est trop raide pour les arceaux. Ils en cherchent un autre.",
+"wild fig": "figuier sauvage"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13601,7 +13607,13 @@ const I18N = {"fr":{
 "I want a pipe made of clay. The clay should lie round something straight, which we take away afterwards.": "Ik wil een pijp van klei. De klei moet om iets rechts heen liggen, dat we daarna weghalen.",
 "I want a hide to breathe for us. Closed everywhere, with one hollow mouth where the air comes out.": "Ik wil een huid die voor ons ademt. Overal dicht, met één holle mond waar de lucht uitkomt.",
 "Move, press, scrape, rub, blow and dig": "Bewegen, drukken, schrapen, wrijven, blazen en graven",
-"scrape: take a thing and rub to and fro with it, left and right": "schrapen: neem een ding en wrijf ermee heen en weer, links en rechts"
+"scrape: take a thing and rub to and fro with it, left and right": "schrapen: neem een ding en wrijf ermee heen en weer, links en rechts",
+"Wood for the arches, {}: {}": "Hout voor de bogen, {}: {}",
+"bends easily and gives with the wind": "buigt makkelijk en geeft mee met de wind",
+"bends well enough": "buigt goed genoeg",
+"stiff, it may snap while they bend it": "stijf, het kan breken bij het buigen",
+"The sapling snapped while {} was bending it: {} is too stiff for arches. They look for another one.": "Het boompje brak terwijl {} het boog: dit hout ({}) is te stijf voor bogen. Ze zoeken een ander.",
+"wild fig": "wilde vijg"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -21909,6 +21921,19 @@ function sbAutoCrew(R, b, s) {
   if (team.length >= want) return; assignRoles(b); const fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
   for (const p of b.people.filter(p => fit(p) && p.role === 'idle').sort(by).slice(0, want - team.length)) { sbAdd(R, b, p, true); team.push(p); }
   while (team.length < Math.min(2, want)) { assignRoles(b); const spare = b.jobs.gather > 1 || !team.length, p = b.people.filter(p => fit(p) && ((p.role === 'gather' && spare) || (p.role === 'craft' && !b.queue.length))).sort(by)[0] || (b.jobs.forage > 2 && b.fed > .85 ? b.people.filter(p => fit(p) && p.role === 'forage').sort(by)[0] : null); if (!p) break; sbAdd(R, b, p, true); team.push(p); } }
+// ---- which wood goes where: the springiest saplings are bent into arches, the stiffest stand straight. Stiff wood takes longer to bend and may snap;
+// a springy arch gives with the wind. A part remembers its tree (p.sp); without one the wood is an ordinary sapling
+const ARCH = { flex: .6, snap: .58, tries: 2 }; // flex: when the tree is not known; snap: stiffer than this may break; tries: how many break at most before one holds
+const archFlex = sp => WOODS[sp] ? WOODS[sp].flex : ARCH.flex;
+function archPick(b, bend) { let best = null; for (const o of lotList(b, 'pole')) if (o.n >= .99 && WOODS[o.sp] && (!best || (archFlex(o.sp) - archFlex(best)) * (bend ? 1 : -1) > 0)) best = o.sp; return best; }
+function archTake(b, s, t) { const p = t.p || (t.t === 'raise' && s.parts.find(q => q.id === t.id)); if (!p || !t.need.pole) return; const sp = archPick(b, p.k === 'hoop'); if (sp) { p.sp = sp; const L = b.lots.pole[sp]; L.n = Math.max(0, L.n - 1); } else delete p.sp; if (p.k === 'hoop') t.w = SH_WORK.hoop * (1 + Math.max(0, .8 - archFlex(p.sp))); }
+const archRisk = (sp, p, skill) => clamp((ARCH.snap - archFlex(sp)) * 1.3 * clamp(1.4 / (Math.hypot(p.x2 - p.x, p.y2 - p.y) || 1), .8, 1.5) * (1 - .5 * skill), 0, .5); // a narrow arch bends it further
+function archSnaps(R, b, s, t, w) { const p = t.p; if (t.t !== 'part' || p.k !== 'hoop' || (t.broke || 0) >= ARCH.tries || hash2(R.day + p.id * 7, s.uid + (t.broke || 0), 531) >= archRisk(p.sp, p, sbSkill(w))) return false;
+  t.broke = (t.broke || 0) + 1; R.litC[s.tile] += t.C; s.C -= t.C; b.C -= t.C; t.C = 0; t.have = false; delete t.left; t.st = 0; msg(R, `The sapling snapped while ${nameOf(R, w)} was bending it: ${archName(p.sp)} is too stiff for arches. They look for another one.`, 'warn'); return true; }
+const archName = sp => WOODS[sp] ? WOODS[sp].name.replace(/\s*\(.*\)/, '').toLowerCase() : 'this wood';
+// what an arch would be made of today: the springiest sapling in the pile, or else of the trees around the camp
+function archWood(R, b) { return archPick(b, true) || woodMix(R, b.camp).filter(([, f]) => f > .12).map(([k]) => k).sort((x, y) => archFlex(y) - archFlex(x))[0] || null; }
+const archSays = sp => archFlex(sp) >= .7 ? 'bends easily and gives with the wind' : archFlex(sp) >= ARCH.snap ? 'bends well enough' : 'stiff, it may snap while they bend it';
 // is there a step that can be done with what lies in the pile (or one already in hand)
 function sbCanWork(b, s) { if (s.todo.some(t => t.st === 1)) return true; const open = s.todo.filter(t => t.st !== 2), ph = Math.min(...open.map(t => sbPh(b, s, t))); return open.some(t => sbPh(b, s, t) === ph && sbReady(b, t)); }
 // builders the player chose, with nothing to put up: they fetch along with the gatherers
@@ -21929,11 +21954,11 @@ function sbWork(R, b) {
   for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace / TICKS_PER_DAY; const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
       if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
-        if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
+        if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; archTake(b, s, t); if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
         h = B.hand[p.id] = { i, left: t.left != null ? t.left : t.w }; }
       const d = Math.min(left, h.left); h.left -= d; left -= d; busy++;
       xp(p, 'build', d * 1.1 * xpMult(p, 'build') * (B.own ? 1.4 : 1) * (m ? 1.8 : 1)); // learning beside someone who knows goes much faster
-      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; t.st = 2; B.last = R.day; sbDone(R, b, s, t, sbQuality(p, team), p); } } }
+      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; if (archSnaps(R, b, s, t, p)) continue; t.st = 2; B.last = R.day; sbDone(R, b, s, t, sbQuality(p, team), p); } } }
   if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !team.length ? 'hands' : ''; }
   const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
   if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, team); }
@@ -21966,7 +21991,7 @@ function sbStorm(R, b, W) {
   for (const s of b.shelters || []) { const near = shNear(R, s, b.camp), g = s.site || { shield: 0 }, J = shJudge(sbAlive(s), b.caps, g), wind = W * (1 - .65 * g.shield); let torn = [], worn = 0;
     J.F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || !(sbHeld(s, f.key) > 0)) return; const v = sbSide(J, f), top = L[L.length - 1], hold = Math.max(...L.map(m => (MADE.cov[m] || {}).kind === 'net' ? MADE.cov[m].grip : 0), SB_GRIP[top] || coverOf(top).grip || .4) + .07 * Math.min(2, L.length - 1) + .45 * ((s.q || .5) - .5) - .25 * (1 - sbHeld(s, f.key));
       const m = wind * (.5 + .6 * Math.max(0, v)) - hold + (hash2(R.day + n, s.uid, 511) - .5) * .3; if (m > .12) { sbRip(R, b, s, f.key); torn.push(v); } else if (m > 0) { s.fc[f.key] = sbHeld(s, f.key) * .6; worn++; } });
-    let fell = 0; const hold = .55 + .45 * (s.q || .5) - (J.wob ? .2 : 0); if (wind > hold) for (const p of s.parts) if (p.k !== 'tie' && !s.down[p.id] && fell < 2 && hash2(p.id, R.day, 512) < (wind - hold) * 1.6) { s.down[p.id] = 1; fell++; }
+    let fell = 0; const hold = .55 + .45 * (s.q || .5) - (J.wob ? .2 : 0); if (wind > hold) for (const p of s.parts) if (p.k !== 'tie' && !s.down[p.id] && fell < 2 && hash2(p.id, R.day, 512) < (wind - hold) * 1.6 * (p.k === 'hoop' ? clamp(1.6 - archFlex(p.sp), .6, 1.3) : 1)) { s.down[p.id] = 1; fell++; }
     if (!torn.length && !worn && !fell) continue; s.v = (s.v || 0) + 1; sbRefresh(b, s); if (!near) continue; s.hit = R.day;
     msg(R, torn.length ? `The storm tore ${sbName(s)} open on ${sbSideName(Math.max(...torn))}. The rain comes in there until someone mends it.` : fell ? `The storm knocked down part of the frame of ${sbName(s)}.` : `The storm pulled at the covers of ${sbName(s)}. It still holds, but it is worn.`, 'warn'); } }
 function shStep(R, b) {
@@ -28386,7 +28411,7 @@ function renderShelter() {
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
   for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' && !add ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
   if (work > 0) nd.insertAdjacentHTML('beforeend', `<span class="shn" title="person-days of work">✋<b>${fmt(work)}</b></span>`);
-  const how = $('shHow'), wants = Object.assign({}, need); if (wants.tie && !add) wants.tie = Math.ceil(wants.tie / 3); how.innerHTML = supHtml(b, supLines(R, b, wants)); { const g = how.querySelector('.supb'); if (g) g.onclick = () => { closeShelter(); openTech(null, workPlace(R, b)); }; }
+  const how = $('shHow'), wants = Object.assign({}, need); if (wants.tie && !add) wants.tie = Math.ceil(wants.tie / 3); how.innerHTML = supHtml(b, supLines(R, b, wants)); if (d.parts.some(p => p.k === 'hoop' && !(d.base && d.base.parts.includes(p.id)))) { const sp = archWood(R, b); if (sp) { const el = document.createElement('div'); el.className = 'note'; el.style.color = archFlex(sp) < ARCH.snap ? '#f2a43a' : '#a8e08a'; el.append(shIconCv('hoop', 20), Object.assign(document.createElement('span'), { textContent: `Wood for the arches, ${archName(sp)}: ${archSays(sp)}` })); how.prepend(el); } } { const g = how.querySelector('.supb'); if (g) g.onclick = () => { closeShelter(); openTech(null, workPlace(R, b)); }; }
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
