@@ -9,23 +9,35 @@ const arSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], arDot = (a, b) 
 function arNormal(p) { const n = [0, 0, 0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }); return n.map(v => v / 2); } // its length is the area
 function arPlane(pts) { const N = arNormal(pts), area = arLen(N) || 1e-9, n = N.map(v => v / area), c = [0, 1, 2].map(k => pts.reduce((a, q) => a + q[k], 0) / pts.length); let up = [-n[0] * n[2], -n[1] * n[2], 1 - n[2] * n[2]];
   if (arLen(up) < .2) { const e = arSub(pts[pts.length - 1], pts[0]), d = arDot(e, n); up = e.map((v, k) => v - n[k] * d); } const l = arLen(up) || 1; up = up.map(v => v / l); const side = [up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]];
-  return { n, c, area, to: q => { const d = arSub(q, c); return [arDot(d, side), arDot(d, up), arDot(d, n)]; }, from: q => c.map((v, k) => v + side[k] * q[0] + up[k] * q[1]) }; }
+  return { n, c, area, up, to: q => { const d = arSub(q, c); return [arDot(d, side), arDot(d, up), arDot(d, n)]; }, from: q => c.map((v, k) => v + side[k] * q[0] + up[k] * q[1]) }; }
 const arTurn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), arSize = P => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 function arFoot(q, a, b) { const x = b[0] - a[0], y = b[1] - a[1], t = clamp(((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1), 0, 1), at = [a[0] + x * t, a[1] + y * t]; return { t, at, d: Math.hypot(q[0] - at[0], q[1] - at[1]) }; } // the nearest point on a line
 const arHas = (P, q) => { let c = false; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }); return c; };
 const arRim = (P, q) => Math.min(...P.map((a, i) => arFoot(q, a, P[(i + 1) % P.length]).d));
 // does face g lie in the plane of pl, and does it hold the point q
 const arFlat = (pl, g) => { const o = g.pl || arPlane(g.pts); return Math.abs(arDot(o.n, pl.n)) > .95 && Math.abs(pl.to(o.c)[2]) < AR.flat; };
+// a bent sapling that lies in the side, as a row of short lines. Its feet go to the corner or the edge they stand by; where it would come out past the side it follows the edge
+function arBends(pl, P, hoops) { const out = [], rim = q => { let b = null; P.forEach((p, i) => { const f = arFoot(q, p, P[(i + 1) % P.length]); if (!b || f.d < b.d) b = f; }); return b; };
+  for (const h of hoops) { const Q = Array.from({ length: 11 }, (_, k) => pl.to(shHoopPt(h, k / 10))); if (Q.some(q => Math.abs(q[2]) > AR.flat)) continue; const ends = [Q[0], Q[10]].map(q => rim(q)); if (ends.some(e => e.d > AR.snap)) continue;
+    const L = Q.map((q, k) => { const r = rim(q), c = k % 10 ? null : P.find(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < AR.near); return c ? c.slice() : k % 10 === 0 || r.d < .05 || !arHas(P, q) ? r.at : [q[0], q[1]]; });
+    for (let k = 1; k < L.length; k++) if (Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1]) > .03) out.push([L[k - 1], L[k], h.id]); else L[k] = L[k - 1]; }
+  return out; }
+// a bent sapling set along the foot of a side leans against it and becomes a doorway in it: its feet go onto the foot of that side. Says whether anything changed
+function shLean(d, caps) { const own = d.parts.filter(p => p.k === 'hoop' && !(d.base && d.base.parts.includes(p.id))); if (!own.length) return false; const F = shFrame(d, caps, true).faces.filter(f => f.key[0] !== 'h'), was = JSON.stringify(own), r2 = v => Math.round(v * 100) / 100;
+  for (const p of own) { let best = null; for (const f of F) f.pts.forEach((a, i) => { const b = f.pts[(i + 1) % f.pts.length]; if (a[2] > .2 || b[2] > .2) return; const e = [[p.x, p.y], [p.x2, p.y2]].map(q => arFoot(q, a, b)), s = e[0].d + e[1].d; if (e.some(q => q.d > AR.near) || Math.hypot(e[0].at[0] - e[1].at[0], e[0].at[1] - e[1].at[1]) < .5 || (best && best.s <= s)) return; const u = arPlane(f.pts).up; if (u[2] > .4) best = { s, a, b, e, u }; });
+    if (!best) { delete p.lean; continue; } const [q, r] = best.e.map(({ at }) => [best.a, best.b].find(c => Math.hypot(c[0] - at[0], c[1] - at[1]) < AR.near) || at); [p.x, p.y, p.x2, p.y2] = [q[0], q[1], r[0], r[1]].map(r2);
+    const x = p.x2 - p.x, y = p.y2 - p.y, l = Math.hypot(x, y) || 1; p.lean = Math.round((best.u[1] * x - best.u[0] * y) / l / best.u[2] * 1000) / 1000 || 0; }
+  return JSON.stringify(own) !== was; }
 // the pieces as lines [a, b, id] on the side P (going round to the left), without what only runs along its edge
-function arLines(pl, P, segs) { const out = [], on = (q, l) => arFoot(q, l[0], l[1]).d < AR.near;
+function arLines(pl, P, segs, bends) { const out = [], on = (q, l) => arFoot(q, l[0], l[1]).d < AR.near;
   for (const s of segs) { const a = pl.to(s.lo), b = pl.to(s.hi); let t0 = 0, t1 = 1; const cut = (f, g) => { if (f < 0 && g < 0) t1 = -1; else if (f < 0) t0 = Math.max(t0, f / (f - g)); else if (g < 0) t1 = Math.min(t1, f / (f - g)); };
     cut(AR.flat - a[2], AR.flat - b[2]); cut(AR.flat + a[2], AR.flat + b[2]); P.forEach((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; cut(arTurn(p, q, a) / l + AR.snap, arTurn(p, q, b) / l + AR.snap); });
     if (t1 <= t0 || Math.hypot(b[0] - a[0], b[1] - a[1]) * (t1 - t0) < .25) continue; let L = [t0, t1].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
     L = L.map(q => { const c = P.find(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < AR.flat); if (c) return c.slice(); let best = null; P.forEach((p, i) => { const f = arFoot(q, p, P[(i + 1) % P.length]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; }); return best ? best.at : q; });
     const probe = [L[0], arMix(L[0], L[1], .5), L[1]]; if (P.some((p, i) => probe.every(q => on(q, [p, P[(i + 1) % P.length]]))) || out.some(o => probe.every(q => on(q, o)))) continue;
     for (let i = out.length - 1; i >= 0; i--) if ([out[i][0], arMix(out[i][0], out[i][1], .5), out[i][1]].every(q => on(q, L))) out.splice(i, 1); out.push([...L, s.p.id]); }
-  for (const l of out) for (const e of [0, 1]) { const q = l[e]; if (arRim(P, q) < 1e-6) continue; let best = null; for (const o of out) if (o !== l) { for (const c of [o[0], o[1]]) { const d = Math.hypot(c[0] - q[0], c[1] - q[1]); if (d < AR.flat && (!best || d - .1 < best.d)) best = { at: c.slice(), d: d - .1 }; } const f = arFoot(q, o[0], o[1]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; } if (best) l[e] = best.at; } // an end that rests on another piece
-  return out; }
+  for (const l of out) for (const e of [0, 1]) { const q = l[e]; if (arRim(P, q) < 1e-6) continue; let best = null; for (const o of out.concat(bends)) if (o !== l) { for (const c of [o[0], o[1]]) { const d = Math.hypot(c[0] - q[0], c[1] - q[1]); if (d < AR.flat && (!best || d - .1 < best.d)) best = { at: c.slice(), d: d - .1 }; } const f = arFoot(q, o[0], o[1]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; } if (best) l[e] = best.at; } // an end that rests on another piece
+  return out.concat(bends); }
 // the areas the lines close in: [{ P: corners going round to the left, by: ids of the pieces around it }]
 function arWalk(P, lines) {
   const V = [], E = new Map(), vert = q => { let i = V.findIndex(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < .04); if (i < 0) { i = V.length; V.push(q.slice()); E.set(i, new Map()); } return i; };
@@ -46,14 +58,19 @@ function arParts(P, deep = 0) { const n = P.length, i = deep > 12 ? -1 : P.findI
     if (hit) { best = hit; break; } } if (!best) return [P];
   const A = [], B = [best.at]; for (let k = i; ; k = (k + 1) % n) { A.push(P[k]); if (k === best.k) break; } A.push(best.at); for (let k = (best.k + 1) % n; ; k = (k + 1) % n) { B.push(P[k]); if (k === i) break; }
   const tidy = Q => Q.filter((q, k) => { const p = Q[(k + Q.length - 1) % Q.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }); return [A, B].map(tidy).filter(Q => Q.length > 2 && arSize(Q) > 1e-4).flatMap(Q => arParts(Q, deep + 1)); }
+// the bays in the edge of an area (a round doorway), each drawn a little out past where it opens
+function arBays(P) { const H = shHull(P), i0 = P.findIndex(q => H.some(h => Math.hypot(h[0] - q[0], h[1] - q[1]) < 1e-6)), n = P.length, out = []; if (i0 < 0) return out; let run = [P[i0]];
+  for (let k = 1; k <= n; k++) { const q = P[(i0 + k) % n]; run.push(q); if (!H.some(h => Math.hypot(h[0] - q[0], h[1] - q[1]) < 1e-6)) continue; if (run.length > 2 && Math.abs(arSize(run)) > .01) { const a = run[0], x = q[0] - a[0], y = q[1] - a[1], l = Math.hypot(x, y) || 1, o = [y / l * .5, -x / l * .5]; out.push([...run, [q[0] + o[0], q[1] + o[1]], [a[0] + o[0], a[1] + o[1]]]); } run = [q]; }
+  return out; }
+const arHullOf = f => { const pl = arPlane(f.pts), H = shHull(f.pts.map(q => pl.to(q))); return f.pts.filter(q => { const e = pl.to(q); return H.some(h => Math.hypot(h[0] - e[0], h[1] - e[1]) < 1e-6); }); }; // its outline without the bays
 function arCentre(P) { const s = arSize(P) || 1e-9; let x = 0, y = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], c = a[0] * b[1] - b[0] * a[1]; x += (a[0] + b[0]) * c; y += (a[1] + b[1]) * c; }); return [x / 6 / s, y / 6 / s]; }
-// divide all sides. segs: the pieces that stand, [{ p, lo, hi }]
-function shAreas(faces, segs) {
+// divide all sides. segs: the pieces that stand, [{ p, lo, hi }]; hoops: the bent saplings that lie in a side
+function shAreas(faces, segs, hoops = []) { const bent = new Set(hoops.map(h => h.id));
   for (const f of faces.slice().sort((a, b) => arLen(arNormal(b.pts)) - arLen(arNormal(a.pts)))) { if (f.key[0] === 'h' || !faces.includes(f)) continue; const pl = arPlane(f.pts), C = f.pts.map(q => pl.to(q).slice(0, 2)), P = arSize(C) < 0 ? C.slice().reverse() : C; if (P.length < 3 || arSize(P) < .1) continue;
-    const lines = arLines(pl, P, segs); if (!lines.length) continue; const cells = arWalk(P, lines); if (cells.length < 2) continue;
+    const lines = arLines(pl, P, segs, arBends(pl, P, hoops)); if (!lines.length) continue; const cells = arWalk(P, lines); if (cells.length < 2) continue;
     const solid = q => { const i = C.findIndex(c => Math.hypot(c[0] - q[0], c[1] - q[1]) < .05); if (i >= 0) return f.pts[i].slice(); for (let k = 0; k < C.length; k++) { const e = arFoot(q, C[k], C[(k + 1) % C.length]); if (e.d < .01) return arMix(f.pts[k], f.pts[(k + 1) % C.length], e.t); } return pl.from(q); };
     const made = cells.map(({ P: Q, by }) => { const low = Q.map((q, i) => [q[1] + Q[(i + 1) % Q.length][1], i]).sort((a, b) => a[0] - b[0])[0][1], R = Q.slice(low).concat(Q.slice(0, low)), parts = arParts(R); let m = arCentre(R); if (parts.length > 1 && !arHas(R, m)) m = arCentre(parts.slice().sort((a, b) => arSize(b) - arSize(a))[0]);
-      return { by, cell: true, under: f.key, root: f.root || f.key, pts: R.map(solid), parts: parts.length > 1 ? parts.map(p => p.map(solid)) : null, mid: pl.from(m), area: arSize(R), top: Math.max(...f.pts.map(q => q[2])) }; }).sort((a, b) => a.mid[2] - b.mid[2] || b.area - a.area || a.mid[0] - b.mid[0] || a.mid[1] - b.mid[1]);
+      return { by, cell: true, door: parts.length === 1 && by.length === 1 && bent.has(by[0]), holes: parts.length > 1 && by.some(i => bent.has(i)) ? arBays(R).map(b => b.map(pl.from)) : null, under: f.key, root: f.root || f.key, pts: R.map(solid), parts: parts.length > 1 ? parts.map(p => p.map(solid)) : null, mid: pl.from(m), area: arSize(R), top: Math.max(...f.pts.map(q => q[2])) }; }).sort((a, b) => (a.by.concat(b.by).some(i => bent.has(i)) && Math.abs(a.mid[2] - b.mid[2]) < .01 && Math.abs(a.area - b.area) < .01 ? a.by.join() < b.by.join() ? -1 : 1 : 0) /* two doorways alike keep their names when the building is turned */ || a.mid[2] - b.mid[2] || b.area - a.area || a.mid[0] - b.mid[0] || a.mid[1] - b.mid[1]);
     const names = new Set(); made.forEach((c, i) => { let k = i ? f.key + '.' + c.by.slice(0, 5).join('.') : f.key; for (let n = 2; names.has(k); n++) k = f.key + '.' + c.by.slice(0, 5).join('.') + '-' + n; names.add(k); c.key = k; });
     for (let i = faces.length - 1; i >= 0; i--) { const g = faces[i]; if (g === f) { faces.splice(i, 1); continue; } if (g.cell || g.key[0] === 'h' || !arFlat(pl, g)) continue; if (g.pts.every(q => { const e = pl.to(q); return arHas(P, e) || arRim(P, e) < AR.flat; })) faces.splice(i, 1); } // the same ground found a second time, as the wall under a bar
     faces.push(...made); } }

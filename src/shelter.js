@@ -1,7 +1,8 @@
 // Shelters, designed on the workbench from real parts and judged by simple physics.
 // A design is a list of parts laid out on the ground (metres, x east, y south, z up):
 //   pole/log {x,y,tx,ty}: base and where the top leans to; its length sets how high the top is. With ap [x,y,z] it reaches just that point (cut: sawn off there)
-//   hoop {x,y,x2,y2}: a sapling bent over and planted at both ends
+//   hoop {x,y,x2,y2}: a sapling bent over and planted at both ends. With lean it lies in a side of the building, as a doorway (shLean in areas.js):
+//     how far it leans over for every metre up, to the left of the way from its first end to its second (0: upright)
 //   ridge {a:[x,y,z], b:[x,y,z], m}: a pole or log from one support to another, or to the ground: a beam, a rafter, an upper post
 //   tie {x,y,z}: lashing where tops meet
 // Covers are laid on the faces the frame makes, in layers: d.cov[faceKey] = ['hide', 'grass', ...].
@@ -23,7 +24,7 @@ function shTop(p) { // where a pole's top rests: the point it was leaned against
 }
 function shTip(p) { if (p.cut) return shTop(p); const t = shTop(p), r = shD3([p.x, p.y, 0], t) || 1, L = SH_LEN[p.k] || 2.4; return t[2] < .05 ? t : [p.x + (t[0] - p.x) * L / r, p.y + (t[1] - p.y) * L / r, t[2] * L / r]; } // poles stick out past where they meet
 function shHoopH(p) { const s = Math.hypot(p.x2 - p.x, p.y2 - p.y); return Math.min(s * .55, 1.5); }
-function shHoopPt(p, f) { const h = shHoopH(p); return [p.x + (p.x2 - p.x) * f, p.y + (p.y2 - p.y) * f, h * Math.sin(Math.PI * f)]; }
+function shHoopPt(p, f) { const h = shHoopH(p) * Math.sin(Math.PI * f), x = p.x2 - p.x, y = p.y2 - p.y, l = p.lean ? Math.hypot(x, y) || 1 : 1, z = p.lean ? h / Math.hypot(1, p.lean) : h, o = (p.lean || 0) * z / l; return [p.x + x * f - y * o, p.y + y * f + x * o, z]; }
 const shD3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function shSegDist(p, a, b) { const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1, t = clamp(((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / L2, 0, 1); return [shD3(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]), t]; }
 function shHull(pts) { // convex hull (x,y), counter-clockwise
@@ -84,17 +85,18 @@ function shFrame(d, caps, whole) { // whole: without dividing the sides into are
   const hs = hoops.filter(h => stand.get(h)), hdir = h => Math.atan2(h.y2 - h.y, h.x2 - h.x), hmid = h => [(h.x + h.x2) / 2, (h.y + h.y2) / 2];
   for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) { const a = hs[i], b = hs[j]; let da = Math.abs(hdir(a) - hdir(b)) % Math.PI; da = Math.min(da, Math.PI - da);
     const ma = hmid(a), mb = hmid(b); if (da > .5 || Math.hypot(ma[0] - mb[0], ma[1] - mb[1]) > 1.5) continue;
+    if (a.lean != null && b.lean != null && (a.lean || b.lean || Math.abs((mb[0] - ma[0]) * (a.y2 - a.y) - (mb[1] - ma[1]) * (a.x2 - a.x)) < .3 * Math.hypot(a.x2 - a.x, a.y2 - a.y))) continue; // two doorways, each in a wall, make no tunnel; a doorway and a bent sapling in front of it do
     if (hs.some(c => c !== a && c !== b && (() => { const mc = hmid(c), t = ((mc[0] - ma[0]) * (mb[0] - ma[0]) + (mc[1] - ma[1]) * (mb[1] - ma[1])) / ((mb[0] - ma[0]) ** 2 + (mb[1] - ma[1]) ** 2 || 1); return t > .05 && t < .95 && Math.abs(hdir(c) - hdir(a)) % Math.PI < .5; })())) continue; // only next neighbours
     const flip = Math.cos(hdir(a) - hdir(b)) < 0, B = f => shHoopPt(b, flip ? 1 - f : f);
     for (let s = 0; s < 4; s++) { const f0 = s / 4, f1 = (s + 1) / 4; faces.push({ key: 'h' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id) + ':' + s, pts: [shHoopPt(a, f0), shHoopPt(a, f1), B(f1), B(f0)] }); } }
-  shSplit(faces, air); if (!whole) shAreas(faces, segs.filter(s => up.has(s)));
+  shSplit(faces, air); if (!whole) shAreas(faces, segs.filter(s => up.has(s)), hoops.filter(h => stand.get(h) && h.lean != null));
   for (const f of faces) { if (f.cell) { const p = f.pts, n = arNormal(p); f.slope = Math.acos(Math.min(1, Math.abs(n[2]) / (arLen(n) || 1))); f.proj = shArea(p.map(q => [q[0], q[1]])); f.bases = p.map((q, i) => [q, p[(i + 1) % p.length]]).filter(e => e[0][2] < .2 && e[1][2] < .2); f.base = []; f.hmax = Math.max(...p.map(q => q[2])); continue; }
     const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
     f.area = p.length === 4 ? nl / 2 + shTri(p[1], p[2], p[3]) : nl / 2; f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
     f.proj = shArea(p.map(q => [q[0], q[1]])); f.base = p.filter(q => q[2] < .2).map(q => [q[0], q[1]]);
     f.mid = [0, 1, 2].map(k => p.reduce((a, q) => a + q[k], 0) / p.length); f.hmax = Math.max(...p.map(q => q[2])); }
-  for (const f of faces) f.over = faces.filter(g => g !== f && g.mid[2] > f.mid[2] + .15 && f.slope < 1.2 && g.proj > .1 && f.proj > .1 && shInside([f.mid[0], f.mid[1]], shHull(g.pts))); // a ceiling: what lies under another roof
+  for (const f of faces) f.over = faces.filter(g => g !== f && !(g.cell && (f.cell ? f.root === g.root : f.key[0] === 'h')) && g.mid[2] > f.mid[2] + .15 && f.slope < 1.2 && g.proj > .1 && f.proj > .1 && shInside([f.mid[0], f.mid[1]], shHull(g.pts))); // a ceiling: what lies under another roof
   return { stand, why, faces, cl, top };
 }
 const shTri = (a, b, c) => { const u = [0, 1, 2].map(k => b[k] - a[k]), v = [0, 1, 2].map(k => c[k] - a[k]); return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2; };
@@ -115,7 +117,7 @@ function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 
 const SH_LAYERS = 5; // the most layers one side takes: enough for thatch on a nearly flat roof
 // covering a side goes on until it keeps the rain out, however many layers that takes; on a side that is tight already it adds one more, for warmth. Gives the layers laid
 function shLay(L, m, slope, more) { let n = 0; const net = coverOf(m).kind === 'net'; while (L.length < SH_LAYERS && !(net && (n || !L.length)) && (shTight(L, slope) < .999 || net || (more && !n))) { L.push(m); n++; if (more && shTight(L, slope) >= .999) break; } return n; }
-function shWrap(d, faces, m) { const open = faces.filter(f => !f.over.length), done = open.every(f => shTight(d.cov[f.key], f.slope) >= .999); let n = 0; for (const f of open) n += shLay(d.cov[f.key] || (d.cov[f.key] = []), m, f.slope, done); return n; }
+function shWrap(d, faces, m) { const open = faces.filter(f => !f.over.length && !f.door), /* the opening under a bent sapling stays the way in */ done = open.every(f => shTight(d.cov[f.key], f.slope) >= .999); let n = 0; for (const f of open) n += shLay(d.cov[f.key] || (d.cov[f.key] = []), m, f.slope, done); return n; }
 function shJudge(d, caps, site) { // d.fc: how whole each covered face still is (1 when new); site: the ground it stands on
   const F = shFrame(d, caps), standing = d.parts.filter(p => p.k !== 'tie' && F.stand.get(p)), frameN = d.parts.filter(p => p.k !== 'tie').length;
   const pts = []; for (const p of standing) { if (p.k === 'hoop') pts.push([p.x, p.y], [p.x2, p.y2]); else if (p.k === 'ridge') { for (const e of [p.a, p.b]) if (e[2] < .25) pts.push([e[0], e[1]]); } else pts.push([p.x, p.y]); }
