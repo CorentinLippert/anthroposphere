@@ -27,7 +27,7 @@ const JOB_ORDER = ['hunt', 'fish', 'forage', 'gather', 'craft', 'fire'];
 
 function initVillager(R, b, p) {
   if (p.apt) return p;
-  const h = k => hash2(p.id, 300 + k, R.seed);
+  const h = k => hash2(p.id, 300 + k, folkSeed(R));
   p.sex = p.sex || (h(0) < .5 ? 'f' : 'm');
   p.apt = {}; for (let k = 0; k < APT.length; k++) p.apt[APT[k]] = 1 + Math.min(4, Math.floor((h(1 + k) + h(10 + k)) * 2.5));
   if (p.age < 12) p.apt.str = Math.max(1, p.apt.str - 1);
@@ -182,7 +182,7 @@ function villagerStep(R, b) {
   if (!b || b.gone) return;
   initFamilies(R, b);
   for (const p of b.people) {
-    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, R.seed) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); moodFx(R, mo, .25, TICKS_PER_DAY * 4, 'a newborn'); if (mo.partner != null) { const fa = personById(b, mo.partner); if (fa) moodFx(R, fa, .2, TICKS_PER_DAY * 4, 'a newborn'); } } moment(R, b, p, 'birth', 'A child is born', mo ? `${nameOf(R, mo)} gave birth to ${nameOf(R, p)}, a ${p.sex === 'f' ? 'daughter' : 'son'}.` : `${nameOf(R, p)} was born in the band.`); lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
+    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, folkSeed(R)) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); moodFx(R, mo, .25, TICKS_PER_DAY * 4, 'a newborn'); if (mo.partner != null) { const fa = personById(b, mo.partner); if (fa) moodFx(R, fa, .2, TICKS_PER_DAY * 4, 'a newborn'); } } moment(R, b, p, 'birth', 'A child is born', mo ? `${nameOf(R, mo)} gave birth to ${nameOf(R, p)}, a ${p.sex === 'f' ? 'daughter' : 'son'}.` : `${nameOf(R, p)} was born in the band.`); lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
     const o = p.ord;
     if (o && o.kind === 'learn') { const m = personById(b, o.master); if (!m) { endOrder(R, b, p, true); continue; }
       const d = o.disc; xp(p, d, .12 * xpMult(p, d) * (enl(m, d) ? 2 : 1));

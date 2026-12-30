@@ -485,12 +485,12 @@ function placeOnTile(R, b, i, k, n) {
   t.C = (t.C || 0) + itemC(b, k) * n; b.C += itemC(b, k) * n; // still counted with the band's matter
   return n;
 }
-function moveCamp(R, b, i) {
+function moveCamp(R, b, i, beyond) { // beyond: they go on over the edge there, into the next land (land.js)
   if (R.type[i] !== 0) return 'Pick dry land.';
   if (b.trek) return 'They are still walking. Wait until they have made camp.';
-  if (i === b.camp) return 'They are already there.';
+  if (i === b.camp && !beyond) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
-  const asked = i; i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp) return 'They are already as close to the water as they can camp and stay dry.';
+  const asked = i; if (!beyond) i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp && !beyond) return 'They are already as close to the water as they can camp and stay dry.';
   const from = b.camp, hadFire = b.fire.lit, carryFire = carriesFire(b);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
@@ -498,11 +498,11 @@ function moveCamp(R, b, i) {
   if (b.fire.lit && !carryFire) b.fire.lit = false;
   { const site = b.tiles[b.camp] || {}; b.oldCamps = (b.oldCamps || []).filter(o => R.day - o.left < 720 && o.i !== b.camp && o.i !== i); // the place left behind fades over two years
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
-  const far = typeof packUp === 'function' && ((routeTiles(R, from, i) || []).length || dist(R, from, i)) > LOAD.near; b.leftShare = 0; if (far) packUp(R, b, from); // what they cannot carry stays here (load.js)
+  const far = !!beyond || typeof packUp === 'function' && ((routeTiles(R, from, i) || []).length || dist(R, from, i)) > LOAD.near; b.leftShare = 0; if (far) packUp(R, b, from); // what they cannot carry stays here (load.js)
   if (typeof herdMove === 'function') herdMove(R, b, far);
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
-  trekStart(R, b, from, i);
+  trekStart(R, b, from, i); if (beyond) b.trek.beyond = { side: beyond.side, ci: beyond.ci, i };
   if (i !== asked) msg(R, 'That place is too close to the water. Your people will camp on the nearest dry ground.', 'info');
   return carryFire ? 'Your people pack up and set off, carrying the embers.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
 }

@@ -72,7 +72,7 @@ function strayStep(R, b) {
   const S = b.stray = { a, pid: p.id, day: R.day, wild: q.W.idx }; const nm = nameOf(R, p); lifeLog(R, p, `Came home with ${A.young}.`);
   S.text = `${nm} came back with ${A.young}, all alone and hungry. “It followed me. It ate from my hand.” Everybody looks at it, and then at you.`;
   aniMoment(R, b, p, a, `${nm} brought home ${A.young}`, S.text, 1); msg(R, `${nm} brought home ${A.young}. What should the band do with it?`, 'good'); }
-function aniCarerScore(R, p) { const t = p.traits || []; return (t.includes('curious') ? .3 : 0) + (t.includes('patient') ? .3 : 0) + (t.includes('playful') ? .2 : 0) + (p.age < 16 ? .25 : 0) + ((p.xp || {}).nature || 0) / 100 + hash2(p.id, 854, R.seed) * .3; }
+function aniCarerScore(R, p) { const t = p.traits || []; return (t.includes('curious') ? .3 : 0) + (t.includes('patient') ? .3 : 0) + (t.includes('playful') ? .2 : 0) + (p.age < 16 ? .25 : 0) + ((p.xp || {}).nature || 0) / 100 + hash2(p.id, 854, folkSeed(R)) * .3; }
 function aniMoment(R, b, p, a, title, text, ask) { moment(R, b, p, 'animal', title, text); const m = b.moments[b.moments.length - 1]; m.ani = { id: a.id, k: a.k, sex: a.sex, t: a.t, gen: a.gen, look: a.look, born: a.born, name: a.name, day: R.day }; if (ask) m.ask = ask; } // ask: 1 what to do with the orphan, 2 the wolf at the edge of the light
 // keep it, let it go, or eat it
 function strayDecide(R, b, v) {
