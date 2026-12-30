@@ -14,6 +14,7 @@ const FOODS = {
   beans:    { name: 'Beans and lentils', rot: .13, col: '#9a5a3a', from: 'foraging in the lands where they grow, summer or autumn' },
   squash:   { name: 'Squash', rot: .25, col: '#d98a3a', from: 'foraging in the lands where it grows, autumn' },
   milk:     { name: 'Milk', rot: 1.6, col: '#efe9d8', from: 'tame mothers with young' },
+  fat:      { name: 'Bone fat', rot: .1, col: '#efe4c2', from: 'broken bones in water heated with hot stones' },
   seedmeal: { name: 'Seed meal', rot: .1, col: '#c8b48a', from: 'grinding stored seed' },
 };
 function addFood(b, k, c) { if (!(c > 0)) return; if (typeof flowT === 'function' && k !== 'seedmeal') flowT(b).found += c; b.food[k] = (b.food[k] || 0) + c; b.foodC += c; b.C += c; }
@@ -34,6 +35,7 @@ const GATHER = { // what one gatherer could bring back in a long day beside the 
   flint:  { rate: 3, src: 'flint', need: null },
   grass:  { rate: 7, src: 'open', need: null, season: 'dry' },
   bark:   { rate: 5, src: 'forest', need: { cut: 10 }, slow: .3 },
+  birchbark: { rate: 4, src: 'forest', need: { cut: 10 }, slow: .4, clim: { t: [-8, 13], w: [.25, 1.6] } },
   reed:   { rate: 7, src: 'wet', need: null },
   clay:   { rate: 4, src: 'clay', need: { dig: 25 } },
   resin:  { rate: 2, src: 'conifer', need: { cut: 10 }, slow: .4 },
@@ -49,6 +51,7 @@ const SAMPLE = {
   log:    { look: 'a heavy fallen trunk', saw: 'Heavy, burns for a long time. Too big to carry far.', hint: 'A part for something big, or fuel that lasts the night.' },
   flint:  { look: 'a dark glassy stone with a white crust', saw: 'When it cracks, the edge is sharper than any cobble: it cuts the skin of a finger.', hint: 'Strike it, or glance blows off its edge, and see what comes away.' },
   bark:   { look: 'strips of peeling bark', saw: 'It peels in long, tough strips that do not snap.', hint: 'It could be rolled into cord, or wrapped around a wound or a handle.' },
+  birchbark: { look: 'white papery bark of a birch', saw: 'It is oily to the touch. Rain runs off it, and it burns with a black, sticky smoke.', hint: 'Something in it is sticky. In the open fire it all goes up in smoke.' },
   reed:   { look: 'a bundle of tall hollow stems from the river', saw: 'Long, light and bendy. They float.', hint: 'Passed over and under each other they might make something flat that holds things.' },
   clay:   { look: 'a lump of sticky grey earth from the river bank', saw: 'Soft and sticky; it keeps the print of a thumb. A bit left by the embers went hard.', hint: 'Pinch it into a shape, then think about what fire does to it.' },
   resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp. It would melt in heat and burn bright.', hint: 'It sticks things together. Would it close a cut?' },
@@ -115,7 +118,7 @@ function bandInit(R, planet) {
   const people = [];
   for (let k = 0; k < 14; k++) people.push({ id: k, age: k < 9 ? 18 + Math.floor(hash2(k, 1, R.seed) * 25) : 4 + Math.floor(hash2(k, 2, R.seed) * 12), health: 1, x: best % S + .5, y: ((best / S) | 0) + .5, tx: 0, ty: 0, job: 'idle' });
   R.band = {
-    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, items: { stick: 6, pebble: 3, grass: 4 }, mats: { stick: 3, pebble: 3, grass: 3 }, samples: [], designs: {}, nextId: 1,
+    camp: best, people, C: 0, foodC: .02, food: { roots: .012, berries: .008 }, cookedShare: 0, traps: [], boneV: 1, items: { stick: 6, pebble: 3, grass: 4 }, mats: { stick: 3, pebble: 3, grass: 3 }, samples: [], designs: {}, nextId: 1,
     jobs: { forage: 7, hunt: 0, fish: 0, gather: 1, craft: 1, fire: 0 }, wish: { stick: 20, pebble: 6, grass: 12 }, queue: [], orders: [],
     fire: { lit: false, fuel: 0 }, tiles: {}, fields: [], settled: false, makeFire: true,
     stats: { food: 0, hunted: 0, fished: 0, years: [] }, known: {}, yearLog: [], warm: 1, fed: 1, births: 0, deaths: 0,
@@ -178,6 +181,7 @@ function scoutOut(R, b, p, r, woods) { const S = R.S; seenInit(R, b); // woods: 
   return -1; }
 const dirName0 = (R, a, c) => typeof dirName === 'function' ? 'the ' + dirName(R, a, c) : 'the land';
 // ---- water: people drink every day. With no pots, they walk to it.
+const holdsWater = b => Object.keys(b.designs).some(k => (b.items[k] || 0) >= 1 && b.designs[k].props.holdsWater);
 function waterWalk(R, b) { if (b._wd && b._wd.camp === b.camp && b._wd.day === Math.floor(R.day / TICKS_PER_DAY)) return b._wd.d;
   const w = waterNear(R, b.camp, 10), d = w < 0 ? 99 : dist(R, w, b.camp); b._wd = { camp: b.camp, day: Math.floor(R.day / TICKS_PER_DAY), d }; return d; }
 // the nearest drinkable water (river, lake, brook, bog pool; not the salt sea) within d tiles, or -1
@@ -206,7 +210,7 @@ function takeFromWorld(R, k, src, got) {
   const c = RAW[k].C * got;
   if (c > 0) {
       if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
-      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
+      else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'birchbark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
       else if (k === 'grass' || k === 'seeds' || k === 'reed' || (FIBRE_PLANTS[k] && GATHER[k].src !== 'forest')) { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
   }
   if (got > 0 && typeof srcUse === 'function') srcUse(R, src, k, got);
@@ -259,7 +263,7 @@ function bandStep(R, planet) {
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
     d.wear = (d.wear || 0) + u / usesOf(d.props); while (d.wear >= 1 && (b.items[k] || 0) > 0) { d.wear -= 1; useItem(b, k, 1); R.litC[b.camp] += d.props.C; if (!(b.items[k] > 0)) { d.wear = 0; msg(R, `Your last ${d.name} broke after ${Math.round(d.used)} uses.`, 'warn'); } } };
   // --- water: fetched by hand from the nearest stream, bog pool or lake; a long walk for it costs the day's work
-  const wd = waterWalk(R, b), waterF = wd <= 3 ? 1 : wd <= 6 ? .88 : wd <= 10 ? .75 : .6; b.waterF = waterF;
+  const wd = waterWalk(R, b), walkF = wd <= 3 ? 1 : wd <= 6 ? .88 : wd <= 10 ? .75 : .6, waterF = holdsWater(b) ? 1 - (1 - walkF) * .4 : walkF; b.waterF = waterF; // whoever has a pot or a tarred basket walks once, not ten times
   b.thirst = wd > 10 && R.rainToday < 1 ? Math.min(1, (b.thirst || 0) + .02) : Math.max(0, (b.thirst || 0) - .05);
   seenInit(R, b); if (R.day % TICKS_PER_DAY === 0) { reveal(R, b, b.camp, 6); for (const p of b.people) if (workArea(b, p)) reveal(R, b, p.area.c, p.area.r + 1); }
   scoutStep(R, b);
@@ -339,6 +343,7 @@ function bandStep(R, planet) {
     if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006 + (run ? .0004 : 0)) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); haulAdd(R, b, 'fish', 'food:fish', c); b.stats.fished += c;
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
+  trStep(R, b); // what the traps in the river caught (fishtrap.js)
   // --- gathering: work through the wish list, nearest sources first
   let gl = onWay ? 0 : b.jobs.gather + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b) : 0);
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }

@@ -46,10 +46,12 @@ const mfNewId = () => Date.now().toString(36) + Math.random().toString(36).slice
 const mfTwin = (name, cat) => mfLib().find(m => m.cat === cat && m.name.toLowerCase() === name.toLowerCase());
 // a first guess at the category, from what comes out of the method; the player can change it
 function mfGuess(t) { const o = tqSim(null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire) return 'fire'; if (!p) return 'other';
-  if (p.mat === 'cord' || p.mat === 'mat') return 'cord'; if (p.mat === 'net') return 'hunt'; if (p.mat === 'basket' || p.mat === 'clay') return 'pot'; if (p.mat === 'hide') return 'hide';
+  if (p.mat === 'cord' || p.mat === 'mat') return 'cord'; if (p.mat === 'net' || p.kind === 'fishtrap') return 'hunt'; if (p.mat === 'fat') return 'food'; if (p.mat === 'basket' || p.mat === 'clay') return 'pot'; if (p.mat === 'hide') return 'hide';
   const top = Object.entries(tqGood(p)).sort((x, y) => y[1] - x[1])[0]; return !top || !top[1] ? 'other' : top[0] === 'pierce' || top[0] === 'throw' || top[0] === 'launch' || top[0] === 'shot' ? 'hunt' : top[0] === 'sew' || top[0] === 'wear' ? 'hide' : top[0] === 'build' ? 'build' : 'tool'; }
 // ---------------------------------------------------------------- the window: saving one method, or choosing from the list
 const MF = { mode: null, t: null, cat: 'other', filter: 'all', list: [], on: new Set(), del: null };
+// a picture drawn once and never again: kept as an image, because a phone short of memory wipes canvases and the button would stay empty
+function stillPic(c) { const im = new Image(); im.src = c.toDataURL(); im.alt = ''; im.draggable = false; im.style.width = c.style.width; im.style.height = c.style.height; return im; }
 function mfIcon(g, into) { g.strokeStyle = '#efe6d0'; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round';
   if (into) { for (const y of [7, 14, 21]) { g.beginPath(); g.moveTo(11, y); g.lineTo(24, y); g.stroke(); g.fillStyle = '#f2a43a'; g.beginPath(); g.arc(5, y, 2.2, 0, 7); g.fill(); } } // a list
   else { g.beginPath(); g.moveTo(7, 4); g.lineTo(21, 4); g.lineTo(21, 24); g.lineTo(14, 18); g.lineTo(7, 24); g.closePath(); g.stroke(); g.strokeStyle = '#f2a43a'; g.beginPath(); g.moveTo(14, 7.5); g.lineTo(14, 14.5); g.moveTo(10.5, 11); g.lineTo(17.5, 11); g.stroke(); } } // a bookmark
@@ -92,7 +94,7 @@ function mfPicked(file) { if (!file) return; const bad = why => toast({ file: 'T
   if (file.size > MF_MAX.bytes) return bad('big'); file.text().then(s => { const r = mfRead(s); if (r.why) return bad(r.why); const full = m => JSON.stringify([m.name, m.cat, mfKey(m)]), old = new Set(mfLib().map(full)), add = r.list.filter(m => !old.has(full(m)) && old.add(full(m))).map(m => Object.assign(mfPack(m), { id: mfNewId() }));
     if (add.length && !mfKeep(mfRaw().concat(add))) return; if (MF.mode === 'lib') { add.forEach(m => MF.on.add(m.id)); MF.filter = 'all'; mfRender(); }
     toast(r.bad ? 'The methods were added to your list, except those this version of the game cannot read.' : add.length ? 'The methods were added to your list.' : 'You already have all the methods in this file.'); }, () => bad('file')); }
-function mfInit() { for (const [id, into] of [['tqOut', 0], ['tqIn', 1]]) { const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(2, 2); mfIcon(g, into); $(id).appendChild(c); }
+function mfInit() { for (const [id, into] of [['tqOut', 0], ['tqIn', 1]]) { const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(2, 2); mfIcon(g, into); $(id).appendChild(stillPic(c)); }
   $('tqOut').onclick = () => mfSaveOpen(tqCur(R.band)); $('tqIn').onclick = mfLibOpen; $('mfName').oninput = mfCheck; $('mfName').onkeydown = e => { if (e.key === 'Enter') mfGo(); else if (e.key === 'Escape') mfClose(); };
   $('mfFileIn').onclick = () => { $('mfFile').value = ''; $('mfFile').click(); }; $('mfFile').onchange = e => mfPicked(e.target.files[0]); $('mfFileOut').onclick = mfFileOut;
   $('mfClose').onclick = $('mfCancel').onclick = mfClose; $('mfGo').onclick = mfGo; }

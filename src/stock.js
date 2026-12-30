@@ -14,7 +14,7 @@ const RES_CATS = [
 ];
 // where a stored item belongs [category, tier]; anything not listed is sorted by its material class
 const RES_OF = {
-  stick: ['fuel', 1], log: ['fuel', 1], charcoal: ['fuel', 2], resin: ['fuel', 1],
+  stick: ['fuel', 1], log: ['fuel', 1], charcoal: ['fuel', 2], resin: ['fuel', 1], birchbark: ['fibre', 1],
   pole: ['build', 1], bark: ['build', 1], reed: ['build', 1], cattail: ['build', 1], willow: ['build', 1], mat: ['build', 2],
   pebble: ['stone', 1], flint: ['stone', 1], clay: ['stone', 1], ochre: ['stone', 1], salt: ['stone', 1], gravel: ['stone', 1], sandstone: ['stone', 1],
   grass: ['fibre', 1], nettle: ['fibre', 1], sinew: ['fibre', 1], cord: ['fibre', 2],

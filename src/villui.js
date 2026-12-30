@@ -67,6 +67,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });
     if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing');
+    trMenu(b, t, add);
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });
     if (R.type[t] === 0 && dist(R, t, b.camp) <= 3 && Object.keys(b.items).some(k => (b.items[k] || 0) >= 1)) add('Put things down here…', () => { ui.sel = t; openWin('wTile', true); });
     add('Look at this place', () => { ui.sel = t; openWin('wTile', true); ui.dirty = true; }); }

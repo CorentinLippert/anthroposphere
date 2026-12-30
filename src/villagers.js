@@ -145,7 +145,7 @@ function gatherOptions(R, b, i) {
 }
 function carryMult(b, p) { const c = p && bkOf(b, p); return Math.max(c ? 1 + 1.5 * Math.min(1, c.v / 60) : 1, bkTied(b) ? 1.6 : 1); } // their own basket (basket.js), or a tied bundle
 // one load: what a grown person holds in both arms. Dry grass weighs little but fills the arms; stones are the other way round.
-const ARMFUL = { stick: 6, pole: 2, log: 1, pebble: 4, flint: 3, grass: 5, bark: 6, reed: 6, clay: 2, resin: 3, seeds: 2 }, LONG = { stick: 1, pole: 1, log: 0 }; // LONG: too long for a basket, but it can be tied in a bundle
+const ARMFUL = { stick: 6, pole: 2, log: 1, pebble: 4, flint: 3, grass: 5, bark: 6, birchbark: 6, reed: 6, clay: 2, resin: 3, seeds: 2 }, LONG = { stick: 1, pole: 1, log: 0 }; // LONG: too long for a basket, but it can be tied in a bundle
 function armful(b, k, p) { const m = LONG[k] == null ? carryMult(b, p) : LONG[k] ? Math.min(1.6, carryMult(b)) : 1; return Math.max(1, Math.round((ARMFUL[k] || 5) * m * (p ? strengthOf(p) * (.7 + .1 * aptScore(p, 'gather')) : 1))); }
 // how much slower the picking goes without the right tool
 function handSlow(b, k) { const g = GATHER[k]; if (g && g.need) for (const c in g.need) if (((b.caps || {})[c] || 0) < g.need[c]) return g.slow || 0; return 1; }

@@ -1,6 +1,6 @@
 // ---------------------------------------------------------------- how the things made by the band's own methods look on a building (made.js)
 const MADE_COL = { hide: ['#8a5a36', '#c4935e'], mat: ['#b39a55', '#7d6a36'], net: ['#d9c38a', '#e9d9a8'] };
-function coverCol(m) { if (SH_COL[m]) return SH_COL[m]; const c = MADE.cov[m]; if (!c) return SH_COL.stick; if (c.kind === 'hide') return c.smoked >= .3 ? ['#7a4c2c', '#a9764a'] : MADE_COL.hide;
+function coverCol(m) { if (SH_COL[m]) return SH_COL[m]; const c = MADE.cov[m]; if (!c) return SH_COL.stick; if (c.tar) return ['#3b2c20', '#5d4938']; if (c.kind === 'hide') return c.smoked >= .3 ? ['#7a4c2c', '#a9764a'] : MADE_COL.hide;
   if (c.kind === 'mat') return c.src === 'reed' ? ['#a3ac62', '#6d7638'] : c.src === 'grass' ? ['#c9b565', '#8d7a38'] : c.src === 'bark' ? ['#7d5c40', '#4c3625'] : MADE_COL.mat; return MADE_COL.net; }
 // paint the covers of one side: the top one, and a net over it if there is one
 function coverPaint(g, pts, L, marks) { const path = () => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); }, net = L.some(m => (MADE.cov[m] || {}).kind === 'net'), base = L.filter(m => (MADE.cov[m] || {}).kind !== 'net').pop();
