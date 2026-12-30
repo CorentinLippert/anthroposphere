@@ -13,7 +13,7 @@ const TQ_MAT = {
   stick: { hard: 3, tough: .6, wood: 1, fuel: .6, absorb: .3 }, pole: { hard: 3.5, tough: .8, wood: 1, fuel: .5, absorb: .3, bend: .7 },
   root: { hard: 1, absorb: .5 }, fungus: { hard: 1, tinder: .9, absorb: .6 },
   grass: { hard: 0, tough: .2, soft: 1, fibre: .25, tinder: .7, fuel: .1, absorb: .5 }, bark: { hard: 1, tough: .5, soft: .6, fibre: .6, tinder: .45, fuel: .4, absorb: .8 },
-  birchbark: { hard: 1, tough: .5, soft: .6, fibre: .25, weave: .5, tinder: .6, fuel: .4, absorb: .05, tar: 1 }, tar: { hard: 0, tough: .5 }, fat: { hard: 0 }, // tar: oily bark that, heated where no air gets in, sweats a black glue
+  birchbark: { hard: 1, tough: .5, soft: .6, fibre: .25, weave: .5, tinder: .6, light: .95, fuel: .4, absorb: .05, tar: 1 }, tar: { hard: 0, tough: .5 }, fat: { hard: 0 }, // light: a spark dies on it, but from a blown glow the oil takes fire at once. tar: oily bark that, heated where no air gets in, sweats a black glue
   reed: { hard: 1, tough: .3, soft: .5, fibre: .15, weave: 1, tinder: .3, fuel: .2, absorb: .4 }, sinew: { hard: 0, tough: .9, soft: 1, fibre: .9, absorb: .8 },
   hide: { hard: 1, tough: .8, soft: 1, sheet: 1, absorb: .9 }, clay: { hard: 1, tough: .1, clay: 1, absorb: 1 }, resin: { hard: 0, resin: 1, tinder: .8, fuel: .7 },
   charcoal: { hard: 1, tough: .1, tinder: .4, fuel: 1 },
@@ -179,6 +179,8 @@ function tqFresh(ref, ideal, dice, b) { const k = tqBase(ref), M0 = tqMadePiece(
   const m = k === 'air' ? 'air' : tqMatOf(k), j = ideal ? 1 : .9 + .2 * dice();
   return { id: ref, src: k, mat: m, mass: ({ cobble: .7, flint: .8, pyrite: .5, find: .2, stick: .4, pole: 1.5, root: .12, arm: 99, fungus: .1, grass: .05, bark: .1, birchbark: .12, air: 0, reed: .1, sinew: .05, hide: 1, clay: .8, resin: .08, bone: .3, charcoal: .15, fire: 99, water: 0 }[m] || .2) * (m === 'fire' || m === 'arm' ? 1 : j), len: m === 'pole' ? 1.5 : m === 'stick' ? .9 : m === 'reed' ? .83 : .1, ...(m === 'pole' || m === 'stick' ? { flex: tqSpring(b) } : {}), edge: 0, point: 0, notch: 0, scars: [], smash: 0, shape: 'whole' }; }
 const TQ_FRIC = (a, b) => { const w = m => TQ_MAT[m] && TQ_MAT[m].wood || m === 'bark', s = m => (TQ_MAT[m] && TQ_MAT[m].stone) || m === 'slab'; return w(a) && w(b) ? 1 : (w(a) || w(b)) && (s(a) || s(b)) ? .45 : s(a) && s(b) ? .3 : .2; };
+// thin dry things that take a flame over from a glow lying beside them
+const tqThin = m => m === 'grass' || m === 'bark' || m === 'birchbark';
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
@@ -329,9 +331,9 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
         const fa = Math.round(2 + Math.min(26, 20 * Math.max(0, along) / (L || 1))), caught = r.ev.filter(e => e.k === 'ember' && e.on === C.p.id).map(e => e.f); if (caught.length && Math.min(...caught) > fa) continue; // the breath went by before it caught
         if (L > 140) { C.p.ember = 0; C.p.heat = 0; r.res = 'out'; r.ev.push({ f: fa, k: 'heat', on: C.p.id, h: 0 }); continue; }
         C.p.heat = Math.min(3, (C.p.heat || 1) + (L < 40 ? .4 : .9) * (ctx.wet ? .6 : 1)); r.ev.push({ f: fa, k: 'heat', on: C.p.id, h: C.p.heat });
-        const tin = (TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder && C.p.mat !== 'fungus') ? C : solid.find(D => D !== C && D.p.mat && (D.p.mat === 'grass' || D.p.mat === 'bark') && [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => tqSAT(tqRot(D.shape, D.a, D.x + ox, D.y + oy), P)));
+        const tin = (TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder && C.p.mat !== 'fungus') ? C : solid.find(D => D !== C && tqThin(D.p.mat) && [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => tqSAT(tqRot(D.shape, D.a, D.x + ox, D.y + oy), P)));
         if (!tin || C.p.heat < 2) { r.res = r.res === 'flame' ? 'flame' : 'glow'; continue; }
-        if (dice() < (.5 + .45 * sk) * TQ_MAT[tin.p.mat].tinder / .7) { tin.p.flame = 1; C.p.burnt = 1; r.res = 'flame'; r.ev.push({ f: fa + 4, k: 'flame', on: tin.p.id }); } else r.res = r.res === 'flame' ? 'flame' : 'glow'; } }
+        if (dice() < (.5 + .45 * sk) * (TQ_MAT[tin.p.mat].light || TQ_MAT[tin.p.mat].tinder) / .7) { tin.p.flame = 1; C.p.burnt = 1; r.res = 'flame'; r.ev.push({ f: fa + 4, k: 'flame', on: tin.p.id }); } else r.res = r.res === 'flame' ? 'flame' : 'glow'; } }
     // ---- the slow part of the moment: what the hands do with soft things, and what fire and water do while time passes
     const T = [1, 4, 12][(st.dur || 1) - 1], FE = TQ_N + 2; // a moment lasts a little while, a good while, or a long time
     const born1 = (p, x, y, a, f) => { p.id = 'o:' + i + (r.born.length ? '.' + r.born.length : ''); born[p.id] = p; r.born.push({ p, x, y, a: a || 0, e: { f, x, y } }); return p; };

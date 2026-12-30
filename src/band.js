@@ -410,11 +410,11 @@ function bandStep(R, planet) {
     if (!b.fire.lit) b.fire.smoke = 0;
   } else if (b.makeFire && (caps.fire || 0) > 0 && b.jobs.fire + idle > 0 && !b.known.fireLost) { // the old way; in the fire quest fire comes only from the two ways and the making bench (make.js)
     const fung = knownFind(b, 'fungus');
-    const tinder = fung ? 1.4 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
+    const tinder = fung ? 1.4 : (b.items.birchbark || 0) >= 1 ? 1.1 : (b.items.grass || 0) >= 1 ? 1 : (b.items.bark || 0) >= 1 ? .6 : 0;
     if (fung && tinder > 0) { const p = (caps.fire / 100) * 1.4 * (rainHere(R) > 2 ? .5 : 1) * .7; if (R.rnd() < .3) useFind(R, b, 'fungus', 1); if (R.rnd() < p) { b.fire.lit = true; msg(R, b.known.fireMade ? 'Fire rekindled from smouldering fungus.' : 'A spark caught in the fungus and glowed: your people made fire themselves.', 'good'); b.known.fireMade = 1; if (knownFind(b, 'pyrite') && R.rnd() < .1) useFind(R, b, 'pyrite', 1); } }
     else if (tinder > 0) {
       const [fm, fv] = bestOf(b, 'fire'); const p = (caps.fire / 100) * tinder * (rainHere(R) > 2 ? .4 : 1) * .7 * (.35 + .65 * fv);
-      const tk = (b.items.grass || 0) >= 1 ? 'grass' : 'bark'; useItem(b, tk, 1); R.co2[a] += RAW[tk].C;
+      const tk = ['birchbark', 'grass', 'bark'].find(k => (b.items[k] || 0) >= 1); useItem(b, tk, 1); R.co2[a] += RAW[tk].C;
       if (R.rnd() < p) { b.fire.lit = true; const maker = fm || someAdult(R, b); if (maker) giveSkill(maker, 'fire', Math.max(.8, fv + .05)); if (!b.known.fireMade) { b.known.fireMade = 1; msg(R, `Smoke, then a glow in the tinder: ${maker ? nameOf(R, maker) : 'someone'} made fire. The band will look up to whoever can do this, and they must teach it at the gatherings.`, 'good'); } else msg(R, 'Fire rekindled.', 'info'); wearOut('fire'); }
     }
   }

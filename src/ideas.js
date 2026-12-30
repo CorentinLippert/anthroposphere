@@ -49,7 +49,7 @@ function idTry(R, b, t, out, who) {
   for (const x of b.signIdeas || []) if (x.on && !x.done && sgKnows(b, x.w)) { fin(x, SIGN_WAYS[x.w]); const p = b.people.find(q => q.id === x.pid); if (p && p !== mind) giveSkill(p, x.w, .4); }
   if (idFireKnown(b)) return said; const s = idSaw(b), mat = {}, was = { ...s }; for (const p of out.pieces) mat[p.id] = p.mat;
   for (const r of out.log) { for (const e of r.ev) { if (e.k === 'smoke') s.smoke = 1; if (e.k === 'spark') s.sparks = 1; if (e.k === 'ember' && (TQ_MAT[mat[e.on]] || {}).tinder) { s.ember = 1; s.on = mat[e.on]; s.at = e.on; if (r.ev.some(q => q.k === 'spark')) s.sparky = 1; } }
-    if (r.res === 'glow') { const c = r.end.find(o => o.ref === s.at); s.glow = 1; s.bare = s.on === 'fungus' && !r.end.some(o => (mat[o.ref] === 'grass' || mat[o.ref] === 'bark') && (!c || Math.hypot(o.x - c.x, o.y - c.y) < 80)) ? 1 : 0; } } // bare: nothing thin lies near it that could take over
+    if (r.res === 'glow') { const c = r.end.find(o => o.ref === s.at); s.glow = 1; s.bare = s.on === 'fungus' && !r.end.some(o => tqThin(mat[o.ref]) && (!c || Math.hypot(o.x - c.x, o.y - c.y) < 80)) ? 1 : 0; } } // bare: nothing thin lies near it that could take over
   if (out.fire) s.glow = s.flame = 1;
   if (Object.keys(s).some(k => s[k] !== was[k]) || !b.fireAt) b.fireAt = t.id; // the method that got furthest: the next idea goes on from there
   for (const k of idFire(b)) { const r = b.fireIdeas[k]; if (!FIRE_IDEAS[k].done(s)) { r.vain = (r.vain || 0) + 1; continue; } if (r.heard) fin(r, FIRE_IDEAS[k]); else r.done = R.day || 1; }
