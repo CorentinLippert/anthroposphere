@@ -504,6 +504,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) { const [px, py] = footAt(x + .78, y + .3), low = specLow(k.spec); // an open fire pit lies flat, only its flame stands
     stand(g, (low ? FLAT : 0) + x + y + 1.08, g => drawKilnMap(g, k, px, py, z, t), px, py, z * .3, z * .55); if (k.built && k.last && R.day - k.last.day < 1) stand(g, x + y + 1.081, g => hearthFire(g, k.spec, px, py, z, t, low ? .85 : .9), px, py, z * .3, z * .6); }
+  if (b && b.heapFire) for (const q of b.heapFire) if (sbTile(R, q.x, q.y) === i && R.day - q.day < 4) { const [px, py] = footAt(q.x, q.y), v = 1 - (R.day - q.day) / 5; stand(g, x + y + 1.09, g => { flame(g, px, py, z * .5 * v, t + q.x * 7); flame(g, px - z * .09, py + z * .02, z * .32 * v, t * 1.1 + 3); flame(g, px + z * .1, py + z * .03, z * .36 * v, t * .9 + 5); }, px, py, z * .3, z * .6); }
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') mark(x + y + 1, g => drawProjMap(g, P, cx, cy, z), 1, 1);
 }
 function drawKilnMap(g, k, px, py, z, t) { // a fire place or oven off to the side of the hearth (firepits.js); it glows for a day after a firing

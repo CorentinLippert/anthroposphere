@@ -64,7 +64,7 @@ function renderKiln() {
     const max = L0 === '' ? 0 : L0.startsWith('f:') ? b.finds[L0.slice(2)].n : b.items[L0] || 0; K.n = Math.max(1, Math.min(K.n, max || 1));
     h = `<h3>Fire it</h3><p class="note">Put something in, light it, and see what the heat does. Real thresholds decide: clay needs 600 °C, copper runs at 1085 °C.</p><div class="inv">` + loads.map(x => `<button class="ic ${K.load === x.k ? 'sel' : ''}" data-load="${x.k}">${x.k ? '' : '<span style="font-size:26px">🌡</span>'}<span>${esc(x.name)}</span>${x.k ? `<b>${labCount(b, x.k)}</b>` : ''}</button>`).join('') + '</div>';
     if (L0) h += `<div class="place2"><span>How many</span><button id="kN-" aria-label="fewer">−</button><output>${K.n}</output><button id="kN+" aria-label="more">+</button></div>`;
-    h += `<button class="primary big" id="kFire" style="margin-top:8px">Light it</button>`;
+    h += kDanger(b, sel); h += `<button class="primary big" id="kFire" style="margin-top:8px">Light it</button>`;
     if (sel.last) h += `<div class="res">${esc(sel.last.text)}</div>`;
     if (!sel.in) h += kInside(b, sel);
   }
@@ -81,6 +81,11 @@ function renderKiln() {
   if ($('kFire')) $('kFire').onclick = () => { const r = kilnRun(R, b, sel, K.load || null, K.n); if (!r.ok) return toast(r.text); kFlash = performance.now(); renderKiln(); refreshTalk(true); };
 }
 const kDefName = S => S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth';
+// what stands too close, said before it is lit. Nothing is forbidden
+function kDanger(b, k) {
+  if (!k.near) return ''; if (k.in) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x) return ''; const w = fbFired(sbAlive(s), b.caps, x, k.spec, .35 * (s.windIn || 0))[0]; if (w) w.hot = 1; const W = { w, st: !w || w.r < BRN.warn ? 'safe' : w.r < 1 ? 'sparks' : 'sure' }; return W.st === 'safe' ? '' : `<p class="fbn ${W.st}">${esc(fbSay(b, W))}</p>`; }
+  const L = pitNear(R, b, k), near = [...new Set(L.filter(q => !q.land).map(q => q.heap ? itemName(q.heap.k).toLowerCase() : sbName(q.s)))], land = L.some(q => q.land); if (!L.length) return '';
+  return `<p class="fbn ${L[0].p > .45 ? 'sure' : 'sparks'}">${near.length ? `<span>Sparks can reach: ${esc(near.join(', '))}.</span> ` : ''}${land ? '<span>The land is dry: it could start a wildfire.</span> ' : ''}<span>Move things away, wait for rain, or give the pit walls of stone or clay.</span></p>`; }
 // the same design inside a building: one that stands at camp, or a plan. sel: the pit it is taken from
 function kInside(b, sel) {
   const S = sel ? sel.spec : ui.kiln.spec; if (S.base === 'open' && S.wall === 'none') return ''; const back = !sel && ui.kiln.back && shDesigns(b).find(d => d.id === ui.kiln.back);
