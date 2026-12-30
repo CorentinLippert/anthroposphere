@@ -88,6 +88,7 @@ function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seas
   if (s.planted && R.day - s.planted < 300) return 'planted by the band, still young';
   if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
   if (!K.food && !K.max) return 'plenty';
+  if (K.food && !s.planted && tiredOf(R)[s.idx] > .5) return f > .4 ? 'thin, picked too often' : 'worn out, it needs a year or two of rest';
   if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
   return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
 }

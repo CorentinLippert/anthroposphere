@@ -8,9 +8,10 @@ const ROUND = { near: 3, max: 14, good: 2.2, walk: 60, fresh: .15, run: 45, pitD
 const YEAR_TICKS = 360, SEASON_TICKS = 90;
 // ---- the crop of the year: nuts, berries and mushrooms come new every year, however much was picked last time
 function newCrop(K, q) { return !!K.food && foodSeason(K, q) >= .6 && foodSeason(K, (q + 3) % 4) <= .4; }
-function cropStep(R) { if (R.day % SEASON_TICKS !== 0 || !R.srcs) return; const q = seasonOf(R); for (const s of R.srcs) if (newCrop(SRC_KINDS[s.k], q) && (!s.planted || R.day - s.planted > 300)) R.picked[s.idx] *= ROUND.fresh; }
+function freshOf(R, s) { return ROUND.fresh + (1 - ROUND.fresh) * TIRED.bite * (s.planted ? 0 : tiredOf(R)[s.idx]); } // tired ground bears a thin crop
+function cropStep(R) { if (R.day % SEASON_TICKS !== 0 || !R.srcs) return; const q = seasonOf(R); for (const s of R.srcs) if (newCrop(SRC_KINDS[s.k], q) && (!s.planted || R.day - s.planted > 300)) R.picked[s.idx] *= freshOf(R, s); }
 // how picked-over a spot will be in season q, as people reckon it: this year's crop is new even if last year's was stripped
-function pickedBy(R, s, q) { const p = R.picked[s.idx]; return q !== seasonOf(R) && newCrop(SRC_KINDS[s.k], q) && !(s.planted && R.day - s.planted < 300) ? p * ROUND.fresh : p; }
+function pickedBy(R, s, q) { const p = R.picked[s.idx]; return q !== seasonOf(R) && newCrop(SRC_KINDS[s.k], q) && !(s.planted && R.day - s.planted < 300) ? p * freshOf(R, s) : p; }
 // ---- the fish that swim upstream in the first half of autumn
 function riverNear(R, i, d = 3) { const S = R.S, x0 = i % S, y0 = (i / S) | 0; for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const j = y * S + x; if (R.type[j] === 2 && !(R.lake && R.lake[j])) return j; } return -1; }
 function fishRun(R, i) { const d = R.day % YEAR_TICKS; return d >= 180 && d < 180 + ROUND.run && riverNear(R, i) >= 0; }

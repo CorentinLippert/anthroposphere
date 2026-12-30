@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '020838f50fa7';
+const BUILD = '7aae676140ad';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -4552,6 +4552,9 @@ const I18N = {"fr":{
 "things": "choses",
 "things too heavy to carry": "des choses trop lourdes à porter",
 "thinker": "penseur",
+"thin, picked too often": "mince, trop souvent cueilli",
+"worn out, it needs a year or two of rest": "épuisé, il lui faut un an ou deux de repos",
+"{} says: \"We have eaten from this ground too long. It gives less every year, and the animals keep away from us.\" The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.": "{} dit : « Nous mangeons de cette terre depuis trop longtemps. Elle donne moins chaque année, et les animaux nous évitent. » La terre a besoin d'un an ou deux de repos. Partez plus loin, ou vivez de ce que vous plantez, pêchez dans la rivière et mettez en réserve.",
 "thinning out": "se raréfie",
 "thirst": "soif",
 "thought": "pensée",
@@ -11100,6 +11103,9 @@ const I18N = {"fr":{
 "things": "dingen",
 "things too heavy to carry": "dingen te zwaar om te dragen",
 "thinker": "denker",
+"thin, picked too often": "schraal, te vaak geplukt",
+"worn out, it needs a year or two of rest": "uitgeput, het heeft een jaar of twee rust nodig",
+"{} says: \"We have eaten from this ground too long. It gives less every year, and the animals keep away from us.\" The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.": "{} zegt: \"We eten al te lang van deze grond. Hij geeft elk jaar minder, en de dieren blijven bij ons weg.\" Het land heeft een jaar of twee rust nodig. Trek verder, of leef van wat je plant, in de rivier vangt en bewaart.",
 "thinning out": "wordt dunner",
 "thirst": "dorst",
 "thought": "gedachte",
@@ -17509,6 +17515,7 @@ if (typeof module !== 'undefined') module.exports = { RAW, OPS, JOINTS, CAPS, ev
 // ================= The band: nomadic hunter-gatherers =================
 // Every item carries carbon taken from a world store; eating and burning return it to the air.
 const FOOD_PER_DAY = .0003; // tC a person needs each day
+const HUNGER = { hurt: .014, birth: .9 }; // hurt: health lost each tick with nothing at all to eat; birth: no children are born while people have been eating less than this
 // What the band eats, kind by kind. rot: how fast it spoils compared with the band's general rate
 const FOODS = {
   meat:     { name: 'Meat', rot: 1, col: '#a8443a', from: 'hunting' },
@@ -17795,12 +17802,12 @@ function bandStep(R, planet) {
         if (typeof reachable === 'function' && !onWay && !reachable(R, i, A ? 60 : 12)) continue;
         if (K.gives && srcGives(K).some(g => g.startsWith('f:') && tsAvoid(b, fp, g.slice(2)))) continue; // they leave the poison patches alone once they know
         const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, y = srcYield(sp), tot = (hp + tp) * fresh * sf * 2 * y;
-        const take = Math.min(tot, want - got); if (!(take > 0)) continue;
+        const take = Math.min(tot, want - got, Math.max(0, .95 - R.picked[i]) * PATCH_FOOD * y + tot * TIRED.glean * (1 - tiredOf(R)[i])); if (!(take > 1e-9)) continue; // on a bare patch there is only a little to glean
         const fh = take * hp / (hp + tp), ft = take - fh;
         if (fh > 0 && R.herbC[i] > fh) { const fr = fh / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fh; } else if (fh > 0) continue;
         if (ft > 0 && R.bioC[i] > ft) { const fr = ft / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= ft; } else if (ft > 0) { got += fh; for (const f in K.food) fk[f] = (fk[f] || 0) + fh * K.food[f][s] / sf; continue; }
         got += take; for (const f in K.food) fk[f] = (fk[f] || 0) + take * K.food[f][s] / sf;
-        R.picked[i] = Math.min(.95, R.picked[i] + take / (PATCH_FOOD * y));
+        R.picked[i] = Math.min(.95, R.picked[i] + take / (PATCH_FOOD * y)); tirePatch(R, i, take / (PATCH_FOOD * y));
       }
       forage += got; continue;
     }
@@ -17830,7 +17837,7 @@ function bandStep(R, planet) {
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > (A ? A.r + 6 : 30)) continue;
     const hd2 = A ? Math.max(hd, 0) + dist(R, from, b.camp) * .3 : hd; // a hunter sent to known grounds wastes less time looking
-    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF * (typeof herdHunt === 'function' ? herdHunt(R, b) : 1);
+    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF * (typeof herdHunt === 'function' ? herdHunt(R, b) : 1) * (A ? 1 : 1 - TIRED.game * (b.tired || 0)); // near an old camp the animals have learned to keep away
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
@@ -17947,7 +17954,7 @@ function bandStep(R, planet) {
   // --- health, births, deaths
   for (const p of b.people) {
     const frail = p.age < 6 || p.age > 50 ? 1.6 : 1, luck = .6 + hash2(p.id * 7 | 0, R.day, 3) * .8;
-    if (b.fed < .95) p.health += (b.fed - .95) * .012 * frail * luck;
+    if (b.fed < .95) p.health += (b.fed - .95) * HUNGER.hurt * frail * luck * (.5 + hash2(p.id, 41, R.seed)); // some bear hunger longer than others: the weakest go first, not everybody at once
     if (b.thirst > .3) p.health -= (b.thirst - .3) * .02 * frail; // no water within reach: thirst kills faster than hunger
     p.health += Math.min(0, (b.warm - .8) * .012) + (b.fed > .95 && b.warm > .8 ? .004 : 0) + (p.health < .9 && b.fed > .8 && knownFind(b, 'willow') ? .004 : 0) + (p.health < .9 && b.fed > .7 ? .002 * medCount(b) : 0); p.health = clamp(p.health, -0.1, 1);
     if (R.day % 360 === 0) p.age++;
@@ -17957,7 +17964,7 @@ function bandStep(R, planet) {
   for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
   if (dead.length) b.griefUntil = R.day + 120;
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.thirst > .3 ? 'thirst' : b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
-  if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
+  if (b.fed > .97 && b.warm > .8 && (b.fedAvg == null || b.fedAvg > HUNGER.birth) && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
   skillStep(R, b);
   // --- settling
@@ -18741,6 +18748,7 @@ function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seas
   if (s.planted && R.day - s.planted < 300) return 'planted by the band, still young';
   if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
   if (!K.food && !K.max) return 'plenty';
+  if (K.food && !s.planted && tiredOf(R)[s.idx] > .5) return f > .4 ? 'thin, picked too often' : 'worn out, it needs a year or two of rest';
   if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
   return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
 }
@@ -22451,7 +22459,16 @@ function isLakeR(R, i) { return !!(R.lake && R.lake[i]); }
 const PATCH_FOOD = .018; // tC of food in an untouched patch
 const REGROW = [.003, .0022, .0015, .0006]; // how much of what was picked comes back each tick: spring, summer, autumn, winter
 const ROAM = { rad: 6, low: 3.5, empty: 1.2 }; // rad: how far foragers go; low, empty: days of food left when people speak up
-function regrowPatches(R) { const k = 1 - REGROW[seasonOf(R)]; if (k < 1) for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= k; }
+// The land around a camp gets tired. A patch picked empty again and again has fewer roots and seeds left to grow from: it comes
+// back slower and thinner every year, until people leave it alone for a year or two. What the band planted is tended and
+// does not tire. So a camp can last for years only where people plant, fish, store and keep animals.
+// TIRED.gain: how much one full picking tires a patch; heal: share that recovers each tick; bite: how much of the regrowth a worn-out patch loses; game: how far the animals keep away
+const TIRED = { gain: .14, heal: .0016, bite: .9, game: .6, warn: .35, glean: .4 };
+const tiredOf = R => R.tired && R.tired.length === R.N ? R.tired : (R.tired = new Float32Array(R.N));
+function tirePatch(R, i, part) { const s = srcOf(R, i); if (s && s.planted) return; const W = tiredOf(R); W[i] = Math.min(1, W[i] + part * TIRED.gain); }
+function regrowPatches(R) { const g = REGROW[seasonOf(R)], W = tiredOf(R); for (let i = 0; i < R.N; i++) { if (R.picked[i] > 0) R.picked[i] *= 1 - g * (1 - TIRED.bite * W[i]); if (W[i] > 0) W[i] *= 1 - TIRED.heal; } }
+// how tired the land is that a camp feeds from, 0 (rested) .. 1 (worn out)
+function campTired(R, b, c) { const W = tiredOf(R); let a = 0, n = 0; for (const s of foodSpots(R, c, ROAM.rad) || []) if (!s.planted) { a += W[s.idx]; n++; } return n ? a / n : 0; }
 // wild food within a forager's reach of a tile in season q, from the patches the band knows (tC)
 function foodLeftAt(R, c, q, rad = ROAM.rad) { let f = 0; for (const s of foodSpots(R, c, rad) || []) if (foodSeason(SRC_KINDS[s.k], q)) f += Math.max(0, .95 - pickedBy(R, s, q == null ? seasonOf(R) : q)) * PATCH_FOOD * srcYield(s); return f; }
 // how many days that food feeds the whole band
@@ -22464,6 +22481,8 @@ function roamStep(R, b) {
   if (b.trek || R.day % TICKS_PER_DAY !== 14) return; seenInit(R, b); const d = foodAhead(R, b), who = b.people.slice().sort((x, y) => y.age - x.age)[0]; if (!who) return;
   const lvl = d < ROAM.empty ? 2 : d < ROAM.low ? 1 : 0; if (lvl > (b.landWarn || 0)) msg(R, lvl === 2 ? `${nameOf(R, who)} says there is almost nothing left to eat around camp. They stay here until you tell them to move, and soon they will starve.` : `${nameOf(R, who)} says the food around camp lasts ${dur(d * TICKS_PER_DAY)} more. They wait for your word: stay, or move camp.`, lvl === 2 ? 'bad' : 'warn');
   b.landWarn = lvl ? Math.max(lvl, b.landWarn || 0) : 0;
+  b.tired = campTired(R, b, b.camp);
+  if (b.tired > TIRED.warn && b.tiredAt !== b.camp) { b.tiredAt = b.camp; msg(R, `${nameOf(R, who)} says: "We have eaten from this ground too long. It gives less every year, and the animals keep away from us." The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.`, 'warn'); }
 }
 // ---- the walk itself: the whole band on the move, picking what grows along the way
 function trekStart(R, b, from, to) {
@@ -22473,7 +22492,7 @@ function trekStart(R, b, from, to) {
 function trekTile(R, b) { const T = b.trek; return T ? T.path[Math.min(T.path.length - 1, Math.floor(T.k))] : b.camp; }
 function trekStep(R, b) {
   const T = b.trek; if (!T) return; seenInit(R, b); T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
-  b.trek = null; b.daysHere = 0; b.landWarn = 0; reveal(R, b, b.camp, 7);
+  b.trek = null; b.daysHere = 0; b.landWarn = 0; b.tired = campTired(R, b, b.camp); b.tiredAt = -1; reveal(R, b, b.camp, 7);
   for (const p of b.people) if (p.area && dist(R, p.area.c, b.camp) > 12) p.area = null; // their old work area is too far now: they keep the job, around the new camp
   if (typeof cacheFind === 'function') cacheFind(R, b);
   placeReturn(R, b); const d = campDays(R, b, b.camp);
@@ -22490,9 +22509,10 @@ const ROUND = { near: 3, max: 14, good: 2.2, walk: 60, fresh: .15, run: 45, pitD
 const YEAR_TICKS = 360, SEASON_TICKS = 90;
 // ---- the crop of the year: nuts, berries and mushrooms come new every year, however much was picked last time
 function newCrop(K, q) { return !!K.food && foodSeason(K, q) >= .6 && foodSeason(K, (q + 3) % 4) <= .4; }
-function cropStep(R) { if (R.day % SEASON_TICKS !== 0 || !R.srcs) return; const q = seasonOf(R); for (const s of R.srcs) if (newCrop(SRC_KINDS[s.k], q) && (!s.planted || R.day - s.planted > 300)) R.picked[s.idx] *= ROUND.fresh; }
+function freshOf(R, s) { return ROUND.fresh + (1 - ROUND.fresh) * TIRED.bite * (s.planted ? 0 : tiredOf(R)[s.idx]); } // tired ground bears a thin crop
+function cropStep(R) { if (R.day % SEASON_TICKS !== 0 || !R.srcs) return; const q = seasonOf(R); for (const s of R.srcs) if (newCrop(SRC_KINDS[s.k], q) && (!s.planted || R.day - s.planted > 300)) R.picked[s.idx] *= freshOf(R, s); }
 // how picked-over a spot will be in season q, as people reckon it: this year's crop is new even if last year's was stripped
-function pickedBy(R, s, q) { const p = R.picked[s.idx]; return q !== seasonOf(R) && newCrop(SRC_KINDS[s.k], q) && !(s.planted && R.day - s.planted < 300) ? p * ROUND.fresh : p; }
+function pickedBy(R, s, q) { const p = R.picked[s.idx]; return q !== seasonOf(R) && newCrop(SRC_KINDS[s.k], q) && !(s.planted && R.day - s.planted < 300) ? p * freshOf(R, s) : p; }
 // ---- the fish that swim upstream in the first half of autumn
 function riverNear(R, i, d = 3) { const S = R.S, x0 = i % S, y0 = (i / S) | 0; for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const j = y * S + x; if (R.type[j] === 2 && !(R.lake && R.lake[j])) return j; } return -1; }
 function fishRun(R, i) { const d = R.day % YEAR_TICKS; return d >= 180 && d < 180 + ROUND.run && riverNear(R, i) >= 0; }
@@ -23069,8 +23089,9 @@ function aniBirth(R, b, f) {
   const A = aniDef(f), S = f.sire, [lo, hi] = A.litter, many = A.good === 'young' ? Math.round((f.t.giving - .4) * 2) : 0, h = q => hash2(R.day, f.id, 901 + q), n = clamp(lo + Math.floor(h(1) * (hi - lo + 1)) + many, 1, hi + 2); f.due = null; f.lastYoung = R.day; f.milk = R.day + 200; const kids = [];
   for (let i = 0; i < n && b.animals.length < HERD.max + 4; i++) { const c = Math.min(A.C * .1, f.C * .1); f.C -= c; const a = aniNew(R, b, f.k, { C: c, gen: Math.floor((f.gen + S.gen) / 2) + 1, mom: f.id, dad: S.id, momN: f.name, dadN: S.name || null, carer: f.carer, trust: .4 }); // the mother's body gives the young theirs
     H_TRAITS.forEach((t, q) => { a.t[t] = clamp((f.t[t] + S.t[t]) / 2 + (h(10 + i * 5 + q) + h(40 + i * 5 + q) - 1) * .24 + (t === 'gentle' ? .02 : 0) - (S.kin && t !== 'gentle' ? .06 : 0), .02, 1); }); b.animals.push(a); kids.push(a); }
-  b.aniBorn = (b.aniBorn || 0) + n; const p = b.people.find(q => q.id === f.carer), tame = kids.find(aniTame), names = kids.map(a => a.name).join(', ');
-  msg(R, n === 1 ? `${f.name} had one young: ${names}.` : `${f.name} had ${n} young: ${names}.`, 'good');
+  if (!kids.length) return; // the camp is full of animals: none lived
+  b.aniBorn = (b.aniBorn || 0) + kids.length; const p = b.people.find(q => q.id === f.carer), tame = kids.find(aniTame), names = kids.map(a => a.name).join(', ');
+  msg(R, kids.length === 1 ? `${f.name} had one young: ${names}.` : `${f.name} had ${kids.length} young: ${names}.`, 'good');
   if (!(b.herdFirst = b.herdFirst || {})[f.k]) { b.herdFirst[f.k] = R.day; if (p) aniMoment(R, b, p, kids[0], 'Born among people', `${f.name} had her young inside the camp, a few steps from the fire. ${nameOf(R, p)} was allowed to hold ${kids[0].name}. They have never known anything but people.`); }
   if (tame && !(b.herdTame = b.herdTame || {})[f.k]) { b.herdTame[f.k] = R.day; if (p) aniMoment(R, b, p, tame, 'No longer a wild animal', `The old ones look at ${tame.name} and shake their heads. Softer face, new colours, no fear of the fire. This is no longer ${A.wild}. This is ${A.tame}.`); msg(R, `After ${tame.gen} generations with people, this is no longer ${A.wild}. This is ${A.tame}.`, 'good'); } }
 // before winter the band eats the animals it does not want to feed; in hunger it eats them sooner. Dogs and protected ones are left alone
