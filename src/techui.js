@@ -77,13 +77,13 @@ const TQ_Z = 1.35;
 // the tools of the hand, in families: the bar shows one button for each family, with the tool of it used last; a click opens the others
 const TQ_GROUPS = [
   { k: 'hand', name: 'Place, turn and hold', tools: ['place', 'spin', 'hold'] },
-  { k: 'force', name: 'Move, press, rub, blow and dig', tools: ['move', 'press', 'rub', 'blow', 'dig'] }, // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
+  { k: 'force', name: 'Move, press, scrape, rub, blow and dig', tools: ['move', 'press', 'scrape', 'rub', 'blow', 'dig'] }, // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
   { k: 'fibre', name: 'Tie, weave and stitch', tools: ['wrap', 'weave', 'sew'] },
   { k: 'draw', name: 'Draw a whole thing yourself', tools: ['pot', 'basket', 'garment'] },
   { k: 'erase', name: 'Rub out', tools: ['erase'] },
 ];
 const TQ_OPENS = { pot: () => vsOpen('clay'), basket: () => vsOpen('weave'), garment: () => gmOpen() }; // tools that open a window of their own instead of working in the picture
-const TQ_TOOL_SAY = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', press: 'draw a press: which way and how hard', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', pot: 'draw your own pot', basket: 'draw your own basket', garment: 'cut and sew your own clothes', erase: 'rub out a stroke or motion, then the hand, then the thing' };
+const TQ_TOOL_SAY = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', press: 'draw a press: which way and how hard', scrape: 'scrape: take a thing and rub to and fro with it, left and right', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', pot: 'draw your own pot', basket: 'draw your own basket', garment: 'cut and sew your own clothes', erase: 'rub out a stroke or motion, then the hand, then the thing' };
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc', birchbark: '#e6dfcd', tar: '#17110d', fat: '#f3ead0' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
@@ -191,17 +191,23 @@ function tqArrow(g, x, y, dx, dy, w, col) { const L = Math.hypot(dx, dy); if (L 
 // how strong an arrow is: 0..1 along its scale, and 1-3 marks (light, medium, hard)
 // move: length is speed (hit energy grows with its square); press: full strength at 54 scene px (tech.js: P = min(3, L/30))
 function tqForce(kind, L) { const f = kind === 'press' ? Math.min(1, L / 54) : Math.min(1, L / 160); return { f, lvl: f < .38 ? 1 : f < .72 ? 2 : 3 }; }
-function tqForceArrow(g, x, y, dx, dy, kind) { const L = Math.hypot(dx, dy); if (L < 1) return; const { f, lvl } = tqForce(kind, L);
-  const col = `rgb(${Math.round(242 - 22 * f)},${Math.round(196 - 140 * f)},${Math.round(70 - 30 * f)})`, w = kind === 'press' ? 4 + 5 * f : 1.8 + 2.8 * f;
-  tqArrow(g, x, y, dx, dy, w, col); const ux = dx / L, uy = dy / L; g.save(); g.strokeStyle = '#fff3dc'; g.lineWidth = 2; g.lineCap = 'round';
-  for (let k = 0; k < lvl; k++) { const t = Math.min(L * .45, 14 + k * 7), cx = x + ux * t, cy = y + uy * t, h = w / 2 + 4; g.beginPath(); g.moveTo(cx - uy * h - ux * 3, cy + ux * h - uy * 3); g.lineTo(cx, cy); g.lineTo(cx + uy * h - ux * 3, cy - ux * h - uy * 3); g.stroke(); }
+// thin and see-through, so that the thing stays visible. A press comes from behind and ends at the thing it pushes; room: how far its edge lies from its middle
+function tqForceArrow(g, x, y, dx, dy, kind, room) { const L = Math.hypot(dx, dy); if (L < 1) return; const { f, lvl } = tqForce(kind, L), press = kind === 'press', ux = dx / L, uy = dy / L;
+  const col = `rgb(${Math.round(250 - 12 * f)},${Math.round(196 - 110 * f)},${Math.round(80 - 30 * f)})`, w = press ? 2.2 + 1.8 * f : 1.6 + 1.4 * f; if (press) { const d = L + (room || 8) + 3; x -= ux * d; y -= uy * d; }
+  g.save(); g.globalAlpha *= press ? .7 : .6; tqArrow(g, x, y, dx, dy, w, col); g.strokeStyle = '#fff3dc'; g.lineWidth = 1.5; g.lineCap = 'round';
+  for (let k = 0; k < lvl; k++) { const t = Math.min(L * .45, 6 + k * 5), cx = x + ux * t, cy = y + uy * t, h = w / 2 + 3; g.beginPath(); g.moveTo(cx - uy * h - ux * 2, cy + ux * h - uy * 2); g.lineTo(cx, cy); g.lineTo(cx + uy * h - ux * 2, cy - ux * h - uy * 2); g.stroke(); }
   g.restore(); }
-function tqLoops(g, x, y, n) { const k = Math.min(5, Math.abs(n)), dir = Math.sign(n) || 1; g.strokeStyle = '#8fd07a'; g.lineWidth = 2; for (let j = 0; j < Math.ceil(k); j++) { g.beginPath(); g.ellipse(x, y, 16 + j * 4, 6 + j * 1.5, 0, .4, 5.9, dir < 0); g.stroke(); }
+// to and fro: one thin line for every stroke, over the thing, with a point at both ends
+function tqScrapeMark(g, x, y, sc, col) { const L = Math.hypot(sc.dx, sc.dy) || 1, W = Math.max(18, L), n = Math.min(5, Math.max(2, Math.round(sc.n / 2))); g.save(); g.translate(x, y); let a = Math.atan2(sc.dy, sc.dx); if (Math.abs(a) > Math.PI / 2) a += Math.PI; g.rotate(a); g.strokeStyle = g.fillStyle = col; g.lineCap = g.lineJoin = 'round'; g.lineWidth = 1.8;
+  g.beginPath(); for (let k = 0; k <= n; k++) { const u = (k % 2 ? W : -W) / 2, v = (k - n / 2) * 3.4; k ? g.lineTo(u, v) : g.moveTo(u, v); } g.stroke(); for (const d of [-1, 1]) { g.beginPath(); g.moveTo(d * (W / 2 + 10), 0); g.lineTo(d * (W / 2 + 4), -4.5); g.lineTo(d * (W / 2 + 4), 4.5); g.closePath(); g.fill(); } g.restore(); }
+function tqLoops(g, x, y, n, soft) { if (soft) { g.save(); g.globalAlpha *= .6; tqLoops(g, x, y, clamp(n, -3, 3)); g.restore(); return; } // no more than three rings: the thing in the middle has to stay visible
+  const k = Math.min(5, Math.abs(n)), dir = Math.sign(n) || 1; g.strokeStyle = '#8fd07a'; g.lineWidth = 2; for (let j = 0; j < Math.ceil(k); j++) { g.beginPath(); g.ellipse(x, y, 16 + j * 4, 6 + j * 1.5, 0, .4, 5.9, dir < 0); g.stroke(); }
   const r = 16 + (Math.ceil(k) - 1) * 4, ex = x + Math.cos(dir < 0 ? .4 : 5.9) * r, ey = y + Math.sin(dir < 0 ? .4 : 5.9) * (6 + (Math.ceil(k) - 1) * 1.5); g.fillStyle = '#8fd07a'; g.beginPath(); g.arc(ex, ey, 3.5, 0, 7); g.fill(); }
 function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = '#efe6d0'; g.fillStyle = '#efe6d0'; g.lineWidth = 2; g.lineCap = 'round'; g.lineJoin = 'round';
   if (m === 'place') { g.beginPath(); g.moveTo(-6, 10); g.lineTo(-6, -4); g.lineTo(-3, -10); g.lineTo(0, -4); g.lineTo(3, -10); g.lineTo(6, -4); g.lineTo(6, 10); g.closePath(); g.stroke(); }
   else if (m === 'move') tqArrow(g, -11, 6, 22, -12, 2.5, '#f2a43a');
   else if (m === 'turn') tqLoops(g, 0, 0, 1.5);
+  else if (m === 'scrape') { g.fillStyle = '#c9c1ae'; g.beginPath(); g.moveTo(-6, -12); g.lineTo(5, -11); g.lineTo(7, -3); g.lineTo(0, 3); g.lineTo(-7, -4); g.closePath(); g.fill(); tqScrapeMark(g, 0, 8, { dx: 12, dy: 0, n: 2 }, '#8fd0ee'); }
   else if (m === 'rub') { g.strokeStyle = '#c9a56e'; g.lineWidth = 2.4; g.beginPath(); g.moveTo(0, -13); g.lineTo(0, 13); g.stroke(); // a stick between two flat palms, sliding past each other
     g.fillStyle = '#e9c9a0'; g.strokeStyle = '#7a5a3a'; g.lineWidth = 1; for (const [sx, dy] of [[-1, -2], [1, 2]]) { g.beginPath(); g.ellipse(sx * 5.5, dy, 4, 8, sx * .15, 0, 7); g.fill(); g.stroke(); }
     g.strokeStyle = '#8fd07a'; g.lineWidth = 1.8; g.beginPath(); g.moveTo(-12, -9); g.lineTo(-12, 1); g.moveTo(-14, -6); g.lineTo(-12, -9); g.lineTo(-10, -6); g.moveTo(12, 9); g.lineTo(12, -1); g.moveTo(14, 6); g.lineTo(12, 9); g.lineTo(10, 6); g.stroke(); }
@@ -229,7 +235,7 @@ function tqBg(g, place, holes) { const bg = g.createLinearGradient(0, 0, 0, TQ_P
   for (const h of holes || []) { g.fillStyle = '#231a12'; g.beginPath(); g.moveTo(h.x - h.w / 2 - 4, TQ_GY); g.lineTo(h.x - h.w / 2, TQ_GY + h.d); g.lineTo(h.x + h.w / 2, TQ_GY + h.d); g.lineTo(h.x + h.w / 2 + 4, TQ_GY); g.closePath(); g.fill();
     g.fillStyle = '#5a4630'; g.beginPath(); g.ellipse(h.x - h.w / 2 - 8, TQ_GY - 1, 7, 3, 0, Math.PI, 0); g.ellipse(h.x + h.w / 2 + 8, TQ_GY - 1, 7, 3, 0, Math.PI, 0); g.fill(); } }
 // a soft thing lying on uneven things bends over them: where nothing holds it up, it hangs down as far as its length lets it
-function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.mat === 'mat' || p.mat === 'net' || p.sewn > 1 || o.hold || o.mv || o.pr || o.tn) return null;
+function tqDrape(o, p, polys) { const M = TQ_MAT[p.mat] || {}; if (!M.soft || p.mat === 'mat' || p.mat === 'net' || p.sewn > 1 || o.hold || tqMoves(o)) return null;
   const P = tqShape(p), xs = P.map(q => q[0]), L = (Math.max(...xs) - Math.min(...xs)) / 2, c = Math.cos(o.a || 0), sn = Math.sin(o.a || 0), th = Math.max(...P.map(q => q[1])), out = [], sup = [];
   for (let sx = -L; sx <= L + .1; sx += Math.max(4, L / 10)) { const wx = o.x + sx * c, wy = o.y + sx * sn; let ys = wy; while (ys < TQ_GY + 60 && !polys.some(Q => tqInside([wx, ys + th + 1], Q))) ys += 1; out.push([wx, wy, ys, sx]); }
   const held = out.map(q => q[2] - q[1] <= 3); if (!held.some(Boolean)) return null;
@@ -254,7 +260,8 @@ function tqPanel(cv, t, i, r, view) {
         p = Object.assign({}, p0, { heat: h, ember: h >= 1 ? 1 : 0, flame: fl || b0.flame ? 1 : 0, burnt: fl ? p0.burnt : b0.burnt }); } const pos = frame && frame[k] ? frame[k] : [o.x, o.y, o.a || 0]; if (frame && p.kind === 'bow') { const e = r.ev.find(e => e.k === 'pull' && e.on === o.ref); if (e && view.f < 20) p = Object.assign({}, p, { pull: view.f <= 16 ? e.d * view.f / 16 : view.f === 18 ? 6 : 0 }); }
       if (p.mat === 'water') { (late0 = late0 || []).push([p, pos]); return; } tqBody(g, p, pos[0], pos[1], pos[2], !frame || view.f <= 0 ? tqDrape(o, p, tqPolysOf(t, i, r, o)) : null);
       if (frame && o.tn && tqTwirls(p)) tqTwirlMarks(g, p, pos, view.f * o.tn);
-      if (!frame) { if (o.hold && o.ref !== 'air') tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.85)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press'); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn); } } });
+      if (!frame) { const far = p.mat === 'air' ? 8 : Math.max(6, ...tqRot(tqShape(p), o.a || 0, 0, 0).map(q => o.pr ? -(q[0] * o.pr.dx + q[1] * o.pr.dy) / (Math.hypot(o.pr.dx, o.pr.dy) || 1) : -q[1])); if (view && view.hot === o.ref && o.ref !== 'air') { g.save(); g.strokeStyle = 'rgba(255,236,170,.9)'; g.lineWidth = 1.6; g.setLineDash([4, 3]); g.beginPath(); tqRot(tqShape(p), o.a || 0, o.x, o.y).forEach((q, j) => j ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke(); g.restore(); }
+        if (o.hold && o.ref !== 'air' && !o.pr) tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.6)'); if (o.sc) tqScrapeMark(g, o.x, o.y - far - 10, o.sc, 'rgba(143,208,238,.75)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press', far); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn, 1); } } });
     for (const [p, pos] of late0 || []) tqBody(g, p, pos[0], pos[1], pos[2]);
     for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N || ((gs.k === 'shape' || gs.k === 'garment') && view.f < TQ_N + 2)) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
@@ -281,7 +288,7 @@ function tqPanel(cv, t, i, r, view) {
 const TQ_FULL = { x: TQ_PW / 2, y: TQ_PH / 2, z: 1 };
 function tqAim(t, i, r) { const st = t.steps[i]; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const grow = (x, y, d) => { x0 = Math.min(x0, x - d); y0 = Math.min(y0, y - d); x1 = Math.max(x1, x + d); y1 = Math.max(y1, y + d); };
   const size = o => { let m = 8; for (const q of tqShape(r.pre[o.ref] || tqFresh(o.ref, true, () => .5))) m = Math.max(m, Math.hypot(q[0], q[1])); return m; };
-  st.objs.forEach((o, k) => { const F = r.frames.map(f => f[k]).filter(Boolean), a = F[0]; if (!a) return; const moved = o.mv || o.pr || o.tn || F.some(q => Math.hypot(q[0] - a[0], q[1] - a[1]) > 3 || Math.abs(q[2] - a[2]) > .1); if (!moved && !r.ev.some(e => e.on === o.ref)) return; const d = o.ref === 'air' ? 10 : size(o); for (const q of F) grow(q[0], q[1], d); });
+  st.objs.forEach((o, k) => { const F = r.frames.map(f => f[k]).filter(Boolean), a = F[0]; if (!a) return; const moved = tqMoves(o) || F.some(q => Math.hypot(q[0] - a[0], q[1] - a[1]) > 3 || Math.abs(q[2] - a[2]) > .1); if (!moved && !r.ev.some(e => e.on === o.ref)) return; const d = o.ref === 'air' ? 10 : size(o); for (const q of F) grow(q[0], q[1], d); });
   for (const e of r.ev) { if (e.x != null) { grow(e.x, e.y, 26); grow(e.x, Math.min(e.y + 24, TQ_GY), 20); } for (const q of e.path || []) grow(q[0], q[1], 8); }
   for (const n of r.born) grow(n.x, n.y, 18); for (const gs of st.g || []) for (const q of gs.pts) grow(q[0], q[1], 14);
   if (x1 < x0) return TQ_FULL; const z = clamp(Math.min(TQ_PW / (x1 - x0 + 16), TQ_PH / (y1 - y0 + 16)), 1, 2), hw = TQ_PW / 2 / z, hh = TQ_PH / 2 / z;
@@ -293,13 +300,17 @@ function tqChangeAt(r, ref) { const own = r.ev.filter(e => e.on === ref && !/hea
 // where things are, for clicking: their outlines as placed
 function tqHitObj(t, i, r, x, y) { const st = t.steps[i]; for (let k = st.objs.length - 1; k >= 0; k--) { const o = st.objs[k], p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5), P = tqRot(tqShape(p), o.a || 0, o.x, o.y);
   if (tqInside([x, y], P) || Math.hypot(x - o.x, y - o.y) < 12) return o; } return null; }
+// what a force takes hold of: of several things under the finger the one that is moved already, else the smallest
+function tqGrab(t, i, r, x, y) { const c = []; for (const o of t.steps[i].objs) { const p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5), P = tqRot(tqShape(p), o.a || 0, o.x, o.y), d = Math.hypot(x - o.x, y - o.y); if (tqInside([x, y], P) || d < (tqMoves(o) ? 20 : 12)) { const xs = P.map(q => q[0]), ys = P.map(q => q[1]); c.push([tqMoves(o) ? 0 : 1, (Math.max(...xs) - Math.min(...xs)) * (Math.max(...ys) - Math.min(...ys)), o]); } }
+  return c.length ? c.sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][2] : null; }
+const TQ_GRABS = ['move', 'press', 'scrape', 'turn'];
 function tqSettleIn(t, i, r, o) { tqSettle(o, tqShape((r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5)), tqPolysOf(t, i, r, o)); }
 // a thing stays where it is put: if it would fall from there, a hand holds it; close to resting, it settles
 // a pole laid well across another, or a stick across a pole, stays that way: one lies in front of the other, a hand keeps them there.
 // Two sticks do not: there the one on top is a drill or a rubbing stick, and rests on the other
 function tqLaidOver(t, i, r, o) { const pOf = q => (r && r.pre[q.ref]) || tqFresh(q.ref, true, () => .5), long = p => (TQ_MAT[p.mat] || {}).wood && p.len >= .8, p = pOf(o); if (!long(p)) return false;
   return t.steps[i].objs.some(q => { if (q === o || q.ref === 'air') return false; const s = pOf(q), A = { p, x: o.x, y: o.y, a: o.a }, B = { p: s, x: q.x, y: q.y, a: q.a }; if (!long(s) || Math.max(p.len, s.len) < 1.2) return false; const X = tqCross(A, B); return !!X && [[X[0], p], [X[1], s]].every(([f, e]) => Math.min(f, 1 - f) * 2 * tqHalf(e) > 20); }); }
-function tqPut(t, i, r, o) { if (o.ref === 'air' || o.mv || o.tn || o.pr) return; if (tqLaidOver(t, i, r, o)) { o.hold = 1; return; } const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
+function tqPut(t, i, r, o) { if (o.ref === 'air' || tqMoves(o)) return; if (tqLaidOver(t, i, r, o)) { o.hold = 1; return; } const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
 function tqHand(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   g.moveTo(-6, 9); g.lineTo(-7, 0); for (let k = 0; k < 4; k++) { const fx = -6 + k * 4; g.lineTo(fx, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -2); } g.lineTo(9, 1); g.lineTo(11, -3); g.lineTo(7, 9); g.closePath(); g.stroke(); g.restore(); }
 // on a phone there is no drag and drop: a finger drags a ghost of the thing onto the trying place
@@ -353,6 +364,7 @@ function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i]; if (!st.ob
   const ground = TQ_GY - 4; if (ground < y1 + 10) tqScratch(g, [[X(x0) - 4, Y(ground) + 4], [X(x1) + 4, Y(ground) + 4]], ink, 1, false, ink.dark, i + 40);
   st.objs.forEach((o, k) => { const p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5); tqSketchThing(g, p, X(o.x), Y(o.y), o.a || 0, s, ink, i * 10 + k); if (o.hold && o.ref !== 'air') tqHand(g, X(o.x) + 3, Y(o.y) - 22 * s - 6, .7, ink.dark); });
   st.objs.forEach(o => { if (o.mv) { const f = tqForce('move', Math.hypot(o.mv.dx, o.mv.dy)); tqSketchArrow(g, X(o.x), Y(o.y), o.mv.dx * s, o.mv.dy * s, ink, 1.5 + f.lvl * .8, ink.dark); }
+    if (o.sc) tqScrapeMark(g, X(o.x), Y(o.y) - 14, { dx: o.sc.dx * s, dy: o.sc.dy * s, n: o.sc.n }, ink.dark);
     if (o.pr) { const f = tqForce('press', Math.hypot(o.pr.dx, o.pr.dy) * .6); tqSketchArrow(g, X(o.x), Y(o.y), o.pr.dx * .6 * s, o.pr.dy * .6 * s, ink, 2.5 + f.lvl * 1.4, ink.dark); }
     if (o.tn) { g.strokeStyle = ink.dark; g.lineWidth = 1.8; for (let j = 0; j < Math.min(3, Math.ceil(Math.abs(o.tn))); j++) { g.beginPath(); g.ellipse(X(o.x), Y(o.y), 12 + j * 4, 4 + j * 1.2, 0, .4, 5.9, o.tn < 0); g.stroke(); } } });
   (st.g || []).forEach((gs, k) => tqScratch(g, gs.pts.filter((_, j) => j % 2 === 0 || j === gs.pts.length - 1).map(([x, y]) => [X(x), Y(y)]), ink, 1.4, false, ink.dark, 60 + k));
@@ -423,32 +435,36 @@ function renderTech() {
     tools.querySelector('[data-x]').onclick = () => { t.steps.splice(i, 1); Q.sel = Math.max(0, i - 1); tqEdited(t); }; card.appendChild(tools);
     const at = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * TQ_PW / r.width, y: (e.clientY - r.top) * TQ_PH / r.height }; };
     let drag = null; const preR = ideal.log[i];
-    const redraw = () => { tqPanel(cv, t, i, preR, { fresh: !tqAllSeenBefore(seen, i) }); tqDrawing(cvD, t, ideal, i); };
+    let hot = null; const pick = p => (TQ_GRABS.includes(Q.mode) ? tqGrab : tqHitObj)(t, i, preR, p.x, p.y), warm = o => { const h = o ? o.ref : null; if (h === hot) return; hot = h; redraw(); };
+    const redraw = () => { tqPanel(cv, t, i, preR, { fresh: !tqAllSeenBefore(seen, i), hot }); tqDrawing(cvD, t, ideal, i); };
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e);
       if (Q.mode === 'rub') { st.g = st.g || []; const gs = { k: 'twist', pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs, rub: 1 }; return; } // the palms: a zigzag or circles; on fibres it twists cord, on a stick it twirls it (decided when the hand lifts)
       if (TQ_GCOL[Q.mode]) { st.g = st.g || []; const gs = { k: Q.mode, pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // a stroke of the hand: twist, wrap, weave, dig
       if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
-      let o = tqHitObj(t, i, preR, p.x, p.y);
+      let o = pick(p);
       if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
       if (!o && Q.mode === 'place') { const gs = (st.g || []).find(q => q.k === 'shape' && tqInside([p.x, p.y], q.pts)); if (gs) return vsOpen(gs.m, gs); const gw = (st.g || []).find(q => q.k === 'garment' && tqInside([p.x, p.y], q.pts)); if (gw) return gmOpen(gw); } // touch the shape to change it
       if (!o) return; tqCap(cv, e);
-      if (Q.mode === 'erase') { if (o.mv || o.tn || o.pr) { o.mv = o.tn = o.pr = null; if (o.ref === 'air') st.objs.splice(st.objs.indexOf(o), 1); } else if (o.hold) { o.hold = null; tqSettleIn(t, i, preR, o); } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
+      if (Q.mode === 'erase') { if (tqMoves(o)) { o.mv = o.tn = o.pr = o.sc = null; if (o.ref === 'air') st.objs.splice(st.objs.indexOf(o), 1); } else if (o.hold) { o.hold = null; tqSettleIn(t, i, preR, o); } else st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'hold') { if (o.ref === 'air') return; o.hold = o.hold ? null : 1; if (!o.hold) tqSettleIn(t, i, preR, o); return tqEdited(t); }
       if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, ang: Math.atan2(p.y - o.y, p.x - o.x), sweep: 0 }; });
-    cv.addEventListener('pointermove', e => { if (!drag) return; const p = at(e), o = drag.o;
+    cv.addEventListener('pointerleave', () => { if (!drag) warm(null); });
+    cv.addEventListener('pointermove', e => { if (!drag) { if (e.pointerType !== 'touch' && !far && !Q.run && !cv.parentElement.classList.contains('play') && !TQ_GCOL[Q.mode] && Q.mode !== 'rub' && Q.mode !== 'blow') warm(pick(at(e))); return; } const p = at(e), o = drag.o; if (o) hot = o.ref; // the thing that the tool takes hold of shows its outline
       if (drag.gs) { const pts = drag.gs.pts, l = pts[pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 4 && pts.length < 80) pts.push([Math.round(p.x), Math.round(p.y)]); return redraw(); }
       if (Q.mode === 'place') { const ox = o.x, oy = o.y; o.x = clamp(drag.ox + p.x - drag.x0, 8, TQ_PW - 8); o.y = clamp(drag.oy + p.y - drag.y0, 8, TQ_GY); if (o.mv) { o.mv.dx = Math.round(o.mv.dx + ox - o.x); o.mv.dy = Math.round(o.mv.dy + oy - o.y); } } // a move keeps aiming at the same place
       else if (Q.mode === 'move' || Q.mode === 'blow') { let dx = p.x - o.x, dy = p.y - o.y; const L = Math.hypot(dx, dy); if (L > 160) { dx *= 160 / L; dy *= 160 / L; } o.mv = { dx: Math.round(dx), dy: Math.round(dy) }; }
+      else if (Q.mode === 'scrape') { const S = drag.S = drag.S || { pts: [[drag.x0, drag.y0]], u: null }; S.pts.push([p.x, p.y]); const e0 = S.pts.reduce((m, q) => Math.hypot(q[0] - drag.x0, q[1] - drag.y0) > Math.hypot(m[0] - drag.x0, m[1] - drag.y0) ? q : m), L = Math.hypot(e0[0] - drag.x0, e0[1] - drag.y0) || 1, u = [(e0[0] - drag.x0) / L, (e0[1] - drag.y0) / L], v = S.pts.map(q => (q[0] - drag.x0) * u[0] + (q[1] - drag.y0) * u[1]);
+        const W = Math.min(160, Math.max(...v) - Math.min(...v)); o.sc = W < 6 ? null : { dx: Math.round(u[0] * W), dy: Math.round(u[1] * W), n: clamp(tqReversals(v.map(q => [q, 0]), 0) + 1, 4, 12) }; }
       else if (Q.mode === 'press') { let dx = (p.x - o.x) / .6, dy = (p.y - o.y) / .6; const L = Math.hypot(dx, dy); if (L > 90) { dx *= 90 / L; dy *= 90 / L; } o.pr = { dx: Math.round(dx), dy: Math.round(dy) }; }
       else if (Q.mode === 'spin') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.ang = a; o.a = ((o.a || 0) + d) % 6.283; }
       else if (Q.mode === 'turn' || Q.mode === 'rub') { const a = Math.atan2(p.y - o.y, p.x - o.x); let d = a - drag.ang; if (d > Math.PI) d -= 6.283; if (d < -Math.PI) d += 6.283; drag.sweep += d; drag.ang = a; o.tn = Math.round(drag.sweep / 6.283 * 4) / 2 || null; }
       redraw(); });
     cv.addEventListener('pointerup', () => { if (!drag) return; if (drag.gs) { const gs = drag.gs, rub = drag.rub; drag = null; if (rub && tqRubTwirl(t, i, preR, st, gs)) return tqEdited(t); if (gs.pts.length < 3 || tqStrokeLen(gs.pts) < 14) st.g.splice(st.g.indexOf(gs), 1); return tqEdited(t); } const o = drag.o; drag = null; if (o.ref === 'air' && (!o.mv || Math.hypot(o.mv.dx, o.mv.dy) < 8)) { st.objs.splice(st.objs.indexOf(o), 1); return tqEdited(t); }
       if (Q.mode === 'place') tqPut(t, i, preR, o);
-      if (Q.mode === 'spin' && !o.mv && !o.tn && !o.pr && !o.hold) tqSettleIn(t, i, preR, o);
+      if (Q.mode === 'spin' && !tqMoves(o) && !o.hold) tqSettleIn(t, i, preR, o);
       if (o.mv && Math.hypot(o.mv.dx, o.mv.dy) < 8) o.mv = null; if (o.pr && Math.hypot(o.pr.dx, o.pr.dy) < 10) o.pr = null; if (o.tn) o.tn = clamp(o.tn, -12, 12);
       tqEdited(t); });
-    cv.addEventListener('wheel', e => { if (far) return; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; e.preventDefault(); o.a = ((o.a || 0) + Math.sign(e.deltaY) * .13) % 6.283; if (!o.mv && !o.tn && !o.pr && !o.hold) tqSettleIn(t, i, preR, o); Q.run = null; redraw(); clearTimeout(cv._w); cv._w = setTimeout(() => tqEdited(t), 350); }, { passive: false });
+    cv.addEventListener('wheel', e => { if (far) return; const p = at(e), o = tqHitObj(t, i, preR, p.x, p.y); if (!o) return; e.preventDefault(); o.a = ((o.a || 0) + Math.sign(e.deltaY) * .13) % 6.283; if (!tqMoves(o) && !o.hold) tqSettleIn(t, i, preR, o); Q.run = null; redraw(); clearTimeout(cv._w); cv._w = setTimeout(() => tqEdited(t), 350); }, { passive: false });
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
