@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'd963ae451e2f';
+const BUILD = '2c0ef342024f';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7133,7 +7133,17 @@ const I18N = {"fr":{
 "It is then no longer built out here. The materials go back to the pile.": "Il n'est alors plus construit dehors. Les matériaux retournent au tas.",
 "Build it": "Construire",
 "It has a place inside, as far from the walls as it can be. Press \"Build it\" and they begin.": "Il a sa place à l'intérieur, le plus loin possible des murs. Appuyez sur « Construire » et ils commencent.",
-"It is in the plan now. It will be built together with the building.": "Il est maintenant dans le plan. Il sera construit avec le bâtiment."
+"It is in the plan now. It will be built together with the building.": "Il est maintenant dans le plan. Il sera construit avec le bâtiment.",
+"When it is fired it burns far bigger than a hearth.": "Quand on le chauffe à fond, il brûle bien plus fort qu'un foyer ordinaire.",
+"Move the fire further away, or give the pit walls of stone or clay.": "Éloignez le feu, ou donnez au foyer des parois de pierre ou d'argile.",
+"Sparks can reach: {}.": "Des étincelles peuvent atteindre : {}.",
+"The land is dry: it could start a wildfire.": "La terre est sèche : un feu de brousse pourrait partir.",
+"Move things away, wait for rain, or give the pit walls of stone or clay.": "Éloignez les choses, attendez la pluie, ou donnez au foyer des parois de pierre ou d'argile.",
+"Sparks flew out and set alight: {}!": "Des étincelles ont jailli et mis le feu à : {} !",
+"\"{}\" was fired. Sparks flew out and set alight: {}!": "« {} » a été allumé. Des étincelles ont jailli et mis le feu à : {} !",
+"the dry land around the camp": "la terre sèche autour du camp",
+"{} is on fire! Sparks from beside it lit the {}.": "{} : au feu ! Des étincelles venues d'à côté ont allumé la couverture ({}).",
+"The fire spread to what lies beside {}: {}.": "Le feu a gagné ce qui se trouve à côté de {} : {}."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13749,7 +13759,17 @@ const I18N = {"fr":{
 "It is then no longer built out here. The materials go back to the pile.": "Hij wordt dan niet meer buiten gebouwd. De materialen gaan terug naar de hoop.",
 "Build it": "Bouwen",
 "It has a place inside, as far from the walls as it can be. Press \"Build it\" and they begin.": "Hij heeft een plek binnen, zo ver mogelijk van de muren. Druk op \"Bouwen\" en ze beginnen.",
-"It is in the plan now. It will be built together with the building.": "Hij staat nu in het plan. Hij wordt samen met het gebouw gebouwd."
+"It is in the plan now. It will be built together with the building.": "Hij staat nu in het plan. Hij wordt samen met het gebouw gebouwd.",
+"When it is fired it burns far bigger than a hearth.": "Als hij gestookt wordt, brandt hij veel groter dan een haard.",
+"Move the fire further away, or give the pit walls of stone or clay.": "Zet het vuur verder weg, of geef de kuil wanden van steen of klei.",
+"Sparks can reach: {}.": "Vonken kunnen dit bereiken: {}.",
+"The land is dry: it could start a wildfire.": "Het land is droog: er kan een natuurbrand ontstaan.",
+"Move things away, wait for rain, or give the pit walls of stone or clay.": "Zet dingen verder weg, wacht op regen, of geef de kuil wanden van steen of klei.",
+"Sparks flew out and set alight: {}!": "Vonken vlogen eruit en zetten in brand: {}!",
+"\"{}\" was fired. Sparks flew out and set alight: {}!": "\"{}\" werd gestookt. Vonken vlogen eruit en zetten in brand: {}!",
+"the dry land around the camp": "het droge land rond het kamp",
+"{} is on fire! Sparks from beside it lit the {}.": "{} staat in brand! Vonken van ernaast staken de bedekking aan ({}).",
+"The fire spread to what lies beside {}: {}.": "Het vuur sloeg over op wat naast {} ligt: {}."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -19147,7 +19167,7 @@ function kilnRun(R, b, k, load, n) {
     else text += `The ${d.name} came out dry but still raw clay.`;
   } else text += 'It came out scorched, nothing else.';
   if (hit) { const ins = INSIGHTS.find(i => i.k === hit); text += ' ' + ins.s.replace('{n}', who); msg(R, ins.s.replace('{n}', who), 'good'); }
-  if (k.in) text += fbKiln(R, b, k);
+  if (k.in) text += fbKiln(R, b, k); else { const got = pitSparks(R, b, k); if (got) { text += got; msg(R, `"${k.name}" was fired.${got}`, 'bad'); } }
   text += kilnWorn(R, b, k);
   k.last = { day: R.day, T, text }; (b.kilnLog = b.kilnLog || []).unshift({ day: R.day, k: k.name, T, text }); b.kilnLog.length = Math.min(b.kilnLog.length, 8);
   return { ok: true, text, hit, T };
@@ -22395,11 +22415,20 @@ function fbRisk(o, caps, q = {}) {
   return out.sort((a, b) => b.r - a.r); }
 const fbLean = J => .35 * (J ? J.windIn : 0); // wind only reaches the flames through an open side
 // what the player is told while drawing: judged as in winter, when the fire is fed twice as much
-function fbJudge(d, J, caps) { if (!fbFires(d, 1).length) return null; const L = fbRisk(d, caps, { size: BRN.winter, lean: fbLean(J), F: J && J.F }), w = L[0]; return { L, w, r: w ? w.r : 0, st: !w || w.r < BRN.warn ? 'safe' : w.r < 1 ? 'sparks' : 'sure' }; }
+function fbJudge(d, J, caps) { const fires = fbFires(d, 1); if (!fires.length) return null; const F = J && J.F || shFrame({ parts: d.parts, cov: d.cov }, caps), lean = fbLean(J); let L = fbRisk(d, caps, { size: BRN.winter, lean, F });
+  for (const f of fires) { const S = fitOf(f.it.f).spec; if (S) L = L.concat(fbFired(d, caps, f.it, S, lean, F).map(w => Object.assign(w, { hot: 1 }))); } // the player's own pits are also fired, and then they burn far bigger
+  L.sort((a, c) => c.r - a.r); const w = L[0]; return { L, w, r: w ? w.r : 0, st: !w || w.r < BRN.warn ? 'safe' : w.r < 1 ? 'sparks' : 'sure' }; }
+// ---- a pit or kiln while it is fired. The more air is pushed through it, the bigger the flames and the further the sparks fly; walls of stone or clay
+// and above all a dome hold them in. size: against an ordinary hearth. reach: how far sparks still set something alight, in metres
+const pitSize = S => clamp(1.4 + .35 * (1 + S.tunnels * .3 + Math.min(S.blowers, 8) * .28 + S.bellows * .8), 1.5, 3.2);
+const pitHeld = S => S.seal ? .15 : S.top !== 'none' ? .15 : S.wall !== 'none' ? .3 : S.base === 'ring' ? .8 : 1;
+const tinderOf = at => at > 0 ? Math.min(1, Math.pow(250 / at, 3)) : 0;
+function fbFired(o, caps, x, S, lean, F) { const size = pitSize(S), up = 2.2 * Math.sqrt(size) * pitHeld(S), L = fbRisk(o, caps, { size, only: x, lean, F });
+  for (const w of L) { const d = Math.hypot(w.p[0] - x.x, w.p[1] - x.y, w.p[2]); if (w.k !== 'part' && d < up && w.at <= 340) w.r = Math.max(w.r, BRN.warn + .29 * (1 - d / up) * tinderOf(w.at)); } return L.sort((a, c) => c.r - a.r); }
 const fbWord = (b, w) => w.k === 'part' ? w.m === 'log' ? 'log' : 'pole' : w.m === 'stick' && w.k === 'cov' ? 'leafy boughs' : itemName0(b, w.m).toLowerCase();
 const fbAbove = w => w.p[2] - w.fire.z0 - w.fire.h * .6 > 1.5 * Math.hypot(w.p[0] - w.fire.x, w.p[1] - w.fire.y); // rather above the flames than beside them
 function fbSay(b, W) { if (!W) return ''; if (W.st === 'safe') return 'The fire burns well clear of the walls and the roof.'; const w = W.w, m = fbWord(b, w);
-  return (W.st === 'sure' ? `The flames reach the ${m}: this will burn down.` : `Sparks can reach the ${m}: sooner or later this burns.`) + ' ' + (w.k === 'thing' ? 'Keep it further from the fire.' : fbAbove(w) ? w.k === 'part' || w.at >= BURN_AT.hide[0] ? 'Make it higher above the fire.' : 'Make it higher above the fire, or lay hides on the inside there.' : 'Move the fire further away, or put stones around it.'); }
+  return (W.st === 'sure' ? `The flames reach the ${m}: this will burn down.` : `Sparks can reach the ${m}: sooner or later this burns.`) + ' ' + (w.k === 'thing' ? 'Keep it further from the fire.' : fbAbove(w) ? w.k === 'part' || w.at >= BURN_AT.hide[0] ? 'Make it higher above the fire.' : 'Make it higher above the fire, or lay hides on the inside there.' : w.hot ? 'Move the fire further away, or give the pit walls of stone or clay.' : 'Move the fire further away, or put stones around it.') + (w.hot ? ' When it is fired it burns far bigger than a hearth.' : ''); }
 // ------------------------------------------------------------------ keeping a hearth lit or cold
 function fbCold(R, b, s, cold) { for (const x of s.fits || []) if (fitOf(x.f)) { if (cold) x.cold = 1; else delete x.cold; } s.litDay = R.day; s.told = 0; s.v = (s.v || 0) + 1; sbRefresh(b, s); }
 const fbHearths = s => s.strip ? [] : (s.fits || []).filter(x => fitOf(x.f) && !x.out);
@@ -22422,6 +22451,7 @@ function fbStep(R, b) {
     if (hash2(R.day, s.uid, 951) < (r >= 1 ? Math.min(.6, .3 * r) : BRN.spark * Math.pow((r - BRN.warn) / (1 - BRN.warn), 2.5) * (mm > 1 ? .5 : 1))) fbIgnite(R, b, s, w, 'hearth'); }
   // from one burning building to the next, mostly with the wind
   for (const s of (b.shelters || []).filter(s => s.burn && s.burn.day < R.day)) { const A = fbArea(b, s); if (A < 1) continue;
+    if (s.here) for (const h of campHeapList(R, b)) { const gap = Math.hypot(h.x - s.x, h.y - s.y) / SB.m - sbRadius(s) - HEAP_R; if (gap < 2 && hash2(R.day * 5 + h.i, s.uid, 975) < .25 * tinderOf(h.at) * (1 - Math.max(0, gap) / 2) * heapDry(b, h.k)) { const L = heapBurn(R, b, h); if (L.length) { msg(R, `The fire spread to what lies beside ${sbName(s)}: ${L.join(', ')}.`, 'bad'); break; } } }
     for (const o of b.shelters) { if (o.burn || o === s) continue; const gap = Math.max(0, Math.hypot(o.x - s.x, o.y - s.y) / SB.m - sbRadius(o) - sbRadius(s)), side = sbSideTo(b, o, s); if (!side || gap > 6) continue; const wind = o.x > s.x ? 1 + (b.storm && b.storm.w || .3) : .8;
       if (hash2(R.day * 7 + o.uid, s.uid, 952) < clamp(A * .014 * Math.exp(-gap / 1.5) * wind * (1 - (o.soak || 0)) * Math.pow(250 / burnOf(side.m)[0], 3), 0, .5)) fbIgnite(R, b, o, side, 'next', s); } } }
 const FBF = new WeakMap(); // the sides of a building, kept until something is added to it
@@ -22431,7 +22461,7 @@ function sbSideTo(b, o, s) { let best = null, bd = 1e9; for (const f of fbSides(
 function fbIgnite(R, b, s, w, why, from) {
   if (s.burn) return; const B = s.burn = { day: R.day, why, m: w.m, k: w.k, f: {}, h0: {}, p: {}, by: {}, in: w.k === 'thing' ? .4 : 0, saved: 0, lost: [], n: 0 }; if (w.k === 'cov') { B.f[w.key] = .03; B.h0[w.key] = sbHeld(s, w.key); } else if (w.k === 'part') B.p[w.key] = .1;
   s.v = (s.v || 0) + 1; b.alarm = { day: R.day, uid: s.uid, x: s.x, y: s.y }; const nm = sbCapit(sbName(s));
-  msg(R, why === 'next' ? `The fire jumped over: ${sbName(s)} is burning too!` : why === 'wild' ? `The wildfire reached ${sbName(s)}. It is burning!` : why === 'kiln' ? `${nm} is on fire! The fire pit was fired hot, and the ${fbWord(b, w)} caught.` : `${nm} is on fire! The hearth lit the ${fbWord(b, w)}.`, 'bad');
+  msg(R, why === 'next' ? `The fire jumped over: ${sbName(s)} is burning too!` : why === 'wild' ? `The wildfire reached ${sbName(s)}. It is burning!` : why === 'pit' ? `${nm} is on fire! Sparks from beside it lit the ${fbWord(b, w)}.` : why === 'kiln' ? `${nm} is on fire! The fire pit was fired hot, and the ${fbWord(b, w)} caught.` : `${nm} is on fire! The hearth lit the ${fbWord(b, w)}.`, 'bad');
   const t = R.day % TICKS_PER_DAY, night = t >= DUSK_TICK || t < 2; if (night && s.here && !s.isNew) { let n = 0; for (const p of sleepersIn(b, s)) if (hash2(p.id, R.day, 953) < .3 * (burnOf(w.m)[1] > .35 ? 1 : .5)) { p.health = Math.max(.12, p.health - .1 - .2 * hash2(p.id, R.day, 954)); n++; lifeLog(R, p, `Ran out of ${sbName(s)} while it burned, and got hurt.`); } // nobody dies in it, but some get hurt
     if (n) msg(R, n === 1 ? 'Everyone ran out. One of them was hurt by the flames.' : `Everyone ran out. ${n} of them were hurt by the flames.`, 'bad'); }
   for (const p of b.people) if (typeof moodFx === 'function') moodFx(R, p, -.15, TICKS_PER_DAY * 3, 'fire'); }
@@ -22474,7 +22504,26 @@ function fbOver(R, b, s) { const B = s.burn, wood = s.parts.filter(p => p.k !== 
     msg(R, `${nm} burned to the ground.${also}${B.why === 'hearth' ? ` The fire stood too close to the ${fbWord(b, B)}.` : ''}`, 'bad'); for (const p of b.people) if (p.age >= 12 && hash2(p.id, R.day, 956) < .4) lifeLog(R, p, `Saw ${sbName(s)} burn down.`); return; }
   sbRefresh(b, s); if (B.why === 'hearth' || B.why === 'kiln') fbCold(R, b, s, true); msg(R, `Your people put out the fire in ${sbName(s)}. What burnt has to be mended.${also}${B.why === 'hearth' ? ' They keep their fire outside until you say otherwise.' : ''}`, 'warn'); }
 // a fire pit inside is fired: for a few hours it burns far bigger than a hearth
-function fbKiln(R, b, k) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x || s.burn) return ''; const w = fbRisk(sbAlive(s), b.caps, { size: 2.2, only: x, lean: .35 * (s.windIn || 0) })[0]; if (!w || fbHot(s, w) < 1 || hash2(R.day, s.uid, 957) > .6) return ''; fbIgnite(R, b, s, w, 'kiln'); return ` The heat set the ${fbWord(b, w)} alight!`; }
+function fbKiln(R, b, k) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x || s.burn) return ''; const w = fbFired(sbAlive(s), b.caps, x, k.spec, .35 * (s.windIn || 0))[0], r = w ? fbHot(s, w) : 0;
+  if (r < BRN.warn || hash2(R.day, s.uid, 957) > (r >= 1 ? .7 : .08 + .8 * (r - BRN.warn))) return ''; fbIgnite(R, b, s, w, 'kiln'); return ` The heat set the ${fbWord(b, w)} alight!`; }
+// ---- fired in the open: what lies or stands around it. Heaps of dry grass and branches, buildings, and the land itself when it is dry
+const PIT_AT = [.78, .3], HEAP_R = .6; // where on the camp's tile a pit lies; how wide a heap is, in metres
+const campHeapList = (R, b) => typeof heapPiles === 'function' && !b.trek ? heapPiles(b).map((q, i) => ({ i, k: q.h.k, n: q.h.n, x: b.camp % R.S + q.at[0], y: ((b.camp / R.S) | 0) + q.at[1], at: burnThing(q.h.k) })).filter(q => q.at && q.n >= 1) : [];
+const heapDry = (b, k) => 1 - .9 * clamp(((b.wet || {})[k] || 0) / Math.max(1, b.items[k] || 0), 0, 1);
+function pitNear(R, b, k) { // everything the sparks can reach: { heap | s | land, p: how likely it catches in one firing }
+  if (k.in) return []; const S = k.spec, hold = pitHeld(S), size = pitSize(S), reach = 1.3 * Math.sqrt(size) * hold * (b.storm && b.storm.w != null ? 1.3 : 1), x = k.tile % R.S + PIT_AT[0], y = ((k.tile / R.S) | 0) + PIT_AT[1], rain = rainHere(R) > .5 ? .3 : 1, out = [], p = (gap, at) => gap >= reach ? 0 : .9 * tinderOf(at) * (1 - Math.max(0, gap) / reach) * rain;
+  for (const h of campHeapList(R, b)) { const v = p(Math.hypot(h.x - x, h.y - y) / SB.m - HEAP_R, h.at) * heapDry(b, h.k); if (v > .02) out.push({ heap: h, p: v }); }
+  for (const s of b.shelters || []) { if (!s.here || s.burn) continue; const side = sbSideTo(b, s, { x, y }); if (!side) continue; const v = p(Math.hypot(s.x - x, s.y - y) / SB.m - sbRadius(s), burnOf(side.m)[0]) * (1 - .9 * (s.soak || 0)); if (v > .02) out.push({ s, side, p: v }); }
+  const D = wfDry(R, k.tile) - WF.dry; if (D > 0 && wfFuel(R, k.tile) > 0 && !wfRing(R, b, k.tile)) out.push({ land: 1, p: clamp(D * 1.2 * hold * size / 2.5, 0, .6) * rain });
+  return out.sort((a, c) => c.p - a.p); }
+function pitSparks(R, b, k) { const got = []; pitNear(R, b, k).forEach((q, i) => { if (hash2(R.day * 3 + i, k.runs + k.tile, 972) >= q.p) return; if (q.heap) got.push(...heapBurn(R, b, q.heap)); else if (q.s) { if (!q.s.burn) { fbIgnite(R, b, q.s, q.side, 'pit'); got.push(sbName(q.s)); } } else if (wfLight(R, k.tile, 'camp')) { b.wild = { n: 0, day: R.day }; b.alarm = { day: R.day, uid: 0, x: k.tile % R.S + .5, y: ((k.tile / R.S) | 0) + .5 }; got.push('the dry land around the camp'); } });
+  return got.length ? ` Sparks flew out and set alight: ${[...new Set(got)].join(', ')}!` : ''; }
+// a heap at camp burns, and may light the next one or a building. People save what they can. Gives the names of all that caught
+function heapBurn(R, b, h, seen) { seen = seen || new Set(); if (seen.has(h.i)) return []; seen.add(h.i); const have = heapOf(b, h.k), n = Math.min(have, h.n) * clamp(1.05 - .3 * fbHands(R, b), .35, 1); if (!(n > 0)) return []; const names = [itemName0(b, h.k).toLowerCase()], got = useItem(b, h.k, n), C = got * itemC(b, h.k); R.co2[airOf(R, b.camp)] += C * .9; R.somC[b.camp] += C * .1; if (b.wet && b.wet[h.k]) b.wet[h.k] = Math.min(b.wet[h.k], b.items[h.k]);
+  (b.heapFire = (b.heapFire || []).filter(q => R.day - q.day < 5)).push({ x: h.x, y: h.y, day: R.day }); (b.burnt = b.burnt || []).unshift({ x: h.x, y: h.y, r: .7, day: R.day, id: -1 - h.i }); b.burnt.length = Math.min(b.burnt.length, 12); b.alarm = { day: R.day, uid: 0, x: h.x, y: h.y };
+  for (const o of campHeapList(R, b)) { const gap = Math.hypot(o.x - h.x, o.y - h.y) / SB.m - 2 * HEAP_R; if (!seen.has(o.i) && gap < 1.6 && hash2(R.day + o.i, h.i, 973) < .8 * tinderOf(o.at) * (1 - Math.max(0, gap) / 1.6) * heapDry(b, o.k)) names.push(...heapBurn(R, b, o, seen)); }
+  for (const s of b.shelters || []) { if (!s.here || s.burn) continue; const side = sbSideTo(b, s, h), gap = Math.hypot(s.x - h.x, s.y - h.y) / SB.m - HEAP_R - sbRadius(s); if (side && gap < 1.6 && hash2(R.day + s.uid, h.i, 974) < .8 * tinderOf(burnOf(side.m)[0]) * (1 - Math.max(0, gap) / 1.6) * (1 - .9 * (s.soak || 0))) { fbIgnite(R, b, s, side, 'pit'); names.push(sbName(s)); } }
+  return names; }
 
 // ================================================================== fire in the open: grass, forests, camps
 // The land dries out from the day of the last rain. Dry grass and forests carry fire from tile to tile, faster with the west wind and
@@ -24510,6 +24559,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) { const [px, py] = footAt(x + .78, y + .3), low = specLow(k.spec); // an open fire pit lies flat, only its flame stands
     stand(g, (low ? FLAT : 0) + x + y + 1.08, g => drawKilnMap(g, k, px, py, z, t), px, py, z * .3, z * .55); if (k.built && k.last && R.day - k.last.day < 1) stand(g, x + y + 1.081, g => hearthFire(g, k.spec, px, py, z, t, low ? .85 : .9), px, py, z * .3, z * .6); }
+  if (b && b.heapFire) for (const q of b.heapFire) if (sbTile(R, q.x, q.y) === i && R.day - q.day < 4) { const [px, py] = footAt(q.x, q.y), v = 1 - (R.day - q.day) / 5; stand(g, x + y + 1.09, g => { flame(g, px, py, z * .5 * v, t + q.x * 7); flame(g, px - z * .09, py + z * .02, z * .32 * v, t * 1.1 + 3); flame(g, px + z * .1, py + z * .03, z * .36 * v, t * .9 + 5); }, px, py, z * .3, z * .6); }
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') mark(x + y + 1, g => drawProjMap(g, P, cx, cy, z), 1, 1);
 }
 function drawKilnMap(g, k, px, py, z, t) { // a fire place or oven off to the side of the hearth (firepits.js); it glows for a day after a firing
@@ -26503,7 +26553,7 @@ function renderKiln() {
     const max = L0 === '' ? 0 : L0.startsWith('f:') ? b.finds[L0.slice(2)].n : b.items[L0] || 0; K.n = Math.max(1, Math.min(K.n, max || 1));
     h = `<h3>Fire it</h3><p class="note">Put something in, light it, and see what the heat does. Real thresholds decide: clay needs 600 °C, copper runs at 1085 °C.</p><div class="inv">` + loads.map(x => `<button class="ic ${K.load === x.k ? 'sel' : ''}" data-load="${x.k}">${x.k ? '' : '<span style="font-size:26px">🌡</span>'}<span>${esc(x.name)}</span>${x.k ? `<b>${labCount(b, x.k)}</b>` : ''}</button>`).join('') + '</div>';
     if (L0) h += `<div class="place2"><span>How many</span><button id="kN-" aria-label="fewer">−</button><output>${K.n}</output><button id="kN+" aria-label="more">+</button></div>`;
-    h += `<button class="primary big" id="kFire" style="margin-top:8px">Light it</button>`;
+    h += kDanger(b, sel); h += `<button class="primary big" id="kFire" style="margin-top:8px">Light it</button>`;
     if (sel.last) h += `<div class="res">${esc(sel.last.text)}</div>`;
     if (!sel.in) h += kInside(b, sel);
   }
@@ -26520,6 +26570,11 @@ function renderKiln() {
   if ($('kFire')) $('kFire').onclick = () => { const r = kilnRun(R, b, sel, K.load || null, K.n); if (!r.ok) return toast(r.text); kFlash = performance.now(); renderKiln(); refreshTalk(true); };
 }
 const kDefName = S => S.seal ? 'Charcoal pit' : S.top !== 'none' ? 'Kiln' : S.base === 'pit' ? 'Fire pit' : 'Hearth';
+// what stands too close, said before it is lit. Nothing is forbidden
+function kDanger(b, k) {
+  if (!k.near) return ''; if (k.in) { const s = sbById(b, k.in), x = s && s.fits.find(x => x.kiln === k.id); if (!x) return ''; const w = fbFired(sbAlive(s), b.caps, x, k.spec, .35 * (s.windIn || 0))[0]; if (w) w.hot = 1; const W = { w, st: !w || w.r < BRN.warn ? 'safe' : w.r < 1 ? 'sparks' : 'sure' }; return W.st === 'safe' ? '' : `<p class="fbn ${W.st}">${esc(fbSay(b, W))}</p>`; }
+  const L = pitNear(R, b, k), near = [...new Set(L.filter(q => !q.land).map(q => q.heap ? itemName(q.heap.k).toLowerCase() : sbName(q.s)))], land = L.some(q => q.land); if (!L.length) return '';
+  return `<p class="fbn ${L[0].p > .45 ? 'sure' : 'sparks'}">${near.length ? `<span>Sparks can reach: ${esc(near.join(', '))}.</span> ` : ''}${land ? '<span>The land is dry: it could start a wildfire.</span> ' : ''}<span>Move things away, wait for rain, or give the pit walls of stone or clay.</span></p>`; }
 // the same design inside a building: one that stands at camp, or a plan. sel: the pit it is taken from
 function kInside(b, sel) {
   const S = sel ? sel.spec : ui.kiln.spec; if (S.base === 'open' && S.wall === 'none') return ''; const back = !sel && ui.kiln.back && shDesigns(b).find(d => d.id === ui.kiln.back);

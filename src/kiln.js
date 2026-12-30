@@ -152,7 +152,7 @@ function kilnRun(R, b, k, load, n) {
     else text += `The ${d.name} came out dry but still raw clay.`;
   } else text += 'It came out scorched, nothing else.';
   if (hit) { const ins = INSIGHTS.find(i => i.k === hit); text += ' ' + ins.s.replace('{n}', who); msg(R, ins.s.replace('{n}', who), 'good'); }
-  if (k.in) text += fbKiln(R, b, k);
+  if (k.in) text += fbKiln(R, b, k); else { const got = pitSparks(R, b, k); if (got) { text += got; msg(R, `"${k.name}" was fired.${got}`, 'bad'); } }
   text += kilnWorn(R, b, k);
   k.last = { day: R.day, T, text }; (b.kilnLog = b.kilnLog || []).unshift({ day: R.day, k: k.name, T, text }); b.kilnLog.length = Math.min(b.kilnLog.length, 8);
   return { ok: true, text, hit, T };

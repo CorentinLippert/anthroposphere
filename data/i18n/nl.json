@@ -6612,5 +6612,15 @@
 "It is then no longer built out here. The materials go back to the pile.": "Hij wordt dan niet meer buiten gebouwd. De materialen gaan terug naar de hoop.",
 "Build it": "Bouwen",
 "It has a place inside, as far from the walls as it can be. Press \"Build it\" and they begin.": "Hij heeft een plek binnen, zo ver mogelijk van de muren. Druk op \"Bouwen\" en ze beginnen.",
-"It is in the plan now. It will be built together with the building.": "Hij staat nu in het plan. Hij wordt samen met het gebouw gebouwd."
+"It is in the plan now. It will be built together with the building.": "Hij staat nu in het plan. Hij wordt samen met het gebouw gebouwd.",
+"When it is fired it burns far bigger than a hearth.": "Als hij gestookt wordt, brandt hij veel groter dan een haard.",
+"Move the fire further away, or give the pit walls of stone or clay.": "Zet het vuur verder weg, of geef de kuil wanden van steen of klei.",
+"Sparks can reach: {}.": "Vonken kunnen dit bereiken: {}.",
+"The land is dry: it could start a wildfire.": "Het land is droog: er kan een natuurbrand ontstaan.",
+"Move things away, wait for rain, or give the pit walls of stone or clay.": "Zet dingen verder weg, wacht op regen, of geef de kuil wanden van steen of klei.",
+"Sparks flew out and set alight: {}!": "Vonken vlogen eruit en zetten in brand: {}!",
+"\"{}\" was fired. Sparks flew out and set alight: {}!": "\"{}\" werd gestookt. Vonken vlogen eruit en zetten in brand: {}!",
+"the dry land around the camp": "het droge land rond het kamp",
+"{} is on fire! Sparks from beside it lit the {}.": "{} staat in brand! Vonken van ernaast staken de bedekking aan ({}).",
+"The fire spread to what lies beside {}: {}.": "Het vuur sloeg over op wat naast {} ligt: {}."
 }

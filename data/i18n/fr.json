@@ -6612,5 +6612,15 @@
 "It is then no longer built out here. The materials go back to the pile.": "Il n'est alors plus construit dehors. Les matériaux retournent au tas.",
 "Build it": "Construire",
 "It has a place inside, as far from the walls as it can be. Press \"Build it\" and they begin.": "Il a sa place à l'intérieur, le plus loin possible des murs. Appuyez sur « Construire » et ils commencent.",
-"It is in the plan now. It will be built together with the building.": "Il est maintenant dans le plan. Il sera construit avec le bâtiment."
+"It is in the plan now. It will be built together with the building.": "Il est maintenant dans le plan. Il sera construit avec le bâtiment.",
+"When it is fired it burns far bigger than a hearth.": "Quand on le chauffe à fond, il brûle bien plus fort qu'un foyer ordinaire.",
+"Move the fire further away, or give the pit walls of stone or clay.": "Éloignez le feu, ou donnez au foyer des parois de pierre ou d'argile.",
+"Sparks can reach: {}.": "Des étincelles peuvent atteindre : {}.",
+"The land is dry: it could start a wildfire.": "La terre est sèche : un feu de brousse pourrait partir.",
+"Move things away, wait for rain, or give the pit walls of stone or clay.": "Éloignez les choses, attendez la pluie, ou donnez au foyer des parois de pierre ou d'argile.",
+"Sparks flew out and set alight: {}!": "Des étincelles ont jailli et mis le feu à : {} !",
+"\"{}\" was fired. Sparks flew out and set alight: {}!": "« {} » a été allumé. Des étincelles ont jailli et mis le feu à : {} !",
+"the dry land around the camp": "la terre sèche autour du camp",
+"{} is on fire! Sparks from beside it lit the {}.": "{} : au feu ! Des étincelles venues d'à côté ont allumé la couverture ({}).",
+"The fire spread to what lies beside {}: {}.": "Le feu a gagné ce qui se trouve à côté de {} : {}."
 }
