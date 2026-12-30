@@ -6622,5 +6622,12 @@
 "\"{}\" was fired. Sparks flew out and set alight: {}!": "\"{}\" werd gestookt. Vonken vlogen eruit en zetten in brand: {}!",
 "the dry land around the camp": "het droge land rond het kamp",
 "{} is on fire! Sparks from beside it lit the {}.": "{} staat in brand! Vonken van ernaast staken de bedekking aan ({}).",
-"The fire spread to what lies beside {}: {}.": "Het vuur sloeg over op wat naast {} ligt: {}."
+"The fire spread to what lies beside {}: {}.": "Het vuur sloeg over op wat naast {} ligt: {}.",
+"Other people live in it.": "Er wonen andere mensen in.",
+"Nobody lives in it. Click to look inside.": "Er woont niemand in. Klik om binnen te kijken.",
+"Your people are on their way here.": "Je mensen zijn onderweg hierheen.",
+"Nobody lives in this cave. It would keep the whole band and everything they store dry, and a fire in it stays lit in the rain.": "Er woont niemand in deze grot. De hele groep en al hun voorraad zouden er droog zitten, en een vuur blijft er branden in de regen.",
+"Move into this cave": "In deze grot gaan wonen",
+"Look inside the cave": "In de grot kijken",
+"Your people move over, and carry the fire along on a burning branch.": "Je mensen verhuizen en nemen het vuur mee op een brandende tak."
 }

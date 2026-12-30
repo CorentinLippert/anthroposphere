@@ -6622,5 +6622,12 @@
 "\"{}\" was fired. Sparks flew out and set alight: {}!": "« {} » a été allumé. Des étincelles ont jailli et mis le feu à : {} !",
 "the dry land around the camp": "la terre sèche autour du camp",
 "{} is on fire! Sparks from beside it lit the {}.": "{} : au feu ! Des étincelles venues d'à côté ont allumé la couverture ({}).",
-"The fire spread to what lies beside {}: {}.": "Le feu a gagné ce qui se trouve à côté de {} : {}."
+"The fire spread to what lies beside {}: {}.": "Le feu a gagné ce qui se trouve à côté de {} : {}.",
+"Other people live in it.": "D’autres gens y vivent.",
+"Nobody lives in it. Click to look inside.": "Personne n’y vit. Cliquez pour regarder à l’intérieur.",
+"Your people are on their way here.": "Votre peuple est en route vers cette grotte.",
+"Nobody lives in this cave. It would keep the whole band and everything they store dry, and a fire in it stays lit in the rain.": "Personne ne vit dans cette grotte. Toute la bande et toutes ses réserves y seraient au sec, et un feu y reste allumé sous la pluie.",
+"Move into this cave": "S’installer dans cette grotte",
+"Look inside the cave": "Regarder dans la grotte",
+"Your people move over, and carry the fire along on a burning branch.": "Votre peuple se déplace et emporte le feu sur une branche enflammée."
 }

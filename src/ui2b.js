@@ -566,11 +566,11 @@ map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, 
 map.addEventListener('pointermove', e => {
   if (!R) return;
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > (drag.touch ? 12 : 4)) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
-  else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
+  else if (ui.tool !== 'inspect') { const t = spotAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') srcTipAt(e, -1); }); // a finger always leaves: what it tapped stays readable for a while
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) { const T = typeof treeAtScreen === 'function' && !(srcOf(R, t)) ? treeAtScreen(...mapXY(e)) : null; ui.tree = T && [T.i, T.s]; clickTile(t); } });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = spotAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) { const T = typeof treeAtScreen === 'function' && !(srcOf(R, t)) ? treeAtScreen(...mapXY(e)) : null; ui.tree = T && [T.i, T.s]; clickTile(t); } });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, ZOOM_MAX), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -691,7 +691,7 @@ function refreshTile() {
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && !o.trek) h += `<p>${o.met ? `<b>${esc(o.name)}</b> live here.` : '<b>Strangers</b> live here.'} ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
-  if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">${['', 'The waves have hollowed it out of the cliff.', 'The river has cut it into its bank.', 'It is a deep crack in the mountain.', 'Water has eaten it out of the pale rock.'][R.cave[i]]}</p>`;
+  if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">${CAVE_MADE[R.cave[i]]}</p>`;
   else if (R.lime && R.lime[i] && R.type[i] === 0) h += `<p class="note">The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.</p>`;
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;

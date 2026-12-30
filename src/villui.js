@@ -32,13 +32,13 @@ function villClick(e, t) {
   const an = aniAtScreen(mx, my); if (an) { openAnimal(an); return true; } if (wolfAtScreen(mx, my)) { openWolves(); return true; }
   const tr = tribeAtScreen(mx, my); if (tr) { openTribe(tr); return true; }
   const s = shelterAtScreen(mx, my); if (s) { openShelterCard(s); return true; }
-  const hp = heapAtScreen(mx, my), cv = !hp && caveAtScreen(mx, my); if (cv) { openCave(); return true; } if (hp && !hp.c) { openHeapMenu(hp, e); return true; } if (hp) { cacheTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
+  const hp = heapAtScreen(mx, my), cv = hp || ui.tool !== 'inspect' ? -1 : caveAtScreen(mx, my); if (cv >= 0 && !caveTaken(cv)) { openCave(cv); return true; } if (hp && !hp.c) { openHeapMenu(hp, e); return true; } if (hp) { cacheTip(hp); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   const pt = pitAtScreen(mx, my); if (pt) { pitTip(pt); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); return true; }
   return false;
 }
 // ---- right-click menu: what can be done with whatever is under the pointer
 function ctxClose() { const m = $('ctx'); if (m) m.classList.remove('on'); }
-map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; if (ui.hMove) return heapPickEnd(); const b = R.band, t = tileAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), hp = !q && heapAtScreen(mx, my); if (hp && !hp.c) return openHeapMenu(hp, e); const p = selPerson(), items = [];
+map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = performance.now(); if (!R || !R.band || R.band.gone || ui.place) return; if (ui.hMove) return heapPickEnd(); const b = R.band, t = spotAt(e), [mx, my] = mapXY(e), q = personAtScreen(mx, my), hp = !q && heapAtScreen(mx, my); if (hp && !hp.c) return openHeapMenu(hp, e); const p = selPerson(), items = [];
   const add = (label, fn, why) => items.push({ label, fn, why }), head = h => items.push({ head: h });
   if (q) { const nm = nameOf(R, q); head(nm);
     add(`Open ${nm}'s card`, () => selectVillager(q));
@@ -63,7 +63,8 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
     if (R.type[t] === 0 && !b.trek && dist(R, t, b.camp) <= 2.5) {
       for (const d of shDesigns(b).filter(d => shState(d) === 'yes')) { add(`Build ${d.name || 'the shelter ' + d.who + ' designed'}`, () => d.ext ? (toast(shStartBuild(R, b, d) || 'They start building.'), refreshPanels(true)) : startPlacing(d, ...(t === b.camp ? [] : [t % R.S + .5, ((t / R.S) | 0) + .5]))); }
       for (const s of (b.shelters || []).filter(s => sbTile(R, s.x, s.y) === t)) { add(`Look at ${sbName(s)}`, () => openShelterCard(s)); if (s.here && !s.isNew && !s.strip && (s.cond < .85 || Object.keys(s.down).length)) add(`Mend ${sbName(s)}`, () => toast(shMend(R, b, s) || 'They will mend it.')); if (s.here && !s.strip && !s.burn) add(s.isNew ? `Give up building ${sbName(s)}` : `Take down ${sbName(s)}`, () => { ui.tdAsk = s.uid; openShelterCard(s); const x = $('tdGo'); if (x) x.scrollIntoView({ block: 'nearest' }); }); } }
-    if (R.type[t] === 0 && t !== b.camp) add('Move camp here', () => askMove(t));
+    if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
+    if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
     if (R.type[t] === 0) add('Dig a pit here', () => { b.orders.push({ kind: 'dig', idx: t }); toast('Gatherers will dig here.'); }, (b.caps && b.caps.dig >= 15) ? '' : 'needs something that digs (15+)');
     if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });
     if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));

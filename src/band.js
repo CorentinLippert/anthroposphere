@@ -490,7 +490,7 @@ function moveCamp(R, b, i) {
   if (i === b.camp) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
   const asked = i; i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp) return 'They are already as close to the water as they can camp and stay dry.';
-  const from = b.camp, hadFire = b.fire.lit, carryFire = carriesFire(b);
+  const from = b.camp, hadFire = b.fire.lit, embers = carriesFire(b), carryFire = fireGoes(R, b, i);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
   wfLeave(R, b, from, hadFire);
@@ -503,7 +503,7 @@ function moveCamp(R, b, i) {
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
   trekStart(R, b, from, i);
   if (i !== asked) msg(R, 'That place is too close to the water. Your people will camp on the nearest dry ground.', 'info');
-  return carryFire ? 'Your people pack up and set off, carrying the embers.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
+  return carryFire ? embers ? 'Your people pack up and set off, carrying the embers.' : 'Your people move over, and carry the fire along on a burning branch.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
 }
 function harvestField(R, i) {
   const b = R.band; if (!b || !b.fields.includes(i)) { R.litC[i] += R.cropC[i]; R.litN[i] += R.cropN[i]; return; }
