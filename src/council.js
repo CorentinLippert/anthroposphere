@@ -14,6 +14,7 @@ function cTalk(b) { return b.cTalk && b.cTalk.met === b.metDay ? b.cTalk : null;
 // ---------------------------------------------------------------- topics laid by the fire
 function cTopics(R, b) {
   const out = [];
+  for (const t of (b.techs || []).slice()) tqGoneOn(R, b, t);
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
