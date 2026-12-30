@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '19b37dca70c6';
+const BUILD = '92e8d85073bb';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -3402,6 +3402,7 @@ const I18N = {"fr":{
 "Work on this one now": "Travailler à celui-ci maintenant",
 "Work out a new method": "Chercher une nouvelle méthode",
 "Work out how to make fire: try things together.": "Trouvez comment faire du feu : essayez des choses ensemble.",
+"On the way, {} found how to {}. That is a way of its own, and the council can talk it over.": "En chemin, {} a trouvé comment {}. C'est une méthode à part entière, et le conseil peut en parler.",
 "Worked out how to {}.": "A trouvé comment {}.",
 "Working together": "Travailler ensemble",
 "Works {} own area, {} m {}of camp.": "Travaille sa propre zone, à {} m {}du camp.",
@@ -9943,6 +9944,7 @@ const I18N = {"fr":{
 "Work on this one now": "Werk nu hieraan",
 "Work out a new method": "Een nieuwe methode zoeken",
 "Work out how to make fire: try things together.": "Zoek uit hoe je vuur maakt: probeer dingen samen uit.",
+"On the way, {} found how to {}. That is a way of its own, and the council can talk it over.": "Onderweg vond {} uit hoe je {}. Dat is een manier op zich, en de raad kan erover praten.",
 "Worked out how to {}.": "Kwam erachter hoe je {}.",
 "Working together": "Samenwerken",
 "Works {} own area, {} m {}of camp.": "Werkt in een eigen gebied, {} m {}van het kamp.",
@@ -20624,8 +20626,10 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
   const pieces = Object.values(inPlay).concat(Object.values(born)), prods = [];
   for (const p of pieces) { if (p.gone || (p.was && p.was === tqLook(p))) continue; const M = TQ_MAT[p.mat] || {}; // a made thing that was only used is no new thing
     if (M.stone && p.mat !== 'find' && p.mat !== 'pyrite' && p.shape !== 'whole' && p.edge >= .2) prods.push(p); else if (M.wood && (p.point >= .3 || p.hardened >= .3)) prods.push(p);
-    else if (['cord', 'mat', 'net', 'basket', 'tool'].includes(p.mat) || (p.mat === 'clay' && (p.shape === 'pot' || p.shape === 'tube' || p.fired) && !p.cracked) || (p.mat === 'bone' && (p.shape === 'splinter' ? p.point >= .5 : p.holes >= 2)) || (p.mat === 'resin' && p.molten && !p.flame) || (p.mat === 'hide' && (p.smoked >= .3 || p.sewn > 1 || p.tar)) || p.mat === 'tar' || p.mat === 'fat') prods.push(p); }
-  const last = p => p.holes >= 2 || p.shape === 'splinter' ? 1 : 0; prods.sort((x, y) => last(x) - last(y)); // the flute is what it was all for, not the flake that made its holes
+    else if (['cord', 'mat', 'net', 'basket', 'tool'].includes(p.mat) || (p.mat === 'clay' && (p.shape === 'pot' || p.shape === 'tube' || p.fired) && !p.cracked) || (p.mat === 'bone' && (p.shape === 'splinter' ? p.point >= .5 || p.holes : p.holes >= 2)) || (p.mat === 'resin' && p.molten && !p.flame) || (p.mat === 'hide' && (p.smoked >= .3 || p.sewn > 1 || p.tar)) || p.mat === 'tar' || p.mat === 'fat') prods.push(p); }
+  // the last thing that came to be is what it was all for: the needle, not the flake that made its hole; a stone is what it is from the blow that made it
+  const last = p => p.holes >= 2 || p.shape === 'splinter' ? 1 : 0, since = p => { let n = 0, was = null; log.forEach((r, i) => { const q = r.post[p.id], w = q ? tqProdName(q) : null; if (w !== was) { if (w) n = i; was = w; } }); return n; };
+  if (prods.length > 1) { const made = new Map(prods.map(p => [p, since(p)])); prods.sort((x, y) => last(x) - last(y) || ((TQ_MAT[x.mat] || {}).stone && (TQ_MAT[y.mat] || {}).stone ? 0 : made.get(x) - made.get(y))); }
   const fire = pieces.some(p => p.flame && !p.fromFire); // flame that was made, not taken from a fire that already burned
   return { log, pieces, prods, fire, uses, spent, signs: [...new Set([].concat(...log.map(r => r.sg)))], ok: fire || prods.length > 0 };
 }
@@ -20666,7 +20670,8 @@ function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 
   if (p.shape === 'half' || p.shape === 'chunk') return `Sharp ${S.toLowerCase()} chunk`; if (p.shape === 'pointed') return p.mat === 'pole' ? 'Pointed pole' : 'Pointed stick'; if (p.hardened >= .3) return 'Hardened stick'; return S; }
 const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
-function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? 'make ' + tqProdName(ideal.prods[ideal.prods.length - 1]).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?$/, 's') : 'a method'; }
+const tqLabelOf = p => 'make ' + tqProdName(p).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?$/, 's');
+function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? tqLabelOf(ideal.prods[ideal.prods.length - 1]) : 'a method'; }
 const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
@@ -20711,11 +20716,43 @@ function tqTry(R, b, t, pid) {
   const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
   const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
   const who = nameOf(R, p); out.made = tqApply(R, b, t, out, who);
-  if (out.ok) { if (!t.who) { t.who = who; t.day = R.day; t.name = tqLabel(b, t); TQ_NAMES['tq:' + t.id] = t.name; lifeLog(R, p, `Worked out how to ${t.name}.`); } giveSkill(p, key, Math.max(s + .04 * (1 - s), t.who === who && s < .55 ? .55 : 0)); }
+  const got = out.ok && tqGot(R, b, t, out, p);
+  if (got) { const n = tqLabel(b, t); if (!t.who || tqIdOf(t.name || n) !== tqIdOf(n)) { t.who = who; t.day = R.day; t.okN = t.tries = 0; t.name = n; lifeLog(R, p, `Worked out how to ${n}.`); } t.name = n; TQ_NAMES['tq:' + t.id] = n; } // it is called after what it makes now
+  if (out.ok) { giveSkill(p, key, Math.max(s + .04 * (1 - s), got && t.who === who && s < .55 ? .55 : 0)); }
   else giveSkill(p, key, Math.min(.5, s + .015));
   if (out.fire) giveSkill(p, 'fire', Math.max(skillOf(p, 'fire'), skillOf(p, key)));
-  t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; t.tried = JSON.parse(JSON.stringify(t.steps)); return out;
+  t.tries = (t.tries || 0) + 1; if (got) t.okN = (t.okN || 0) + 1; t.tried = JSON.parse(JSON.stringify(t.steps)); return out;
 }
+// ---------------------------------------------------------------- one invention, one method
+// Whoever strikes a flake on the way to a needle has found two things. Each becomes a method of its own, with its own talk at the council.
+const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
+const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')); // what sort of thing came out of a real try, however well it went
+const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
+const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat }, { ideal: true });
+// all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
+function tqOnTheWay(b, t) { const S = t.steps, end = tqRunOf(b, t, S), main = end.prods[end.prods.length - 1], out = new Map();
+  for (let k = 1; k <= S.length; k++) for (const p of (k === S.length ? end : tqRunOf(b, t, S.slice(0, k))).prods) { const id = tqIdOf(tqLabelOf(p)); if ((main && (p.id === main.id || id === tqIdOf(tqLabelOf(main)))) || out.has(id)) continue; out.set(id, { id, p, k, end: end.prods.some(q => q.id === p.id) }); }
+  return { main, fire: end.fire, list: [...out.values()] }; }
+// only the pictures and things that this one takes; null when it is a leftover of something else (the core that flakes came off)
+function tqJust(b, t, w) { const cl = x => JSON.parse(JSON.stringify(x)), want = .9 * tqWorth(w.p), ok = S => tqRunOf(b, t, S).prods.some(p => tqIdOf(tqLabelOf(p)) === w.id && tqWorth(p) >= want && (p.len || 0) >= .9 * (w.p.len || 0) && (p.mass || 0) >= .8 * (w.p.mass || 0)); let S = cl(t.steps.slice(0, w.k)); if (!ok(S)) return null;
+  const go = cut => { const N = cl(S); cut(N); const L = N.filter(s => s.objs.length || (s.g && s.g.length)); if (L.length && ok(L)) { S = L; return true; } return false; };
+  for (let i = S.length - 1; i >= 0; i--) go(N => N.splice(i, 1));
+  for (let i = S.length - 1; i >= 0; i--) { for (let j = ((S[i] || {}).g || []).length - 1; j >= 0; j--) go(N => N[i].g.splice(j, 1)); for (let j = ((S[i] || {}).objs || []).length - 1; j >= 0; j--) go(N => N[i].objs.splice(j, 1)); }
+  const L = tqRunOf(b, t, S), p = L.prods[L.prods.length - 1]; return !L.fire && p && tqIdOf(tqLabelOf(p)) === w.id ? S : null; }
+const tqHasWay = (b, t, id) => (b.techs || []).find(q => q !== t && q.who && q.name && tqIdOf(q.name) === id);
+function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
+// after a real try: did the thing itself come out, and what else was found on the way?
+function tqGot(R, b, t, out, p) { tqGoneOn(R, b, t); const W = tqOnTheWay(b, t), open = t.idea && SIGN_WAYS[t.idea] && !sgKnows(b, t.idea), who = nameOf(R, p), came = new Set(out.prods.map(tqSort));
+  const main = !open && (out.fire || (!W.fire && !!W.main && came.has(tqSort(W.main)))), L = W.list.slice(); if (open && W.main && !W.fire) L.push({ id: tqIdOf(tqLabelOf(W.main)), p: W.main, k: t.steps.length, end: true }); // an idea that is not finished yet: what came out so far stands on its own
+  for (const w of L) { if (tqWorth(w.p) < 15) continue; const yes = w.end ? came.has(tqSort(w.p)) : main, q = tqHasWay(b, t, w.id); if (q) { if (q.off === t.id && !tqAccepted(q)) { q.tries = (q.tries || 0) + 1; if (yes) q.okN = (q.okN || 0) + 1; } continue; }
+    if (!yes) continue; const S = tqJust(b, t, w); if (!S) continue; const n = tqOwnWay(R, b, t, w, S, { who, day: R.day, okN: 1, tries: 1 }); giveSkill(p, 'tq:' + n.id, .55); lifeLog(R, p, `Worked out how to ${n.name}.`); const x = `On the way, ${who} found how to ${n.name}. That is a way of its own, and the council can talk it over.`; msg(R, x, 'good'); (out.found = out.found || []).push(x); }
+  return main; }
+// a method that was proved for one thing and drawn on into another: the first keeps all it had, the new one still has to be done
+function tqGoneOn(R, b, t) { if (!t.who || !t.name || t.name === 'make fire' || !t.steps.length) return; const v = JSON.stringify(t.steps); if (t.onV === v) return; t.onV = v; const was = tqIdOf(t.name), W = tqOnTheWay(b, t);
+  if (W.fire || !W.main || tqIdOf(tqLabelOf(W.main)) === was) return; const w = W.list.find(w => w.id === was); if (!w) return;
+  if (!tqHasWay(b, t, was)) { const S = tqJust(b, t, w); if (!S) return; const n = tqOwnWay(R, b, t, w, S, { who: t.who, day: t.day, okN: t.okN || 0, tries: t.tries || 0, keep: t.keep || 0, first: t.first, sg: t.sg }); if (t.label) n.label = t.label; if (t.council) { n.council = t.council; n.councilV = t.councilV === JSON.stringify(t.tried) || t.council === 'yes' ? JSON.stringify(S) : t.councilV; n.councilDay = t.councilDay; }
+    for (const p of b.people) { const s = skillOf(p, 'tq:' + t.id); if (s > 0) giveSkill(p, 'tq:' + n.id, s); } }
+  for (const k of ['who', 'name', 'label', 'council', 'councilV', 'councilDay', 'first', 'sg']) delete t[k]; t.okN = t.tries = t.keep = 0; }
 // how many moments, from the first, are just as someone really tried them: only what came out of those is in the band's hands
 // what lies there when a method ends, laid out for the picture that comes next
 function tqCarry(out) { const l = out.log[out.log.length - 1]; return l ? l.end.filter(o => o.ref !== 'air' && !o.gone && !(l.post[o.ref] && l.post[o.ref].gone)).map(o => ({ ref: o.ref, x: Math.round(o.x), y: Math.round(o.y), a: +o.a.toFixed(3) })) : []; }
@@ -21216,6 +21253,7 @@ function cTalk(b) { return b.cTalk && b.cTalk.met === b.metDay ? b.cTalk : null;
 // ---------------------------------------------------------------- topics laid by the fire
 function cTopics(R, b) {
   const out = [];
+  for (const t of (b.techs || []).slice()) tqGoneOn(R, b, t);
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
