@@ -41,7 +41,7 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
 function shIconCv(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); shIcon(g, k, s / 2, s / 2, s / 28); return cv; }
 // ------------------------------------------------------------------ the whole screen
 function renderShelter() {
-  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); const J = shJudge(d, b.caps); S.J = J;
+  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); if (['draft', 'new'].includes(shState(d))) { const was = JSON.parse(JSON.stringify(d.parts)); if (shLean(d, b.caps)) shCarry(shParted(was, d.parts, b.caps), d.cov, d.base && d.base.cov); } const J = shJudge(d, b.caps); S.J = J;
   // designs
   const list = $('shList'); list.innerHTML = '';
   for (const x of shDesigns(b).filter(x => shState(x) !== 'aside' || x.id === d.id)) { const bt = document.createElement('button'); bt.className = 'tqm' + (x.id === d.id ? ' on' : ''); const cv = document.createElement('canvas'); shThumb(cv, x, 44); bt.appendChild(cv);

@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'e91da195f9ce';
+const BUILD = '9fe07e29ac83';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -5706,7 +5706,7 @@ const I18N = {"fr":{
 "Bring it to the council with the button at the bottom.": "Présentez-le au conseil avec le bouton du bas.",
 "Dry enough inside. Bring it to the council with the button at the bottom.": "L'intérieur est assez sec. Présentez-le au conseil avec le bouton du bas.",
 "Drag a light dot: every piece that ends there comes along.": "Glissez un point clair : toutes les pièces qui s'y rejoignent suivent.",
-"Drag along the ground, from one end of the bent sapling to the other.": "Glissez sur le sol, d'un bout de l'arceau à l'autre.",
+"Drag along the ground, from one end of the bent sapling to the other. Between the feet of two poles it leans against that side and makes a doorway.": "Glissez sur le sol, d'un bout de l'arceau à l'autre. Entre les pieds de deux perches, il s'appuie contre ce côté et forme une entrée.",
 "It cannot lie on the ground.": "Ce point ne peut pas toucher le sol.",
 "Join the tops of two posts: drag from one light dot to another.": "Reliez le haut de deux poteaux : glissez d'un point clair à l'autre.",
 "Press on one of the light dots and drag it.": "Posez le doigt sur un point clair et glissez-le.",
@@ -6274,7 +6274,7 @@ const I18N = {"fr":{
 "The rain still comes in: press Cover every side.": "La pluie entre encore : appuyez sur Couvrir tous les côtés.",
 "Nobody would sleep dry in it yet": "Personne n'y dormirait au sec pour l'instant",
 "It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.": "Ça tient, mais il n'y a pas encore de parois : c'est à vous de les poser. Appuyez sur « Couvrir », puis touchez chaque côté, ou continuez à construire.",
-"You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, so a doorway can stay open.": "C'est à vous de poser les parois : touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Chaque espace entre les perches se couvre séparément : une entrée peut donc rester ouverte.",
+"You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, and so is the opening under a bent sapling, so a doorway can stay open.": "C'est à vous de poser les parois : touchez un côté pour le couvrir, ou appuyez sur Couvrir tous les côtés. Chaque espace entre les perches se couvre séparément, et l'ouverture sous un arceau aussi : une entrée peut donc rester ouverte.",
 "Everything inside stays dry.": "Tout ce qui est à l'intérieur reste au sec.",
 "{} are away from camp.": "{} sont loin du camp.",
 "{} is away from camp.": "{} est loin du camp.",
@@ -12248,7 +12248,7 @@ const I18N = {"fr":{
 "Bring it to the council with the button at the bottom.": "Breng het naar de raad met de knop onderaan.",
 "Dry enough inside. Bring it to the council with the button at the bottom.": "Binnen is het droog genoeg. Breng het naar de raad met de knop onderaan.",
 "Drag a light dot: every piece that ends there comes along.": "Sleep een lichte stip: alle stukken die daar samenkomen gaan mee.",
-"Drag along the ground, from one end of the bent sapling to the other.": "Sleep over de grond, van het ene eind van de boog naar het andere.",
+"Drag along the ground, from one end of the bent sapling to the other. Between the feet of two poles it leans against that side and makes a doorway.": "Sleep over de grond, van het ene eind van de boog naar het andere. Tussen de voeten van twee palen leunt het tegen die kant en vormt het een ingang.",
 "It cannot lie on the ground.": "Dit punt kan niet op de grond liggen.",
 "Join the tops of two posts: drag from one light dot to another.": "Verbind de toppen van twee palen: sleep van de ene lichte stip naar de andere.",
 "Press on one of the light dots and drag it.": "Druk op een lichte stip en versleep die.",
@@ -12816,7 +12816,7 @@ const I18N = {"fr":{
 "The rain still comes in: press Cover every side.": "De regen komt nog binnen: druk op Alle kanten bedekken.",
 "Nobody would sleep dry in it yet": "Niemand zou er al droog in slapen",
 "It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.": "Het staat, maar er zijn nog geen wanden: die breng je zelf aan. Druk op “Bedekken” en tik op elke kant, of bouw verder.",
-"You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, so a doorway can stay open.": "Je brengt de wanden zelf aan: tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Elk vlak tussen de palen bedek je apart, dus een ingang kan open blijven.",
+"You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, and so is the opening under a bent sapling, so a doorway can stay open.": "Je brengt de wanden zelf aan: tik op een kant om die te bedekken, of druk op Alle kanten bedekken. Elk vlak tussen de palen bedek je apart, en de opening onder een boog ook, dus een ingang kan open blijven.",
 "Everything inside stays dry.": "Alles binnen blijft droog.",
 "{} are away from camp.": "{} zijn weg van het kamp.",
 "{} is away from camp.": "{} is weg van het kamp.",
@@ -21459,7 +21459,8 @@ const C_NEED_SAY = {
 // Shelters, designed on the workbench from real parts and judged by simple physics.
 // A design is a list of parts laid out on the ground (metres, x east, y south, z up):
 //   pole/log {x,y,tx,ty}: base and where the top leans to; its length sets how high the top is. With ap [x,y,z] it reaches just that point (cut: sawn off there)
-//   hoop {x,y,x2,y2}: a sapling bent over and planted at both ends
+//   hoop {x,y,x2,y2}: a sapling bent over and planted at both ends. With lean it lies in a side of the building, as a doorway (shLean in areas.js):
+//     how far it leans over for every metre up, to the left of the way from its first end to its second (0: upright)
 //   ridge {a:[x,y,z], b:[x,y,z], m}: a pole or log from one support to another, or to the ground: a beam, a rafter, an upper post
 //   tie {x,y,z}: lashing where tops meet
 // Covers are laid on the faces the frame makes, in layers: d.cov[faceKey] = ['hide', 'grass', ...].
@@ -21481,7 +21482,7 @@ function shTop(p) { // where a pole's top rests: the point it was leaned against
 }
 function shTip(p) { if (p.cut) return shTop(p); const t = shTop(p), r = shD3([p.x, p.y, 0], t) || 1, L = SH_LEN[p.k] || 2.4; return t[2] < .05 ? t : [p.x + (t[0] - p.x) * L / r, p.y + (t[1] - p.y) * L / r, t[2] * L / r]; } // poles stick out past where they meet
 function shHoopH(p) { const s = Math.hypot(p.x2 - p.x, p.y2 - p.y); return Math.min(s * .55, 1.5); }
-function shHoopPt(p, f) { const h = shHoopH(p); return [p.x + (p.x2 - p.x) * f, p.y + (p.y2 - p.y) * f, h * Math.sin(Math.PI * f)]; }
+function shHoopPt(p, f) { const h = shHoopH(p) * Math.sin(Math.PI * f), x = p.x2 - p.x, y = p.y2 - p.y, l = p.lean ? Math.hypot(x, y) || 1 : 1, z = p.lean ? h / Math.hypot(1, p.lean) : h, o = (p.lean || 0) * z / l; return [p.x + x * f - y * o, p.y + y * f + x * o, z]; }
 const shD3 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
 function shSegDist(p, a, b) { const ab = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], L2 = ab[0] ** 2 + ab[1] ** 2 + ab[2] ** 2 || 1, t = clamp(((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1] + (p[2] - a[2]) * ab[2]) / L2, 0, 1); return [shD3(p, [a[0] + ab[0] * t, a[1] + ab[1] * t, a[2] + ab[2] * t]), t]; }
 function shHull(pts) { // convex hull (x,y), counter-clockwise
@@ -21542,17 +21543,18 @@ function shFrame(d, caps, whole) { // whole: without dividing the sides into are
   const hs = hoops.filter(h => stand.get(h)), hdir = h => Math.atan2(h.y2 - h.y, h.x2 - h.x), hmid = h => [(h.x + h.x2) / 2, (h.y + h.y2) / 2];
   for (let i = 0; i < hs.length; i++) for (let j = i + 1; j < hs.length; j++) { const a = hs[i], b = hs[j]; let da = Math.abs(hdir(a) - hdir(b)) % Math.PI; da = Math.min(da, Math.PI - da);
     const ma = hmid(a), mb = hmid(b); if (da > .5 || Math.hypot(ma[0] - mb[0], ma[1] - mb[1]) > 1.5) continue;
+    if (a.lean != null && b.lean != null && (a.lean || b.lean || Math.abs((mb[0] - ma[0]) * (a.y2 - a.y) - (mb[1] - ma[1]) * (a.x2 - a.x)) < .3 * Math.hypot(a.x2 - a.x, a.y2 - a.y))) continue; // two doorways, each in a wall, make no tunnel; a doorway and a bent sapling in front of it do
     if (hs.some(c => c !== a && c !== b && (() => { const mc = hmid(c), t = ((mc[0] - ma[0]) * (mb[0] - ma[0]) + (mc[1] - ma[1]) * (mb[1] - ma[1])) / ((mb[0] - ma[0]) ** 2 + (mb[1] - ma[1]) ** 2 || 1); return t > .05 && t < .95 && Math.abs(hdir(c) - hdir(a)) % Math.PI < .5; })())) continue; // only next neighbours
     const flip = Math.cos(hdir(a) - hdir(b)) < 0, B = f => shHoopPt(b, flip ? 1 - f : f);
     for (let s = 0; s < 4; s++) { const f0 = s / 4, f1 = (s + 1) / 4; faces.push({ key: 'h' + Math.min(a.id, b.id) + '-' + Math.max(a.id, b.id) + ':' + s, pts: [shHoopPt(a, f0), shHoopPt(a, f1), B(f1), B(f0)] }); } }
-  shSplit(faces, air); if (!whole) shAreas(faces, segs.filter(s => up.has(s)));
+  shSplit(faces, air); if (!whole) shAreas(faces, segs.filter(s => up.has(s)), hoops.filter(h => stand.get(h) && h.lean != null));
   for (const f of faces) { if (f.cell) { const p = f.pts, n = arNormal(p); f.slope = Math.acos(Math.min(1, Math.abs(n[2]) / (arLen(n) || 1))); f.proj = shArea(p.map(q => [q[0], q[1]])); f.bases = p.map((q, i) => [q, p[(i + 1) % p.length]]).filter(e => e[0][2] < .2 && e[1][2] < .2); f.base = []; f.hmax = Math.max(...p.map(q => q[2])); continue; }
     const p = f.pts, u = [p[1][0] - p[0][0], p[1][1] - p[0][1], p[1][2] - p[0][2]], v = [p[p.length - 1][0] - p[0][0], p[p.length - 1][1] - p[0][1], p[p.length - 1][2] - p[0][2]];
     let n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; const nl = Math.hypot(...n) || 1; n = n.map(x => x / nl);
     f.area = p.length === 4 ? nl / 2 + shTri(p[1], p[2], p[3]) : nl / 2; f.slope = Math.acos(Math.min(1, Math.abs(n[2]))); // 0 flat, π/2 a wall
     f.proj = shArea(p.map(q => [q[0], q[1]])); f.base = p.filter(q => q[2] < .2).map(q => [q[0], q[1]]);
     f.mid = [0, 1, 2].map(k => p.reduce((a, q) => a + q[k], 0) / p.length); f.hmax = Math.max(...p.map(q => q[2])); }
-  for (const f of faces) f.over = faces.filter(g => g !== f && g.mid[2] > f.mid[2] + .15 && f.slope < 1.2 && g.proj > .1 && f.proj > .1 && shInside([f.mid[0], f.mid[1]], shHull(g.pts))); // a ceiling: what lies under another roof
+  for (const f of faces) f.over = faces.filter(g => g !== f && !(g.cell && (f.cell ? f.root === g.root : f.key[0] === 'h')) && g.mid[2] > f.mid[2] + .15 && f.slope < 1.2 && g.proj > .1 && f.proj > .1 && shInside([f.mid[0], f.mid[1]], shHull(g.pts))); // a ceiling: what lies under another roof
   return { stand, why, faces, cl, top };
 }
 const shTri = (a, b, c) => { const u = [0, 1, 2].map(k => b[k] - a[k]), v = [0, 1, 2].map(k => c[k] - a[k]); return Math.hypot(u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]) / 2; };
@@ -21573,7 +21575,7 @@ function shTight(layers, slope) { let s = 0; for (const m of layers || []) s += 
 const SH_LAYERS = 5; // the most layers one side takes: enough for thatch on a nearly flat roof
 // covering a side goes on until it keeps the rain out, however many layers that takes; on a side that is tight already it adds one more, for warmth. Gives the layers laid
 function shLay(L, m, slope, more) { let n = 0; const net = coverOf(m).kind === 'net'; while (L.length < SH_LAYERS && !(net && (n || !L.length)) && (shTight(L, slope) < .999 || net || (more && !n))) { L.push(m); n++; if (more && shTight(L, slope) >= .999) break; } return n; }
-function shWrap(d, faces, m) { const open = faces.filter(f => !f.over.length), done = open.every(f => shTight(d.cov[f.key], f.slope) >= .999); let n = 0; for (const f of open) n += shLay(d.cov[f.key] || (d.cov[f.key] = []), m, f.slope, done); return n; }
+function shWrap(d, faces, m) { const open = faces.filter(f => !f.over.length && !f.door), /* the opening under a bent sapling stays the way in */ done = open.every(f => shTight(d.cov[f.key], f.slope) >= .999); let n = 0; for (const f of open) n += shLay(d.cov[f.key] || (d.cov[f.key] = []), m, f.slope, done); return n; }
 function shJudge(d, caps, site) { // d.fc: how whole each covered face still is (1 when new); site: the ground it stands on
   const F = shFrame(d, caps), standing = d.parts.filter(p => p.k !== 'tie' && F.stand.get(p)), frameN = d.parts.filter(p => p.k !== 'tie').length;
   const pts = []; for (const p of standing) { if (p.k === 'hoop') pts.push([p.x, p.y], [p.x2, p.y2]); else if (p.k === 'ridge') { for (const e of [p.a, p.b]) if (e[2] < .25) pts.push([e[0], e[1]]); } else pts.push([p.x, p.y]); }
@@ -21625,23 +21627,35 @@ const arSub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], arDot = (a, b) 
 function arNormal(p) { const n = [0, 0, 0]; p.forEach((a, i) => { const b = p[(i + 1) % p.length]; n[0] += (a[1] - b[1]) * (a[2] + b[2]); n[1] += (a[2] - b[2]) * (a[0] + b[0]); n[2] += (a[0] - b[0]) * (a[1] + b[1]); }); return n.map(v => v / 2); } // its length is the area
 function arPlane(pts) { const N = arNormal(pts), area = arLen(N) || 1e-9, n = N.map(v => v / area), c = [0, 1, 2].map(k => pts.reduce((a, q) => a + q[k], 0) / pts.length); let up = [-n[0] * n[2], -n[1] * n[2], 1 - n[2] * n[2]];
   if (arLen(up) < .2) { const e = arSub(pts[pts.length - 1], pts[0]), d = arDot(e, n); up = e.map((v, k) => v - n[k] * d); } const l = arLen(up) || 1; up = up.map(v => v / l); const side = [up[1] * n[2] - up[2] * n[1], up[2] * n[0] - up[0] * n[2], up[0] * n[1] - up[1] * n[0]];
-  return { n, c, area, to: q => { const d = arSub(q, c); return [arDot(d, side), arDot(d, up), arDot(d, n)]; }, from: q => c.map((v, k) => v + side[k] * q[0] + up[k] * q[1]) }; }
+  return { n, c, area, up, to: q => { const d = arSub(q, c); return [arDot(d, side), arDot(d, up), arDot(d, n)]; }, from: q => c.map((v, k) => v + side[k] * q[0] + up[k] * q[1]) }; }
 const arTurn = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), arSize = P => P.reduce((s, a, i) => { const b = P[(i + 1) % P.length]; return s + a[0] * b[1] - b[0] * a[1]; }, 0) / 2;
 function arFoot(q, a, b) { const x = b[0] - a[0], y = b[1] - a[1], t = clamp(((q[0] - a[0]) * x + (q[1] - a[1]) * y) / (x * x + y * y || 1), 0, 1), at = [a[0] + x * t, a[1] + y * t]; return { t, at, d: Math.hypot(q[0] - at[0], q[1] - at[1]) }; } // the nearest point on a line
 const arHas = (P, q) => { let c = false; P.forEach((a, i) => { const b = P[(i + 1) % P.length]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; }); return c; };
 const arRim = (P, q) => Math.min(...P.map((a, i) => arFoot(q, a, P[(i + 1) % P.length]).d));
 // does face g lie in the plane of pl, and does it hold the point q
 const arFlat = (pl, g) => { const o = g.pl || arPlane(g.pts); return Math.abs(arDot(o.n, pl.n)) > .95 && Math.abs(pl.to(o.c)[2]) < AR.flat; };
+// a bent sapling that lies in the side, as a row of short lines. Its feet go to the corner or the edge they stand by; where it would come out past the side it follows the edge
+function arBends(pl, P, hoops) { const out = [], rim = q => { let b = null; P.forEach((p, i) => { const f = arFoot(q, p, P[(i + 1) % P.length]); if (!b || f.d < b.d) b = f; }); return b; };
+  for (const h of hoops) { const Q = Array.from({ length: 11 }, (_, k) => pl.to(shHoopPt(h, k / 10))); if (Q.some(q => Math.abs(q[2]) > AR.flat)) continue; const ends = [Q[0], Q[10]].map(q => rim(q)); if (ends.some(e => e.d > AR.snap)) continue;
+    const L = Q.map((q, k) => { const r = rim(q), c = k % 10 ? null : P.find(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < AR.near); return c ? c.slice() : k % 10 === 0 || r.d < .05 || !arHas(P, q) ? r.at : [q[0], q[1]]; });
+    for (let k = 1; k < L.length; k++) if (Math.hypot(L[k][0] - L[k - 1][0], L[k][1] - L[k - 1][1]) > .03) out.push([L[k - 1], L[k], h.id]); else L[k] = L[k - 1]; }
+  return out; }
+// a bent sapling set along the foot of a side leans against it and becomes a doorway in it: its feet go onto the foot of that side. Says whether anything changed
+function shLean(d, caps) { const own = d.parts.filter(p => p.k === 'hoop' && !(d.base && d.base.parts.includes(p.id))); if (!own.length) return false; const F = shFrame(d, caps, true).faces.filter(f => f.key[0] !== 'h'), was = JSON.stringify(own), r2 = v => Math.round(v * 100) / 100;
+  for (const p of own) { let best = null; for (const f of F) f.pts.forEach((a, i) => { const b = f.pts[(i + 1) % f.pts.length]; if (a[2] > .2 || b[2] > .2) return; const e = [[p.x, p.y], [p.x2, p.y2]].map(q => arFoot(q, a, b)), s = e[0].d + e[1].d; if (e.some(q => q.d > AR.near) || Math.hypot(e[0].at[0] - e[1].at[0], e[0].at[1] - e[1].at[1]) < .5 || (best && best.s <= s)) return; const u = arPlane(f.pts).up; if (u[2] > .4) best = { s, a, b, e, u }; });
+    if (!best) { delete p.lean; continue; } const [q, r] = best.e.map(({ at }) => [best.a, best.b].find(c => Math.hypot(c[0] - at[0], c[1] - at[1]) < AR.near) || at); [p.x, p.y, p.x2, p.y2] = [q[0], q[1], r[0], r[1]].map(r2);
+    const x = p.x2 - p.x, y = p.y2 - p.y, l = Math.hypot(x, y) || 1; p.lean = Math.round((best.u[1] * x - best.u[0] * y) / l / best.u[2] * 1000) / 1000 || 0; }
+  return JSON.stringify(own) !== was; }
 // the pieces as lines [a, b, id] on the side P (going round to the left), without what only runs along its edge
-function arLines(pl, P, segs) { const out = [], on = (q, l) => arFoot(q, l[0], l[1]).d < AR.near;
+function arLines(pl, P, segs, bends) { const out = [], on = (q, l) => arFoot(q, l[0], l[1]).d < AR.near;
   for (const s of segs) { const a = pl.to(s.lo), b = pl.to(s.hi); let t0 = 0, t1 = 1; const cut = (f, g) => { if (f < 0 && g < 0) t1 = -1; else if (f < 0) t0 = Math.max(t0, f / (f - g)); else if (g < 0) t1 = Math.min(t1, f / (f - g)); };
     cut(AR.flat - a[2], AR.flat - b[2]); cut(AR.flat + a[2], AR.flat + b[2]); P.forEach((p, i) => { const q = P[(i + 1) % P.length], l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; cut(arTurn(p, q, a) / l + AR.snap, arTurn(p, q, b) / l + AR.snap); });
     if (t1 <= t0 || Math.hypot(b[0] - a[0], b[1] - a[1]) * (t1 - t0) < .25) continue; let L = [t0, t1].map(t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
     L = L.map(q => { const c = P.find(p => Math.hypot(p[0] - q[0], p[1] - q[1]) < AR.flat); if (c) return c.slice(); let best = null; P.forEach((p, i) => { const f = arFoot(q, p, P[(i + 1) % P.length]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; }); return best ? best.at : q; });
     const probe = [L[0], arMix(L[0], L[1], .5), L[1]]; if (P.some((p, i) => probe.every(q => on(q, [p, P[(i + 1) % P.length]]))) || out.some(o => probe.every(q => on(q, o)))) continue;
     for (let i = out.length - 1; i >= 0; i--) if ([out[i][0], arMix(out[i][0], out[i][1], .5), out[i][1]].every(q => on(q, L))) out.splice(i, 1); out.push([...L, s.p.id]); }
-  for (const l of out) for (const e of [0, 1]) { const q = l[e]; if (arRim(P, q) < 1e-6) continue; let best = null; for (const o of out) if (o !== l) { for (const c of [o[0], o[1]]) { const d = Math.hypot(c[0] - q[0], c[1] - q[1]); if (d < AR.flat && (!best || d - .1 < best.d)) best = { at: c.slice(), d: d - .1 }; } const f = arFoot(q, o[0], o[1]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; } if (best) l[e] = best.at; } // an end that rests on another piece
-  return out; }
+  for (const l of out) for (const e of [0, 1]) { const q = l[e]; if (arRim(P, q) < 1e-6) continue; let best = null; for (const o of out.concat(bends)) if (o !== l) { for (const c of [o[0], o[1]]) { const d = Math.hypot(c[0] - q[0], c[1] - q[1]); if (d < AR.flat && (!best || d - .1 < best.d)) best = { at: c.slice(), d: d - .1 }; } const f = arFoot(q, o[0], o[1]); if (f.d < AR.snap && (!best || f.d < best.d)) best = f; } if (best) l[e] = best.at; } // an end that rests on another piece
+  return out.concat(bends); }
 // the areas the lines close in: [{ P: corners going round to the left, by: ids of the pieces around it }]
 function arWalk(P, lines) {
   const V = [], E = new Map(), vert = q => { let i = V.findIndex(v => Math.hypot(v[0] - q[0], v[1] - q[1]) < .04); if (i < 0) { i = V.length; V.push(q.slice()); E.set(i, new Map()); } return i; };
@@ -21662,14 +21676,19 @@ function arParts(P, deep = 0) { const n = P.length, i = deep > 12 ? -1 : P.findI
     if (hit) { best = hit; break; } } if (!best) return [P];
   const A = [], B = [best.at]; for (let k = i; ; k = (k + 1) % n) { A.push(P[k]); if (k === best.k) break; } A.push(best.at); for (let k = (best.k + 1) % n; ; k = (k + 1) % n) { B.push(P[k]); if (k === i) break; }
   const tidy = Q => Q.filter((q, k) => { const p = Q[(k + Q.length - 1) % Q.length]; return Math.hypot(p[0] - q[0], p[1] - q[1]) > 1e-6; }); return [A, B].map(tidy).filter(Q => Q.length > 2 && arSize(Q) > 1e-4).flatMap(Q => arParts(Q, deep + 1)); }
+// the bays in the edge of an area (a round doorway), each drawn a little out past where it opens
+function arBays(P) { const H = shHull(P), i0 = P.findIndex(q => H.some(h => Math.hypot(h[0] - q[0], h[1] - q[1]) < 1e-6)), n = P.length, out = []; if (i0 < 0) return out; let run = [P[i0]];
+  for (let k = 1; k <= n; k++) { const q = P[(i0 + k) % n]; run.push(q); if (!H.some(h => Math.hypot(h[0] - q[0], h[1] - q[1]) < 1e-6)) continue; if (run.length > 2 && Math.abs(arSize(run)) > .01) { const a = run[0], x = q[0] - a[0], y = q[1] - a[1], l = Math.hypot(x, y) || 1, o = [y / l * .5, -x / l * .5]; out.push([...run, [q[0] + o[0], q[1] + o[1]], [a[0] + o[0], a[1] + o[1]]]); } run = [q]; }
+  return out; }
+const arHullOf = f => { const pl = arPlane(f.pts), H = shHull(f.pts.map(q => pl.to(q))); return f.pts.filter(q => { const e = pl.to(q); return H.some(h => Math.hypot(h[0] - e[0], h[1] - e[1]) < 1e-6); }); }; // its outline without the bays
 function arCentre(P) { const s = arSize(P) || 1e-9; let x = 0, y = 0; P.forEach((a, i) => { const b = P[(i + 1) % P.length], c = a[0] * b[1] - b[0] * a[1]; x += (a[0] + b[0]) * c; y += (a[1] + b[1]) * c; }); return [x / 6 / s, y / 6 / s]; }
-// divide all sides. segs: the pieces that stand, [{ p, lo, hi }]
-function shAreas(faces, segs) {
+// divide all sides. segs: the pieces that stand, [{ p, lo, hi }]; hoops: the bent saplings that lie in a side
+function shAreas(faces, segs, hoops = []) { const bent = new Set(hoops.map(h => h.id));
   for (const f of faces.slice().sort((a, b) => arLen(arNormal(b.pts)) - arLen(arNormal(a.pts)))) { if (f.key[0] === 'h' || !faces.includes(f)) continue; const pl = arPlane(f.pts), C = f.pts.map(q => pl.to(q).slice(0, 2)), P = arSize(C) < 0 ? C.slice().reverse() : C; if (P.length < 3 || arSize(P) < .1) continue;
-    const lines = arLines(pl, P, segs); if (!lines.length) continue; const cells = arWalk(P, lines); if (cells.length < 2) continue;
+    const lines = arLines(pl, P, segs, arBends(pl, P, hoops)); if (!lines.length) continue; const cells = arWalk(P, lines); if (cells.length < 2) continue;
     const solid = q => { const i = C.findIndex(c => Math.hypot(c[0] - q[0], c[1] - q[1]) < .05); if (i >= 0) return f.pts[i].slice(); for (let k = 0; k < C.length; k++) { const e = arFoot(q, C[k], C[(k + 1) % C.length]); if (e.d < .01) return arMix(f.pts[k], f.pts[(k + 1) % C.length], e.t); } return pl.from(q); };
     const made = cells.map(({ P: Q, by }) => { const low = Q.map((q, i) => [q[1] + Q[(i + 1) % Q.length][1], i]).sort((a, b) => a[0] - b[0])[0][1], R = Q.slice(low).concat(Q.slice(0, low)), parts = arParts(R); let m = arCentre(R); if (parts.length > 1 && !arHas(R, m)) m = arCentre(parts.slice().sort((a, b) => arSize(b) - arSize(a))[0]);
-      return { by, cell: true, under: f.key, root: f.root || f.key, pts: R.map(solid), parts: parts.length > 1 ? parts.map(p => p.map(solid)) : null, mid: pl.from(m), area: arSize(R), top: Math.max(...f.pts.map(q => q[2])) }; }).sort((a, b) => a.mid[2] - b.mid[2] || b.area - a.area || a.mid[0] - b.mid[0] || a.mid[1] - b.mid[1]);
+      return { by, cell: true, door: parts.length === 1 && by.length === 1 && bent.has(by[0]), holes: parts.length > 1 && by.some(i => bent.has(i)) ? arBays(R).map(b => b.map(pl.from)) : null, under: f.key, root: f.root || f.key, pts: R.map(solid), parts: parts.length > 1 ? parts.map(p => p.map(solid)) : null, mid: pl.from(m), area: arSize(R), top: Math.max(...f.pts.map(q => q[2])) }; }).sort((a, b) => (a.by.concat(b.by).some(i => bent.has(i)) && Math.abs(a.mid[2] - b.mid[2]) < .01 && Math.abs(a.area - b.area) < .01 ? a.by.join() < b.by.join() ? -1 : 1 : 0) /* two doorways alike keep their names when the building is turned */ || a.mid[2] - b.mid[2] || b.area - a.area || a.mid[0] - b.mid[0] || a.mid[1] - b.mid[1]);
     const names = new Set(); made.forEach((c, i) => { let k = i ? f.key + '.' + c.by.slice(0, 5).join('.') : f.key; for (let n = 2; names.has(k); n++) k = f.key + '.' + c.by.slice(0, 5).join('.') + '-' + n; names.add(k); c.key = k; });
     for (let i = faces.length - 1; i >= 0; i--) { const g = faces[i]; if (g === f) { faces.splice(i, 1); continue; } if (g.cell || g.key[0] === 'h' || !arFlat(pl, g)) continue; if (g.pts.every(q => { const e = pl.to(q); return arHas(P, e) || arRim(P, e) < AR.flat; })) faces.splice(i, 1); } // the same ground found a second time, as the wall under a bar
     faces.push(...made); } }
@@ -28340,7 +28359,7 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
 function shIconCv(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); shIcon(g, k, s / 2, s / 2, s / 28); return cv; }
 // ------------------------------------------------------------------ the whole screen
 function renderShelter() {
-  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); const J = shJudge(d, b.caps); S.J = J;
+  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); if (['draft', 'new'].includes(shState(d))) { const was = JSON.parse(JSON.stringify(d.parts)); if (shLean(d, b.caps)) shCarry(shParted(was, d.parts, b.caps), d.cov, d.base && d.base.cov); } const J = shJudge(d, b.caps); S.J = J;
   // designs
   const list = $('shList'); list.innerHTML = '';
   for (const x of shDesigns(b).filter(x => shState(x) !== 'aside' || x.id === d.id)) { const bt = document.createElement('button'); bt.className = 'tqm' + (x.id === d.id ? ' on' : ''); const cv = document.createElement('canvas'); shThumb(cv, x, 44); bt.appendChild(cv);
@@ -28539,6 +28558,9 @@ function cvSide(f, mid) { const p = f.pts, L = p.length - 1; let n = [0, 0, 0]; 
   const c = [0, 1, 2].map(k => p.reduce((a, q) => a + q[k], 0) / p.length), out = cvAdd(c, mid, -1); if (Math.abs(n[2]) > .3 ? n[2] < 0 : n[0] * out[0] + n[1] * out[1] < 0) n = n.map(v => -v); // the outside
   let up = cvAdd([0, 0, 1], n, -n[2]); up = Math.hypot(...up) < .2 ? cvUnit(cvAdd(p[L], p[0], -1)) : cvUnit(up); const s = p.map(q => cvDot(q, up)), side = cvCross(up, n), lo = Math.min(...s), hi = Math.max(...s);
   const at = h => { h = clamp(h, lo + 1e-3, hi - 1e-3); let a = null, b = null, xa = 1e9, xb = -1e9; for (let i = 0; i <= L; i++) { const j = (i + 1) % (L + 1); if ((s[i] - h) * (s[j] - h) > 0 || s[i] === s[j]) continue; const q = cvLerp(p[i], p[j], (h - s[i]) / (s[j] - s[i])), x = cvDot(q, side); if (x < xa) { xa = x; a = q; } if (x > xb) { xb = x; b = q; } } return a ? [a, b, xb - xa] : [p[0], p[0], 0]; };
+  if (f.key && f.key[0] === 'h' && p.length === 4) { // between two bent saplings, which may differ in height and lean: the rows run from the one to the other and climb along both
+    let [a0, a1, b1, b0] = p; if (a0[2] + b0[2] > a1[2] + b1[2]) [a0, a1, b1, b0] = [a1, a0, b0, b1]; const u = cvUnit(cvAdd(cvLerp(a1, b1, .5), cvLerp(a0, b0, .5), -1)); let w = cvUnit(cvAdd(cvLerp(b0, b1, .5), cvLerp(a0, a1, .5), -1)); if (cvDot(w, cvCross(u, n)) < 0) { w = w.map(v => -v); [a0, a1, b1, b0] = [b0, b1, a1, a0]; }
+    const l0 = cvDot(cvLerp(a0, b0, .5), u), len = shD3(cvLerp(a0, b0, .5), cvLerp(a1, b1, .5)); return { n, up: u, side: w, lo: l0, hi: l0 + len, at: h => { const t = clamp((h - l0) / (len || 1), 0, 1), q = cvLerp(a0, a1, t), r = cvLerp(b0, b1, t); return [q, r, shD3(q, r)]; }, c, zlo: Math.min(...p.map(q => q[2])) }; }
   return { n, up, side, lo, hi, at, c, zlo: Math.min(...p.map(q => q[2])) }; }
 // a roof hangs over the wall below it, so it is drawn after that wall. near(q): how near a point is
 const cvDepth = (f, near) => { const d = near(f.mid); if (f.slope > 1.35 || Math.min(...f.pts.map(q => q[2])) < .35) return d; const lo = f.pts.slice().sort((a, b) => a[2] - b[2]); return Math.max(d, near(cvLerp(lo[0], lo[1], .5)) + .01); };
@@ -28548,6 +28570,7 @@ const cvLv = b => clamp(Math.round(b * (CVR.lv.length - 1)), 0, CVR.lv.length - 
 function cvStamp(g, P, top, tip, side, w, im, K) { const a = P(top), b = P(tip), e = P(cvAdd(top, side, 1)); let ex = e[0] - a[0], ey = e[1] - a[1]; if (ex < 0) { ex = -ex; ey = -ey; } g.save(); g.transform(ex * w, ey * w, b[0] - a[0], b[1] - a[1], a[0], a[1]); g.drawImage(im, -.5, 0, 1, 1); g.restore(); }
 // lay one side. o: {eye, held 0..1, grow 0..1, seed, mid}
 function cvLay(g, P, f, L, o) {
+  if (f.holes) { const all = Object.assign({}, f, { pts: arHullOf(f), parts: null, holes: null }); g.save(); for (const h of f.holes) { g.beginPath(); g.rect(-1e4, -1e4, 2e4, 2e4); h.forEach((q, i) => { const a = P(q); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); }); g.closePath(); g.clip('evenodd'); } const b = cvLay(g, P, all, L, o); g.restore(); return b; } // round a bent sapling the rows run on as if it were not there, and the opening is cut out
   if (f.parts) { const Q = f.parts.map(pts => Object.assign({}, f, { pts, parts: null })), low = q => Math.min(...q.pts.map(v => v[2])); let b = false; for (const q of Q.sort((x, y) => low(x) - low(y))) b = cvLay(g, P, q, L, o); return b; } // a wall round a door is covered in parts, the upper ones hang over the lower
   const m = L.filter(x => (MADE.cov[x] || {}).kind !== 'net').pop(), S = cvSide(f, o.mid), back = cvDot(S.n, o.eye) < 0, ring = () => { g.beginPath(); f.pts.forEach((q, i) => { const a = P(q); i ? g.lineTo(a[0], a[1]) : g.moveTo(a[0], a[1]); }); g.closePath(); };
   if (m) { const kind = cvKind(m), K = CV_KIND[kind], held = o.held == null ? 1 : o.held, grow = o.grow == null ? 1 : o.grow, thick = (back ? -.3 : 1) * K.thick * (1 + .25 * L.length), light = cvLight(S.n, back), eave = S.zlo > .35 && f.slope < 1.35 ? (K.clip ? .08 : .24) : K.clip ? .04 : .11, len = S.hi - S.lo, rows = Math.max(1, Math.ceil((len - .06) / K.row)), seed = o.seed | 0; g.save();
@@ -28568,7 +28591,7 @@ function cvLay(g, P, f, L, o) {
   if (L.some(x => (MADE.cov[x] || {}).kind === 'net')) madeNet(g, f.pts.map(q => P(cvAdd(q, S.n, back ? 0 : .1))), true); return back; }
 // ---- where sides meet at the top: a bound crown on a cone, a thick roll along a ridge. Returns [{at, d, draw}]
 function cvTops(faces, covOf, o) { const out = [], tips = [], edges = [], soft = m => ['grass', 'reed', 'stick'].includes(cvKind(m)), same = (a, b) => shD3(a, b) < .14;
-  for (const f of faces) { const L = covOf(f), m = L && L.filter(x => (MADE.cov[x] || {}).kind !== 'net').pop(); if (!m) continue; const p = f.pts, hi = Math.max(...p.map(q => q[2])), T = p.filter(q => q[2] > hi - .06); if (hi < .7 || (f.cell && hi < f.top - .06)) continue;
+  for (const f of faces) { const L = covOf(f), m = L && L.filter(x => (MADE.cov[x] || {}).kind !== 'net').pop(); if (!m) continue; const p = f.pts, hi = Math.max(...p.map(q => q[2])), arch = f.key && f.key[0] === 'h' && { 1: [p[1], p[2]], 2: [p[0], p[3]] }[f.key.split(':')[1]], T = arch || p.filter(q => q[2] > hi - .06); /* along the top of a tunnel, also when it slopes */ if ((hi < .7 && !arch) || (f.cell && hi < f.top - .06)) continue;
     if (T.length === 1) { let t = tips.find(t => same(t.at, T[0])); if (!t) tips.push(t = { at: T[0], n: 0, m, F: [] }); t.n++; t.F.push(f); } else if (T.length === 2 && f.slope < 1.4) { let e = edges.find(e => (same(e.a, T[0]) && same(e.b, T[1])) || (same(e.a, T[1]) && same(e.b, T[0]))); if (!e) edges.push(e = { a: T[0], b: T[1], m, F: [] }); e.F.push(f); } }
   for (const t of tips) { if (t.n < 3 || edges.some(e => same(e.a, t.at) || same(e.b, t.at))) continue; out.push({ at: t.at, F: t.F, draw: (g, P) => { const N = 11, u = Math.abs(P(cvAdd(t.at, [0, 0, 1], 1))[1] - P(t.at)[1]) || 1, A = [];
       if (soft(t.m)) { for (let k = 0; k < N; k++) { const a = k / N * 6.283, d = [Math.cos(a), Math.sin(a), 0]; A.push([cvDot(d, o.eye), d, k]); } A.sort((x, y) => x[0] - y[0]); // a last skirt of bundles all round
@@ -28765,7 +28788,7 @@ function shTopInput() {
     if (Math.hypot(px - D.px, py - D.py) > 8) D.far = true; if (!D.far) return;
     if (D.kind === 'turn') { if (S.view) { S.view = ''; for (const bt of $('shTabs').children) bt.classList.remove('on'); } S.rot -= (px - D.x) / 110; S.pitch = clamp(S.pitch + (py - D.y) / 150, .06, SV_TOP); D.x = px; D.y = py; return drawShTop(); }
     D.x = px; D.y = py;
-    if (D.kind === 'move') { const to = svMoveTo(F, D.a, px, py), o = JSON.parse(D.was); d.parts = o.parts; const why = to && svMove(d, D.a, to); if (!to || why) { d.parts = JSON.parse(D.last || D.was).parts; D.why = why || ''; } else { D.last = JSON.stringify({ parts: d.parts }); D.why = ''; D.at = to; } S.J = shJudge(d, R.band.caps); }
+    if (D.kind === 'move') { const to = svMoveTo(F, D.a, px, py), o = JSON.parse(D.was); d.parts = o.parts; const why = to && svMove(d, D.a, to); if (!to || why) { d.parts = JSON.parse(D.last || D.was).parts; D.why = why || ''; } else { D.last = JSON.stringify({ parts: d.parts }); D.why = ''; D.at = to; shLean(d, R.band.caps); } S.J = shJudge(d, R.band.caps); }
     else if (D.kind === 'piece') D.aim = svAim(d, S, F, D.a, px, py);
     else if (D.kind === 'lean') D.aim = svLean(S, D.a, svGround(F, px, py));
     else if (D.kind === 'hoop') { const q = svGround(F, px, py); if (q) D.aim = { a: D.a, b: q }; }
@@ -28800,10 +28823,10 @@ function svTap(d, S, F, px, py, D, done, put) { const G = svGround(F, px, py);
 // one line that says what to do next
 function shNextTip(b, d, J, S) { const W = d.parts.filter(p => p.k !== 'tie'), posts = W.filter(p => p.ap && Math.hypot(p.ap[0] - p.x, p.ap[1] - p.y) < .1), cov = Object.values(d.cov || {}).some(L => L.length), st = shState(d);
   if (S.mode === 'part') return { room: 'Drag on the ground from corner to corner to set a room.', wall: 'Drag along the ground to set a wall.', roof: 'Tap a bright top to put a roof on it.', floor: 'Tap a bright top to put another floor on it.', porch: 'Press on a bright beam and drag outwards for a porch.', side: 'Press on a bright beam and drag outwards for a side room.' }[S.part];
-  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return (d.fits || []).length ? 'What lies inside decides what the building is. Tap the floor to put more in.' : 'Empty, it is a house. Pick a thing below and tap the floor to put it inside.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other.';
+  if (S.mode === 'erase') return 'Tap a part or a layer to take it away.'; if (S.mode === 'move') return 'Drag a light dot: every piece that ends there comes along.'; if (S.mode === 'fit') return (d.fits || []).length ? 'What lies inside decides what the building is. Tap the floor to put more in.' : 'Empty, it is a house. Pick a thing below and tap the floor to put it inside.'; if (S.mode === 'tie') return 'Tap a joint to lash it: it then holds better in a storm.'; if (S.mode === 'hoop') return 'Drag along the ground, from one end of the bent sapling to the other. Between the feet of two poles it leans against that side and makes a doorway.';
   if (!W.length) return 'Tap the ground to set a post. Drag beside it to turn the picture.';
   if (S.mode === 'cover' && cov && J.rain < .6 && st !== 'yes' && J.F.faces.every(f => f.over.length || ((d.cov || {})[f.key] || []).length)) return 'The rain still comes in: press Cover every side.';
-  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, so a doorway can stay open.' : 'There is no side to cover yet: join two posts with a beam first.';
+  if (S.mode === 'cover') return J.F.faces.length ? cov && J.rain >= .6 && st !== 'yes' ? 'Dry enough inside. Bring it to the council with the button at the bottom.' : 'You put the walls on: tap a side to cover it, or press Cover every side. Every area between poles is covered by itself, and so is the opening under a bent sapling, so a doorway can stay open.' : 'There is no side to cover yet: join two posts with a beam first.';
   if (!J.stands) return 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.';
   if (!J.F.faces.length) return posts.length > 1 ? 'Join the tops of two posts: drag from one light dot to another.' : 'Set a second post, or drag from the top of the first to the ground.';
   if (!cov) return 'It stands, but it has no walls yet: you put them on. Press Cover, then tap each side, or build on.';
@@ -28820,7 +28843,7 @@ const smRedos = d => SM.redo.get(d) || [];
 function shUndo(d) { if (!d || !(d.hist || []).length) return; const L = smRedos(d); L.push(smState(d)); SM.redo.set(d, L); svUndo(d); renderShelter(); }
 function shRedo(d) { const L = d ? smRedos(d) : []; if (!L.length) return; (d.hist = d.hist || []).push(smState(d)); d.hist.push(L.pop()); svUndo(d); renderShelter(); }
 // after a change: covers follow the areas they lay on
-function shChanged(d, was) { was = was || (d.hist && d.hist.length && JSON.parse(d.hist[d.hist.length - 1]).parts); if (was) shCarry(shParted(was, d.parts, R.band.caps), d.cov, d.base && d.base.cov); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); }
+function shChanged(d, was) { was = was || (d.hist && d.hist.length && JSON.parse(d.hist[d.hist.length - 1]).parts); shLean(d, R.band.caps); if (was) shCarry(shParted(was, d.parts, R.band.caps), d.cov, d.base && d.base.cov); if (!d.who) d.who = shMaker(R.band); if (typeof clackSound === 'function') clackSound(); }
 // ---- what lies under the point: { p } a piece, { f } an area, { i } a thing on the floor, or {} the ground
 function smAt(d, S, F, px, py) { const G = svGround(F, px, py), i = !G ? -1 : (d.fits || []).findIndex(f => Math.hypot(f.x - G[0], f.y - G[1]) < .35), f0 = shCurFaces().length ? svFaceAt(F, px, py) : null, f = f0 && shInPoly([px, py], f0.pts.map(F.P)) ? f0 : null, thick = f && (d.cov[f.key] || []).length > 0, open = ['pole', 'log', 'part', 'move', 'tie', 'hoop'].includes(S.mode);
   if (i >= 0 && (S.mode === 'fit' || !thick)) return { i }; if (S.mode === 'cover' && f) return { f };
@@ -29069,12 +29092,12 @@ const PF_KIND = 'anthroposphere-buildings', PF_STORE = 'anthro.plans', PF_MAX = 
 const pfRaw = () => { try { const d = JSON.parse(localStorage.getItem(PF_STORE)); return d && Array.isArray(d.items) ? d.items : []; } catch (e) { return []; } };
 const pfKeep = items => { try { localStorage.setItem(PF_STORE, JSON.stringify({ version: 1, items })); return true; } catch (e) { toast('The browser could not keep the building: its storage is full or switched off.'); return false; } };
 function pfPack(d, name) { const cov = {}, L = Object.keys(d.cov || {}).filter(k => d.cov[k].length); for (const k of L) cov[k] = d.cov[k].map(m => SH_COVER[m] ? m : 'made:' + coverOf(m).kind);
-  const ids = new Set(d.parts.map(p => p.id)); return { name, split: 2, parts: d.parts.map(p => { const q = {}; for (const k of ['id', 'k', 'm', 'x', 'y', 'z', 'x2', 'y2', 'tx', 'ty', 'ap', 'a', 'b', 'cut']) if (p[k] != null) q[k] = p[k]; return q; }), cov, nid: Math.max(d.nid || 0, ...ids), fits: (d.fits || []).map(x => { const F = fitOf(x.f), q = { f: x.f, x: x.x, y: x.y }; if (F && F.spec) Object.assign(q, { f: 'pit', name: F.name, spec: F.spec }); return q; }) }; }
+  const ids = new Set(d.parts.map(p => p.id)); return { name, split: 2, parts: d.parts.map(p => { const q = {}; for (const k of ['id', 'k', 'm', 'x', 'y', 'z', 'x2', 'y2', 'lean', 'tx', 'ty', 'ap', 'a', 'b', 'cut']) if (p[k] != null) q[k] = p[k]; return q; }), cov, nid: Math.max(d.nid || 0, ...ids), fits: (d.fits || []).map(x => { const F = fitOf(x.f), q = { f: x.f, x: x.x, y: x.y }; if (F && F.spec) Object.assign(q, { f: 'pit', name: F.name, spec: F.spec }); return q; }) }; }
 // one building rebuilt from what was read, or null
 function pfPlan(o) {
   if (!o || !Array.isArray(o.parts) || !o.parts.length || o.parts.length > PF_MAX.parts) return null; const parts = [], ids = new Set(), at = v => mfNum(v, -6, 6), pt = v => Array.isArray(v) && v.length === 3 && v.every(q => at(q) !== null) ? v.map(at) : null;
   for (const p of o.parts) { if (!p || !Number.isInteger(p.id) || p.id < 0 || p.id > 1e6 || ids.has(p.id)) return null; const q = { id: p.id, k: p.k }, num = L => L.every(k => (q[k] = at(p[k])) !== null); ids.add(p.id);
-    if (p.k === 'ridge') { if (!(q.a = pt(p.a)) || !(q.b = pt(p.b))) return null; q.m = p.m === 'log' ? 'log' : 'pole'; } else if (p.k === 'hoop') { if (!num(['x', 'y', 'x2', 'y2'])) return null; } else if (p.k === 'tie') { if (!num(['x', 'y', 'z'])) return null; }
+    if (p.k === 'ridge') { if (!(q.a = pt(p.a)) || !(q.b = pt(p.b))) return null; q.m = p.m === 'log' ? 'log' : 'pole'; } else if (p.k === 'hoop') { if (!num(['x', 'y', 'x2', 'y2']) || (p.lean != null && !num(['lean']))) return null; } else if (p.k === 'tie') { if (!num(['x', 'y', 'z'])) return null; }
     else if (p.k === 'pole' || p.k === 'log') { if (!num(['x', 'y', 'tx', 'ty'])) return null; if (p.ap && !(q.ap = pt(p.ap))) return null; if (p.cut) q.cut = true; } else return null; parts.push(q); }
   const cov = {}, keys = Object.keys(o.cov || {}); if (keys.length > PF_MAX.covers) return null;
   for (const k of keys) { const L = o.cov[k]; if (!/^[a-z][\w:.,+-]{0,60}$/.test(k) || !Array.isArray(L) || L.length > SH_LAYERS || !L.every(m => Object.prototype.hasOwnProperty.call(SH_COVER, m) || ['made:mat', 'made:hide', 'made:net'].includes(m))) return null; cov[k] = L.slice(); }
