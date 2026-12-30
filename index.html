@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'c096aaeb2ed8';
+const BUILD = '55f6be69f8ec';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -21409,7 +21409,7 @@ const tsKnows = (p, f) => skillOf(p, 'f:' + f) >= SKILL_MIN;
 // does this person leave it alone? Because they know what it does, or because everyone was told to
 function tsAvoid(b, p, f) { const e = b.finds[f]; return !!e && (!!e.shun || (!!FINDS[f].poison && e.known && (!p || tsKnows(p, f)))); }
 // how many of the foragers know a good thing when they see it
-function tsShare(b, f) { const L = workersOf(b, 'forage'); return L.length ? L.filter(p => tsKnows(p, f)).length / L.length : 0; }
+function tsShare(b, f) { const L = workersOf(b, 'forage').filter(Boolean); /* workersOf gives null for a place that nobody fills */ return L.length ? L.filter(p => tsKnows(p, f)).length / L.length : 0; }
 function tsCan(R, b, f, w, p) { const e = b.finds[f];
   if (!e || !TASTE[f] || !tsWays(f).includes(w)) return 'Nobody can do it.'; if (e.known) return 'They know it already.'; if (tsRun(b, f)) return 'Wait and see how this one ends first.';
   if (w === 'watch' && findNear(R, b.camp, f)[0] < 0) return 'None of it grows or lies near the camp now.';
