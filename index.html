@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '7aae676140ad';
+const BUILD = '753243e76003';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -18748,7 +18748,7 @@ function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seas
   if (s.planted && R.day - s.planted < 300) return 'planted by the band, still young';
   if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
   if (!K.food && !K.max) return 'plenty';
-  if (K.food && !s.planted && tiredOf(R)[s.idx] > .5) return f > .4 ? 'thin, picked too often' : 'worn out, it needs a year or two of rest';
+  if (K.food && !s.planted && tiredOf(R)[s.idx] > .35) return f > .4 ? 'thin, picked too often' : 'worn out, it needs a year or two of rest';
   if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
   return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
 }
@@ -22463,7 +22463,7 @@ const ROAM = { rad: 6, low: 3.5, empty: 1.2 }; // rad: how far foragers go; low,
 // back slower and thinner every year, until people leave it alone for a year or two. What the band planted is tended and
 // does not tire. So a camp can last for years only where people plant, fish, store and keep animals.
 // TIRED.gain: how much one full picking tires a patch; heal: share that recovers each tick; bite: how much of the regrowth a worn-out patch loses; game: how far the animals keep away
-const TIRED = { gain: .14, heal: .0016, bite: .9, game: .6, warn: .35, glean: .4 };
+const TIRED = { gain: .14, heal: .0016, bite: .9, game: 1.2, warn: .16, glean: .4 };
 const tiredOf = R => R.tired && R.tired.length === R.N ? R.tired : (R.tired = new Float32Array(R.N));
 function tirePatch(R, i, part) { const s = srcOf(R, i); if (s && s.planted) return; const W = tiredOf(R); W[i] = Math.min(1, W[i] + part * TIRED.gain); }
 function regrowPatches(R) { const g = REGROW[seasonOf(R)], W = tiredOf(R); for (let i = 0; i < R.N; i++) { if (R.picked[i] > 0) R.picked[i] *= 1 - g * (1 - TIRED.bite * W[i]); if (W[i] > 0) W[i] *= 1 - TIRED.heal; } }

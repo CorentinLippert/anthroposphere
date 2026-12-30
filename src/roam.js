@@ -10,7 +10,7 @@ const ROAM = { rad: 6, low: 3.5, empty: 1.2 }; // rad: how far foragers go; low,
 // back slower and thinner every year, until people leave it alone for a year or two. What the band planted is tended and
 // does not tire. So a camp can last for years only where people plant, fish, store and keep animals.
 // TIRED.gain: how much one full picking tires a patch; heal: share that recovers each tick; bite: how much of the regrowth a worn-out patch loses; game: how far the animals keep away
-const TIRED = { gain: .14, heal: .0016, bite: .9, game: .6, warn: .35, glean: .4 };
+const TIRED = { gain: .14, heal: .0016, bite: .9, game: 1.2, warn: .16, glean: .4 };
 const tiredOf = R => R.tired && R.tired.length === R.N ? R.tired : (R.tired = new Float32Array(R.N));
 function tirePatch(R, i, part) { const s = srcOf(R, i); if (s && s.planted) return; const W = tiredOf(R); W[i] = Math.min(1, W[i] + part * TIRED.gain); }
 function regrowPatches(R) { const g = REGROW[seasonOf(R)], W = tiredOf(R); for (let i = 0; i < R.N; i++) { if (R.picked[i] > 0) R.picked[i] *= 1 - g * (1 - TIRED.bite * W[i]); if (W[i] > 0) W[i] *= 1 - TIRED.heal; } }
