@@ -181,6 +181,7 @@ function tqFresh(ref, ideal, dice, b) { const k = tqBase(ref), M0 = tqMadePiece(
 const TQ_FRIC = (a, b) => { const w = m => TQ_MAT[m] && TQ_MAT[m].wood || m === 'bark', s = m => (TQ_MAT[m] && TQ_MAT[m].stone) || m === 'slab'; return w(a) && w(b) ? 1 : (w(a) || w(b)) && (s(a) || s(b)) ? .45 : s(a) && s(b) ? .3 : .2; };
 // thin dry things that take a flame over from a glow lying beside them
 const tqThin = m => m === 'grass' || m === 'bark' || m === 'birchbark';
+const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => tqSAT(tqRot(D.shape, D.a, D.x + ox, D.y + oy), P)); // it touches P, or nearly
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
@@ -325,13 +326,15 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
           return da < .4 && off < 14 && da2 > 0 && da2 - h < 34 && Math.abs(al - da2) < h + 60; });
         const pa = pipe ? pipe.a || 0 : 0, side = pipe ? Math.abs((cx - pipe.x) * Math.sin(pa) - (cy - pipe.y) * Math.cos(pa)) : side0; // out of a pipe the breath goes where the pipe points
         if (L < 25 || al < -10 || al > L + (pipe ? 150 : 60) || side > 44) continue; const fa = Math.round(4 + Math.min(24, 20 * Math.max(0, al) / L));
-        r.ev.push({ f: fa, k: 'flare', x: cx, y: cy - 6, s: pipe ? 1.6 : 1 }); r.res = pipe ? 'jet' : 'flare'; sign('draft'); if (pipe) sign('blowpipe'); }
-      for (const C of solid) { if (!C.p.ember) continue; const P = polyOf(C), c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]), along = (c[0] - B.x) * ux + (c[1] - B.y) * uy, side = Math.abs((c[0] - B.x) * uy - (c[1] - B.y) * ux);
+        r.ev.push({ f: fa, k: 'flare', x: cx, y: cy - 6, s: pipe ? 1.6 : 1, burns: C.p.mat === 'fire' ? 1 : 0 }); r.res = pipe ? 'jet' : 'flare'; sign('draft'); if (pipe) sign('blowpipe'); }
+      for (const C of solid.filter(C => C.p.ember)) { const P = polyOf(C), c = P.reduce((s, q) => [s[0] + q[0] / P.length, s[1] + q[1] / P.length], [0, 0]), along = (c[0] - B.x) * ux + (c[1] - B.y) * uy, side = Math.abs((c[0] - B.x) * uy - (c[1] - B.y) * ux);
         if (along < -10 || along > L + 60 || side > 34) continue;
         const fa = Math.round(2 + Math.min(26, 20 * Math.max(0, along) / (L || 1))), caught = r.ev.filter(e => e.k === 'ember' && e.on === C.p.id).map(e => e.f); if (caught.length && Math.min(...caught) > fa) continue; // the breath went by before it caught
         if (L > 140) { C.p.ember = 0; C.p.heat = 0; r.res = 'out'; r.ev.push({ f: fa, k: 'heat', on: C.p.id, h: 0 }); continue; }
         C.p.heat = Math.min(3, (C.p.heat || 1) + (L < 40 ? .4 : .9) * (ctx.wet ? .6 : 1)); r.ev.push({ f: fa, k: 'heat', on: C.p.id, h: C.p.heat });
-        const tin = (TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder && C.p.mat !== 'fungus') ? C : solid.find(D => D !== C && tqThin(D.p.mat) && [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => tqSAT(tqRot(D.shape, D.a, D.x + ox, D.y + oy), P)));
+        // blown on, a glow creeps into the tinder that touches it: the mushroom that lies on a glowing stick glows too, and the next breath can wake it
+        for (const D of solid) { if (D === C || D.p.ember || D.p.flame || D.p.wet > .3 || !(D.p.mat === 'fungus' || tqThin(D.p.mat)) || !tqNear(D, P)) continue; D.p.ember = 1; D.p.heat = Math.max(D.p.heat || 0, 1.2); r.ev.push({ f: fa + 3, k: 'ember', on: D.p.id }, { f: fa + 3, k: 'heat', on: D.p.id, h: D.p.heat }); }
+        const tin = (TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder && C.p.mat !== 'fungus') ? C : solid.find(D => D !== C && tqThin(D.p.mat) && tqNear(D, P));
         if (!tin || C.p.heat < 2) { r.res = r.res === 'flame' ? 'flame' : 'glow'; continue; }
         if (dice() < (.5 + .45 * sk) * (TQ_MAT[tin.p.mat].light || TQ_MAT[tin.p.mat].tinder) / .7) { tin.p.flame = 1; C.p.burnt = 1; r.res = 'flame'; r.ev.push({ f: fa + 4, k: 'flame', on: tin.p.id }); } else r.res = r.res === 'flame' ? 'flame' : 'glow'; } }
     // ---- the slow part of the moment: what the hands do with soft things, and what fire and water do while time passes
