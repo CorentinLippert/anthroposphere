@@ -273,7 +273,6 @@ function tqPanel(cv, t, i, r, view) {
       if ((e.k === 'grit' || e.k === 'shave') && q < 16) for (let k = 0; k < 8; k++) { g.fillStyle = e.k === 'shave' ? '#d8b884' : '#c2bcae'; g.fillRect(e.x + (hash2(k, 5, 9) - .5) * 4 * q, e.y + q * q * .3 * hash2(k, 6, 9), 2.5, 2.5); }
       if ((e.k === 'smoke' || e.k === 'ember') && e.x != null) for (let k = 0; k < 3; k++) { g.strokeStyle = `rgba(200,196,186,${.6 * Math.max(0, 1 - q / 30)})`; g.lineWidth = 3; g.beginPath(); g.moveTo(e.x + k * 5, e.y); g.bezierCurveTo(e.x - 8 + k * 5, e.y - q, e.x + 8 + k * 5, e.y - q * 1.5, e.x + k * 5, e.y - q * 2.2); g.stroke(); }
       if (e.k === 'puff' && q < 26) for (let k = 0; k < 5; k++) { const z = ((q / 26) + k / 5) % 1; g.fillStyle = `rgba(230,236,240,${.45 * (1 - z)})`; g.beginPath(); g.arc(e.x + e.dx * z * 1.3, e.y + e.dy * z * 1.3 + Math.sin(k + z * 6) * 4, 3 + z * 6, 0, 7); g.fill(); } } }
-  if (!frame && !after) for (const [x, y] of idOpenGap(st)) idGap(g, x, y, 24);
   if (cam) g.setTransform(dpr, 0, 0, dpr, 0, 0);
   if (st.dur > 1 && !frame) tqHourglass(g, 18, TQ_PH - 18, .8, st.dur);
   if (r && r.res && (after || !frame) && view && view.badge) { g.fillStyle = 'rgba(20,26,22,.75)'; g.beginPath(); g.arc(TQ_PW - 22, 22, 17, 0, 7); g.fill(); if (!vsBadge(g, r, TQ_PW - 22, 22, 26) && !gmBadge(g, r, TQ_PW - 22, 22, 26)) tqResIcon(g, r.res, TQ_PW - 22, 22, .9); }
@@ -346,10 +345,10 @@ function tqSketchArrow(g, x, y, dx, dy, ink, w, col) { const L = Math.hypot(dx, 
   tqScratch(g, [[x, y], [x + dx * .5 + uy * 2, y + dy * .5 - ux * 2], [x + dx, y + dy]], ink, w, false, col, 7);
   tqScratch(g, [[x + dx - ux * h - uy * h * .7, y + dy - uy * h + ux * h * .7], [x + dx, y + dy], [x + dx - ux * h + uy * h * .7, y + dy - uy * h - ux * h * .7]], ink, w, false, col, 8); }
 // one moment of the method, drawn small: the things where they start, and the motions on them
-function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i], gaps = idOpenGap(st); if (!st.objs.length) { if (gaps.length) return idGap(g, cx, cy, 15, ink.dark); tqScratch(g, [[cx - 14, cy], [cx + 14, cy]], ink, 1.5, false, null, i); return; }
+function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i]; if (!st.objs.length) { tqScratch(g, [[cx - 14, cy], [cx + 14, cy]], ink, 1.5, false, null, i); return; }
   let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9; const grow = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
   for (const o of st.objs) { grow(o.x - 30, o.y - (o.hold ? 48 : 24)); grow(o.x + 30, o.y + 18); if (o.mv) grow(o.x + o.mv.dx, o.y + o.mv.dy); if (o.pr) grow(o.x + o.pr.dx * .6, o.y + o.pr.dy * .6); }
-  for (const gs of st.g || []) for (const q of gs.pts) grow(q[0], q[1]); for (const q of gaps) { grow(q[0] - 24, q[1] - 24); grow(q[0] + 24, q[1] + 20); }
+  for (const gs of st.g || []) for (const q of gs.pts) grow(q[0], q[1]);
   const s = Math.min(TQ_VW / (x1 - x0), TQ_VH / (y1 - y0), .85), mx = (x0 + x1) / 2, my = (y0 + y1) / 2, X = x => cx + (x - mx) * s, Y = y => cy + (y - my) * s;
   const ground = TQ_GY - 4; if (ground < y1 + 10) tqScratch(g, [[X(x0) - 4, Y(ground) + 4], [X(x1) + 4, Y(ground) + 4]], ink, 1, false, ink.dark, i + 40);
   st.objs.forEach((o, k) => { const p = (r && r.pre[o.ref]) || tqFresh(o.ref, true, () => .5); tqSketchThing(g, p, X(o.x), Y(o.y), o.a || 0, s, ink, i * 10 + k); if (o.hold && o.ref !== 'air') tqHand(g, X(o.x) + 3, Y(o.y) - 22 * s - 6, .7, ink.dark); });
@@ -357,7 +356,6 @@ function tqVignette(g, t, i, r, cx, cy, ink) { const st = t.steps[i], gaps = idO
     if (o.pr) { const f = tqForce('press', Math.hypot(o.pr.dx, o.pr.dy) * .6); tqSketchArrow(g, X(o.x), Y(o.y), o.pr.dx * .6 * s, o.pr.dy * .6 * s, ink, 2.5 + f.lvl * 1.4, ink.dark); }
     if (o.tn) { g.strokeStyle = ink.dark; g.lineWidth = 1.8; for (let j = 0; j < Math.min(3, Math.ceil(Math.abs(o.tn))); j++) { g.beginPath(); g.ellipse(X(o.x), Y(o.y), 12 + j * 4, 4 + j * 1.2, 0, .4, 5.9, o.tn < 0); g.stroke(); } } });
   (st.g || []).forEach((gs, k) => tqScratch(g, gs.pts.filter((_, j) => j % 2 === 0 || j === gs.pts.length - 1).map(([x, y]) => [X(x), Y(y)]), ink, 1.4, false, ink.dark, 60 + k));
-  for (const q of gaps) idGap(g, X(q[0]), Y(q[1]), Math.max(9, 22 * s), ink.dark);
   if (st.dur > 1) { g.save(); g.globalAlpha = ink.a; tqScratch(g, [[cx + TQ_VW / 2 - 14, cy + TQ_VH / 2 - 18], [cx + TQ_VW / 2 - 4, cy + TQ_VH / 2 - 18], [cx + TQ_VW / 2 - 14, cy + TQ_VH / 2 - 4], [cx + TQ_VW / 2 - 4, cy + TQ_VH / 2 - 4]], ink, 1.4, true, ink.dark, 70); g.restore(); } }
 function tqDrawing(cv, t, out, hi, seen) { seen = seen || tqSeen(t); const dpr = devicePixelRatio || 1; if (cv.width !== TQ_DW * dpr) { cv.width = TQ_DW * dpr; cv.height = TQ_DH * dpr; } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const b = R.band, surf = tqSurface(t), ink = tqInk(surf, tqFade(R, b, t)); tqSurfaceBg(g, surf);
@@ -454,13 +452,13 @@ function renderTech() {
     cv.addEventListener('dragover', e => { e.preventDefault(); card.classList.add('drop'); }); cv.addEventListener('dragleave', () => card.classList.remove('drop'));
     Q.dropAt = (k, cx, cy) => { if (far || !k || !tqCanAdd(b, t, k)) return; const p = at({ clientX: cx, clientY: cy }), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); }; Q.dropCv = cv;
     cv.addEventListener('drop', e => { e.preventDefault(); card.classList.remove('drop'); if (far) return; const k = e.dataTransfer.getData('text/plain'); if (!k || !tqCanAdd(b, t, k)) return; const p = at(e), o = { ref: tqNewRef(t, i, k), x: p.x, y: Math.min(p.y, TQ_GY - 4), a: 0 }; st.objs.push(o); if (k !== 'air') tqPut(t, i, preR, o); Q.sel = i; tqEdited(t); });
-    if (phone) $('tqHold').prepend(card); else strip.appendChild(card); });
+    idTalk(b, card); if (phone) $('tqHold').prepend(card); else strip.appendChild(card); });
   const add = document.createElement('button'); add.className = 'tqadd'; add.textContent = '+'; add.title = 'what comes next: it starts where the last one ended'; add.disabled = far; add.onclick = () => { const v = JSON.stringify(t.steps);
     const go = () => { if (tqCur(R.band) !== t || JSON.stringify(t.steps) !== v) return; t.steps.push({ objs: tqCarry(ideal) }); Q.sel = t.steps.length - 1; tqEdited(t); };
     if (ideal.log.some(r => r.born.length) && !tqAllSeenBefore(seen, t.steps.length)) tqPlay(t, ideal, null, go); else go(); }; /* what comes off is watched first, then it lies ready in the next picture */ if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
   // the heaps, things that came off in earlier pictures, and a puff of air
   const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach((r, i) => { if (tqAllSeenBefore(seen, i + 1)) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once it has been watched, or really done
-  for (const k of tqShelf(b, t).concat(outs.map(p => p.id))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
+  for (const k of outs.map(p => p.id).concat(tqShelf(b, t))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'arm') { g.translate(21, 21); g.scale(.3, .42); tqBody(g, { mat: 'arm', id: 'arm', shape: 'whole', mass: 99 }, 0, 0, 0); el.appendChild(c); el.title = 'somebody who is hurt holds out an arm'; }
     else if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); el.appendChild(c);
       el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : k === 'fire' ? 'the camp fire: put things in it or hold them over it' : k === 'water' ? 'water: things put in it soak' : `made in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k.startsWith('o:')) el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
@@ -526,7 +524,7 @@ function tqSame(t, v) { let a = []; try { a = JSON.parse(v || '[]'); } catch (e)
 function tqSeen(t) { const m = tqSame(t, t.seenV), S = new Set((t.seenS || []).filter(i => i < m)); for (let i = tqTriedN(t) - 1; i >= 0; i--) S.add(i); return S; }
 function tqMarkSeen(t, i) { const v = JSON.stringify(t.steps); if (t.seenV !== v) { const m = tqSame(t, t.seenV); t.seenS = (t.seenS || []).filter(k => k < m); t.seenV = v; } if (!t.seenS.includes(i)) t.seenS.push(i); }
 const tqAllSeenBefore = (seen, i) => { for (let k = 0; k < i; k++) if (!seen.has(k)) return false; return true; };
-function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; renderTech(); }
+function tqEdited(t) { t.touch = tqDay(R); ui.tq.run = null; ui.tq.idea = null; /* the balloon makes room */ renderTech(); }
 // play the strip (or one picture): every frame of the scene, with sparks, chips, smoke and flame
 function tqPlay(t, out, only, done) { if (tqAnim) tqAnim.stop = 1; const cv = document.querySelector('#tq .tqp > canvas'), cvD = ui.tq.cvD; if (!cv) return; const A = tqAnim = { stop: 0 }; let i = only != null ? only : 0, f = 0, last = 0, clacked = {};
   const END = TQ_N + 30, close = TQ_SMALL.matches, cam = Object.assign({}, TQ_FULL); let look = null; if (cvD) tqDrawing(cvD, t, out, i);
