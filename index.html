@@ -524,7 +524,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '0f3e7b2b133e';
+const BUILD = '63e1eb185014';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -32114,7 +32114,7 @@ Object.assign(window.__game, { openWin, resSub, drawPlan, focusNow, heapList, re
       const gap = i => { const a = i * 6.4; return Math.abs((a + 45) % 90 - 45) < 7; }; for (let i = 0; i < 56; i++) if (!gap(i)) wkPut(R, P, 'dig', Math.sin(i * 6.4 / 57.3) * 26 * big, Math.cos(i * 6.4 / 57.3) * 26 * big, 1 + 1.9 * big, 0);
       for (let v = 0; v < 3; v++) for (let i = 0; i < 13; i++) wkPut(R, P, 'heap', (-13 + i * 2.1) * big, (9 + (v - 1) * 2) * big + i * .25 * big, (v === 1 ? 2.2 : 1.7) * Math.max(.6, big), 0);
       const kite = [[.5, .85, .72, .66, .6, .42, .4, .42, .28, .66, .5, .85], [.5, .42, .5, .16], [.32, .16, .68, .16]], sun = [Array.from({ length: 26 }, (_, i) => i % 2 ? .62 + .12 * Math.cos(((i - 1) / 2) * .5236) : .5 + .2 * Math.sin((i / 2) * .5236)).map((v, i) => Math.round(v * 100) / 100), [.5, .4, .5, .2], [.3, .45, .2, .3], [.7, .45, .8, .3]], ids = [];
-      for (let i = 0; i < 5; i++) for (const x of [-3, 3]) { if (!wkPut(R, P, 'stone', x * Math.max(.6, big), (-22 + i * 5) * big, 1.75 - i * .05, 180)) ids.push(P.els[P.els.length - 1].id); } if (ids[0]) wkCarve(R, P, ids[0], kite); if (ids[1]) wkCarve(R, P, ids[1], sun); if (ids[3]) wkCarve(R, P, ids[3], kite);
+      for (let i = 0; i < 5; i++) for (const x of [-3, 3]) { if (!wkPut(R, P, 'stone', x * Math.max(.6, big), (-22 + i * 5) * big, 1.6 - i * .03, 180)) ids.push(P.els[P.els.length - 1].id); } if (ids[0]) wkCarve(R, P, ids[0], kite); if (ids[1]) wkCarve(R, P, ids[1], sun); if (ids[3]) wkCarve(R, P, ids[3], kite);
       const old = b.people.slice().sort((x, y) => y.age - x.age)[0]; old.age = 53; old.plan = { [P.id]: 1 }; const kid = b.people.filter(p => p.age >= 13 && p !== old).sort((x, y) => x.age - y.age)[0]; kid.plan = { [P.id]: .3 }; const by = b.people.filter(p => p.age > 20).slice(0, 5).map(p => nameOf(R, p));
       for (const e of P.els) delete e.nw; P.state = 'yes'; P.ask = null; P.day = R.day - 12 * 360; P.who = nameOf(R, old); P.log = []; const digs = P.els.filter(e => e.k === 'dig'), D = digs.slice(0, -5), up = new Set(ids.slice(0, 5)); for (const e of P.els) { if (!(e.k === 'heap' || D.includes(e) || up.has(e.id) || e.k === 'carve' && e.on !== ids[3])) continue; Object.assign(e, { st: 2, t: 1, day: R.day - 1400, by }); } for (const p of b.people.filter(p => p.age > 24)) P.hands[p.id] = { n: nameOf(R, p), g: 1 }; for (const m of ['Ama', 'Tuk', 'Oren']) P.hands['x' + m] = { n: m, g: 1 }; P.graves = ['Ama']; for (let d = 0; d < 20; d++) P.dawns[d] = 1; P.log = [{ day: R.day, t: 'Stone number 5 stands.' }, { day: R.day, t: 'Ama was buried beside the stones.' }, { day: R.day, t: 'They saw the summer sun turn back.' }];
       b.stoneWays = { drag: { log: 4, rope: 2 }, raise: { pit: 1, lever: 2 } }; P.want = 6; P.fresh = 1; wkRefresh(R, P); reveal(R, b, P.tile, 11); ui.staticV = (ui.staticV || 0) + 1; cam.z = innerWidth < 700 ? 34 : 50; centerOn(P.tile); ui.dirty = true; setSpeed(1);
