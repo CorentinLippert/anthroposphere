@@ -41,11 +41,13 @@ const INSIGHTS = [
   { k: 'bandage', t: 'med', s: '{n} wrapped a wound tightly with soft bark. The bleeding stopped.' },
   { k: 'paint', t: 'spirit', s: '{n} rubbed red earth onto the rock and left the shape of a hand. People stand in front of it a long time.' },
   { k: 'ornament', t: 'spirit', s: '{n} threaded pieces of bone onto a cord and wore them. Others want one too: it says who belongs to the band.' },
+  { k: 'plumes', t: 'spirit', s: '{n} tied feathers to a cord and put it on. When the wind moves them, everyone looks up.' },
   { k: 'rhythm', t: 'spirit', s: '{n} beat two sticks together in a steady rhythm. Everyone joined in, and the evening became a song.' },
   { k: 'hollow', t: 'op', s: '{n} burned a pit into a log with embers and scraped out the char, again and again, until it was hollow.' },
   { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
   { k: 'needle', t: 'op', s: '{n} ground a splinter of bone to a point and made an eye in its blunt end. The thread follows the point through the hide, and the seam closes tight.' },
   { k: 'haft', t: 'op', s: '{n} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.' },
+  { k: 'fletch', t: 'op', s: '{n} tied feathers to the tail of an arrow. It no longer swims through the air: it flies straight, and it hits where they look.' },
   { k: 'fishtrap', t: 'op', s: '{n} set one basket into the mouth of another and tied them. Whatever swims in finds no way out again: it can lie in the river and wait, while they do other things.' },
   { k: 'fatBoil', t: 'op', s: '{n} dropped stones from the fire into the water until it steamed, and a layer of white fat rose out of the broken bones. It is rich food, and it keeps.' },
   { k: 'tar', t: 'op', s: '{n} baked birch bark without letting the air in. It did not burn: a black, thick drop ran out of it, which sticks to everything and lets no water through.' },
@@ -118,7 +120,7 @@ function insightStep(R, b, caps) {
 function unknownCount(b) { return INSIGHTS.filter(i => !knows(b, i.k)).length + Object.keys(USES).filter(c => !knowsUse(b, c)).length; }
 // the council: everyone who sits together in the evening. A fire keeps them talking longer.
 function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b.fire.lit ? 1.5 : .8) * (1 + .12 * spiritCount(b) + (typeof hasWise === 'function' ? .15 * (hasWise(b, 'music') + hasWise(b, 'spirit')) : 0)) * (1 + .3 * (typeof musicLevel === 'function' ? musicLevel(b) : 0)) * (1 + .25 * (b.monuments && typeof monumentPower === 'function' ? monumentPower(null, b) : 0)) * (b.needs ? b.needs.m : 1) * (typeof hasFit === 'function' ? (hasFit(b, 'drum') ? 1.1 : 1) * (hasFit(b, 'post') ? 1.1 : 1) : 1); }
-function spiritCount(b) { return ['paint', 'ornament', 'rhythm'].filter(k => knows(b, k)).length; }
+function spiritCount(b) { return ['paint', 'ornament', 'plumes', 'rhythm'].filter(k => knows(b, k)).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => knows(b, k)).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
 const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'], needle: ['bone', 'hide'], fishtrap: ['weave', '@cord'], fatBoil: ['bone', 'pebble', '@fire'], tar: ['birchbark', '@fire'] };
@@ -244,12 +246,12 @@ function findLabel(b, f) { const e = b.finds[f]; return e && e.known ? FINDS[f].
 
 // ---------------------------------------------------------------- how the average person looks
 function clothing(b) {
-  let cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0;
-  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props; if (!n) continue; if (p.wear) continue; if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
+  let cloak = 0, mat = 0, raw = b.items.hide || 0, cord = 0, bone = b.items.bone || 0; const plumes = [];
+  for (const k in b.designs) { const n = b.items[k] || 0, p = b.designs[k].props, pc = b.designs[k].piece; if (!n) continue; if (pc && pc.kind === 'plumes') for (let q = 0; q < Math.floor(n); q++) plumes.push(pc.n || 1); if (p.wear) continue; if (p.scraped) cloak += n; else if (p.cover >= .7 && p.cls !== 'tool') mat += n; if (p.isCord) cord += n; }
   const pop = Math.max(1, b.people.length);
   const out = gmOutfits(b), sewn = out.filter(o => o.keys.length).length, warmS = out.reduce((a, o) => a + o.warm, 0);
   const clothed = Math.min(1, (warmS + cloak + mat * .7 + raw * .4) / pop);
-  return { out, sewn: Math.min(1, sewn / pop), tight: Math.min(1, warmS / pop), cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
+  return { out, plumes, sewn: Math.min(1, sewn / pop), tight: Math.min(1, warmS / pop), cloak: Math.min(1, cloak / pop), mat: Math.min(1, mat / pop), raw: Math.min(1, raw / pop), cord: cord > 0, bone: bone >= 3, clothed, grass: (b.items.grass || 0) + (b.items.bark || 0) >= pop * .5 };
 }
 function looksLine(b) {
   const c = clothing(b), bits = [];
@@ -262,6 +264,7 @@ function looksLine(b) {
   if (c.clothed < .2) bits.push(c.grass ? 'little more than a grass skirt' : 'almost naked');
   if (knownFind(b, 'ochre')) bits.push('red ochre on the face');
   if (c.bone) bits.push('a bone necklace');
+  if (c.plumes.length) bits.push('feathers in the hair');
   if (c.cord) bits.push('hair tied back with cord');
   const caps = b.caps || {}; const tool = caps.src && (caps.src.throw || caps.src.pierce || caps.src.chop || caps.src.cut || caps.src.dig);
   if (tool) bits.push('carries a ' + b.designs[tool].name);
@@ -290,7 +293,7 @@ const USES = {
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
 const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', shot: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear' || cap === 'haul' || cap === 'trap') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && (d.piece.vs && d.piece.vs.m === 'weave' || d.piece.kind === 'bag'))) return true; /* woven to hold things */ if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear' || cap === 'haul' || cap === 'trap') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && (d.piece.vs && d.piece.vs.m === 'weave' || d.piece.kind === 'bag'))) return true; /* woven to hold things */ if (cap === 'adorn' && knows(b, 'plumes')) return true; if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },

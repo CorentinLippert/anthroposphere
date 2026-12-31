@@ -19,7 +19,7 @@ function carriers(b) {
   return L.map(({ p, s }) => { const way = s <= 0 ? 'none' : gear.length ? gear[0].way : tied || hides-- > 0 ? 'bundle' : 'hands', G = s > 0 && gear.length ? gear.shift() : null; return { p, s, way, bk: G && G.k, cap: s * (G ? G.cap : LOAD[way] || 0), kg: 0, it: {} }; });
 }
 // what goes first when nobody says otherwise: food for the way, tools, wood to keep the embers alive, light and useful things, then the heavy rest
-const PACK_ORDER = ['cord', 'grass', 'sinew', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
+const PACK_ORDER = ['cord', 'grass', 'sinew', 'feather', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
 const PACK_LAST = ['stick', 'pebble', 'pole', 'clay', 'log'];
 function packPlan(R, b) {
   const W = carriers(b).concat(typeof herdCarriers === 'function' ? herdCarriers(R, b) : []), want = b.pack || {}, all = {}, take = {};

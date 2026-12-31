@@ -18,7 +18,7 @@ const RES_OF = {
   pole: ['build', 1], bark: ['build', 1], reed: ['build', 1], cattail: ['build', 1], willow: ['build', 1], mat: ['build', 2],
   pebble: ['stone', 1], flint: ['stone', 1], clay: ['stone', 1], ochre: ['stone', 1], salt: ['stone', 1], gravel: ['stone', 1], sandstone: ['stone', 1],
   grass: ['fibre', 1], nettle: ['fibre', 1], sinew: ['fibre', 1], cord: ['fibre', 2],
-  hide: ['animal', 1], bone: ['animal', 1], antler: ['animal', 1], fur: ['animal', 1],
+  feather: ['animal', 1], hide: ['animal', 1], bone: ['animal', 1], antler: ['animal', 1], fur: ['animal', 1],
   copper: ['metal', 2], malachite: ['metal', 1], pyrite: ['metal', 1],
   seeds: ['food', 1],
 };

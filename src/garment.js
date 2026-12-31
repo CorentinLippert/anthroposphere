@@ -19,19 +19,23 @@ function gmAt(v, side, x, y) { let L = []; for (const c of v.pcs) { if (c.s && c
 const gmLook = p => p.mat === 'mat' ? 'mat' : p.mat !== 'hide' ? null : (p.smoked || 0) > .3 ? 'smoke' : p.id === 'raw' || p.raw ? 'fur' : 'skin';
 // how a sheet on the shelf looks: k is a heap or something made
 function gmStuff(b, k) { if (k === 'hide') return 'fur'; const p = tqMadePiece(b, k); return p && (p.mat === 'hide' || p.mat === 'mat') && !p.kind ? gmLook(p) : null; }
-function gmFacts(v) { const key = JSON.stringify([v.pcs, v.st, v.bag, v.sl]), was = GM_FACTS.get(key); if (was) return was; if (GM_FACTS.size > 200) GM_FACTS.clear();
+// feathers sewn on along a line, side by side: how many it takes
+const GM_PLUMES = 24, gmPlumeN = k => Math.max(1, Math.round(k.pts.reduce((a, q, i) => a + (i ? Math.hypot(q[0] - k.pts[i - 1][0], q[1] - k.pts[i - 1][1]) : 0), 0) / 9)) * (k.m ? 2 : 1) * (k.s ? 1 : 2);
+const gmPlumeL = v => (v.ink || []).filter(k => k.c === 'feather');
+function gmFacts(v) { const PL = gmPlumeL(v), key = JSON.stringify([v.pcs, v.st, v.bag, v.sl, PL]), was = GM_FACTS.get(key); if (was) return was; if (GM_FACTS.size > 200) GM_FACTS.clear();
   // how much goes into it: every piece is cut whole, also where another lies over it
   const area = {}; let seam = 0; for (const c of v.pcs) { const xs = c.pts.map(q => q[0]), ys = c.pts.map(q => q[1]), sides = c.s ? 1 : 2; let n = 0, per = 0; const x0 = c.m ? -Math.max(...xs.map(Math.abs)) : Math.min(...xs), x1 = c.m ? -x0 : Math.max(...xs); for (let y = Math.min(...ys) + 1.5; y < Math.max(...ys); y += 3) for (let x = x0 + 1.5; x < x1; x += 3) if (gmIn(c, x, y)) n++;
     c.pts.forEach((q, i) => { const w = c.pts[(i + 1) % c.pts.length]; if (!c.m || Math.abs(q[0]) > 1 || Math.abs(w[0]) > 1) per += Math.hypot(w[0] - q[0], w[1] - q[1]); }); if (!c.cut) { area[c.k] = (area[c.k] || 0) + n * 9 * sides * 1.1; seam += per * (c.m ? 2 : 1); } }
   for (const l of v.sl || []) { area[l.k] = (area[l.k] || 0) + gbLen(l) * GB.wide * 1.2 * (l.m ? 2 : 1); seam += 30 * (l.m ? 2 : 1); }
   const need = {}; for (const k in area) need[k] = Math.max(1, Math.ceil(area[k] / GM.sheet)); const thread = Math.max(1, Math.ceil(seam * [.6, 1, 1.5][v.st - 1] / GM.thread));
-  if (v.bag) { const F = Object.assign({ need, thread, sheets: Object.values(need).reduce((a, n) => a + n, 0), seam, warm: 0, zones: '' }, gbFacts(v)); GM_FACTS.set(key, F); return F; }
-  const Z = {}; for (const z in GM_ZONE) Z[z] = { n: 0, on: 0, warm: 0 }; let tough = 0, tn = 0; for (const [z, x, y] of GM_SPOTS) for (const s of [1, 2]) { const L = gmAt(v, s, x, y), q = Z[z]; q.n++; if (!L.length) continue; q.on++; q.warm += 1 - L.reduce((a, c) => a * (1 - GM_LOOK[c.l].warm), 1); tough += Math.max(...L.map(c => GM_LOOK[c.l].tough)); tn++; } // two layers hold more air than one
+  const plumes = PL.reduce((a, k) => a + gmPlumeN(k), 0), downy = (s, x, y) => PL.some(k => (!k.s || k.s === s) && k.pts.some(q => (Math.abs(q[0] - x) < 8 || k.m && Math.abs(q[0] + x) < 8) && y < q[1] + 4 && y > q[1] - 16)); // they hang down from the line and keep the wind off
+  if (v.bag) { const F = Object.assign({ plumes, need, thread, sheets: Object.values(need).reduce((a, n) => a + n, 0), seam, warm: 0, zones: '' }, gbFacts(v)); GM_FACTS.set(key, F); return F; }
+  const Z = {}; for (const z in GM_ZONE) Z[z] = { n: 0, on: 0, warm: 0 }; let tough = 0, tn = 0; for (const [z, x, y] of GM_SPOTS) for (const s of [1, 2]) { const L = gmAt(v, s, x, y), q = Z[z]; q.n++; if (!L.length) continue; q.on++; q.warm += 1 - L.reduce((a, c) => a * (1 - GM_LOOK[c.l].warm), downy(s, x, y) ? .75 : 1); tough += Math.max(...L.map(c => GM_LOOK[c.l].tough)); tn++; } // two layers hold more air than one
   let warm = 0; const zones = []; for (const z in GM_ZONE) { warm += GM_ZONE[z] * Z[z].warm / Z[z].n; if (Z[z].on / Z[z].n > .4) zones.push(z); }
   const back = [92, 104, 116, 128], fr = back.filter(y => gmAt(v, 1, 5, y).length || gmAt(v, 1, -5, y).length).length, bk = back.filter(y => gmAt(v, 2, 5, y).length || gmAt(v, 2, -5, y).length).length;
-  const F = { need, thread, sheets: Object.values(need).reduce((a, n) => a + n, 0), seam, warm, zones: zones.join(''), some: tn > 0, tough: tn ? tough / tn : 0, robe: [1, 2].some(s => gmAt(v, s, 0, 56).length > 0), cape: bk >= 3 && fr <= 1 }; GM_FACTS.set(key, F); return F; }
+  const F = { plumes, need, thread, sheets: Object.values(need).reduce((a, n) => a + n, 0), seam, warm, zones: zones.join(''), some: tn > 0, tough: tn ? tough / tn : 0, robe: [1, 2].some(s => gmAt(v, s, 0, 56).length > 0), cape: bk >= 3 && fr <= 1 }; GM_FACTS.set(key, F); return F; }
 const GM_FACTS = new Map();
-const gmFits = F => F.some && F.sheets <= GM.sheets && F.thread <= GM.sinews;
+const gmFits = F => F.some && F.sheets <= GM.sheets && F.thread <= GM.sinews && F.plumes <= GM_PLUMES;
 const gmGood = p => p.gm.bag ? gbGood(p) : ({ wear: Math.round(100 * clamp(gmFacts(p.gm).warm * [.8, .92, 1][p.gm.st - 1] * (.72 + .28 * (p.q || .5)) / .78, 0, 1)) }); // through wide stitches the wind comes in
 const gmLasts = (v, q) => clamp(.08 + .14 * v.st + .22 * q + .35 * gmFacts(v).tough, .1, 1);
 // in plain words, from what it covers
@@ -56,7 +60,7 @@ const gmGesture = (v, x, y) => Object.assign(v.bag ? { bag: 1, sl: v.sl || [] } 
 function gmMake(gs, live, steady) {
   const F = gmFacts(gs), M = C => TQ_MAT[C.p.mat] || {}, eye = live.find(C => C.p.shape === 'splinter' && C.p.holes > 0 && C.p.point >= .4), thread = live.filter(C => M(C).fibre && M(C).soft && !M(C).sheet).slice(0, F.thread); if (!eye || !gmFits(F) || thread.length < F.thread) return null;
   const used = [], look = {}; for (const k in F.need) { const L = live.filter(C => M(C).sheet && !used.includes(C) && tqBase(C.o.ref) === k).slice(0, F.need[k]); if (L.length < F.need[k]) return null; used.push(...L); look[k] = gmLook(Object.assign({}, L[0].p, { raw: k === 'hide' && !(L[0].p.sewn > 1) })) || 'skin'; }
-  const paint = [], ink = []; for (const k of gs.ink || []) { const C = live.find(C => C.p.src === k.c); if (!C) continue; if (!paint.includes(C)) paint.push(C); ink.push(k); }
+  const paint = [], ink = []; for (const k of gs.ink || []) { if (k.c === 'feather') { const L = live.filter(C => C.p.mat === 'feather' && !paint.includes(C)).slice(0, gmPlumeN(k)); if (L.length < gmPlumeN(k)) continue; paint.push(...L); ink.push(k); continue; } const C = live.find(C => C.p.src === k.c); if (!C) continue; if (!paint.includes(C)) paint.push(C); ink.push(k); }
   const all = used.concat(thread, paint), bs = thread.reduce((a, C) => a + (C.p.mat === 'cord' ? .5 + .5 * (C.p.strength || .4) : clamp(tqFibre(C.p) * (M(C).tough || .5) * 1.3, .1, 1)), 0) / thread.length, q = clamp(steady * (.4 + .6 * bs) * 1.15, .1, 1), v = { pcs: gs.pcs.map(c => c.cut ? c : Object.assign({}, c, { l: look[c.k] })), ink, st: gs.st }; if (gs.bag) { v.bag = 1; v.sl = (gs.sl || []).map(c => Object.assign({}, c, { l: look[c.k] })); }
   return { used: all, p: { src: 'tool', mat: 'tool', kind: v.bag ? 'bag' : 'clothes', gm: v, over: used.some(C => C.p.mat === 'hide') ? 'hide' : 'mat', q, bind: gmLasts(v, q), binder: thread[0].p.mat, refs: [].concat(...all.map(C => tqRefs(C.p))), mass: +used.reduce((a, C) => a + C.p.mass, 0).toFixed(3), n: used.length, shape: 'whole', scars: [] } }; }
 // ---------------------------------------------------------------- a bag instead of clothes

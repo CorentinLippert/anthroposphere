@@ -82,11 +82,11 @@ function personLook(b, p, k) {
   const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, folkSeed(R));
   const rank = (k + .5) / n; // shares out the band's covers person by person
   const o = c.out[k], cloaks = c.sewn + c.cloak, wear = o && o.keys.length ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
-  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, folkSeed(R)) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, folkSeed(R)) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, folkSeed(R)) < .6, bone: c.bone && hash2(p.id, 25, folkSeed(R)) < .5, long: hash2(p.id, 26, folkSeed(R)) < .55 };
+  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, folkSeed(R)) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, folkSeed(R)) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, folkSeed(R)) < .6, bone: c.bone && hash2(p.id, 25, folkSeed(R)) < .5, plume: c.plumes[k] || 0, long: hash2(p.id, 26, folkSeed(R)) < .55 };
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
-  for (const p of list) { if (p.v.inn) continue; if (p.v.st === 'sleep' && p.v.bed) { const [px, py] = footAt(p.v.x, p.v.y), z = cam.z; if (p.id === ui.vsel) stand(g, FLAT + p.v.x + p.v.y + 1, g => drawSelRing(g, p), px, py, 0, 0); stand(g, p.v.x + p.v.y, g => drawSleeper(g, p, t, px, py, p.v.bed, z), px, py, z * .35, z * .3); continue; } const [px, py] = footAt(p.v.x, p.v.y), d = p.v.x + p.v.y, z = cam.z, big = p.wild || p.k ? z * .3 * (WILD_SIZE[p.k] || (ANIMALS[p.k] || {}).size || 1) : 0; // the exact place of their feet decides who is in front
+  for (const p of list) { if (p.v.inn) continue; if (p.bird) { const [px, py] = footAt(p.v.x, p.v.y), z = cam.z; stand(g, p.v.x + p.v.y, g => drawBird(g, p, i), px, py, z * .3, z * (.4 + p.v.h * .7)); continue; } if (p.v.st === 'sleep' && p.v.bed) { const [px, py] = footAt(p.v.x, p.v.y), z = cam.z; if (p.id === ui.vsel) stand(g, FLAT + p.v.x + p.v.y + 1, g => drawSelRing(g, p), px, py, 0, 0); stand(g, p.v.x + p.v.y, g => drawSleeper(g, p, t, px, py, p.v.bed, z), px, py, z * .35, z * .3); continue; } const [px, py] = footAt(p.v.x, p.v.y), d = p.v.x + p.v.y, z = cam.z, big = p.wild || p.k ? z * .3 * (WILD_SIZE[p.k] || (ANIMALS[p.k] || {}).size || 1) : 0; // the exact place of their feet decides who is in front
     if (p.id === ui.vsel && !p.wild && !p.str && !p.k) stand(g, FLAT + d + 1, g => drawSelRing(g, p), px, py, 0, 0);
     stand(g, d, g => { if (p.wild) drawWildOne(g, p, i); else if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); } else if (p.k) drawAnimal(g, p, t); else drawPerson(g, p, t); }, px, py, big ? big * 1.5 : z * .35, big ? big * 2 : z * .6); }
 }
@@ -141,6 +141,7 @@ function drawPerson(g, p, t) {
   if (p.str && z > 26) limb(hx - s * .12 * d, hy - s * .02, hx + s * .15 * d, hy - s * .02, Math.max(1, s * .09), p.col); // the paint of their people
   if (v.spear) strSpear(g, s, fx2, fy2, d, thr);
   if (L.bone && z > 40) { g.fillStyle = '#efe6cf'; for (let n = -1; n <= 1; n++) { g.beginPath(); g.arc(shX + (n * s * .1 + s * .08) * d, shY + s * (.1 - Math.abs(n) * .05), Math.max(.8, s * .05), 0, 7); g.fill(); } }
+  if (L.plume && z > 34) { const n = Math.min(L.plume, 5); for (let k = 0; k < n; k++) { const t = n < 2 ? .2 : k / (n - 1) * 2 - 1; drawPlume(g, hx - s * (.14 + t * .06) * d, hy - s * .16, -Math.PI / 2 - d * (.35 + t * .42), s * .62, plumeTint(p.id) + k); } } // feathers they made to wear, in the hair
   if (v.carry === 'build') drawCarried(g, v, shX, shY, s, d);
   if (v.carry === 'trek' && CARRY_WAYS[way]) drawCarryGear(g, p, v, shX, shY, s);
   else if (v.carry === 'haul' || v.carry === 'trek' && way === 'hands') { const c = loadPic(v.tk), w = s * 2.3; g.drawImage(c, (fx2 + bx2) / 2 - w / 2, (fy2 + by2) / 2 - w * .62, w, w); }

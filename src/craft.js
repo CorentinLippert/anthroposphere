@@ -16,6 +16,7 @@ const RAW = {
   resin:  { name: 'Pine resin', cls: 'resin', len: 0, mass: .1, hard: 0, tough: 0, glue: .7, tinder: .8, C: .00008, note: 'Sticky. Melts in fire into glue.' },
   hide:   { name: 'Raw hide', cls: 'hide', len: 1.2, mass: 3, hard: 1, tough: .8, cover: .5, C: .0006, note: 'From game. Rots unless scraped.' },
   sinew:  { name: 'Sinew', cls: 'fiber', len: .5, mass: .05, hard: 0, tough: .9, cord: .9, C: .00003, note: 'Tendon. Dries into very strong binding.' },
+  feather: { name: 'Feathers', cls: 'feather', len: .2, mass: .004, hard: 0, tough: .2, C: .000003, note: 'Light and stiff. It rides on the air, and it is good to look at.' },
   bone:   { name: 'Bone', cls: 'bone', len: .3, mass: .3, hard: 5, tough: .6, C: .0002, note: 'Hard and grindable. There is fat inside.' },
   charcoal: { name: 'Charcoal', cls: 'charcoal', len: .1, mass: .2, hard: 1, tough: .1, tinder: .4, C: .002, note: 'Wood charred with little air. Burns far hotter than wood, without smoke.' },
   copper: { name: 'Copper', cls: 'metal', len: .12, mass: .5, hard: 3.5, tough: .95, C: 0, note: 'Soft red metal. Hammered cold it grows harder and holds an edge.' },

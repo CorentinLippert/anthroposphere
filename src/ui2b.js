@@ -742,7 +742,7 @@ function ledgerHtml() {
   h += row('Water', fmt(o.W / 1e6, 2) + 'M', fmt(L.W.in / 1e6, 2) + 'M', fmt(L.W.out / 1e6, 2) + 'M', fmt(d.t.W / 1e6, 2) + 'M', ok(d.W, 1));
   h += row('Carbon', fmt(o.C / 1e3) + 'k', fmt(L.C.in, 1), fmt(L.C.out, 1), fmt(d.t.C / 1e3) + 'k', ok(d.C, .01));
   h += row('Nitrogen', fmt(o.N / 1e6, 2) + 'M', fmt(L.N.in / 1e3, 1) + 'k', fmt(L.N.out / 1e3, 1) + 'k', fmt(d.t.N / 1e6, 2) + 'M', ok(d.N, 1));
-  const b = R.band; h += `</table></div><h3>The band's carbon</h3><table><tr><td>Held in food, materials and things made</td><td class="n">${fmt(b.C * 1000, 1)} kgC</td></tr><tr><td>Game animals in the valley</td><td class="n">${fmt(R.herds.reduce((a, h2) => a + h2.C, 0) * 1000)} kgC</td></tr><tr><td>Fish in the rivers</td><td class="n">${fmt(R.fishC * 1000)} kgC</td></tr></table>`;
+  const b = R.band; h += `</table></div><h3>The band's carbon</h3><table><tr><td>Held in food, materials and things made</td><td class="n">${fmt(b.C * 1000, 1)} kgC</td></tr><tr><td>Game animals in the valley</td><td class="n">${fmt(R.herds.reduce((a, h2) => a + h2.C, 0) * 1000)} kgC</td></tr><tr><td>Birds</td><td class="n">${fmt(birdsC(R) * 1000, 1)} kgC</td></tr><tr><td>Fish in the rivers</td><td class="n">${fmt(R.fishC * 1000)} kgC</td></tr></table>`;
   return h;
 }
 
@@ -779,7 +779,7 @@ function refreshFinds(force) {
   el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
   icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -932,7 +932,7 @@ function frame(now) {
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); duskShow(news.length); } else cAmong(R, b); }
   });
-  if (R && R.band && !busy) guard('people', () => { stepMeets(dt); stepPeople(dt); stepAnimals(dt); stepWild(dt); stepStrangers(dt); });
+  if (R && R.band && !busy) guard('people', () => { stepMeets(dt); stepPeople(dt); stepAnimals(dt); stepWild(dt); stepBirds(dt); stepStrangers(dt); });
   if (R && now - (ui.heroT || 0) > 90) { if ($('lab').classList.contains('on')) { ui.heroT = now; guard('council', () => drawCircleScene($('lHero'), R.band)); } }
   if (R && !busy && now - (ui.drawn || 0) > 40) { ui.drawn = now; guard('map', () => drawIso(now)); }
   if (R && now - ui.panelT > 500 && !busy) { ui.panelT = now; guard('panels', () => refreshPanels()); }

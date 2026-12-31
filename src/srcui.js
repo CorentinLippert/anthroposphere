@@ -29,6 +29,7 @@ function srcShift(i, k) { if (!byWater(i) || ['gravel', 'reeds', 'willows'].incl
 function srcGround(g, i, x, y, cx, cy, z) {
   const s = srcOf(R, i); if (!s || z < 9) return; const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;
   const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (wallSpot(x + u + du, y + v + dv) || (s.k !== 'gravel' && byWater(i) && wetSpot(x + u + du, y + v + dv, .05))) continue; const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
+  if (s.k === 'roost') return; // feathers: drawn with the things that stand up
   if (RESIM.ready) { const [px, py] = P(.5, .5); switch (s.k) {
     case 'flintbed': softPatch(g, px, py, Z * .45, Z * .2, '222,216,198', .7, sl); lie('stone', 3, 60, .7, .2, .8); lie('flint', 2 + Math.round(8 * f), 61, 1.15, .24, .76); rimTufts(g, px, py, Z * .42, Z * .19, z, sl); return;
     case 'claybank': softPatch(g, px, py, Z * .46, Z * .2, '132,100,70', .6, sl); softPatch(g, px, py, Z * .3 * (.5 + .5 * f), Z * .12 * (.5 + .5 * f), '170,122,88', .7, sl + 7); lie('clod', 2 + Math.round(9 * f), 62, 1.6, .2, .8); rimTufts(g, px, py, Z * .44, Z * .19, z, sl); return;
@@ -54,6 +55,8 @@ function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
   const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const X = x + u + sh[0], Y = y + v + sh[1]; if (n > 1 && (taken(u + sh[0], v + sh[1]) || (!['reeds', 'willows'].includes(s.k) && byWater(y * R.S + x) && wetSpot(X, Y, .05)))) continue; const [qx, qy] = footAt(X, Y); stand(g, X + Y, g => stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc), qx, qy, z * .3, z * .7); } return true; };
   const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stand(g, x + y + u + v + sh[0] + sh[1], g => stampRes(g, name, px, py, z, sc), px, py, z * .6, z * 1.2); return true; };
   switch (s.k) {
+    case 'roost': { for (const [u, v, k] of srcPts(x, y, 2 + Math.round(12 * f), 83, .02, .98)) { let X = x + u + sh[0], Y = y + v + sh[1], ok = false; for (let q = 0; q < 28 && !ok; q++) { const r = q ? .15 + q * .045 : 0, a = q * 2.4 + k, X1 = X + Math.cos(a) * r, Y1 = Y + Math.sin(a) * r; if (X1 > 0 && Y1 > 0 && X1 < R.S && Y1 < R.S && !wetSpot(X1, Y1, .04) && !wallSpot(X1, Y1) && R.type[Math.floor(Y1) * R.S + Math.floor(X1)] === 0) { X = X1; Y = Y1; ok = true; } } if (!ok) continue; // on the dry bank
+      const [qx, qy] = footAt(X, Y), a = hash2(k, x * 7 + y, 84) * 6.28; stand(g, X + Y, g => { drawPlume(g, qx + z * .006, qy + z * .008, a, z * .13, 3); drawPlume(g, qx, qy, a, z * .13, k); }, qx, qy, z * .16, z * .16); } return true; }
     case 'pyrite': case 'malachite': return one(s.k, .5, .5, .85 + .4 * f);
     case 'reeds': return many(winter ? 'reedsdry' : 'reeds', 2, 3 + Math.round(4 * f), 69, .82);
     case 'nettles': case 'hemp': case 'flax': case 'dogbane': return many(winter ? 'stalksdry' : s.k, 2, 2 + Math.round(4 * f), 71, 1);

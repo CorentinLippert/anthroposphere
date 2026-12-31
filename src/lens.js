@@ -107,7 +107,7 @@ function histSample(R, b, planet) {
     eatC: pop * FOOD_PER_DAY * Math.min(1, b.fed), fuelC: (b.stats && b.stats.fuelC) || 0, techs, skills, wise: b.people.filter(p => p.enl && Object.keys(p.enl).length).length,
     feasts: b.feasts || 0, burials: b.burials || 0, fields: (b.fields || []).length, others: (R.others || []).reduce((a, o) => a + Math.max(0, o.pop || 0), 0),
     bio, herb, lit, som, air, minN, soilW: soilW / land, gw: gw / land, sw, rain: R.rainToday, T: R.T, ppm, globalT: 14 + 3 * Math.log2(ppm / 280),
-    forest: forest / land, cleared: cleared / land, fires, herds: R.herds.reduce((a, h) => a + h.C, 0), fish: R.fishC, preds: (R.preds || []).length };
+    forest: forest / land, cleared: cleared / land, fires, herds: R.herds.reduce((a, h) => a + h.C, 0), birds: birdsC(R), fish: R.fishC, preds: (R.preds || []).length };
 }
 function alienStep(R, planet) {
   const A = alienInit(R), b = R.band; if (!b || b.gone) return;

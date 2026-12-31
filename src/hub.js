@@ -82,7 +82,7 @@ function refreshHub(force) {
     h += hubCard('Climate', H, [{ n: 'valley °C', f: r => r.T }, { n: 'planet mean °C', f: r => r.globalT }], { zero: false, d: 1, minSpan: 4 });
     h += hubCard('Air CO₂ (ppm)', H, [{ n: 'planet', f: r => r.ppm }], { zero: false, d: 1, minSpan: 10 });
     h += hubCard('Forest cover', H, [{ n: 'forest', f: r => r.forest * 100 }], { unit: '%' });
-    h += hubCard('Animals (kgC)', H, [{ n: 'game herds', f: r => r.herds * 1000 }, { n: 'fish', f: r => r.fish * 1000 }]);
+    h += hubCard('Animals (kgC)', H, [{ n: 'game herds', f: r => r.herds * 1000 }, { n: 'fish', f: r => r.fish * 1000 }, { n: 'birds', f: r => (r.birds || 0) * 1000 }]);
     h += hubCard('Wildfires burning', H, [{ n: 'tiles on fire', f: r => r.fires }]);
     h += '</div>';
   } else if (hubTab === 'arrange') {

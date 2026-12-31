@@ -20,7 +20,7 @@ function thingKind(f) {
   if (f === 'food' || f === 'seeds' || f === 'f:salt') return 'food'; if (f === 'f:ochre') return 'rite';
   if (f.startsWith('f:')) return FINDS[f.slice(2)].C > 0 ? 'heal' : 'stone';
   if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' || u === 'keep' || u === 'serve' ? 'jar' : ['pierce', 'throw', 'launch', 'shot', 'net'].includes(u) ? 'weapon' : u === 'wear' ? 'hide' : 'tool'; }
-  const M = RAW[f]; return f === 'sinew' || M.cls === 'hide' ? 'hide' : M.cls === 'bone' ? 'bone' : M.cls === 'clay' ? 'clay' : M.cls === 'stone' || M.cls === 'metal' ? 'stone' : M.cls === 'wood' || M.cls === 'charcoal' ? 'wood' : M.cls === 'resin' ? 'tool' : 'plant'; }
+  const M = RAW[f]; return f === 'sinew' || f === 'feather' || M.cls === 'hide' ? 'hide' : M.cls === 'bone' ? 'bone' : M.cls === 'clay' ? 'clay' : M.cls === 'stone' || M.cls === 'metal' ? 'stone' : M.cls === 'wood' || M.cls === 'charcoal' ? 'wood' : M.cls === 'resin' ? 'tool' : 'plant'; }
 // what a building can be: its word, and which work goes better there
 const ROLES = {
   house: { name: 'House', disc: {} }, barn: { name: 'Barn', disc: { gather: .3 } }, wood: { name: 'Wood store', disc: { gather: .2, fire: .2 } }, larder: { name: 'Food store', disc: { gather: .3 } }, smoke: { name: 'Smokehouse', disc: { fire: .25, gather: .2 } },

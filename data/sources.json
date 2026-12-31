@@ -43,5 +43,6 @@
   "banana": {"name": "Wild bananas", "look": "giant leaves and short fruit full of hard seeds", "cat": "food", "food": {"berries": [0.5, 1.2, 1.2, 0.5]}, "where": "forest", "dens": 0.04, "gap": 1, "cap": 35, "known": 1, "hearth": ["guinea"]},
   "sunflower": {"name": "Wild sunflowers", "look": "many small yellow suns on one branching stalk", "cat": "food", "food": {"grain": [0, 0.2, 1.6, 0.2]}, "where": "open", "dens": 0.1, "gap": 1, "cap": 45, "known": 1, "hearth": ["eastna"]},
   "sorghum": {"name": "Wild sorghum", "look": "grass taller than a person with loose dark heads", "cat": "food", "food": {"grain": [0, 0, 1.6, 0.4]}, "where": "open", "dens": 0.1, "gap": 1, "cap": 45, "known": 1, "hearth": ["sahel"]},
-  "cowpea": {"name": "Wild cowpeas", "look": "creeping plants with long thin pods", "cat": "food", "food": {"beans": [0, 0.4, 1.3, 0.1]}, "where": "open", "dens": 0.06, "gap": 1, "cap": 30, "known": 1, "hearth": ["sahel"]}
+  "cowpea": {"name": "Wild cowpeas", "look": "creeping plants with long thin pods", "cat": "food", "food": {"beans": [0, 0.4, 1.3, 0.1]}, "where": "open", "dens": 0.06, "gap": 1, "cap": 30, "known": 1, "hearth": ["sahel"]},
+  "roost": {"name": "Resting place of birds", "look": "trampled grass by the water, with feathers lying about", "cat": "animal", "gives": {"feather": 1}, "max": 14, "regen": 30, "where": "shore", "dens": 0.12, "gap": 7, "cap": 8}
 }

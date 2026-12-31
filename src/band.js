@@ -41,6 +41,7 @@ const GATHER = { // what one gatherer could bring back in a long day beside the 
   clay:   { rate: 4, src: 'clay', need: { dig: 25 } },
   resin:  { rate: 2, src: 'conifer', need: { cut: 10 }, slow: .4 },
   seeds:  { rate: 4, src: 'open', need: null, season: 'seed' },
+  feather: { rate: 3, src: 'wet', need: null },
 };
 // What people make of a material before and after they have looked at it together.
 // mats[k]: 0 unknown, 1 a sample was brought back, 2 talked over (usable in the lab), 3 a use was found (gatherers fetch more)
@@ -57,6 +58,7 @@ const SAMPLE = {
   clay:   { look: 'a lump of sticky grey earth from the river bank', saw: 'Soft and sticky; it keeps the print of a thumb. A bit left by the embers went hard.', hint: 'Pinch it into a shape, then think about what fire does to it.' },
   resin:  { look: 'sticky golden drops from a pine', saw: 'Sticky, smells sharp. It would melt in heat and burn bright.', hint: 'It sticks things together. Would it close a cut?' },
   seeds:  { look: 'a handful of grass heads full of seed', saw: 'Small hard grains. Chewed raw they are tough, but they keep for months.', hint: 'Crushed between stones they might become food. Pushed into the ground, they might grow.' },
+  feather: { look: 'a few long feathers', saw: 'Almost no weight. Let go, it does not fall like a stone: the air holds it, and it turns until the quill points down.', hint: 'Tied to something that flies, it might hold its tail straight. And everyone wants to put one in their hair.' },
   hide:   { look: 'the raw skin of the animal', saw: 'Warm and tough, but it stiffens and stinks as it dries.', hint: 'Scraped clean with an edge it might keep. Wrapped around a body, it is warm.' },
   sinew:  { look: 'tough tendons from the kill', saw: 'They dry into threads stronger than any grass.', hint: 'Something to tie or bind with, or to string a bent pole.' },
   bone:   { look: 'bones from the kill', saw: 'Hard; they can be ground or sharpened.', hint: 'Rubbed on stone it smooths. With a hole, a cord could pass through it.' },
@@ -212,7 +214,7 @@ function takeFromWorld(R, k, src, got) {
   if (!(got > 0)) return 0;
   const c = RAW[k].C * got;
   if (c > 0) {
-      if (k === 'stick') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
+      if (k === 'stick' || k === 'feather') { if (R.litC[src] < c) got = 0; else R.litC[src] -= c; }
       else if (k === 'pole' || k === 'log' || k === 'bark' || k === 'birchbark' || k === 'resin' || (FIBRE_PLANTS[k] && GATHER[k].src === 'forest')) { if (R.bioC[src] < c + 1) got = 0; else { const fr = c / R.bioC[src]; R.litN[src] += R.bioN[src] * fr; R.bioN[src] -= R.bioN[src] * fr; R.bioC[src] -= c; if (k === 'log' && R.bioC[src] < 5) R.stump[src] = 1; } }
       else if (k === 'grass' || k === 'seeds' || k === 'reed' || (FIBRE_PLANTS[k] && GATHER[k].src !== 'forest')) { if (R.herbC[src] < c) got = 0; else { const fr = c / R.herbC[src]; R.minN[src] += R.herbN[src] * fr; R.herbN[src] -= R.herbN[src] * fr; R.herbC[src] -= c; } }
   }
@@ -321,7 +323,7 @@ function bandStep(R, planet) {
   roamStep(R, b); // they say how much food is left; the player decides whether to go (roam.js)
   seasonStep(R, b); // what they remember of places, the yearly round, food pits, the winter camp (seasons.js)
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
-  const reach = Math.max(caps.throw || 0, (caps.launch || 0) * 1.25 * (.6 + .4 * Math.min(1, (caps.shot || 0) / 45)), (caps.pierce || 0) * .6);
+  const reach = Math.max(caps.throw || 0, (caps.launch || 0) * 1.25 * (.6 + .4 * Math.min(1, (caps.shot || 0) / 45) + .25 * clamp(((caps.shot || 0) - 45) / 55, 0, 1)), (caps.pierce || 0) * .6);
   for (const hp of onWay ? [] : workersOf(b, 'hunt').concat(typeof sbOutFor === 'function' ? sbOutFor(b, 'hunt') : [])) {
     const A = workArea(b, hp), from = A ? A.c : b.camp;
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
@@ -337,6 +339,7 @@ function bandStep(R, planet) {
       b.stats.hunted++; if (b.stats.hunted === 1) msg(R, `The hunters brought down ${wildOne(hb.kind)}: meat, a hide, sinew and bone.`, 'good');
     }
   }
+  if (!onWay && R.birds) birdHunt(R, b, workersOf(b, 'hunt').concat(typeof sbOutFor === 'function' ? sbOutFor(b, 'hunt') : []), Math.max((caps.throw || 0) * .6, (caps.net || 0) * .7, (caps.launch || 0) * (.5 + .7 * Math.min(1, (caps.shot || 0) / 90))));
   if (!onWay && typeof bigHuntStep === 'function') { mammothInit(R); huntIdeaStep(R, b); pitStep(R, b); bigHuntStep(R, b, workersOf(b, 'hunt'), reach, (p, dmg, what) => { p.health -= dmg; const nm = nameOf(R, p); if (p.health <= 0) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); msg(R, `${nm} was killed by ${what}.`, 'bad'); } else msg(R, `${nm} was badly hurt by ${what}.`, 'bad'); }); }
   if (b.jobs.hunt && !onWay) { const hw = typeof weaponsDry === 'function' && weaponsDry(b) ? Math.ceil(b.jobs.hunt * .6) : b.jobs.hunt; wearOut('throw', hw); wearOut('pierce', hw); wearOut('launch', hw); if (caps.launch > 5) wearOut('shot', hw); } // kept dry inside, spears last longer
   // --- fishing: needs something that spears or a mesh

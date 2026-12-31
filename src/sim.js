@@ -389,7 +389,7 @@ function totals(R, planet) {
   }
   for (let a = 0; a < R.vap.length; a++) { W += R.vap[a]; C += R.co2[a]; }
   C += planet.dco2;
-  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0) + (R.left ? R.left.C : 0); }
+  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; for (const f of R.birds || []) C += f.C; C += R.fishC + (R.band ? R.band.C : 0) + (R.left ? R.left.C : 0); }
   const s = R.set; if (s) { C += s.wood + s.foodC + s.structC + s.charcoalC; N += s.foodN; }
   return { W, C, N };
 }
@@ -770,6 +770,7 @@ function prehistoryStep(R, T, doy) {
   const S = R.S;
   if (typeof srcStep === 'function') srcStep(R);
   if (typeof treeStep === 'function') treeStep(R);
+  if (typeof birdsStep === 'function') birdsStep(R);
   // herds graze the open ground near them and wander towards better grazing
   for (const h of R.herds) {
     const x = h.idx % S, y = (h.idx / S) | 0; let best = h.idx, bv = -1; let eaten = 0;

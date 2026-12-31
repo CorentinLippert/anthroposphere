@@ -12,6 +12,7 @@ const SRC_WHERE = { // what ground each kind of spot needs
   oldforest: (R, i) => R.bioC[i] > 20,
   oldwood: (R, i) => R.bioC[i] > Math.min(16, oldWoodC(R)), // dead branches and fallen trunks lie under the oldest woods, not in young scrub
   waterside: (R, i) => (R.marsh && R.marsh[i]) || nbrs8(R, i).some(j => R.type[j] === 2),
+  shore: (R, i) => { if (R.bioC[i] > 2.5 || [1, R.S, R.S + 1].some(d => R.bioC[i + d] > 9)) return false; const n = nbrs8(R, i).filter(j => R.type[j] === 2).length; return n > 0 && n < 4; }, // open ground beside a river or a lake, not in it
   conifer: (R, i, t) => t.includes('conifer'),
   bank: (R, i, t) => t.includes('wet'),
   river: (R, i) => nbrs8(R, i).some(j => R.type[j] === 2),
@@ -44,9 +45,12 @@ function srcInit(R) {
   R.hearth = hearthOf(R.climate, R.cell);
   R.srcs = []; R.srcAt = new Int32Array(R.N).fill(-1);
   const tags = []; for (let i = 0; i < R.N; i++) tags.push(R.type[i] === 0 ? tileTags(R, i) : null);
-  let salt = 101;
-  for (const k in SRC_KINDS) { if (k[0] === '_') continue; const K = SRC_KINDS[k], at = SRC_WHERE[K.where]; salt++;
-    if (!at || !srcGrows(R, K) || (K.hearth && !K.hearth.includes(R.hearth))) continue;
+  let salt = 101; for (const k in SRC_KINDS) if (k[0] !== '_') srcLay(R, k, ++salt, tags);
+}
+function srcLay(R, k, salt, tags) { // the spots of one kind
+  if (!tags) { tags = []; for (let i = 0; i < R.N; i++) tags.push(R.type[i] === 0 ? tileTags(R, i) : null); }
+  { const K = SRC_KINDS[k], at = SRC_WHERE[K.where];
+    if (!at || !srcGrows(R, K) || (K.hearth && !K.hearth.includes(R.hearth))) return;
     const cand = []; for (let i = 0; i < R.N; i++) if (tags[i] && R.srcAt[i] < 0 && !R.cave[i] && !(R.tall && cliffAt(R, i) > .5) && at(R, i, tags[i])) cand.push([hash2(i, salt, R.seed), i]);
     cand.sort((a, b) => a[0] - b[0]); const want = Math.min(K.cap || 1e9, Math.ceil(cand.length * K.dens)), mine = [];
     for (const [, i] of cand) { if (mine.length >= want) break; if (R.srcAt[i] >= 0) continue; if (K.gap && mine.some(j => dist(R, i, j) <= K.gap)) continue;
