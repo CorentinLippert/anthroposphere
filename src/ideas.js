@@ -6,7 +6,7 @@
 // about the first fire (FIRE_IDEAS here, kept in b.fireIdeas), which follow from how far the tries really got (idTry reads the scene).
 // Listening costs no topic and nobody has to agree: nothing is known before somebody has done it. Randomness uses hash2, never R.rnd.
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
-const ID_ICON = { bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
+const ID_ICON = { bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
 // the first fire. on: when it is open; done: what settles it; say, gap: how far they got, and what is missing; more: what others add later on
 const FIRE_IDEAS = {
   dust: { name: 'Hot dust from two sticks', icon: 'smoke', by: ['craft', 'wood'], on: s => s.smoke, done: s => s.ember, saw: ['handDrill', 'plough'],
@@ -49,7 +49,7 @@ function idTry(R, b, t, out, who) {
   for (const x of b.signIdeas || []) if (x.on && !x.done && sgKnows(b, x.w)) { fin(x, SIGN_WAYS[x.w]); const p = b.people.find(q => q.id === x.pid); if (p && p !== mind) giveSkill(p, x.w, .4); }
   if (idFireKnown(b)) return said; const s = idSaw(b), mat = {}, was = { ...s }; for (const p of out.pieces) mat[p.id] = p.mat;
   for (const r of out.log) { for (const e of r.ev) { if (e.k === 'smoke') s.smoke = 1; if (e.k === 'spark') s.sparks = 1; if (e.k === 'ember' && (TQ_MAT[mat[e.on]] || {}).tinder) { s.ember = 1; s.on = mat[e.on]; s.at = e.on; if (r.ev.some(q => q.k === 'spark')) s.sparky = 1; } }
-    if (r.res === 'glow') { const c = r.end.find(o => o.ref === s.at); s.glow = 1; s.bare = s.on === 'fungus' && !r.end.some(o => (mat[o.ref] === 'grass' || mat[o.ref] === 'bark') && (!c || Math.hypot(o.x - c.x, o.y - c.y) < 80)) ? 1 : 0; } } // bare: nothing thin lies near it that could take over
+    if (r.res === 'glow') { const c = r.end.find(o => o.ref === s.at); s.glow = 1; s.bare = s.on === 'fungus' && !r.end.some(o => tqThin(mat[o.ref]) && (!c || Math.hypot(o.x - c.x, o.y - c.y) < 80)) ? 1 : 0; } } // bare: nothing thin lies near it that could take over
   if (out.fire) s.glow = s.flame = 1;
   if (Object.keys(s).some(k => s[k] !== was[k]) || !b.fireAt) b.fireAt = t.id; // the method that got furthest: the next idea goes on from there
   for (const k of idFire(b)) { const r = b.fireIdeas[k]; if (!FIRE_IDEAS[k].done(s)) { r.vain = (r.vain || 0) + 1; continue; } if (r.heard) fin(r, FIRE_IDEAS[k]); else r.done = R.day || 1; }

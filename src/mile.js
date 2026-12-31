@@ -19,9 +19,11 @@ const MILES = [
   { k: 'burial', test: b => (b.burials || 0) > 0, title: 'Remembering the dead',
     text: () => 'For the first time the band buries one of its own with red ochre and keeps watch at the fire. They tell what the dead person did and go over the skills they had, so that what their hands knew is not lost with them. From now on, the skills of those who die pass partly to others.' },
   { k: 'proposition', test: b => projOn(b), title: 'Working together',
-    text: b => `${b.know.who.proposition || 'A thinker'} asked the band a new question: what if, instead of each making small things alone, they planned one great thing together, each doing what they know best? From now on you can plan shared works (Buildings, Culture): lay out a plan, choose a team, and let builders, watchers of the sky and spirit keepers combine what they know. Some works will take longer than a lifetime.` },
-  { k: 'monument', test: b => (b.projects || []).some(p => p.done && p.power > 0 && !(p.what || [])[0]?.startsWith('left')), title: 'A great work stands', at: () => { const P = (R.band.projects || []).find(p => p.done); return P ? P.tile : null; },
-    text: b => { const P = (b.projects || []).find(p => p.done); return `"${P ? P.name : 'The great work'}" is finished: ${P ? (P.what || []).join(', ') : ''}. It took many hands and several kinds of wisdom. People will gather here at the turning of the seasons: it strengthens the council, lifts spirits and helps the wise grow, most of all while the band camps nearby.`; } },
+    text: b => `${b.know.who.proposition || 'A thinker'} asked the band a new question: what if, instead of each making small things alone, they planned one great thing together, each doing what they know best? From now on you can choose a place in the open and draw a great work there (Buildings, Culture): stones, timber, earth, in any shape you like. Whoever carries the plan has to teach it to the young, because some works take longer than a lifetime.` },
+  { k: 'monument', test: b => (b.projects || []).some(p => p.done && p.pw > .05), title: 'A great work stands', at: () => { const P = R.band.projects.find(p => p.done); return P ? P.tile : null; },
+    text: b => { const P = b.projects.find(p => p.done), y = Math.round((P.done - P.day) / 36) / 10, n = Object.keys(P.hands).length; return `"${wkName(P)}" stands. ${n} people worked on it, over ${y} years. It strengthens the council and lifts spirits, most of all while the band camps nearby, and on the longest day people come together there. You can always go on with it: draw something new, and let the council talk about it.`; } },
+  { k: 'sunstone', test: b => (b.projects || []).some(p => p.lit), title: 'The sun keeps its promise', at: () => { const P = R.band.projects.find(p => p.lit); return P ? P.tile : null; },
+    text: b => { const P = b.projects.find(p => p.lit); return `They stood there in the dark, and nobody said a word. Then the light came, exactly where the stones of "${wkName(P)}" said it would: ${TURNS[P.lit.k].name}. A pile of rocks now knows something about the sky. From today your people can count the days, and they know when to be where.`; } },
   { k: 'return', test: b => (b.returns || 0) > 0 && !b.trek, title: 'We know this place',
     text: () => 'The band has come back to a place where it lived before. The old camp still shows, and so does whatever they could not carry and nobody took. Nobody has to search for water. From now on, look in the Notebook before you move: it holds the places they remember, and what each season is good for there.' },
   { k: 'planted', test: b => (b.planted || 0) > 0 || b.fields.length > 0, title: 'Food put into the ground',
@@ -61,6 +63,7 @@ function drawScene(g, W, H, t, k) {
   // hills and ground
   g.fillStyle = '#1a1410'; g.beginPath(); g.moveTo(0, H * .62); for (let x = 0; x <= W; x += 20) g.lineTo(x, H * .6 - Math.sin(x / 90) * 14 - Math.sin(x / 37) * 5); g.lineTo(W, H); g.lineTo(0, H); g.fill();
   const gy = H * .78, fx = W / 2, fy = gy + 6;
+  if (k === 'monument' || k === 'sunstone') { const P = R && R.band && (R.band.projects || []).find(p => k === 'monument' ? p.done : p.lit); if (P) { wkScene(g, P, W, H, k === 'sunstone' ? { turn: P.lit.k, t } : { doy: 90, hour: .12, t }); return; } }
   if (k === 'monument') { for (let i = 0; i < 9; i++) { const a = Math.PI * (.05 + i / 8 * .9), x = W / 2 + Math.cos(a) * W * .38, h = 70 + (i % 2) * 12; g.fillStyle = '#3a3630'; g.fillRect(x - 13, gy - h - 6, 26, h); g.fillStyle = 'rgba(255,170,90,.25)'; g.fillRect(x + 4, gy - h - 6, 7, h); }
     g.fillStyle = 'rgba(255,220,150,.9)'; g.beginPath(); g.arc(W * .5, gy - 120, 16, 0, 7); g.fill(); }
   if (k === 'cave') { // a cliff with a dark mouth, fire glow inside
@@ -100,6 +103,7 @@ function drawScene(g, W, H, t, k) {
 }
 const SCENES = {
   proposition: ['story', 'sit', 'hold', 'sit', 'sit', 'story', 'child'],
+  sunstone: ['mourn', 'story', 'child'],
   monument: ['dance', 'mourn', 'story', 'dance', 'drum', 'mourn', 'child'],
   cave: ['walk', 'hold', 'walk', 'sit', 'child', 'walk', 'story'],
   fire: ['dance', 'sit', 'story', 'dance', 'drum', 'clap', 'dance', 'sit', 'child'],

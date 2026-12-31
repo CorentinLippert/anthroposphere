@@ -23,7 +23,12 @@ function caveRound(b, x, y, tx, ty) {
   let best = null, bd = 1e8; for (const c of K) { const d = len(a, c); if (d < .06 || hits(a, c)) continue; const w = d + on(c, 2); if (w < bd) { bd = w; best = c; } } return best ? un(best) : [tx, ty]; }
 // what lies inside, in words
 function caveList(b) { return heapList(b).filter(h => caveKeeps(h.k)).map(h => ({ k: h.k, n: Math.floor(h.n - keptOf(b, h.k) + 1e-6) })).filter(h => h.n >= 1); }
-function caveAtScreen(mx, my) { const b = R && R.band; if (!inCave(b) || cam.z < 22) return false; const z = cam.z, [x, y] = caveDoor(b), px = (x - y) * z - cam.x, py = (x + y) * z * .5 - hAt(x, y) - cam.y; return Math.pow((mx - px) / (z * .85), 2) + Math.pow((my - py + z * .55) / (z * .68), 2) < 1; }
-function caveTip(mx, my) { const b = R.band, el = $('srcTip'), n = Math.max(0, b.people.length - (typeof shPlacesAt === 'function' ? shPlacesAt(R, b, b.camp) : 0)), L = caveList(b).sort((x, y) => y.n - x.n);
-  el.innerHTML = `<b>In the cave</b><small>${n === 1 ? '1 person sleeps here' : `${n} people sleep here`}</small>${L.map(h => { const [w, c] = heapWord(b, h); return `<br><small>${esc(w)}: ${h.k === 'food' ? esc(c) : h.n}</small>`; }).join('')}`;
+// which cave's rock is under a point of the screen (-1: none), lived in or not. The rock is taller than its tile and hides the tiles behind it,
+// so whoever points at the rock means the cave, not the wet ground or the sea at its back
+function caveAtScreen(mx, my) { if (!R || !R.cave || cam.z < 22) return -1; const z = cam.z, S = R.S, F = ui.noFog ? null : fog().explored; let best = -1;
+  for (let i = 0; i < R.N; i++) { if (!R.cave[i] || F && !F[i]) continue; const x = i % S + CAVE.at, y = ((i / S) | 0) + CAVE.at, px = (x - y) * z - cam.x, py = (x + y) * z * .5 - hAt(x, y) - cam.y; if (Math.pow((mx - px) / (z * .85), 2) + Math.pow((my - py + z * .55) / (z * .68), 2) < 1) best = i; } return best; }
+const spotAt = e => { const c = caveAtScreen(...mapXY(e)); return c >= 0 ? c : tileAt(e); }; // the tile the player means
+const caveTaken = i => (R.others || []).some(o => o.camp === i && o.pop > 0 && !o.trek); // other people live in it
+function caveTip(mx, my, i) { const b = R.band, el = $('srcTip'), home = inCave(b) && b.camp === i, n = home ? sleepersOut(b).length : 0, L = home ? caveList(b).sort((x, y) => y.n - x.n) : [];
+  el.innerHTML = !home ? `<b>A cave</b><small>${caveTaken(i) ? 'Other people live in it.' : 'Nobody lives in it. Click to look inside.'}</small>` : `<b>In the cave</b><small>${n === 1 ? '1 person sleeps here' : `${n} people sleep here`}</small>${L.map(h => { const [w, c] = heapWord(b, h); return `<br><small>${esc(w)}: ${h.k === 'food' ? esc(c) : h.n}</small>`; }).join('')}`;
   el.style.borderColor = '#d9b46a'; el.style.left = Math.min(mx + 14, map.clientWidth - 190) + 'px'; el.style.top = (my + 10) + 'px'; el.style.display = 'block'; }
