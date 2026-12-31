@@ -1,6 +1,13 @@
 # Bundles the sources into ../index.html. Run from the repo root: python3 src/build.py
-import hashlib, os
+import collections, hashlib, os, re
 d = os.path.dirname(os.path.abspath(__file__)); r = lambda f: open(os.path.join(d, f), encoding='utf-8').read()
+# every file ends up in one page, so of two functions with the same name only the last one works: stop here instead
+seen = collections.defaultdict(list)
+for f in sorted(os.listdir(d)):
+    if f.endswith('.js'):
+        for n in re.findall(r'^(?:async )?function\*? *([\w$]+)', r(f), re.M): seen[n].append(f)
+twice = {n: fs for n, fs in seen.items() if len(fs) > 1}
+assert not twice, 'two functions share a name, rename one: %s' % twice
 s = r('shell2.html')
 u2 = r('ui2b.js').rstrip(); assert u2.endswith('}')
 ui = r('ui2a.js') + u2[:-1] + r('people.js') + r('scene.js') + r('baked.js') + r('bakedres.js') + r('ressprite.js') + r('ground.js') + r('forest.js') + r('wind.js') + r('srcui.js') + r('bog.js') + r('firepits.js') + r('cave.js') + r('camp.js') + r('woodui.js') + r('piles.js') + r('heapsui.js') + r('lab.js') + r('kilnui.js') + r('mile.js') + r('projui.js') + r('villui.js') + r('fishtrapui.js') + r('sound.js') + r('intro.js') + r('techui.js') + r('ideasui.js') + r('vesselui.js') + r('basketui.js') + r('garmentui.js') + r('techfile.js') + r('shelterui.js') + r('madeui.js') + r('covers.js') + r('shelterviews.js') + r('shmenu.js') + r('burnui.js') + r('buildui.js') + r('homesui.js') + r('planfile.js') + r('stockui.js') + r('roamui.js') + r('packui.js') + r('seasonsui.js') + r('tasteui.js') + r('bakedpeople.js') + r('bakedwalkers.js') + r('bakedherd.js') + r('herdui.js') + r('wolvesui.js') + r('tribesui.js') + r('caveui.js') + r('circleui.js') + r('hub.js') + r('tabs.js') + r('builtui.js') + r('savegame.js') + "\n$('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };\n" + '\n}\n'

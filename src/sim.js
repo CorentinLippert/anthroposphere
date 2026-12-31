@@ -300,7 +300,7 @@ function lushStep(R, k) { // k: how far the plants' limits move towards what the
 }
 function lushYear(R) { for (let i = 0; i < R.N; i++) R.rainY[i] += (R.yRain[i] - R.rainY[i]) * .2; R.yRain.fill(0); lushStep(R, .2); } // the rain that really fell changes what can grow: fewer trees, less vapour, less rain downwind
 // why a place looks as it does, in words
-function plantWhy(R, i) {
+function climateWhy(R, i) {
   if (!R.woodK || R.type[i] !== 0) return ''; const wet = R.root[i] > .5, high = R.elev[i] > 1.05;
   if (R.tall && cliffAt(R, i) > .6) return 'A wall of rock: only a few plants hold on in its cracks.';
   if (R.chill[i] > .6) return high ? 'Too cold up here for trees: the higher, the colder.' : 'The summer is too short and cool for trees.';

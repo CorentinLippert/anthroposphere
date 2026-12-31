@@ -54,13 +54,13 @@ function projStep(R, b, free) {
   const P = projActive(b); if (!P) return;
   const team = teamOf(b, P); P.team = team.map(p => p.id);
   const spec = planSpec(b, P), missing = projMissing(b, P, spec), caps = b.caps || bestCaps(b);
-  let hands = Math.min(team.length, free); if (hands <= 0) { P.stall = 'no free hands: everyone is busy with daily work'; return; }
+  let hands = Math.min(team.length, free); if (hands <= 0) { P.stall = 'no free hands, everyone is busy with daily work: lower some jobs in the Population tab'; return; }
   // the next element the team can do
   const todo = spec.cells.filter(c => (P.prog[c.i] || 0) < 1);
   if (!todo.length) return projFinish(R, b, P, spec);
   const can = todo.find(c => { const E = PEL[c.k]; return !missing.includes(E.disc) && hands >= E.crew && Object.entries(E.cap || {}).every(([q, v]) => (caps[q] || 0) >= v) && ((P.prog[c.i] || 0) > 0 || Object.entries(E.mat).every(([m, n]) => (b.items[m] || 0) >= n)); });
   if (!can) { const c = todo[0], E = PEL[c.k];
-    P.stall = missing.includes(E.disc) ? `nobody in the team is a ${DISC[E.disc].who}` : hands < E.crew ? `a ${E.name.toLowerCase()} needs ${E.crew} people at once` : Object.keys(E.cap || {}).some(q => (caps[q] || 0) < E.cap[q]) ? 'nothing to dig with' : `waiting for ${Object.keys(E.mat).map(m => itemName0(b, m).toLowerCase()).join(', ')}`;
+    P.stall = missing.includes(E.disc) ? `nobody in the team is a ${DISC[E.disc].who}` : hands < E.crew ? (team.length >= E.crew ? 'too many of the team are busy with daily work: lower some jobs in the Population tab' : `a ${E.name.toLowerCase()} needs ${E.crew} people at once`) : Object.keys(E.cap || {}).some(q => (caps[q] || 0) < E.cap[q]) ? 'nothing to dig with' : `waiting for ${Object.keys(E.mat).map(m => itemName0(b, m).toLowerCase()).join(', ')}`;
     return; }
   P.stall = '';
   const E = PEL[can.k];

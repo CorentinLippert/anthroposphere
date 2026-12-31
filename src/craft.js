@@ -172,7 +172,6 @@ function itemName0b(band, k) { return RAW[k] ? RAW[k].name : band.designs[k] ? b
 function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 // how many uses (one person working with it for a day) a thing survives
 function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
-function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0, shot: 0, sew: 0, wear: 0, haul: 0, trap: 0 };
   const src = {};
