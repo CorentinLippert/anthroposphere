@@ -4031,6 +4031,9 @@
 "things": "choses",
 "things too heavy to carry": "des choses trop lourdes à porter",
 "thinker": "penseur",
+"thin, picked too often": "mince, trop souvent cueilli",
+"worn out, it needs a year or two of rest": "épuisé, il lui faut un an ou deux de repos",
+"{} says: \"We have eaten from this ground too long. It gives less every year, and the animals keep away from us.\" The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.": "{} dit : « Nous mangeons de cette terre depuis trop longtemps. Elle donne moins chaque année, et les animaux nous évitent. » La terre a besoin d'un an ou deux de repos. Partez plus loin, ou vivez de ce que vous plantez, pêchez dans la rivière et mettez en réserve.",
 "thinning out": "se raréfie",
 "thirst": "soif",
 "thought": "pensée",
@@ -7083,5 +7086,10 @@
 "We only meet the others by chance. I want a place where everybody knows to come, and where nobody carries a spear.": "Nous ne croisons les autres que par hasard. Je veux un lieu où chacun sait qu'il peut venir, et où personne ne porte de lance.",
 "Basket after basket of earth, all of us, until it lies there like a sleeping animal. That is what I see.": "Panier après panier de terre, tous ensemble, jusqu'à ce qu'il soit couché là comme un animal endormi. Voilà ce que je vois.",
 "pits lie in a wide ring": "des fosses forment un grand cercle",
-"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle"
+"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
+"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
+"needs {}": "il faut {}",
+"The building still needs {}.": "Il manque encore pour la construction : {}.",
+"fetched first, something waits for it": "ramassé en premier, on l'attend",
+"{} found {} to the {}. The gatherers will fetch it.": "{} a trouvé ceci : {}, direction {}. Les ramasseurs iront le chercher."
 }

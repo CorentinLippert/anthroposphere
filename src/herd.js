@@ -151,8 +151,9 @@ function aniBirth(R, b, f) {
   const A = aniDef(f), S = f.sire, [lo, hi] = A.litter, many = A.good === 'young' ? Math.round((f.t.giving - .4) * 2) : 0, h = q => hash2(R.day, f.id, 901 + q), n = clamp(lo + Math.floor(h(1) * (hi - lo + 1)) + many, 1, hi + 2); f.due = null; f.lastYoung = R.day; f.milk = R.day + 200; const kids = [];
   for (let i = 0; i < n && b.animals.length < HERD.max + 4; i++) { const c = Math.min(A.C * .1, f.C * .1); f.C -= c; const a = aniNew(R, b, f.k, { C: c, gen: Math.floor((f.gen + S.gen) / 2) + 1, mom: f.id, dad: S.id, momN: f.name, dadN: S.name || null, carer: f.carer, trust: .4 }); // the mother's body gives the young theirs
     H_TRAITS.forEach((t, q) => { a.t[t] = clamp((f.t[t] + S.t[t]) / 2 + (h(10 + i * 5 + q) + h(40 + i * 5 + q) - 1) * .24 + (t === 'gentle' ? .02 : 0) - (S.kin && t !== 'gentle' ? .06 : 0), .02, 1); }); b.animals.push(a); kids.push(a); }
-  b.aniBorn = (b.aniBorn || 0) + n; const p = b.people.find(q => q.id === f.carer), tame = kids.find(aniTame), names = kids.map(a => a.name).join(', ');
-  msg(R, n === 1 ? `${f.name} had one young: ${names}.` : `${f.name} had ${n} young: ${names}.`, 'good');
+  if (!kids.length) return; // the camp is full of animals: none lived
+  b.aniBorn = (b.aniBorn || 0) + kids.length; const p = b.people.find(q => q.id === f.carer), tame = kids.find(aniTame), names = kids.map(a => a.name).join(', ');
+  msg(R, kids.length === 1 ? `${f.name} had one young: ${names}.` : `${f.name} had ${kids.length} young: ${names}.`, 'good');
   if (!(b.herdFirst = b.herdFirst || {})[f.k]) { b.herdFirst[f.k] = R.day; if (p) aniMoment(R, b, p, kids[0], 'Born among people', `${f.name} had her young inside the camp, a few steps from the fire. ${nameOf(R, p)} was allowed to hold ${kids[0].name}. They have never known anything but people.`); }
   if (tame && !(b.herdTame = b.herdTame || {})[f.k]) { b.herdTame[f.k] = R.day; if (p) aniMoment(R, b, p, tame, 'No longer a wild animal', `The old ones look at ${tame.name} and shake their heads. Softer face, new colours, no fear of the fire. This is no longer ${A.wild}. This is ${A.tame}.`); msg(R, `After ${tame.gen} generations with people, this is no longer ${A.wild}. This is ${A.tame}.`, 'good'); } }
 // before winter the band eats the animals it does not want to feed; in hunger it eats them sooner. Dogs and protected ones are left alone
