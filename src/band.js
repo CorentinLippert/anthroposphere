@@ -255,9 +255,9 @@ function bandStep(R, planet) {
   let sum = 0; for (const k in b.jobs) sum += b.jobs[k];
   while (sum > n) { const k = Object.keys(b.jobs).sort((x, y) => b.jobs[y] - b.jobs[x])[0]; b.jobs[k]--; sum--; }
   hungerShift(b, n - sum); sum = Object.values(b.jobs).reduce((a, v) => a + v, 0);
-  const projHands = typeof projWorkers === 'function' ? Math.min(projWorkers(b), n - sum) : 0; // people on a shared work leave the daily jobs to others
-  const idle = Math.max(0, n - sum - projHands - b.people.filter(p => p.ord && (p.ord.kind === 'build' || p.ord.kind === 'kiln')).length); // builders are at the shelter or the fire pit
-  if (typeof projStep === 'function') projStep(R, b, projHands);
+  if (typeof workStep === 'function') workStep(R, b); // the great works
+  sum = Object.values(b.jobs).reduce((a, v) => a + v, 0);
+  const idle = Math.max(0, n - sum - b.people.filter(p => p.ord && (p.ord.kind === 'build' || p.ord.kind === 'work' || p.ord.kind === 'kiln')).length); // builders are at the shelter or at the great work
   // wear comes from use: each person working with a tool for a day is one use of it, and a tool only has so many uses in it
   const wearOut = (cap, users, key) => { const k = key || caps.src[cap]; if (!k) return; const d = b.designs[k]; const u = Math.min(users == null ? 1 : users, b.items[k] || 0); if (u <= 0) return;
     d.used = (d.used || 0) + u; d.rate = (d.rate || 0) * .97 + u * .03;
@@ -278,10 +278,10 @@ function bandStep(R, planet) {
   const spots = typeof foodSpots === 'function' ? foodSpots(R, base, onWay ? 3 : 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
   const enough = b.people.length * FOOD_PER_DAY * Math.max(3, (winterHere(R, b) ? 4 : 1.5) / Math.max(.012, (b.keep && b.keep.r) || .1)); // the better food keeps, the more they lay by
-  for (const fp of workersOf(b, 'forage')) {
+  for (const fp of workersOf(b, 'forage').concat(typeof sbOutFor === 'function' ? sbOutFor(b, 'food') : [])) {
     const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
     if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
-    let got = 0, want = .0013 * seasonF * bkMore(fp && crew.get(fp.id)) * digB * waterF * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
+    let got = 0, want = .0013 * seasonF * bkMore(fp && crew.get(fp.id)) * digB * waterF * skyBonus(R, b) * (typeof hasWise === 'function' && hasWise(b, 'gather') ? 1.1 : 1) * workerSkill(fp, 'gather') * (A ? walkShare(R, b, A.c) : 1) * (onWay ? .6 : 1);
     if (mySpots) { // foragers go to the berry patches, nut trees, tuber beds and greens they know around camp (or in their own area)
       for (let t = 0; t < 6 && got < want && mySpots.length; t++) {
         const sp = mySpots[Math.floor(R.rnd() * mySpots.length)], K = SRC_KINDS[sp.k], i = sp.idx, sf = foodSeason(K, s); if (!sf) continue;
@@ -318,7 +318,7 @@ function bandStep(R, planet) {
   seasonStep(R, b); // what they remember of places, the yearly round, food pits, the winter camp (seasons.js)
   // --- hunting: herds near camp; a weapon that reaches far makes kills likely
   const reach = Math.max(caps.throw || 0, (caps.launch || 0) * 1.25 * (.6 + .4 * Math.min(1, (caps.shot || 0) / 45)), (caps.pierce || 0) * .6);
-  for (const hp of onWay ? [] : workersOf(b, 'hunt')) {
+  for (const hp of onWay ? [] : workersOf(b, 'hunt').concat(typeof sbOutFor === 'function' ? sbOutFor(b, 'hunt') : [])) {
     const A = workArea(b, hp), from = A ? A.c : b.camp;
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > (A ? A.r + 6 : 30)) continue;
@@ -345,7 +345,8 @@ function bandStep(R, planet) {
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   trStep(R, b); // what the traps in the river caught (fishtrap.js)
   // --- gathering: work through the wish list, nearest sources first
-  let gl = onWay ? 0 : b.jobs.gather + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b) : 0);
+  let gl = onWay ? 0 : b.jobs.gather + idle * .3;
+  if (!onWay && typeof sbGetStep === 'function') sbGetStep(R, b, wearOut); // builders out for what their building lacks
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
   for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
@@ -377,7 +378,7 @@ function bandStep(R, planet) {
   // --- keep the stock the player asked for: queue another when one breaks or runs short
   for (const k in b.designs) { const d = b.designs[k]; if (!d.agreed || !d.keep || d.bench) continue; const have = (b.items[k] || 0) + b.queue.filter(q => q.key === k).reduce((s, q) => s + (q.repeat || 1), 0); if (have < d.keep) b.queue.push({ key: k, repeat: 1 }); }
   // --- crafting: work through the queue
-  let cl = onWay ? 0 : b.jobs.craft + idle * .3 + (typeof sbFetchers === 'function' ? sbFetchers(b, true) : 0);
+  let cl = onWay ? 0 : b.jobs.craft + idle * .3 + (typeof sbMaking === 'function' ? sbMaking(b) : 0);
   if (typeof kilnBuildStep === 'function') kilnBuildStep(R, b); // fire pits and kilns have their own builders
   let qi = 0; // a job that cannot start yet (missing material, unknown technique) is skipped, not allowed to jam the rest
   while (cl > 0 && qi < b.queue.length) {
@@ -540,7 +541,7 @@ function dangerStep(R, b, caps, s) {
     if (d <= 9 && !pr.seen) { pr.seen = true; if (!b.seenPred) b.seenPred = {}; if (!b.seenPred[pr.kind]) { b.seenPred[pr.kind] = 1; msg(R, `Tracks near camp: ${K.one}. ${K.hint}`, 'warn'); } }
     if (d > 9) { pr.seen = false; continue; }
     // night raid on meat at camp
-    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger * guard * guard) {
+    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger * guard * guard * watchGuard(R, b)) {
       const m = b.food.meat * .8; b.food.meat -= m; b.foodC -= m; b.C -= m; R.litC[pr.idx] += m; pr.hunger = 0;
       msg(R, `In the night ${K.one} came into camp and dragged off the meat. A fire keeps them away.`, 'warn'); continue; }
     if (!out || pr.hunger < .4) continue;

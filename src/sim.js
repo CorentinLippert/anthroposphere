@@ -114,7 +114,7 @@ function makeRegion(planet, ci, opts = {}) {
     fall: [.05, 2.5], // share of the vapour that rains out each day, and how much more of it over high ground
     yearRain: 1, trendRain: 0, trendT: 0, drought: false,
   };
-  R.cell = { x: cell.x, y: cell.y };
+  R.cell = { x: cell.x, y: cell.y }; R.lat = Math.min(62, Math.abs(cell.lat) * 90); // degrees from the equator: where the sun comes up depends on it (kept short of the polar circle, where it would not set)
   // mountains only where the world map has them. tall: how high they stand here (0 = a land of hills)
   R.tall = cell.mount > .15 ? .55 + .45 * cell.mount : 0; if (R.tall) R.hs = 1.02; /* how steeply its heights are drawn; lands made before 28 December 2026 have higher walls and no such number */ const range = R.tall && mountainRange(R, coastal);
   // terrain: rising from a western coast to eastern hills
@@ -300,7 +300,7 @@ function lushStep(R, k) { // k: how far the plants' limits move towards what the
 }
 function lushYear(R) { for (let i = 0; i < R.N; i++) R.rainY[i] += (R.yRain[i] - R.rainY[i]) * .2; R.yRain.fill(0); lushStep(R, .2); } // the rain that really fell changes what can grow: fewer trees, less vapour, less rain downwind
 // why a place looks as it does, in words
-function plantWhy(R, i) {
+function climateWhy(R, i) {
   if (!R.woodK || R.type[i] !== 0) return ''; const wet = R.root[i] > .5, high = R.elev[i] > 1.05;
   if (R.tall && cliffAt(R, i) > .6) return 'A wall of rock: only a few plants hold on in its cracks.';
   if (R.chill[i] > .6) return high ? 'Too cold up here for trees: the higher, the colder.' : 'The summer is too short and cool for trees.';

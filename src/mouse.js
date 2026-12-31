@@ -54,7 +54,7 @@ function harvestMenu(H, e) { const m = $('ctx'), h = document.createElement('div
   const r = map.parentElement.getBoundingClientRect(); m.classList.add('on'); m.style.left = Math.max(6, Math.min(e.clientX - r.left, r.width - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(6, Math.min(e.clientY - r.top + 8, r.height - m.offsetHeight - 6)) + 'px'; const f = m.querySelector('button:not([disabled])'); if (f) f.focus(); }
 function harvestClick(H, e) { const L = selFolk(), A = L.filter(p => p.age >= 12); if (A.length) harvest(A, H.acts[0]); else { if (L.length) selectFolk([]); harvestMenu(H, e); } }
 // under the pointer: a ring round what a click would take, and what it would do
-function harvestHint(e) { const [mx, my] = mapXY(e), q = R && villB() && personAtScreen(mx, my), H = !q && !(aniAtScreen(mx, my) || heapAtScreen(mx, my) || shelterAtScreen(mx, my) || tribeAtScreen(mx, my) || wolfAtScreen(mx, my) || caveAtScreen(mx, my) >= 0) ? harvestAt(e) : null, a = H && H.acts[0], key = H ? H.i + '|' + (H.tree ? H.tree.s : '') : '';
+function harvestHint(e) { const [mx, my] = mapXY(e), q = R && villB() && personAtScreen(mx, my), H = !q && !(aniAtScreen(mx, my) || heapAtScreen(mx, my) || shelterAtScreen(mx, my) || wkAtScreen(mx, my) || tribeAtScreen(mx, my) || wolfAtScreen(mx, my) || caveAtScreen(mx, my) >= 0) ? harvestAt(e) : null, a = H && H.acts[0], key = H ? H.i + '|' + (H.tree ? H.tree.s : '') : '';
   map.style.cursor = q || a && !a.why ? 'pointer' : ''; if ((ui.hov ? ui.hov.key : '') !== key) { ui.hov = H && { key, i: H.i, tree: H.tree }; ui.dirty = true; } if (!a) return; if (H.tree) treeTip(e, H.tree); else srcTipAt(e, H.i);
   const el = $('srcTip'), A = selFolk().filter(p => p.age >= 12); if (el.style.display === 'none') return; const s = document.createElement('small'), who = document.createElement('small'); const row = document.createElement('div'); row.className = 'tiprow'; s.className = who.className = 'tipdo'; el.appendChild(row); if (a.why) { s.textContent = a.why; row.appendChild(s); return tipInside(e, el); }
   who.textContent = A.length ? A.length === 1 ? nameOf(R, A[0]) : `${A.length} people` : 'Click'; s.textContent = a.label; row.append(who, s); tipInside(e, el); }
@@ -70,7 +70,7 @@ map.addEventListener('pointerdown', e => {
   const touch = e.pointerType !== 'mouse'; clearTimeout(holdT); selBox(null);
   drag = lastDown = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, moved: false, t0: performance.now(), touch, btn: touch ? 0 : e.button, shift: e.shiftKey, id: e.pointerId };
   drag.box = !touch && e.button === 0 && e.shiftKey && !!boxOn(); map.setPointerCapture(e.pointerId);
-  if (touch) { const d = drag; holdT = setTimeout(() => { if (drag === d && !d.moved && (ui.ctxAt || 0) < d.t0) openCtx(e); }, 600); } // browsers that send no menu event of their own
+  if (touch) { const d = drag, held = () => drag === d && !d.moved && (ui.ctxAt || 0) < d.t0, tick = () => { if (!held()) return; if (performance.now() - d.t0 >= 600) openCtx(e); else requestAnimationFrame(tick); }; holdT = setTimeout(() => { if (held()) openCtx(e); }, 600); requestAnimationFrame(tick); } // on a slow phone a timer waits for a long time while a finger is down, the frames do not; // browsers that send no menu event of their own
 });
 map.addEventListener('pointermove', e => {
   if (!R) return; const d = drag; if (d && d.touch && (ui.ctxAt || 0) >= d.t0) return; // the menu is open under the finger
@@ -84,7 +84,7 @@ map.addEventListener('pointercancel', () => { drag = null; clearTimeout(holdT); 
 map.addEventListener('pointerup', e => { const d = drag; drag = null; clearTimeout(holdT); selBox(null); if (!R || !d) return;
   if (d.btn === 2) { if (!d.moved) openCtx(e); return; } if (d.btn === 1) return;
   if (d.moved) { if (d.box) boxSelect(d, e); return; }
-  if (!ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
+  if (!ui.place && !ui.wkPlace && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
   const t = spotAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return harvestTell(); if (ui.tool === 'inspect') { const H = harvestAt(e); if (H) harvestClick(H, e); else groundClick(t, d.touch); } else if (t >= 0) clickTile(t); });
 map.addEventListener('contextmenu', e => { e.preventDefault(); if (lastDown && !lastDown.touch && lastDown.btn === 2) return; openCtx(e); }); // the right button opens it when let go, so that it can also be held to move the view
 

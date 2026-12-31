@@ -21,7 +21,7 @@ function placeNear(b, i, R) { let best = null, bd = ROUND.near + .01; for (const
 function placeFood(R, b, i, q) { const f = {}; for (const s of foodSpots(R, i, ROAM.rad) || []) { const K = SRC_KINDS[s.k], left = Math.max(0, .95 - pickedBy(R, s, q)); for (const k in K.food) f[k] = (f[k] || 0) + K.food[k][q] * left; }
   const k = Object.keys(f).sort((x, y) => f[y] - f[x])[0]; return k && f[k] > .5 ? k : null; }
 function placeValue(R, b, P, q) { // days of food expected there in season q, a little more for what else draws them
-  let v = campDays(R, b, P.i, q); if (q === 2 && P.fish) v += 1.2; return v; }
+  let v = campDays(R, b, P.i, q); if (q === 2 && P.fish) v += 1.2; for (const W of b.projects || []) if (W.pw && wkNear(R, W, P.i, GW.near)) v += .8 + W.pw; return v; }
 function placeHere(R, b) {
   let P = placeNear(b, b.camp, R); if (P) { P.last = R.day; return P; }
   P = { i: b.camp, first: R.day, last: R.day, stays: 0, q: {}, cave: !!(R.cave && R.cave[b.camp]), graves: [], fish: 0, name: placeNameNew(R, b, b.camp, seasonOf(R)) }; (b.places = b.places || []).push(P);
@@ -56,7 +56,7 @@ function placeReturn(R, b) {
   msg(R, `They are back at ${placeWord(P)}, after ${dur(gap)}. Everybody knows where the water is and where to look for food.`, 'good');
   if (P.graves.length) { workXp(R, b, 'spirit', 1, 2); msg(R, `They put fresh red earth on the stones where ${P.graves[P.graves.length - 1]} lies, and sat there until dark.`, 'info'); }
   return true; }
-function placeGrave(R, b, name) { if (b.trek) return; const P = placeHere(R, b); P.graves.push(name); if (P.graves.length > 6) P.graves.shift(); }
+function placeGrave(R, b, name) { if (b.trek) return; if (typeof wkBury === 'function') wkBury(R, b, name); const P = placeHere(R, b); P.graves.push(name); if (P.graves.length > 6) P.graves.shift(); }
 
 // ---------------------------------------------------------------- the round: someone proposes, the council decides, the band goes
 const seasonIdx = R => Math.floor(R.day / SEASON_TICKS);

@@ -193,7 +193,7 @@ const HID = {};
 function drawHiddenOutlines(g, scene, t) {
   const z = cam.z, dpr = 1;
   if (!HID.dots) { const c = document.createElement('canvas'); c.width = c.height = 4; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 2, 2); q.fillRect(2, 2, 2, 2); HID.dots = c; HID.a = document.createElement('canvas'); HID.b = document.createElement('canvas'); }
-  const trees = scene.filter(e => e.B && !e.low && e.y1 - e.y0 > z * .75); for (const p of (R.band && R.band.people) || []) { if (!p.v) continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
+  const trees = scene.filter(e => e.B && !e.low && e.y1 - e.y0 > z * .75); for (const p of (R.band && R.band.people) || []) { if (!p.v || p.v.inn || p.v.st === 'sleep') continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
     const bw = Math.ceil(s * 5), bh = Math.ceil(s * 5.5), bx = Math.floor(px - bw / 2), by = Math.floor(py - s * 4.2); if (bx > g.canvas.width || by > g.canvas.height || bx + bw < 0 || by + bh < 0) continue;
     const fr = trees.filter(e => e.d > v.x + v.y && e.x0 < bx + bw * .7 && e.x1 > bx + bw * .3 && e.y0 < by + bh * .8 && e.y1 > by + bh * .3); if (!fr.length) continue; // the trees before them
     const A = HID.a, B = HID.b; A.width = B.width = bw; A.height = B.height = bh; const a = A.getContext('2d', { willReadFrequently: true }), b2 = B.getContext('2d', { willReadFrequently: true });
@@ -447,7 +447,7 @@ function drawIso(now) {
     softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = `rgba(${mix([104, 128, 146], [12, 18, 26], darkness(dayPhase())).map(Math.round)},.62)`; c.fill(far); c.fillStyle = '#0b100d'; c.fill(dark); }); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
-  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawHeapPick(g, z);
+  drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawHeapPick(g, z); drawWorkPlacing(g, z);
   if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
@@ -505,7 +505,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) { const [px, py] = footAt(x + .78, y + .3), low = specLow(k.spec); // an open fire pit lies flat, only its flame stands
     stand(g, (low ? FLAT : 0) + x + y + 1.08, g => drawKilnMap(g, k, px, py, z, t), px, py, z * .3, z * .55); if (k.built && k.last && R.day - k.last.day < 1) stand(g, x + y + 1.081, g => hearthFire(g, k.spec, px, py, z, t, low ? .85 : .9), px, py, z * .3, z * .6); }
   if (b && b.heapFire) for (const q of b.heapFire) if (sbTile(R, q.x, q.y) === i && R.day - q.day < 4) { const [px, py] = footAt(q.x, q.y), v = 1 - (R.day - q.day) / 5; stand(g, x + y + 1.09, g => { flame(g, px, py, z * .5 * v, t + q.x * 7); flame(g, px - z * .09, py + z * .02, z * .32 * v, t * 1.1 + 3); flame(g, px + z * .1, py + z * .03, z * .36 * v, t * .9 + 5); }, px, py, z * .3, z * .6); }
-  if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') mark(x + y + 1, g => drawProjMap(g, P, cx, cy, z), 1, 1);
+  if (b && b.projects) for (const P of b.projects) drawProjMap(g, P, i, z, t);
 }
 function drawKilnMap(g, k, px, py, z, t) { // a fire place or oven off to the side of the hearth (firepits.js); it glows for a day after a firing
   g.globalAlpha = k.built ? 1 : .55; if (specLow(k.spec)) hearthLies(g, k.spec, px, py, z, t, .85, k.built && k.last && R.day - k.last.day < 1); else ovenStands(g, k.spec, px, py, z, .9); g.globalAlpha = 1; }
@@ -581,7 +581,7 @@ function setLegend() {
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
 function setSpeed(k) { ui.speed = k; if (k > 0 && $('dusk')) $('dusk').classList.remove('on'); document.querySelectorAll('#speed button').forEach(x => x.classList.toggle('on', +x.dataset.s === k)); }
-addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if (ui.place) endPlacing(); else { setTool('inspect'); if (!$('ctx').classList.contains('on') && !panBusy() && !ui.hMove) selectFolk([]); } } });
+addEventListener('keydown', e => { if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return; if (e.code === 'Space') { e.preventDefault(); setSpeed(ui.speed ? 0 : 1); } if (e.key === 'Escape') { if ($('mf').classList.contains('on')) mfClose(); else if ($('sh') && $('sh').classList.contains('on')) closeShelter(); else if ($('tq').classList.contains('on')) closeTech(); else if ($('proj').classList.contains('on')) closeProj(); else if (ui.wkPlace) wkPlaceEnd(); else if (ui.place) endPlacing(); else { setTool('inspect'); if (!$('ctx').classList.contains('on') && !panBusy() && !ui.hMove) selectFolk([]); } } });
 let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span>${esc(t)}</span><button aria-label="Close" title="Close">×</button>`; el.lastChild.onclick = () => { el.style.display = 'none'; }; el.style.display = 'flex'; clearTimeout(toastT); toastT = setTimeout(() => el.style.display = 'none', Math.max(5000, 2500 + t.length * 75)); }
 
 // ------------------------------------------------------------- panels
@@ -756,7 +756,7 @@ function refreshTalk(force) {
   if ($('cMake')) $('cMake').onclick = () => openMake();
   el.querySelectorAll('[data-cc]').forEach(x => x.onclick = e => { e.preventDefault(); const why = agreeConcept(R, b, x.dataset.cc); if (why) toast(why); else openMake(x.dataset.cc); refreshPanels(true); });
   $('cMiniB').onclick = () => openLab(); requestAnimationFrame(() => $('cMini') && drawCircleScene($('cMini'), b));
-  $('cLab').onclick = () => openLab(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); }); if ($('cProj')) $('cProj').onclick = () => openProj();
+  $('cLab').onclick = () => openLab(); el.querySelectorAll('[data-tq]').forEach(x => x.onclick = e => { e.preventDefault(); openTech(+x.dataset.tq); });
   el.querySelectorAll('[data-sm]').forEach(x => x.onclick = (e) => { e.preventDefault(); openLab(); labDiscuss(x.dataset.sm); });
   el.querySelectorAll('[data-fi]').forEach(x => x.onclick = () => { b.ideas.splice(+x.dataset.fi, 1); refreshTalk(true); });
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
@@ -770,7 +770,7 @@ function refreshFinds(force) {
   el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
   icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -983,13 +983,16 @@ function darkness(ph) { // 0 full day .. 1 deep night; dusk around .62-.72, dawn
   if (ph < .62) return 0; if (ph < .72) return (ph - .62) / .1; if (ph < .92) return 1; return 1 - (ph - .92) / .08; }
 function drawNight(g, W, H, z, t) {
   const d = SPEEDS[ui.speed] > 1 ? 0 : darkness(dayPhase()); ui.night = d > .5; if (d <= 0.01) return; // fast-forward skips the flicker
-  g.save(); g.fillStyle = `rgba(8,12,38,${.62 * d})`; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter'; const S = R.S, b = R.band;
-  const glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, `rgba(255,150,60,${a * d})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
-  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
-  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
-  g.restore();
+  // the dark lies over everything in a small layer of its own; every light takes a piece out of it, so what it falls on keeps its colours
+  const S = R.S, b = R.band, L = [], K = 4, w = Math.ceil(W / K), h = Math.ceil(H / K), light = (px, py, r, a, c = '255,150,60') => { if (px > -r && py > -r && px < W + r && py < H + r) L.push([px, py, r, a, c]); }, glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); light(cx, cy, r, a); };
+  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.5 + .12 * Math.sin(t * 7) + .06 * Math.sin(t * 17)), 1);
+  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .85);
+  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .7);
+  nlLights(light, z, t); const D = drawNight.c || (drawNight.c = document.createElement('canvas')); if (D.width !== w || D.height !== h) { D.width = w; D.height = h; } const q = D.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.fillStyle = `rgba(8,13,42,${.68 * d})`; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r, a] of L) { const X = x / K, Y = y / K, r2 = r / K; q.save(); q.translate(X, Y); q.scale(1, .72); const e = q.createRadialGradient(0, 0, 0, 0, 0, r2); e.addColorStop(0, `rgba(0,0,0,${.95 * a})`); e.addColorStop(.35, `rgba(0,0,0,${.72 * a})`); e.addColorStop(.7, `rgba(0,0,0,${.24 * a})`); e.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = e; q.fillRect(-r2, -r2, r2 * 2, r2 * 2); q.restore(); }
+  g.save(); g.imageSmoothingEnabled = true; g.drawImage(D, 0, 0, w * K, h * K); g.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, a, c] of L) { const e = g.createRadialGradient(x, y, 1, x, y, r * .8); e.addColorStop(0, `rgba(${c},${.2 * a * d})`); e.addColorStop(.5, `rgba(${c},${.07 * a * d})`); e.addColorStop(1, `rgba(${c},0)`); g.fillStyle = e; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.restore(); nlTorches(g, z, t, d);
   fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
   if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .03, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); if (campRing(b)) fireFront(g, px, py, z, t); g.restore(); } }

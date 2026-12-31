@@ -63,7 +63,7 @@ function supStep(R, b) {
   for (const t of b.techs || []) if (t.want > R.day) { const I = supTech(b, t); for (const u in I.uses) if (matFound(b, u)) { supKnow(R, b, u); supNeed(R, b, u, I.uses[u], Q, [t.id]); } } // someone wants to try a method: what it takes is fetched
   for (const { t, goal, has } of supKept(R, b)) { const I = supTech(b, t), k = tqMain(b, t)[0]; if (supNeed(R, b, k, Math.max(0, (b.items[k] || 0) - (Q.res[k] || 0)) + goal - has, Q, []).how === 'no') for (const u in I.uses) supNeed(R, b, u, I.uses[u], Q, [k]); } // something is not to be had yet: the rest is brought already
   const daily = {}; for (const m of Q.make) if (m.w.t) (daily[m.w.t.id] = daily[m.w.t.id] || { id: m.w.t.id, n: 0 }).n += m.n; else if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); // done by the makers through the day (techStep)
-  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { daily: Object.values(daily), top: P.top, make: P.make, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
+  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { daily: Object.values(daily), top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
   supWork(R, b, tick); }
 // the gatherers' list goes up while something is missing, and back to what the player set afterwards
 function supWish(b, want) { const W = b.supW = b.supW || {}; for (const k in W) if (!(want[k] > 0)) { if (b.wish[k] === W[k][1]) b.wish[k] = W[k][0]; delete W[k]; }
@@ -75,14 +75,14 @@ function supHunters(R, b, on) { const J = b.jobs, n = b.supHunt || 0;
 // in plain words, how each thing that is still missing will come: [{ k, n, text, bench (it still has to be invented) }]
 function supLines(R, b, need) { const P = supPlan(R, b, need), out = []; for (const k in P.top) { const r = P.top[k]; if (r.how === 'have' || !r.short) continue; const p = b.people.find(p => p.id === r.pid), nm = p ? nameOf(R, p) : '';
     const from = (r.from || []).map(f => itemName0(b, f).toLowerCase()).join(', ');
-    out.push({ k, n: r.short, how: r.how, bench: !!r.bench, text: r.how === 'gather' ? 'the gatherers fetch it' : r.how === 'hunt' ? 'the hunters bring it back' : r.how === 'make' ? r.tool ? `${nm} makes a tool for it first` : from ? `${nm} makes it from ${from}` : `${nm} makes it` : r.of ? `${itemName0(b, r.of)}: ${r.why}` : r.why }); } return out; }
+    out.push({ k, n: r.short, how: r.how, bench: !!r.bench, text: r.how === 'gather' ? 'builders and gatherers fetch it' : r.how === 'hunt' ? 'the hunters bring it back' : r.how === 'make' ? r.tool ? `${nm} makes a tool for it first` : from ? `${nm} makes it from ${from}` : `${nm} makes it` : r.of ? `${itemName0(b, r.of)}: ${r.why}` : r.why }); } return out; }
 const supHtml = (b, L) => L.map(l => `<div class="supl ${l.how}"><b>${l.n} ${sbItemWord(b, l.k)}</b><span>${l.text}</span></div>`).join('') + (L.some(l => l.bench) ? '<button class="supb">Go and invent it at the workbench</button>' : '');
 // can the next thing be made with what lies there
 function supReady(b) { const S = b.sup; if (!S) return null; return S.make.find(m => m.n > 0 && Object.keys(m.w.uses).every(u => ['air', 'water'].includes(u) || (u === 'fire' ? b.fire.lit : supHeld(b, u) >= m.w.uses[u]))) || null; }
 function supWork(R, b, tick) {
   const m = supReady(b), B = b.shBuild; if (!m || !B || tick < 2 || tick >= DUSK_TICK) return; const p = b.people.find(p => p.id === m.pid) || supMaker(b, m.w); if (!p) return;
   if (!(p.ord && p.ord.kind === 'build') && !B.own) sbAdd(R, b, p, true); B.maker = p.id; // it costs them their day, like any other work on the shelter
-  if (m.w.d) { if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); return; } // older designs go through the makers' queue (sbFetchers lends the hands)
+  if (m.w.d) { if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); return; } // older designs go through the makers' queue (sbMaking lends the hands)
   if (tick % Math.max(1, Math.floor((DUSK_TICK - 2) / SUP.tries)) !== 0) return;
   const had = supHeld(b, m.key), out = tqRun(R, b, m.w.t, p), got = supHeld(b, m.key) - had; if (got > 0) { m.n--; const D = b.sup.done; if (!D[m.key]) { D[m.key] = 1; msg(R, `${nameOf(R, p)} makes ${m.w.name.toLowerCase()} for ${sbName(sbById(b, B.uid) || {})}.`, 'good'); } } }
 if (typeof module !== 'undefined') module.exports = { supPlan, supStep };
