@@ -45,6 +45,7 @@ const INSIGHTS = [
   { k: 'hollow', t: 'op', s: '{n} burned a pit into a log with embers and scraped out the char, again and again, until it was hollow.' },
   { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
   { k: 'needle', t: 'op', s: '{n} ground a splinter of bone to a point and made an eye in its blunt end. The thread follows the point through the hide, and the seam closes tight.' },
+  { k: 'haft', t: 'op', s: '{n} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.' },
   { k: 'fishtrap', t: 'op', s: '{n} set one basket into the mouth of another and tied them. Whatever swims in finds no way out again: it can lie in the river and wait, while they do other things.' },
   { k: 'fatBoil', t: 'op', s: '{n} dropped stones from the fire into the water until it steamed, and a layer of white fat rose out of the broken bones. It is rich food, and it keeps.' },
   { k: 'tar', t: 'op', s: '{n} baked birch bark without letting the air in. It did not burn: a black, thick drop ran out of it, which sticks to everything and lets no water through.' },
