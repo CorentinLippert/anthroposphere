@@ -11,7 +11,7 @@ function renderProj() {
   // palette
   $('pjTools').innerHTML = Object.entries(PEL).map(([k, E]) => `<button class="jc ${proj.tool === k ? 'on' : ''}" data-tool="${k}" title="${esc(E.note)}" ${A ? 'disabled' : ''}><span>${esc(E.name)}<small>${esc(DISC[E.disc].who)} · ${E.crew > 1 ? E.crew + ' at once' : 'one person'}</small></span></button>`).join('') + `<button class="jc ${proj.tool === 'erase' ? 'on' : ''}" data-tool="erase" ${A ? 'disabled' : ''}><span>Clear a spot</span></button>`;
   $('pjTools').querySelectorAll('[data-tool]').forEach(x => x.onclick = () => { proj.tool = x.dataset.tool; renderProj(); });
-  drawPlan($('pjGrid'), A);
+  drawProjPlan($('pjGrid'), A);
   // what it takes
   const mats = Object.entries(spec.mat).map(([m, n]) => `${n} ${esc(itemName0(b, m).toLowerCase())}${(b.items[m] || 0) < n && !A ? ` <span style="color:var(--bad)">(you hold ${fmt(b.items[m] || 0)})</span>` : ''}`);
   if (spec.boulders) mats.unshift(`${spec.boulders} great stone${spec.boulders > 1 ? 's' : ''} dragged from rocks ${fmt(A ? A.rock : rockDist(R, b.camp), 0)} tiles away`);
@@ -40,7 +40,7 @@ function renderProj() {
   $('pjGo').onclick = () => { if (A) { projGiveUp(R, b, A); proj = { cells: {}, name: '', team: [], tool: 'stone' }; toast('The band gave up the work. What already stands, stays.'); renderProj(); return; }
     const r = projStart(R, b, proj, (proj.name || '').trim() || 'The great work', proj.team); toast(r.text || `Work on "${r.P.name}" begins.`); if (r.ok) proj.active = r.P.id; renderProj(); };
 }
-function drawPlan(cv, A) {
+function drawProjPlan(cv, A) {
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, n = PGRID, c = W / n;
   g.fillStyle = '#5b6b3a'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2) g.fillRect(i * c, j * c, c, c);
   g.strokeStyle = 'rgba(255,240,200,.18)'; g.setLineDash([4, 5]); g.beginPath(); g.arc(W / 2, H / 2, c * 3, 0, 7); g.stroke(); g.setLineDash([]);
