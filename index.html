@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '897179b3437b';
+const BUILD = '757f2a027cc9';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -25265,7 +25265,7 @@ function drawPerson(g, p, t) {
   if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
   else if (st === 'work') pose = v.wp && ['forage', 'hunt', 'fish', 'gather'].includes(p.role) ? v.wp : { forage: 'kneel', hunt: 'stand', fish: 'spear', gather: 'bend', craft: 'knap', fire: b.fire.lit ? 'tend' : 'drill' }[p.role] || 'stand';
   else if (st === 'rest') pose = v.yawn && ACT_T - v.yawn < 2.4 ? 'yawn' : p.age < 12 && v.nl !== 'eve' ? kidPose(p) : seatPose(b, p); else if (st === 'watch') pose = hash2(chatSlot(p, 5), p.id, 86) < .4 ? 'look' : 'guard'; else if (st === 'ord' && v.nl) pose = 'walk';
-  if ((p.role === 'order' && !v.nl || v.mt || v.ff) && v.opose) { pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand'; if (pose === 'bend' && p.ord && p.ord.kind === 'gather' && p.ord.mat) pose = matAct(p.ord.mat); else if (pose === 'bend' && p.ord && (p.ord.kind === 'kiln' || p.ord.kind === 'build')) pose = 'dig'; else if (pose === 'sit' && p.ord && p.ord.kind === 'learn') pose = 'talk'; }
+  if ((p.role === 'order' && !v.nl || v.mt || v.ff) && v.opose) { pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand'; if (pose === 'bend' && p.ord && p.ord.kind === 'gather' && p.ord.mat) { pose = matAct(p.ord.mat); if (pose === 'chop' && !canChop(b)) pose = 'pick'; } else if (pose === 'bend' && p.ord && (p.ord.kind === 'kiln' || p.ord.kind === 'build')) pose = 'dig'; else if (pose === 'sit' && p.ord && p.ord.kind === 'learn') pose = 'talk'; }
   // nobody slides along the ground: whoever moves walks, and sitting down or getting up takes a moment
   if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'tend', 'talk', 'eat', 'warm']; if (v.mv && pose !== 'walk' && pose !== 'run') pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; if (v.sneak && pose === 'walk') pose = 'sneak'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
@@ -25434,6 +25434,7 @@ function hiddenAt(x, y) { const S = R.S, X = Math.floor(x), Y = Math.floor(y); l
     for (const t of standOf(i, R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i], R.srcs && srcOf(R, i), campClear(i))) { if (t.st === 3 || t.st === 4) continue; const fx = tx + t.u - x, fy = ty + t.v - y, dd = fx + fy; if (dd <= .01 || dd > 3.5) continue; const H = t.h * TREE_LOOK[t.sp].h * TREE_TALL * (t.bush ? .74 : 1); if (Math.abs(fx - fy) > H * (t.bush ? .55 : .36) + .08) continue; c += Math.max(0, Math.min(.54, H - dd / 2) - Math.max(0, (t.bush || t.h < .5 ? 0 : H * .3) - dd / 2)) / .54; } } return c; }
 function openSpot(x, y, r) { let best = [x, y], bc = hiddenAt(x, y); if (bc < .1) return best; for (let k = 0; k < 18; k++) { const a = k * 2.4, d = r * Math.sqrt((k + 1) / 18), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (X < .1 || Y < .1 || X > R.S - .1 || Y > R.S - .1 || R.type[tileUnder({ x: X, y: Y })] !== 0 || wetSpot(X, Y, .04)) continue; const c = hiddenAt(X, Y) + d * .35; if (c < bc) { bc = c; best = [X, Y]; } } return best; }
 function treeBy(i, x, y) { if (!R.tr) return null; const S = R.S; let best = null, bd = 1e9; for (const j of [i, i - 1, i + 1, i - S, i + S]) { if (j < 0 || j >= R.N) continue; for (let s = 0; s < TREE_N; s++) { const q = treeAt(j, s); if (R.tr.st[q] !== 1 || treeH(R, q) < .45) continue; const [fx, fy] = treeFoot(j, s), far = Math.hypot(fx - x, fy - y); if (far > 1.4) continue; const d = far * .4 + hiddenAt(fx - .05, fy + .09); if (d < bd) { bd = d; best = { q, i: j, s, x: fx, y: fy }; } } } return best; }
+const canChop = b => { const s = (b.caps || {}).src || {}; return !!(s.chop || s.cut); }; // without an edge they pull and break the branches off
 const faceTo = (v, x, y) => { const s = x - v.x - y + v.y; if (Math.abs(s) > .02) v.dir = s > 0 ? 1 : -1; };
 // ------------------------------------------------------------------ people who went out, at the place of their work
 // called every moment while they are there; true: done, they go home. v.wp is what they do, for the picture
@@ -25443,7 +25444,7 @@ function workHere(b, p, v, goTo, walk, dt) {
     if (p.role === 'fish') { v.wp = 'spear'; let best = null, bc = 1e9; for (let a = 0; a < 16; a++) for (const r of [0, .25, .5, .8]) { const e = a / 8 * Math.PI, x = v.x + Math.cos(e) * r, y = v.y + Math.sin(e) * r; if (x < .1 || y < .1 || x > R.S - .1 || y > R.S - .1 || R.type[tileUnder({ x, y })] !== 0 || wetSpot(x, y, 0)) continue; // on the bank, the water before their feet, and nothing between them and us
         for (let q = 0; q < 8; q++) { const f = q / 4 * Math.PI, wx = x + Math.cos(f) * .2, wy = y + Math.sin(f) * .2; if (!wetSpot(wx, wy, 0)) continue; const c = hiddenAt(x, y) + r * .3 - Math.abs(wx - x - wy + y) * 1.2 + Math.max(0, x + y - wx - wy) * 2; if (c < bc) { bc = c; best = [x, y, wx, wy]; } } }
       if (best) { v.sx = best[0]; v.sy = best[1]; v.look = [best[2], best[3]]; } else v.look = null; }
-    else if (p.role === 'gather') { v.wp = p.fetch ? matAct(p.fetch) : 'kneel'; if (AT_TREE.has(p.fetch)) v.tree = treeBy(i, v.x, v.y); if (v.wp === 'chop' && !v.tree) v.wp = 'reap'; }
+    else if (p.role === 'gather') { v.wp = p.fetch ? matAct(p.fetch) : 'kneel'; if (AT_TREE.has(p.fetch)) v.tree = treeBy(i, v.x, v.y); if (v.wp === 'chop' && !v.tree) v.wp = 'reap'; if (v.wp === 'chop' && !canChop(b)) v.wp = 'pick'; }
     else { v.wp = foodAct(i); v.fcol = foodCol(i); }
     if (!v.tree && p.role !== 'fish') { [v.sx, v.sy] = openSpot(v.x, v.y, .75); v.hx = v.sx; v.hy = v.sy; } }
   if (v.t <= 0) { v.tree = null; v.wk = null; return true; }
