@@ -14,7 +14,7 @@ const RES_CATS = [
 ];
 // where a stored item belongs [category, tier]; anything not listed is sorted by its material class
 const RES_OF = {
-  stick: ['fuel', 1], log: ['fuel', 1], charcoal: ['fuel', 2], resin: ['fuel', 1],
+  stick: ['fuel', 1], log: ['fuel', 1], charcoal: ['fuel', 2], resin: ['fuel', 1], birchbark: ['fibre', 1],
   pole: ['build', 1], bark: ['build', 1], reed: ['build', 1], cattail: ['build', 1], willow: ['build', 1], mat: ['build', 2],
   pebble: ['stone', 1], flint: ['stone', 1], clay: ['stone', 1], ochre: ['stone', 1], salt: ['stone', 1], gravel: ['stone', 1], sandstone: ['stone', 1],
   grass: ['fibre', 1], nettle: ['fibre', 1], sinew: ['fibre', 1], cord: ['fibre', 2],
@@ -30,7 +30,7 @@ function resOf(b, k) {
 // the units the fire eats: one dead branch = 1, a log = 20
 const FUEL_UNITS = { stick: 1, log: 20, charcoal: 3 };
 function fuelHeld(b) { let n = 0; for (const k in FUEL_UNITS) n += (b.items[k] || 0) * FUEL_UNITS[k]; return n; }
-function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].stones >= 6) || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1); }
+function fuelNeed(R, b) { const s = seasonOf(R); return (s === 3 ? 2 : 1) * FIRE_WOOD * ((b.tiles[b.camp] && b.tiles[b.camp].pebble >= 6) || (typeof fireRinged === 'function' && fireRinged(b)) ? .7 : 1); }
 // counters filled by bandStep during a day, then folded into running averages (about one play-day of memory)
 function flowT(b) { return b.flowT || (b.flowT = { found: 0, eaten: 0, spoil: 0, fuel: 0 }); }
 function stockStep(R, b) {

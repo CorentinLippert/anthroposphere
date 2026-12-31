@@ -7,9 +7,9 @@ const MILES = [
   { k: 'cave', test: () => !!caveSeen(), title: 'A cave!', at: () => caveSeen(),
     text: () => 'Scouts found a cave in the rock. Inside it is dry and out of the wind, with room for the whole band. A fire lit in a cave does not drown in the rain, the cold bites less, and beasts think twice before coming in. Caves are rare: move camp here (Move camp, then click the cave) and it becomes a place to come back to, season after season.' },
   { k: 'tool', test: b => Object.values(b.designs).some(d => d.made && !d.props.isCord), title: 'The first tool',
-    text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for on the making bench, and tell the band how many to keep.`; } },
-  { k: 'wise', test: b => (b.wiseLog || []).length > 0, title: 'Someone sees further',
-    text: b => { const w = (b.wiseLog || [])[(b.wiseLog || []).length - 1]; return `${w ? w.text.split('. ').slice(0, 2).join('. ').replace(/\.$/, '') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the Population tab: through them you open the workbench and the fire designer.`; } },
+    text: b => { const d = Object.values(b.designs).find(x => x.made && !x.props.isCord); return `The makers finished the first ${d ? d.name : 'tool'}. Everyone wants to hold it. What a thing can do is decided by the world, not by its name: look at what it is good for on the making bench. Your people will make more when they need them.`; } },
+  { k: 'wise', test: b => (b.wiseLog || []).some(w => w.d), title: 'Someone sees further',
+    text: b => { const w = (b.wiseLog || []).filter(w => w.d).pop(); return `${w ? w.text.split('. ').slice(0, 2).join('. ').replace(/\.$/, '') + '.' : ''} People who do the same work for a long time may become wise in it. Find them in the Population tab: through them you open the workbench and the fire designer.`; } },
   { k: 'music', test: b => typeof musicLevel === 'function' && musicLevel(b) > 0, title: 'Music',
     text: () => 'The first instrument is played at the fire. Beat sticks, a drum or a flute: the evenings fill with song. Music lifts the mood when life is hard, makes the council stronger, and helps people learn from their work, so the wise appear sooner. Better instruments, and more of them, do more.' },
   { k: 'paint', test: b => knows(b, 'paint'), title: 'Pictures on the rock',
@@ -40,8 +40,8 @@ function mileWatch() {
   if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj'].some(id => $(id) && $(id).classList.contains('on'));
-  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift());
+  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj', 'built'].some(id => $(id) && $(id).classList.contains('on'));
+  if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift()); else if (!busy) builtWatch();
 }
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;

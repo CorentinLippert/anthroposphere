@@ -4,9 +4,9 @@
 // Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
 const SHOWER = { len: 6, share: .7, heavy: 9 }; // ticks a spell lasts, chance of each spell on a rainy day, mm that count as a downpour
 function showerAt(R, day) { // mm falling at camp in this tick
-  const d = Math.floor(day / TICKS_PER_DAY), k = Math.floor(day / SHOWER.len), r = R.rainToday, p = clamp(.15 + .17 * r, .15, .75);
-  const S = R.band && R.band.storm; if (S && S.w != null && day >= S.day && day <= S.day + 6) return 6 + 6 * S.w; // a storm always brings rain
-  return r > .2 && hash2(d, 611, R.seed) < p && hash2(k, 612, R.seed) < SHOWER.share ? r / (p * SHOWER.share) * (.5 + hash2(k, 613, R.seed)) : 0; }
+  const d = Math.floor(day / TICKS_PER_DAY), k = Math.floor(day / SHOWER.len), r = R.rainToday, p = clamp(.21 * r * Math.min(1, r * 1.1), .008, .75), D = R.climate && R.climate.desert > .55; // dry lands: rain comes seldom, but then it pours
+  const S = R.band && R.band.storm; if (S && !D && S.w != null && day >= S.day && day <= S.day + 6) return 6 + 6 * S.w; // a storm always brings rain, but in a desert only sand
+  return r > .02 && hash2(d, 611, R.seed) < p && hash2(k, 612, R.seed) < SHOWER.share ? Math.min(16, r / (p * SHOWER.share)) * (.5 + hash2(k, 613, R.seed)) : 0; }
 function rainHere(R) { return R.shower == null ? R.rainToday : R.shower; }
 // ---- wet and dry firewood. b.wet[k] = how many of the b.items[k] are wet; the rest is dry
 const FUELWOOD = { stick: { u: 1, room: 1, soak: 1 }, log: { u: 20, room: 5, soak: .5 } }; // fuel in branches' worth, room it takes, how fast rain gets into it
