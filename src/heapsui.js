@@ -20,7 +20,7 @@ function heapWhyNot(b, k, u, v) { const S = R.S, X = b.camp % S, Y = (b.camp / S
 function heapAim(e) { const M = ui.hMove, b = R.band, [x, y] = groundAt(e); M.at = [x - b.camp % R.S, y - ((b.camp / R.S) | 0)]; const w = heapWhyNot(b, M.k, ...M.at); if (w !== M.why) { M.why = w; $('hmvF').textContent = w; } ui.dirty = true; }
 function heapClick(e) { heapAim(e); const M = ui.hMove; if (M.why) return; heapPickEnd(); heapGo(M.k, M.from, M.at); }
 function heapGo(k, from, to) { const b = R.band, sel = (typeof selFolk === 'function' ? selFolk() : [selPerson()]).filter(p => p && p.age >= 12 && p.health > .35 && !(p.ord && p.ord.kind === 'visit')), on = heapSpots(b)[k] || to, why = heapMove(R, b, k, on, to, sel); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; ui._vSig = null;
-  if (why) toast(why); else { const n = heapCrew(b, k).length; if (n) toast((n === 1 ? `${nameOf(R, heapCrew(b, k)[0])} carries it over, load by load.` : `${n} people carry it over, load by load.`) + (ui.speed === 0 ? ' They will go once time runs again (press 1×).' : '')); } refreshPanels(true); }
+  if (why) toast(why); else { const n = heapCrew(b, k).length; if (n) toast((n === 1 ? `${nameOf(R, heapCrew(b, k)[0])} carries it over, load by load.` : `${n} people carry it over, load by load.`) + (ui.speed === 0 ? ' Press 1× to let time run again.' : '')); } refreshPanels(true); }
 $('hmvNo').onclick = heapPickEnd;
 addEventListener('keydown', e => { if (e.key === 'Escape' && ui.hMove) heapPickEnd(); });
 map.addEventListener('pointermove', e => { if (R && ui.hMove && !drag && e.pointerType !== 'touch') heapAim(e); });

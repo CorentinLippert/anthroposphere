@@ -154,7 +154,13 @@ function orderLoad(R, b, p) {
   const o = p.ord; if (!o || o.kind !== 'gather' || !o.mat || !matState(b, o.mat)) return null; const had = o.got; o.got = false;
   const n = had ? takeFromWorld(R, o.mat, o.idx, armful(b, o.mat, p)) : 0;
   if (n > 0) { addItem(b, o.mat, n); if (typeof lotAdd === 'function') lotAdd(R, b, o.mat, o.idx, n); o.n = (o.n || 0) + n; o.loads = (o.loads || 0) + 1; xp(p, 'gather', .2 * xpMult(p, 'gather')); }
-  return { k: o.mat, n, again: n > 0 && !o.last && R.day - o.day < TICKS_PER_DAY && (typeof srcRoom !== 'function' || srcRoom(R, o.idx, o.mat) >= 1) };
+  const room = typeof srcRoom !== 'function' || srcRoom(R, o.idx, o.mat) >= 1;
+  if (o.keep && had && !o.last) { // the player said: this. They go on until nothing is left, there or a short walk further
+    if (n > 0 && room && srcRoom(R, o.idx, o.mat) >= armful(b, o.mat, p) / 2) return { k: o.mat, n, again: true };
+    const here = R.srcs && srcOf(R, o.idx), left = here ? here.n : 0; if (here) here.n = 0; const [j] = srcNear(R, o.idx, o.mat, 5); if (here) here.n = left; // the nearest other spot
+    if (j >= 0 && j !== o.idx && (!b.seen || b.seen[j]) && srcRoom(R, j, o.mat) >= 1 && reachable(R, j)) { o.idx = j; return { k: o.mat, n, again: true }; }
+    if (n > 0 && room) return { k: o.mat, n, again: true }; }
+  return { k: o.mat, n, again: n > 0 && !o.last && !o.keep && R.day - o.day < TICKS_PER_DAY && room };
 }
 // the person is back at camp for good
 function deliverOrder(R, b, p) {
