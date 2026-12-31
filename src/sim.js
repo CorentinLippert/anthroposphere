@@ -225,7 +225,7 @@ function makeRegion(planet, ci, opts = {}) {
   R.total0 = totals(R, planet);
   record(R, planet);
   R.reach0 = reachForest(R) || 1;
-  if (opts.prehistory && typeof bandInit === 'function') { bandInit(R, planet); R.total0 = totals(R, planet); }
+  if (opts.prehistory && !opts.empty && typeof bandInit === 'function') { bandInit(R, planet); R.total0 = totals(R, planet); }
   return R;
 }
 
@@ -389,7 +389,7 @@ function totals(R, planet) {
   }
   for (let a = 0; a < R.vap.length; a++) { W += R.vap[a]; C += R.co2[a]; }
   C += planet.dco2;
-  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0); }
+  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0) + (R.left ? R.left.C : 0); }
   const s = R.set; if (s) { C += s.wood + s.foodC + s.structC + s.charcoalC; N += s.foodN; }
   return { W, C, N };
 }
@@ -535,6 +535,7 @@ function stepDay(R, planet, spinup) {
     if (!R.prehistory) checkGoals(R); else if (typeof bandStep === 'function') { try { bandStep(R, planet); } catch (e) { R.lastErr = e; if (typeof console !== 'undefined') console.error(e); } } // one broken part of the day must not stop the clock
   }
   R.day++;
+  if (!spinup && R.band && planet.lands && typeof landsStep === 'function') landsStep(R, planet); // the lands they left live on (land.js)
 }
 
 function newYear(R, planet) {

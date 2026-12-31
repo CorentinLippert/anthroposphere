@@ -79,10 +79,10 @@ function stepPeople(dt) {
     v.sitA = Math.min(1, (v.sitA || 0) + dt * rush / SIT_T); const [fx, fy] = firePos(), s = fx - v.x - fy + v.y; if (Math.hypot(fx - v.x, fy - v.y) < .6 && Math.abs(s) > .03) v.dir = s > 0 ? 1 : -1; } // they sit facing the fire
 }
 function personLook(b, p, k) {
-  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
+  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, folkSeed(R));
   const rank = (k + .5) / n; // shares out the band's covers person by person
   const o = c.out[k], cloaks = c.sewn + c.cloak, wear = o && o.keys.length ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
-  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
+  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, folkSeed(R)) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, folkSeed(R)) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, folkSeed(R)) < .6, bone: c.bone && hash2(p.id, 25, folkSeed(R)) < .5, long: hash2(p.id, 26, folkSeed(R)) < .55 };
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front

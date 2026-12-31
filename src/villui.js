@@ -67,6 +67,7 @@ map.addEventListener('contextmenu', e => { e.preventDefault(); ui.ctxAt = perfor
       for (const s of (b.shelters || []).filter(s => sbTile(R, s.x, s.y) === t)) { add(`Look at ${sbName(s)}`, () => openShelterCard(s)); if (s.here && !s.isNew && !s.strip && (s.cond < .85 || Object.keys(s.down).length)) add(`Mend ${sbName(s)}`, () => toast(shMend(R, b, s) || 'They will mend it.')); if (s.here && !s.strip && !s.burn) add(s.isNew ? `Give up building ${sbName(s)}` : `Take down ${sbName(s)}`, () => { ui.tdAsk = s.uid; openShelterCard(s); const x = $('tdGo'); if (x) x.scrollIntoView({ block: 'nearest' }); }); } }
     if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
     if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
+    { const x = t % R.S, y = (t / R.S) | 0, d = [y, R.S - 1 - x, R.S - 1 - y, x], s = d.indexOf(Math.min(...d)); if (d[s] < 4 && !b.trek) { const E = landExit(R, planet, s, t); if (!E.why) add('Walk on into the next land', () => askBeyond(s, t)); } }
     if (R.type[t] === 0) add('Dig a pit here', () => { b.orders.push({ kind: 'dig', idx: t }); toast('Gatherers will dig here.'); }, (b.caps && b.caps.dig >= 15) ? '' : 'needs something that digs (15+)');
     if (R.type[t] === 0 && (b.items.seeds || 0) > 0) add('Plant seed here', () => { toast(plantField(R, b, t) || 'Seeds planted.'); ui.dirty = true; refreshPanels(true); });
     if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));
@@ -109,7 +110,7 @@ function drawVillOverlay(g) {
 }
 // ---- the face, drawn from what we know of them
 function drawFace(cv, p) {
-  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, R.seed);
+  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, folkSeed(R));
   const old = p.age >= 50, grey = p.age >= 55 ? '#bdb5a8' : p.age >= 45 ? shadeRGB(hexRGB(L.hair), 1.6) : L.hair, child = p.age < 12, man = p.sex === 'm';
   g.setTransform(n / 100, 0, 0, n / 100, 0, 0); g.clearRect(0, 0, 100, 100);
   g.fillStyle = '#3a2d21'; g.beginPath(); g.arc(50, 50, 50, 0, 7); g.fill(); g.fillStyle = '#57452f'; g.beginPath(); g.arc(50, 50, 46, 0, 7); g.fill();

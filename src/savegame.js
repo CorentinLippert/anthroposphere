@@ -9,7 +9,7 @@
 const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
-const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_falls', '_bt', '_btk', 'img']);
+const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', '_bt', '_btk', 'img']);
 // a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
 function sgCopy(o, seen = new Map()) {
   if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;
@@ -37,7 +37,7 @@ function sgPic() { try { const c = document.createElement('canvas'), W = c.width
 function sgPack() { const r = map.getBoundingClientRect(), F = R._fog;
   return { v: SG.v, build: BUILD, game: GAME, R: sgCopy(R), planet: sgCopy(planet), dice: R.rnd.state(), fog: F && F.band === R.band ? F.explored : null,
     ui: { cam: [cam.x + r.width / 2, cam.y + r.height / 2, cam.z], acc: ui.acc % 1, path: ui.path, mv: ui.mvBand === R.band ? ui.mv : -1, seenMeet: ui.seenMeet, duskSeen: ui.duskSeen, duskAuto: !!ui.duskAuto, dusk: $('dusk').classList.contains('on') ? ui.duskN : 0 } }; }
-const sgPlaying = () => !!(R && R.band && !R.band.gone && GAME);
+const sgPlaying = () => !!(!ui.crossing && R && R.band && !R.band.gone && GAME);
 function sgKeep(kind, name) {
   const key = kind === 'auto' ? 'auto:' + GAME.id : name.key || 'own:' + mfNewId(), meta = { key, kind, game: GAME.id, name: kind === 'auto' ? '' : name.text, at: Date.now(), day: R.day, people: R.band.people.length, region: regionName(), build: BUILD, pic: sgPic() }, data = sgPack();
   return sgTx('readwrite', (m, d) => { d.put(data, key); m.put(meta); if (m.transaction.commit) m.transaction.commit(); /* at once, because the page may be closing */ }).then(() => { SG.last = performance.now(); return meta; }); }
@@ -57,10 +57,11 @@ async function sgLoad(key) {
   if (D.v > SG.v) { toastIntro('This game was saved by a newer version. Reload the page to get that version.'); return false; }
   const was = planet;
   try {
-    const r = D.R; bonesOld(r); const G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD;
+    const r = D.R; bonesOld(r); const G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD, had0 = G.base.R.slice();
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
       const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
+    if (newer) for (const k in D.planet.lands || {}) { const L = D.planet.lands[k]; if (L.left && !L.left.had) L.left.had = [...had0]; }
     planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); wkOld(r, r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;
