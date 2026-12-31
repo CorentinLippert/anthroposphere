@@ -218,8 +218,10 @@ function wkGiveUp(R, b, P) { if (P.state === 'yes' && wkBuilt(P).length) { P.res
 // the thinker's idea that makes all this possible
 function propositionStep(R, b) {
   if (projOn(b) || typeof hasWise !== 'function') return;
-  const t = b.people.filter(p => enlLevel(p, 'thought') > 0)[0]; if (!t) return;
-  if (R.rnd() < .3 * ((b.needs || { m: 1 }).m)) { (b.know.misc = b.know.misc || {}).proposition = 1; const nm = nameOf(R, t); b.know.who.proposition = nm; b.know.from.proposition = [];
+  let t = b.people.filter(p => enlLevel(p, 'thought') > 0)[0], odds = .3;
+  if (!t) { if (R.day < 2.4 * 360 || b.people.filter(p => p.age >= 14).length < 5) return; odds = .08; // nobody asks why for a living yet: after a few years together whoever wonders most may still come to it, in the third or fourth year
+    const w = p => ['thought', 'spirit', 'story', 'nature'].reduce((n, d) => n + ((p.xp || {})[d] || 0), 0); t = b.people.filter(p => p.age >= 14).sort((x, y) => w(y) - w(x))[0]; }
+  if (R.rnd() < odds * ((b.needs || { m: 1 }).m)) { (b.know.misc = b.know.misc || {}).proposition = 1; const nm = nameOf(R, t); b.know.who.proposition = nm; b.know.from.proposition = [];
     const text = `${nm} stood up at the council and said: "What if we did not each make our own small things, but planned one great thing together, each of us doing what they know best?" The band can now take on great works (Buildings, Culture).`;
     b.tried = b.tried || []; b.tried.unshift({ who: nm, v: 'share', a: null, c: null, k: 'proposition', day: R.day, text }); msg(R, text, 'good'); }
 }
