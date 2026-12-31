@@ -193,7 +193,7 @@ const HID = {};
 function drawHiddenOutlines(g, scene, t) {
   const z = cam.z, dpr = 1;
   if (!HID.dots) { const c = document.createElement('canvas'); c.width = c.height = 4; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 2, 2); q.fillRect(2, 2, 2, 2); HID.dots = c; HID.a = document.createElement('canvas'); HID.b = document.createElement('canvas'); }
-  const trees = scene.filter(e => e.B && !e.low && e.y1 - e.y0 > z * .75); for (const p of (R.band && R.band.people) || []) { if (!p.v) continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
+  const trees = scene.filter(e => e.B && !e.low && e.y1 - e.y0 > z * .75); for (const p of (R.band && R.band.people) || []) { if (!p.v || p.v.inn || p.v.st === 'sleep') continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
     const bw = Math.ceil(s * 5), bh = Math.ceil(s * 5.5), bx = Math.floor(px - bw / 2), by = Math.floor(py - s * 4.2); if (bx > g.canvas.width || by > g.canvas.height || bx + bw < 0 || by + bh < 0) continue;
     const fr = trees.filter(e => e.d > v.x + v.y && e.x0 < bx + bw * .7 && e.x1 > bx + bw * .3 && e.y0 < by + bh * .8 && e.y1 > by + bh * .3); if (!fr.length) continue; // the trees before them
     const A = HID.a, B = HID.b; A.width = B.width = bw; A.height = B.height = bh; const a = A.getContext('2d', { willReadFrequently: true }), b2 = B.getContext('2d', { willReadFrequently: true });
@@ -992,13 +992,16 @@ function darkness(ph) { // 0 full day .. 1 deep night; dusk around .62-.72, dawn
   if (ph < .62) return 0; if (ph < .72) return (ph - .62) / .1; if (ph < .92) return 1; return 1 - (ph - .92) / .08; }
 function drawNight(g, W, H, z, t) {
   const d = SPEEDS[ui.speed] > 1 ? 0 : darkness(dayPhase()); ui.night = d > .5; if (d <= 0.01) return; // fast-forward skips the flicker
-  g.save(); g.fillStyle = `rgba(8,12,38,${.62 * d})`; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter'; const S = R.S, b = R.band;
-  const glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, `rgba(255,150,60,${a * d})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
-  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
-  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
-  g.restore();
+  // the dark lies over everything in a small layer of its own; every light takes a piece out of it, so what it falls on keeps its colours
+  const S = R.S, b = R.band, L = [], K = 4, w = Math.ceil(W / K), h = Math.ceil(H / K), light = (px, py, r, a, c = '255,150,60') => { if (px > -r && py > -r && px < W + r && py < H + r) L.push([px, py, r, a, c]); }, glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); light(cx, cy, r, a); };
+  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.5 + .12 * Math.sin(t * 7) + .06 * Math.sin(t * 17)), 1);
+  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .85);
+  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .7);
+  nlLights(light, z, t); const D = drawNight.c || (drawNight.c = document.createElement('canvas')); if (D.width !== w || D.height !== h) { D.width = w; D.height = h; } const q = D.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.fillStyle = `rgba(8,13,42,${.68 * d})`; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r, a] of L) { const X = x / K, Y = y / K, r2 = r / K; q.save(); q.translate(X, Y); q.scale(1, .72); const e = q.createRadialGradient(0, 0, 0, 0, 0, r2); e.addColorStop(0, `rgba(0,0,0,${.95 * a})`); e.addColorStop(.35, `rgba(0,0,0,${.72 * a})`); e.addColorStop(.7, `rgba(0,0,0,${.24 * a})`); e.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = e; q.fillRect(-r2, -r2, r2 * 2, r2 * 2); q.restore(); }
+  g.save(); g.imageSmoothingEnabled = true; g.drawImage(D, 0, 0, w * K, h * K); g.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, a, c] of L) { const e = g.createRadialGradient(x, y, 1, x, y, r * .8); e.addColorStop(0, `rgba(${c},${.2 * a * d})`); e.addColorStop(.5, `rgba(${c},${.07 * a * d})`); e.addColorStop(1, `rgba(${c},0)`); g.fillStyle = e; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.restore(); nlTorches(g, z, t, d);
   fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
   if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .03, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); if (campRing(b)) fireFront(g, px, py, z, t); g.restore(); } }

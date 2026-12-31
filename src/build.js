@@ -141,10 +141,11 @@ function sbWork(R, b) {
   if (B && (!s || !shNear(R, s, b.camp))) { sbStop(R, b); B = null; }
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
   if (s.burn) return; // first the fire has to go out
+  if (nightTick(R)) return; // it is dark: they sleep (watch.js)
   if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
   const team = sbBuilders(b); for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
   B.wait = ''; let busy = 0;
-  for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace / TICKS_PER_DAY; const m = sbMaster(p, team);
+  for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace * WORK_DAY / TICKS_PER_DAY; const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
       if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
         if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; archTake(b, s, t); if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground

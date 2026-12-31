@@ -3,7 +3,7 @@
 // those who are at camp. It is a picture of the real state: nothing here is a new rule. Tap a bed or a person to open their card.
 function openCave(i) { ui.cave = { R, i: i == null ? R.band.camp : i }; const w = $('wCave'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } $('srcTip').style.display = 'none'; ui._cvT = 0; openWin('wCave', true); drawCaveIn(); }
 const CAVE_MADE = ['', 'The waves have hollowed it out of the cliff.', 'The river has cut it into its bank.', 'It is a deep crack in the mountain.', 'Water has eaten it out of the pale rock.']; // by what made it (R.cave)
-const caveHome = (b, p) => { const [x, y] = firePos(); return !!p.v && Math.hypot(p.v.x - x, p.v.y - y) < 1.3; };
+const caveHome = (b, p) => { const [x, y] = firePos(); return !!p.v && p.v.inn !== 'cave' && Math.hypot(p.v.x - x, p.v.y - y) < 1.3; };
 // who has a bed here: those without a place in a shelter, small children sleep beside their mother
 function caveBeds(b) { const L = [], put = p => { if (p && !L.includes(p) && b.people.includes(p)) { L.push(p); if (p.partner != null) put(personById(b, p.partner)); for (const c of b.people) if (c.mother === p.id && c.age < 16) put(c); } };
   for (const p of b.people.slice().sort((x, y) => y.age - x.age)) put(p); return L.filter(p => sleepersOut(b).includes(p)); }

@@ -137,6 +137,7 @@ function faceCanvas(p, n) { const cv = document.createElement('canvas'), d = Mat
 function doingText(b, p) {
   const v = p.v || {}, o = p.ord, nm = s => s;
   if (v.mt) return v.mt.home != null ? 'Hurrying back to camp' : 'Face to face with wolves';
+  if (v.nl) return nlText(b, p);
   if (o) { if (v.wait > 0) return 'Grumbling about the order'; const T = itemName && o.mat ? itemName(o.mat).toLowerCase() : '';
     if (o.kind === 'go') return o.st === 'stay' ? 'Waiting where you sent ' + pronoun(p, 'them') + ', looking around' : o.st === 'home' ? 'Walking back to camp' : 'Walking where you sent ' + pronoun(p, 'them');
     if (o.kind === 'gather') return o.st === 'work' ? `Gathering ${T}` : o.st === 'home' ? `Bringing ${T} back to camp` : `Walking out to fetch ${T}`;
@@ -254,7 +255,8 @@ const THINK = {
 };
 const THINK_TR = { curious: ['What is that, over there?', 'I have never seen that before.'], storyteller: ['Have I told you about the great winter?'], thoughtful: ['Why does the river never stop?', 'Where do the stars go by day?'], sociable: ['Come and sit with us!', 'Did you hear what happened?'], playful: ['Race you to the tree!'], bold: ['I am not afraid of wolves.'], cautious: ['Better back before dark.'], solitary: ['Peace and quiet at last.'], patient: ['Slowly does it.'], stubborn: ['I know my own way.'] };
 function thoughtFor(b, p) {
-  const nm = q => nameOf(R, q), o = p.ord, r = Math.random(), tr = p.traits || [];
+  const nm = q => nameOf(R, q), o = p.v && p.v.nl ? null : p.ord, r = Math.random(), tr = p.traits || [];
+  if (p.v && p.v.nl === 'watch') return ['All quiet.', 'What was that sound?', 'Sleep well, all of you.', 'So many stars tonight.'][Math.floor(r * 4)]; 
   if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
@@ -265,14 +267,14 @@ function thoughtFor(b, p) {
   if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.', haul: ['One more armful.', 'Over there, they said.', 'Mind your feet!'][Math.floor(Math.random() * 3)], build: ['Hold it steady!', 'A little higher…', 'This will keep the rain out.', 'Pull it tight.'][Math.floor(Math.random() * 4)] }[o.kind];
   if (tr.length && r < .3) { const a = THINK_TR[tr[Math.floor(Math.random() * tr.length)]]; if (a) return a[Math.floor(Math.random() * a.length)]; }
   if (b.fire.lit && p.v && p.v.st === 'rest' && r < .5) return ['The fire is warm.', 'Good to sit together.', 'Tell us a story!'][Math.floor(Math.random() * 3)];
-  const a = THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
+  const a = p.v && p.v.nl ? ({ bed: ['I can hardly keep my eyes open.', 'Sleep well.'], dawn: ['A new day.', 'I dreamt of a great river.'] }[p.v.nl] || ['What a day.', 'My feet are tired.', 'The dark comes quickly.', 'Good to be back.']) : THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
 }
 function drawThoughts(g) {
   const b = villB(); if (!b || cam.z < 34) return; const now = performance.now(), r = map.getBoundingClientRect(); let shown = 0;
   for (const p of b.people) { if (p.thought && now < p.thought.until) shown++; }
   for (const p of b.people) { if (!p.v) continue; const [px, py, s] = screenOf(p); if (px < 0 || px > r.width || py < 0 || py > r.height + 40) continue;
-    if (!p.v.mt && (!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
-    if (!p.thought || now > p.thought.until || !p.thought.t) continue;
+    if (p.v.nl !== 'sleep' && !p.v.mt && (!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
+    if (!p.thought || now > p.thought.until || !p.thought.t || p.v.nl === 'sleep') continue;
     const fade = clamp((p.thought.until - now) / 600, 0, 1); g.globalAlpha = fade;
     g.font = `${clamp(cam.z / 8, 11, 14)}px Rubik, sans-serif`; const w = g.measureText(p.thought.t).width + 14, h = clamp(cam.z / 8, 11, 14) + 10, bx = px - w / 2, by = py - s * 3.5 - h - (p.id === ui.vsel ? 26 : 8);
     g.fillStyle = 'rgba(250,244,228,.95)'; g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 1; g.beginPath(); g.roundRect(bx, by, w, h, 8); g.fill(); g.stroke();

@@ -101,8 +101,8 @@ function kilnBuildStep(R, b) {
   if ((b.kilns || []).some(k => k.in && !sbById(b, k.in))) b.kilns = b.kilns.filter(k => !k.in || sbById(b, k.in)); // the building over it is gone
   for (const k of b.kilns || []) k.near = kNear(R, b, k);
   const k = b.trek ? null : kilnOpen(b); for (const p of b.people) if (p.ord && p.ord.kind === 'kiln' && (!k || p.ord.k !== k.id)) endOrder(R, b, p, true);
-  if (!k) return; kilnHands(R, b, k);
-  for (const p of kilnCrew(b, k)) { const w = Math.min(k.left, workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1)); k.left -= w; xp(p, 'build', w * 1.5 * xpMult(p, 'build')); }
+  if (!k) return; kilnHands(R, b, k); if (nightTick(R)) return;
+  for (const p of kilnCrew(b, k)) { const w = Math.min(k.left, workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * WORK_DAY); k.left -= w; xp(p, 'build', w * 1.5 * xpMult(p, 'build')); }
   if (k.left <= 1e-9) { for (const p of kilnCrew(b, k)) endOrder(R, b, p, true); kilnReady(R, b, k); }
 }
 // finished: it can be fired from now on

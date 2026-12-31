@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '81e91e162cbc';
+const BUILD = '6211871409fe';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7150,7 +7150,25 @@ const I18N = {"fr":{
 "Nobody lives in this cave. It would keep the whole band and everything they store dry, and a fire in it stays lit in the rain.": "Personne ne vit dans cette grotte. Toute la bande et toutes ses réserves y seraient au sec, et un feu y reste allumé sous la pluie.",
 "Move into this cave": "S’installer dans cette grotte",
 "Look inside the cave": "Regarder dans la grotte",
-"Your people move over, and carry the fire along on a burning branch.": "Votre peuple se déplace et emporte le feu sur une branche enflammée."
+"Your people move over, and carry the fire along on a burning branch.": "Votre peuple se déplace et emporte le feu sur une branche enflammée.",
+"Asleep": "Dort",
+"Keeping watch over the sleeping camp": "Veille sur le camp endormi",
+"Going to bed": "Va se coucher",
+"Just woken up": "Vient de se réveiller",
+"Sitting by the fire after the day": "Assis près du feu après la journée",
+"Coming home before dark": "Rentre avant la nuit",
+"All quiet.": "Tout est calme.",
+"What was that sound?": "C’était quoi, ce bruit ?",
+"Sleep well, all of you.": "Dormez bien, vous tous.",
+"So many stars tonight.": "Que d’étoiles cette nuit.",
+"I can hardly keep my eyes open.": "Mes yeux se ferment tout seuls.",
+"Sleep well.": "Dors bien.",
+"A new day.": "Un nouveau jour.",
+"I dreamt of a great river.": "J’ai rêvé d’un grand fleuve.",
+"What a day.": "Quelle journée.",
+"My feet are tired.": "J’ai mal aux pieds.",
+"The dark comes quickly.": "La nuit tombe vite.",
+"Good to be back.": "Quel bonheur d’être de retour."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13783,7 +13801,25 @@ const I18N = {"fr":{
 "Nobody lives in this cave. It would keep the whole band and everything they store dry, and a fire in it stays lit in the rain.": "Er woont niemand in deze grot. De hele groep en al hun voorraad zouden er droog zitten, en een vuur blijft er branden in de regen.",
 "Move into this cave": "In deze grot gaan wonen",
 "Look inside the cave": "In de grot kijken",
-"Your people move over, and carry the fire along on a burning branch.": "Je mensen verhuizen en nemen het vuur mee op een brandende tak."
+"Your people move over, and carry the fire along on a burning branch.": "Je mensen verhuizen en nemen het vuur mee op een brandende tak.",
+"Asleep": "Slaapt",
+"Keeping watch over the sleeping camp": "Houdt de wacht over het slapende kamp",
+"Going to bed": "Gaat naar bed",
+"Just woken up": "Is net wakker",
+"Sitting by the fire after the day": "Zit bij het vuur na de dag",
+"Coming home before dark": "Komt thuis voor het donker",
+"All quiet.": "Alles is rustig.",
+"What was that sound?": "Wat was dat geluid?",
+"Sleep well, all of you.": "Slaap lekker, allemaal.",
+"So many stars tonight.": "Zoveel sterren vannacht.",
+"I can hardly keep my eyes open.": "Ik kan mijn ogen haast niet openhouden.",
+"Sleep well.": "Slaap lekker.",
+"A new day.": "Een nieuwe dag.",
+"I dreamt of a great river.": "Ik droomde van een grote rivier.",
+"What a day.": "Wat een dag.",
+"My feet are tired.": "Mijn voeten zijn moe.",
+"The dark comes quickly.": "Het wordt snel donker.",
+"Good to be back.": "Fijn om terug te zijn."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -18217,7 +18253,7 @@ function dangerStep(R, b, caps, s) {
     if (d <= 9 && !pr.seen) { pr.seen = true; if (!b.seenPred) b.seenPred = {}; if (!b.seenPred[pr.kind]) { b.seenPred[pr.kind] = 1; msg(R, `Tracks near camp: ${K.one}. ${K.hint}`, 'warn'); } }
     if (d > 9) { pr.seen = false; continue; }
     // night raid on meat at camp
-    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger * guard * guard) {
+    if (K.steals && !b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && R.rnd() < .25 * pr.hunger * guard * guard * watchGuard(R, b)) {
       const m = b.food.meat * .8; b.food.meat -= m; b.foodC -= m; b.C -= m; R.litC[pr.idx] += m; pr.hunger = 0;
       msg(R, `In the night ${K.one} came into camp and dragged off the meat. A fire keeps them away.`, 'warn'); continue; }
     if (!out || pr.hunger < .4) continue;
@@ -18914,6 +18950,17 @@ function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seas
   return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
 }
 if (typeof module !== 'undefined') module.exports = { srcInit, srcStep, srcNear, srcOf, srcFull, srcRoom, srcUse, foodSpots };
+// ---------------------------------------------------------------- the night: who stays awake, and work that stops when it is dark
+// Everybody sleeps from after the talk by the fire until dawn, except a few who keep watch. Another few take their turn the
+// next night. Watchers make it harder for animals to steal from the camp; the pictures are in nightui.js.
+const nightTick = R => R.day % TICKS_PER_DAY >= DUSK_TICK;
+const WORK_DAY = TICKS_PER_DAY / DUSK_TICK; // what was spread over the whole day is now done between dawn and dusk: as much a day as before
+const canWatch = (b, p) => p.age >= 14 && p.age < 62 && p.health > .5 && !(p.ord && !['build', 'kiln'].includes(p.ord.kind)) && !b.people.some(q => q.mother === p.id && q.age < 3);
+function watchers(R, b) { // the same people all night long
+  const n0 = Math.floor(R.day / TICKS_PER_DAY); if (b.watch && b.watch.n === n0 && b.watch.camp === b.camp) return b.watch.ids; const L = b.people.filter(p => canWatch(b, p)), n = L.length < 3 ? Math.min(1, Math.max(0, L.length - 1)) : clamp(Math.round(L.length / 7), 1, 3);
+  const last = b.watchLast = b.watchLast || {}, v = p => (last[p.id] == null ? -30 : last[p.id]) - ((p.traits || []).includes('bold') ? 1.5 : 0) + hash2(p.id, n0, 91); const ids = L.sort((x, y) => v(x) - v(y)).slice(0, n).map(p => p.id); // whose turn is longest ago
+  for (const id of ids) last[id] = n0; for (const id in last) if (!b.people.some(p => p.id === +id)) delete last[id]; b.watch = { n: n0, camp: b.camp, ids }; return ids; }
+const watchGuard = (R, b) => b.trek || !nightTick(R) ? 1 : [1, .7, .55, .45][Math.min(3, watchers(R, b).length)]; // how much of the danger from thieving animals is left
 // ---------------------------------------------------------------- trees: every one of them lives, dies and falls
 // The world model keeps the carbon of all the wood on a tile (R.bioC). Here that wood stands in up to eight trees, each with a kind,
 // a weight and an age. The two always agree: what the model lets a tile grow is shared out among its trees (the tall ones take the
@@ -19130,8 +19177,8 @@ function kilnBuildStep(R, b) {
   if ((b.kilns || []).some(k => k.in && !sbById(b, k.in))) b.kilns = b.kilns.filter(k => !k.in || sbById(b, k.in)); // the building over it is gone
   for (const k of b.kilns || []) k.near = kNear(R, b, k);
   const k = b.trek ? null : kilnOpen(b); for (const p of b.people) if (p.ord && p.ord.kind === 'kiln' && (!k || p.ord.k !== k.id)) endOrder(R, b, p, true);
-  if (!k) return; kilnHands(R, b, k);
-  for (const p of kilnCrew(b, k)) { const w = Math.min(k.left, workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1)); k.left -= w; xp(p, 'build', w * 1.5 * xpMult(p, 'build')); }
+  if (!k) return; kilnHands(R, b, k); if (nightTick(R)) return;
+  for (const p of kilnCrew(b, k)) { const w = Math.min(k.left, workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * WORK_DAY); k.left -= w; xp(p, 'build', w * 1.5 * xpMult(p, 'build')); }
   if (k.left <= 1e-9) { for (const p of kilnCrew(b, k)) endOrder(R, b, p, true); kilnReady(R, b, k); }
 }
 // finished: it can be fired from now on
@@ -22168,10 +22215,11 @@ function sbWork(R, b) {
   if (B && (!s || !shNear(R, s, b.camp))) { sbStop(R, b); B = null; }
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
   if (s.burn) return; // first the fire has to go out
+  if (nightTick(R)) return; // it is dark: they sleep (watch.js)
   if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
   const team = sbBuilders(b); for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
   B.wait = ''; let busy = 0;
-  for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace / TICKS_PER_DAY; const m = sbMaster(p, team);
+  for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace * WORK_DAY / TICKS_PER_DAY; const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
       if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
         if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; archTake(b, s, t); if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
@@ -23510,7 +23558,7 @@ function wolfTick(R, b, pr) {
   wolfInit(R, pr); wolfFeel(pr, (.4 - pr.fear) * .0006, -.0002); const d = dist(R, pr.idx, b.camp), guard = typeof herdGuard === 'function' ? herdGuard(R, b) : 1;
   if (pr.meet && R.day - pr.meet.day > 12) wolfSettle(R, b, pr, pr.meet, d < WOLF.near); if (pr.meet) return; // never finished on screen
   if (d <= 9 && !pr.seen) { pr.seen = true; b.seenPred = b.seenPred || {}; if (!b.seenPred.wolf) { b.seenPred.wolf = 1; msg(R, `Tracks near camp: ${PREDS.wolf.one}. ${PREDS.wolf.hint}`, 'warn'); } } if (d > 9) { pr.seen = false; return; }
-  if (!b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && wolfDark(R) && R.rnd() < .35 * pr.hunger * guard * guard * (1 - pr.fear * .6)) { const m = b.food.meat * (.8 - .5 * pr.trust); b.food.meat -= m; b.foodC -= m; b.C -= m; R.litC[pr.idx] += m; pr.hunger = 0; wolfFeel(pr, -.05, .02); msg(R, 'In the night wolves came into camp and dragged off the meat. A fire keeps them away.', 'warn'); return; }
+  if (!b.fire.lit && d <= 5 && (b.food.meat || 0) > 1e-6 && wolfDark(R) && R.rnd() < .35 * pr.hunger * guard * guard * watchGuard(R, b) * (1 - pr.fear * .6)) { const m = b.food.meat * (.8 - .5 * pr.trust); b.food.meat -= m; b.foodC -= m; b.C -= m; R.litC[pr.idx] += m; pr.hunger = 0; wolfFeel(pr, -.05, .02); msg(R, 'In the night wolves came into camp and dragged off the meat. A fire keeps them away.', 'warn'); return; }
   if (R.day - (R.wolfEyes == null ? -99 : R.wolfEyes) <= 2 || R.day < pr.rest || b.trek) return; // the view is watching: there they meet when they really stand near each other
   const out = b.people.filter(p => p.age >= 12 && ['forage', 'hunt', 'gather', 'fish'].includes(p.role)); if (!out.length || R.rnd() > .07 * Math.min(1, out.length / 4) * (d < 4 ? 1.6 : 1) * (1 - pr.fear * .4)) return;
   const n = 1 + Math.floor(R.rnd() * R.rnd() * Math.min(5, out.length)), k0 = Math.floor(R.rnd() * out.length), L = []; for (let q = 0; q < n; q++) L.push(out[(k0 + q) % out.length]);
@@ -24278,7 +24326,7 @@ const HID = {};
 function drawHiddenOutlines(g, scene, t) {
   const z = cam.z, dpr = 1;
   if (!HID.dots) { const c = document.createElement('canvas'); c.width = c.height = 4; const q = c.getContext('2d'); q.fillStyle = '#fff'; q.fillRect(0, 0, 2, 2); q.fillRect(2, 2, 2, 2); HID.dots = c; HID.a = document.createElement('canvas'); HID.b = document.createElement('canvas'); }
-  const trees = scene.filter(e => e.B && !e.low && e.y1 - e.y0 > z * .75); for (const p of (R.band && R.band.people) || []) { if (!p.v) continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
+  const trees = scene.filter(e => e.B && !e.low && e.y1 - e.y0 > z * .75); for (const p of (R.band && R.band.people) || []) { if (!p.v || p.v.inn || p.v.st === 'sleep') continue; const v = p.v, s = z * .135, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
     const bw = Math.ceil(s * 5), bh = Math.ceil(s * 5.5), bx = Math.floor(px - bw / 2), by = Math.floor(py - s * 4.2); if (bx > g.canvas.width || by > g.canvas.height || bx + bw < 0 || by + bh < 0) continue;
     const fr = trees.filter(e => e.d > v.x + v.y && e.x0 < bx + bw * .7 && e.x1 > bx + bw * .3 && e.y0 < by + bh * .8 && e.y1 > by + bh * .3); if (!fr.length) continue; // the trees before them
     const A = HID.a, B = HID.b; A.width = B.width = bw; A.height = B.height = bh; const a = A.getContext('2d', { willReadFrequently: true }), b2 = B.getContext('2d', { willReadFrequently: true });
@@ -25077,13 +25125,16 @@ function darkness(ph) { // 0 full day .. 1 deep night; dusk around .62-.72, dawn
   if (ph < .62) return 0; if (ph < .72) return (ph - .62) / .1; if (ph < .92) return 1; return 1 - (ph - .92) / .08; }
 function drawNight(g, W, H, z, t) {
   const d = SPEEDS[ui.speed] > 1 ? 0 : darkness(dayPhase()); ui.night = d > .5; if (d <= 0.01) return; // fast-forward skips the flicker
-  g.save(); g.fillStyle = `rgba(8,12,38,${.62 * d})`; g.fillRect(0, 0, W, H);
-  g.globalCompositeOperation = 'lighter'; const S = R.S, b = R.band;
-  const glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); const gr = g.createRadialGradient(cx, cy, 2, cx, cy, r); gr.addColorStop(0, `rgba(255,150,60,${a * d})`); gr.addColorStop(1, 'rgba(255,150,60,0)'); g.fillStyle = gr; g.fillRect(cx - r, cy - r, r * 2, r * 2); };
-  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.2 + .15 * Math.sin(t * 7)), .42);
-  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
-  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
-  g.restore();
+  // the dark lies over everything in a small layer of its own; every light takes a piece out of it, so what it falls on keeps its colours
+  const S = R.S, b = R.band, L = [], K = 4, w = Math.ceil(W / K), h = Math.ceil(H / K), light = (px, py, r, a, c = '255,150,60') => { if (px > -r && py > -r && px < W + r && py < H + r) L.push([px, py, r, a, c]); }, glow = (i, r, a) => { const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); light(cx, cy, r, a); };
+  if (b && b.fire.lit && !b.trek) glow(b.camp, z * (2.5 + .12 * Math.sin(t * 7) + .06 * Math.sin(t * 17)), 1);
+  if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .85);
+  for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .7);
+  nlLights(light, z, t); const D = drawNight.c || (drawNight.c = document.createElement('canvas')); if (D.width !== w || D.height !== h) { D.width = w; D.height = h; } const q = D.getContext('2d'); q.setTransform(1, 0, 0, 1, 0, 0); q.globalCompositeOperation = 'source-over'; q.clearRect(0, 0, w, h); q.fillStyle = `rgba(8,13,42,${.68 * d})`; q.fillRect(0, 0, w, h); q.globalCompositeOperation = 'destination-out';
+  for (const [x, y, r, a] of L) { const X = x / K, Y = y / K, r2 = r / K; q.save(); q.translate(X, Y); q.scale(1, .72); const e = q.createRadialGradient(0, 0, 0, 0, 0, r2); e.addColorStop(0, `rgba(0,0,0,${.95 * a})`); e.addColorStop(.35, `rgba(0,0,0,${.72 * a})`); e.addColorStop(.7, `rgba(0,0,0,${.24 * a})`); e.addColorStop(1, 'rgba(0,0,0,0)'); q.fillStyle = e; q.fillRect(-r2, -r2, r2 * 2, r2 * 2); q.restore(); }
+  g.save(); g.imageSmoothingEnabled = true; g.drawImage(D, 0, 0, w * K, h * K); g.globalCompositeOperation = 'lighter';
+  for (const [x, y, r, a, c] of L) { const e = g.createRadialGradient(x, y, 1, x, y, r * .8); e.addColorStop(0, `rgba(${c},${.2 * a * d})`); e.addColorStop(.5, `rgba(${c},${.07 * a * d})`); e.addColorStop(1, `rgba(${c},0)`); g.fillStyle = e; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  g.restore(); nlTorches(g, z, t, d);
   fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
   if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .03, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); if (campRing(b)) fireFront(g, px, py, z, t); g.restore(); } }
@@ -25132,7 +25183,7 @@ function workSpot(b, p) {
 const SIT_T = .7; // seconds to sit down or get up
 const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
-  const b = R.band; if (!b || b.gone) return; assignRoles(b); fbWatch(b);
+  const b = R.band; if (!b || b.gone) return; actTick(dt); assignRoles(b); fbWatch(b); if (ui.speed > 0) stepShots(dt * (HURRY[ui.speed] || 0));
   const moving = ui.speed > 0, rush = HURRY[ui.speed] || 0;
   if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
   const n = b.people.length;
@@ -25154,13 +25205,14 @@ function stepPeople(dt) {
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       let m = v._pk; if (inWay(b, v.x, v.y)) while (m + 1 < P.length && inWay(b, P[m + 1] % S + .5, ((P[m + 1] / S) | 0) + .5)) m++; // out of the camp in one go
       const n = P[m]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
-    if (fbPeople(b, p, v, goTo, walk, moving)) return; // something burns (burnui.js)
-    if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
+    if (fbPeople(b, p, v, goTo, walk, moving)) { nlUp(b, v); return; } // something burns (burnui.js)
+    if (v.mt) nlUp(b, v); if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
+    if (nightStep(b, p, v, k, seat, goTo, walk, moving, dt * rush)) return; // the evening and the night (nightui.js)
     if (p.role === 'order' && p.ord) { stepOrder(b, p, v, seat, goTo, walk, moving, dt * rush); return; }
     if (v.carry === 'build' || v.carry === 'trek' || v.carry === 'haul') v.carry = null; v.spear = 0; if (v.st === 'ord' || v.st === 'oret') v.st = 'back';
     if (p.role === 'child') { // play around camp
-      if (v.st !== 'play' || v.t <= 0 || !v.tx) { v.st = 'play'; v.t = 4 + Math.random() * 6; const [fx, fy] = firePos(); [v.tx, v.ty] = caveOff(b, fx + (Math.random() - .5) * 2.4, fy + (Math.random() - .5) * 2.4); }
-      if (moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
+      if (v.t <= 0 || !v.tx || v.st !== 'play' && v.st !== 'rest') { v.st = 'play'; v.t = 5 + Math.random() * 6; const [fx, fy] = firePos(); [v.tx, v.ty] = caveOff(b, fx + (Math.random() - .5) * 2.4, fy + (Math.random() - .5) * 2.4); const f = b.people.filter(q => q !== p && q.age < 12 && q.v && !q.v.nl); if (f.length && Math.random() < .45) { const q = f[Math.floor(Math.random() * f.length)].v; if (q.tx != null) { v.tx = q.tx + .12; v.ty = q.ty + .1; } } } // often after each other
+      if (v.st === 'play' && moving && goTo(v.tx, v.ty, walk * 1.4)) v.st = 'rest'; return;
     }
     if (p.role === 'craft' || p.role === 'fire' || p.role === 'idle') {
       if (v.st === 'stroll') { if (!moving || goTo(v.tx, v.ty, walk * .6)) { if (v.t <= 0) v.st = 'back'; } return; }
@@ -25168,9 +25220,9 @@ function stepPeople(dt) {
       return;
     }
     // workers who go out: go → work → back → rest
-    if (v.st === 'rest' || v.st === 'work' && !v.tx) { if (v.t <= 0) { [v.tx, v.ty] = workSpot(b, p); v.st = 'go'; } else goTo(seat[0], seat[1], walk); return; }
-    if (v.st === 'go') { if (moving && goTo(v.tx, v.ty, walk)) { v.st = 'work'; v.t = 6 + Math.random() * 8; } return; }
-    if (v.st === 'work') { if (v.t <= 0) { v.st = 'back'; v.carry = p.role; } return; }
+    if (v.st === 'rest' || v.st === 'work' && !v.tx) { if (v.t <= 0 && dayPhase() < NL.eve - .04) { [v.tx, v.ty] = workSpot(b, p); v.st = 'go'; } else goTo(seat[0], seat[1], walk); return; }
+    if (v.st === 'go') { if (moving && goTo(v.tx, v.ty, walk)) { v.st = 'work'; v.t = 7 + Math.random() * 8; v.hunt = v.wk = null; } return; }
+    if (v.st === 'work') { if (moving && workHere(b, p, v, goTo, walk, dt * rush)) { v.st = 'back'; v.carry = p.role !== 'hunt' || v.kill || b.haul && b.haul.hunt ? p.role : null; v.kill = false; } return; } // acts.js
     if (v.st === 'back') { const to = v.carry && dropSpot(b, p) || seat; if (moving && goTo(to[0], to[1], walk * .85)) { if (v.carry) carryHome(b, p); v.st = 'rest'; v.carry = null; v.t = 3 + Math.random() * 5; } }
   });
   if (moving) for (const p of b.people) { const v = p.v; if (v.mv || v.up || !v.low) { if (!v.up) v.sitA = 0; continue; } // low: the pose they want is a sitting one (drawPerson)
@@ -25184,7 +25236,7 @@ function personLook(b, p, k) {
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
-  for (const p of list) { const [px, py] = footAt(p.v.x, p.v.y), d = p.v.x + p.v.y, z = cam.z, big = p.wild || p.k ? z * .3 * (WILD_SIZE[p.k] || (ANIMALS[p.k] || {}).size || 1) : 0; // the exact place of their feet decides who is in front
+  for (const p of list) { if (p.v.inn) continue; if (p.v.st === 'sleep' && p.v.bed) { const [px, py] = footAt(p.v.x, p.v.y), z = cam.z; if (p.id === ui.vsel) stand(g, FLAT + p.v.x + p.v.y + 1, g => drawSelRing(g, p), px, py, 0, 0); stand(g, p.v.x + p.v.y, g => drawSleeper(g, p, t, px, py, p.v.bed, z), px, py, z * .35, z * .3); continue; } const [px, py] = footAt(p.v.x, p.v.y), d = p.v.x + p.v.y, z = cam.z, big = p.wild || p.k ? z * .3 * (WILD_SIZE[p.k] || (ANIMALS[p.k] || {}).size || 1) : 0; // the exact place of their feet decides who is in front
     if (p.id === ui.vsel && !p.wild && !p.str && !p.k) stand(g, FLAT + d + 1, g => drawSelRing(g, p), px, py, 0, 0);
     stand(g, d, g => { if (p.wild) drawWildOne(g, p, i); else if (p.str) { if (seenAt(p.v.x, p.v.y)) drawPerson(g, p, t); } else if (p.k) drawAnimal(g, p, t); else drawPerson(g, p, t); }, px, py, big ? big * 1.5 : z * .35, big ? big * 2 : z * .6); }
 }
@@ -25195,10 +25247,13 @@ function bucketPeople() {
 }
 // Pictures of the band: bakedwalkers.js (tools/bake-walkers), one sheet per body and clothing; each skin tone gets a tinted copy
 const WALKS = new Map(), SKIN_LIT = [1.22, 1.06, 1.36, .94];
-function walkSheet(p, L) {
-  const old = p.age >= 55, fem = p.sex === 'f', body = p.age < 12 ? 'k1' : old ? (fem ? 'of' : 'om') : (fem ? 'f' : 'm') + (L.tied || !L.long ? 2 : 1), wear = L.wear === 'sewn' ? 'loin' : body === 'k1' ? (L.wear === 'raw' || L.wear === 'cloak' || L.wear === 'mat' ? 'cloak' : 'loin') : L.wear, B = BAKED_WALK.s[body + '_' + wear], sick = p.health < .4, tone = SKINS.indexOf(L.skin), key = `${body}_${wear}_${tone}${sick ? 's' : ''}${L.wear === 'sewn' && L.outfit ? L.outfit.join() : ''}`; let S = WALKS.get(key); if (S) return S;
-  if (WALKS.size > 48) WALKS.clear(); const lit = `brightness(${SKIN_LIT[tone] || 1})${sick ? ' saturate(.45)' : ''}`, own = L.wear === 'sewn' && L.outfit ? gmWorn(R.band, L.outfit) : []; if (own.length) { S = gmWalk(body, lit, own, () => { ui.dirty = true; }); WALKS.set(key, S); return S; } S = { f: B.f, im: null }; WALKS.set(key, S); const im = new Image();
+// set: BAKED_WALK, or BAKED_ACT for the second set of poses
+function walkSheet(p, L, set = BAKED_WALK) {
+  const old = p.age >= 55, fem = p.sex === 'f', body = p.age < 12 ? 'k1' : old ? (fem ? 'of' : 'om') : (fem ? 'f' : 'm') + (L.tied || !L.long ? 2 : 1), wear = L.wear === 'sewn' ? 'loin' : body === 'k1' ? (L.wear === 'raw' || L.wear === 'cloak' || L.wear === 'mat' ? 'cloak' : 'loin') : L.wear, B = set.s[body + '_' + wear], sick = p.health < .4, tone = SKINS.indexOf(L.skin), key = `${set === BAKED_WALK ? '' : 'a'}${body}_${wear}_${tone}${sick ? 's' : ''}${L.wear === 'sewn' && L.outfit ? L.outfit.join() : ''}`; let S = WALKS.get(key); if (S) return S;
+  if (!B) return null; if (WALKS.size > 90) WALKS.clear(); const lit = `brightness(${SKIN_LIT[tone] || 1})${sick ? ' saturate(.45)' : ''}`, own = L.wear === 'sewn' && L.outfit ? gmWorn(R.band, L.outfit) : []; if (own.length) { S = gmWalk(body, lit, own, () => { ui.dirty = true; }, set); WALKS.set(key, S); return S; } S = { f: B.f, im: null }; WALKS.set(key, S); const im = new Image();
   im.onload = () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = im.naturalWidth; c.height = im.naturalHeight; if ('filter' in g) g.filter = lit; g.drawImage(im, 0, 0); S.im = c; ui.dirty = true; }; im.src = B.u; return S; }
+// the sheet and the frame for a pose; until the second set is there, the nearest pose of the first
+function poseSheet(p, L, fr) { let S = walkSheet(p, L); if (S.f[fr]) return { S, F: S.f[fr], fr }; const A = walkSheet(p, L, BAKED_ACT); if (A && A.im && A.f[fr]) return { S: A, F: A.f[fr], fr }; fr = FALLBACK(fr); return { S, F: S.f[fr] || S.f.stand, fr }; }
 function drawPerson(g, p, t) {
   const b = R.band, v = p.v, z = cam.z, k = b.people.indexOf(p), L = p._look && p._lookT > t - 2 ? p._look : (p._look = personLook(b, p, k), p._lookT = t, p._look);
   const px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y;
@@ -25208,23 +25263,27 @@ function drawPerson(g, p, t) {
   let st = v.st, pose = 'stand', ph = v.ph;
   const walking = st === 'go' || st === 'back' || st === 'play' || st === 'stroll';
   if (walking && ui.speed > 0) pose = p.age < 12 ? 'run' : 'walk';
-  else if (st === 'work') pose = { forage: 'bend', hunt: 'throw', fish: 'spear', gather: 'chop', craft: 'knap', fire: b.fire.lit ? 'sit' : 'drill' }[p.role] || 'stand';
-  else if (st === 'rest') pose = p.age < 12 ? 'stand' : 'sit';
-  if ((p.role === 'order' || v.mt || v.ff) && v.opose) pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand';
+  else if (st === 'work') pose = v.wp && ['forage', 'hunt', 'fish', 'gather'].includes(p.role) ? v.wp : { forage: 'kneel', hunt: 'stand', fish: 'spear', gather: 'bend', craft: 'knap', fire: b.fire.lit ? 'tend' : 'drill' }[p.role] || 'stand';
+  else if (st === 'rest') pose = v.yawn && ACT_T - v.yawn < 2.4 ? 'yawn' : p.age < 12 && v.nl !== 'eve' ? kidPose(p) : seatPose(b, p); else if (st === 'watch') pose = hash2(chatSlot(p, 5), p.id, 86) < .4 ? 'look' : 'guard'; else if (st === 'ord' && v.nl) pose = 'walk';
+  if ((p.role === 'order' && !v.nl || v.mt || v.ff) && v.opose) { pose = ui.speed > 0 || v.opose !== 'walk' ? v.opose : 'stand'; if (pose === 'bend' && p.ord && p.ord.kind === 'gather' && p.ord.mat) pose = matAct(p.ord.mat); else if (pose === 'bend' && p.ord && (p.ord.kind === 'kiln' || p.ord.kind === 'build')) pose = 'dig'; else if (pose === 'sit' && p.ord && p.ord.kind === 'learn') pose = 'talk'; }
   // nobody slides along the ground: whoever moves walks, and sitting down or getting up takes a moment
-  if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'drill']; if (v.mv && (LOW.includes(pose) || pose === 'stand')) pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
+  if (!p.str && !b.trek) { const LOW = ['sit', 'knap', 'tend', 'talk', 'eat', 'warm']; if (v.mv && pose !== 'walk' && pose !== 'run') pose = ui.speed > 0 ? p.age < 12 ? 'run' : 'walk' : 'stand'; else if (!v.mv && (pose === 'walk' || pose === 'run')) pose = v.up && v.sitA > .4 ? 'crouch' : 'stand'; if (v.sneak && pose === 'walk') pose = 'sneak'; v.low = LOW.includes(pose); if (v.low && v.sitA < 1) pose = v.sitA > .4 ? 'crouch' : 'stand'; }
   const tt = t * (ui.speed > 0 ? 1 : .25) + p.id;
   // the picture for this moment, and where its hands, shoulders and head are
   const way = v.carry && v.carry !== 'build' && v.carry !== 'haul' && (v.st === 'back' || v.st === 'oret' || b.trek) ? v.carry === 'trek' ? v.tway : carryWay(b, p) : null, hasBk = way === 'basket' || !way && !b.trek && v.bk && bkWay(b, v.bk) === 'basket', bkK = v.carry === 'trek' ? v.tbk : v.bk, sack = bkK && b.designs[bkK] && (way === 'sack' || way === 'bag' || !way && !b.trek) && (b.designs[bkK].piece || {}).gm, hold = way === 'basket' ? bkHold(bkK) : null, what = v.carry === 'gather' && p.fetch, ccol = v.carry === 'trek' ? v.tcol : v.carry === 'hunt' ? '#7a4a30' : v.carry === 'fish' ? '#9fb3bf' : v.carry === 'gather' ? (p.fetch === 'pebble' || p.fetch === 'flint' ? '#9d988c' : '#8a6a3c') : bkFood(b);
-  const two = (f, c) => f + (c ? 'b' : 'a'), full = way === 'hands' || way === 'bundle' || way === 'bag' || hold === 'arms' || hold === 'hip' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0;
-  if (pose === 'walk' || pose === 'run') fr = (full ? 'hold' : 'walk') + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4;
-  else if (pose === 'crouch') fr = 'benda'; else if (pose === 'bend') fr = two('bend', Math.sin(tt * 2) > 0); else if (pose === 'chop') fr = two('chop', Math.sin(tt * 5) < 0);
-  else if (pose === 'heave' || pose === 'reach') { fr = 'push'; bob = Math.sin(tt * 3) * s * .04; } else if (pose === 'throw' || pose === 'spear') fr = two('throw', (tt * .7) % 1 > .72);
-  else if (pose === 'sit') fr = 'sit'; else if (pose === 'knap') fr = two('knap', Math.sin(tt * 7) > 0); else if (pose === 'drill') fr = two('knap', Math.sin(tt * 12) > 0); else if (full) fr = 'hold0';
-  const sit = pose === 'sit' || pose === 'knap' || pose === 'drill', thr = pose === 'throw' || pose === 'spear';
+  const full = way === 'hands' || way === 'bundle' || way === 'bag' || hold === 'arms' || hold === 'hip' || v.carry === 'build' || v.carry === 'haul'; let fr = 'stand', bob = 0, C = { u: 0, n: 0, turn: 0, dip: 0 };
+  const eight = n => 'walk' === n.slice(0, 4) || n === 'hold' ? (q => n + (q % 2 ? 4 + (q - 1) / 2 : q / 2))((Math.round(ph / (Math.PI / 4)) % 8 + 8) % 8) : n;
+  if (pose === 'walk' || pose === 'run') { fr = eight(full ? 'hold' : 'walk'); C.turn = pose === 'run' ? .07 : .02; C.dip = -Math.abs(Math.cos(ph)) * (pose === 'run' ? .16 : .035); }
+  else if (pose === 'sneak') { fr = 'sneak' + (Math.round(ph / (Math.PI / 2)) % 4 + 4) % 4; } else if (pose === 'crouch') fr = 'squat';
+  else if (full && pose === 'stand') fr = 'hold0'; else if (p.str && !p.v.clip0 && pose === 'stand') fr = 'stand';
+  else { C = clipAt(pose, actPhase(p, pose)); fr = C.fr; }
+  if (pose === 'walk' || pose === 'run' || pose === 'sneak' || pose === 'crouch') v.clip = null;
+  bob = C.dip * s; const Q = poseSheet(p, L, fr); fr = Q.fr;
+  const sit = ['sit', 'knap', 'tend', 'talk', 'eat', 'warm'].includes(pose), thr = ['throw', 'aim', 'hurl', 'loose'].includes(pose);
   g.fillStyle = 'rgba(0,0,0,.25)'; g.beginPath(); g.ellipse(px + (sit ? s * .4 * d : 0), py, s * (sit ? 1 : .7), s * (sit ? .36 : .26), 0, 0, 7); g.fill();
   g.lineCap = 'round'; g.lineJoin = 'round'; const limb = (x1, y1, x2, y2, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke(); };
-  const S = walkSheet(p, L), F = S.f[fr], q = s * 1.98 / BAKED_WALK.u, X = n => px + F[n] * q * d, Y = n => py + bob + F[n + 1] * q, fx2 = X(6), fy2 = Y(6), bx2 = X(8), by2 = Y(8), shX = X(10), shY = Y(10), hx = X(12), hy = Y(12);
+  const tilt = C.turn && !sit ? C.turn * d : C.turn * .6 * d; if (tilt) { g.save(); g.translate(px, py); g.rotate(tilt); g.translate(-px, -py); } // the whole figure leans, with all it holds
+  const S = Q.S, F = Q.F, q = s * 1.98 / BAKED_WALK.u, X = n => px + F[n] * q * d, Y = n => py + bob + F[n + 1] * q, fx2 = X(6), fy2 = Y(6), bx2 = X(8), by2 = Y(8), shX = X(10), shY = Y(10), hx = X(12), hy = Y(12);
   const pack = pass => { if (sack && !sit && v.st !== 'work') gbWear(g, sack, shX, shY, s * .0121, 1.25, d, way ? 1 : .35, pass, 1.6); }; pack(0); // larger than life, as the baskets are
   if (S.im) { g.save(); g.translate(px, py + bob); g.scale(d * q, q); g.drawImage(S.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore(); }
   pack(1); if (sack && v.st === 'work') gmPut(g, Object.assign({}, sack, { sl: [] }), px + s * 1.25 * d, py - s * .3, s * .016);
@@ -25243,18 +25302,24 @@ function drawPerson(g, p, t) {
     if (hold === 'head') bkDraw(g, bkK, X(12) - s * .04 * d, py + bob + F[5] * q + s * .2, s, 1, ccol); else if (hold === 'arms') bkDraw(g, bkK, (fx2 + bx2) / 2, (fy2 + by2) / 2 + H * .45, s, 1, ccol); else bkDraw(g, bkK, px + s * .52 * d, Y(8) + H * .7, s, 1, ccol, .1 * d); }
   else if (hasBk) { if (v.st === 'work') bkDraw(g, bkK, px + s * 1.25 * d, py + s * .12, s, .5, p.role === 'forage' ? bkFood(b) : '#8a6a3c'); else if (!sit) { const H = bkPiece(bkK).vs.prof[VS.n - 1][1] * s * BK_CM * .94; bkDraw(g, bkK, bx2 + s * .05 * d, by2 + H * .9, s, 0, null, .16 * d); } } // empty in one hand on the way out, on the ground beside them at work
   const tw = Math.max(1.4, s * .1), bow = p.role === 'hunt' && (caps.launch || 0) > 5 && !p.str ? src.launch : null, toolK = p.role === 'hunt' ? (bow || src.throw || src.pierce) : p.role === 'fish' ? (src.pierce || src.net) : p.role === 'gather' ? (src.chop || src.cut || src.dig) : p.role === 'forage' ? src.dig : p.role === 'craft' ? null : null;
-  if (toolK && p.age >= 12 && !sit) {
-    const dd = b.designs[toolK], ld = Math.hypot(fx2 - shX, fy2 - shY) || 1, ux = thr ? d * .97 : (fx2 - shX) / ld * .7 + .3 * d, uy = thr ? (fr === 'throwa' ? -.25 : .25) : (fy2 - shY) / ld;
+  if (toolK && p.age >= 12 && !sit && !v.nl && !v.bare && pose !== 'yawn') {
+    const dd = b.designs[toolK], ld = Math.hypot(fx2 - shX, fy2 - shY) || 1, ux = thr ? d * .97 : (fx2 - shX) / ld * .7 + .3 * d, uy = thr ? (fr === 'throwa' ? -.25 : .25) : (fy2 - shY) / ld, TA = { chopa: [-.5, -.85], chopc: [.6, -.8], chopd: [1, -.1], chopb: [.85, .5], diga: [.12, 1], digb: [.3, .95], benda: [.6, .5], bendb: [.9, .2], bendc: [1, -.1], picka: [.8, -.4], pickc: [.6, .3], kneela: [.5, .75], kneelb: [.6, .7], kneelc: [.7, -.2] }[fr];
     if (bow) { // held upright in front; when they shoot, an arrow lies on the string
       const aim = thr && fr === 'throwa' && (bx2 - fx2) * d > 0, X0 = aim ? bx2 : fx2 + .06 * s * d, Y0 = aim ? by2 : fy2, th = aim ? Math.atan2(by2 - fy2, Math.abs(bx2 - fx2)) * .7 : 0, bl = s * (thr ? 1.15 : .95), cv = s * .42, pull = aim ? Math.hypot(bx2 - fx2, by2 - fy2) : cv * .7;
       g.save(); g.translate(X0, Y0); g.scale(d, 1); g.rotate(th); g.lineCap = 'round'; g.strokeStyle = '#7b5230'; g.lineWidth = tw; g.beginPath(); g.moveTo(-cv * .7, -bl); g.quadraticCurveTo(cv * .8, 0, -cv * .7, bl); g.stroke();
       g.strokeStyle = '#eadfbd'; g.lineWidth = Math.max(.7, s * .035); g.beginPath(); g.moveTo(-cv * .7, -bl); g.lineTo(-pull, 0); g.lineTo(-cv * .7, bl); g.stroke();
       if (aim) { limb(-pull, 0, s * .6, 0, Math.max(.9, s * .05), '#d8bd84'); g.fillStyle = '#a9a59a'; g.beginPath(); g.arc(s * .65, 0, Math.max(1, s * .07), 0, 7); g.fill(); } g.restore(); }
-    else if (p.role === 'hunt' || p.role === 'fish') { const ex = fx2 + (thr ? ux : .2 * d) * s * 2.6, ey = fy2 + (thr ? uy : -1) * s * 2.6; limb(fx2 - (ex - fx2) * .35, fy2 - (ey - fy2) * .35, ex, ey, tw, '#8a5c33'); g.fillStyle = dd && dd.design.parts.some(q => q.src === 'flint' || q.src === 'pebble') ? '#a9a59a' : '#5a3a20'; g.beginPath(); g.arc(ex, ey, tw, 0, 7); g.fill(); }
-    else { const ex = fx2 + ux * s * 1.1, ey = fy2 + uy * s * 1.1; limb(fx2, fy2, ex, ey, tw, '#8a5c33'); if (dd && dd.design.cross) { g.fillStyle = '#a9a59a'; g.fillRect(ex - tw * 1.4, ey - tw * 1.4, tw * 2.8, tw * 2.8); } }
+    else if (p.role === 'hunt' || p.role === 'fish') { const w = pose === 'sneak' ? [d, -.06] : pose === 'spear' ? [(fr === 'spra' ? .5 : .75) * d, fr === 'spra' ? .85 : .65] : thr ? [ux, uy] : [.2 * d, -1], ex = fx2 + w[0] * s * 2.6, ey = fy2 + w[1] * s * 2.6; limb(fx2 - (ex - fx2) * .35, fy2 - (ey - fy2) * .35, ex, ey, tw, '#8a5c33'); g.fillStyle = dd && dd.design.parts.some(q => q.src === 'flint' || q.src === 'pebble') ? '#a9a59a' : '#5a3a20'; g.beginPath(); g.arc(ex, ey, tw, 0, 7); g.fill(); }
+    else { const l = s * (pose === 'dig' ? 1.35 : pose === 'chop' ? 1 : .8), ex = fx2 + (TA ? TA[0] * d : ux) * l, ey = fy2 + (TA ? TA[1] : uy) * l; limb(fx2 - (ex - fx2) * (pose === 'dig' ? .7 : .12), fy2 - (ey - fy2) * (pose === 'dig' ? .7 : .12), ex, ey, tw, '#8a5c33'); if (dd && dd.design.cross) { g.save(); g.translate(ex, ey); g.rotate(Math.atan2(ey - fy2, ex - fx2)); g.scale(1, d); g.beginPath(); g.moveTo(-tw * .9, -tw * 1.3); g.lineTo(tw * 1.1, -tw * 1.1); g.lineTo(tw * 1.5, tw * 2.3); g.quadraticCurveTo(0, tw * 3.1, -tw * 1.5, tw * 2.2); g.closePath(); g.fillStyle = '#8f8b80'; g.fill(); g.fillStyle = '#c9c5b8'; g.beginPath(); g.moveTo(tw * 1.5, tw * 2.3); g.quadraticCurveTo(0, tw * 3.1, -tw * 1.5, tw * 2.2); g.lineTo(-tw * .9, tw * 1.5); g.lineTo(tw, tw * 1.5); g.fill(); g.restore(); } }
   }
-  if (pose === 'knap' && Math.sin(tt * 7) > .9) { g.fillStyle = '#ffe9b0'; g.fillRect(fx2 + 2 * d, fy2 - 2, 1.5, 1.5); }
-  if (pose === 'drill') limb(fx2 - s * .1 * d, fy2 - s * .6, fx2 + s * .1 * d, fy2 + s * .5, 1.5, '#8a5c33');
+  if (pose === 'dig' && !toolK) limb(fx2 - (fr === 'diga' ? .1 : .2) * s * d, fy2 - s * .9, fx2 + (fr === 'diga' ? .15 : .35) * s * d, fy2 + s * 1.3, tw, '#8a5c33');
+  if (pose === 'drill') { const x = (fx2 + bx2) / 2, y0 = py - s * .1; limb(x, y0 - s * 1.5, x, y0, Math.max(1.2, s * .07), '#a8794a'); limb(x - s * .5, y0 + s * .04, x + s * .5, y0 - s * .04, Math.max(1.6, s * .14), '#6b4a2c'); if (z > 34) for (let n = 0; n < 4; n++) { const u = (ACT_T * .5 + n / 4) % 1; g.fillStyle = `rgba(200,196,186,${(.3 * (1 - u)).toFixed(2)})`; g.beginPath(); g.arc(x + Math.sin(u * 5 + n) * s * .15, y0 - u * s * 1.6, s * (.06 + u * .22), 0, 7); g.fill(); } }
+  if (pose === 'eat' && fr !== 'sit') { g.fillStyle = '#a8643a'; g.beginPath(); g.arc(fx2, fy2 - s * .05, Math.max(1, s * .12), 0, 7); g.fill(); }
+  if (pose === 'tend' && C.u > .2 && C.u < .3) limb(fx2 - s * .2 * d, fy2 + s * .05, fx2 + s * .7 * d, fy2 - s * .12, Math.max(1.2, s * .09), '#6b4a2c'); // another branch for the fire
+  if (v.nl === 'watch' && pose !== 'walk' || v.torch && v.nl) { const X1 = fr === 'look' ? bx2 : fx2, Y1 = fr === 'look' ? by2 : fy2; // a burning branch, or a spear or staff to lean on
+    if (v.torch) { const x = X1 + s * .3 * d, y = Y1 - s * .95; limb(X1 - s * .08 * d, Y1 + s * .3, x, y, Math.max(1.4, s * .11), '#6b4a2c'); v.tip = [x, y]; g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(x, y, Math.max(1.4, s * .13), 0, 7); g.fill(); if (z > 14) flame(g, x, y + z * .02, z * .16, t + p.id, {}); }
+    else { limb(X1, py + s * .05, X1 + s * .06 * d, Math.min(Y1 - s * .8, py - s * 3.3), tw, '#8a5c33'); if (src.throw || src.pierce) { g.fillStyle = '#a9a59a'; g.beginPath(); g.arc(X1 + s * .06 * d, Math.min(Y1 - s * .8, py - s * 3.3), tw, 0, 7); g.fill(); } } }
+  if (tilt) g.restore(); if (!p.str && ui.speed > 0) workBits(g, p, C, pose, px, py, fx2, fy2, s, d, z);
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 
@@ -25313,6 +25378,199 @@ function scoutPath(b, p) {
 }
 function drawSelRing(g, p) { const v = p.v, z = cam.z, px = (v.x - v.y) * z - cam.x, py = (v.x + v.y) * z * .5 - hAt(v.x, v.y) - cam.y, s = z * .17;
   g.strokeStyle = '#f3d9a4'; g.lineWidth = Math.max(1.5, z / 40); g.beginPath(); g.ellipse(px, py, s * 1.25, s * .5, 0, 0, 7); g.stroke(); }
+// ---------------------------------------------------------------- how people move: every kind of work as a little film
+// A clip is a row of moments [when (0..1), which baked picture, tilt about the feet (radians, forward is plus), dip (in body
+// widths)]. The picture changes half way between two moments; tilt and dip glide, so nothing jerks. hit: when the blow lands.
+// Pictures: bakedwalkers.js and bakedacts.js (tools/bake-walkers). Everything here is for the eye; what work brings is in band.js.
+const CHOP_T = Math.PI * 2 / 5; // as long as one blow on a tree in forest.js, so the trunk shakes when the axe lands
+const CLIP = {
+  chop: { T: CHOP_T, hit: .54, k: [[0, 'chopa', 0, 0], [.2, 'chopa', -.06, 0], [.38, 'chopa', -.08, -.03], [.45, 'chopc', 0, 0], [.5, 'chopd', .05, .02], [.54, 'chopb', .07, .06], [.68, 'chopb', .03, .02], [.8, 'chopd', 0, 0], [.9, 'chopc', -.02, 0], [1, 'chopa', 0, 0]] },
+  dig: { T: 1.9, hit: .42, k: [[0, 'diga', 0, 0], [.28, 'diga', -.05, -.04], [.42, 'digb', .05, .08], [.6, 'digb', .02, .12], [.72, 'digb', -.03, .02], [.86, 'diga', 0, 0], [1, 'diga', 0, 0]] },
+  kneel: { T: 2.6, hit: .4, k: [[0, 'kneela', 0, 0], [.2, 'kneelb', .02, 0], [.42, 'kneelb', .05, .04], [.55, 'kneela', 0, 0], [.75, 'kneelc', -.02, 0], [.9, 'kneelc', 0, 0], [1, 'kneela', 0, 0]] },
+  reap: { T: 2.3, hit: .45, k: [[0, 'benda', 0, 0], [.2, 'bendb', .02, .02], [.4, 'bendb', .04, .04], [.52, 'bendc', 0, 0], [.7, 'bendc', -.03, -.03], [.84, 'benda', -.02, 0], [1, 'benda', 0, 0]] },
+  pick: { T: 2.1, hit: .4, k: [[0, 'pickc', 0, 0], [.18, 'picka', .02, 0], [.4, 'picka', .05, -.05], [.52, 'picka', -.01, 0], [.66, 'pickc', 0, .02], [.85, 'pickc', .01, .03], [1, 'pickc', 0, 0]] },
+  bend: { T: 2.2, hit: .45, k: [[0, 'benda', 0, 0], [.3, 'bendb', .02, .03], [.55, 'bendb', .04, .05], [.75, 'benda', 0, 0], [1, 'benda', 0, 0]] },
+  knap: { T: 1.15, hit: .4, k: [[0, 'knapa', 0, 0], [.3, 'knapa', -.03, 0], [.4, 'knapb', .03, .02], [.6, 'knapb', 0, 0], [.7, 'knapa', 0, 0], [1, 'knapa', 0, 0]] },
+  drill: { T: .9, k: [[0, 'drila', 0, 0], [.35, 'drila', .01, 0], [.8, 'drilb', .03, .04], [1, 'drila', 0, 0]] },
+  tend: { T: 9, hit: .3, k: [[0, 'warm', 0, 0], [.2, 'sit', 0, 0], [.27, 'knapa', 0, 0], [.32, 'knapb', .04, 0], [.4, 'knapb', .02, 0], [.47, 'sit', 0, 0], [.6, 'warm', .02, 0], [.85, 'warm', 0, 0], [1, 'warm', 0, 0]] },
+  talk: { T: 5, k: [[0, 'sit', 0, 0], [.12, 'talka', .01, 0], [.3, 'talka', -.01, 0], [.38, 'talkb', 0, 0], [.5, 'talka', .02, 0], [.62, 'talkb', -.02, 0], [.72, 'sit', 0, 0], [1, 'sit', 0, 0]] },
+  eat: { T: 3.4, k: [[0, 'sit', 0, 0], [.25, 'eat', .01, 0], [.45, 'eat', .02, .01], [.55, 'sit', 0, 0], [.8, 'sit', .01, 0], [1, 'sit', 0, 0]] },
+  warm: { T: 6, k: [[0, 'warm', 0, 0], [.5, 'warm', .03, 0], [.8, 'sit', 0, 0], [1, 'warm', 0, 0]] },
+  sit: { T: 5, k: [[0, 'sit', 0, 0], [.5, 'sit', .015, 0], [1, 'sit', 0, 0]] },
+  stand: { T: 4.6, k: [[0, 'stand', -.008, 0], [.5, 'stand', .012, .012], [1, 'stand', -.008, 0]] },
+  look: { T: 5, k: [[0, 'stand', 0, 0], [.2, 'look', .01, 0], [.45, 'look', .04, 0], [.7, 'look', .01, 0], [.85, 'stand', 0, 0], [1, 'stand', 0, 0]] },
+  guard: { T: 7, k: [[0, 'guard', 0, 0], [.5, 'guard', .015, .01], [1, 'guard', 0, 0]] },
+  aim: { T: 1.4, once: 1, k: [[0, 'throwc', 0, 0], [.2, 'throwa', 0, 0], [.7, 'throwa', -.04, .02], [1, 'throwa', -.06, .03]] },
+  hurl: { T: .85, once: 1, hit: .22, k: [[0, 'throwa', -.06, .03], [.12, 'throwc', .02, 0], [.22, 'throwb', .08, 0], [.5, 'throwb', .1, .04], [.8, 'throwb', .03, 0], [1, 'throwb', 0, 0]] },
+  loose: { T: .8, once: 1, hit: .1, k: [[0, 'throwa', -.04, 0], [.1, 'throwa', .02, 0], [.5, 'throwa', 0, 0], [1, 'throwa', 0, 0]] }, // an arrow
+  throw: { T: 1.1, hit: .6, k: [[0, 'throwb', 0, 0], [.18, 'throwa', 0, 0], [.48, 'throwa', -.05, .02], [.54, 'throwc', .02, 0], [.6, 'throwb', .08, 0], [.85, 'throwb', .03, 0], [1, 'throwb', 0, 0]] },
+  spear: { T: 5.2, hit: .7, k: [[0, 'spra', 0, 0], [.3, 'spra', .03, .01], [.62, 'spra', .02, .03], [.68, 'spra', -.05, 0], [.7, 'sprb', .08, .05], [.8, 'sprb', .05, .05], [.88, 'sprb', 0, 0], [.94, 'spra', 0, 0], [1, 'spra', 0, 0]] },
+  heave: { T: 1.8, k: [[0, 'pushb', 0, .04], [.35, 'pushb', .05, .02], [.6, 'push', .03, -.04], [.85, 'push', -.01, -.02], [1, 'pushb', 0, .04]] },
+  reach: { T: 1.5, k: [[0, 'push', 0, 0], [.4, 'push', .02, -.05], [.7, 'picka', 0, 0], [1, 'push', 0, 0]] },
+  jump: { T: .8, k: [[0, 'squat', 0, 0], [.2, 'jump', 0, -.25], [.4, 'jump', 0, -.75], [.62, 'jump', 0, -.25], [.72, 'squat', 0, 0], [1, 'squat', 0, 0]] },
+  squat: { T: 3, k: [[0, 'squat', 0, 0], [.5, 'squat', .04, .02], [1, 'squat', 0, 0]] },
+  yawn: { T: 2.4, once: 1, k: [[0, 'stand', 0, 0], [.2, 'yawn', -.02, 0], [.7, 'yawn', -.06, -.04], [.88, 'stand', 0, 0], [1, 'stand', 0, 0]] },
+};
+// the picture to use until the second set has been opened
+const FALLBACK = f => f.startsWith('walk') || f.startsWith('hold') ? f.slice(0, 4) + (+f[4] % 4) : f.startsWith('sneak') ? 'bend' + 'ab'[f[5] % 2] : { chopc: 'chopa', chopd: 'chopb', throwc: 'throwa', spra: 'throwa', sprb: 'throwb', picka: 'push', pickc: 'hold0', diga: 'hold0', digb: 'benda', bendc: 'benda', drila: 'knapa', drilb: 'knapb', kneela: 'benda', kneelb: 'bendb', kneelc: 'benda', guard: 'stand', look: 'stand', squat: 'bendb', pushb: 'push', jump: 'chopa', yawn: 'chopa' }[f] || (/^(lie|rug|talk|eat|warm)/.test(f) ? 'sit' : 'stand');
+const ease = a => a * a * (3 - 2 * a);
+function clipAt(name, sec) { const C = CLIP[name] || CLIP.stand, n = C.once ? 0 : Math.floor(sec / C.T), u = C.once ? Math.min(.9999, sec / C.T) : sec / C.T - n, K = C.k; let i = 0; while (i < K.length - 2 && u >= K[i + 1][0]) i++; const a = K[i], c = K[i + 1], f = clamp((u - a[0]) / (c[0] - a[0] || 1), 0, 1), e = ease(f);
+  return { fr: f < .5 ? a[1] : c[1], turn: a[2] + (c[2] - a[2]) * e, dip: a[3] + (c[3] - a[3]) * e, u, n, hit: C.hit }; }
+// the clock of all movement: it stands still with the game, and runs a little faster when time does
+const ACT_RATE = [0, 1, 1.5, 2.1]; let ACT_T = 0; const actTick = dt => { ACT_T += dt * (ACT_RATE[ui.speed] || 0); };
+// how far somebody is in what they do: a new thing starts at its beginning, blows on a tree keep time with the tree
+function actPhase(p, name) { const v = p.v; if (v.clip !== name) { v.clip = name; v.clip0 = ACT_T - (CLIP[name] && CLIP[name].once ? 0 : hash2(p.id, name.length, 41) * CLIP[name].T * .3); } return name === 'chop' && p.ord && p.ord.kind === 'fell' ? ACT_T + CHOP_T * CLIP.chop.hit : Math.max(0, ACT_T - v.clip0); }
+// ---- which movement belongs to which work
+const FOOD_ACT = { berries: 'pick', nuts: 'kneel', greens: 'kneel', roots: 'dig', grain: 'reap', beans: 'pick', squash: 'kneel' };
+const MAT_ACT = { stick: 'kneel', pebble: 'kneel', flint: 'kneel', clay: 'dig', pole: 'chop', log: 'chop', bark: 'pick', birchbark: 'pick', resin: 'pick', linden: 'pick', willow: 'reap', palm: 'pick', seeds: 'reap', grass: 'reap', reed: 'reap', cattail: 'reap' };
+const matAct = k => MAT_ACT[k] || 'reap', AT_TREE = new Set(['pole', 'log', 'bark', 'birchbark', 'resin', 'linden']);
+const tileUnder = v => clamp(Math.floor(v.y), 0, R.S - 1) * R.S + clamp(Math.floor(v.x), 0, R.S - 1);
+function foodAct(i) { const s = srcOf(R, i), F = s && SRC_KINDS[s.k].food; if (!F) return 'kneel'; if (/cap$/.test(s.k)) return 'kneel'; const se = seasonOf(R); let best = null; for (const f in F) if (F[f][se] > 0 && (!best || F[f][se] > F[best][se])) best = f; return FOOD_ACT[best || Object.keys(F)[0]] || 'kneel'; }
+const foodCol = i => { const s = srcOf(R, i), F = s && SRC_KINDS[s.k].food; if (!F) return '#6fa84a'; const f = Object.keys(F)[0]; return s.k === 'redberry' ? '#c4202a' : s.k === 'blueberry' ? '#4a4f8f' : (FOODS[f] || FOODS.greens).col; };
+// the tree to work on: the nearest one standing on this tile or beside it
+// how much of somebody standing there the trees and bushes before them would hide (0: nothing), so that work is done where it can be seen
+function hiddenAt(x, y) { const S = R.S, X = Math.floor(x), Y = Math.floor(y); let c = 0; for (let ty = Y - 1; ty <= Y + 2; ty++) for (let tx = X - 1; tx <= X + 2; tx++) { if (tx < 0 || ty < 0 || tx >= S || ty >= S) continue; const i = ty * S + tx; if (R.type[i] !== 0) continue;
+    if (srcOf(R, i)) { const fx = tx + .5 - x, fy = ty + .5 - y, dd = fx + fy; if (dd > .05 && dd < 1.1 && Math.abs(fx - fy) < .6) c += .55 * (1 - dd / 1.4); } // reeds, bushes and the like
+    for (const t of standOf(i, R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i], R.srcs && srcOf(R, i), campClear(i))) { if (t.st === 3 || t.st === 4) continue; const fx = tx + t.u - x, fy = ty + t.v - y, dd = fx + fy; if (dd <= .01 || dd > 3.5) continue; const H = t.h * TREE_LOOK[t.sp].h * TREE_TALL * (t.bush ? .74 : 1); if (Math.abs(fx - fy) > H * (t.bush ? .55 : .36) + .08) continue; c += Math.max(0, Math.min(.54, H - dd / 2) - Math.max(0, (t.bush || t.h < .5 ? 0 : H * .3) - dd / 2)) / .54; } } return c; }
+function openSpot(x, y, r) { let best = [x, y], bc = hiddenAt(x, y); if (bc < .1) return best; for (let k = 0; k < 18; k++) { const a = k * 2.4, d = r * Math.sqrt((k + 1) / 18), X = x + Math.cos(a) * d, Y = y + Math.sin(a) * d; if (X < .1 || Y < .1 || X > R.S - .1 || Y > R.S - .1 || R.type[tileUnder({ x: X, y: Y })] !== 0 || wetSpot(X, Y, .04)) continue; const c = hiddenAt(X, Y) + d * .35; if (c < bc) { bc = c; best = [X, Y]; } } return best; }
+function treeBy(i, x, y) { if (!R.tr) return null; const S = R.S; let best = null, bd = 1e9; for (const j of [i, i - 1, i + 1, i - S, i + S]) { if (j < 0 || j >= R.N) continue; for (let s = 0; s < TREE_N; s++) { const q = treeAt(j, s); if (R.tr.st[q] !== 1 || treeH(R, q) < .45) continue; const [fx, fy] = treeFoot(j, s), far = Math.hypot(fx - x, fy - y); if (far > 1.4) continue; const d = far * .4 + hiddenAt(fx - .05, fy + .09); if (d < bd) { bd = d; best = { q, i: j, s, x: fx, y: fy }; } } } return best; }
+const faceTo = (v, x, y) => { const s = x - v.x - y + v.y; if (Math.abs(s) > .02) v.dir = s > 0 ? 1 : -1; };
+// ------------------------------------------------------------------ people who went out, at the place of their work
+// called every moment while they are there; true: done, they go home. v.wp is what they do, for the picture
+function workHere(b, p, v, goTo, walk, dt) {
+  if (p.role === 'hunt') return huntHere(b, p, v, goTo, walk, dt); const i = tileUnder(v);
+  if (v.wk !== p.role + (p.fetch || '')) { v.wk = p.role + (p.fetch || ''); v.sx = null; v.wt = 3; v.tree = null; v.look = null;
+    if (p.role === 'fish') { v.wp = 'spear'; let best = null, bc = 1e9; for (let a = 0; a < 16; a++) for (const r of [0, .25, .5, .8]) { const e = a / 8 * Math.PI, x = v.x + Math.cos(e) * r, y = v.y + Math.sin(e) * r; if (x < .1 || y < .1 || x > R.S - .1 || y > R.S - .1 || R.type[tileUnder({ x, y })] !== 0 || wetSpot(x, y, 0)) continue; // on the bank, the water before their feet, and nothing between them and us
+        for (let q = 0; q < 8; q++) { const f = q / 4 * Math.PI, wx = x + Math.cos(f) * .2, wy = y + Math.sin(f) * .2; if (!wetSpot(wx, wy, 0)) continue; const c = hiddenAt(x, y) + r * .3 - Math.abs(wx - x - wy + y) * 1.2 + Math.max(0, x + y - wx - wy) * 2; if (c < bc) { bc = c; best = [x, y, wx, wy]; } } }
+      if (best) { v.sx = best[0]; v.sy = best[1]; v.look = [best[2], best[3]]; } else v.look = null; }
+    else if (p.role === 'gather') { v.wp = p.fetch ? matAct(p.fetch) : 'kneel'; if (AT_TREE.has(p.fetch)) v.tree = treeBy(i, v.x, v.y); if (v.wp === 'chop' && !v.tree) v.wp = 'reap'; }
+    else { v.wp = foodAct(i); v.fcol = foodCol(i); }
+    if (!v.tree && p.role !== 'fish') { [v.sx, v.sy] = openSpot(v.x, v.y, .75); v.hx = v.sx; v.hy = v.sy; } }
+  if (v.t <= 0) { v.tree = null; v.wk = null; return true; }
+  if (v.tree) { const T = v.tree; if (R.tr.st[T.q] !== 1) { v.tree = null; return false; } if (!goTo(T.x - .05, T.y + .09, walk * .8)) return false; v.dir = 1; return false; }
+  if (v.look) { if (Math.hypot(v.sx - v.x, v.sy - v.y) > .04 && !goTo(v.sx, v.sy, walk * .7)) return false; faceTo(v, v.look[0], v.look[1]); return false; }
+  // now and then a step on, to the next plant or stone
+  v.wt -= dt; if (v.wt <= 0) { v.wt = 3.5 + Math.random() * 3; for (let n = 0; n < 6; n++) { const a = Math.random() * 6.283, r = .1 + Math.random() * .14, x = v.hx + Math.cos(a) * r, y = v.hy + Math.sin(a) * r; if (R.type[tileUnder({ x, y })] === 0 && !wetSpot(x, y, 0) && hiddenAt(x, y) < .25 + hiddenAt(v.hx, v.hy)) { v.sx = x; v.sy = y; break; } } }
+  if (v.sx != null && Math.hypot(v.sx - v.x, v.sy - v.y) > .05) goTo(v.sx, v.sy, walk * .5); return false; }
+// ------------------------------------------------------------------ the hunt: creep up, take aim, throw, fetch what was thrown
+const SHOTS = []; // spears, arrows and stones in the air or lying in the grass, and game that has fallen
+const HUNT_KILL = b => b.lastKill && R.day - b.lastKill.day < 14 ? b.lastKill.day : null; // the simulation brought something down: whoever throws next is seen doing it
+function prey(v) { let best = null, bd = 5; for (const o of R.herds || []) { const W = WILD.get(o); if (W) for (const a of W.L) { if (a.k === 'mammoth' || a.gone) continue; const d = Math.hypot(a.v.x - v.x, a.v.y - v.y); if (d < bd) { bd = d; best = a; } } } return best && { a: best, d: bd }; }
+function scareWild(x, y, r) { for (const o of R.herds || []) { const W = WILD.get(o); if (W) for (const a of W.L) { if (a.k === 'mammoth') continue; const dx = a.v.x - x, dy = a.v.y - y, d = Math.hypot(dx, dy); if (d < r) { const q = Math.atan2(dy, dx) + (Math.random() - .5) * .8; a.bolt = { t: 1 + Math.random() * .7, x: Math.cos(q), y: Math.sin(q), w: Math.random() * .15 }; } } } }
+function boltWild(a, dt) { const B = a.bolt; if (!B) return false; if ((B.w -= dt) > 0) return false; B.t -= dt; if (B.t <= 0) { a.bolt = null; return false; } const v = a.v, m = 1.15 * dt * Math.min(1, B.t * 2.5), x = v.x + B.x * m, y = v.y + B.y * m; if (x < .2 || y < .2 || x > R.S - .2 || y > R.S - .2 || R.type[tileUnder({ x, y })] !== 0 || wetSpot(x, y, 0)) { a.bolt = null; return false; } v.x = x; v.y = y; v.ph += m / .42; v.on = 1; const s = B.x - B.y; if (Math.abs(s) > .1) v.dir = s > 0 ? 1 : -1; return true; }
+function huntHere(b, p, v, goTo, walk, dt) {
+  const caps = b.caps || {}, bow = (caps.launch || 0) > 5, H = v.hunt || (v.hunt = { st: 'stalk', t: 0, n: 0 }), end = () => { v.hunt = null; v.wp = null; return true; }; H.t += dt; // v.wp: what is seen
+  if (H.st === 'stalk') { const P = prey(v), range = bow ? 1.7 : 1.05; if (!P || H.t > 14 || v.t <= -12) return end(); H.a = P.a;
+    if (P.d <= range) { H.st = 'aim'; H.t = 0; v.wp = 'aim'; faceTo(v, P.a.v.x, P.a.v.y); return false; } v.wp = 'stand'; v.sneak = P.d < 3.2; if (H.side == null || H.t > (H.ts || 0) + 2) { H.ts = H.t; let bc = 1e9; const q0 = Math.atan2(v.y - P.a.v.y, v.x - P.a.v.x); for (const e of [0, .5, -.5, 1, -1]) { const c = hiddenAt(P.a.v.x + Math.cos(q0 + e) * range * .9, P.a.v.y + Math.sin(q0 + e) * range * .9) + Math.abs(e - (hash2(p.id, 5, 7) - .5)) * .4; if (c < bc) { bc = c; H.side = e; } } } const side = H.side, dx = v.x - P.a.v.x, dy = v.y - P.a.v.y, d = P.d || 1, c = Math.cos(side), s = Math.sin(side); // each comes from a side of their own
+    goTo(P.a.v.x + (dx * c - dy * s) / d * range * .9, P.a.v.y + (dx * s + dy * c) / d * range * .9, walk * (v.sneak ? .5 : 1)); return false; }
+  v.sneak = false;
+  if (H.st === 'aim') { if (H.a) faceTo(v, H.a.v.x, H.a.v.y); if (H.t < 1.3) return false; H.st = 'throw'; H.t = 0; v.wp = bow ? 'loose' : 'hurl'; H.shot = null; return false; }
+  if (H.st === 'throw') { const hitT = CLIP[v.wp].hit * CLIP[v.wp].T; if (!H.shot && H.t >= hitT) { const a = H.a, kd = HUNT_KILL(b), kill = kd != null && b._seenKill !== kd && a; if (kill) Object.defineProperty(b, '_seenKill', { value: kd, writable: true, configurable: true, enumerable: false });
+        const off = kill ? 0 : .22 + Math.random() * .25, q = Math.random() * 6.283, tx = a ? a.v.x + Math.cos(q) * off : v.x + v.dir * .7, ty = a ? a.v.y + Math.sin(q) * off : v.y - v.dir * .7, d = Math.hypot(tx - v.x, ty - v.y);
+        H.shot = { k: bow ? 'arrow' : (caps.throw || caps.pierce) ? 'spear' : 'stone', x0: v.x, y0: v.y, x: tx, y: ty, t: 0, T: .22 + d * .22, a: kill ? a : null, life: 14 }; SHOTS.push(H.shot); v.bare = !bow; if (typeof sfx === 'function') sfx('throwit', 0, .5); }
+      if (H.t < 1.5) return false; H.n++; H.t = 0; if (H.shot && H.shot.k === 'arrow' && !H.shot.fell) { H.st = 'stalk'; return v.t <= 0 ? end() : false; } H.st = 'fetch'; return false; }
+  if (H.st === 'fetch') { const s = H.shot; if (!s || H.t > 9) { v.bare = false; H.st = 'stalk'; H.t = 0; return v.t <= 0 ? end() : false; } v.wp = 'stand'; if (!goTo(s.x - .12, s.y + .12, walk * 1.25)) return false; v.dir = 1; H.st = s.fell ? 'dress' : 'take'; H.t = 0; v.wp = 'kneel'; return false; }
+  if (H.st === 'take') { if (H.t < 1.1) return false; v.bare = false; if (H.shot) H.shot.life = 0; H.t = 0; H.st = 'stalk'; return v.t <= 0 ? end() : false; }
+  if (H.st === 'dress') { v.wp = 'kneel'; if (H.t < 5.2) return false; v.bare = false; v.kill = true; if (H.shot) H.shot.life = 0; return end(); }
+  return end(); }
+function stepShots(dt) { for (let n = SHOTS.length - 1; n >= 0; n--) { const s = SHOTS[n]; s.t += dt; if (s.t >= s.T && !s.down) { s.down = 1; scareWild(s.x, s.y, 1.9); if (s.a) { const v = s.a.v; s.fell = { k: s.a.k, x: v.x, y: v.y, dir: v.dir }; s.x = v.x; s.y = v.y; s.a.gone = 1; } } if (s.down) s.life -= dt; if (s.life <= 0) SHOTS.splice(n, 1); } }
+function drawShots(g, z) { for (const s of SHOTS) { const f = clamp(s.t / s.T, 0, 1), x = s.x0 + (s.x - s.x0) * f, y = s.y0 + (s.y - s.y0) * f, [px, py] = footAt(x, y), up = z * (.24 * (1 - f) + .5 * f * (1 - f) + (s.fell ? .1 * f : 0)), sx = (s.x - s.x0 - s.y + s.y0), sy = (s.x - s.x0 + s.y - s.y0) * .5, L = Math.hypot(sx, sy) || 1;
+    stand(g, x + y + (s.fell ? .03 : 0), g => { if (s.fell) { const F = s.fell, q = clamp((s.t - s.T) / .5, 0, 1); drawFallen(g, F, z, q); }
+      if (s.k === 'stone') { if (s.fell) return; g.fillStyle = '#8d887c'; g.beginPath(); g.arc(px, py - up, Math.max(1.5, z * .022), 0, 7); g.fill(); return; }
+      const rise = f < 1 ? (.5 * (1 - 2 * f) - .24) * z / (L * z) : -.9, ang = Math.atan2(sy / L - rise * .6, sx / L), l = z * (s.k === 'arrow' ? .15 : .3), ex = Math.cos(ang) * l, ey = Math.sin(ang) * l; g.lineCap = 'round'; g.strokeStyle = s.k === 'arrow' ? '#d8bd84' : '#8a5c33'; g.lineWidth = Math.max(1, z * (s.k === 'arrow' ? .008 : .014)); g.beginPath(); g.moveTo(px, py - up); g.lineTo(px - ex, py - up - ey); g.stroke();
+      if (f < 1) { g.fillStyle = '#a9a59a'; g.beginPath(); g.arc(px, py - up, Math.max(1.1, z * .014), 0, 7); g.fill(); } else if (s.t - s.T < .4) puffs(g, px, py, z, (s.t - s.T) / .4, 5, s.x * 9, 'rgba(178,160,122,'); }, px, py, z * .5, z * .8); } }
+// an animal that was brought down: it sinks to its side
+function drawFallen(g, F, z, q) { const N = `${F.k}_wild_stand`, im = HIMG[N], D = BAKED_HERD[N]; if (!im || !im.naturalWidth) return; const [px, py] = footAt(F.x, F.y), h = z * .3 * (WILD_SIZE[F.k] || ANIMALS[F.k].size), f = h / D.p, e = q * q; shadowAt(g, px, py, h * (.6 + .15 * e)); g.save(); g.translate(px, py); if (F.dir < 0) g.scale(-1, 1); g.translate(0, -h * .12 * e); g.rotate(1.35 * e); g.scale(1, 1 - .25 * e); g.drawImage(im, -D.bx * f - h * .15 * e, -D.by * f + h * .35 * e, im.naturalWidth * f, im.naturalHeight * f); g.restore(); }
+// ------------------------------------------------------------------ what flies about while they work. a: 0..1, how far; everything follows from a and a seed
+function puffs(g, x, y, z, a, n, seed, col) { for (let k = 0; k < n; k++) { const w = hash2(k, 1, seed) * 6.283, d = z * (.02 + .07 * a) * (.4 + hash2(k, 2, seed)); g.fillStyle = col + (.4 * (1 - a)).toFixed(2) + ')'; g.beginPath(); g.ellipse(x + Math.cos(w) * d, y + Math.sin(w) * d * .5 - a * z * .03, z * (.012 + .03 * a), z * (.008 + .018 * a), 0, 0, 7); g.fill(); } }
+function bits(g, x, y, z, a, n, seed, cols, o = {}) { const up = o.up || .16, w = o.w || .012, h = o.h || .009; for (let k = 0; k < n; k++) { const c = (hash2(k, 3, seed) - (o.d ? .5 - .32 * o.d : .5)) * z * (o.wide || .3), r = z * up * (.5 + hash2(k, 4, seed) * .8); g.fillStyle = cols[k % cols.length]; g.save(); g.translate(x + c * a, y - r * 4 * a * (1 - a * 1.25)); g.rotate(k + a * 7); g.globalAlpha *= Math.min(1, (1 - a) * 3); g.fillRect(-z * w / 2, -z * h / 2, Math.max(1.2, z * w), Math.max(1, z * h)); g.restore(); } }
+function workBits(g, p, C, name, px, py, hx, hy, s, d, z) {
+  if (z < 34 || C.hit == null || p.age < 12 && name !== 'kneel') return; const v = p.v, L = CLIP[name].T, a = (C.u - C.hit) * L, seed = p.id * 31 + C.n, k = p.role === 'gather' ? p.fetch : p.ord ? p.ord.mat : null;
+  if (name === 'spear') { const wx = hx + d * s * .9, wy = py + s * .15; if (a > 0 && a < .9) { const f = a / .9; g.strokeStyle = `rgba(226,240,246,${(.75 * (1 - f)).toFixed(2)})`; g.lineWidth = Math.max(1, s * .06); for (const m of [1, .55]) { g.beginPath(); g.ellipse(wx, wy, s * 1.5 * f * m + 1, s * .7 * f * m + .5, 0, 0, 7); g.stroke(); } if (a < .5) bits(g, wx, wy, z, a / .5, 8, seed, ['#dcecf2', '#b9d6e2'], { up: .13, w: .012, h: .014 }); }
+    if (hash2(C.n, p.id, 6) < .45 && C.u > .86) { const f = (C.u - .86) / .14; g.save(); g.translate(hx + d * s * .5, hy + s * (.5 - f * .7)); g.rotate(Math.sin(C.u * 160) * .35); g.fillStyle = '#9fb3bf'; g.beginPath(); g.ellipse(0, 0, s * .42, s * .15, 0, 0, 7); g.fill(); g.beginPath(); g.moveTo(-s * .36, 0); g.lineTo(-s * .62, -s * .16); g.lineTo(-s * .62, s * .16); g.fill(); g.fillStyle = 'rgba(255,255,255,.55)'; g.fillRect(-s * .2, -s * .07, s * .35, Math.max(1, s * .05)); g.restore(); } return; }
+  if (a < 0) return;
+  if (name === 'chop' && a < .5 && !(p.ord && p.ord.kind === 'fell')) bits(g, hx + d * s * .5, hy, z, a / .5, 7, seed, ['#ecd3a2', '#d6b27c'], { d: -d, up: .1 });
+  else if (name === 'dig' && a < .7) bits(g, hx + d * s * .3, py - s * .05, z, a / .7, 9, seed, k === 'clay' ? ['#8e8069', '#a3957c'] : ['#6d5236', '#8a6a45', '#5a432c'], { d, up: .1, w: .016, h: .013 });
+  else if (name === 'reap' && a < .9) bits(g, hx, hy, z, a / .9, 7, seed, k === 'reed' || k === 'cattail' ? ['#a9b070', '#8c9a56'] : ['#d6c486', '#b8a462'], { up: .07, w: .03, h: .006 });
+  else if (name === 'knap' && a < .4) { bits(g, hx, hy, z, a / .4, 5, seed, ['#d8d8d2', '#6d757b'], { up: .05, w: .01, h: .008 }); if (a < .06) { g.fillStyle = '#ffe9b0'; g.beginPath(); g.arc(hx, hy, s * .12, 0, 7); g.fill(); } }
+  else if (name === 'pick' && !AT_TREE.has(k)) { // what was picked goes from the bush into the basket
+    if (a < .6) { const f = a / .6, x = hx, y = hy; g.fillStyle = v.fcol || '#8a3a6a'; for (let q = 0; q < 3; q++) { g.beginPath(); g.arc(x + (q - 1) * s * .09, y + (q % 2) * s * .07, Math.max(1, s * .075), 0, 7); g.fill(); } if (f < .7) bits(g, hx + d * s * .2, hy, z, f / .7, 3, seed, ['#6f9a48', '#8fb45e'], { up: .03, w: .016, h: .009 }); } }
+  else if (name === 'pick' && a < .8) bits(g, hx, hy, z, a / .8, 5, seed, ['#8a6a45', '#b99a6c'], { up: .03, w: .022, h: .01 });
+  else if (name === 'kneel' && C.u > .55 && C.u < .92 && p.role !== 'hunt' && !p.ord) { g.fillStyle = k === 'stick' ? '#7a5a36' : k === 'pebble' || k === 'flint' ? '#9d988c' : v.fcol || '#7a5a32'; g.beginPath(); if (k === 'stick') g.rect(hx - s * .3, hy - s * .05, s * .6, Math.max(1.2, s * .08)); else g.arc(hx, hy, Math.max(1.2, s * .1), 0, 7); g.fill(); }
+  else if (name === 'tend' && a < 1.2 && R.band.fire.lit && !v.nl) { const [fx, fy] = firePos(), [x, y] = footAt(fx, fy); for (let q = 0; q < 7; q++) { const f = a / 1.2, o = hash2(q, seed, 8); g.fillStyle = `rgba(255,${190 + 50 * o | 0},120,${(1 - f).toFixed(2)})`; g.fillRect(x + (o - .5) * z * .16 + Math.sin(f * 6 + q) * z * .02, y - z * (.1 + f * (.35 + .4 * hash2(q, seed, 9))), Math.max(1.2, z * .012), Math.max(1.2, z * .012)); } } }
+// ------------------------------------------------------------------ sitting together, and children at play
+const chatSlot = (p, T) => Math.floor(ACT_T / T + hash2(p.id, 3, 71)); // every few seconds something else
+function seatPose(b, p) { const v = p.v, r = hash2(chatSlot(p, 6), p.id, 72), eve = v.nl === 'eve', lit = b.fire.lit; if (Math.hypot(v.x - firePos()[0], v.y - firePos()[1]) > .8) return 'sit';
+  if ((b.fed == null || b.fed > .3) && r < (eve ? .3 : .12)) return 'eat'; if (r < (eve ? .6 : .36) && b.people.length > 1) return 'talk'; return lit && r < .85 && (R.T < 18 || eve) ? 'warm' : 'sit'; }
+const kidPose = p => ['jump', 'stand', 'squat', 'stand', 'jump', 'look'][Math.floor(hash2(chatSlot(p, 3), p.id, 73) * 6)];
+// the second set of pictures comes in its own file, once the game is open; until then, and without it, the nearest pose of the first set is drawn
+let BAKED_ACT = { s: {} };
+setTimeout(() => { const s = document.createElement('script'); s.async = true; s.src = 'people-moves.js?v=f1a9aef69c'; s.onload = () => { if (window.PEOPLE_MOVES) { BAKED_ACT = window.PEOPLE_MOVES; WALKS.clear(); ui.dirty = true; } }; s.onerror = () => {}; document.head.appendChild(s); }, 1500);
+// ---------------------------------------------------------------- the evening, the night and the morning, for the eye
+// In the last light everybody comes home, puts down what they carry and sits by the fire. After the talk they go to their own
+// beds: in the building where they live (its covers turn see-through from close by), beside the fire, or in the cave. The
+// watchers (watch.js) walk round the camp, stand and look out; one of them carries a burning branch. v.nl says what somebody
+// does: 'eve', 'bed' (walking there), 'sleep', 'watch'; v.inn: they lie inside, a building's uid or 'cave'.
+const NL = { eve: .59, bed: .752, up: .925, torchR: 1.5 };
+const nlDark = () => ui.speed < 3 ? darkness(dayPhase()) : 0; // at the fastest speed there are no nights to see
+const nlHome = (b, p) => { const s = homeOf(b, p); return s && s.here && !s.strip && !s.burn ? s : null; };
+// where the beds outside lie: at the back, away from the smoke. [u, v on the camp's tile, which way]
+function campBeds(b) {
+  const nb = Math.ceil(sleepersOut(b).length / BED_FOR), x = b.camp % R.S, y = (b.camp / R.S) | 0, key = [b.camp, nb, riverFlow().toFixed(2)].join(), K = b._beds; if (K && K.key === key) return K.L;
+  const dry1 = (u, v) => !wetSpot(x + u, y + v), land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3), step = Math.min(.55, 2.6 / Math.max(1, nb)), L = [];
+  for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = .55 + Math.cos(a) * rr, v = .45 + Math.sin(a) * rr; if (L.length >= nb) break; if (land(u, v)) L.push([u, v, a]); }
+  Object.defineProperty(b, '_beds', { value: { key, L }, configurable: true, writable: true, enumerable: false }); return L; }
+// the bed of one person: { x, y on the map, hx, hy: which way the head lies, hide, inn, door }
+function bedOf(b, p) {
+  const s = nlHome(b, p), side = (i, hx, hy, w) => [-hy * (i % 2 ? w : -w), hx * (i % 2 ? w : -w)];
+  if (s) { const L = sleepersIn(b, s), i = L.indexOf(p), n = bedsIn(b, s), B = bedPlaces(s, n)[i >> 1], k = SB.m; if (!B) return { x: s.x, y: s.y, hx: 1, hy: 0, inn: s.uid, door: nlDoor(b, s) }; const a = B[2] + 1.57, hx = Math.cos(a), hy = Math.sin(a), one = i === L.length - 1 && !(i % 2), [ox, oy] = one ? [0, 0] : side(i, hx, hy, .21); return { x: s.x + (B[0] + ox) * k, y: s.y + (B[1] + oy) * k, hx, hy, hide: i >> 1 < bedHidesFor(b, s), inn: s.uid, door: nlDoor(b, s) }; }
+  if (inCave(b)) { const d = caveDoor(b); return { x: d[0], y: d[1], hx: 1, hy: 0, inn: 'cave', door: d }; }
+  const L = caveBeds(b), i = L.indexOf(p), B = campBeds(b), c = B[i >> 1], X = b.camp % R.S, Y = (b.camp / R.S) | 0;
+  if (!c) { const [x, y] = seatOf(p, b.people.indexOf(p), b.people.length), [fx, fy] = firePos(), q = Math.atan2(y - fy, x - fx); return { x: fx + Math.cos(q) * .5, y: fy + Math.sin(q) * .5, hx: -Math.sin(q), hy: Math.cos(q) }; } // no room for a bed: on the ground by the fire
+  const a = c[2] + 1.57, hx = Math.cos(a), hy = Math.sin(a), [ox, oy] = i === L.length - 1 && !(i % 2) ? [0, 0] : side(i, hx, hy, .055); return { x: X + c[0] + ox, y: Y + c[1] + oy, hx, hy, hide: i >> 1 < bedHidesFor(b, null) }; }
+// the way in: through the open side if there is one, else the side nearest to the fire
+function nlDoor(b, s) { const r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .1, [fx, fy] = firePos(); let q = Math.atan2(fy - s.y, fx - s.x); const O = shFrameOf(s).faces.filter(f => !(s.cov[f.key] || []).length && f.mid && Math.hypot(f.mid[0], f.mid[1]) > .2).sort((f, h) => f.mid[2] - h.mid[2])[0]; if (O) q = Math.atan2(O.mid[1], O.mid[0]); const x = s.x + Math.cos(q) * r, y = s.y + Math.sin(q) * r; return wetSpot(x, y, 0) ? [s.x, s.y] : [x, y]; }
+function nlUp(b, v) { if (!v.nl) return; if (v.inn && v.door) { v.x = v.door[0]; v.y = v.door[1]; } v.nl = v.inn = v.bed = v.door = null; v.lay = 0; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'ord') { v.st = 'rest'; v.t = 1; } v._cp = null; v.torch = 0; }
+// one person in the evening and the night; false when it is day for them
+const NL_RUN = Date.now() % 1e9; // a saved game opened again: nobody goes on with half a movement of last time
+function nlFresh(v) { if (v.run === NL_RUN) return; v.run = NL_RUN; for (const k of ['hunt', 'tree', 'look', 'clip', 'clip0', 'yawn', 'wk', 'wp', 'nl', 'inn', 'bed', 'door', 'lay', 'torch', 'tip', 'sneak', 'bare', 'kill']) if (k in v) delete v[k]; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'work') { v.st = 'rest'; v.t = 0; } }
+function nightStep(b, p, v, k, seat, goTo, walk, moving, dt) {
+  nlFresh(v);
+  const ph = dayPhase(), o = p.role === 'order' && p.ord, late = hash2(p.id, 12, 81); if (ui.speed >= 3 || b.trek || ph < NL.eve || o && !['build', 'kiln', 'rest'].includes(o.kind)) { if (!v.nl) return false; const slept = v.nl === 'sleep'; nlUp(b, v); if (slept && !o && ui.speed < 3) { v.st = 'rest'; v.t = 2.5 + late * 4; v.yawn = ACT_T; } return false; }
+  if (!moving) return !!v.nl; const guard = ph > NL.bed - .03 && watchers(R, b).includes(p.id);
+  if (ph >= NL.up + late * .05 && !guard) { if (v.nl === 'sleep') { v.lay = (v.lay || 0) - dt / .9; if (v.lay > 0) return true; nlUp(b, v); v.nl = 'dawn'; v.yawn = ACT_T; } if (v.nl === 'bed') nlUp(b, v); v.nl = 'dawn'; if (v.yawn && ACT_T - v.yawn < 2.4) { v.st = 'rest'; return true; } v.st = 'back'; if (goTo(seat[0], seat[1], walk)) v.st = 'rest'; return true; }
+  if (!v.nl || v.nl === 'dawn') { v.nl = 'eve'; v.wk = v.tree = v.hunt = null; v.bare = v.sneak = false; if (v.st === 'work' && p.role !== 'order' && p.role !== 'craft' && p.role !== 'fire' && p.role !== 'idle' && v.tx != null && (p.role !== 'hunt' || b.haul && b.haul.hunt)) v.carry = p.role; v.t = 0; }
+  const far = Math.hypot(v.x - seat[0], v.y - seat[1]), hurry = walk * (far > 3 ? 1.7 : far > 1.5 ? 1.25 : 1);
+  if (guard) { nlWatch(b, p, v, seat, goTo, walk, dt); return true; }
+  if (ph < NL.bed + late * .045 - (p.age < 12 ? .03 : 0)) { // the evening by the fire
+    if (v.st === 'rest') { if (far > .1) v.st = 'back'; else return true; } v.st = 'back'; const to = v.carry && ['forage', 'gather', 'hunt', 'fish'].includes(v.carry) ? dropSpot(b, p) || seat : (v.carry = null, seat);
+    if (goTo(to[0], to[1], hurry)) { if (v.carry) { carryHome(b, p); v.carry = null; } else v.st = 'rest'; } return true; }
+  if (v.nl === 'sleep') { v.lay = Math.min(1, (v.lay || 0) + dt / 1.1); return true; }
+  if (v.nl !== 'bed') { v.nl = 'bed'; v.carry = null; } const B = v.bed = bedOf(b, p), to = B.door || [B.x, B.y]; v.st = 'back';
+  if (goTo(to[0], to[1], hurry)) { v.nl = 'sleep'; v.st = 'sleep'; v.lay = 0; v.inn = B.inn || null; v.door = B.door || null; v.x = B.x; v.y = B.y; } return true; }
+// keeping watch: from post to post round the camp, standing still to listen in between
+function nlWatch(b, p, v, seat, goTo, walk, dt) {
+  const ids = watchers(R, b), k = ids.indexOf(p.id), next = d => { for (let n = 0; n < 12; n++) { v.post += d; d = .55; if (nlPost(b, v.post)) return; } }; if (v.nl !== 'watch') { v.nl = 'watch'; v.carry = null; v.post = k / ids.length * 6.283 + .6; if (!nlPost(b, v.post)) next(.55); v.pt = 0; v.wd = 0; v.st = 'ord'; v.sitA = 0; } v.torch = k === 0 && b.fire.lit ? 1 : 0;
+  if (v.pt > 0) { v.st = 'watch'; v.pt -= dt; const c = Math.cos(v.post) - Math.sin(v.post); if (Math.abs(c) > .1) v.dir = c > 0 ? 1 : -1; if (v.pt <= 0) { next(.75 + hash2(p.id, Math.floor(ACT_T), 83) * .5); v.wd = 0; } return; }
+  v.st = 'ord'; v.wd += dt; const P = nlPost(b, v.post) || seat; if (goTo(P[0], P[1], walk * .8) || v.wd > 9) { v.pt = 3 + hash2(p.id, Math.floor(ACT_T), 84) * 3; v.st = 'watch'; } } // 9 seconds on the way: something is in it, they stand here
+function nlPost(b, a) { const [fx, fy] = firePos(), S = R.S; let r = 1.25; for (const s of b.shelters || []) if (s.here) r = Math.max(r, Math.min(2, Math.hypot(s.x - fx, s.y - fy) + .35)); for (; r > .7; r -= .15) { const x = fx + Math.cos(a) * r, y = fy + Math.sin(a) * r; if (x < 0 || y < 0 || x >= S || y >= S || R.type[tileUnder({ x, y })] !== 0 || wetSpot(x, y, .08)) continue; if (inCave(b) && caveBlocks(x - b.camp % S, y - ((b.camp / S) | 0))) continue; if ((b.shelters || []).some(s => Math.hypot(s.x - x, s.y - y) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .08)) continue; return [x, y]; } return null; }
+// ---- drawing somebody asleep. (px, py): the middle of their bed; hx, hy: the way of the head on the ground
+function drawSleeper(g, p, t, px, py, B, z) {
+  const b = R.band, k = b.people.indexOf(p), L = p._look && p._lookT > t - 2 ? p._look : (p._look = personLook(b, p, k), p._lookT = t, p._look), lay = p.v.lay == null ? 1 : p.v.lay, X = B.hx - B.hy, Z = B.hx + B.hy, i = Math.round(Math.acos(clamp(-Z / Math.hypot(X, Z), -1, 1)) / (Math.PI / 4)), d = X < -.05 ? -1 : 1, s = z * (p.age < 12 ? .095 : .135) * (p.age < 12 ? 1 : .95 + hash2(p.id, 27, 1) * .12);
+  const fr = lay < .35 ? 'squat' : lay < .7 ? 'sit' : (B.hide && (R.T < 19 || p.age < 6) ? 'rug' : 'lie') + i, Q = poseSheet(p, L, fr), F = Q.F, q = s * 1.98 / BAKED_WALK.u; if (!Q.S.im || !F) return; const br = lay >= 1 ? Math.sin(ACT_T * 1.5 + p.id * 1.7) : 0; // they breathe
+  g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px, py, s * 1.35, s * .5, 0, 0, 7); g.fill(); g.save(); g.translate(px, py + s * .12); g.scale(d * q, q * (1 + br * .018)); g.drawImage(Q.S.im, F[0], F[1], F[2], F[3], F[4], F[5], F[2], F[3]); g.restore();
+  if (lay >= 1 && R.T < 4 && z > 45) { const u = (ACT_T * .24 + hash2(p.id, 1, 85)) % 1; if (u < .5) { g.fillStyle = `rgba(225,235,245,${(.3 * (1 - u * 2)).toFixed(2)})`; g.beginPath(); g.arc(px + X * s * .75 + u * s, py + Z * s * .37 - s * (.3 + u), s * (.1 + u * .35), 0, 7); g.fill(); } } } // their breath in the cold
+// those who sleep in a building, for the list of what is inside (homesui.js)
+const innSleepers = (b, s) => b.people.filter(p => p.v && p.v.inn === s.uid && p.v.bed);
+let NL_SEE = 0; // how far the near covers are see-through: only from close by, and only while somebody sleeps in there
+const nlSee = s => cam.z < 42 || !(s.uid > 0) || !R.band || !R.band.people.some(p => p.v && p.v.inn === s.uid) ? 0 : clamp((cam.z - 42) / 16, 0, 1);
+// ---- light in the dark: the burning branch of a watcher, and a glimmer in the buildings where people sleep
+function nlLights(light, z, t) { const b = R.band; if (!b || b.trek) return; const at = (x, y, up, r, a, c) => { const [px, py] = footAt(x, y); light(px, py - up, r, a, c); };
+  for (const p of b.people) if (p.v && p.v.torch && p.v.nl === 'watch') at(p.v.x, p.v.y, z * .2, z * (NL.torchR + .06 * Math.sin(t * 9 + p.id)), .85);
+  for (const s of b.shelters || []) if (s.here && b.people.some(p => p.v && p.v.inn === s.uid)) { const k = nlSee(s); at(s.x, s.y, z * .15, z * (.7 + .5 * k), .3 + .35 * k, '255,190,120'); } }
+function nlTorches(g, z, t, d) { const b = R.band; if (!b || b.trek || z < 14) return; for (const p of b.people) { const v = p.v; if (!v || !v.torch || v.nl !== 'watch' || !v.tip) continue; g.save(); g.globalAlpha = Math.min(1, d * 1.2); flame(g, v.tip[0], v.tip[1] + z * .02, z * .16, t + p.id, {}); g.restore(); } }
+// ---- words for the card of a person
+const nlText = (b, p) => { const v = p.v; if (!v || !v.nl) return ''; const s = nlHome(b, p); return v.nl === 'sleep' ? 'Asleep' : v.nl === 'watch' ? 'Keeping watch over the sleeping camp' : v.nl === 'bed' ? 'Going to bed' : v.nl === 'dawn' ? 'Just woken up' : v.st === 'rest' ? 'Sitting by the fire after the day' : 'Coming home before dark'; };
 // ---------------------------------------------------------------- what stands in front of what
 // Everything that stands on the land goes into one list with the depth of its foot (x + y on the map) and is drawn from the back to the front:
 // people, animals, trees, heaps, the fire, shelters. So whoever walks behind a heap is hidden by it, and whoever walks before it hides it.
@@ -25338,7 +25596,7 @@ function drawStanding(g, vis, z, t) {
   try {
     for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
     treesMoving(g, z, t); // a tree being cut, or coming down (forest.js)
-    drawSpray(g, cam.vw || 1e5, cam.vh || 1e5, z, t);
+    drawShots(g, z); drawSpray(g, cam.vw || 1e5, cam.vh || 1e5, z, t);
     if (z > 9 && boxes.length) { SCN = { L, still: true, grid: sceneBoxes(boxes) }; // the trees and plants of the landscape that reach into those places
       for (const i of vis) { if (R.type[i] !== 0 || behindWall(i)) continue; const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (sceneHits(cx - z * 2, cy - z * 3.2, cx + z * 2, cy + z)) drawTileThings(g, i, x, y, cx, cy, z, t); } }
   } finally { SCN = null; }
@@ -25760,7 +26018,7 @@ const FALL_T = 1.7;
 function treesMoving(g, z, t) {
   const b = R.band, M = ui.trees || (ui.trees = new Map()), E = R._trEv; if (M.R !== R) { M.clear(); M.R = R; }
   if (E && E.length) { for (const e of E.splice(0)) { const q = treeAt(e.i, e.s), [px, py] = iso(e.i % R.S + .5, ((e.i / R.S) | 0) + .5, e.i); if (px < -z * 3 || py < -z || px > g.canvas.width + z * 3 || py > g.canvas.height + z * 4 || !(ui.noFog || fog().seen[e.i])) continue; M.set(q, { k: 'fall', i: e.i, s: e.s, t0: M.has(q) ? t : null }); } ui.staticV = (ui.staticV || 0) + 1; }
-  for (const p of b ? b.people : []) { const o = p.ord; if (!o || o.kind !== 'fell' || o.st !== 'cut') continue; const q = treeAt(o.idx, o.s); if (!M.has(q)) { M.set(q, { k: 'cut', i: o.idx, s: o.s, t0: t }); ui.staticV = (ui.staticV || 0) + 1; } M.get(q).hold = t; }
+  for (const p of b ? b.people : []) { const o = p.ord; const w = !o && p.v && p.v.tree && p.v.wp === 'chop' && p.v.st === 'work' && !p.v.nl && !p.v.mv ? p.v.tree : null; if (!w && (!o || p.v && p.v.nl || o.kind !== 'fell' || o.st !== 'cut')) continue; const i = w ? w.i : o.idx, s = w ? w.s : o.s, q = treeAt(i, s); if (!M.has(q)) { M.set(q, { k: 'cut', i, s, t0: t, by: p }); ui.staticV = (ui.staticV || 0) + 1; } M.get(q).hold = t; }
   const key = cacheKey(), fresh = ui.cache && ui.cache.key === key; for (const [q, m] of M) { if (m.k === 'cut' && m.hold < t - .5 || m.k === 'fall' && m.t0 != null && t - m.t0 > FALL_T + 1.1) { if (!m.end) { m.end = 1; M.delete(q); M.gone = (M.gone || []).concat([[q, m]]); ui.staticV = (ui.staticV || 0) + 1; } continue; }
     if (m.k === 'fall' && m.t0 == null) { if (!fresh) continue; m.t0 = t; }
     if (m.k === 'fall' && !m.heard) { m.heard = 1; treeSound(m.i); } drawMoving(g, q, m, z, t); }
@@ -25772,7 +26030,7 @@ function drawMoving(g, q, m, z, t) { const T = R.tr, i = m.i, x = i % R.S, y = (
     const e = n < 1 ? Math.pow(n, 3.2) : 1 - .045 * Math.exp(-(n - 1) * 7) * Math.abs(Math.sin((n - 1) * 16)), D = T.down.find(d => d.i === i && d.s === m.s), was = Object.assign({}, th, { st: D && D.green ? 1 : 2 }), S = treeShown(was, z); stand(g, x + u + y + v + (w[0] + w[1]) * .35 * th.h * Math.min(1, n), g => { if (!S.P) return; if (D && D.cut) drawStump(g, th, px, py, z); stampPic(g, S.P, S.H * (1 - .13 * e), px, py, { turn: way * e, sy: 1 - .3 * e, lean: S.lean * (1 - e) });
       if (n > .97 && n < 1.75) { const a = (n - .97) / .78, dx = w[0] - w[1], dy = (w[0] + w[1]) * .5; for (let k = 0; k < 26; k++) { const f = .25 + .75 * hash2(k, 1, q), r = z * (.03 + .16 * a) * (.6 + hash2(k, 2, q)), gx = px + dx * H0 * .72 * f + (hash2(k, 3, q) - .5) * z * (.3 + a), gy = py + dy * H0 * .72 * f + (hash2(k, 4, q) - .5) * z * .3 - a * z * .12; g.fillStyle = `rgba(186,170,136,${(.26 * (1 - a)).toFixed(3)})`; g.beginPath(); g.ellipse(gx, gy, r, r * .6, 0, 0, 7); g.fill(); }
         if (was.st === 1) { const C = TREE_LOOK[th.sp].ramp; for (let k = 0; k < 30; k++) { const f = .45 + .55 * hash2(k, 5, q), up = Math.sin(Math.min(1, a * 1.1) * Math.PI) * z * (.15 + .3 * hash2(k, 6, q)); g.fillStyle = C[1 + k % 3]; g.beginPath(); g.ellipse(px + dx * H0 * .75 * f + (hash2(k, 7, q) - .5) * z * (.4 + a * .9), py + dy * H0 * .75 * f - up, Math.max(1, z * .014), Math.max(.7, z * .008), k, 0, 7); g.fill(); } } } }, px, py + H0 * .5, H0 * 1.1, H0 * 1.6); return; }
-  const beat = (t * 5) / (Math.PI * 2) % 1 * Math.PI * 2 / 5, J = T.job[q]; if (m.k === 'cut' && !m.end) { const n = Math.floor(t * 5 / (Math.PI * 2)); m.n = n; }
+  const T0 = ACT_T - (m.by && !m.by.ord && m.by.v.clip === 'chop' ? m.by.v.clip0 + CHOP_T * CLIP.chop.hit : 0), beat = ((T0 * 5) / (Math.PI * 2) % 1 + 1) % 1 * Math.PI * 2 / 5, J = T.job[q]; if (m.k === 'cut' && !m.end) { const n = Math.floor(T0 * 5 / (Math.PI * 2)); m.n = n; }
   stand(g, x + u + y + v, g => { if (th.st !== 1 && th.st !== 2) return drawTreeThing(g, th, i, px, py, z, 1); const S = treeShown(th, z); if (!S.P) return; const live = !m.end && ui.speed > 0, sh = live ? .012 * Math.exp(-beat * 5) * Math.sin(beat * 42) : 0; stampPic(g, S.P, S.H, px, py, { lean: S.lean + swayAt(px, py), turn: sh }); if (J) drawNotch(g, th, J.cut, px, py, z);
     if (live && beat < .5) for (let k = 0; k < 6; k++) { const a = -2.6 + hash2(k, m.n || 0, 8) * 1.6, d = beat * z * (.5 + hash2(m.n || 0, k, 9)); g.fillStyle = '#ecd3a2'; g.fillRect(px - z * .05 + Math.cos(a) * d, py - z * .12 + Math.sin(a) * d + beat * beat * z * 1.6, Math.max(1.2, z * .018), Math.max(1, z * .01)); } }, px, py, H0 * .66 + z * .1, H0 * 1.15); }
 // ---- somebody cuts a tree down, clears it of its branches, cuts it up, and carries it home armful by armful for a day
@@ -26150,9 +26408,8 @@ function drawCamp(g, cx, cy, z, t) {
     (isLog ? add : flat)(u - .04, v - .04, g => { const [px, py] = P(u, v);
       if (isLog) stampRes(g, 'seatlog_' + Math.round((a + 1.571) / .3927) % 8, px, py, z, .95); else stampRes(g, 'seat_' + k % 3, px, py, z, .9); }); }
   // sleeping places at the back, away from the smoke, for those without a bed in a building (in a cave they are inside, out of sight): hides if any are left, else heaped grass and leaves
-  if (life > .03 && !rock) { const nb = Math.ceil(sleepersOut(b).length / BED_FOR), hides = bedHidesFor(b, null), dry = bedDry();
-    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (cand.length >= nb) break; if (land(u, v)) cand.push([a, u, v]); }
-    cand.forEach(([a, u, v], k) => flat(u, v, g => drawBed(g, (du, dv) => P(u + du, v + dv), a, k < hides, dry, k, z))); }
+  if (life > .03 && !rock) { const hides = bedHidesFor(b, null), dry = bedDry();
+    campBeds(b).forEach(([u, v, a], k) => flat(u, v, g => drawBed(g, (du, dv) => P(u + du, v + dv), a, k < hides, dry, k, z))); }
   // the heaps: branches, stones, straw, food and all the rest (piles.js)
   campHeaps(b, P, z, (u, v, f) => add(u, v, f));
   // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
@@ -26179,7 +26436,7 @@ function campRack(b) { const it = b.items; if (!((b.food.meat || 0) + (b.food.fi
 // shelters the band built, drawn from their own parts (same scale as people: 1.6 m is a person's height)
 function shFrameOf(s) { const k = (s.v || 0) + '|' + s.parts.length; if (s._fk !== k) { s._fk = k; s._F = shFrame({ parts: s.parts, cov: s.cov }, R.band.caps); } return s._F; } // worked out again only when something changed
 function drawShelterAt(g, s, ox, oy, z, ghost) {
-  const F = shFrameOf(s), k = z * SB.m, down = s.down || {}, items = [], hands = (s.todo || []).filter(t => t.st === 1); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
+  const F = shFrameOf(s), k = z * SB.m, down = s.down || {}, items = [], see = ghost ? 0 : nlSee(s) * .8, hands = (s.todo || []).filter(t => t.st === 1); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
   const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]], fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
   const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([cvPoleDepth((A[2] + C[2]) / 2 - .01, [0, 1, 2].map(i => (a[i] + c[i]) / 2), sides), () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
@@ -26198,11 +26455,11 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   // the covers, laid piece by piece (covers.js); each side is a kept picture
   const sides = [], mid = F.faces.length ? cvMid(F.faces) : [0, 0, 0];
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
-    sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
+    sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); if (see && !back) g.globalAlpha *= 1 - see; g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
     if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } const off = hands.find(t => t.t === 'strip' && t.key === f.key); if (c > .05) cover(f, L, c, off && L.length < 2 ? 1 - sbDoneShare(s, off) : 1); if (c < .45 && !ghost && !s.burn && !s.strip) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
-  for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
+  for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); if (see) g.globalAlpha *= 1 - see; g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); const dn = up && hands.find(t => t.t === 'pull' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : dn ? 1 - sbDoneShare(s, dn) : up); }
   if (z >= 30 && !ghost) items.push(...bedItems(g, s, P, z)); // the beds of those who sleep in it (homesui.js)
   if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
@@ -27077,6 +27334,7 @@ function faceCanvas(p, n) { const cv = document.createElement('canvas'), d = Mat
 function doingText(b, p) {
   const v = p.v || {}, o = p.ord, nm = s => s;
   if (v.mt) return v.mt.home != null ? 'Hurrying back to camp' : 'Face to face with wolves';
+  if (v.nl) return nlText(b, p);
   if (o) { if (v.wait > 0) return 'Grumbling about the order'; const T = itemName && o.mat ? itemName(o.mat).toLowerCase() : '';
     if (o.kind === 'go') return o.st === 'stay' ? 'Waiting where you sent ' + pronoun(p, 'them') + ', looking around' : o.st === 'home' ? 'Walking back to camp' : 'Walking where you sent ' + pronoun(p, 'them');
     if (o.kind === 'gather') return o.st === 'work' ? `Gathering ${T}` : o.st === 'home' ? `Bringing ${T} back to camp` : `Walking out to fetch ${T}`;
@@ -27194,7 +27452,8 @@ const THINK = {
 };
 const THINK_TR = { curious: ['What is that, over there?', 'I have never seen that before.'], storyteller: ['Have I told you about the great winter?'], thoughtful: ['Why does the river never stop?', 'Where do the stars go by day?'], sociable: ['Come and sit with us!', 'Did you hear what happened?'], playful: ['Race you to the tree!'], bold: ['I am not afraid of wolves.'], cautious: ['Better back before dark.'], solitary: ['Peace and quiet at last.'], patient: ['Slowly does it.'], stubborn: ['I know my own way.'] };
 function thoughtFor(b, p) {
-  const nm = q => nameOf(R, q), o = p.ord, r = Math.random(), tr = p.traits || [];
+  const nm = q => nameOf(R, q), o = p.v && p.v.nl ? null : p.ord, r = Math.random(), tr = p.traits || [];
+  if (p.v && p.v.nl === 'watch') return ['All quiet.', 'What was that sound?', 'Sleep well, all of you.', 'So many stars tonight.'][Math.floor(r * 4)]; 
   if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
@@ -27205,14 +27464,14 @@ function thoughtFor(b, p) {
   if (o) return { go: 'Here? Fine.', gather: 'One more armful.', scout: 'Nobody has walked here before.', learn: 'Show me again?', rest: 'Just a little sleep.', haul: ['One more armful.', 'Over there, they said.', 'Mind your feet!'][Math.floor(Math.random() * 3)], build: ['Hold it steady!', 'A little higher…', 'This will keep the rain out.', 'Pull it tight.'][Math.floor(Math.random() * 4)] }[o.kind];
   if (tr.length && r < .3) { const a = THINK_TR[tr[Math.floor(Math.random() * tr.length)]]; if (a) return a[Math.floor(Math.random() * a.length)]; }
   if (b.fire.lit && p.v && p.v.st === 'rest' && r < .5) return ['The fire is warm.', 'Good to sit together.', 'Tell us a story!'][Math.floor(Math.random() * 3)];
-  const a = THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
+  const a = p.v && p.v.nl ? ({ bed: ['I can hardly keep my eyes open.', 'Sleep well.'], dawn: ['A new day.', 'I dreamt of a great river.'] }[p.v.nl] || ['What a day.', 'My feet are tired.', 'The dark comes quickly.', 'Good to be back.']) : THINK[p.role] || THINK.idle; return a[Math.floor(Math.random() * a.length)];
 }
 function drawThoughts(g) {
   const b = villB(); if (!b || cam.z < 34) return; const now = performance.now(), r = map.getBoundingClientRect(); let shown = 0;
   for (const p of b.people) { if (p.thought && now < p.thought.until) shown++; }
   for (const p of b.people) { if (!p.v) continue; const [px, py, s] = screenOf(p); if (px < 0 || px > r.width || py < 0 || py > r.height + 40) continue;
-    if (!p.v.mt && (!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
-    if (!p.thought || now > p.thought.until || !p.thought.t) continue;
+    if (p.v.nl !== 'sleep' && !p.v.mt && (!p.thought || now > p.thought.next) && shown < 4 && ui.speed > 0) { const t = thoughtFor(b, p); p.thought = { t, until: now + 8000, next: now + 13000 + Math.random() * 22000 }; shown++; }
+    if (!p.thought || now > p.thought.until || !p.thought.t || p.v.nl === 'sleep') continue;
     const fade = clamp((p.thought.until - now) / 600, 0, 1); g.globalAlpha = fade;
     g.font = `${clamp(cam.z / 8, 11, 14)}px Rubik, sans-serif`; const w = g.measureText(p.thought.t).width + 14, h = clamp(cam.z / 8, 11, 14) + 10, bx = px - w / 2, by = py - s * 3.5 - h - (p.id === ui.vsel ? 26 : 8);
     g.fillStyle = 'rgba(250,244,228,.95)'; g.strokeStyle = 'rgba(60,40,20,.5)'; g.lineWidth = 1; g.beginPath(); g.roundRect(bx, by, w, h, 8); g.fill(); g.stroke();
@@ -27370,8 +27629,8 @@ function sndTick() {
   if (night && forest > .08 && due('owl', 22)) sfx('owl', Math.random() * 2 - 1, fv);
   if (night && R.T > 10 && due('cricket', .6)) sfx('cricket', Math.random() * 2 - 1, .6);
   // work you can see: knapping and chopping, in the close-up
-  if (b && z >= 40) for (const p of b.people) { if (!p.v || p.v.st !== 'work') continue; const [px, py] = screenOf(p); if (px < 0 || px > W || py < 0 || py > H) continue; const x = (px - W / 2) / (W / 2), vol = .35 + .5 * close;
-    const pose = p.role === 'order' ? p.v.opose : p.role === 'craft' ? 'knap' : p.role === 'gather' ? 'chop' : null;
+  if (b && z >= 40) for (const p of b.people) { if (!p.v || p.v.st !== 'work' || p.v.nl) continue; const [px, py] = screenOf(p); if (px < 0 || px > W || py < 0 || py > H) continue; const x = (px - W / 2) / (W / 2), vol = .35 + .5 * close;
+    const pose = p.role === 'order' ? p.v.opose : p.role === 'craft' ? 'knap' : p.role === 'gather' ? p.v.wp : null;
     if (pose === 'knap' && due('knap' + p.id, .9)) sfx('knap', x, vol * .6); if (pose === 'chop' && due('chop' + p.id, .8)) sfx('chop', x, vol * .5); }
   // a predator near the band howls (once in a while)
   if (b && R.preds) for (const pr of R.preds) { const d = dist(R, pr.idx, b.camp); if (d < 9 && due('howl', 35)) { const [px] = iso(pr.idx % S + .5, ((pr.idx / S) | 0) + .5, pr.idx); sfx('howl', (px - W / 2) / (W / 2), clamp(1 - d / 10, .3, 1)); break; } }
@@ -28518,7 +28777,7 @@ const GM_IMG = new Map(); // baked pictures as they are, loaded once
 function gmImg(u, then) { let e = GM_IMG.get(u); if (!e) { e = { im: new Image(), wait: [] }; GM_IMG.set(u, e); e.im.onload = () => { e.ok = true; for (const f of e.wait) f(); e.wait = []; }; e.im.src = u; } if (e.ok) then(); else e.wait.push(then); return e.im; }
 function gmPix(im) { const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(im, 0, 0); return g; }
 // a sheet of somebody in every pose wearing this: the same frames as the bare body, made a little larger where the clothes stand out
-function gmWalk(body, filter, vs, done) { const A = BAKED_WALK.s[body + '_loin'], T = gmTex(vs, true), B = BAKED_WALK.s[body + (T.robe ? '_robe' : '_gar')], S = { f: {}, im: null }; let x = 0, y = 0, row = 0, W = 620; const cell = {};
+function gmWalk(body, filter, vs, done, set = BAKED_WALK) { const A = set.s[body + '_loin'], T = gmTex(vs, true), B = set.s[body + (T.robe ? '_robe' : '_gar')], S = { f: {}, im: null }; let x = 0, y = 0, row = 0, W = 620; const cell = {};
   for (const n in A.f) { const a = A.f[n], b = B.f[n], x0 = Math.min(a[4], b[4]), y0 = Math.min(a[5], b[5]), w = Math.ceil(Math.max(a[4] + a[2], b[4] + b[2]) - x0) + 1, h = Math.ceil(Math.max(a[5] + a[3], b[5] + b[3]) - y0) + 1; if (x + w > W) { x = 0; y += row + 2; row = 0; } S.f[n] = [x, y, w, h, x0, y0].concat(a.slice(6)); cell[n] = [x - x0, y - y0]; x += w + 2; row = Math.max(row, h); }
   let left = 3; const go = () => { if (--left) return; const c = document.createElement('canvas'); c.width = W; c.height = y + row; const g = c.getContext('2d'), D = gmPix(iu), s = D.getImageData(0, 0, iu.naturalWidth, iu.naturalHeight); D.putImageData(gmDye(s, gmPix(mu).getImageData(0, 0, iu.naturalWidth, iu.naturalHeight), T), 0, 0);
     for (const n in A.f) { const a = A.f[n], b = B.f[n], [cx, cy] = cell[n]; if ('filter' in g) g.filter = filter; g.drawImage(au, a[0], a[1], a[2], a[3], cx + a[4], cy + a[5], a[2], a[3]); if ('filter' in g) g.filter = 'none'; g.drawImage(D.canvas, b[0], b[1], b[2], b[3], cx + b[4], cy + b[5], b[2], b[3]); } S.im = c; done(); };
@@ -29517,7 +29776,7 @@ function bedPlaces(s, n) {
     for (let i = 0; i < n && cand.length; i++) { let best = null, bv = -1e9; for (const c of cand) { const v = -got.reduce((t, o) => t + lap(c, o), 0) * 6 - Math.max(0, .7 - c.f) * 5 + Math.hypot(c.x, c.y) * .25 - c.turn * .05; if (v > bv) { bv = v; best = c; } } got.push(best); L.push([best.q[0], best.q[1], way + (best.turn ? 1.571 : 0)]); } } // along the walls first, the middle stays free
   BEDS.set(s, { k, L }); return L; }
 function bedItems(g, s, P, z) { const b = R.band; if (!b || !(s.uid > 0) || s.isNew) return []; const n = bedsIn(b, s), hides = n ? bedHidesFor(b, s) : 0, dry = bedDry();
-  return bedPlaces(s, n).map(([x, y, way], k) => [P([x, y, 0])[2] - .6, () => drawBed(g, (du, dv) => P([x + du / SB.m, y + dv / SB.m, .02]), way, k < hides, dry, k + s.uid, z, .85)]); }
+  return bedPlaces(s, n).map(([x, y, way], k) => [P([x, y, 0])[2] - .6, () => drawBed(g, (du, dv) => P([x + du / SB.m, y + dv / SB.m, .02]), way, k < hides, dry, k + s.uid, z, .85)]).concat(innSleepers(b, s).map(p => { const B = p.v.bed, [px, py, d] = P([(B.x - s.x) / SB.m, (B.y - s.y) / SB.m, .05]); return [d - .3, () => drawSleeper(g, p, performance.now() / 1000, px, py, B, z)]; })); }
 // ------------------------------------------------------------------ in the window of a building
 const homeSig = (b, s) => sleepersIn(b, s).map(p => p.id).join() + '/' + sleepersOut(b).length + (s.strip ? 'd' : '') + (ui.tdAsk === s.uid ? 'a' : '');
 function homeHtml(b, s) { if (!s.here || s.strip || s.isNew) return ''; const L = sleepersIn(b, s), out = sleepersOut(b).length, taken = Math.floor((s.fits || []).length / 2), cave = inCave(b), left = s.places - L.length;
@@ -29892,7 +30151,8 @@ function stepWild(dt) {
     while (W.L.length > n) W.L.pop(); while (W.L.length < n) { const k = W.L.length, s = spot(k), i = W.way[W.way.length - 1]; W.L.push({ wild: 1, k: kind, n: k, pred: o.hunger != null, at: W.off + W.way.length - 1, s, wait: 0, t: Math.random() * 12, pace: .85 + Math.random() * .3, v: { x: i % S + s[0], y: (i / S | 0) + s[1], dir: Math.random() < .5 ? -1 : 1, ph: Math.random(), on: 0 } }); }
     if (!rush) continue; const end = W.off + W.way.length - 1; let slow = end;
     if (o.meet || W.met) { meetWolves(o, W, dt * rush); if (o.meet) continue; }
-    for (const a of W.L) { const v = a.v; let left = dt * rush; if (a.wait > 0) { a.wait -= left; v.on = 0; slow = Math.min(slow, a.at); continue; }
+    if (W.L.some(a => a.gone)) W.L = W.L.filter(a => !a.gone);
+    for (const a of W.L) { const v = a.v; if (boltWild(a, dt * rush)) continue; let left = dt * rush; if (a.wait > 0) { a.wait -= left; v.on = 0; slow = Math.min(slow, a.at); continue; }
       const behind = end - a.at; if (!behind && !v.on) { a.t -= left; if (a.t <= 0) { a.t = 6 + Math.random() * 14; a.s = spot(a.n); } } // grazing: now and then a few steps on
       const i = W.way[a.at - W.off], tx = i % S + a.s[0], ty = (i / S | 0) + a.s[1], dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
       if (d < .04) { if (behind) { a.at++; if (!v.on) a.wait = Math.random() * .8; if (behind === 1) a.s = spot(a.n); } else v.on = 0; } // they do not all set off at once
@@ -30178,7 +30438,7 @@ if (window.__game) Object.assign(window.__game, { openTribe, refreshTribes, step
 // those who are at camp. It is a picture of the real state: nothing here is a new rule. Tap a bed or a person to open their card.
 function openCave(i) { ui.cave = { R, i: i == null ? R.band.camp : i }; const w = $('wCave'); if (!w.classList.contains('on')) { w.style.left = '10px'; w.style.top = '58px'; } $('srcTip').style.display = 'none'; ui._cvT = 0; openWin('wCave', true); drawCaveIn(); }
 const CAVE_MADE = ['', 'The waves have hollowed it out of the cliff.', 'The river has cut it into its bank.', 'It is a deep crack in the mountain.', 'Water has eaten it out of the pale rock.']; // by what made it (R.cave)
-const caveHome = (b, p) => { const [x, y] = firePos(); return !!p.v && Math.hypot(p.v.x - x, p.v.y - y) < 1.3; };
+const caveHome = (b, p) => { const [x, y] = firePos(); return !!p.v && p.v.inn !== 'cave' && Math.hypot(p.v.x - x, p.v.y - y) < 1.3; };
 // who has a bed here: those without a place in a shelter, small children sleep beside their mother
 function caveBeds(b) { const L = [], put = p => { if (p && !L.includes(p) && b.people.includes(p)) { L.push(p); if (p.partner != null) put(personById(b, p.partner)); for (const c of b.people) if (c.mother === p.id && c.age < 16) put(c); } };
   for (const p of b.people.slice().sort((x, y) => y.age - x.age)) put(p); return L.filter(p => sleepersOut(b).includes(p)); }

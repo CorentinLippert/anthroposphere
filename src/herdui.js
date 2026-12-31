@@ -56,7 +56,8 @@ function stepWild(dt) {
     while (W.L.length > n) W.L.pop(); while (W.L.length < n) { const k = W.L.length, s = spot(k), i = W.way[W.way.length - 1]; W.L.push({ wild: 1, k: kind, n: k, pred: o.hunger != null, at: W.off + W.way.length - 1, s, wait: 0, t: Math.random() * 12, pace: .85 + Math.random() * .3, v: { x: i % S + s[0], y: (i / S | 0) + s[1], dir: Math.random() < .5 ? -1 : 1, ph: Math.random(), on: 0 } }); }
     if (!rush) continue; const end = W.off + W.way.length - 1; let slow = end;
     if (o.meet || W.met) { meetWolves(o, W, dt * rush); if (o.meet) continue; }
-    for (const a of W.L) { const v = a.v; let left = dt * rush; if (a.wait > 0) { a.wait -= left; v.on = 0; slow = Math.min(slow, a.at); continue; }
+    if (W.L.some(a => a.gone)) W.L = W.L.filter(a => !a.gone);
+    for (const a of W.L) { const v = a.v; if (boltWild(a, dt * rush)) continue; let left = dt * rush; if (a.wait > 0) { a.wait -= left; v.on = 0; slow = Math.min(slow, a.at); continue; }
       const behind = end - a.at; if (!behind && !v.on) { a.t -= left; if (a.t <= 0) { a.t = 6 + Math.random() * 14; a.s = spot(a.n); } } // grazing: now and then a few steps on
       const i = W.way[a.at - W.off], tx = i % S + a.s[0], ty = (i / S | 0) + a.s[1], dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy);
       if (d < .04) { if (behind) { a.at++; if (!v.on) a.wait = Math.random() * .8; if (behind === 1) a.s = spot(a.n); } else v.on = 0; } // they do not all set off at once
