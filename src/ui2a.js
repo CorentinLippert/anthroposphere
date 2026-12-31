@@ -11,18 +11,13 @@ const SPEEDS = [0, .2, .6, 2.4]; // world ticks per second: at 1x a day (18 tick
 
 // ------------------------------------------------------------- planet view
 const pcan = $('pcan');
-function drawPlanet() {
-  const r = pcan.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  pcan.width = r.width * dpr; pcan.height = r.height * dpr;
-  const g = pcan.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cw = r.width / planet.W, ch = r.height / planet.H;
-  // smooth coastlines: sample the same terrain noise at sub-cell resolution
-  if (!planet.img) {
-    const IW = planet.W * 10, IH = planet.H * 10, oc = document.createElement('canvas'); oc.width = IW; oc.height = IH;
+// a piece of the world map as a picture, res points for each square
+function planetPaint(x0, y0, vw, vh, res) {
+  const IW = Math.round(vw * res), IH = Math.round(vh * res), oc = document.createElement('canvas'); oc.width = IW; oc.height = IH;
     const peak = (x, y) => Math.pow(1 - Math.abs(2 * fbm(x * 1.15, y * 1.25, planet.seed + 71, 4) - 1), 2);
     const og = oc.getContext('2d'), im = og.createImageData(IW, IH);
     for (let py = 0; py < IH; py++) for (let px = 0; px < IW; px++) {
-      const x = px / 10, y = py / 10, e = planetElev(x, y, planet.seed), c = planet.cells[Math.min(planet.H - 1, y | 0) * planet.W + Math.min(planet.W - 1, x | 0)];
+      const x = ((x0 + px / res) % planet.W + planet.W) % planet.W, y = y0 + py / res, e = planetElev(x, y, planet.seed), c = planet.cells[Math.min(planet.H - 1, y | 0) * planet.W + Math.min(planet.W - 1, x | 0)];
       const lat = y / planet.H * 2 - 1; let col, mh = 0, mn = 0;
       if (Math.abs(lat) > .87) col = [232, 240, 244];
       else if (e <= .5) { const d = clamp((.5 - e) * 5, 0, 1); col = mix([52, 112, 160], [16, 44, 84], d); }
@@ -34,8 +29,15 @@ function drawPlanet() {
       const sh = clamp(1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4 + (mh - mn) * 1.7, .45, 1.6);
       const k = (py * IW + px) * 4; im.data[k] = col[0] * sh; im.data[k + 1] = col[1] * sh; im.data[k + 2] = col[2] * sh; im.data[k + 3] = 255;
     }
-    og.putImageData(im, 0, 0); planet.img = oc;
-  }
+    og.putImageData(im, 0, 0); return oc;
+}
+function drawPlanet() {
+  const r = pcan.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  pcan.width = r.width * dpr; pcan.height = r.height * dpr;
+  const g = pcan.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cw = r.width / planet.W, ch = r.height / planet.H;
+  // smooth coastlines: sample the same terrain noise at sub-cell resolution
+  if (!planet.img) planet.img = planetPaint(0, 0, planet.W, planet.H, 10);
   g.imageSmoothingEnabled = true; g.drawImage(planet.img, 0, 0, r.width, r.height);
   for (const c of []) {
     let col;
@@ -53,6 +55,7 @@ function drawPlanet() {
   if (R) for (const nb of R.nbs) { const c = planet.cells[nb.ci]; g.strokeStyle = nb.alive ? (nb.stress > .5 ? '#e8664f' : '#f2c27a') : '#666'; g.lineWidth = 2; g.strokeRect(c.x * cw + 2, c.y * ch + 2, cw - 4, ch - 4); }
   const s = planet.cells[R ? R.ci : selCell];
   g.strokeStyle = '#f2a43a'; g.lineWidth = 3; g.strokeRect(s.x * cw + 1.5, s.y * ch + 1.5, cw - 3, ch - 3);
+  planetTrail(g, cw, ch); // where they came from (landui.js)
   if (ui.hover >= 0 && !R) { const h = planet.cells[ui.hover]; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(h.x * cw + 1, h.y * ch + 1, cw - 2, ch - 2); }
   planetInfo();
 }
@@ -69,7 +72,7 @@ function planetInfo() {
   let h = '';
   if (R) {
     h += `<h3 style="color:var(--fire);font-size:20px">${esc(regionName())}</h3><p>Year ${Math.floor(R.day / 360) + 1}. Global air CO₂ ${fmt(planetPPM(planet), 3)} ppm.</p>`;
-    h += `<p class="note">Your region runs tile by tile. Neighbouring regions run as one aggregated cell each, through the same interface a remote player would use later.</p>`;
+    h += journeyInfo();
     for (const nb of R.nbs) h += `<p><b>${esc(nb.name)}</b> (${nb.dir}): ${nb.alive ? `${fmt(nb.pop)} people, forest ${fmt(100 * nb.forest / nb.forest0)}%` : 'collapsed'}</p>`;
     h += `<button class="primary" id="backRegion" style="margin-top:10px">Back to your region</button>`;
   } else {
@@ -88,6 +91,7 @@ function planetInfo() {
     h += `<p class="note" style="margin-top:14px">Region size by default: ${CFG.REGION} × ${CFG.REGION} tiles of ${CFG.TILE_M} m (${CFG.REGION * CFG.TILE_M / 1000} km across).</p>`;
   }
   $('pinfo').innerHTML = h;
+  if (R) journeyWire();
   const st = $('settle'); if (st) st.onclick = () => startRegion(ui.hover >= 0 ? ui.hover : selCell);
   const bk = $('backRegion'); if (bk) bk.onclick = () => { $('planet').classList.remove('on'); ui.dirty = true; };
 }

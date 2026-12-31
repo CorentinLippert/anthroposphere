@@ -46,7 +46,7 @@ function cMethodFacts(b, t) {
 // ---------------------------------------------------------------- who takes which side
 // s: 'yes' agrees, 'doubt' doubts, 'calm' takes no side. Fixed for a topic within one evening.
 function cLean(R, b, p, T) {
-  const h = (k) => hash2(p.id, k, (b.metDay || 0) + R.seed), mood = p.mood == null ? .7 : p.mood, tr = p.traits || [];
+  const h = (k) => hash2(p.id, k, (b.metDay || 0) + folkSeed(R)), mood = p.mood == null ? .7 : p.mood, tr = p.traits || [];
   let v = (h(T.salt || 1) - .5) * .5 + (mood - .6) * .4;
   if (T.x && T.x.from) v += .12; // they know that it works: somebody saw it done
   if (tr.includes('cautious')) v -= .15; if (tr.includes('curious')) v += .12; if (tr.includes('stubborn')) v -= .1; if (tr.includes('thoughtful')) v += .05;

@@ -576,7 +576,7 @@ function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
+  const tl = { inspect: 'Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there, or a yellow sign at the edge to walk on into the next land. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
@@ -913,12 +913,12 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
-  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('gs').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
+  const busy = !!ui.crossing || $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('gs').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   const guard = (k, f) => { try { f(); } catch (e) { showErr(k, e); } }; // if one part fails, the rest of the game keeps running and the error is shown
   if (R && R.lastErr) { showErr('day', R.lastErr); R.lastErr = null; }
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) guard('time', () => {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0; if (ui.skip && R.band) { if (R.day >= (R.band.nextMeet || 0) || R.band.metDay === R.day) ui.skip = false; else ui.acc = Math.max(ui.acc, Math.min(48, R.band.nextMeet - R.day)); } // skipping to the council: whole hours pass each frame
-    while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
+    while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; if (landWatch()) break; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); duskShow(news.length); } else cAmong(R, b); }

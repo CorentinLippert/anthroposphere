@@ -17,10 +17,10 @@ function workSpot(b, p) {
   const tr = trGo(b, p); if (tr) return tr; // to the trap in the river
   const A = typeof workArea === 'function' ? workArea(b, p) : null, ac = A ? A.c : b.camp; // their own work area, if the player gave one
   if (A && p.role === 'forage') { const sp = (foodSpots(R, A.c, A.r) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8); const q = sp.length ? sp[Math.floor(rnd() * sp.length)] : null, t = q ? q.idx : A.c; return [t % R.S + .25 + rnd() * .5, ((t / R.S) | 0) + .25 + rnd() * .5]; }
-  if (A && p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k]) continue; const [si] = matNear(R, A.c, k, A.r); if (si >= 0) { p.fetch = k; return [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6]; } } return [A.c % R.S + rnd(), ((A.c / R.S) | 0) + rnd()]; }
+  if (A && p.role === 'gather') { const g = gatherTrip(R, b, p, k => matNear(R, A.c, k, A.r)[0]); if (g) { p.fetch = g[0]; return [g[1] % R.S + .2 + rnd() * .6, ((g[1] / R.S) | 0) + .2 + rnd() * .6]; } return [A.c % R.S + rnd(), ((A.c / R.S) | 0) + rnd()]; }
   if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, ac); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30 && (typeof reachable !== 'function' || reachable(R, hb.idx, 40))) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
   if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
-  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const [si] = matNear(R, b.camp, k, 14), s = si >= 0 ? [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6] : null; if (s) { p.fetch = k; return s; } } }
+  if (p.role === 'gather') { const g = gatherTrip(R, b, p, k => gatherBlock(R, b, k, b.caps || {}) ? -1 : matNear(R, b.camp, k, 14)[0]); if (g) { p.fetch = g[0]; return [g[1] % R.S + .2 + rnd() * .6, ((g[1] / R.S) | 0) + .2 + rnd() * .6]; } }
   if (p.role === 'forage' && typeof foodSpots === 'function') { const sp = (foodSpots(R, b.camp, 6) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8 && (typeof reachable !== 'function' || reachable(R, q.idx, 12)));
     if (sp.length) { const q = sp[Math.floor(rnd() * sp.length)]; return [q.idx % R.S + .25 + rnd() * .5, ((q.idx / R.S) | 0) + .25 + rnd() * .5]; } } // to a berry patch, a nut tree, a tuber bed
   for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
@@ -79,10 +79,10 @@ function stepPeople(dt) {
     v.sitA = Math.min(1, (v.sitA || 0) + dt * rush / SIT_T); const [fx, fy] = firePos(), s = fx - v.x - fy + v.y; if (Math.hypot(fx - v.x, fy - v.y) < .6 && Math.abs(s) > .03) v.dir = s > 0 ? 1 : -1; } // they sit facing the fire
 }
 function personLook(b, p, k) {
-  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
+  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, folkSeed(R));
   const rank = (k + .5) / n; // shares out the band's covers person by person
   const o = c.out[k], cloaks = c.sewn + c.cloak, wear = o && o.keys.length ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
-  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
+  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, folkSeed(R)) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, folkSeed(R)) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, folkSeed(R)) < .6, bone: c.bone && hash2(p.id, 25, folkSeed(R)) < .5, long: hash2(p.id, 26, folkSeed(R)) < .55 };
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front

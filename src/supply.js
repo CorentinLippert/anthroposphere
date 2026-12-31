@@ -57,17 +57,33 @@ function supPlan(R, b, wants) { const P = { gather: {}, res: {}, make: [], hunt:
 function supWants(R, b) { const B = b.shBuild, s = B && sbById(b, B.uid); return s ? sbNeed(s.todo) : {}; }
 function supKept(R, b) { return (b.techs || []).filter(t => tqAccepted(t)).map(t => ({ t, goal: tqGoal(R, b, t), has: tqHas(b, t) })).filter(x => x.has < x.goal).sort((x, y) => x.has / x.goal - y.has / y.goal); } // what is shortest first
 function supStep(R, b) {
-  if (b.trek) { supWish(b, {}); supHunters(R, b, false); b.sup = null; return; } const tick = R.day % TICKS_PER_DAY; if (R.day % SUP.every && b.sup) { supWork(R, b, tick); return; }
+  if (b.trek) { supWish(b, {}); supHunters(R, b, false); b.sup = null; supFetchers(R, b); return; } const tick = R.day % TICKS_PER_DAY; if (R.day % SUP.every && b.sup) { supWork(R, b, tick); return; }
   const wants = supWants(R, b); for (const k in wants) if (k !== 'tie') supKnow(R, b, k);
   const P = supPlan(R, b, wants), Q = { gather: {}, res: Object.assign({}, P.res), make: [], hunt: P.hunt, top: {} };
   for (const t of b.techs || []) if (t.want > R.day) { const I = supTech(b, t); for (const u in I.uses) if (matFound(b, u)) { supKnow(R, b, u); supNeed(R, b, u, I.uses[u], Q, [t.id]); } } // someone wants to try a method: what it takes is fetched
-  for (const { t, goal, has } of supKept(R, b)) { const I = supTech(b, t), k = tqMain(b, t)[0]; if (supNeed(R, b, k, Math.max(0, (b.items[k] || 0) - (Q.res[k] || 0)) + goal - has, Q, []).how === 'no') for (const u in I.uses) supNeed(R, b, u, I.uses[u], Q, [k]); } // something is not to be had yet: the rest is brought already
+  const first = Object.assign({}, P.gather); for (const k in Q.gather) first[k] = Math.max(first[k] || 0, Q.gather[k]); // the building in hand, and what someone waits for at the bench: this comes before everything else
+  for (const { t, goal, has } of supKept(R, b)) { const k = tqMain(b, t)[0], T = supCopy(Q); if (supNeed(R, b, k, Math.max(0, (b.items[k] || 0) - (Q.res[k] || 0)) + goal - has, T, []).how !== 'no') Object.assign(Q, T); } // while something it takes is not to be had, nobody piles up the rest of it
   const daily = {}; for (const m of Q.make) if (m.w.t) (daily[m.w.t.id] = daily[m.w.t.id] || { id: m.w.t.id, n: 0 }).n += m.n; else if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); // done by the makers through the day (techStep)
-  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { daily: Object.values(daily), top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
-  supWork(R, b, tick); }
+  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { first, daily: Object.values(daily), top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
+  supFetchers(R, b); supWork(R, b, tick); }
 // the gatherers' list goes up while something is missing, and back to what the player set afterwards
 function supWish(b, want) { const W = b.supW = b.supW || {}; for (const k in W) if (!(want[k] > 0)) { if (b.wish[k] === W[k][1]) b.wish[k] = W[k][0]; delete W[k]; }
   for (const k in want) { const n = Math.ceil(want[k]), base = W[k] && b.wish[k] === W[k][1] ? W[k][0] : b.wish[k] || 0; if (n > base) { W[k] = [base, n]; b.wish[k] = n; } else if (W[k]) { b.wish[k] = base; delete W[k]; } } }
+// ---- what to fetch, most wanted first: [{ k, to (how many to hold), t }]. t 0: a day's wood for the fire; 1: what the building in hand (or the
+// bench) waits for; 2: the rest of the list, whatever is shortest first, so that no single thing keeps all the hands busy
+function gatherList(R, b) {
+  const L = [], held = k => b.items[k] || 0, add = (k, to, t) => { if (GATHER[k] && to - held(k) > 1e-6) L.push({ k, to, t, s: held(k) / to }); }, F = (b.sup && b.sup.first) || {};
+  if (b.fire.lit) { const day = fuelNeed(R, b) * TICKS_PER_DAY - fuelHeld(b); if (day > 0) add('stick', Math.min(b.wish.stick || 0, held('stick') + day), 0); }
+  for (const k in F) add(k, F[k], 1); for (const k in b.wish) add(k, b.wish[k], 2);
+  return L.sort((x, y) => x.t - y.t || x.s - y.s); }
+// what is still missing for the building or the bench and can be fetched from here
+const gatherWaits = (R, b) => gatherList(R, b).filter(x => x.t === 1 && !gatherBlock(R, b, x.k, b.caps || {}));
+// where the gatherers go now: one thing each, the most wanted first
+function gatherTrip(R, b, p, near) { const ks = [...new Set(gatherList(R, b).map(x => x.k))].map(k => [k, near(k)]).filter(x => x[1] >= 0); if (!ks.length) return null; const n = b.people.filter(q => q.role === 'gather').indexOf(p); return ks[Math.max(0, n) % ks.length]; }
+// while a building waits for material and there is food enough, a forager or two fetch it too, and go back to foraging afterwards
+function supFetchers(R, b) { const J = b.jobs, n = b.supGather || 0, food = b.foodC / (b.foodEnough || 1e9), on = !b.trek && gatherWaits(R, b).length > 0;
+  if (on && !n && !b.hungry && food > .8 && b.fed > .95 && J.forage > 3) { b.supGather = J.forage > 5 ? 2 : 1; J.gather += b.supGather; J.forage -= b.supGather; b._roleSig = null; }
+  else if (n && (!on || food < .35 || b.fed < .9)) { if (b.hungry) b.hungry.g = Math.max(0, b.hungry.g - n); else { const k = Math.min(n, J.gather); J.gather -= k; J.forage += k; } b.supGather = 0; b._roleSig = null; } }
 // hides and sinew come from hunting: while they are needed, and nobody goes hungry, a forager or two go after the herds
 function supHunters(R, b, on) { const J = b.jobs, n = b.supHunt || 0;
   if (on && !n && !J.hunt && b.fed > .85 && J.forage > 2 && R.herds.some(h => h.kind !== 'mammoth' && h.C > .02 && dist(R, h.idx, b.camp) <= 30)) { b.supHunt = J.forage > 4 ? 2 : 1; J.hunt += b.supHunt; J.forage -= b.supHunt; b._roleSig = null; msg(R, 'Some foragers go hunting: hides and sinew are needed for the building.', 'info'); }
@@ -85,4 +101,4 @@ function supWork(R, b, tick) {
   if (m.w.d) { if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); return; } // older designs go through the makers' queue (sbMaking lends the hands)
   if (tick % Math.max(1, Math.floor((DUSK_TICK - 2) / SUP.tries)) !== 0) return;
   const had = supHeld(b, m.key), out = tqRun(R, b, m.w.t, p), got = supHeld(b, m.key) - had; if (got > 0) { m.n--; const D = b.sup.done; if (!D[m.key]) { D[m.key] = 1; msg(R, `${nameOf(R, p)} makes ${m.w.name.toLowerCase()} for ${sbName(sbById(b, B.uid) || {})}.`, 'good'); } } }
-if (typeof module !== 'undefined') module.exports = { supPlan, supStep };
+if (typeof module !== 'undefined') module.exports = { supPlan, supStep, gatherList };

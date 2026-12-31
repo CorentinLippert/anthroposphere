@@ -68,7 +68,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{font-size:13px;color:var(--mute)}
 /* planet */
-.planet{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18263a,#070b10 75%);display:none;z-index:20;padding:24px;overflow:auto}
+.planet{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18263a,#070b10 75%);display:none;z-index:45;padding:24px;overflow:auto}
 .planet.on{display:block}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1280px;margin:0 auto;align-items:start}
 .pgrid h2{font-size:clamp(32px,4vw,48px);color:var(--fire)}
@@ -190,6 +190,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .dusk{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,18,30,.94);border:1px solid var(--fire);border-radius:14px;padding:12px 16px;display:none;z-index:12;max-width:460px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.dusk.on{display:block}.dusk .acts{margin:10px 0 6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
+.xland{position:fixed;inset:0;z-index:80;background:rgba(12,10,20,.93);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto}.xland.on{display:flex}.xland>div{width:min(640px,100%);text-align:center}.xland h2{color:var(--fire);margin:0 0 10px}.xland canvas{width:100%;height:min(46vh,360px);border-radius:14px;border:1px solid var(--fire);display:block}.xland p{font-size:17px;margin:14px 0}.xland button{min-height:44px;padding:8px 22px;font-size:16px}.pjour{width:100%;height:210px;border-radius:12px;display:block;margin:6px 0}.plands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.plands button{text-align:left;padding:8px 10px}.plands small{display:block;color:var(--mute)}
 .roam{position:absolute;left:10px;top:58px;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:14px;padding:10px 14px;display:none;z-index:5;width:270px;box-sizing:border-box;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.roam.on{display:block}.roam .note{margin:4px 0}.mvt{font-size:13px;margin:4px 0}.mvt td,.mvt th{padding:2px 5px 2px 0;border:0}.mvt th{color:var(--mute);font-weight:500}.mvt .gi{width:18px;height:18px;vertical-align:middle}.mvt .up{color:var(--good)}.mvt .dn{color:#f0a090}.yrw{display:block;width:100%;max-width:340px;margin:4px auto}.wild{display:flex;gap:10px;align-items:center;margin:6px 0}.wild .gi{width:34px;height:34px;flex:none}.wild b,.wild small{display:block}.wild small{color:var(--mute)}.hearth{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0}.hearth small{flex-basis:100%;color:var(--mute)}.hearth span{display:flex;align-items:center;gap:6px}.hearth .gi{width:30px;height:30px}.plrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.plrow b{display:block}.plrow small{color:var(--mute);display:block}.plq{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.plq div{text-align:center;background:rgba(255,255,255,.04);border-radius:8px;padding:4px 2px;font-size:12px;color:var(--mute)}.plq div.now{outline:1px solid var(--fire)}.plq i{display:block;height:26px;font-style:normal}.plq i canvas{margin:0 auto;display:block}.plq em{font-style:normal;letter-spacing:1px;color:var(--fire)}.roam .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .pkleft{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0;font-size:13px;color:var(--fire)}.pkleft span{flex-basis:100%}
 .pkbox{max-width:980px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px}.pkbox .mftop{display:flex;justify-content:space-between;align-items:center}.pkbox h2{margin:0}#packBody{overflow:auto;min-height:0;flex:1}.pkbar{height:8px;background:#0c110e;border-radius:4px;overflow:hidden;margin:6px 0}.pkbar i{display:block;height:100%}
@@ -441,6 +442,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <p class="inQ" style="font-size:14px">Both groups already know what every ape knows: hitting things with a stone and digging with a stick.</p>
   </div></div>
 </div>
+<div class="xland" id="xland" role="dialog" aria-modal="true" aria-labelledby="xlT"><div><h2 id="xlT"></h2><canvas id="xlMap"></canvas><p id="xlN"></p><button class="primary" id="xlGo"></button></div></div>
 <div class="planet on" id="planet">
   <div class="pgrid">
     <div>
@@ -532,7 +534,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '4dad3e644cbd';
+const BUILD = '0eb3d617bd52';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -4563,6 +4565,9 @@ const I18N = {"fr":{
 "things": "choses",
 "things too heavy to carry": "des choses trop lourdes à porter",
 "thinker": "penseur",
+"thin, picked too often": "mince, trop souvent cueilli",
+"worn out, it needs a year or two of rest": "épuisé, il lui faut un an ou deux de repos",
+"{} says: \"We have eaten from this ground too long. It gives less every year, and the animals keep away from us.\" The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.": "{} dit : « Nous mangeons de cette terre depuis trop longtemps. Elle donne moins chaque année, et les animaux nous évitent. » La terre a besoin d'un an ou deux de repos. Partez plus loin, ou vivez de ce que vous plantez, pêchez dans la rivière et mettez en réserve.",
 "thinning out": "se raréfie",
 "thirst": "soif",
 "thought": "pensée",
@@ -7126,6 +7131,79 @@ const I18N = {"fr":{
 "Taking the frame apart": "Démonte la charpente",
 "Taking the fire pit apart": "Démonte le foyer",
 "{} helps to take the building down, and then goes back to {} own work.": "{} aide au démontage, puis retourne à son propre travail.",
+"Almost no water. People can only live along a river there.": "Presque pas d'eau. On ne peut y vivre qu'au bord d'une rivière.",
+"Long, hard winters. Without fire and warm clothes few would live through them.": "Des hivers longs et durs. Sans feu ni vêtements chauds, peu y survivraient.",
+"Back to a land they left": "Retour vers une terre quittée",
+"Beyond lies only ice.": "Au-delà, il n'y a que la glace.",
+"Beyond lies only the sea.": "Au-delà, il n'y a que la mer.",
+"Came back to a land the band had left.": "Est revenu sur une terre que le groupe avait quittée.",
+"Click dry land to move camp there, or a yellow sign at the edge to walk on into the next land. A fire is left behind unless you can carry embers.": "Cliquez sur la terre ferme pour y déplacer le camp, ou sur un panneau jaune au bord pour continuer vers la terre voisine. Le feu reste sur place, sauf si vous pouvez porter des braises.",
+"Go back to a land they left?": "Retourner sur une terre quittée ?",
+"Into the next land": "Vers la terre voisine",
+"Leave this land and walk into the next?": "Quitter cette terre et marcher vers la suivante ?",
+"None of them has ever been beyond it.": "Aucun d'eux n'est jamais allé au-delà.",
+"The huts stay behind.": "Les huttes restent sur place.",
+"Some of your people are away visiting another people. Wait until they are back.": "Certains des vôtres sont en visite chez un autre peuple. Attendez leur retour.",
+"The band is walking out of this land.": "Le groupe quitte cette terre à pied.",
+"The edge of this land is {} of walking away. {}{}{}": "Le bord de cette terre est à {} de marche. {}{}{}",
+"The journey of your people": "Le voyage de votre peuple",
+"The land": "La terre",
+"Rain": "Pluie",
+"Mountains": "Montagnes",
+"The lands around": "Les terres alentour",
+"The last hills are behind them. Before them lies a land nobody of their people has ever seen.": "Les dernières collines sont derrière eux. Devant eux s'étend une terre qu'aucun des leurs n'a jamais vue.",
+"The orange square is the land they live in now. Yellow arrows show the way they came.": "Le carré orange est la terre où ils vivent maintenant. Les flèches jaunes montrent le chemin parcouru.",
+"The world your people walk": "Le monde que parcourt votre peuple",
+"They are back in a land they left {} ago. It has lived on without them.": "Les voilà de retour sur une terre quittée il y a {}. Elle a continué à vivre sans eux.",
+"They are walking…": "Ils marchent…",
+"They left that land {} ago.": "Ils ont quitté cette terre il y a {}.",
+"Walk into the land": "Entrer dans cette terre",
+"Walk on into the next land": "Continuer vers la terre voisine",
+"Walked into a land nobody had seen before.": "A marché vers une terre que personne n'avait jamais vue.",
+"Where the land goes on, your people can walk over its edge into the next one.": "Là où la terre continue, votre peuple peut franchir le bord et entrer dans la suivante.",
+"Year {}": "An {}",
+"Your people cannot get there: water or walls of rock are in the way.": "Votre peuple ne peut pas y aller : de l'eau ou des parois de roche barrent le chemin.",
+"a new land": "une terre nouvelle",
+"back in a land they know": "de retour sur une terre connue",
+"{} lands in {}. Each yellow arrow is a walk from one land into the next.": "{} terres en {}. Chaque flèche jaune est une marche d'une terre à la suivante.",
+"{} people walk over the last hills. Beyond them: {}, {}.": "{} personnes franchissent les dernières collines. Au-delà : {}, {}.",
+"no way through from here": "aucun passage d'ici",
+"they lived there": "ils y ont vécu",
+"much like here": "à peu près comme ici",
+"hardly any": "presque aucune",
+"little": "peu",
+"enough": "assez",
+"icy": "glacial",
+"no": "non",
+"Tundra": "Toundra",
+"Desert": "Désert",
+"Grassland": "Prairie",
+"tundra": "toundra",
+"desert": "désert",
+"grassland": "prairie",
+"rainforest": "forêt tropicale",
+"warmer": "plus chaud",
+"colder": "plus froid",
+"wetter": "plus humide",
+"drier": "plus sec",
+"much warmer": "beaucoup plus chaud",
+"much colder": "beaucoup plus froid",
+"warmer and wetter": "plus chaud et plus humide",
+"warmer, wetter": "plus chaud, plus humide",
+"warmer and drier": "plus chaud et plus sec",
+"warmer, drier": "plus chaud, plus sec",
+"colder and wetter": "plus froid et plus humide",
+"colder, wetter": "plus froid, plus humide",
+"colder and drier": "plus froid et plus sec",
+"colder, drier": "plus froid, plus sec",
+"much warmer and wetter": "beaucoup plus chaud et plus humide",
+"much warmer, wetter": "beaucoup plus chaud, plus humide",
+"much warmer and drier": "beaucoup plus chaud et plus sec",
+"much warmer, drier": "beaucoup plus chaud, plus sec",
+"much colder and wetter": "beaucoup plus froid et plus humide",
+"much colder, wetter": "beaucoup plus froid, plus humide",
+"much colder and drier": "beaucoup plus froid et plus sec",
+"much colder, drier": "beaucoup plus froid, plus sec",
 "{} helps to build the fire pit. When it is done, {} goes back to {} own work.": "{} aide à construire le foyer, puis retournera à ses propres tâches.",
 "{} of work.": "{} de travail.",
 "The band started building \"{}\". It takes {} of work.": "Le groupe a commencé à construire « {} ». Cela demande {} de travail.",
@@ -7572,7 +7650,13 @@ const I18N = {"fr":{
 "We only meet the others by chance. I want a place where everybody knows to come, and where nobody carries a spear.": "Nous ne croisons les autres que par hasard. Je veux un lieu où chacun sait qu'il peut venir, et où personne ne porte de lance.",
 "Basket after basket of earth, all of us, until it lies there like a sleeping animal. That is what I see.": "Panier après panier de terre, tous ensemble, jusqu'à ce qu'il soit couché là comme un animal endormi. Voilà ce que je vois.",
 "pits lie in a wide ring": "des fosses forment un grand cercle",
-"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle"
+"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
+"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
+"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
+"needs {}": "il faut {}",
+"The building still needs {}.": "Il manque encore pour la construction : {}.",
+"fetched first, something waits for it": "ramassé en premier, on l'attend",
+"{} found {} to the {}. The gatherers will fetch it.": "{} a trouvé ceci : {}, direction {}. Les ramasseurs iront le chercher."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -11604,6 +11688,9 @@ const I18N = {"fr":{
 "things": "dingen",
 "things too heavy to carry": "dingen te zwaar om te dragen",
 "thinker": "denker",
+"thin, picked too often": "schraal, te vaak geplukt",
+"worn out, it needs a year or two of rest": "uitgeput, het heeft een jaar of twee rust nodig",
+"{} says: \"We have eaten from this ground too long. It gives less every year, and the animals keep away from us.\" The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.": "{} zegt: \"We eten al te lang van deze grond. Hij geeft elk jaar minder, en de dieren blijven bij ons weg.\" Het land heeft een jaar of twee rust nodig. Trek verder, of leef van wat je plant, in de rivier vangt en bewaart.",
 "thinning out": "wordt dunner",
 "thirst": "dorst",
 "thought": "gedachte",
@@ -14167,6 +14254,79 @@ const I18N = {"fr":{
 "Taking the frame apart": "Haalt het geraamte uit elkaar",
 "Taking the fire pit apart": "Haalt de vuurplaats uit elkaar",
 "{} helps to take the building down, and then goes back to {} own work.": "{} helpt met afbreken en gaat daarna terug naar het eigen werk.",
+"Almost no water. People can only live along a river there.": "Bijna geen water. Mensen kunnen er alleen langs een rivier leven.",
+"Long, hard winters. Without fire and warm clothes few would live through them.": "Lange, harde winters. Zonder vuur en warme kleren overleven maar weinigen die.",
+"Back to a land they left": "Terug naar een land dat ze verlieten",
+"Beyond lies only ice.": "Daarachter ligt alleen ijs.",
+"Beyond lies only the sea.": "Daarachter ligt alleen de zee.",
+"Came back to a land the band had left.": "Kwam terug in een land dat de groep had verlaten.",
+"Click dry land to move camp there, or a yellow sign at the edge to walk on into the next land. A fire is left behind unless you can carry embers.": "Klik op droog land om het kamp daarheen te verplaatsen, of op een geel bord aan de rand om door te lopen naar het volgende land. Het vuur blijft achter, tenzij jullie gloeiende kooltjes kunnen meenemen.",
+"Go back to a land they left?": "Teruggaan naar een land dat ze verlieten?",
+"Into the next land": "Naar het volgende land",
+"Leave this land and walk into the next?": "Dit land verlaten en het volgende in lopen?",
+"None of them has ever been beyond it.": "Niemand van hen is ooit verder geweest.",
+"The huts stay behind.": "De hutten blijven achter.",
+"Some of your people are away visiting another people. Wait until they are back.": "Sommigen van jullie zijn op bezoek bij een ander volk. Wacht tot ze terug zijn.",
+"The band is walking out of this land.": "De groep loopt dit land uit.",
+"The edge of this land is {} of walking away. {}{}{}": "De rand van dit land is {} lopen. {}{}{}",
+"The journey of your people": "De tocht van jullie volk",
+"The land": "Het land",
+"Rain": "Regen",
+"Mountains": "Bergen",
+"The lands around": "De landen eromheen",
+"The last hills are behind them. Before them lies a land nobody of their people has ever seen.": "De laatste heuvels liggen achter hen. Voor hen ligt een land dat niemand van hun volk ooit heeft gezien.",
+"The orange square is the land they live in now. Yellow arrows show the way they came.": "Het oranje vierkant is het land waar ze nu leven. Gele pijlen tonen de weg die ze aflegden.",
+"The world your people walk": "De wereld waar jullie volk doorheen trekt",
+"They are back in a land they left {} ago. It has lived on without them.": "Ze zijn terug in een land dat ze {} geleden verlieten. Het heeft zonder hen verder geleefd.",
+"They are walking…": "Ze lopen…",
+"They left that land {} ago.": "Ze verlieten dat land {} geleden.",
+"Walk into the land": "Het land in lopen",
+"Walk on into the next land": "Doorlopen naar het volgende land",
+"Walked into a land nobody had seen before.": "Liep een land in dat niemand ooit had gezien.",
+"Where the land goes on, your people can walk over its edge into the next one.": "Waar het land doorloopt, kan jullie volk over de rand het volgende land in lopen.",
+"Year {}": "Jaar {}",
+"Your people cannot get there: water or walls of rock are in the way.": "Jullie mensen kunnen er niet komen: water of rotswanden staan in de weg.",
+"a new land": "een nieuw land",
+"back in a land they know": "terug in een land dat ze kennen",
+"{} lands in {}. Each yellow arrow is a walk from one land into the next.": "{} landen in {}. Elke gele pijl is een tocht van het ene land naar het volgende.",
+"{} people walk over the last hills. Beyond them: {}, {}.": "{} mensen lopen over de laatste heuvels. Daarachter: {}, {}.",
+"no way through from here": "vanaf hier geen doorgang",
+"they lived there": "ze hebben er gewoond",
+"much like here": "ongeveer zoals hier",
+"hardly any": "bijna geen",
+"little": "weinig",
+"enough": "genoeg",
+"icy": "ijzig",
+"no": "nee",
+"Tundra": "Toendra",
+"Desert": "Woestijn",
+"Grassland": "Grasland",
+"tundra": "toendra",
+"desert": "woestijn",
+"grassland": "grasland",
+"rainforest": "regenwoud",
+"warmer": "warmer",
+"colder": "kouder",
+"wetter": "natter",
+"drier": "droger",
+"much warmer": "veel warmer",
+"much colder": "veel kouder",
+"warmer and wetter": "warmer en natter",
+"warmer, wetter": "warmer, natter",
+"warmer and drier": "warmer en droger",
+"warmer, drier": "warmer, droger",
+"colder and wetter": "kouder en natter",
+"colder, wetter": "kouder, natter",
+"colder and drier": "kouder en droger",
+"colder, drier": "kouder, droger",
+"much warmer and wetter": "veel warmer en natter",
+"much warmer, wetter": "veel warmer, natter",
+"much warmer and drier": "veel warmer en droger",
+"much warmer, drier": "veel warmer, droger",
+"much colder and wetter": "veel kouder en natter",
+"much colder, wetter": "veel kouder, natter",
+"much colder and drier": "veel kouder en droger",
+"much colder, drier": "veel kouder, droger",
 "{} helps to build the fire pit. When it is done, {} goes back to {} own work.": "{} helpt de vuurkuil te bouwen. Als die klaar is, gaat {} terug naar het eigen werk.",
 "{} of work.": "{} werk.",
 "The band started building \"{}\". It takes {} of work.": "De groep is begonnen aan \"{}\". Het vraagt {} werk.",
@@ -14613,7 +14773,13 @@ const I18N = {"fr":{
 "We only meet the others by chance. I want a place where everybody knows to come, and where nobody carries a spear.": "We ontmoeten de anderen alleen bij toeval. Ik wil een plek waar iedereen weet te komen, en waar niemand een speer draagt.",
 "Basket after basket of earth, all of us, until it lies there like a sleeping animal. That is what I see.": "Mand na mand aarde, wij allemaal, tot hij daar ligt als een slapend dier. Dat is wat ik zie.",
 "pits lie in a wide ring": "kuilen liggen in een wijde kring",
-"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring"
+"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
+"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
+"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
+"needs {}": "nodig: {}",
+"The building still needs {}.": "Voor het gebouw is nog nodig: {}.",
+"fetched first, something waits for it": "wordt eerst gehaald, er wordt op gewacht",
+"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -17728,7 +17894,7 @@ function makeRegion(planet, ci, opts = {}) {
   R.total0 = totals(R, planet);
   record(R, planet);
   R.reach0 = reachForest(R) || 1;
-  if (opts.prehistory && typeof bandInit === 'function') { bandInit(R, planet); R.total0 = totals(R, planet); }
+  if (opts.prehistory && !opts.empty && typeof bandInit === 'function') { bandInit(R, planet); R.total0 = totals(R, planet); }
   return R;
 }
 
@@ -17892,7 +18058,7 @@ function totals(R, planet) {
   }
   for (let a = 0; a < R.vap.length; a++) { W += R.vap[a]; C += R.co2[a]; }
   C += planet.dco2;
-  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0); }
+  if (R.prehistory) { for (let i = 0; i < R.N; i++) { C += R.herbC[i]; N += R.herbN[i]; } for (const h of R.herds) C += h.C; for (const p of R.preds || []) C += p.C; C += R.fishC + (R.band ? R.band.C : 0) + (R.left ? R.left.C : 0); }
   const s = R.set; if (s) { C += s.wood + s.foodC + s.structC + s.charcoalC; N += s.foodN; }
   return { W, C, N };
 }
@@ -18038,6 +18204,7 @@ function stepDay(R, planet, spinup) {
     if (!R.prehistory) checkGoals(R); else if (typeof bandStep === 'function') { try { bandStep(R, planet); } catch (e) { R.lastErr = e; if (typeof console !== 'undefined') console.error(e); } } // one broken part of the day must not stop the clock
   }
   R.day++;
+  if (!spinup && R.band && planet.lands && typeof landsStep === 'function') landsStep(R, planet); // the lands they left live on (land.js)
 }
 
 function newYear(R, planet) {
@@ -18508,6 +18675,7 @@ if (typeof module !== 'undefined') module.exports = { RAW, OPS, JOINTS, CAPS, ev
 // ================= The band: nomadic hunter-gatherers =================
 // Every item carries carbon taken from a world store; eating and burning return it to the air.
 const FOOD_PER_DAY = .0003; // tC a person needs each day
+const HUNGER = { hurt: .014, birth: .9 }; // hurt: health lost each tick with nothing at all to eat; birth: no children are born while people have been eating less than this
 // What the band eats, kind by kind. rot: how fast it spoils compared with the band's general rate
 const FOODS = {
   meat:     { name: 'Meat', rot: 1, col: '#a8443a', from: 'hunting' },
@@ -18670,12 +18838,14 @@ const seenBy = (R, i) => !R.band || !R.band.seen || !!R.band.seen[i];
 function scoutStep(R, b) {
   if (R.day % TICKS_PER_DAY !== 5) return; const caps = b.caps || {};
   const lack = Object.keys(b.wish).filter(k => (b.items[k] || 0) < b.wish[k] * .5 && GATHER[k] && matState(b, k) >= 3 && /within a day/.test(gatherBlock(R, b, k, caps)));
+  const F = (b.sup && b.sup.first) || {}, waits = k => F[k] > (b.items[k] || 0); lack.sort((x, y) => waits(y) - waits(x)); const due = lack.length > 0 && waits(lack[0]) ? lack[0] : null; // a building waits for it: they look every day
   const hungry = b.landLeft != null && b.landLeft < .45;
   const wood = lack.includes('stick'); // without dead wood there is no fire: they look for it every day
-  if (!lack.length && !hungry) return; if (R.rnd() > (wood ? 1 : .35)) return;
+  if (!lack.length && !hungry) return; if (R.rnd() > (wood || due ? 1 : .35)) return;
   const who = b.people.filter(p => p.age >= 14 && p.mode !== 'order' && p.health > .6); if (!who.length) return;
   const p = who[Math.floor(R.rnd() * who.length)], i = scoutOut(R, b, p, wood ? 6 : 0, wood); if (i < 0) return;
   if (wood) { const s = srcNear(R, b.camp, 'stick', 14)[0]; if (s >= 0) { msg(R, `${nameOf(R, p)} found fallen wood to the ${dirName(R, b.camp, s)}. The gatherers will fetch it.`, 'good'); return; } }
+  if (due) { const s = matNear(R, b.camp, due, 14)[0]; if (s >= 0) { msg(R, `${nameOf(R, p)} found ${RAW[due].name.toLowerCase()} to the ${dirName(R, b.camp, s)}. The gatherers will fetch it.`, 'good'); return; } }
   const what = lack.length ? (RAW[lack[0]] ? RAW[lack[0]].name : lack[0]).toLowerCase() : 'fresh food';
   msg(R, `${nameOf(R, p)} went looking for ${what} beyond the known land, and came back knowing ${dirName0(R, b.camp, i)} a little better.`, 'info');
 }
@@ -18784,6 +18954,7 @@ function bandStep(R, planet) {
   const spots = typeof foodSpots === 'function' ? foodSpots(R, base, onWay ? 3 : 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
   const enough = b.people.length * FOOD_PER_DAY * Math.max(3, (winterHere(R, b) ? 4 : 1.5) / Math.max(.012, (b.keep && b.keep.r) || .1)); // the better food keeps, the more they lay by
+  b.foodEnough = enough;
   for (const fp of workersOf(b, 'forage').concat(typeof sbOutFor === 'function' ? sbOutFor(b, 'food') : [])) {
     const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
     if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
@@ -18794,12 +18965,12 @@ function bandStep(R, planet) {
         if (typeof reachable === 'function' && !onWay && !reachable(R, i, A ? 60 : 12)) continue;
         if (K.gives && srcGives(K).some(g => g.startsWith('f:') && tsAvoid(b, fp, g.slice(2)))) continue; // they leave the poison patches alone once they know
         const fresh = 1 - R.picked[i], hp = R.herbC[i] * .004, tp = R.bioC[i] * .00004 * 6, y = srcYield(sp), tot = (hp + tp) * fresh * sf * 2 * y;
-        const take = Math.min(tot, want - got); if (!(take > 0)) continue;
+        const take = Math.min(tot, want - got, Math.max(0, .95 - R.picked[i]) * PATCH_FOOD * y + tot * TIRED.glean * (1 - tiredOf(R)[i])); if (!(take > 1e-9)) continue; // on a bare patch there is only a little to glean
         const fh = take * hp / (hp + tp), ft = take - fh;
         if (fh > 0 && R.herbC[i] > fh) { const fr = fh / R.herbC[i]; R.minN[i] += R.herbN[i] * fr; R.herbN[i] -= R.herbN[i] * fr; R.herbC[i] -= fh; } else if (fh > 0) continue;
         if (ft > 0 && R.bioC[i] > ft) { const fr = ft / R.bioC[i]; R.minN[i] += R.bioN[i] * fr; R.bioN[i] -= R.bioN[i] * fr; R.bioC[i] -= ft; } else if (ft > 0) { got += fh; for (const f in K.food) fk[f] = (fk[f] || 0) + fh * K.food[f][s] / sf; continue; }
         got += take; for (const f in K.food) fk[f] = (fk[f] || 0) + take * K.food[f][s] / sf;
-        R.picked[i] = Math.min(.95, R.picked[i] + take / (PATCH_FOOD * y));
+        R.picked[i] = Math.min(.95, R.picked[i] + take / (PATCH_FOOD * y)); tirePatch(R, i, take / (PATCH_FOOD * y));
       }
       forage += got; continue;
     }
@@ -18829,7 +19000,7 @@ function bandStep(R, planet) {
     let hb = null, hd = 1e9; for (const h of R.herds) { if (h.kind === 'mammoth') continue; const d = dist(R, h.idx, from); if (d < hd && h.C > .02 && (typeof reachable !== 'function' || reachable(R, h.idx, 40))) { hd = d; hb = h; } }
     if (!hb || hd > (A ? A.r + 6 : 30)) continue;
     const hd2 = A ? Math.max(hd, 0) + dist(R, from, b.camp) * .3 : hd; // a hunter sent to known grounds wastes less time looking
-    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF * (typeof herdHunt === 'function' ? herdHunt(R, b) : 1);
+    const p = (.01 + reach / 100 * .35) * (hd2 < 10 ? 1 : hd2 < 20 ? .6 : .3) * (typeof hasWise === 'function' && hasWise(b, 'hunt') ? 1.2 : 1) * workerSkill(hp, 'hunt') * waterF * (typeof herdHunt === 'function' ? herdHunt(R, b) : 1) * (A ? 1 : 1 - TIRED.game * (b.tired || 0)); // near an old camp the animals have learned to keep away
     if (R.rnd() < p) {
       const kill = Math.min(hb.C, .008); hb.C -= kill;
       addItem(b, 'hide', 1); addItem(b, 'sinew', 2); addItem(b, 'bone', 3); { const p = someAdult(R, b), nm = p ? nameOf(R, p) : null; for (const m of ['hide', 'sinew', 'bone']) noticeSample(R, b, m, nm); }
@@ -18850,29 +19021,23 @@ function bandStep(R, planet) {
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   trStep(R, b); // what the traps in the river caught (fishtrap.js)
-  // --- gathering: work through the wish list, nearest sources first
+  // --- gathering: the most wanted things first (gatherList, supply.js)
   let gl = onWay ? 0 : b.jobs.gather + idle * .3;
   if (!onWay && typeof sbGetStep === 'function') sbGetStep(R, b, wearOut); // builders out for what their building lacks
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
+  // one go at one thing: takes no more hands than it needs, so whoever is done early helps with the next. Returns the hands used
+  const fetchSome = (k, to, src, F, hands) => { const g = GATHER[k], want = to - (b.items[k] || 0) + 1e-6; if (want <= 2e-6) return 0; // a hair more, so that six are never 5.9999 and one short
+    let rate = g.rate * GATHER_PACE * F * waterF * contain(k); if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0; if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
+    if (!(rate > 0)) return 0; const labour = Math.min(hands, want / rate), got = takeFromWorld(R, k, src, Math.min(want, rate * labour)); // the carbon comes from the world store it really comes from
+    if (!(got > 0)) return 0; addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); b.known[k] = 1; if (g.need) for (const c2 in g.need) wearOut(c2, labour); return labour; };
   for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
-    for (const k in b.wish) { const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue; const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why && !/within a day/.test(why)) continue;
-      const [src] = matNear(R, A.c, k, A.r); if (src < 0) continue; let rate = g.rate * GATHER_PACE; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-      rate *= walkShare(R, b, src) * workerSkill(gp, k === 'log' || k === 'pole' ? 'wood' : 'gather') * waterF; if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
-      const labour = Math.min(gl, 1); gl -= labour; let got = takeFromWorld(R, k, src, Math.min(want, rate * labour * contain(k)));
-      if (got > 0) { addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); b.known[k] = 1; } if (g.need) for (const c2 in g.need) wearOut(c2); break; } }
-  for (const k in b.wish) {
-    if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
-    const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why) continue;
-    let rate = g.rate * GATHER_PACE; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 4); rate *= waterF; // the further the nearest spot, the more of the day goes on walking and searching
-    if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
-    const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain(k));
-    // take the carbon from the world store it really comes from
-    got = takeFromWorld(R, k, src, got);
-    if (got > 0) { addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); if (!b.known[k]) { b.known[k] = 1; } }
-    if (g.need) for (const c2 in g.need) wearOut(c2);
-  }
+    let mine = Math.min(gl, 1); for (const { k, to } of gatherList(R, b)) { if (mine < .02) break; const why = gatherBlock(R, b, k, caps); if (why && !/within a day/.test(why)) continue;
+      const [src] = matNear(R, A.c, k, A.r); if (src < 0) continue; const u = fetchSome(k, to, src, walkShare(R, b, src) * workerSkill(gp, k === 'log' || k === 'pole' ? 'wood' : 'gather'), mine); mine -= u; gl -= u; } }
+  for (let turn = 0; turn < 3 && gl > .02; turn++) { let used = 0; // with hands left over, they go once more for what is still short
+    for (const { k, to } of gatherList(R, b)) { if (gl <= .02) break; if (gatherBlock(R, b, k, caps)) continue;
+      const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; const u = fetchSome(k, to, src, 1 / (1 + d / 4), Math.min(gl, 1)); gl -= u; used += u; } // the further the nearest spot, the more of the day goes on walking and searching
+    if (!used) break; }
   sampleStep(R, b);
   if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
   if (typeof makeStep === 'function') makeStep(R, b); // kits being made from real pieces, and kits drying or getting damp
@@ -18946,7 +19111,7 @@ function bandStep(R, planet) {
   // --- health, births, deaths
   for (const p of b.people) {
     const frail = p.age < 6 || p.age > 50 ? 1.6 : 1, luck = .6 + hash2(p.id * 7 | 0, R.day, 3) * .8;
-    if (b.fed < .95) p.health += (b.fed - .95) * .012 * frail * luck;
+    if (b.fed < .95) p.health += (b.fed - .95) * HUNGER.hurt * frail * luck * (.5 + hash2(p.id, 41, folkSeed(R))); // some bear hunger longer than others: the weakest go first, not everybody at once
     if (b.thirst > .3) p.health -= (b.thirst - .3) * .02 * frail; // no water within reach: thirst kills faster than hunger
     p.health += Math.min(0, (b.warm - .8) * .012) + (b.fed > .95 && b.warm > .8 ? .004 : 0) + (p.health < .9 && b.fed > .8 && knownFind(b, 'willow') ? .004 : 0) + (p.health < .9 && b.fed > .7 ? .002 * medCount(b) : 0); p.health = clamp(p.health, -0.1, 1);
     if (R.day % 360 === 0) p.age++;
@@ -18956,7 +19121,7 @@ function bandStep(R, planet) {
   for (const p of dead) { const sk = Object.entries(p.skills || {}).filter(([, v]) => v >= .5).map(([k]) => k === 'fire' ? 'make fire' : techName0(k).toLowerCase()); if (sk.length) msg(R, `${nameOf(R, p)} died, and with them hands that knew how to ${sk.slice(0, 3).join(', ')}.`, 'bad'); }
   if (dead.length) b.griefUntil = R.day + 120;
   if (dead.length) msg(R, `${dead.length === 1 ? 'Someone' : dead.length + ' people'} died of ${b.thirst > .3 ? 'thirst' : b.fed < .8 ? 'hunger' : b.warm < .7 ? 'cold' : 'age'}.`, 'bad');
-  if (b.fed > .97 && b.warm > .8 && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
+  if (b.fed > .97 && b.warm > .8 && (b.fedAvg == null || b.fedAvg > HUNGER.birth) && R.rnd() < pop / 4 / 360 * .9 * (1 + .1 * spiritCount(b))) { b.people.push({ id: b.people.length + b.births * 31 + 100, name: personName(b.births * 31 + 100 + R.day, R.seed), age: 0, health: 1, x: b.camp % R.S + .5, y: ((b.camp / R.S) | 0) + .5 }); b.births++; if (b.births === 1) msg(R, 'A child was born in the band.', 'good'); }
   if (!b.people.length) { b.gone = true; msg(R, 'The band is gone.', 'bad'); }
   skillStep(R, b);
   // --- settling
@@ -18991,24 +19156,24 @@ function placeOnTile(R, b, i, k, n) {
   t.C = (t.C || 0) + itemC(b, k) * n; b.C += itemC(b, k) * n; // still counted with the band's matter
   return n;
 }
-function moveCamp(R, b, i) {
+function moveCamp(R, b, i, beyond) { // beyond: they go on over the edge there, into the next land (land.js)
   if (R.type[i] !== 0) return 'Pick dry land.';
   if (b.trek) return 'They are still walking. Wait until they have made camp.';
-  if (i === b.camp) return 'They are already there.';
+  if (i === b.camp && !beyond) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
-  const asked = i; i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp) return 'They are already as close to the water as they can camp and stay dry.';
-  const from = b.camp, hadFire = b.fire.lit, embers = carriesFire(b), carryFire = fireGoes(R, b, i);
+  const asked = i; if (!beyond) i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp && !beyond) return 'They are already as close to the water as they can camp and stay dry.';
+  const from = b.camp, hadFire = b.fire.lit, embers = carriesFire(b), carryFire = beyond ? embers : fireGoes(R, b, i);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
   wfLeave(R, b, from, hadFire);
   if (b.fire.lit && !carryFire) b.fire.lit = false;
   { const site = b.tiles[b.camp] || {}; b.oldCamps = (b.oldCamps || []).filter(o => R.day - o.left < 720 && o.i !== b.camp && o.i !== i); // the place left behind fades over two years
     b.oldCamps.push({ i: b.camp, left: R.day, life: clamp((b.daysHere || 0) / TICKS_PER_DAY / 12, .15, 1), pebble: site.pebble || 0 }); if (b.oldCamps.length > 8) b.oldCamps.shift(); }
-  const far = typeof packUp === 'function' && ((routeTiles(R, from, i) || []).length || dist(R, from, i)) > LOAD.near; b.leftShare = 0; if (far) packUp(R, b, from); // what they cannot carry stays here (load.js)
+  const far = !!beyond || typeof packUp === 'function' && ((routeTiles(R, from, i) || []).length || dist(R, from, i)) > LOAD.near; b.leftShare = 0; if (far) packUp(R, b, from); // what they cannot carry stays here (load.js)
   if (typeof herdMove === 'function') herdMove(R, b, far);
   b.camp = i; b.moves = (b.moves || 0) + 1; b.daysHere = 0;
   for (const p of b.people) { p.tx = i % R.S + .5; p.ty = ((i / R.S) | 0) + .5; }
-  trekStart(R, b, from, i);
+  trekStart(R, b, from, i); if (beyond) b.trek.beyond = { side: beyond.side, ci: beyond.ci, i };
   if (i !== asked) msg(R, 'That place is too close to the water. Your people will camp on the nearest dry ground.', 'info');
   return carryFire ? embers ? 'Your people pack up and set off, carrying the embers.' : 'Your people move over, and carry the fire along on a burning branch.' : hadFire ? 'Your people pack up and set off. The fire stays behind.' : 'Your people pack up and set off.';
 }
@@ -19741,6 +19906,7 @@ function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seas
   if (s.planted && R.day - s.planted < 300) return 'planted by the band, still young';
   if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
   if (!K.food && !K.max) return 'plenty';
+  if (K.food && !s.planted && tiredOf(R)[s.idx] > .35) return f > .4 ? 'thin, picked too often' : 'worn out, it needs a year or two of rest';
   if (f > .75) return 'plenty'; if (f > .4) return 'some left'; if (f > .1) return 'thinning out';
   return K.regen === 0 ? 'worked out' : K.food ? 'picked clean, it grows back' : 'used up for now, it comes back slowly';
 }
@@ -20481,7 +20647,7 @@ const JOB_ORDER = ['hunt', 'fish', 'forage', 'gather', 'craft', 'fire'];
 
 function initVillager(R, b, p) {
   if (p.apt) return p;
-  const h = k => hash2(p.id, 300 + k, R.seed);
+  const h = k => hash2(p.id, 300 + k, folkSeed(R));
   p.sex = p.sex || (h(0) < .5 ? 'f' : 'm');
   p.apt = {}; for (let k = 0; k < APT.length; k++) p.apt[APT[k]] = 1 + Math.min(4, Math.floor((h(1 + k) + h(10 + k)) * 2.5));
   if (p.age < 12) p.apt.str = Math.max(1, p.apt.str - 1);
@@ -20642,7 +20808,7 @@ function villagerStep(R, b) {
   if (!b || b.gone) return;
   initFamilies(R, b);
   for (const p of b.people) {
-    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, R.seed) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); moodFx(R, mo, .25, TICKS_PER_DAY * 4, 'a newborn'); if (mo.partner != null) { const fa = personById(b, mo.partner); if (fa) moodFx(R, fa, .2, TICKS_PER_DAY * 4, 'a newborn'); } } moment(R, b, p, 'birth', 'A child is born', mo ? `${nameOf(R, mo)} gave birth to ${nameOf(R, p)}, a ${p.sex === 'f' ? 'daughter' : 'son'}.` : `${nameOf(R, p)} was born in the band.`); lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
+    if (!p.apt) { initVillager(R, b, p); if (p.age < 1) { const mos = b.people.filter(q => q.sex === 'f' && q.age >= 16 && q.age < 45); const mo = mos.length ? mos[Math.floor(hash2(p.id, 9, folkSeed(R)) * mos.length)] : null; if (mo) { p.mother = mo.id; if (mo.partner != null) p.father = mo.partner; lifeLog(R, mo, `Gave birth to ${nameOf(R, p)}.`); moodFx(R, mo, .25, TICKS_PER_DAY * 4, 'a newborn'); if (mo.partner != null) { const fa = personById(b, mo.partner); if (fa) moodFx(R, fa, .2, TICKS_PER_DAY * 4, 'a newborn'); } } moment(R, b, p, 'birth', 'A child is born', mo ? `${nameOf(R, mo)} gave birth to ${nameOf(R, p)}, a ${p.sex === 'f' ? 'daughter' : 'son'}.` : `${nameOf(R, p)} was born in the band.`); lifeLog(R, p, mo ? `Born to ${nameOf(R, mo)}.` : 'Born in the band.'); } }
     const o = p.ord;
     if (o && o.kind === 'learn') { const m = personById(b, o.master); if (!m) { endOrder(R, b, p, true); continue; }
       const d = o.disc; xp(p, d, .12 * xpMult(p, d) * (enl(m, d) ? 2 : 1));
@@ -22547,7 +22713,7 @@ function cMethodFacts(b, t) {
 // ---------------------------------------------------------------- who takes which side
 // s: 'yes' agrees, 'doubt' doubts, 'calm' takes no side. Fixed for a topic within one evening.
 function cLean(R, b, p, T) {
-  const h = (k) => hash2(p.id, k, (b.metDay || 0) + R.seed), mood = p.mood == null ? .7 : p.mood, tr = p.traits || [];
+  const h = (k) => hash2(p.id, k, (b.metDay || 0) + folkSeed(R)), mood = p.mood == null ? .7 : p.mood, tr = p.traits || [];
   let v = (h(T.salt || 1) - .5) * .5 + (mood - .6) * .4;
   if (T.x && T.x.from) v += .12; // they know that it works: somebody saw it done
   if (tr.includes('cautious')) v -= .15; if (tr.includes('curious')) v += .12; if (tr.includes('stubborn')) v -= .1; if (tr.includes('thoughtful')) v += .05;
@@ -23044,17 +23210,33 @@ function supPlan(R, b, wants) { const P = { gather: {}, res: {}, make: [], hunt:
 function supWants(R, b) { const B = b.shBuild, s = B && sbById(b, B.uid); return s ? sbNeed(s.todo) : {}; }
 function supKept(R, b) { return (b.techs || []).filter(t => tqAccepted(t)).map(t => ({ t, goal: tqGoal(R, b, t), has: tqHas(b, t) })).filter(x => x.has < x.goal).sort((x, y) => x.has / x.goal - y.has / y.goal); } // what is shortest first
 function supStep(R, b) {
-  if (b.trek) { supWish(b, {}); supHunters(R, b, false); b.sup = null; return; } const tick = R.day % TICKS_PER_DAY; if (R.day % SUP.every && b.sup) { supWork(R, b, tick); return; }
+  if (b.trek) { supWish(b, {}); supHunters(R, b, false); b.sup = null; supFetchers(R, b); return; } const tick = R.day % TICKS_PER_DAY; if (R.day % SUP.every && b.sup) { supWork(R, b, tick); return; }
   const wants = supWants(R, b); for (const k in wants) if (k !== 'tie') supKnow(R, b, k);
   const P = supPlan(R, b, wants), Q = { gather: {}, res: Object.assign({}, P.res), make: [], hunt: P.hunt, top: {} };
   for (const t of b.techs || []) if (t.want > R.day) { const I = supTech(b, t); for (const u in I.uses) if (matFound(b, u)) { supKnow(R, b, u); supNeed(R, b, u, I.uses[u], Q, [t.id]); } } // someone wants to try a method: what it takes is fetched
-  for (const { t, goal, has } of supKept(R, b)) { const I = supTech(b, t), k = tqMain(b, t)[0]; if (supNeed(R, b, k, Math.max(0, (b.items[k] || 0) - (Q.res[k] || 0)) + goal - has, Q, []).how === 'no') for (const u in I.uses) supNeed(R, b, u, I.uses[u], Q, [k]); } // something is not to be had yet: the rest is brought already
+  const first = Object.assign({}, P.gather); for (const k in Q.gather) first[k] = Math.max(first[k] || 0, Q.gather[k]); // the building in hand, and what someone waits for at the bench: this comes before everything else
+  for (const { t, goal, has } of supKept(R, b)) { const k = tqMain(b, t)[0], T = supCopy(Q); if (supNeed(R, b, k, Math.max(0, (b.items[k] || 0) - (Q.res[k] || 0)) + goal - has, T, []).how !== 'no') Object.assign(Q, T); } // while something it takes is not to be had, nobody piles up the rest of it
   const daily = {}; for (const m of Q.make) if (m.w.t) (daily[m.w.t.id] = daily[m.w.t.id] || { id: m.w.t.id, n: 0 }).n += m.n; else if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); // done by the makers through the day (techStep)
-  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { daily: Object.values(daily), top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
-  supWork(R, b, tick); }
+  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { first, daily: Object.values(daily), top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
+  supFetchers(R, b); supWork(R, b, tick); }
 // the gatherers' list goes up while something is missing, and back to what the player set afterwards
 function supWish(b, want) { const W = b.supW = b.supW || {}; for (const k in W) if (!(want[k] > 0)) { if (b.wish[k] === W[k][1]) b.wish[k] = W[k][0]; delete W[k]; }
   for (const k in want) { const n = Math.ceil(want[k]), base = W[k] && b.wish[k] === W[k][1] ? W[k][0] : b.wish[k] || 0; if (n > base) { W[k] = [base, n]; b.wish[k] = n; } else if (W[k]) { b.wish[k] = base; delete W[k]; } } }
+// ---- what to fetch, most wanted first: [{ k, to (how many to hold), t }]. t 0: a day's wood for the fire; 1: what the building in hand (or the
+// bench) waits for; 2: the rest of the list, whatever is shortest first, so that no single thing keeps all the hands busy
+function gatherList(R, b) {
+  const L = [], held = k => b.items[k] || 0, add = (k, to, t) => { if (GATHER[k] && to - held(k) > 1e-6) L.push({ k, to, t, s: held(k) / to }); }, F = (b.sup && b.sup.first) || {};
+  if (b.fire.lit) { const day = fuelNeed(R, b) * TICKS_PER_DAY - fuelHeld(b); if (day > 0) add('stick', Math.min(b.wish.stick || 0, held('stick') + day), 0); }
+  for (const k in F) add(k, F[k], 1); for (const k in b.wish) add(k, b.wish[k], 2);
+  return L.sort((x, y) => x.t - y.t || x.s - y.s); }
+// what is still missing for the building or the bench and can be fetched from here
+const gatherWaits = (R, b) => gatherList(R, b).filter(x => x.t === 1 && !gatherBlock(R, b, x.k, b.caps || {}));
+// where the gatherers go now: one thing each, the most wanted first
+function gatherTrip(R, b, p, near) { const ks = [...new Set(gatherList(R, b).map(x => x.k))].map(k => [k, near(k)]).filter(x => x[1] >= 0); if (!ks.length) return null; const n = b.people.filter(q => q.role === 'gather').indexOf(p); return ks[Math.max(0, n) % ks.length]; }
+// while a building waits for material and there is food enough, a forager or two fetch it too, and go back to foraging afterwards
+function supFetchers(R, b) { const J = b.jobs, n = b.supGather || 0, food = b.foodC / (b.foodEnough || 1e9), on = !b.trek && gatherWaits(R, b).length > 0;
+  if (on && !n && !b.hungry && food > .8 && b.fed > .95 && J.forage > 3) { b.supGather = J.forage > 5 ? 2 : 1; J.gather += b.supGather; J.forage -= b.supGather; b._roleSig = null; }
+  else if (n && (!on || food < .35 || b.fed < .9)) { if (b.hungry) b.hungry.g = Math.max(0, b.hungry.g - n); else { const k = Math.min(n, J.gather); J.gather -= k; J.forage += k; } b.supGather = 0; b._roleSig = null; } }
 // hides and sinew come from hunting: while they are needed, and nobody goes hungry, a forager or two go after the herds
 function supHunters(R, b, on) { const J = b.jobs, n = b.supHunt || 0;
   if (on && !n && !J.hunt && b.fed > .85 && J.forage > 2 && R.herds.some(h => h.kind !== 'mammoth' && h.C > .02 && dist(R, h.idx, b.camp) <= 30)) { b.supHunt = J.forage > 4 ? 2 : 1; J.hunt += b.supHunt; J.forage -= b.supHunt; b._roleSig = null; msg(R, 'Some foragers go hunting: hides and sinew are needed for the building.', 'info'); }
@@ -23072,7 +23254,7 @@ function supWork(R, b, tick) {
   if (m.w.d) { if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); return; } // older designs go through the makers' queue (sbMaking lends the hands)
   if (tick % Math.max(1, Math.floor((DUSK_TICK - 2) / SUP.tries)) !== 0) return;
   const had = supHeld(b, m.key), out = tqRun(R, b, m.w.t, p), got = supHeld(b, m.key) - had; if (got > 0) { m.n--; const D = b.sup.done; if (!D[m.key]) { D[m.key] = 1; msg(R, `${nameOf(R, p)} makes ${m.w.name.toLowerCase()} for ${sbName(sbById(b, B.uid) || {})}.`, 'good'); } } }
-if (typeof module !== 'undefined') module.exports = { supPlan, supStep };
+if (typeof module !== 'undefined') module.exports = { supPlan, supStep, gatherList };
 // ---------------------------------------------------------------- building, piece by piece
 // A shelter is raised at a spot the player picks, by people with a name. Every pole, ridge, lashing and cover is one
 // step: a builder takes the material from the pile, carries it over and puts it in place. What is missing is waited for
@@ -23169,6 +23351,7 @@ function sbNeed(todo) { const n = {}; for (const t of todo || []) if (t.st !== 2
 function sbHave(b, k) { if (k === 'tie') { return supHeld(b, k); } return b.items[k] || 0; }
 function sbLack(b, todo) { const n = sbNeed(todo), out = {}; for (const k in n) if (sbHave(b, k) < n[k]) out[k] = Math.ceil(n[k] - sbHave(b, k)); return out; }
 const sbItemWord = (b, k) => k === 'tie' ? 'lashing' : itemName0(b, k).toLowerCase();
+const sbCount = (b, k, n) => k === 'pole' ? `${n} ${n === 1 ? 'pole' : 'poles'}` : `${n} ${sbItemWord(b, k)}`;
 const sbName = s => s.name || 'the shelter';
 // ------------------------------------------------------------------ starting, adding on, mending
 function shStartBuild(R, b, d, at) {
@@ -23331,13 +23514,15 @@ function shStep(R, b) {
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
   if (!b.shelters || !b.shelters.length) return homesStep(R, b); const night = tick === DUSK_TICK; if (night) shopEvening(R, b);
-  // covers wear with every night slept under them, faster on damp ground and where the work was poor; empty shelters fall apart and return to the soil
+  shWear(R, b); homesStep(R, b); }
+// covers wear with every night slept under them, faster on damp ground and where the work was poor; empty shelters fall apart and return to the soil
+function shWear(R, b) { const tick = R.day % TICKS_PER_DAY, night = tick === DUSK_TICK;
   for (const s of b.shelters) { const here = s.here, g = s.site || { damp: 0 }, soft = (1 + .7 * g.damp) * (1.35 - .7 * (s.q || .5));
     let w = 0; if (here) { if (night) w = Math.min(b.people.length, s.places) / (s.places * 90 * s.dur + 1) * soft; } else { w = 1 / 400; s.frame -= 1 / 1500; }
     if (w) { let i = 0; for (const k in s.cov) { const c = sbHeld(s, k); if (c > 0) { s.fc[k] = Math.max(0, c - w * (.6 + .8 * hash2(i, s.uid, 521))); if (!(s.fc[k] > 0)) { s.fc[k] = 1e-9; sbRip(R, b, s, k); s.v = (s.v || 0) + 1; } } i++; } }
     if (night || (!here && tick === 0)) { sbRefresh(b, s); if (here && !s.burn && s.cond < .5 && !s.warned && !(s.todo || []).length) { s.warned = true; msg(R, `The covers of ${sbName(s)} are wearing thin. Click it on the map to see where it leaks.`, 'warn'); } if (s.cond > .8) s.warned = false; } }
   for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }
-  b.shelters = b.shelters.filter(s => s.frame > 0); homesStep(R, b); }
+  b.shelters = b.shelters.filter(s => s.frame > 0); }
 if (typeof module !== 'undefined') module.exports = { shStartBuild, shStep, shMend };
 // ---------------------------------------------------------------- who sleeps where, and taking a building down again
 // Bedding goes into the buildings as far as there is room: every place in a building is a bed, two things kept inside take the
@@ -23868,7 +24053,16 @@ function isLakeR(R, i) { return !!(R.lake && R.lake[i]); }
 const PATCH_FOOD = .018; // tC of food in an untouched patch
 const REGROW = [.003, .0022, .0015, .0006]; // how much of what was picked comes back each tick: spring, summer, autumn, winter
 const ROAM = { rad: 6, low: 3.5, empty: 1.2 }; // rad: how far foragers go; low, empty: days of food left when people speak up
-function regrowPatches(R) { const k = 1 - REGROW[seasonOf(R)]; if (k < 1) for (let i = 0; i < R.N; i++) if (R.picked[i] > 0) R.picked[i] *= k; }
+// The land around a camp gets tired. A patch picked empty again and again has fewer roots and seeds left to grow from: it comes
+// back slower and thinner every year, until people leave it alone for a year or two. What the band planted is tended and
+// does not tire. So a camp can last for years only where people plant, fish, store and keep animals.
+// TIRED.gain: how much one full picking tires a patch; heal: share that recovers each tick; bite: how much of the regrowth a worn-out patch loses; game: how far the animals keep away
+const TIRED = { gain: .14, heal: .0016, bite: .9, game: 1.2, warn: .16, glean: .4 };
+const tiredOf = R => R.tired && R.tired.length === R.N ? R.tired : (R.tired = new Float32Array(R.N));
+function tirePatch(R, i, part) { const s = srcOf(R, i); if (s && s.planted) return; const W = tiredOf(R); W[i] = Math.min(1, W[i] + part * TIRED.gain); }
+function regrowPatches(R) { const g = REGROW[seasonOf(R)], W = tiredOf(R); for (let i = 0; i < R.N; i++) { if (R.picked[i] > 0) R.picked[i] *= 1 - g * (1 - TIRED.bite * W[i]); if (W[i] > 0) W[i] *= 1 - TIRED.heal; } }
+// how tired the land is that a camp feeds from, 0 (rested) .. 1 (worn out)
+function campTired(R, b, c) { const W = tiredOf(R); let a = 0, n = 0; for (const s of foodSpots(R, c, ROAM.rad) || []) if (!s.planted) { a += W[s.idx]; n++; } return n ? a / n : 0; }
 // wild food within a forager's reach of a tile in season q, from the patches the band knows (tC)
 function foodLeftAt(R, c, q, rad = ROAM.rad) { let f = 0; for (const s of foodSpots(R, c, rad) || []) if (foodSeason(SRC_KINDS[s.k], q)) f += Math.max(0, .95 - pickedBy(R, s, q == null ? seasonOf(R) : q)) * PATCH_FOOD * srcYield(s); return f; }
 // how many days that food feeds the whole band
@@ -23884,6 +24078,8 @@ function roamStep(R, b) {
   if (b.trek || R.day % TICKS_PER_DAY !== 14) return; seenInit(R, b); const d = foodAhead(R, b), who = b.people.slice().sort((x, y) => y.age - x.age)[0]; if (!who) return;
   const lvl = d < ROAM.empty ? 2 : d < ROAM.low ? 1 : 0; if (lvl > (b.landWarn || 0)) msg(R, lvl === 2 ? `${nameOf(R, who)} says there is almost nothing left to eat around camp. They stay here until you tell them to move, and soon they will starve.` : `${nameOf(R, who)} says the food around camp lasts ${dur(d * TICKS_PER_DAY)} more. They wait for your word: stay, or move camp.`, lvl === 2 ? 'bad' : 'warn');
   b.landWarn = lvl ? Math.max(lvl, b.landWarn || 0) : 0;
+  b.tired = campTired(R, b, b.camp);
+  if (b.tired > TIRED.warn && b.tiredAt !== b.camp) { b.tiredAt = b.camp; msg(R, `${nameOf(R, who)} says: "We have eaten from this ground too long. It gives less every year, and the animals keep away from us." The land needs a year or two of rest. Move on, or live from what you plant, catch in the river and store.`, 'warn'); }
 }
 // ---- the walk itself: the whole band on the move, picking what grows along the way
 function trekStart(R, b, from, to) {
@@ -23893,7 +24089,8 @@ function trekStart(R, b, from, to) {
 function trekTile(R, b) { const T = b.trek; return T ? T.path[Math.min(T.path.length - 1, Math.floor(T.k))] : b.camp; }
 function trekStep(R, b) {
   const T = b.trek; if (!T) return; seenInit(R, b); T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
-  b.trek = null; b.daysHere = 0; b.landWarn = 0; reveal(R, b, b.camp, 7);
+  if (T.beyond) { T.k = T.path.length - 1; T.edge = 1; return; } // they stand at the edge of the land: landCross takes them over
+  b.trek = null; b.daysHere = 0; b.landWarn = 0; b.tired = campTired(R, b, b.camp); b.tiredAt = -1; reveal(R, b, b.camp, 7);
   for (const p of b.people) if (p.area && dist(R, p.area.c, b.camp) > 12) p.area = null; // their old work area is too far now: they keep the job, around the new camp
   if (typeof cacheFind === 'function') cacheFind(R, b);
   placeReturn(R, b); const d = campDays(R, b, b.camp);
@@ -23910,9 +24107,10 @@ const ROUND = { near: 3, max: 14, good: 2.2, walk: 60, fresh: .15, run: 45, pitD
 const YEAR_TICKS = 360, SEASON_TICKS = 90;
 // ---- the crop of the year: nuts, berries and mushrooms come new every year, however much was picked last time
 function newCrop(K, q) { return !!K.food && foodSeason(K, q) >= .6 && foodSeason(K, (q + 3) % 4) <= .4; }
-function cropStep(R) { if (R.day % SEASON_TICKS !== 0 || !R.srcs) return; const q = seasonOf(R); for (const s of R.srcs) if (newCrop(SRC_KINDS[s.k], q) && (!s.planted || R.day - s.planted > 300)) R.picked[s.idx] *= ROUND.fresh; }
+function freshOf(R, s) { return ROUND.fresh + (1 - ROUND.fresh) * TIRED.bite * (s.planted ? 0 : tiredOf(R)[s.idx]); } // tired ground bears a thin crop
+function cropStep(R) { if (R.day % SEASON_TICKS !== 0 || !R.srcs) return; const q = seasonOf(R); for (const s of R.srcs) if (newCrop(SRC_KINDS[s.k], q) && (!s.planted || R.day - s.planted > 300)) R.picked[s.idx] *= freshOf(R, s); }
 // how picked-over a spot will be in season q, as people reckon it: this year's crop is new even if last year's was stripped
-function pickedBy(R, s, q) { const p = R.picked[s.idx]; return q !== seasonOf(R) && newCrop(SRC_KINDS[s.k], q) && !(s.planted && R.day - s.planted < 300) ? p * ROUND.fresh : p; }
+function pickedBy(R, s, q) { const p = R.picked[s.idx]; return q !== seasonOf(R) && newCrop(SRC_KINDS[s.k], q) && !(s.planted && R.day - s.planted < 300) ? p * freshOf(R, s) : p; }
 // ---- the fish that swim upstream in the first half of autumn
 function riverNear(R, i, d = 3) { const S = R.S, x0 = i % S, y0 = (i / S) | 0; for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const j = y * S + x; if (R.type[j] === 2 && !(R.lake && R.lake[j])) return j; } return -1; }
 function fishRun(R, i) { const d = R.day % YEAR_TICKS; return d >= 180 && d < 180 + ROUND.run && riverNear(R, i) >= 0; }
@@ -24410,7 +24608,7 @@ function strayStep(R, b) {
   const S = b.stray = { a, pid: p.id, day: R.day, wild: q.W.idx }; const nm = nameOf(R, p); lifeLog(R, p, `Came home with ${A.young}.`);
   S.text = `${nm} came back with ${A.young}, all alone and hungry. “It followed me. It ate from my hand.” Everybody looks at it, and then at you.`;
   aniMoment(R, b, p, a, `${nm} brought home ${A.young}`, S.text, 1); msg(R, `${nm} brought home ${A.young}. What should the band do with it?`, 'good'); }
-function aniCarerScore(R, p) { const t = p.traits || []; return (t.includes('curious') ? .3 : 0) + (t.includes('patient') ? .3 : 0) + (t.includes('playful') ? .2 : 0) + (p.age < 16 ? .25 : 0) + ((p.xp || {}).nature || 0) / 100 + hash2(p.id, 854, R.seed) * .3; }
+function aniCarerScore(R, p) { const t = p.traits || []; return (t.includes('curious') ? .3 : 0) + (t.includes('patient') ? .3 : 0) + (t.includes('playful') ? .2 : 0) + (p.age < 16 ? .25 : 0) + ((p.xp || {}).nature || 0) / 100 + hash2(p.id, 854, folkSeed(R)) * .3; }
 function aniMoment(R, b, p, a, title, text, ask) { moment(R, b, p, 'animal', title, text); const m = b.moments[b.moments.length - 1]; m.ani = { id: a.id, k: a.k, sex: a.sex, t: a.t, gen: a.gen, look: a.look, born: a.born, name: a.name, day: R.day }; if (ask) m.ask = ask; } // ask: 1 what to do with the orphan, 2 the wolf at the edge of the light
 // keep it, let it go, or eat it
 function strayDecide(R, b, v) {
@@ -24489,8 +24687,9 @@ function aniBirth(R, b, f) {
   const A = aniDef(f), S = f.sire, [lo, hi] = A.litter, many = A.good === 'young' ? Math.round((f.t.giving - .4) * 2) : 0, h = q => hash2(R.day, f.id, 901 + q), n = clamp(lo + Math.floor(h(1) * (hi - lo + 1)) + many, 1, hi + 2); f.due = null; f.lastYoung = R.day; f.milk = R.day + 200; const kids = [];
   for (let i = 0; i < n && b.animals.length < HERD.max + 4; i++) { const c = Math.min(A.C * .1, f.C * .1); f.C -= c; const a = aniNew(R, b, f.k, { C: c, gen: Math.floor((f.gen + S.gen) / 2) + 1, mom: f.id, dad: S.id, momN: f.name, dadN: S.name || null, carer: f.carer, trust: .4 }); // the mother's body gives the young theirs
     H_TRAITS.forEach((t, q) => { a.t[t] = clamp((f.t[t] + S.t[t]) / 2 + (h(10 + i * 5 + q) + h(40 + i * 5 + q) - 1) * .24 + (t === 'gentle' ? .02 : 0) - (S.kin && t !== 'gentle' ? .06 : 0), .02, 1); }); b.animals.push(a); kids.push(a); }
-  b.aniBorn = (b.aniBorn || 0) + n; const p = b.people.find(q => q.id === f.carer), tame = kids.find(aniTame), names = kids.map(a => a.name).join(', ');
-  msg(R, n === 1 ? `${f.name} had one young: ${names}.` : `${f.name} had ${n} young: ${names}.`, 'good');
+  if (!kids.length) return; // the camp is full of animals: none lived
+  b.aniBorn = (b.aniBorn || 0) + kids.length; const p = b.people.find(q => q.id === f.carer), tame = kids.find(aniTame), names = kids.map(a => a.name).join(', ');
+  msg(R, kids.length === 1 ? `${f.name} had one young: ${names}.` : `${f.name} had ${kids.length} young: ${names}.`, 'good');
   if (!(b.herdFirst = b.herdFirst || {})[f.k]) { b.herdFirst[f.k] = R.day; if (p) aniMoment(R, b, p, kids[0], 'Born among people', `${f.name} had her young inside the camp, a few steps from the fire. ${nameOf(R, p)} was allowed to hold ${kids[0].name}. They have never known anything but people.`); }
   if (tame && !(b.herdTame = b.herdTame || {})[f.k]) { b.herdTame[f.k] = R.day; if (p) aniMoment(R, b, p, tame, 'No longer a wild animal', `The old ones look at ${tame.name} and shake their heads. Softer face, new colours, no fear of the fire. This is no longer ${A.wild}. This is ${A.tame}.`); msg(R, `After ${tame.gen} generations with people, this is no longer ${A.wild}. This is ${A.tame}.`, 'good'); } }
 // before winter the band eats the animals it does not want to feed; in hunger it eats them sooner. Dogs and protected ones are left alone
@@ -24904,6 +25103,79 @@ function triLean(R, b, p, x) { const o = tribeById(R, x.o), t = p.traits || []; 
 function cDecideTri(R, b, T, v) { const A = cAgree(R, b, T), x = T.x, o = tribeById(R, x.o); if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
   if (v === 'yes') { const r = o ? tripStart(R, b, o, x.w) : { why: 'They are gone.' }; if (r.why) return { why: r.why }; b.triIdeas = b.triIdeas.filter(q => q !== x); } else { x.aside = R.day; msg(R, `The council set aside what ${x.who} asked for.`, 'info'); } cEnd(R, b, T, v); return { ok: true }; }
 if (typeof module !== 'undefined') module.exports = { tribesInit, tribesStep, tripStart, guestDo };
+// ---------------------------------------------------------------- over the edge: from one region into the next
+// A region is one square of the world map. Where its land goes on, the band can walk over the edge into the square beside
+// it: another climate, other plants and animals, perhaps other people. What they carry and know comes along; what
+// belongs to the ground (camps, huts, things laid down, planted spots, the places they remember) stays there. The land
+// they left is kept whole in planet.lands and lives on without them, a day for each of theirs: forests grow back, crops
+// ripen for the birds, huts fall in. If they return, they find it as it has become.
+// Randomness here uses hash2, never R.rnd, so the world's dice stay the same.
+const SIDES = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // in steps on the world map; the sides of a region lie the same way
+// what stays with the ground, and what it is when they come to a land where they have nothing yet
+const LAND_OWN = { tiles: () => ({}), fields: () => [], seen: () => null, land: () => null, places: () => [], caches: () => [], shelters: () => [], pitsFood: () => [], oldCamps: () => [], kilns: () => [], traps: () => [], projects: () => [], burnt: () => [] };
+const folkSeed = R => R.band && R.band.seed != null ? R.band.seed : R.seed; // looks and characters come from the land people started in, and go with them
+const sideOf = (R, i) => { const x = i % R.S, y = (i / R.S) | 0; return y === 0 ? 0 : x === R.S - 1 ? 1 : y === R.S - 1 ? 2 : x === 0 ? 3 : -1; };
+function cellBeside(planet, ci, side) { const c = planet.cells[ci], y = c.y + SIDES[side][1]; return y < 0 || y >= planet.H ? null : planet.cells[y * planet.W + (c.x + SIDES[side][0] + planet.W) % planet.W]; }
+// the way out on each side: { side, ci, i }, i the tile where they step over, or why there is none. near: the tile the player pointed at
+function landExit(R, planet, side, near) {
+  const c = cellBeside(planet, R.ci, side), S = R.S; if (!c || c.ice) return { side, why: 'ice' }; if (!c.land) return { side, why: 'sea' };
+  let best = -1, bd = 1e9; for (let k = 1; k < S - 1; k++) { const i = [k, k * S + S - 1, (S - 1) * S + k, k * S][side]; if (R.type[i] !== 0) continue; const w = walkDist(R, i); if (w > 65000) continue; const d = near == null ? w + Math.abs(k - S / 2) * .3 : dist(R, i, near); if (d < bd) { bd = d; best = i; } }
+  return best < 0 ? { side, ci: c.i, why: 'walls' } : { side, ci: c.i, i: best }; }
+function landExits(R, planet) { const key = R.band.camp + ':' + (R.crossN || 0); if (!R._exits || R._exits.key !== key) R._exits = { key, L: SIDES.map((_, s) => landExit(R, planet, s)) }; return R._exits.L; }
+const landKept = (planet, ci) => (planet.lands || {})[ci] || null;
+// ---- setting off: they walk to the edge first, as to any new camp
+function moveBeyond(R, planet, side, near) {
+  const b = R.band, E = landExit(R, planet, side, near); if (b.trek) return 'They are still walking. Wait until they have made camp.';
+  if (E.why) return E.why === 'sea' ? 'Beyond lies only the sea.' : E.why === 'ice' ? 'Beyond lies only ice.' : 'Your people cannot get there: water or walls of rock are in the way.';
+  if ((b.trips || []).length) return 'Some of your people are away visiting another people. Wait until they are back.';
+  const t = moveCamp(R, b, E.i, E); return t; }
+// ---- the step over the edge. Returns the region they are in now; called once b.trek.edge says they stand there
+function landOwnC(b) { let C = 0; for (const c of b.caches || []) for (const k in c.it) C += c.it[k] * cacheC(b, k); for (const k of ['shelters', 'kilns', 'projects']) for (const x of b[k] || []) C += x.C || 0; for (const T of b.traps || []) C += (T.C || 0) + (T.fC || 0) + (T.k ? itemC(b, T.k) : 0); for (const i in b.tiles) C += b.tiles[i].C || 0; return C; }
+function landCross(R, planet, fill) {
+  const b = R.band, X = b.trek.beyond, had = (planet.lands || {})[X.ci]; if (!b.trail) b.trail = [landMark(R, planet, b.places && b.places.length ? b.places[0].i : b.trek.from, 0)];
+  // first the new land, so that nothing is lost if it cannot be made
+  const Q = had ? landWake(had, planet, R, fill) : makeRegion(planet, X.ci, { prehistory: true, path: R.path, empty: true });
+  if (!had) { const D = R.day; Q.day = D; for (const k of ['t', 'b']) for (let q = 0; q < Q.tr[k].length; q++) Q.tr[k][q] += D; Q.climate.trendT = R.climate.trendT; Q.climate.trendRain = R.climate.trendRain; Q.others = []; }
+  // what they were in the middle of ends here
+  for (const p of b.people) { if (p.ord) endOrder(R, b, p, true); p.area = null; p.home = 0; p.v = null; }
+  sbStop(R, b); winterEnd(b); const own = { C: landOwnC(b), day: R.day }; for (const k in LAND_OWN) own[k] = b[k] || LAND_OWN[k]();
+  R.left = own; b.C -= own.C; R.band = null; R.guests = []; if (R.rnd) R.dice = R.rnd.state();
+  (planet.lands = planet.lands || {})[R.ci] = R; if (had) delete planet.lands[X.ci];
+  const old = Q.left; Q.left = null; for (const k in LAND_OWN) b[k] = old && old[k] || LAND_OWN[k](); if (old) b.C += old.C;
+  Object.assign(b, { seed: b.seed == null ? R.seed : b.seed, goal: -1, trek: null, plan: null, homing: [], homeAsked: {}, orders: [], heapPos: null, heapMv: {}, prowl: null, storm: null, alarm: null, embers: null, wild: null, trapBy: null, shBuild: null, sup: null, water: null, _wd: null, _arr: null, _roleSig: null, _stayBest: 0, landWarn: 0, landLeft: null, thirst: 0, daysHere: 0, lands: (b.lands || 0) + (had ? 0 : 1) });
+  b.shDesigns = (b.shDesigns || []).filter(d => !d.ext); if (b.seen == null) delete b.seen; if (b.land == null) delete b.land;
+  Q.band = b; Q.msgs = R.msgs; R.msgs = []; if (R.alien) { Q.alien = R.alien; delete R.alien; } Q.onHarvest = i => harvestField(Q, i); Q.reach0 = 1; herdInit(Q);
+  if (!had) { tribesInit(Q); for (const P of Q.folk || []) P.day += Math.floor(Q.day / TICKS_PER_DAY); }
+  // in over the other side, at the same height along the edge; the first camp is close by, on dry ground with water near
+  const S = Q.S, x = X.i % S, y = (X.i / S) | 0, at = [(S - 1) * S + x, y * S, x, y * S + S - 1][X.side]; b.camp = landIn(Q, b, at, (X.side + 2) % 4); const from = landEdge(Q, (X.side + 2) % 4, at);
+  for (const p of b.people) { p.x = p.tx = from % S + .5; p.y = p.ty = ((from / S) | 0) + .5; moodFx(Q, p, had ? .1 : .15, TICKS_PER_DAY * 4, had ? 'back in a land they know' : 'a new land'); if (p.age >= 6) lifeLog(Q, p, had ? 'Came back to a land the band had left.' : 'Walked into a land nobody had seen before.'); }
+  seenInit(Q, b); trekStart(Q, b, from, b.camp); workXp(Q, b, 'nature', 1, 3);
+  b.trail.push(landMark(Q, planet, b.camp, Q.day)); if (b.trail.length > 80) b.trail.splice(1, 1);
+  for (const k in Q.log) Q.log[k].in = Q.log[k].out = 0; Q.total0 = totals(Q, planet);
+  msg(Q, had ? `They are back in a land they left ${dur(Q.day - old.day)} ago. It has lived on without them.` : 'The last hills are behind them. Before them lies a land nobody of their people has ever seen.', 'good');
+  return Q; }
+// where they were, on the world map: for the arrows of their journey
+function landMark(R, planet, i, day) { const c = planet.cells[R.ci]; return { ci: R.ci, x: c.x + (i % R.S + .5) / R.S, y: c.y + (((i / R.S) | 0) + .5) / R.S, day }; }
+// the first camp: a good dry spot near where they came in, from where the rest of the land can be reached
+function landIn(R, b, at, side) {
+  const was = b.camp, S = R.S; for (const r of [14, 26, 90]) { const L = []; for (let i = 0; i < R.N; i++) { const d = dist(R, i, at), x = i % S, y = (i / S) | 0; if (d > r || x < 3 || y < 3 || x > S - 4 || y > S - 4) continue; const v = campScore(R, i); if (v > -1e8) L.push([v - d * 1.1 + (R.others || []).filter(o => o.pop > 0 && dist(R, o.camp, i) < 10).length * -60, i]); }
+    L.sort((p, q) => q[0] - p[0]); for (let k = 0; k < Math.min(L.length, 90); k += k < 6 ? 1 : 7) { b.camp = L[k][1]; const m = reachMap(R); let n = 0, all = 0; for (let i = 0; i < R.N; i++) if (R.type[i] === 0) { all++; if (m[i] < 65000) n++; } if (n > all * .2 && landEdge(R, side, at) >= 0 && m[landEdge(R, side, at)] < 65000) return b.camp; } }
+  b.camp = was; const s = bestSite(R, () => true); return b.camp = s >= 0 ? s : R.type.indexOf(0); }
+// the edge tile nearest to where they stepped over from which the camp can be reached
+function landEdge(R, side, at) { const S = R.S, m = reachMap(R); let best = -1, bd = 1e9; for (let k = 0; k < S; k++) { const i = [k, k * S + S - 1, (S - 1) * S + k, k * S][side]; if (R.type[i] !== 0) continue; const d = dist(R, i, at) + (m[i] > 65000 ? 500 : 0); if (d < bd) { bd = d; best = i; } } return best < 0 ? R.band.camp : best; }
+// ---------------------------------------------------------------- the lands they left live on
+function landRouse(L) { if (!L.rnd) { L.rnd = rng(0); L.rnd.state(L.dice || 0); } L.onHarvest = null; }
+// one day for one land, always the one furthest behind. Its breath mixes with the planet's air, so the region being played logs it
+function landsStep(R, planet) { if (!planet.lands || !R.band) return; let L = null; for (const k in planet.lands) { const q = planet.lands[k]; if (q !== R && q.day < R.day && (!L || q.day < L.day)) L = q; } if (!L) return;
+  const c = planet.dco2; landDay(L, planet, R.band); const d = planet.dco2 - c; if (d > 0) R.log.C.in += d; else R.log.C.out -= d; }
+function landDay(L, planet, b) { landRouse(L); L.band = null; const y = planet.year, n = L.msgs.length; stepDay(L, planet); regrowPatches(L); cropStep(L); /* else done in bandStep: wild food grows back and tired ground rests */ planet.year = y; L.msgs.length = Math.min(L.msgs.length, n); if (L.hist.length > 40) L.hist.shift(); if (L.left) leftDay(L, L.left, b); L.dice = L.rnd.state(); }
+// what they left behind: heaps rot and are found by animals, empty huts fall apart. The band's own rules do it (load.js, build.js), on a stand-in that is nowhere near
+function leftDay(L, own, b) { const w = Object.assign({}, own, { camp: -1, people: [], items: {}, food: {}, foodC: 0, designs: b.designs, caps: b.caps || {}, trek: null, made: b.made }); for (const s of w.shelters) s.here = false; cacheStep(L, w); shWear(L, w); L.msgs.length = 0; for (const k of ['C', 'caches', 'shelters']) own[k] = w[k];
+  own.oldCamps = (own.oldCamps || []).filter(o => L.day - o.left < 720); }
+// they come back: the days it is still behind are made up now
+const LAND_LATE = 360;
+function landWake(L, planet, R, fill) { if (fill) fill(L); let n = 0; while (L.day < R.day && n++ < LAND_LATE) landDay(L, planet, R.band); landRouse(L); if (L.day < R.day) L.day = R.day; for (const k in L) if (/^_(reach|reachKey|foodAround|dead|exits|fog)$/.test(k)) delete L[k]; return L; }
+if (typeof module !== 'undefined') module.exports = { landExits, moveBeyond, landCross, landsStep };
 // ---------------------------------------------------------------- what the people know of the land, and the watchers above
 // The simulation stays exact. The band only sees the land through its own eyes, feet and techniques, so every reading
 // is turned into words (and later into their own measures) by what they know. The player is an observer from another
@@ -25105,18 +25377,13 @@ const SPEEDS = [0, .2, .6, 2.4]; // world ticks per second: at 1x a day (18 tick
 
 // ------------------------------------------------------------- planet view
 const pcan = $('pcan');
-function drawPlanet() {
-  const r = pcan.getBoundingClientRect(), dpr = devicePixelRatio || 1;
-  pcan.width = r.width * dpr; pcan.height = r.height * dpr;
-  const g = pcan.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const cw = r.width / planet.W, ch = r.height / planet.H;
-  // smooth coastlines: sample the same terrain noise at sub-cell resolution
-  if (!planet.img) {
-    const IW = planet.W * 10, IH = planet.H * 10, oc = document.createElement('canvas'); oc.width = IW; oc.height = IH;
+// a piece of the world map as a picture, res points for each square
+function planetPaint(x0, y0, vw, vh, res) {
+  const IW = Math.round(vw * res), IH = Math.round(vh * res), oc = document.createElement('canvas'); oc.width = IW; oc.height = IH;
     const peak = (x, y) => Math.pow(1 - Math.abs(2 * fbm(x * 1.15, y * 1.25, planet.seed + 71, 4) - 1), 2);
     const og = oc.getContext('2d'), im = og.createImageData(IW, IH);
     for (let py = 0; py < IH; py++) for (let px = 0; px < IW; px++) {
-      const x = px / 10, y = py / 10, e = planetElev(x, y, planet.seed), c = planet.cells[Math.min(planet.H - 1, y | 0) * planet.W + Math.min(planet.W - 1, x | 0)];
+      const x = ((x0 + px / res) % planet.W + planet.W) % planet.W, y = y0 + py / res, e = planetElev(x, y, planet.seed), c = planet.cells[Math.min(planet.H - 1, y | 0) * planet.W + Math.min(planet.W - 1, x | 0)];
       const lat = y / planet.H * 2 - 1; let col, mh = 0, mn = 0;
       if (Math.abs(lat) > .87) col = [232, 240, 244];
       else if (e <= .5) { const d = clamp((.5 - e) * 5, 0, 1); col = mix([52, 112, 160], [16, 44, 84], d); }
@@ -25128,8 +25395,15 @@ function drawPlanet() {
       const sh = clamp(1 + (planetElev(x - .1, y - .1, planet.seed) - e) * 4 + (mh - mn) * 1.7, .45, 1.6);
       const k = (py * IW + px) * 4; im.data[k] = col[0] * sh; im.data[k + 1] = col[1] * sh; im.data[k + 2] = col[2] * sh; im.data[k + 3] = 255;
     }
-    og.putImageData(im, 0, 0); planet.img = oc;
-  }
+    og.putImageData(im, 0, 0); return oc;
+}
+function drawPlanet() {
+  const r = pcan.getBoundingClientRect(), dpr = devicePixelRatio || 1;
+  pcan.width = r.width * dpr; pcan.height = r.height * dpr;
+  const g = pcan.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const cw = r.width / planet.W, ch = r.height / planet.H;
+  // smooth coastlines: sample the same terrain noise at sub-cell resolution
+  if (!planet.img) planet.img = planetPaint(0, 0, planet.W, planet.H, 10);
   g.imageSmoothingEnabled = true; g.drawImage(planet.img, 0, 0, r.width, r.height);
   for (const c of []) {
     let col;
@@ -25147,6 +25421,7 @@ function drawPlanet() {
   if (R) for (const nb of R.nbs) { const c = planet.cells[nb.ci]; g.strokeStyle = nb.alive ? (nb.stress > .5 ? '#e8664f' : '#f2c27a') : '#666'; g.lineWidth = 2; g.strokeRect(c.x * cw + 2, c.y * ch + 2, cw - 4, ch - 4); }
   const s = planet.cells[R ? R.ci : selCell];
   g.strokeStyle = '#f2a43a'; g.lineWidth = 3; g.strokeRect(s.x * cw + 1.5, s.y * ch + 1.5, cw - 3, ch - 3);
+  planetTrail(g, cw, ch); // where they came from (landui.js)
   if (ui.hover >= 0 && !R) { const h = planet.cells[ui.hover]; g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.strokeRect(h.x * cw + 1, h.y * ch + 1, cw - 2, ch - 2); }
   planetInfo();
 }
@@ -25163,7 +25438,7 @@ function planetInfo() {
   let h = '';
   if (R) {
     h += `<h3 style="color:var(--fire);font-size:20px">${esc(regionName())}</h3><p>Year ${Math.floor(R.day / 360) + 1}. Global air CO₂ ${fmt(planetPPM(planet), 3)} ppm.</p>`;
-    h += `<p class="note">Your region runs tile by tile. Neighbouring regions run as one aggregated cell each, through the same interface a remote player would use later.</p>`;
+    h += journeyInfo();
     for (const nb of R.nbs) h += `<p><b>${esc(nb.name)}</b> (${nb.dir}): ${nb.alive ? `${fmt(nb.pop)} people, forest ${fmt(100 * nb.forest / nb.forest0)}%` : 'collapsed'}</p>`;
     h += `<button class="primary" id="backRegion" style="margin-top:10px">Back to your region</button>`;
   } else {
@@ -25182,6 +25457,7 @@ function planetInfo() {
     h += `<p class="note" style="margin-top:14px">Region size by default: ${CFG.REGION} × ${CFG.REGION} tiles of ${CFG.TILE_M} m (${CFG.REGION * CFG.TILE_M / 1000} km across).</p>`;
   }
   $('pinfo').innerHTML = h;
+  if (R) journeyWire();
   const st = $('settle'); if (st) st.onclick = () => startRegion(ui.hover >= 0 ? ui.hover : selCell);
   const bk = $('backRegion'); if (bk) bk.onclick = () => { $('planet').classList.remove('on'); ui.dirty = true; };
 }
@@ -25768,7 +26044,7 @@ function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').
 document.querySelectorAll('#tools [data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('overlay').onchange = e => { ui.overlay = e.target.value; setLegend(); ui.dirty = true; };
 function setLegend() {
-  const tl = { inspect: 'Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
+  const tl = { inspect: 'Left-click selects a person, Shift and a drag select several, and a click on empty ground unselects. Right-click a person or a place for what you can do there and what it holds.', move: 'Click dry land to move camp there, or a yellow sign at the edge to walk on into the next land. A fire is left behind unless you can carry embers.', dig: 'Click a tile to have your gatherers dig a pit there.', cross: 'Click a stretch of river to lay a crossing (2 logs, or 6 poles and cord). Small streams can be waded without one.', plant: 'Click open land near camp to plant seed.', place: 'Click the ground near the fire to choose where the shelter goes.' };
   $('legend').textContent = tl[ui.tool] || '';
 }
 document.querySelectorAll('#speed button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
@@ -26105,12 +26381,12 @@ function frame(now) {
   requestAnimationFrame(frame);
   const dt = Math.min(.25, (now - (ui.last || now)) / 1000); ui.last = now;
   if (now - (ui.mileT || 0) > 700) { ui.mileT = now; if (typeof mileWatch === 'function') mileWatch(); }
-  const busy = $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('gs').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
+  const busy = !!ui.crossing || $('planet').classList.contains('on') || $('mf').classList.contains('on') || $('gs').classList.contains('on') || $('tq').classList.contains('on') || $('lab').classList.contains('on');
   const guard = (k, f) => { try { f(); } catch (e) { showErr(k, e); } }; // if one part fails, the rest of the game keeps running and the error is shown
   if (R && R.lastErr) { showErr('day', R.lastErr); R.lastErr = null; }
   if (R && ui.speed > 0 && !busy && !(R.band && R.band.gone)) guard('time', () => {
     ui.acc += dt * SPEEDS[ui.speed]; let n = 0; if (ui.skip && R.band) { if (R.day >= (R.band.nextMeet || 0) || R.band.metDay === R.day) ui.skip = false; else ui.acc = Math.max(ui.acc, Math.min(48, R.band.nextMeet - R.day)); } // skipping to the council: whole hours pass each frame
-    while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; } // the clock always moves on
+    while (ui.acc >= 1 && n < 64) { const d0 = R.day; try { stepDay(R, planet); } catch (e) { if (R.day === d0) R.day++; showErr('day', e); } ui.acc -= 1; n++; if (landWatch()) break; } // the clock always moves on
     if (n) ui.dirty = true;
     const b = R.band; // at dusk the band sits down at the fire: a calm moment to join the council
     if (b && b.metDay != null && b.metDay !== ui.seenMeet) { ui.seenMeet = b.metDay; const news = cTopics(R, b).filter(x => !(ui.duskSeen = ui.duskSeen || {})[x.id]); for (const x of news) ui.duskSeen[x.id] = 1; if ((b.tries || 0) > 0 && news.length && !ui.duskAuto) { ui.duskSpeed = ui.speed; setSpeed(0); duskShow(news.length); } else cAmong(R, b); }
@@ -26217,10 +26493,10 @@ function workSpot(b, p) {
   const tr = trGo(b, p); if (tr) return tr; // to the trap in the river
   const A = typeof workArea === 'function' ? workArea(b, p) : null, ac = A ? A.c : b.camp; // their own work area, if the player gave one
   if (A && p.role === 'forage') { const sp = (foodSpots(R, A.c, A.r) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8); const q = sp.length ? sp[Math.floor(rnd() * sp.length)] : null, t = q ? q.idx : A.c; return [t % R.S + .25 + rnd() * .5, ((t / R.S) | 0) + .25 + rnd() * .5]; }
-  if (A && p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k]) continue; const [si] = matNear(R, A.c, k, A.r); if (si >= 0) { p.fetch = k; return [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6]; } } return [A.c % R.S + rnd(), ((A.c / R.S) | 0) + rnd()]; }
+  if (A && p.role === 'gather') { const g = gatherTrip(R, b, p, k => matNear(R, A.c, k, A.r)[0]); if (g) { p.fetch = g[0]; return [g[1] % R.S + .2 + rnd() * .6, ((g[1] / R.S) | 0) + .2 + rnd() * .6]; } return [A.c % R.S + rnd(), ((A.c / R.S) | 0) + rnd()]; }
   if (p.role === 'hunt') { let hb = null, hd = 1e9; for (const h of R.herds) { const d = dist(R, h.idx, ac); if (d < hd && h.C > .02) { hd = d; hb = h; } } if (hb && hd < 30 && (typeof reachable !== 'function' || reachable(R, hb.idx, 40))) return [hb.idx % R.S - .6 + rnd() * .3, ((hb.idx / R.S) | 0) - .6 + rnd() * .3]; }
   if (p.role === 'fish') { const s = near('wet', 10); if (s) return s; }
-  if (p.role === 'gather') { for (const k in b.wish) { if (b.wish[k] <= (b.items[k] || 0) || !GATHER[k] || gatherBlock(R, b, k, b.caps || {})) continue; const [si] = matNear(R, b.camp, k, 14), s = si >= 0 ? [si % R.S + .2 + rnd() * .6, ((si / R.S) | 0) + .2 + rnd() * .6] : null; if (s) { p.fetch = k; return s; } } }
+  if (p.role === 'gather') { const g = gatherTrip(R, b, p, k => gatherBlock(R, b, k, b.caps || {}) ? -1 : matNear(R, b.camp, k, 14)[0]); if (g) { p.fetch = g[0]; return [g[1] % R.S + .2 + rnd() * .6, ((g[1] / R.S) | 0) + .2 + rnd() * .6]; } }
   if (p.role === 'forage' && typeof foodSpots === 'function') { const sp = (foodSpots(R, b.camp, 6) || []).filter(q => foodSeason(SRC_KINDS[q.k], seasonOf(R)) > 0 && R.picked[q.idx] < .8 && (typeof reachable !== 'function' || reachable(R, q.idx, 12)));
     if (sp.length) { const q = sp[Math.floor(rnd() * sp.length)]; return [q.idx % R.S + .25 + rnd() * .5, ((q.idx / R.S) | 0) + .25 + rnd() * .5]; } } // to a berry patch, a nut tree, a tuber bed
   for (let t = 0; t < 20; t++) { // foraging, or wandering when there is nothing else
@@ -26279,10 +26555,10 @@ function stepPeople(dt) {
     v.sitA = Math.min(1, (v.sitA || 0) + dt * rush / SIT_T); const [fx, fy] = firePos(), s = fx - v.x - fy + v.y; if (Math.hypot(fx - v.x, fy - v.y) < .6 && Math.abs(s) > .03) v.dir = s > 0 ? 1 : -1; } // they sit facing the fire
 }
 function personLook(b, p, k) {
-  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, R.seed);
+  const c = clothing(b), n = b.people.length, r = hash2(p.id, 21, folkSeed(R));
   const rank = (k + .5) / n; // shares out the band's covers person by person
   const o = c.out[k], cloaks = c.sewn + c.cloak, wear = o && o.keys.length ? 'sewn' : rank < cloaks ? 'cloak' : rank < cloaks + c.mat ? 'mat' : rank < cloaks + c.mat + c.raw ? 'raw' : c.grass ? 'grass' : 'loin';
-  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, R.seed) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, R.seed) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, R.seed) < .6, bone: c.bone && hash2(p.id, 25, R.seed) < .5, long: hash2(p.id, 26, R.seed) < .55 };
+  return { skin: SKINS[Math.floor(r * SKINS.length)], hair: HAIRS[Math.floor(hash2(p.id, 22, folkSeed(R)) * HAIRS.length)], wear, outfit: o && o.keys, tied: c.cord && hash2(p.id, 23, folkSeed(R)) < .7, ochre: knownFind(b, 'ochre') && hash2(p.id, 24, folkSeed(R)) < .6, bone: c.bone && hash2(p.id, 25, folkSeed(R)) < .5, long: hash2(p.id, 26, folkSeed(R)) < .55 };
 }
 function drawPeopleOn(g, i, t) {
   const b = R.band; if (!b || !b._buckets) return; const an = b._anis && b._anis.get(i); let list = b._buckets.get(i); if (!list && !an) return; if (an) list = (list || []).concat(an); // people and their animals, back to front
@@ -28445,6 +28721,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
     if (t === b.camp && wfOpen(R, b)) add('Lay stones around the fire', () => toast(wfStones(R, b) || 'Stones lie around the fire now. Sparks stay inside.'), (b.items.pebble || 0) < 6 ? 'needs 6 river stones' : '');
     if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
     if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
+    { const x = t % R.S, y = (t / R.S) | 0, d = [y, R.S - 1 - x, R.S - 1 - y, x], s = d.indexOf(Math.min(...d)); if (d[s] < 4 && !b.trek) { const E = landExit(R, planet, s, t); if (!E.why) add('Walk on into the next land', () => askBeyond(s, t)); } }
     if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing', true); // the river is in the way: say what it takes
     trMenu(b, t, add);
@@ -28484,7 +28761,7 @@ function drawSelOf(g, p, one) {
 }
 // ---- the face, drawn from what we know of them
 function drawFace(cv, p) {
-  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, R.seed);
+  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, folkSeed(R));
   const old = p.age >= 50, grey = p.age >= 55 ? '#bdb5a8' : p.age >= 45 ? shadeRGB(hexRGB(L.hair), 1.6) : L.hair, child = p.age < 12, man = p.sex === 'm';
   g.setTransform(n / 100, 0, 0, n / 100, 0, 0); g.clearRect(0, 0, 100, 100);
   g.fillStyle = '#3a2d21'; g.beginPath(); g.arc(50, 50, 50, 0, 7); g.fill(); g.fillStyle = '#57452f'; g.beginPath(); g.arc(50, 50, 46, 0, 7); g.fill();
@@ -28731,8 +29008,8 @@ function harvestMenu(H, e) { const m = $('ctx'), h = document.createElement('div
   const r = map.parentElement.getBoundingClientRect(); m.classList.add('on'); m.style.left = Math.max(6, Math.min(e.clientX - r.left, r.width - m.offsetWidth - 6)) + 'px'; m.style.top = Math.max(6, Math.min(e.clientY - r.top + 8, r.height - m.offsetHeight - 6)) + 'px'; const f = m.querySelector('button:not([disabled])'); if (f) f.focus(); }
 function harvestClick(H, e) { const L = selFolk(), A = L.filter(p => p.age >= 12); if (A.length) harvest(A, H.acts[0]); else { if (L.length) selectFolk([]); harvestMenu(H, e); } }
 // under the pointer: a ring round what a click would take, and what it would do
-function harvestHint(e) { const [mx, my] = mapXY(e), q = R && villB() && personAtScreen(mx, my), H = !q && !(aniAtScreen(mx, my) || heapAtScreen(mx, my) || shelterAtScreen(mx, my) || wkAtScreen(mx, my) || tribeAtScreen(mx, my) || wolfAtScreen(mx, my) || caveAtScreen(mx, my) >= 0) ? harvestAt(e) : null, a = H && H.acts[0], key = H ? H.i + '|' + (H.tree ? H.tree.s : '') : '';
-  map.style.cursor = q || a && !a.why ? 'pointer' : ''; if ((ui.hov ? ui.hov.key : '') !== key) { ui.hov = H && { key, i: H.i, tree: H.tree }; ui.dirty = true; } if (!a) return; if (H.tree) treeTip(e, H.tree); else srcTipAt(e, H.i);
+function harvestHint(e) { const [mx, my] = mapXY(e), q = R && villB() && personAtScreen(mx, my), out = !q && R && villB() && exitAtScreen(mx, my), H = !q && !out && !(aniAtScreen(mx, my) || heapAtScreen(mx, my) || shelterAtScreen(mx, my) || wkAtScreen(mx, my) || tribeAtScreen(mx, my) || wolfAtScreen(mx, my) || caveAtScreen(mx, my) >= 0) ? harvestAt(e) : null, a = H && H.acts[0], key = H ? H.i + '|' + (H.tree ? H.tree.s : '') : '';
+  map.style.cursor = q || out || a && !a.why ? 'pointer' : ''; if ((ui.hov ? ui.hov.key : '') !== key) { ui.hov = H && { key, i: H.i, tree: H.tree }; ui.dirty = true; } if (!a) return; if (H.tree) treeTip(e, H.tree); else srcTipAt(e, H.i);
   const el = $('srcTip'), A = selFolk().filter(p => p.age >= 12); if (el.style.display === 'none') return; const s = document.createElement('small'), who = document.createElement('small'); const row = document.createElement('div'); row.className = 'tiprow'; s.className = who.className = 'tipdo'; el.appendChild(row); if (a.why) { s.textContent = a.why; row.appendChild(s); return tipInside(e, el); }
   who.textContent = A.length ? A.length === 1 ? nameOf(R, A[0]) : `${A.length} people` : 'Click'; s.textContent = a.label; row.append(who, s); tipInside(e, el); }
 function tipInside(e, el) { const r = map.getBoundingClientRect(), o = $('wVill'), lim = o && o.classList.contains('on') ? Math.min(r.right, o.getBoundingClientRect().left) : r.right; if (e.clientX + 14 + el.offsetWidth > lim) el.style.left = Math.max(4, e.clientX - r.left - el.offsetWidth - 14) + 'px'; } // never under the villager card
@@ -28762,6 +29039,7 @@ map.addEventListener('pointerup', e => { const d = drag; drag = null; clearTimeo
   if (d.btn === 2) { if (!d.moved) openCtx(e); return; } if (d.btn === 1) return;
   if (d.moved) { if (d.box) boxSelect(d, e); return; }
   if (!ui.place && !ui.wkPlace && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
+  { const x = !ui.place && !ui.wkPlace && !ui.hMove && exitAtScreen(...mapXY(e)); if (x) return askBeyond(x.side); } // a yellow sign at the edge
   const t = spotAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return harvestTell(); if (ui.tool === 'inspect') { const H = harvestAt(e); if (H) harvestClick(H, e); else groundClick(t, d.touch); } else if (t >= 0) clickTile(t); });
 map.addEventListener('contextmenu', e => { e.preventDefault(); if (lastDown && !lastDown.touch && lastDown.btn === 2) return; openCtx(e); }); // the right button opens it when let go, so that it can also be held to move the view
 
@@ -30987,11 +31265,12 @@ const sbLevel = p => enl(p, 'build') ? 'master builder' : sbXp(p) > 50 ? 'skille
 function sbWaitText(b, s) { const B = b.shBuild; if (!B || B.uid !== s.uid) return 'This work waits its turn.'; if (B.wait === 'hands') return 'Nobody is working on it.'; const l = sbLack(b, s.todo.filter(t => t.st !== 2)), ks = Object.keys(l); if (!ks.length) return ''; const what = ks.map(k => `${l[k]} ${sbItemWord(b, k)}`).join(', '); return B.wait === 'stuff' ? `Waiting for material: ${what}.` : `Still to be found: ${what}.`; }
 function sbDrawCard(cv, s) { const W = 340, H = 210, g = shCv(cv, W, H), sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#8fb4c4'); sky.addColorStop(1, '#7d8d55'); g.fillStyle = sky; g.fillRect(0, 0, W, H); const r = Math.max(1.4, sbRadius({ parts: s.plan || s.parts })), z = Math.min(W / (r * 2.9), H / (r * 1.5 + 2.7)) / SB.m; ui._shV = { ox: W / 2, oy: H - r * z * SB.m * .8, z }; drawShelterShadow(g, s, ui._shV.ox, ui._shV.oy, z); drawShelterAt(g, s, ui._shV.ox, ui._shV.oy, z); }
 function sbFaceAt(s, e, cv) { const r = cv.getBoundingClientRect(), V = ui._shV, k = V.z * SB.m, x = (e.clientX - r.left) * 340 / r.width, y = (e.clientY - r.top) * 210 / r.height; let best = null, bd = -1e9; for (const f of shFrameOf(s).faces) { if (!(s.cov[f.key] || []).length) continue; const pts = f.pts.map(q => [V.ox + (q[0] - q[1]) * k, V.oy + (q[0] + q[1]) * k * .5 - q[2] * k]), d = f.mid[0] + f.mid[1]; if (shInPoly([x, y], pts) && d - (sbHeld(s, f.key) < SB.worn ? 0 : 20) > bd) { bd = d - (sbHeld(s, f.key) < SB.worn ? 0 : 20); best = f; } } return best; }
+const sbMissing = (b, s, more) => { const l = sbLack(b, s.todo), ks = Object.keys(l); return ks.length ? ` · needs ${ks.slice(0, 3).map(k => sbCount(b, k, l[k])).join(', ')}` : more ? '' : ', waiting for material'; }; // on the button: what they are short of
 function refreshBuild(force) {
   const b = villB(), chip = $('bldChip'); if (!b) { chip.classList.remove('on'); return; } const B = b.shBuild, js = B && sbById(b, B.uid);
   const plan = !js && !b.trek && !(b.shelters || []).some(s => s.here) ? shDesigns(b).filter(d => !d.ext && shState(d) === 'yes').pop() : null; ui.chipD = plan; // an accepted shelter that stands nowhere yet: the way back to choosing its place
   chip.classList.toggle('on', (!!js || !!plan) && !ui.place); if (plan) { const t = 'Choose where to build the shelter'; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.remove('wait'); } }
-  if (js) { const n = js.todo.filter(t => t.st === 2).length; let t = `${js.strip ? 'Taking down ' + sbName(js) : sbCap(sbName(js))}: ${n} of ${js.tot} pieces${B.wait === 'stuff' ? ', waiting for material' : B.wait === 'hands' ? ', nobody works on it' : ''}`; const go = Object.values(B.get || {}).filter(g => g.job !== 'food').length; if (B.wait === 'stuff' && go) t = `${sbCap(sbName(js))}: ${n} of ${js.tot} pieces, ${go} fetching material`; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.toggle('wait', !!B.wait); } }
+  if (js) { const n = js.todo.filter(t => t.st === 2).length; let t = `${js.strip ? 'Taking down ' + sbName(js) : sbCap(sbName(js))}: ${n} of ${js.tot} pieces${B.wait === 'stuff' ? sbMissing(b, js) : B.wait === 'hands' ? ', nobody works on it' : ''}`; const go = Object.values(B.get || {}).filter(g => g.job !== 'food').length; if (B.wait === 'stuff' && go) t = `${sbCap(sbName(js))}: ${n} of ${js.tot} pieces, ${go} fetching material${sbMissing(b, js, true)}`; if (chip.dataset.t !== t) { chip.dataset.t = t; chip.textContent = t; chip.classList.toggle('wait', !!B.wait); } }
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
   const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
@@ -31161,9 +31440,12 @@ function resNums(b) {
   const A = b.flow || {}, P = FOOD_PER_DAY * TICKS_PER_DAY, pop = Math.max(1, b.people.length), need = b.people.length * FOOD_PER_DAY * (R.T < 5 && !b.fire.lit ? 1.25 : 1), foodDays = b.foodC / (pop * FOOD_PER_DAY); // in ticks, like every duration (see dur)
   const W = waterState(R, b), fh = fuelHeld(b), fn = fuelNeed(R, b), fw = fuelWet(b), fuelDays = fuelGood(b) / fn; // wet wood gives less than half the heat
   const bk = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0]));
-  const bHeld = bk.reduce((a, k) => a + Math.floor(b.items[k]), 0), bWant = Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).reduce((a, k) => a + (b.wish[k] || 0), 0);
+  // a building in hand: how much of what it still takes is here. Else the wish list. What nobody asked for does not fill the bar
+  const B = b.shBuild, s = B && sbById(b, B.uid), takes = s ? sbNeed(s.todo) : {}, lack = s ? sbLack(b, s.todo) : {}, forB = Object.keys(lack).length > 0, ask = forB ? takes : Object.fromEntries(Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).map(k => [k, b.wish[k] || 0]));
+  const bWant = Object.values(ask).reduce((a, n) => a + n, 0), bHeld = bWant ? Object.keys(ask).reduce((a, k) => a + Math.min(ask[k], Math.floor(sbHave(b, k))), 0) : bk.reduce((a, k) => a + Math.floor(b.items[k]), 0);
+  const missing = Object.keys(lack).map(k => sbCount(b, k, lack[k])).join(', ');
   const health = b.people.reduce((a, p) => a + Math.max(0, Math.min(1, p.health)), 0) / pop;
-  return { A, P, pop, need, foodDays, W, fh, fw, fn, fuelDays, bk, bHeld, bWant, health };
+  return { A, P, pop, need, foodDays, W, fh, fw, fn, fuelDays, bk, bHeld, bWant, missing, health };
 }
 const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100);
 const barCol = v => v > .66 ? 'var(--good)' : v > .33 ? 'var(--fire)' : 'var(--bad)';
@@ -31180,7 +31462,7 @@ function refreshResBar() {
       b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn * TICKS_PER_DAY)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt((A.fuel || 0) * TICKS_PER_DAY)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.${wetTip}`
         : `No fire burns. ${fmt(N.fh)} branches' worth of wood is kept at camp.${wetTip}`, N.fh > 0 ? N.fw / N.fh : 0],
     ['build', 'logs', 'Materials', N.bWant ? N.bHeld / N.bWant : Math.min(1, N.bHeld / 40), `${fmt(N.bHeld)}${N.bWant ? ' / ' + fmt(N.bWant) : ''}`,
-      `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
+      `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.missing ? `\nThe building still needs ${N.missing}.` : N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
     ['people', 'people', 'People', N.health, `${N.pop} · ${pct(N.health)}%`, `${N.pop} people, ${b.people.filter(p => p.age >= 12).length} adults. Average health ${pct(N.health)}%.`],
   ];
   const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5] + pct(x[6] || 0)).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;
@@ -31220,7 +31502,7 @@ function refreshResPage(b) {
 // camp they have now: food, water, wood, a roof, and what they left there. Then the player decides.
 function moveTarget(b) { if (!b || b.gone || b.trek) return -1; if (ui.mvBand !== b) { ui.mvBand = b; ui.mv = -1; } if (ui.mv >= 0 && ui.mv !== b.camp) return ui.mv; const L = b.plan; return L && L.ready && !L.hush ? L.i : -1; }
 function askMove(i) { const b = R.band, why = R.type[i] !== 0 ? 'Pick dry land.' : b.trek ? 'They are still walking. Wait until they have made camp.' : i === b.camp ? 'They are already there.' : !reachable(R, i) && R.tall && R.elev[i] - R.elev[b.camp] > .6 ? 'Your people cannot get there: walls of rock are in the way.' : !reachable(R, i) ? 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).' : '';
-  if (why) return toast(why); ui.mv = i; if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
+  if (why) return toast(why); ui.beyond = null; ui.mv = i; if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
 function setOff(to) { const b = R.band; toast(moveCamp(R, b, to)); if (b.trek) { ui.mv = -1; if (b.plan && (b.plan.ready || b.plan.i === to)) b.plan = null; } ui.dirty = true; roamBox(); }
 const FOOD_SAY = d => d < .5 ? 'nothing' : dur(d * TICKS_PER_DAY), WATER_SAY = d => d <= 3 ? 'close by' : d <= 6 ? 'a walk' : 'none near', WOOD_SAY = v => v > .7 ? 'close by' : v > 0 ? 'a walk' : 'none known';
 function moveTable(b, i) {
@@ -31228,24 +31510,26 @@ function moveTable(b, i) {
   return `<table class="mvt"><tr><th></th><th></th><th>Here</th><th>There</th></tr>${row('leaf', 'Food around', FOOD_SAY(here), q(FOOD_SAY(B.food)), seen ? sg(here, B.food) : 0)}${row('leaf', `In ${n.toLowerCase()}`, FOOD_SAY(A.next), q(FOOD_SAY(B.next)), seen ? sg(A.next, B.next) : 0)}${row('drop', 'Water', WATER_SAY(A.water), q(WATER_SAY(B.water)), seen ? (B.water > 6) * -1 : 0)}${row('logs', 'Dead wood', WOOD_SAY(A.wood), q(WOOD_SAY(B.wood)), seen ? sg(A.wood * 2, B.wood * 2) : 0)}${row('hut', 'A roof', A.cave ? 'a cave' : A.roof ? 'yes' : 'no roof', q(B.cave ? 'a cave' : B.roof ? 'yes' : 'no roof'), 0)}</table>${B.left.length ? `<div class="pkleft"><span>Left there, if nobody took it:</span>${leftIcons(b, B.left)}</div>` : ''}`; }
 function leftIcons(b, L) { const all = {}; for (const c of L) for (const k in c.it) all[k] = (all[k] || 0) + c.it[k]; return Object.keys(all).filter(k => all[k] >= .5).sort((x, y) => (y.startsWith('food:') - x.startsWith('food:')) || all[y] * kgOf(b, y) - all[x] * kgOf(b, x)).slice(0, 6).map(k => `<i data-ic="${esc(k)}" data-s="24" title="${esc(itemName(k))}"></i>`).join(''); }
 function roamBox() {
-  const b = R && R.band, el = $('roam'); if (!el) return; const T = b && !b.gone && b.trek, to = b ? moveTarget(b) : -1, h6 = Math.floor(R ? R.day / 6 : 0);
+  const b = R && R.band, el = $('roam'); if (!el) return; const X = beyondHere(b);
+  if (X) { const s = 'X' + X.side + X.i + ':' + Math.floor(R.day / 6) + JSON.stringify(b.pack || 0) + b.fire.lit; if (el.dataset.sig === s) return; el.dataset.sig = s; el.classList.add('on'); beyondBox(b, X); for (const k of ['roamGo', 'roamPack', 'roamStay']) $(k).style.display = ''; for (const k of ['roamPick', 'roamOut']) $(k).style.display = 'none'; return; } // over the edge into the next land (landui.js)
+  const T = b && !b.gone && b.trek, to = b ? moveTarget(b) : -1, h6 = Math.floor(R ? R.day / 6 : 0);
   const pk = to >= 0 ? (b._pk && b._pk.h === h6 && b._pk.to === to && b._pk.pack === JSON.stringify(b.pack || 0) ? b._pk : (b._pk = Object.assign(packLine(b), { h: h6, to, pack: JSON.stringify(b.pack || 0) }))) : null;
   const sig = to >= 0 ? 'L' + to + ':' + h6 + pk.sig + (b.plan ? b.plan.go : '') + (b.douse ? 'd' : '') + wfRisky(R, b) : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
   if (to >= 0) { const P = placeNear(b, to, R), wait = ui.mv !== to && b.plan, L = placeFacts(R, b, to).walk, near = (routeTiles(R, b.camp, to) || []).length <= LOAD.near;
     $('roamT').textContent = wait ? `They are ready to go back to ${planWord(R, b, b.plan)}, and wait for your word.` : P && P.i !== b.camp && dist(R, P.i, b.camp) > ROUND.near ? `Move camp to ${placeWord(P)}?` : 'Move camp to this place?';
     $('roamN').textContent = `To the ${dirName(R, b.camp, to)}, ${dur(L)} of walking.${b.fire.lit && !fireGoes(R, b, to) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).some(s => s.here && s.isNew && !shNear(R, s, to)) ? ' The unfinished shelter will stay behind.' : ''}${wfRisky(R, b) ? b.douse ? ' They put the fire out before they go.' : ' The land is dry: embers left behind can set it alight.' : ''}`; $('roamOut').textContent = b.douse ? 'Leave the fire burning' : 'Put the fire out first';
     $('roamD').innerHTML = moveTable(b, to); icons($('roamD')); renderPackLine(b, near ? [] : pk.S); }
-  else { $('roamT').textContent = 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamD').innerHTML = ''; $('roamLeft').style.display = 'none'; }
+  else { $('roamT').textContent = T.beyond ? 'The band is walking out of this land.' : 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamD').innerHTML = ''; $('roamLeft').style.display = 'none'; }
   for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay']) $(k).style.display = to >= 0 ? '' : 'none'; $('roamOut').style.display = to >= 0 && wfRisky(R, b) ? '' : 'none';
 }
-$('roamGo').onclick = () => { const i = moveTarget(R.band); if (i >= 0) setOff(i); };
+$('roamGo').onclick = () => { if (ui.beyond) return beyondGo(); const i = moveTarget(R.band); if (i >= 0) setOff(i); };
 $('roamPick').onclick = () => { ui.mv = -1; if (R.band.plan && R.band.plan.ready) R.band.plan.hush = 1; setTool('move'); toast('Click the place where the band should make camp.'); roamBox(); };
 $('roamOut').onclick = () => { R.band.douse = !R.band.douse; roamBox(); };
-$('roamStay').onclick = () => { const b = R.band; if (ui.mv >= 0) ui.mv = -1; else if (b.plan) b.plan.hush = 1; ui.dirty = true; roamBox(); };
-$('roamSee').onclick = () => { const b = R.band, i = moveTarget(b); centerOn(i >= 0 ? i : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
+$('roamStay').onclick = () => { const b = R.band; if (ui.beyond) ui.beyond = null; else if (ui.mv >= 0) ui.mv = -1; else if (b.plan) b.plan.hush = 1; ui.dirty = true; roamBox(); };
+$('roamSee').onclick = () => { const b = R.band, i = ui.beyond ? ui.beyond.i : moveTarget(b); centerOn(i >= 0 ? i : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
 // where they are going: a ring and a dotted line, drawn over the land; and the names of the places they know, while the player is choosing
 function drawRoam(g, z, t) {
-  const b = R.band; if (!b || b.gone) return; const S = R.S, T = b.trek, to = T ? T.to : moveTarget(b), at = i => iso(i % S + .5, ((i / S) | 0) + .5, i);
+  const b = R.band; if (!b || b.gone) return; drawExits(g, z); const S = R.S, T = b.trek, to = T ? T.to : ui.beyond ? ui.beyond.i : moveTarget(b), at = i => iso(i % S + .5, ((i / S) | 0) + .5, i);
   if (!T && (ui.tool === 'move' || to >= 0 || $('wNotes').classList.contains('on'))) for (const P of b.places || []) { if (dist(R, P.i, b.camp) <= ROUND.near) continue; const [x, y] = at(P.i), s = clamp(z * .26, 11, 15); g.save(); g.font = `500 ${s}px Rubik, sans-serif`; g.textAlign = 'center'; const w = g.measureText(placeWord(P)).width / 2 + 7, yy = y - z * .7 - s; g.fillStyle = 'rgba(20,18,30,.82)'; g.beginPath(); g.roundRect(x - w, yy - s, w * 2, s * 1.55, 7); g.fill(); g.fillStyle = '#ffe3a6'; g.fillText(placeWord(P), x, yy + s * .15); g.restore(); }
   if (to < 0) return; let P; if (T) P = T.path.slice(Math.floor(T.k)); else { if (!ui.mvPath || ui.mvPath.a !== b.camp || ui.mvPath.b !== to) ui.mvPath = { a: b.camp, b: to, p: routeTiles(R, b.camp, to) || [b.camp, to] }; P = ui.mvPath.p; }
   g.save(); g.setLineDash([z * .14, z * .16]); g.lineDashOffset = -t * z * .15; g.lineWidth = Math.max(1.5, z * .05); g.strokeStyle = 'rgba(255,226,150,.75)'; g.beginPath(); P.forEach((i, k) => { const [x, y] = at(i); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
@@ -31264,6 +31548,77 @@ function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads =
 function trekLoad(b, p) { const l = trekLoads(b)[p.id]; if (!l) return null; p.v.tway = l.way; p.v.tlay = l.lay; p.v.tbk = l.bk; p.v.tmate = l.mate; p.v.tk = l.k; p.v.tcol = l.k.startsWith('food:') ? FOODS[l.k.slice(5)].col : (HEAP_COL[l.k] || ['', '#8a6a3c'])[1]; return 'trek'; }
 const LOAD_PIC = {};
 function loadPic(k) { return LOAD_PIC[k] || (RESIM.ready ? (LOAD_PIC[k] = iconCanvas(k, 48)) : iconCanvas(k, 48)); } // the thing itself, held in both arms
+// ------------------------------------------------------------- over the edge: the way out on the map, the step into the next land, the journey on the world map
+// Where the land goes on, a sign stands at the edge of the map. A click on it asks, beside what they know of the camp
+// they have now, whether the band should walk on. The world map tells their journey with yellow arrows, as in a history book.
+const EXIT_COL = '#ffd23c';
+const landShort = c => c.tundra > .5 ? 'Tundra' : c.desert > .55 ? 'Desert' : c.forest < .3 ? 'Grassland' : c.forest < .6 ? 'Open woodland' : c.temp > 20 && c.wet > .8 ? 'Rainforest' : 'Forest';
+const landTurn = c => { const a = planet.cells[R.ci], T = c.temp - a.temp, w = c.rain / Math.max(60, a.rain), L = []; if (Math.abs(T) > 1.5) L.push(T > 0 ? T > 6 ? 'much warmer' : 'warmer' : T < -6 ? 'much colder' : 'colder'); if (w > 1.25) L.push('wetter'); else if (w < .8) L.push('drier'); return L.length ? L : ['much like here']; };
+const exitOf = side => landExits(R, planet)[side];
+// ---- the signs at the edges
+function drawExits(g, z) {
+  const b = R.band; ui.exitHits = []; if (!b || b.gone || b.trek || ui.place) return; const S = R.S;
+  for (const E of landExits(R, planet)) { if (E.why) continue; const on = ui.beyond && ui.beyond.side === E.side, i = on ? ui.beyond.i : E.i, d = SIDES[E.side], [x, y] = iso(i % S + .5 + d[0] * .5, ((i / S) | 0) + .5 + d[1] * .5, i), s = clamp(z * .26, 12, 15), t = L10N.tr(landShort(planet.cells[E.ci]));
+    const sx = d[0] - d[1], sy = (d[0] + d[1]) * .5, l = Math.hypot(sx, sy), ux = sx / l, uy = sy / l; // outwards, on the screen
+    g.save(); g.font = `500 ${s}px Rubik, sans-serif`; const w = g.measureText(t).width + s * 2.6, h = s * 2, cx = x + ux * (w / 2 + 14), cy = y + uy * 26 - 4; g.fillStyle = on ? EXIT_COL : 'rgba(20,18,30,.88)'; g.strokeStyle = EXIT_COL; g.lineWidth = 1.5; g.beginPath(); g.roundRect(cx - w / 2, cy - h / 2, w, h, h / 2); g.fill(); g.stroke();
+    g.fillStyle = on ? '#201a10' : '#ffe9b0'; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(t, cx - w / 2 + (ux > 0 ? s * .8 : s * 1.9), cy + 1);
+    const ax = cx + (ux > 0 ? 1 : -1) * (w / 2 - s), q = s * .34; g.translate(ax, cy); g.rotate(Math.atan2(uy, ux)); g.lineWidth = 2.2; g.strokeStyle = on ? '#201a10' : EXIT_COL; g.lineCap = g.lineJoin = 'round'; g.beginPath(); g.moveTo(-q * 1.5, 0); g.lineTo(q * 1.3, 0); g.moveTo(q * .3, -q); g.lineTo(q * 1.3, 0); g.lineTo(q * .3, q); g.stroke(); g.restore();
+    ui.exitHits.push({ x0: cx - w / 2 - 6, x1: cx + w / 2 + 6, y0: cy - Math.max(h / 2, 20), y1: cy + Math.max(h / 2, 20), side: E.side }); } }
+function exitAtScreen(mx, my) { return (ui.exitHits || []).find(h => mx >= h.x0 && mx <= h.x1 && my >= h.y0 && my <= h.y1) || null; }
+// ---- the question
+function askBeyond(side, near) { const b = R.band, E = landExit(R, planet, side, near); if (b.trek) return toast('They are still walking. Wait until they have made camp.'); if (E.why) return toast(moveBeyond(R, planet, side, near)); ui.mv = -1; ui.beyond = E; ui.mvPath = null; if (ui.tool === 'move') setTool('inspect'); if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
+function beyondHere(b) { if (ui.beyond && (!b || b.gone || b.trek || ui.beyondOf !== undefined && ui.beyondOf !== R.ci)) ui.beyond = null; ui.beyondOf = R ? R.ci : undefined; return ui.beyond || null; }
+function beyondBox(b, E) { // fills the box that also asks about a new camp (roamui.js)
+  const c = planet.cells[E.ci], L = landKept(planet, E.ci), pk = packLine(b), walk = (routeTiles(R, b.camp, E.i) || [1]).length, wild = hearthPlants(hearthOf({ baseT: c.temp, wet: c.wet }, c)), a = planet.cells[R.ci], row = (ic, l, x, y) => `<tr><td>${ic ? gi(ic) : ''}</td><td>${l}</td><td>${x}</td><td>${y}</td></tr>`, heat = q => q.temp < 0 ? 'icy' : q.temp < 6 ? 'cold' : q.temp < 13 ? 'cool' : q.temp < 20 ? 'mild' : 'hot', rain = q => q.rain < 250 ? 'hardly any' : q.rain < 550 ? 'little' : q.rain < 1000 ? 'enough' : 'plenty';
+  $('roamT').textContent = L ? 'Go back to a land they left?' : 'Leave this land and walk into the next?';
+  $('roamN').textContent = `The edge of this land is ${dur(walk / Math.max(1, Math.min(1.5, walk / 16)))} of walking away. ${L ? `They left that land ${dur(R.day - L.left.day)} ago.` : 'None of them has ever been beyond it.'}${b.fire.lit && !carriesFire(b) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).length ? ' The huts stay behind.' : ''}`;
+  $('roamD').innerHTML = `<table class="mvt"><tr><th></th><th></th><th>Here</th><th>There</th></tr>${row('view', 'The land', landShort(a), landShort(c))}${row('flame', 'Warmth', heat(a), heat(c))}${row('drop', 'Rain', rain(a), rain(c))}${row('', 'Mountains', a.mount > .15 ? 'yes' : 'no', c.mount > .15 ? 'yes' : 'no')}</table>${c.temp < 0 || c.tundra > .6 ? '<p class="note" style="color:#ff9f80">Long, hard winters. Without fire and warm clothes few would live through them.</p>' : c.desert > .55 ? '<p class="note" style="color:#ff9f80">Almost no water. People can only live along a river there.</p>' : ''}`;
+  icons($('roamD')); renderPackLine(b, pk.S); }
+function beyondGo() { const b = R.band, E = ui.beyond; if (!E) return; const t = moveBeyond(R, planet, E.side, E.i); toast(t); if (b.trek) ui.beyond = null; ui.dirty = true; roamBox(); }
+// ---- they stand at the edge: time holds its breath, the arrow grows on the world map, and the next land opens
+function landWatch() { const b = R && R.band; if (!b || b.gone || !b.trek || !b.trek.edge || ui.crossing) return false; ui.crossing = { t: performance.now(), speed: ui.speed || 1, was: R.ci }; setSpeed(0); ui.acc = 0;
+  const c = planet.cells[b.trek.beyond.ci], L = landKept(planet, c.i), from = landMark(R, planet, b.places && b.places.length && !b.trail ? b.places[0].i : b.camp, R.day), to = L ? { x: c.x + .5, y: c.y + .5 } : { x: c.x + .5, y: c.y + .5 }, T = (b.trail || [from]).concat([to]);
+  $('xlT').textContent = L ? 'Back to a land they left' : 'Into the next land'; $('xlN').textContent = `${b.people.length} people walk over the last hills. Beyond them: ${landShort(c).toLowerCase()}, ${landTurn(c).join(' and ')}.`; $('xlGo').disabled = true; $('xlGo').textContent = 'They are walking…'; $('xland').classList.add('on');
+  const cv = $('xlMap'), t0 = performance.now(), step = () => { const k = Math.min(1, (performance.now() - t0) / 2200); journeyMap(cv, T, k); if (k < 1) requestAnimationFrame(step); else setTimeout(landDo, 60); }; requestAnimationFrame(step); return true; }
+function landDo() {
+  try { R = landCross(R, planet, landRenew); } catch (e) { console.error(e); showErr('land', e); const b = R.band; if (b && b.trek) { b.trek = null; b.daysHere = 0; const s = campDrySpot(R, b.camp); if (s >= 0) b.camp = s; } $('xland').classList.remove('on'); setSpeed(ui.crossing.speed); ui.crossing = null; return; } // they stay where they are
+  selCell = R.ci; landFresh(); journeyMap($('xlMap'), R.band.trail, 1); $('xlGo').disabled = false; $('xlGo').textContent = 'Walk into the land'; $('xlGo').focus(); }
+// nothing on the screen may still point at the old land
+function landFresh() { Object.assign(ui, { sel: -1, tree: null, mv: -1, mvPath: null, beyond: null, exitHits: [], strBand: null, triSig: null, strs: [], bubbles: [], floats: [], hoverTile: -1, cache: null, job: null, heaps: null, cacheHeaps: [], caveHits: [], watch: false, place: null, wkPlace: null, cave: null }); SHOTS.length = 0; _wkSp.m.clear(); if (proj) { $('proj').classList.remove('on'); proj = null; } STR.clear(); FBV.w = null; ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; closeWins(); $('hRegion').textContent = regionName(); $('roam').dataset.sig = '-'; centerOn(trekTile(R, R.band)); }
+$('xlGo').onclick = () => { $('xland').classList.remove('on'); const s = ui.crossing ? ui.crossing.speed : 1; ui.crossing = null; centerOn(trekTile(R, R.band)); setSpeed(s); sgAuto(); };
+// a land that was left in an older version of the game gets what that version did not have yet
+function landRenew(L) { if (!L.left || !L.left.had) return; const f = makeRegion(makePlanet(planet.seed), L.ci, { prehistory: true, path: L.path, empty: true }), had = new Set(L.left.had); sgFill(L, f, had, 3); delete L.left.had; }
+// ------------------------------------------------------------- the journey on the world map
+// one arrow for every step from land to land: thin where they set out, broad at its head. Going back, it bows to the other side
+function trailArrow(g, a, c, k, w, last) {
+  const dx = c[0] - a[0], dy = c[1] - a[1], l = Math.hypot(dx, dy); if (l < 2) return; const nx = -dy / l, ny = dx / l, m = [(a[0] + c[0]) / 2 + nx * l * .2, (a[1] + c[1]) / 2 + ny * l * .2], at = t => { const u = 1 - t; return [u * u * a[0] + 2 * u * t * m[0] + t * t * c[0], u * u * a[1] + 2 * u * t * m[1] + t * t * c[1]]; }, dir = t => { const x = 2 * (1 - t) * (m[0] - a[0]) + 2 * t * (c[0] - m[0]), y = 2 * (1 - t) * (m[1] - a[1]) + 2 * t * (c[1] - m[1]), q = Math.hypot(x, y) || 1; return [x / q, y / q]; };
+  const head = Math.min(.45, w * 2.3 / l) * 1, e = Math.max(.12, k), n0 = Math.max(.02, e - head), A = [], B = []; for (let q = 0; q <= 14; q++) { const t = n0 * q / 14, p = at(t), d = dir(t), h = w * (.22 + .3 * t); A.push([p[0] - d[1] * h, p[1] + d[0] * h]); B.unshift([p[0] + d[1] * h, p[1] - d[0] * h]); }
+  const p = at(n0), d = dir(n0), tip = at(e), hw = w * 1.05; A.push([p[0] - d[1] * hw - d[0] * w * .3, p[1] + d[0] * hw - d[1] * w * .3], tip, [p[0] + d[1] * hw - d[0] * w * .3, p[1] - d[0] * hw - d[1] * w * .3]);
+  g.beginPath(); for (const q of A.concat(B)) g.lineTo(q[0], q[1]); g.closePath(); g.lineJoin = 'round'; g.lineWidth = Math.max(2, w * .34); g.strokeStyle = 'rgba(60,34,8,.9)'; g.stroke(); g.fillStyle = last ? '#ffd21f' : '#f3bd2e'; g.fill(); }
+// T: the stops, P(x, y): from the world map to the picture, k: how far the last arrow has grown, w: how broad they are. Steps taken twice share one arrow
+function drawTrail(g, T, P, k, w) {
+  const seen = new Set(), H = []; for (let i = T.length - 2; i >= 0; i--) { let a = T[i], c = T[i + 1]; if (Math.abs(a.x - c.x) > planet.W / 2) c = Object.assign({}, c, { x: c.x + (c.x < a.x ? planet.W : -planet.W) }); const key = Math.floor(a.x) + ',' + Math.floor(a.y) + '>' + Math.floor(c.x) + ',' + Math.floor(c.y); if (seen.has(key)) continue; seen.add(key); H.unshift([a, c, i === T.length - 2]); }
+  const mid = q => { const x = Math.floor(q.x), y = Math.floor(q.y); return P(x + .5, y + .5); }; // from the middle of one land to the middle of the next, so that they never shrink to a dot
+  g.save(); for (const [a, c, last] of H) trailArrow(g, mid(a), mid(c), last ? k : 1, w, last);
+  const s = mid(T[0]); g.beginPath(); g.arc(s[0], s[1], w * .62, 0, 7); g.fillStyle = '#fff3cf'; g.strokeStyle = 'rgba(60,34,8,.9)'; g.lineWidth = Math.max(1.5, w * .3); g.stroke(); g.fill(); g.restore(); }
+// a piece of the world map around the journey, close enough to read, with the years beside the arrows
+function journeyMap(cv, T, k = 1) {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1), W = r.width, H = r.height; if (!W || !H) return; if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+  let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9; const un = [T[0]]; for (let i = 1; i < T.length; i++) { const p = un[i - 1]; let x = T[i].x; while (x - p.x > planet.W / 2) x -= planet.W; while (p.x - x > planet.W / 2) x += planet.W; un.push(Object.assign({}, T[i], { x })); }
+  for (const p of un) { x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); y0 = Math.min(y0, p.y); y1 = Math.max(y1, p.y); }
+  const s = Math.min(W / Math.max(5, x1 - x0 + 2.6), H / Math.max(3.4, y1 - y0 + 2.2)), vw = W / s, vh = H / s, vx = Math.floor((x0 + x1) / 2) + .5 - vw / 2, vy = clamp(Math.floor((y0 + y1) / 2) + .5 - vh / 2, 0, Math.max(0, planet.H - vh)), g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const key = [vx, vy, vw, vh, planet.seed].map(v => v.toFixed(2)).join(); if (!cv._bg || cv._bg.key !== key) { const q = Math.min(48, 420 / vw); cv._bg = planetPaint(vx, vy, vw, vh, q); cv._bg.key = key; }
+  g.imageSmoothingEnabled = true; g.drawImage(cv._bg, 0, 0, W, H); const P = (x, y) => [(x - vx) * s, (y - vy) * s];
+  g.strokeStyle = 'rgba(255,255,255,.1)'; g.lineWidth = 1; for (let x = Math.ceil(vx); x < vx + vw; x++) { g.beginPath(); g.moveTo((x - vx) * s, 0); g.lineTo((x - vx) * s, H); g.stroke(); } for (let y = Math.ceil(vy); y < vy + vh; y++) { g.beginPath(); g.moveTo(0, (y - vy) * s); g.lineTo(W, (y - vy) * s); g.stroke(); }
+  drawTrail(g, un, P, k, clamp(s * .15, 5, 13));
+  const said = new Set(); g.font = '600 12px Rubik, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (let i = un.length - 1; i >= 0; i--) { const p = un[i], c = Math.floor(p.x) + ',' + Math.floor(p.y); if (p.day == null || said.has(c)) continue; said.add(c); const [x, y] = P(Math.floor(p.x) + .5, Math.floor(p.y) + .5), t = L10N.tr(`Year ${Math.floor(p.day / 360) + 1}`), w = g.measureText(t).width / 2 + 6, q = un[i - 1] || un[i + 1], yy = y + s * (q && q.y > p.y + .1 ? -.34 : .34); g.fillStyle = 'rgba(20,18,30,.8)'; g.beginPath(); g.roundRect(x - w, yy - 9, w * 2, 18, 9); g.fill(); g.fillStyle = '#ffe9b0'; g.fillText(t, x, yy + 1); } }
+// the world map while playing: the arrows over it, and beside it the journey from close by and the lands around
+function planetTrail(g, cw, ch) { const b = R && R.band; if (b && b.trail && b.trail.length > 1) drawTrail(g, b.trail, (x, y) => [x * cw, y * ch], 1, clamp(cw * .2, 4, 9)); }
+function journeyInfo() { const b = R.band, T = b && b.trail, n = T ? new Set(T.map(p => p.ci)).size : 1, E = b && !b.gone ? landExits(R, planet) : [];
+  let h = T && T.length > 1 ? `<h3>The journey of your people</h3><canvas id="pjour" class="pjour"></canvas><p class="note">${n} lands in ${dur(R.day)}. Each yellow arrow is a walk from one land into the next.</p>` : '';
+  if (E.length && !b.trek) h += `<h3>The lands around</h3><p class="note">Where the land goes on, your people can walk over its edge into the next one.</p><div class="plands">${E.map(e => e.ci == null ? '' : `<button data-xs="${e.side}" ${e.why ? 'disabled' : ''}><b>${landShort(planet.cells[e.ci])}</b><small>${e.why ? 'no way through from here' : (landKept(planet, e.ci) ? ['they lived there'] : landTurn(planet.cells[e.ci])).join(', ')}</small></button>`).join('')}</div>`; return h; }
+function journeyWire() { const H = document.querySelector('#planet h2'), p = document.querySelector('#planet .lead'); if (H.dataset.on !== '1') { H.dataset.on = '1'; H.textContent = 'The world your people walk'; p.textContent = 'The orange square is the land they live in now. Yellow arrows show the way they came.'; } const c = $('pjour'); if (c) requestAnimationFrame(() => { if (c.isConnected && R.band.trail) journeyMap(c, R.band.trail, 1); }); $('pinfo').querySelectorAll('[data-xs]').forEach(x => x.onclick = () => { $('planet').classList.remove('on'); const s = +x.dataset.xs; askBeyond(s); if (ui.beyond) centerOn(ui.beyond.i); }); }
+if (window.__game) Object.assign(window.__game, { askBeyond, beyondGo, landWatch, landExits: () => landExits(R, planet), journeyMap, exitHits: () => ui.exitHits }); // for tests
 // ------------------------------------------------------------- what comes along: the packing screen, and the things left at old camps
 // Everybody stands there with their load. Below, two heaps: what comes along and what stays here. A tap moves a thing to the
 // other heap. Weights are shown as the people feel them (full arms, a full basket); the numbers are in the Observatory.
@@ -32227,7 +32582,7 @@ function jobNow(b, k) { // who does this job now, on what, or why nothing happen
   return ppl.slice(0, 5).map(p => nameOf(R, p)).join(', ') + (ppl.length > 5 ? ` and ${ppl.length - 5} more` : ''); }
 function wishNow(b, k, why, slow) { // one short line: who is on it, how far, or what stands in the way
   const want = b.wish[k] || 0, on = b.people.filter(p => p.role === 'gather' && p.fetch === k).map(p => nameOf(R, p)); if (!want) return 'not asked for'; if ((b.items[k] || 0) >= want) return 'enough at camp'; if (why) return why;
-  const d = matNear(R, b.camp, k, 14)[1], far = d < 3 ? 'close by' : d < 8 ? 'a short walk away' : 'a long walk away'; return `${on.length ? `${on.join(', ')} on it, ${far}` : `${far}, waiting for free hands`}${slow ? ' · ' + slow : ''}`; }
+  const d = matNear(R, b.camp, k, 14)[1], far = d < 3 ? 'close by' : d < 8 ? 'a short walk away' : 'a long walk away'; return `${on.length ? `${on.join(', ')} on it, ${far}` : `${far}, waiting for free hands`}${((b.sup && b.sup.first) || {})[k] > (b.items[k] || 0) ? ' · fetched first, something waits for it' : ''}${slow ? ' · ' + slow : ''}`; }
 function refreshPeople() {
   const b = R.band; refreshHerd(); refreshTribes(); if (!$('bNow')) return; const n = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), nd = b.needs || needsOf(R, b);
   const nb = (ic, l, v) => `<div class="nd"><span>${gi(ic)} <em>${l}</em></span><div class="bar"><i style="width:${fmt(Math.min(1, v) * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div></div>`;
@@ -32338,7 +32693,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopI
 const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
-const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_falls', '_bt', '_btk', 'img']);
+const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', '_bt', '_btk', 'img']);
 // a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
 function sgCopy(o, seen = new Map()) {
   if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;
@@ -32366,7 +32721,7 @@ function sgPic() { try { const c = document.createElement('canvas'), W = c.width
 function sgPack() { const r = map.getBoundingClientRect(), F = R._fog;
   return { v: SG.v, build: BUILD, game: GAME, R: sgCopy(R), planet: sgCopy(planet), dice: R.rnd.state(), fog: F && F.band === R.band ? F.explored : null,
     ui: { cam: [cam.x + r.width / 2, cam.y + r.height / 2, cam.z], acc: ui.acc % 1, path: ui.path, mv: ui.mvBand === R.band ? ui.mv : -1, seenMeet: ui.seenMeet, duskSeen: ui.duskSeen, duskAuto: !!ui.duskAuto, dusk: $('dusk').classList.contains('on') ? ui.duskN : 0 } }; }
-const sgPlaying = () => !!(R && R.band && !R.band.gone && GAME);
+const sgPlaying = () => !!(!ui.crossing && R && R.band && !R.band.gone && GAME);
 function sgKeep(kind, name) {
   const key = kind === 'auto' ? 'auto:' + GAME.id : name.key || 'own:' + mfNewId(), meta = { key, kind, game: GAME.id, name: kind === 'auto' ? '' : name.text, at: Date.now(), day: R.day, people: R.band.people.length, region: regionName(), build: BUILD, pic: sgPic() }, data = sgPack();
   return sgTx('readwrite', (m, d) => { d.put(data, key); m.put(meta); if (m.transaction.commit) m.transaction.commit(); /* at once, because the page may be closing */ }).then(() => { SG.last = performance.now(); return meta; }); }
@@ -32386,10 +32741,11 @@ async function sgLoad(key) {
   if (D.v > SG.v) { toastIntro('This game was saved by a newer version. Reload the page to get that version.'); return false; }
   const was = planet;
   try {
-    const r = D.R; bonesOld(r); const G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD;
+    const r = D.R; bonesOld(r); const G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD, had0 = G.base.R.slice();
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
       const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
+    if (newer) for (const k in D.planet.lands || {}) { const L = D.planet.lands[k]; if (L.left && !L.left.had) L.left.had = [...had0]; }
     planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); wkOld(r, r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;

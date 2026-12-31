@@ -64,6 +64,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
     if (t === b.camp && wfOpen(R, b)) add('Lay stones around the fire', () => toast(wfStones(R, b) || 'Stones lie around the fire now. Sparks stay inside.'), (b.items.pebble || 0) < 6 ? 'needs 6 river stones' : '');
     if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
     if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
+    { const x = t % R.S, y = (t / R.S) | 0, d = [y, R.S - 1 - x, R.S - 1 - y, x], s = d.indexOf(Math.min(...d)); if (d[s] < 4 && !b.trek) { const E = landExit(R, planet, s, t); if (!E.why) add('Walk on into the next land', () => askBeyond(s, t)); } }
     if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing', true); // the river is in the way: say what it takes
     trMenu(b, t, add);
@@ -103,7 +104,7 @@ function drawSelOf(g, p, one) {
 }
 // ---- the face, drawn from what we know of them
 function drawFace(cv, p) {
-  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, R.seed);
+  const b = villB(); if (!b) return; const n = cv.width, g = cv.getContext('2d'), k = b.people.indexOf(p), L = personLook(b, p, Math.max(0, k)), h = q => hash2(p.id, 400 + q, folkSeed(R));
   const old = p.age >= 50, grey = p.age >= 55 ? '#bdb5a8' : p.age >= 45 ? shadeRGB(hexRGB(L.hair), 1.6) : L.hair, child = p.age < 12, man = p.sex === 'm';
   g.setTransform(n / 100, 0, 0, n / 100, 0, 0); g.clearRect(0, 0, 100, 100);
   g.fillStyle = '#3a2d21'; g.beginPath(); g.arc(50, 50, 50, 0, 7); g.fill(); g.fillStyle = '#57452f'; g.beginPath(); g.arc(50, 50, 46, 0, 7); g.fill();

@@ -68,7 +68,7 @@ aside{background:var(--panel);border-left:1px solid var(--line);display:flex;fle
 table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px;border-bottom:1px solid var(--line);text-align:left}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .note{font-size:13px;color:var(--mute)}
 /* planet */
-.planet{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18263a,#070b10 75%);display:none;z-index:20;padding:24px;overflow:auto}
+.planet{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 40%,#18263a,#070b10 75%);display:none;z-index:45;padding:24px;overflow:auto}
 .planet.on{display:block}
 .pgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:24px;max-width:1280px;margin:0 auto;align-items:start}
 .pgrid h2{font-size:clamp(32px,4vw,48px);color:var(--fire)}
@@ -190,6 +190,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .dusk{position:absolute;left:50%;top:70px;transform:translateX(-50%);background:rgba(20,18,30,.94);border:1px solid var(--fire);border-radius:14px;padding:12px 16px;display:none;z-index:12;max-width:460px;font-size:15px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.dusk.on{display:block}.dusk .acts{margin:10px 0 6px}
 .hintb{margin-top:10px}.hintb p{margin:6px 0 0;color:#e8d8a8}
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
+.xland{position:fixed;inset:0;z-index:80;background:rgba(12,10,20,.93);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto}.xland.on{display:flex}.xland>div{width:min(640px,100%);text-align:center}.xland h2{color:var(--fire);margin:0 0 10px}.xland canvas{width:100%;height:min(46vh,360px);border-radius:14px;border:1px solid var(--fire);display:block}.xland p{font-size:17px;margin:14px 0}.xland button{min-height:44px;padding:8px 22px;font-size:16px}.pjour{width:100%;height:210px;border-radius:12px;display:block;margin:6px 0}.plands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.plands button{text-align:left;padding:8px 10px}.plands small{display:block;color:var(--mute)}
 .roam{position:absolute;left:10px;top:58px;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:14px;padding:10px 14px;display:none;z-index:5;width:270px;box-sizing:border-box;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.roam.on{display:block}.roam .note{margin:4px 0}.mvt{font-size:13px;margin:4px 0}.mvt td,.mvt th{padding:2px 5px 2px 0;border:0}.mvt th{color:var(--mute);font-weight:500}.mvt .gi{width:18px;height:18px;vertical-align:middle}.mvt .up{color:var(--good)}.mvt .dn{color:#f0a090}.yrw{display:block;width:100%;max-width:340px;margin:4px auto}.wild{display:flex;gap:10px;align-items:center;margin:6px 0}.wild .gi{width:34px;height:34px;flex:none}.wild b,.wild small{display:block}.wild small{color:var(--mute)}.hearth{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0}.hearth small{flex-basis:100%;color:var(--mute)}.hearth span{display:flex;align-items:center;gap:6px}.hearth .gi{width:30px;height:30px}.plrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.plrow b{display:block}.plrow small{color:var(--mute);display:block}.plq{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.plq div{text-align:center;background:rgba(255,255,255,.04);border-radius:8px;padding:4px 2px;font-size:12px;color:var(--mute)}.plq div.now{outline:1px solid var(--fire)}.plq i{display:block;height:26px;font-style:normal}.plq i canvas{margin:0 auto;display:block}.plq em{font-style:normal;letter-spacing:1px;color:var(--fire)}.roam .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .pkleft{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0;font-size:13px;color:var(--fire)}.pkleft span{flex-basis:100%}
 .pkbox{max-width:980px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px}.pkbox .mftop{display:flex;justify-content:space-between;align-items:center}.pkbox h2{margin:0}#packBody{overflow:auto;min-height:0;flex:1}.pkbar{height:8px;background:#0c110e;border-radius:4px;overflow:hidden;margin:6px 0}.pkbar i{display:block;height:100%}
@@ -441,6 +442,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <p class="inQ" style="font-size:14px">Both groups already know what every ape knows: hitting things with a stone and digging with a stick.</p>
   </div></div>
 </div>
+<div class="xland" id="xland" role="dialog" aria-modal="true" aria-labelledby="xlT"><div><h2 id="xlT"></h2><canvas id="xlMap"></canvas><p id="xlN"></p><button class="primary" id="xlGo"></button></div></div>
 <div class="planet on" id="planet">
   <div class="pgrid">
     <div>
