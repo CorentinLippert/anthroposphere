@@ -7014,5 +7014,9 @@
 "needs {}": "il faut {}",
 "The building still needs {}.": "Il manque encore pour la construction : {}.",
 "fetched first, something waits for it": "ramassé en premier, on l'attend",
-"{} found {} to the {}. The gatherers will fetch it.": "{} a trouvé ceci : {}, direction {}. Les ramasseurs iront le chercher."
+"{} found {} to the {}. The gatherers will fetch it.": "{} a trouvé ceci : {}, direction {}. Les ramasseurs iront le chercher.",
+"Stone maul": "Masse en pierre",
+"Stone mauls": "Masses en pierre",
+"Make stone mauls": "Faire des masses en pierre",
+"make stone mauls": "faire des masses en pierre"
 }
