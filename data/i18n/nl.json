@@ -7119,5 +7119,9 @@
 "needs {}": "nodig: {}",
 "The building still needs {}.": "Voor het gebouw is nog nodig: {}.",
 "fetched first, something waits for it": "wordt eerst gehaald, er wordt op gewacht",
-"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen."
+"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen.",
+"Stone maul": "Stenen moker",
+"Stone mauls": "Stenen mokers",
+"Make stone mauls": "Stenen mokers maken",
+"make stone mauls": "stenen mokers maken"
 }

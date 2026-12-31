@@ -534,7 +534,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '0eb3d617bd52';
+const BUILD = '1e7b57b33b65';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7656,7 +7656,11 @@ const I18N = {"fr":{
 "needs {}": "il faut {}",
 "The building still needs {}.": "Il manque encore pour la construction : {}.",
 "fetched first, something waits for it": "ramassé en premier, on l'attend",
-"{} found {} to the {}. The gatherers will fetch it.": "{} a trouvé ceci : {}, direction {}. Les ramasseurs iront le chercher."
+"{} found {} to the {}. The gatherers will fetch it.": "{} a trouvé ceci : {}, direction {}. Les ramasseurs iront le chercher.",
+"Stone maul": "Masse en pierre",
+"Stone mauls": "Masses en pierre",
+"Make stone mauls": "Faire des masses en pierre",
+"make stone mauls": "faire des masses en pierre"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -14779,7 +14783,11 @@ const I18N = {"fr":{
 "needs {}": "nodig: {}",
 "The building still needs {}.": "Voor het gebouw is nog nodig: {}.",
 "fetched first, something waits for it": "wordt eerst gehaald, er wordt op gewacht",
-"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen."
+"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen.",
+"Stone maul": "Stenen moker",
+"Stone mauls": "Stenen mokers",
+"Make stone mauls": "Stenen mokers maken",
+"make stone mauls": "stenen mokers maken"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -21528,7 +21536,8 @@ function tqFibre(p) { const M = TQ_MAT[p.mat] || {}; if (p.mat === 'cord') retur
 function tqBeat(r, q, f, cp) { const M = TQ_MAT[q.mat] || {}; if (!M.plant) return false; q.beaten = 1; r.res = r.res || 'beat'; r.ev.push({ f, k: 'shave', on: q.id, x: cp ? cp[0] : null, y: cp ? cp[1] : null }); return true; }
 const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
-function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; } } // flat: worked out before a stone had to stand on its point, and still works
+function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
+  if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; } } // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
@@ -21581,6 +21590,7 @@ function tqShape(p) {
     if (tqAxe(p)) return [[-1, 0], [-.93, -.42], [-.7, -.76], [-.36, -.96], [0, -.94], [.4, -.7], [.75, -.38], [1.04, 0], [.75, .38], [.4, .7], [0, .94], [-.36, .96], [-.7, .76], [-.93, .42]].map(([x, y], i) => [x * rx, y * ry * (1 + (hash2(seed, i, 3) - .5) * .08)]); // round in the hand, running out to a point
     return ell(rx, ry, 16, m === 'flint' ? .14 : .06); }
   if (m === 'stick' || m === 'pole') { const L = Math.min(220, p.len * 145) / 2, r = m === 'pole' ? 4.5 : 3.5, pt = p.point || 0;
+    if (p.split > .05 && !p.grip) { const D = tqCleft(p), o = 1 + 5 * p.split, s = p.splitS || 1, V = [[L - D, -r], [L, -r - o], [L + 1, -r - o + 2.4], [L - D + 3, 0], [L + 1, r + o - 2.4], [L, r + o], [L - D, r]], E = pt > .1 && s < 0 ? [[-L + 24 * pt, r], [-L - 4, 0], [-L + 24 * pt, -r]] : [[-L, r], [-L, -r]]; return V.concat(E).map(([x, y]) => [x * s, y * s]); } // two halves that stand apart
     return pt > .1 ? [[-L, -r], [L - 24 * pt, -r], [L + 4, 0], [L - 24 * pt, r], [-L, r]] : [[-L, -r], [L, -r], [L, r], [-L, r]]; }
   if (m === 'root') { const s = [1, .75, .55, .4][p.smash || 0]; return ell(37 / s * .9 + 3, 6.5 * s, 12, .05); }
   if (m === 'fungus' && p.powder) return [[-26, 12], [-16, 5], [-4, 2], [8, 3], [18, 6], [26, 12]];
@@ -21608,6 +21618,14 @@ function tqShape(p) {
   if (m === 'tool' && p.parts) { const pts = []; for (const q of p.parts) for (const v of tqRot(tqShape(q), q.a || 0, q.dx || 0, q.dy || 0)) pts.push(v); return tqHull(pts); }
   return ell(12, 10, 10, .1);
 }
+// ---- wood split at its end, and what is set in the split
+const tqCleft = p => 12 + 32 * p.split; // how far the split runs down the wood
+const TQ_OPEN = .3; // from here on it takes a stone
+const tqWedge = p => p.mat === 'tool' ? Math.max(0, ...(p.parts || []).filter(q => (TQ_MAT[q.mat] || {}).stone).map(q => q.edge || 0)) : (TQ_MAT[p.mat] || {}).stone && p.edge > .15 ? p.edge : 0; // an edge that goes into the grain
+const tqSits = (p, W) => W.split >= TQ_OPEN && tqStoneM(p) && p.shape !== 'flake' && p.mass >= .12 && (!(p.edge > .15) || tqAxe(p) || W.split >= .6);
+const tqSeat = (W, x, y, a) => tqRot([[(W.splitS || 1) * (tqHalf(W) - 9), 0]], a || 0, x, y)[0]; // the middle of a stone that sits in the split
+// which end of the wood is pushed or struck along its grain: 1, -1, or 0 when it is hit from the side
+function tqEndHit(W, x, y, a, cp, dir) { const u = tqRot([[cp[0] - x, cp[1] - y]], -a, 0, 0)[0][0], s = Math.sign(u) || 1, l = Math.hypot(dir[0], dir[1]) || 1; return Math.abs(u) > tqHalf(W) - 9 && -s * (dir[0] * Math.cos(a) + dir[1] * Math.sin(a)) / l > .65 ? s : 0; }
 const tqHalf = p => Math.min(220, p.len * 145) / 2; // half the length of a long piece of wood, as it lies in the scene
 const tqEnds = o => tqRot([[-tqHalf(o.p), 0], [tqHalf(o.p), 0]], o.a || 0, o.x, o.y);
 // where two straight pieces cross: how far along each (0 .. 1), or null
@@ -21698,7 +21716,7 @@ const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => t
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
-function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
+function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
@@ -21738,10 +21756,19 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
       for (let n = 1; to && n < 4 && meets(B.mv) !== to; n++) { const w = (1 - sk) * (place === 'stone' ? .55 : 1) / (n + 1), a = (dice() - .5) * .5 * w, z = 1 + (dice() - .5) * .45 * w; B.mv = { dx: (B.raw.dx * Math.cos(a) - B.raw.dy * Math.sin(a)) * z, dy: (B.raw.dx * Math.sin(a) + B.raw.dy * Math.cos(a)) * z }; } }
     // presses first bring the thing against whatever lies in that direction
     for (const B of solid) if (B.pr) { B.tip = tqOnPoint(B.p, B.a, B.pr); B.drill = tqDrills(B.p, B.a, B.pr); const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L; for (let k = 0; k < 220; k++) { const P = tqRot(B.shape, B.a, B.x + ux, B.y + uy); if (touching(B, P)) break; B.x += ux; B.y += uy; } B.P = Math.min(3, L / 30); }
+    // an edge pushed into the end of a stick follows the grain and splits it; a stone pushed there sits down in the split
+    const isWood = p => !!(TQ_MAT[p.mat] || {}).wood;
+    const cleave = (W, s, amt, f, cp) => { const w = W.p; if (w.splitS && w.splitS !== s) w.split = 0; w.splitS = s; w.split = +clamp((w.split || 0) + amt, 0, 1).toFixed(3); r.res = 'cleft'; r.ev.push({ f, k: 'cleft', on: w.id }, { f, k: 'shave', x: cp[0], y: cp[1] }); };
+    const seat = (S, W, f) => { [S.x, S.y] = tqSeat(W.p, W.x, W.y, W.a); S.stop = true; r.res = 'set'; r.ev.push({ f, k: 'made', x: S.x, y: S.y }); };
+    const oldEnd = t.oldEnd && (!t.councilV || tqAccepted(t));
+    for (const B of solid) if (B.pr && B.o.pr && !isWood(B.p) && !oldEnd) { const d = [B.pr.dx, B.pr.dy], L = Math.hypot(...d) || 1, P = tqRot(B.shape, B.a, B.x + d[0] / L * 1.5, B.y + d[1] / L * 1.5), T = touching(B, P), W = T && T.O.B; if (!W || !isWood(W.p)) continue;
+      const cp = tqContactPt(P, T.O.P), s = tqEndHit(W.p, W.x, W.y, W.a, cp, d), e = tqWedge(B.p); if (!s) continue;
+      if (W.p.splitS === s && tqSits(B.p, W.p)) { seat(B, W, 1); continue; }
+      if (e) { const amt = (.25 + .75 * e) * B.P * Math.min(1.5, .6 + (B.mv ? Math.hypot(B.mv.dx, B.mv.dy) : 0) / 80) * [1, 1.6, 2.4][(st.dur || 1) - 1] * .9 * steady; B.wedge = [-s * Math.cos(W.a) * amt * 24 / TQ_N, -s * Math.sin(W.a) * amt * 24 / TQ_N]; cleave(W, s, amt, TQ_N / 2, cp); } }
     const snap = () => r.frames.push(bodies.map(B => [B.x, B.y, B.a]));
     snap();
     for (let f = 1; f <= TQ_N; f++) {
-      for (const B of solid) { if (B.stop || B.fixed) continue; if (B.fly) { shootStep(B, f); continue; } if (B.fall) { fallStep(B, f); continue; }
+      for (const B of solid) { if (B.stop || B.fixed) continue; if (B.fly) { shootStep(B, f); continue; } if (B.fall) { fallStep(B, f); continue; } if (B.wedge) { B.x += B.wedge[0]; B.y += B.wedge[1]; continue; }
         if (B.pr) { // held down: turning and moving slide against whatever it is pressed on
           const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L, da = B.tn ? B.tn * 6.283 / TQ_N : 0, sw = B.sc ? tqSwing(f / TQ_N * B.sc.n) - tqSwing((f - 1) / TQ_N * B.sc.n) : 0, dx = (B.mv ? B.mv.dx / TQ_N : 0) + (sw && B.sc.dx * sw), dy = (B.mv ? B.mv.dy / TQ_N : 0) + (sw && B.sc.dy * sw);
           if (!B.drill) B.a += da; B.x += dx; B.y += dy; // a stick turned between the palms spins on its own length: it stays upright
@@ -21776,12 +21803,18 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
           if (was < 1 && C.p.heat >= 1) { C.p.ember = 1; r.ev.push({ f: L0.f, k: 'ember', on: C.p.id }); } }
         r.res = r.res || (S > .5 ? 'sparks' : 'fewSparks'); return; }
       if (!O.B) { if (MA.stone && E > 8) { const z = { lp: tqRot([[cp[0] - B.x, cp[1] - B.y]], -B.a, 0, 0)[0] }; brk(A, B, z, E * (O.mat === 'slab' ? 1 : .6), .5, f, cp, [-dir[0], -dir[1]], 1); } else r.res = r.res || 'tock'; return; }
+      { const n = [1, 4, 8][(st.dur || 1) - 1], bite = (e, k) => (.25 + .75 * e) * k * n * (.7 + .3 * steady), back = [-dir[0], -dir[1]]; // blows on the end of a stick, along its grain
+        for (const [S, W, d] of [[B, O.B, dir], [O.B, B, back]]) { if (!isWood(W.p) || isWood(S.p)) continue; const s = tqEndHit(W.p, W.x, W.y, W.a, cp, d), e = tqWedge(S.p); if (!s) continue;
+          if (W.p.splitS === s && tqSits(S.p, W.p)) { seat(S, W, f); return; } if (e) { cleave(W, s, bite(e, .16 + .07 * E), f, cp); return; } }
+        // a stone or a club that strikes an edge set on the end of a stick drives it in
+        const e = tqWedge(T); if (e && T.mat !== 'tool' && T.mass < .3 && (MA.stone || MA.wood) && E > .3) for (const W of solid) { if (W === B || W === O.B || !isWood(W.p)) continue; const P = tqRot(O.B.shape, O.B.a, O.B.x + dir[0] * 7, O.B.y + dir[1] * 7), Q = polyOf(W); if (!tqSAT(P, Q)) continue;
+          const at = tqContactPt(P, Q), s = tqEndHit(W.p, W.x, W.y, W.a, at, dir); if (!s) continue; const amt = bite(e, .38 + .06 * E); cleave(W, s, amt, f, at); O.B.x -= s * Math.cos(W.a) * Math.min(1, amt) * 18; O.B.y -= s * Math.sin(W.a) * Math.min(1, amt) * 18; return; } }
       if (MA.stone && E > .8 && tqBeat(r, T, f, cp)) return;
       if (tqSoft(T) && MA.stone && E > .8) { tqCrumble(r, T, f, cp); return; }
       if (T.mat === 'root') { if (E > 1.5) { T.smash = Math.min(3, (T.smash || 0) + (E > 12 ? 2 : 1)); T.shape = 'smashed'; r.res = 'smash'; r.ev.push({ f, k: 'smash', x: cp[0], y: cp[1] }); } return; }
       if ((T.kind === 'drum' || T.mat === 'basket' || T.mat === 'bone' && E < 3) && (MA.wood || A.mat === 'bone')) { beat(f, cp); return; }
       if (MT.wood) { const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0], half = Math.min(220, T.len * 145) / 2, need = T.mat === 'pole' ? 30 : 8;
-        if (Math.abs(lp[0]) < half * .7 && E > need) { const fr = (lp[0] + half) / (2 * half), h = Object.assign({}, T, { id: 'o:' + i, refs: tqRefs(T), len: T.len * (1 - fr), mass: T.mass * (1 - fr), shape: 'snapped', point: 0 }); T.len *= fr; T.mass *= fr; T.shape = 'snapped';
+        if (Math.abs(lp[0]) < half * .7 && E > need) { const fr = (lp[0] + half) / (2 * half), h = Object.assign({}, T, { id: 'o:' + i, refs: tqRefs(T), len: T.len * (1 - fr), mass: T.mass * (1 - fr), shape: 'snapped', point: 0 }); if (T.split) { if (T.splitS > 0) T.split = T.splitS = 0; else h.split = h.splitS = 0; } T.len *= fr; T.mass *= fr; T.shape = 'snapped';
           born[h.id] = h; r.born.push({ p: h, x: cp[0] + 40, y: cp[1], a: O.B.a }); O.B.x -= (1 - fr) * half; r.res = 'snap'; r.ev.push({ f, k: 'snap', x: cp[0], y: cp[1] }); } else if (MA.wood || A.mat === 'bone') beat(f, cp); else r.res = r.res || 'bounce'; return; }
       if (!MT.stone) { r.res = r.res || 'squash'; return; }
       if (T.src && T.src.startsWith('f:')) { r.reveal = T.src.slice(2); r.res = 'crumble'; r.ev.push({ f, k: 'grit', x: cp[0], y: cp[1] }); return; }
@@ -21953,6 +21986,8 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
           r.res = 'fishtrap'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign('fishtrap'); continue; }
         if (!binder) { loose('noTie'); continue; }
         let things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed); if (things.some(C => tqAxe(C.p)) && things.some(C => (TQ_MAT[C.p.mat] || {}).wood)) things = things.filter(C => C.p.shape !== 'flake'); // the flakes that lie about are not tied in with an axe head
+        const cleft = things.filter(C => isWood(C.p) && C.p.split >= TQ_OPEN).map(W => { const q = tqSeat(W.p, W.x, W.y, W.a), S = things.filter(C => tqSits(C.p, W.p)).sort((x, y) => Math.hypot(x.x - q[0], x.y - q[1]) - Math.hypot(y.x - q[0], y.y - q[1]))[0]; return S && Math.hypot(S.x - q[0], S.y - q[1]) < 60 ? { W, S, q } : null; }).find(Boolean);
+        if (cleft) { things = [cleft.S].concat(things.filter(C => C !== cleft.S && !tqStoneM(C.p))); [cleft.S.x, cleft.S.y] = cleft.q; } // the stone goes into the split, and the wood is tied shut on it
         if (things.length === 1 && tqTip(things[0].p) > .15 && things[0].p.mass < .12) { const stem = inHull(C => C.p.mat === 'reed' && C !== binder)[0]; if (stem) things.unshift(stem); } // a light tip sits well on a light stem
         // a frame that was tied before gets something to lay the load on: a mat or a hide, or sticks across
         const bare = things.find(C => C.p.kind === 'travois' && !C.p.over), on = bare && things.filter(C => C !== bare); if (bare && on.every(C => (TQ_MAT[C.p.mat] || {}).wood)) { const sheet = sheetB(binder) ? binder : inHull(C => C !== binder && (TQ_MAT[C.p.mat] || {}).sheet)[0];
@@ -21963,9 +21998,9 @@ function tqSim(b, t, ctx) { if (!b.tipRule) tqInit(b);
         const passes = Math.max(tqReversals(pts, 0), tqReversals(pts, 1)); // over and under again: two passes are one turn, also when the turns are spread along the poles
         const bm = binder.p, bs = bm.mat === 'cord' ? (bm.strength || .4) : (TQ_MAT[bm.mat].fibre || .4) * (TQ_MAT[bm.mat].tough || .5) * 1.4, wetB = bm.wet > .3 && (bm.mat === 'sinew' || bm.mat === 'hide') ? 1.3 : 1; // wet sinew and rawhide shrink as they dry: the tightest bindings
         const glue = live().some(C => C.p.molten && things.some(D => tqSAT(polyOf(C), polyOf(D)))) ? .25 : 0, pitch = live().find(C => C.p.mat === 'tar' && (tqSAT(polyOf(C), hull) || things.some(D => tqSAT(polyOf(C), polyOf(D)))));
-        const bind = clamp(bs * wetB * clamp(Math.max(L / per / 3, passes / 10), .3, 1) * steady + glue + (pitch ? Math.min(.4, .12 + .35 * pitch.p.amt) : 0), .05, 1), [cx, cy] = centre(things);
+        const bind = clamp(bs * wetB * clamp(Math.max(L / per / 3, passes / 10), .3, 1) * steady + glue + (pitch ? Math.min(.4, .12 + .35 * pitch.p.amt) : 0) + (cleft ? .15 + .15 * cleft.W.p.split : 0), .05, 1), [cx, cy] = centre(things);
         const two = rails(things), sheet = two && (sheetB(binder) ? binder : inHull(C => C !== binder && (TQ_MAT[C.p.mat] || {}).sheet)[0]); if (two && (sheet || two.across.length || two.lay.k !== 'side')) { dragged(two, sheet && sheet !== binder ? [sheet, binder] : [binder], sheet && sheet.p.mat, bm.mat, bind, f); sign('lash'); continue; }
-        const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }));
+        const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }, cleft && C === cleft.S ? { set: 1 } : cleft && C === cleft.W ? { grip: 1 } : {}));
         const reed = parts.find(q => q.mat === 'reed'), tip = reed && parts.length === 2 && parts.find(q => q !== reed && tqTip(q) > .15 && q.mass < .12); if (tip) { const ux = Math.cos(reed.a), uy = Math.sin(reed.a), al = (tip.dx - reed.dx) * ux + (tip.dy - reed.dy) * uy; tip.dx = Math.round(reed.dx + al * ux); tip.dy = Math.round(reed.dy + al * uy); tip.a = reed.a + (al < 0 ? Math.PI : 0); } // set in the split end, in line with the stem
         const all = things.concat([binder], pitch ? [pitch] : []); for (const C of all) goneB(C, f);
         born1({ src: 'tool', mat: 'tool', parts, bind, glue: pitch ? 2 : glue > 0 ? 1 : 0, binder: bm.mat, refs: [].concat(...all.map(C => tqRefs(C.p))), mass: things.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
@@ -22087,7 +22122,7 @@ function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 
   if (p.kind) return { travois: 'Dragged frame', fishtrap: 'Fish trap', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool' && tqShot(p)) return p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow';
-  if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; if (tqAxed(p) && g.chop >= 15) return 'Hafted axe'; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
+  if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; if (tqAxed(p) && g.chop >= 15) return 'Hafted axe'; if (top && top[0] === 'pound' && (p.parts || []).some(q => q.set)) return 'Stone maul'; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
   if ((p.mat === 'stick' || p.mat === 'pole') && p.hardened >= .3 && p.point >= .3) return p.mat === 'pole' ? 'Fire-hardened spear' : 'Fire-hardened point';
   if (p.shape === 'flake') return p.thin > .7 ? `Thin ${S.toLowerCase()} flake` : `${S} flake`; if (tqAxe(p)) return 'Hand axe'; if (p.shape === 'core') return p.mat === 'cobble' ? 'Cobble chopper' : 'Flint core';
   if (p.shape === 'half' || p.shape === 'chunk') return `Sharp ${S.toLowerCase()} chunk`; if (p.shape === 'pointed') return p.mat === 'pole' ? 'Pointed pole' : 'Pointed stick'; if (p.hardened >= .3) return 'Hardened stick'; return S; }
@@ -22151,7 +22186,7 @@ function tqTry(R, b, t, pid) {
 const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
 const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')); // what sort of thing came out of a real try, however well it went
 const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
-const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat }, { ideal: true });
+const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd }, { ideal: true });
 // all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
 function tqOnTheWay(b, t) { const S = t.steps, end = tqRunOf(b, t, S), main = end.prods[end.prods.length - 1], out = new Map();
   for (let k = 1; k <= S.length; k++) for (const p of (k === S.length ? end : tqRunOf(b, t, S.slice(0, k))).prods) { const id = tqIdOf(tqLabelOf(p)); if ((main && (p.id === main.id || id === tqIdOf(tqLabelOf(main)))) || out.has(id)) continue; out.set(id, { id, p, k, end: end.prods.some(q => q.id === p.id) }); }
@@ -22163,7 +22198,7 @@ function tqJust(b, t, w) { const cl = x => JSON.parse(JSON.stringify(x)), want =
   for (let i = S.length - 1; i >= 0; i--) { for (let j = ((S[i] || {}).g || []).length - 1; j >= 0; j--) go(N => N[i].g.splice(j, 1)); for (let j = ((S[i] || {}).objs || []).length - 1; j >= 0; j--) go(N => N[i].objs.splice(j, 1)); }
   const L = tqRunOf(b, t, S), p = L.prods[L.prods.length - 1]; return !L.fire && p && tqIdOf(tqLabelOf(p)) === w.id ? S : null; }
 const tqHasWay = (b, t, id) => (b.techs || []).find(q => q !== t && q.who && q.name && tqIdOf(q.name) === id);
-function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
+function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
 // after a real try: did the thing itself come out, and what else was found on the way?
 function tqGot(R, b, t, out, p) { tqGoneOn(R, b, t); const W = tqOnTheWay(b, t), open = t.idea && SIGN_WAYS[t.idea] && !sgKnows(b, t.idea), who = nameOf(R, p), came = new Set(out.prods.map(tqSort));
   const main = !open && (out.fire || (!W.fire && !!W.main && came.has(tqSort(W.main)))), L = W.list.slice(); if (open && W.main && !W.fire) L.push({ id: tqIdOf(tqLabelOf(W.main)), p: W.main, k: t.steps.length, end: true }); // an idea that is not finished yet: what came out so far stands on its own
@@ -27997,6 +28032,7 @@ function drawIcon(g, k, s) {
     else if (find === 'malachite') { blob(g, 24 * u, 28 * u, 14 * u, 10 * u, '#2f7a52'); g.strokeStyle = '#6fcf9a'; g.lineWidth = 1.4 * u; for (const r of [4, 7, 10]) { g.beginPath(); g.ellipse(22 * u, 28 * u, r * u, r * .6 * u, .3, 0, 7); g.stroke(); } }
     else if (find === 'salt') { for (const [x, y] of [[18, 30], [28, 28], [24, 22], [32, 33]]) { g.fillStyle = col; g.beginPath(); g.moveTo(x * u, (y - 6) * u); g.lineTo((x + 5) * u, y * u); g.lineTo(x * u, (y + 5) * u); g.lineTo((x - 5) * u, y * u); g.fill(); } }
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
+  } else if (des && des.piece && (des.piece.parts || []).some(q => q.set)) { g.save(); g.translate(24 * u, 24 * u); tqHeadIcon(g, des.piece, 22 * u); g.restore();
   } else if (des && des.piece && (des.piece.kind || des.piece.shape === 'tube' || des.piece.shape === 'splinter' || des.piece.mat === 'tar' || des.piece.tar || (TQ_MAT[des.piece.mat] || {}).stone && des.piece.mat !== 'bone' && des.piece.shape !== 'whole' || tqAxed(des.piece) || tqShot(des.piece) && des.piece.mat === 'tool')) { g.save(); g.translate(24 * u, 25 * u); g.scale(.72 * u, .72 * u); const pc = des.piece, big = pc.shape === 'flake' ? 1.5 : tqAxed(pc) ? .55 : (TQ_MAT[pc.mat] || {}).stone && pc.mat !== 'bone' ? 1 : pc.kind === 'bow' || pc.kind === 'travois' ? 44 / Math.max(...tqShape(pc).map(q => q[0])) * .62 : pc.mat === 'tool' && !pc.kind ? .5 : pc.gm ? 44 / Math.max(gmBox(pc.gm).x * 2, gmBox(pc.gm).y1 - gmBox(pc.gm).y0) / GM_PX : 1; g.scale(big, big); tqBody(g, pc, pc.kind === 'bellows' ? -4 : 0, 0, pc.kind === 'bow' ? -1.2 : pc.kind ? 0 : -.5); g.restore();
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
@@ -29572,6 +29608,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'smash': g.fillStyle = '#e8d8b0'; g.beginPath(); g.ellipse(0, 4, 13, 4, 0, 0, 7); g.fill(); break;
     case 'juice': g.fillStyle = '#d8c070'; g.beginPath(); g.moveTo(0, -11); g.quadraticCurveTo(9, 2, 0, 9); g.quadraticCurveTo(-9, 2, 0, -11); g.fill(); break;
     case 'point': g.fillStyle = '#7b5a3a'; g.beginPath(); g.moveTo(-14, -3); g.lineTo(6, -3); g.lineTo(14, 0); g.lineTo(6, 3); g.lineTo(-14, 3); g.fill(); break;
+    case 'cleft': case 'set': g.save(); g.rotate(-.5); g.scale(.62, .62); if (res === 'set') tqBody(g, { mat: 'cobble', shape: 'whole', mass: .35, id: 'set' }, 11, 0, 1.57); tqBody(g, { mat: 'pole', len: .34, split: .55, splitS: 1, grip: res === 'set' ? 1 : 0, id: res }, -4, 0, 0); g.restore(); break;
     case 'snap': tqDrawPiece(g, { shape: 'snapped' }, 0, 0, .5); break;
     case 'smoke': case 'warm': g.strokeStyle = res === 'smoke' ? '#bcb8ae' : '#d06a40'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(0, 10); g.bezierCurveTo(-8, 2, 8, -2, 0, -12); g.stroke(); break;
     case 'bruise': g.fillStyle = '#9a9488'; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(2, -1, 3, 0, 7); g.fill(); break;
@@ -29670,7 +29707,9 @@ function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); 
       else for (const sc of p.scars || []) { const [qx, qy] = tqRot([sc], a, x, y)[0]; g.fillStyle = sk[1]; g.beginPath(); g.ellipse(qx, qy, 8, 6, 0, 0, 7); g.fill(); }
       if (p.shape === 'half' || p.shape === 'chunk') { g.fillStyle = sk[1]; const q = tqRot([[-2, -40], [3, -40], [3, 40], [-2, 40]], a, x, y); g.beginPath(); q.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.fill(); } g.restore(); }
     if (p.edge > .2) { g.strokeStyle = `rgba(255,255,255,${.25 + .5 * p.edge})`; g.lineWidth = 1.2; path(); g.stroke(); } }
-  else if (M.wood) { g.fillStyle = m === 'pole' ? '#8a6a42' : '#7b5a3a'; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); const e = tqRot([[-Math.min(220, p.len * 145) / 2, 0]], a, x, y)[0]; g.fillStyle = '#d8b884'; g.beginPath(); g.ellipse(e[0], e[1], 1.5, m === 'pole' ? 4.5 : 3.5, a, 0, 7); g.fill();
+  else if (M.wood) { g.fillStyle = m === 'pole' ? '#8a6a42' : '#7b5a3a'; path(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 1; g.stroke(); const e = tqRot([[-Math.min(220, p.len * 145) / 2, 0]], a, x, y)[0], open = p.split > .05; if (!(open && p.splitS < 0)) { g.fillStyle = '#d8b884'; g.beginPath(); g.ellipse(e[0], e[1], 1.5, m === 'pole' ? 4.5 : 3.5, a, 0, 7); g.fill(); }
+    if (open) { const L = tqHalf(p), D = tqCleft(p), s = p.splitS || 1, at = (u, v) => tqRot([[u * s, v * s]], a, x, y)[0], line = pts => { g.beginPath(); pts.forEach((q, k) => k ? g.lineTo(...at(...q)) : g.moveTo(...at(...q))); g.stroke(); }; g.lineCap = 'round'; // the pale fresh wood inside
+      if (p.grip) { g.strokeStyle = 'rgba(30,18,8,.6)'; g.lineWidth = 1.2; line([[L, 0], [L - D, 0]]); } else { const o = 1 + 5 * p.split, r = m === 'pole' ? 4.5 : 3.5; g.strokeStyle = '#e2c591'; g.lineWidth = 1.5; line([[L, -r - o + 2.6], [L - D + 3, 0], [L, r + o - 2.6]]); } }
     if (p.tie) { const h = Math.min(220, p.len * 145) / 2 * .93, at = (u, v) => tqRot([[u, v]], a, x, y)[0], q0 = at(p.tie.s * h, 0), q1 = at(p.tie.s * h * (p.slack ? -1 : .1), p.slack ? 0 : 26), qm = at(p.slack ? 0 : p.tie.s * h * .7, 30); g.strokeStyle = p.tie.mat === 'sinew' ? '#efe2c4' : '#d0b07a'; g.lineWidth = 1.8; g.lineCap = 'round'; g.beginPath(); g.moveTo(...q0); g.quadraticCurveTo(...qm, ...q1); g.stroke(); // the string that is tied there, hanging
       for (const e of p.slack ? [1, -1] : [p.tie.s]) for (const d of [-3, 0, 3]) { const u = at(e * h + d, -5), v = at(e * h + d, 5); g.beginPath(); g.moveTo(...u); g.lineTo(...v); g.stroke(); } }
     if (p.notch) { const n = tqRot([[p.notchAt * Math.min(220, p.len * 145) / 2, -3.5]], a, x, y)[0]; g.fillStyle = '#2a1c10'; g.beginPath(); g.moveTo(n[0] - 4, n[1]); g.lineTo(n[0], n[1] + 3 * p.notch + 1); g.lineTo(n[0] + 4, n[1]); g.fill(); } }
@@ -29683,7 +29722,10 @@ function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); 
   else if (m === 'water') { // a liquid: see-through, with a moving surface, drawn over what lies in it
     tqPoolDraw(g, p, { x, y, top: y - 5, bot: y + 6, x0: x - 62, x1: x + 62, hole: null }); }
   else if (m === 'tool' && p.parts) { for (const q of p.parts) { const [qx, qy] = tqRot([[q.dx || 0, q.dy || 0]], a, x, y)[0]; tqBody(g, Object.assign({}, q, { flame: 0, heat: 0 }), qx, qy, (q.a || 0) + a); }
-    if ((TQ_MAT[p.binder] || {}).sheet && p.binder !== 'net') { const v = p.parts.map(q => q.dy || 0), h0 = Math.min(...v) - 6, h1 = Math.max(...v) + 6; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = TQ_COL[p.binder] || '#a89050'; g.beginPath(); g.roundRect(-26, h0, 52, h1 - h0, 3); g.fill(); g.strokeStyle = 'rgba(40,26,12,.5)'; g.lineWidth = 1; g.stroke(); g.clip(); for (let k = -26; k < 30; k += p.binder === 'mat' ? 5 : 17) { g.beginPath(); g.moveTo(k, h0); g.lineTo(k + 4, h1); g.stroke(); } g.restore(); } // a whole mat or hide wound round them
+    const hd = p.parts.find(q => q.set), wd = hd && p.parts.find(q => q.grip); if (hd && wd && !((TQ_MAT[p.binder] || {}).sheet && p.binder !== 'net')) { // the split is tied shut right under the stone, and once across it
+      const wa = wd.a || 0, s = wd.splitS || 1, S = tqRot(tqShape(hd), (hd.a || 0) - wa, 0, 0).map(q => q[0] * s), in0 = -Math.min(...S), at = (u, v) => { const q = tqRot([[(tqHalf(wd) - 9 + u) * s, v]], wa, wd.dx || 0, wd.dy || 0)[0]; return tqRot([q], a, x, y)[0]; }, bar = (q0, q1, w, c) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...q0); g.lineTo(...q1); g.stroke(); }, col = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineCap = 'round';
+      const w = wd.mat === 'pole' ? 6.5 : 5.5; for (const [q0, q1] of [[at(-7, -w - 2), at(7, w + 2)], [at(-7, w + 2), at(7, -w - 2)]].concat([0, 3.2, 6.4, 9.6].map(k => [at(-in0 - 2 - k - 1, -w), at(-in0 - 2 - k + 1, w)]))) { bar(q0, q1, 3.6, 'rgba(30,18,8,.5)'); bar(q0, q1, 2.2, col); } }
+    else if ((TQ_MAT[p.binder] || {}).sheet && p.binder !== 'net') { const v = p.parts.map(q => q.dy || 0), h0 = Math.min(...v) - 6, h1 = Math.max(...v) + 6; g.save(); g.translate(x, y); g.rotate(a); g.fillStyle = TQ_COL[p.binder] || '#a89050'; g.beginPath(); g.roundRect(-26, h0, 52, h1 - h0, 3); g.fill(); g.strokeStyle = 'rgba(40,26,12,.5)'; g.lineWidth = 1; g.stroke(); g.clip(); for (let k = -26; k < 30; k += p.binder === 'mat' ? 5 : 17) { g.beginPath(); g.moveTo(k, h0); g.lineTo(k + 4, h1); g.stroke(); } g.restore(); } // a whole mat or hide wound round them
     else { g.strokeStyle = p.binder === 'sinew' ? '#efe2c4' : p.binder === 'hide' ? '#8a6244' : '#c8a870'; g.lineWidth = 2.2; for (let k = -1; k <= 1; k++) { const q = tqRot([[k * 4 - 2, -7], [k * 4 + 2, 7]], a, x, y); g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.stroke(); } }
     if (p.glue) { g.fillStyle = p.glue === 2 ? 'rgba(20,14,10,.85)' : 'rgba(216,154,48,.6)'; g.beginPath(); g.arc(x, y, 5, 0, 7); g.fill(); } }
   else if (drape && drape.length > 1) { const th = Math.max(2.5, Math.min(...tqShape(p).map(q => Math.abs(q[1]))) * 2 || 4), col = TQ_COL[m] || '#a89050'; g.lineCap = g.lineJoin = 'round';
@@ -29817,12 +29859,17 @@ function tqPolysOf(t, i, r, skip, end) { const st = t.steps[i], pOf = ref => (en
 function tqStroke(g, gs, frac, pts0) { if (gs.k === 'shape') return vsStroke(g, gs, frac); if (gs.k === 'garment') return gmStroke(g, gs, frac); const pts = pts0 || gs.pts, n = Math.max(2, Math.ceil(pts.length * (frac == null ? 1 : frac))); if (pts.length < 2) return; g.save(); g.strokeStyle = TQ_GCOL[gs.k] || '#fff'; g.lineWidth = gs.k === 'dig' ? 3 : 2.2; g.lineCap = g.lineJoin = 'round'; if (frac == null) g.setLineDash([5, 4]);
   g.beginPath(); pts.slice(0, n).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); const c0 = g.strokeStyle, w0 = g.lineWidth; g.strokeStyle = 'rgba(16,20,18,.8)'; g.lineWidth = w0 + 2.5; g.stroke(); g.strokeStyle = c0; g.lineWidth = w0; g.stroke(); g.setLineDash([]); const e = pts[n - 1];
   if (frac != null) tqHand(g, e[0] + 2, e[1] - 12, .8, 'rgba(239,230,208,.9)'); else { g.save(); g.translate(pts[0][0], pts[0][1]); g.fillStyle = 'rgba(20,26,22,.7)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore(); tqModeIcon(g, gs.k, pts[0][0], pts[0][1], .42); } g.restore(); }
+// a small picture of a stone set in a long handle: close to the stone, with the first part of the handle. half: half the room there is
+function tqHeadIcon(g, p, half) { const h = p.parts && p.parts.find(q => q.set), w = h && p.parts.find(q => q.grip); if (!w) return false; const wa = (w.a || 0) + (w.splitS > 0 ? Math.PI : 0), a = 2.3 - wa, f = tqRot([[(h.dx || 0) + Math.cos(wa) * 26, (h.dy || 0) + Math.sin(wa) * 26]], a, 0, 0)[0];
+  g.save(); g.beginPath(); g.rect(-half, -half, half * 2, half * 2); g.clip(); g.scale(half / 56, half / 56); tqBody(g, p, -f[0], -f[1], a); g.restore(); return true; }
+// wood that holds a stone in its split is drawn once more, over the stone
+function tqGrips(g, L) { for (const [w, q] of L) { if (!(w.split >= TQ_OPEN) || w.flame) continue; const c = tqSeat(w, q[0], q[1], q[2]); if (L.some(([p, z]) => tqSits(p, w) && Math.hypot(z[0] - c[0], z[1] - c[1]) < 5)) tqBody(g, Object.assign({}, w, { grip: 1 }), q[0], q[1], q[2]); } }
 function tqPanel(cv, t, i, r, view) {
   const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cam = view && view.cam; if (cam) g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (TQ_PW / 2 - cam.x * cam.z), dpr * (TQ_PH / 2 - cam.y * cam.z)); // closer to what happens
   const frame = view && view.f != null ? r.frames[Math.min(view.f, r.frames.length - 1)] : null, after = view && view.after, late = frame && view.f > TQ_N + 2;
   tqBg(g, t.place, r ? (after || late ? r.holes : r.holes0) : []);
-  if (after && r) { const polys = tqPolysOf(t, i, r, null, true); const ws = []; for (const o of r.end) { const p = r.post[o.ref]; if (!p || o.gone || p.gone) continue; ws.push([p, [o.x, o.y, o.a]]); if (p.mat === 'water') continue; tqBody(g, p, o.x, o.y, o.a, tqDrape(o, p, tqPolysOf(t, i, r, o, true))); } tqWaters(g, t, r.holes, ws); }
+  if (after && r) { const polys = tqPolysOf(t, i, r, null, true); const ws = []; for (const o of r.end) { const p = r.post[o.ref]; if (!p || o.gone || p.gone) continue; ws.push([p, [o.x, o.y, o.a]]); if (p.mat === 'water') continue; tqBody(g, p, o.x, o.y, o.a, tqDrape(o, p, tqPolysOf(t, i, r, o, true))); } tqGrips(g, ws); tqWaters(g, t, r.holes, ws); }
   else { const pre = view && view.fresh ? {} : (r && r.pre) || {}; const there = [];
     st.objs.forEach((o, k) => { const at = r ? tqChangeAt(r, o.ref) : 99, p0 = (frame && view.f >= at ? r.post : pre)[o.ref] || tqFresh(o.ref, true, () => .5);
       if (frame && r && r.ev.some(e => e.k === 'gone' && e.on === o.ref && e.f <= view.f)) return; // twisted, woven, tied or burnt away by now
@@ -29832,7 +29879,7 @@ function tqPanel(cv, t, i, r, view) {
       if (frame && o.tn && tqDrills(p, o.a || 0, o.pr)) tqTwirlMarks(g, p, pos, view.f * o.tn);
       if (!frame) { const far = p.mat === 'air' ? 8 : Math.max(6, ...tqRot(tqShape(p), o.a || 0, 0, 0).map(q => o.pr ? -(q[0] * o.pr.dx + q[1] * o.pr.dy) / (Math.hypot(o.pr.dx, o.pr.dy) || 1) : -q[1])); if (view && view.hot === o.ref && o.ref !== 'air') { g.save(); g.strokeStyle = 'rgba(255,236,170,.9)'; g.lineWidth = 1.6; g.setLineDash([4, 3]); g.beginPath(); tqRot(tqShape(p), o.a || 0, o.x, o.y).forEach((q, j) => j ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke(); g.restore(); }
         if (o.hold && o.ref !== 'air' && !o.pr) tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.6)'); if (o.sc) tqScrapeMark(g, o.x, o.y - far - 10, o.sc, 'rgba(143,208,238,.75)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press', far); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn, 1); } } });
-    tqWaters(g, t, r ? (late ? r.holes : r.holes0) : [], there, frame ? r.ev.filter(e => e.k === 'splash' && view.f >= e.f).map(e => [e.x, e.s, view.f - e.f]) : null);
+    tqGrips(g, there); tqWaters(g, t, r ? (late ? r.holes : r.holes0) : [], there, frame ? r.ev.filter(e => e.k === 'splash' && view.f >= e.f).map(e => [e.x, e.s, view.f - e.f]) : null);
     for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N || ((gs.k === 'shape' || gs.k === 'garment') && view.f < TQ_N + 2)) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
     for (const nb of r.born) { const e = nb.e || nb.ef || r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; if (r.ev.some(x => x.k === 'gone' && x.on === nb.p.id && x.f <= view.f)) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - (nb.e ? 0 : Math.sin(q * Math.PI) * 30), nb.a * q); }
@@ -29885,6 +29932,7 @@ function tqPut(t, i, r, o) { if (o.ref === 'air' || tqMoves(o)) return; if (tqBa
   if (!(TQ_MAT[p0.mat] || {}).wood && p0.mat !== 'fire' && t.steps[i].objs.some(q => { const W = q !== o && tqPoolOf(t, i, r, q); return W && o.x > W.x0 && o.x < W.x1; })) { o.hold = null; return tqSettleIn(t, i, r, o); } // let go over water, it sinks to the bottom
   if (p0.mat === 'cobble' && t.steps[i].objs.some(q => q !== o && tqBase(q.ref) === 'fire' && Math.abs(q.x - o.x) < 34 && q.y > o.y && q.y - o.y < 90)) { o.hold = null; return tqSettleIn(t, i, r, o); } // a stone let go over the fire lies in it
   if (p0.mat === 'fire' || !(TQ_MAT[p0.mat] || {}).wood && r && (r.holes0 || []).some(h => Math.abs(h.x - o.x) < h.w / 2)) { o.hold = null; return tqSettleIn(t, i, r, o); } // let go over a hole, it falls in; a fire never hangs in the air
+  if (tqStoneM(p0)) for (const q of t.steps[i].objs) { const w = q !== o && q.ref !== 'air' && ((r && r.pre[q.ref]) || {}); if (!w || !w.split || !tqSits(p0, w)) continue; const c = tqSeat(w, q.x, q.y, q.a); if (Math.hypot(o.x - c[0], o.y - c[1]) < 22) { o.x = Math.round(c[0]); o.y = Math.round(c[1]); o.hold = q.hold = 1; return; } } // put into the split end of a stick, it stays there
   if (tqLaidOver(t, i, r, o)) { o.hold = 1; return; } const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
 function tqHand(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   g.moveTo(-6, 9); g.lineTo(-7, 0); for (let k = 0; k < 4; k++) { const fx = -6 + k * 4; g.lineTo(fx, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -2); } g.lineTo(9, 1); g.lineTo(11, -3); g.lineTo(7, 9); g.closePath(); g.stroke(); g.restore(); }
@@ -29981,7 +30029,7 @@ function renderTech() {
   const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const seen = tqSeen(t); const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + ((m.draft || m.idea) && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
-    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); { const z = p.kind === 'travois' ? 20 / Math.max(...tqShape(p).map(q => q[0])) : .5; g.scale(z, z); } tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); g.restore(); } else { const lr = tqAllSeenBefore(sn, m.steps.length) && o.log.filter(r => r.sg.length || r.rub).pop(); if (lr) tqResIcon(g, lr.res, 22, 22, 1.3); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); } }
+    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); if (!tqHeadIcon(g, p, 20)) { { const z = p.kind === 'travois' ? 20 / Math.max(...tqShape(p).map(q => q[0])) : .5; g.scale(z, z); } tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); } g.restore(); } else { const lr = tqAllSeenBefore(sn, m.steps.length) && o.log.filter(r => r.sg.length || r.rub).pop(); if (lr) tqResIcon(g, lr.res, 22, 22, 1.3); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); } }
     const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.idea ? `An unfinished idea of ${m.seenBy}` : m.seenBy ? `${m.seenBy} saw this happen at work` : m.from === 'file' ? 'From another game: nobody here has done it yet' : 'Not done yet';
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
@@ -30052,7 +30100,7 @@ function renderTech() {
   const here = new Set(((t.steps[Q.sel] || {}).objs || []).map(o => o.ref)), one = new Set(), lie = outs.filter(p => { if (p.shape !== 'flake') return true; if (here.has(p.id)) return false; const s = p.id.split('.')[0]; if (one.has(s)) return false; one.add(s); return true; }); // of many flakes from one picture the next free one is enough
   for (const k of lie.map(p => p.id).concat(tqShelf(b, t))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'arm') { g.translate(21, 21); g.scale(.3, .42); tqBody(g, { mat: 'arm', id: 'arm', shape: 'whole', mass: 99 }, 0, 0, 0); el.appendChild(c); el.title = 'somebody who is hurt holds out an arm'; }
-    else if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); el.appendChild(c);
+    else if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); if (!tqHeadIcon(g, p, 19)) { g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); } el.appendChild(c);
       el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : k === 'fire' ? 'the camp fire: put things in it or hold them over it' : k === 'water' ? 'water: things put in it soak' : `made in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k.startsWith('o:')) el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
     else { const n = tqHave(b, k), left = k === 'fire' || k === 'water' ? n : n - tqUsed(t, k); el.appendChild(iconCanvas(k, 42)); if (left >= 1) el.insertAdjacentHTML('beforeend', `<b>${left}</b>`); el.title = itemName(k); }
     makeDraggable(el, k); tqTouchDrag(el, k); el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } if (!tqCanAdd(b, t, k)) return; const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
@@ -30077,7 +30125,7 @@ function renderTech() {
   $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { $('tqRest').scrollTop = 0; /* what came of it */ if ((out.found || []).length) toast(out.found.join(' ')); }); };
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
-  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); { const z = pr.kind === 'travois' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); prod.appendChild(c);
+  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); if (!tqHeadIcon(g, pr, 24)) { { const z = pr.kind === 'travois' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); } prod.appendChild(c);
     const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['haul', 'carry'], ['trap', 'fishtrap'], ['feed', 'fatBoil'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow'], ['launch', 'bend'], ['shot', 'arrow'], ['sew', 'needle'], ['wear', 'clothes'], ['keep', 'keep'], ['serve', 'serve']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     if (!tqAccepted(t)) prod.appendChild(tqCouncilBtn(t)); else {
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="they make it when it is needed; ask for a number if you always want some at hand">${Math.floor(tqHas(b, t))} · ${tqKeepWord(t)}</output><button data-k="1" title="more">+</button>`;
