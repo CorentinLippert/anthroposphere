@@ -10,7 +10,8 @@ const THING_ROOM = { stick: 160, log: 32, pole: 24, grass: 60, food: 40 }; // ho
 const thingUse = (b, k) => { const c = b.designs[k] && (b.designs[k].props || {}).caps || {}, t = Object.keys(c).sort((x, y) => c[y] - c[x])[0]; return t && c[t] > 0 ? t : ''; }; // what a made thing is best at
 function thingItems(b, f) { const u = f.slice(2); return Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1 && thingUse(b, k) === u); }
 const foodPortions = b => { let f = 0; for (const k in b.food) { let c = b.food[k]; for (const r in b.haul || {}) c -= b.haul[r].it['food:' + k] || 0; f += Math.max(0, c); } return f / (FOOD_PER_DAY * TICKS_PER_DAY); };
-function thingN(b, f) { return f === 'food' ? foodPortions(b) : f.startsWith('f:') ? (b.finds[f.slice(2)] || {}).n || 0 : f.startsWith('u:') ? thingItems(b, f).reduce((n, k) => n + b.items[k], 0) : heapOf(b, f); }
+const madeN = b => Math.max(0, Object.keys(b.designs).reduce((n, k) => n + Math.floor(b.items[k] || 0), 0) - keptSpots(b).reduce((n, p) => n + (p.f.startsWith('u:') ? p.n : 0), 0)); // the things they made, less what lies in a building
+function thingN(b, f) { return f === 'made' ? madeN(b) : f === 'food' ? foodPortions(b) : f.startsWith('f:') ? (b.finds[f.slice(2)] || {}).n || 0 : f.startsWith('u:') ? thingItems(b, f).reduce((n, k) => n + b.items[k], 0) : heapOf(b, f); }
 const thingOk = f => typeof f === 'string' && (f === 'food' || (f.startsWith('f:') ? Object.prototype.hasOwnProperty.call(FINDS, f.slice(2)) : f.startsWith('u:') ? Object.prototype.hasOwnProperty.call(CAPS, f.slice(2)) : Object.prototype.hasOwnProperty.call(RAW, f)));
 // everything the band knows and could put somewhere: seen once is enough, as with covers
 function thingList(b) { const L = ['food'].concat(Object.keys(RAW).filter(k => matFound(b, k)), Object.keys(b.finds || {}).filter(k => FINDS[k]).map(k => 'f:' + k)), u = new Set(); for (const k in b.designs) if ((b.items[k] || 0) >= 1) { const c = thingUse(b, k); if (c) u.add('u:' + c); } return L.concat([...u]); }
@@ -18,7 +19,7 @@ function thingList(b) { const L = ['food'].concat(Object.keys(RAW).filter(k => m
 function thingKind(f) {
   if (f === 'food' || f === 'seeds' || f === 'f:salt') return 'food'; if (f === 'f:ochre') return 'rite';
   if (f.startsWith('f:')) return FINDS[f.slice(2)].C > 0 ? 'heal' : 'stone';
-  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' ? 'jar' : ['pierce', 'throw', 'launch', 'net'].includes(u) ? 'weapon' : 'tool'; }
+  if (f.startsWith('u:')) { const u = f.slice(2); return u === 'music' ? 'music' : u === 'contain' || u === 'keep' || u === 'serve' ? 'jar' : ['pierce', 'throw', 'launch', 'shot', 'net'].includes(u) ? 'weapon' : u === 'wear' ? 'hide' : 'tool'; }
   const M = RAW[f]; return f === 'sinew' || M.cls === 'hide' ? 'hide' : M.cls === 'bone' ? 'bone' : M.cls === 'clay' ? 'clay' : M.cls === 'stone' || M.cls === 'metal' ? 'stone' : M.cls === 'wood' || M.cls === 'charcoal' ? 'wood' : M.cls === 'resin' ? 'tool' : 'plant'; }
 // what a building can be: its word, and which work goes better there
 const ROLES = {
@@ -39,7 +40,7 @@ const roleTop = o => Object.keys(o).sort((a, c) => o[c] - o[a])[0] || 'house';
 const planRole = fits => roleTop(rolesOf(fits, () => 1)); // what a plan will be, once its things are there
 // ---- the stock, spread over the spots kept for it in the buildings at camp
 function keptSpots(b) { const by = {}, out = [];
-  for (const s of b.shelters || []) if (s.here && !s.isNew && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
+  for (const s of b.shelters || []) if (s.here && !s.isNew && !s.strip && s.fits) for (const x of s.fits) if (!fitOf(x.f)) (by[x.f] = by[x.f] || []).push({ s, x, f: x.f });
   let jars = null; for (const f in by) { const L = by[f]; let n = Math.max(0, thingN(b, f)); jars = jars || Object.keys(by).filter(k => thingKind(k) === 'jar' && thingN(b, k) >= 1).flatMap(k => by[k]);
     for (const p of L) p.room = (THING_ROOM[f] || (f.startsWith('u:') ? 12 : 40)) * (jars.some(j => j !== p && j.s === p.s && beside(j.x, p.x)) ? 2 : 1);
     L.sort((p, q) => p.room - q.room).forEach((p, i) => { p.n = Math.min(p.room, n / (L.length - i)); n -= p.n; out.push(p); }); }
@@ -69,4 +70,4 @@ const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', f
 // evenings among instruments, ochre and bones, or healing plants train those who take part
 function shopEvening(R, b) { if (typeof workXp !== 'function') return; const K = keptSpots(b), on = r => b.shelters.some(s => shopRoles(b, s, K)[r] > 0);
   if (on('music')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (on('spirit')) workXp(R, b, 'spirit', 1, .6); if (on('heal')) workXp(R, b, 'heal', 1, .4); }
-function hasFit(b, f) { return (b.shelters || []).some(s => s.here && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
+function hasFit(b, f) { return (b.shelters || []).some(s => s.here && !s.strip && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }

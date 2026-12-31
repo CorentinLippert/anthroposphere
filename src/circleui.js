@@ -76,7 +76,7 @@ function cxFlame(g, x, y, h, t) { g.save(); g.globalCompositeOperation = 'lighte
   g.restore(); }
 // ---- the people, baked from small 3D models (bakedpeople.js, tools/bake-people)
 function cxFigure(p, L) { if (typeof initVillager === 'function') initVillager(R, R.band, p); const fem = p.sex === 'f' ? 1 : 0, old = p.age >= 55 ? 1 : 0, c = BAKED_FOLK.types.map((_, k) => k).filter(k => BAKED_FOLK.types[k].fem === fem && BAKED_FOLK.types[k].old === old);
-  return { k: c[Math.floor(hash2(p.id, 27, 5) * c.length)], fur: L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size: p.age < 15 ? .86 : 1 }; }
+  return { k: c[Math.floor(hash2(p.id, 27, 5) * c.length)], fur: L.wear === 'sewn' || L.wear === 'cloak' || L.wear === 'raw' ? 1 : 0, size: p.age < 15 ? .86 : 1 }; }
 const CX_SHEETS = BAKED_FOLK.types.map(() => ({}));
 function cxSheet(k, lit) { const c = CX_SHEETS[k]; if (!c.im) { c.im = new Image(); c.im.onload = () => { c.ok = 1; const m = $('cMini'); if (m && R && R.band) drawCircleScene(m, R.band); }; c.im.src = BAKED_FOLK.types[k].u; }
   if (!c.ok) return null; if (lit) return c.im;
@@ -111,6 +111,7 @@ function drawCircleScene(cv, b) {
 function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return iconCanvas(T.k, s, T.kind === 'find');
   const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); const u = s / 40;
   if (T.kind === 'shelter' && typeof shThumb === 'function') { shThumb(cv, T.d, s); return cv; }
+  if (T.kind === 'idea') return idIcon(T.k, s);
   if (T.kind === 'carry') { drawCarryWay(g, T.x.w, u); return cv; }
   if (T.kind === 'keep') return keepIcon(T.x.w, s); if (T.kind === 'tribe') return tribeFace(T.o, s); if (T.kind === 'herd') return herdWayIcon(R.band, T.x.w, s); if (T.kind === 'round') return roundIcon(T.x, s);
   if (T.kind === 'method') { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(20 * u, 22 * u, 17 * u, 13 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#e8dcc0'; g.lineWidth = 1.6 * u; g.lineCap = 'round';
@@ -120,7 +121,7 @@ function cxTopicIcon(T, s) { if (T.kind === 'find' || T.kind === 'thing') return
 // ---- the whole screen
 function renderCircle() {
   if (!R || !$('lab').classList.contains('on')) return; const b = R.band, S = cxState(), tk = cTalk(b), T = cxTopicObj(R, b), topics = cTopics(R, b);
-  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round');
+  const all = tk ? tk.shown >= tk.beats.length : false, open = tk && !tk.done, judged = T && (T.kind === 'method' || T.kind === 'worry' || T.kind === 'idea' || T.kind === 'shelter' || T.kind === 'plan' || T.kind === 'carry' || T.kind === 'keep' || T.kind === 'herd' || T.kind === 'tribe' || T.kind === 'round');
   $('lTries').innerHTML = (b.tries || 0) > 0 ? `<b>${b.tries}</b> of ${b.triesMax || b.tries} topics left tonight${b.fire.lit ? '' : ' (a fire keeps them talking longer)'}` : `The council is over for tonight. Next council ${meetWhen(R, b)}.`;
   $('cxSub').textContent = b.fire.lit ? 'Night falls. The band sits around the fire and talks over what the day brought.' : 'Night falls. The band sits close together by the cold hearth and talks over what the day brought.';
   $('cxMoons').innerHTML = Array.from({ length: Math.min(8, b.triesMax || 0) }, (_, i) => `<i class="${i < (b.tries || 0) ? 'on' : ''}"></i>`).join('');
@@ -166,8 +167,8 @@ function renderCircle() {
   $('cxHelp').classList.toggle('topic', !!tt); $('cxHelp').textContent = tk && !tk.done ? tt && tt[0].toUpperCase() + tt.slice(1) : (b.tries || 0) > 0 ? (topics.length ? 'Pick something laid by the fire below to raise it. Each person speaks in turn, and the labels show who agrees.' : 'Nothing new lies by the fire tonight. Pick something from the basket to wonder what else it could be good for.') : `The fire burns low. They have talked well and will sleep on it. The next council is ${meetWhen(R, b)}.`;
   // laid by the fire
   const tl = $('cxTopics'); tl.innerHTML = topics.length ? '' : '<p class="note" style="margin:0">Nothing yet. Methods worked out at the bench, things foragers bring back, and hardships people keep talking about come here.</p>';
-  for (const x of topics) { const bt = document.createElement('button'); bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (b.tries || 0) > 0 && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
-    bt.disabled = x.kind !== 'find' && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : 'Raise it: costs one topic';
+  for (const x of topics) { const bt = document.createElement('button'), free = x.kind === 'find' || x.kind === 'idea'; bt.className = 'cxtopic' + (tk && tk.id === x.id ? ' on' : '') + (x.kind !== 'find' && (free || (b.tries || 0) > 0) && !open ? ' ask' : ''); bt.appendChild(cxTopicIcon(x, 36)); bt.insertAdjacentHTML('beforeend', `<small>${esc(x.sub)}</small><span>${esc(x.title[0].toUpperCase() + x.title.slice(1))}</span>`);
+    bt.disabled = !free && (b.tries || 0) <= 0 && !(tk && tk.id === x.id); bt.title = bt.disabled ? 'No topics left tonight' : x.kind === 'idea' ? 'Listen: costs no topic' : 'Raise it: costs one topic';
     bt.onclick = () => { const r = cRaise(R, b, x); if (!r.ok) return toast(r.text); S.T = x; S.wh = false; renderCircle(); refreshTalk(true); }; tl.appendChild(bt); }
   // one press for all of it, there only while it would settle something
   $('cxAll').hidden = (b.tries || 0) <= 0 || !topics.some(x => cYes[x.kind] && (x.kind === 'shelter' || (A => A.yes * 2 >= A.n)(cAgree(R, b, x))));
@@ -216,6 +217,9 @@ function renderCircle() {
   else if (T && T.kind === 'round') { const need = Math.ceil(A.n / 2), w = T.x.kind === 'winter';
     add(w ? 'Spend the winter there' : 'Go back there', w ? 'They gather food and firewood for the cold months. In spring you will see whether it was enough.' : 'They get ready. When it is time they wait for your word to set off.', () => { const r = cDecideRound(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add('Not this time', w ? 'You decide day by day, also in the cold.' : 'You can still find the place in the Notebook.', () => { cDecideRound(R, b, T, 'aside'); after(); }); }
+  else if (T && T.kind === 'idea') { const old = idTech(b, T.k);
+    add('Work on it at the bench', old ? 'The sketch lies there. Add what is missing, in your own way.' : `${T.who} scratches it on the bench as far as it goes. You add what is missing, in your own way.`, () => { idToBench(b, T.k); tk.done = 'bench'; });
+    add('Not now', T.r.w ? 'They keep thinking about it, and may bring it back later.' : 'The sketch waits at the bench. You can go on with it any time.', () => { if (T.r.w) idAside(R, b, T); else { idOpen(R, b, T.k); tk.done = 'aside'; } renderCircle(); refreshTalk(true); }); }
   else if (T && T.kind === 'worry') {
     add('We will look for a way', `${T.who} feels heard. An open question makes the band think harder at each gathering.`, () => { cDecideWorry(R, b, T, 'look'); after(); });
     add('Bear it for now', 'They stop talking about it. Spirits sink a little.', () => { cDecideWorry(R, b, T, 'bear'); after(); }); }
@@ -240,5 +244,6 @@ function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') 
   if (T.kind === 'keep' || T.kind === 'herd') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';
   if (T.kind === 'tribe') return v === 'yes' ? 'Agreed. They set off.' : 'Set aside.';
   if (T.kind === 'round') return v === 'yes' ? 'Agreed. The place is marked in the Notebook.' : 'Not this time.';
+  if (T.kind === 'idea') return v === 'bench' ? 'The sketch lies on the bench.' : 'Another time, then.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests

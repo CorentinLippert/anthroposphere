@@ -41,7 +41,7 @@ function shIcon(g, k, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s); g.l
 function shIconCv(k, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); shIcon(g, k, s / 2, s / 2, s / 28); return cv; }
 // ------------------------------------------------------------------ the whole screen
 function renderShelter() {
-  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); const J = shJudge(d, b.caps); S.J = J;
+  const b = R.band, d = shCur(), S = ui.sh; if (!d) return; if (d.ext && d.base) fitSync(b, d); if (['draft', 'new'].includes(shState(d))) { const was = JSON.parse(JSON.stringify(d.parts)); if (shLean(d, b.caps)) shCarry(shParted(was, d.parts, b.caps), d.cov, d.base && d.base.cov); } const J = shJudge(d, b.caps); S.J = J;
   // designs
   const list = $('shList'); list.innerHTML = '';
   for (const x of shDesigns(b).filter(x => shState(x) !== 'aside' || x.id === d.id)) { const bt = document.createElement('button'); bt.className = 'tqm' + (x.id === d.id ? ' on' : ''); const cv = document.createElement('canvas'); shThumb(cv, x, 44); bt.appendChild(cv);
@@ -54,7 +54,7 @@ function renderShelter() {
     x.insertAdjacentHTML('beforeend', `<small>${SH_WORD[m]}</small>`); x.title = { pole: 'a pole, post or beam: tap the ground for a post, drag from point to point for the rest', log: 'a log: longer and heavier', hoop: 'a bent sapling: drag from one end to the other', move: 'move a joint and all that ends there', tie: 'lash a joint', cover: 'cover a side (pick the material below); again adds a layer', fit: 'put something inside (pick it below): what is inside decides what the place is for', erase: 'take a part or a layer away' }[m];
     const noTie = m === 'tie' && !supTieKnown(b); if (noTie) x.classList.add('unk');
     x.onclick = () => { if (noTie) return toast('They know nothing yet that ties: cord, sinew or bark. Without lashing a frame stands, but it sways.'); S.mode = m; renderShelter(); }; tl.appendChild(x); }
-  const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.insertAdjacentHTML('beforeend', '<small>Undo</small>'); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => { const h = d.hist.pop(); if (h) { d.hist.push(h); svUndo(d); } renderShelter(); }; tl.appendChild(un);
+  const un = document.createElement('button'); un.appendChild(shIconCv('undo', 30)); un.insertAdjacentHTML('beforeend', '<small>Undo</small>'); un.title = 'undo'; un.disabled = !(d.hist && d.hist.length); un.onclick = () => shUndo(d); tl.appendChild(un);
   // covers on the shelf
   const sh = $('shShelf'); sh.innerHTML = '';
   if (S.mode === 'fit') for (const f of thingList(b).concat(Object.keys(FITS), madeList(b, 'fit').filter(fitOf))) { const n = fitOf(f) ? 0 : thingN(b, f), bt = document.createElement('button'); bt.className = 'tqi shm' + (S.fit === f ? ' on' : ''); bt.appendChild(fitIconCv(f, 40)); if (n >= 1) bt.insertAdjacentHTML('beforeend', `<b>${fmt(Math.floor(n))}</b>`);
@@ -68,7 +68,7 @@ function renderShelter() {
   const base = d.ext && sbById(b, d.ext), add = base && sbSteps(base, d, b.caps, null), { need, work } = add ? { need: sbNeed(add), work: add.reduce((a, t) => a + t.w, 0) } : shCost(d, b.caps), miss = add ? sbLack(b, add) : shMissing(b, d), nd = $('shNeed'); nd.innerHTML = '';
   for (const k in need) { const it = k === 'tie' ? (shTieItem(b) || 'sinew') : k, n = k === 'tie' && !add ? Math.ceil(need.tie / 3) : need[k], el = document.createElement('span'); el.className = 'shn' + (miss[k] ? ' miss' : ''); el.appendChild(iconCanvas(it, 26)); el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = `${itemName(it)}: ${n} needed, ${fmt(b.items[it] || 0)} held`; nd.appendChild(el); }
   if (work > 0) nd.insertAdjacentHTML('beforeend', `<span class="shn" title="person-days of work">✋<b>${fmt(work)}</b></span>`);
-  const how = $('shHow'), wants = Object.assign({}, need); if (wants.tie && !add) wants.tie = Math.ceil(wants.tie / 3); how.innerHTML = supHtml(b, supLines(R, b, wants)); { const g = how.querySelector('.supb'); if (g) g.onclick = () => { closeShelter(); openTech(null, workPlace(R, b)); }; }
+  const how = $('shHow'), wants = Object.assign({}, need); if (wants.tie && !add) wants.tie = Math.ceil(wants.tie / 3); how.innerHTML = supHtml(b, supLines(R, b, wants)); if (d.parts.some(p => p.k === 'hoop' && !(d.base && d.base.parts.includes(p.id)))) { const sp = archWood(R, b); if (sp) { const el = document.createElement('div'); el.className = 'note'; el.style.color = archFlex(sp) < ARCH.snap ? '#f2a43a' : '#a8e08a'; el.append(shIconCv('hoop', 20), Object.assign(document.createElement('span'), { textContent: `Wood for the arches, ${archName(sp)}: ${archSays(sp)}` })); how.prepend(el); } } { const g = how.querySelector('.supb'); if (g) g.onclick = () => { closeShelter(); openTech(null, workPlace(R, b)); }; }
   // who, council, build
   const who = $('shWho'), st = shState(d); who.innerHTML = '';
   const nm = document.createElement('span'); nm.className = 'note'; nm.textContent = d.who ? `${d.who}` : ''; who.appendChild(nm);
@@ -77,16 +77,17 @@ function renderShelter() {
   const cb = document.createElement('button'); cb.className = 'tqcouncil ' + st; const cc = document.createElement('canvas'); cc.width = cc.height = 44; cc.style.width = cc.style.height = '22px'; if (typeof tqCouncilIcon === 'function') tqCouncilIcon(cc.getContext('2d'), 22, 22, 1.3, st === 'yes' ? 'yes' : st === 'new' ? 'new' : 'none'); cb.appendChild(cc);
   cb.title = st === 'yes' ? 'The council accepted it' : st === 'new' && d.ready ? 'Laid by the fire: it will be talked over at the next council' : st === 'better' ? 'The council asked for a better one: change it, then bring it again' : 'Bring it to the council';
   cb.disabled = !d.parts.length || (st === 'yes') || (d.ready && st === 'new'); cb.onclick = () => { if (J.stands && J.F.faces.length && J.rain < .5 && S.warned !== d.id) { S.warned = d.id; S.mode = 'cover'; renderShelter(); return toast('The rain still comes in, so nobody could sleep dry in it. Cover every side first, or press again to ask the council anyway.'); } d.ready = true; d.who = d.who || shMaker(b); toast(`${d.who} will bring it to the council tonight.`); renderShelter(); }; if (!d.ext) who.appendChild(cb);
-  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); 
+  const bb = document.createElement('button'); bb.className = 'primary'; bb.appendChild(shIconCv('build', 24)); if (d.ext && work > 0 && J.stands) bb.append(Object.assign(document.createElement('span'), { textContent: 'Build it' })); // on a building that stands, one press and they begin
   bb.title = st !== 'yes' ? 'The council has to accept it first' : d.ext ? 'Add this to the shelter that stands' : 'Choose where it goes'; bb.disabled = st !== 'yes' || (!!d.ext && !J.stands);
   bb.onclick = () => { if (!d.ext) { closeShelter(); startPlacing(d); return; } const m = shStartBuild(R, b, d); if (m) return toast(m); closeShelter(); toast('They start building.'); const s = sbById(b, d.ext); if (s) openShelterCard(s); };
   who.appendChild(bb);
-  svTabs(); drawShTop(); drawShJudge(J);
+  S.fire = null; fbPanel(d, J); svTabs(); drawShTop(); drawShJudge(J);
 }
 // a cover goes on the side under the finger, or the nearest one when it lands just beside
 function shCoverFace(f) { const d = shCur(), S = ui.sh, b = R.band; if (!f) return toast(shCurFaces().length ? 'Tap one of the sides.' : S.J.stands ? 'There is no side to cover yet: join two posts with a beam first.' : 'The red pieces fall. Give each end something to rest on: the ground, a post or another pole.');
-  if (!coverKnown(b, S.mat)) return toast(SH_COVER[S.mat] ? 'nobody has seen this yet' : 'the council has not accepted the way to do it yet'); const L = d.cov[f.key] || []; if (coverOf(S.mat).kind === 'net' && !L.length) return toast('A net keeps no rain out. Lay it over another cover, to hold it down in a storm.'); if (L.length >= SH_LAYERS) return toast('There are enough layers.'); shPush(d); shLay(d.cov[f.key] = L, S.mat, f.slope, shTight(L, f.slope) >= .999); if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
+  if (!coverKnown(b, S.mat)) return toast(SH_COVER[S.mat] ? 'nobody has seen this yet' : 'the council has not accepted the way to do it yet'); const L = d.cov[f.key] || []; if (coverOf(S.mat).kind === 'net' && !L.length) return toast('A net keeps no rain out. Lay it over another cover, to hold it down in a storm.'); if (L.length >= SH_LAYERS) return toast('There are enough layers.'); shPush(d); shLay(d.cov[f.key] = L, S.mat, f.slope, shTight(L, f.slope) >= .999); for (const g of shTwins(f)) { const M = d.cov[g.key] = d.cov[g.key] || []; if (M.length < SH_LAYERS && (M.length || coverOf(S.mat).kind !== 'net')) shLay(M, S.mat, g.slope, shTight(M, g.slope) >= .999); } if (!d.who) d.who = shMaker(b); clackSound && clackSound(); renderShelter(); }
 const shCurFaces = () => ui.sh.J.F.faces;
+const shTwins = f => { const m = /^h.*:a/.exec(f.key); return m ? shCurFaces().filter(g => g !== f && g.key.startsWith(m[0])) : []; }; // the side between half an arch and the pole beside it is one side to the player
 function shTexture(g, pts, m, n) { // marks that say what the cover is: fur, bark strips, thatch, reed, leaves
   g.save(); g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.clip(); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), c = (SH_COL[m] || SH_COL.stick)[1];
   g.strokeStyle = c; g.fillStyle = c; g.lineWidth = 1.2;
@@ -94,7 +95,7 @@ function shTexture(g, pts, m, n) { // marks that say what the cover is: fur, bar
     if (m === 'grass' || m === 'reed') { g.moveTo(x + j, y); g.lineTo(x + j + 1, y + 6); } else if (m === 'bark') { g.moveTo(x, y + j); g.lineTo(x + 6, y + j); } else if (m === 'hide') { g.moveTo(x + j, y); g.quadraticCurveTo(x + j + 2, y + 2, x + j, y + 4); } else { g.ellipse(x + j, y, 2.6, 1.4, j, 0, 7); g.fill(); continue; } g.stroke(); }
   g.restore(); }
 function shInPoly(pt, P) { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { if ((P[i][1] > pt[1]) !== (P[j][1] > pt[1]) && pt[0] < (P[j][0] - P[i][0]) * (pt[1] - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; } return c; }
-function shPush(d) { (d.hist = d.hist || []).push(JSON.stringify({ parts: d.parts, cov: d.cov, nid: d.nid, fits: d.fits || [] })); if (d.hist.length > 40) d.hist.shift(); }
+function shPush(d) { (d.hist = d.hist || []).push(JSON.stringify({ parts: d.parts, cov: d.cov, nid: d.nid, fits: d.fits || [] })); if (d.hist.length > 40) d.hist.shift(); SM.redo.delete(d); }
 // ------------------------------------------------------------------ small pictures, a person for scale, rain
 function shProj(W, H, rot) { const s = Math.min(W / 7, H / 3.6), c = Math.cos(rot), sn = Math.sin(rot), gy = H * .8;
   return (q) => { const x = q[0] * c - q[1] * sn, dpt = q[0] * sn + q[1] * c; return [W / 2 + x * s, gy - q[2] * s + dpt * s * .3, dpt]; }; }

@@ -12,7 +12,7 @@ const supTieKnown = b => !!shTieItem(b) || ['bark', 'sinew'].some(k => matFound(
 const SUP = { depth: 5, tries: 3, every: 3 }; // tries: how many a maker can make in a day
 // what only has to lie at hand, and is still there afterwards: the bone that makes the holes, the stone that beats the stems
 function supTools(s) { const used = new Set([].concat(...s.prods.map(p => tqRefs(p))).map(tqBase)); return Object.fromEntries(s.pieces.filter(p => { const k = tqBase(p.id || ''); return s.uses[k] && !used.has(k) && !p.flame && !p.ember && !p.burnt && !p.ash && p.mat !== 'root'; }).map(p => [tqBase(p.id), 1])); }
-function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, tools: supTools(s), prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p), cover: madeCover(p), fit: madeFit(p, tqKey(t, p), tqProdName(p)) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
+function supTech(b, t) { const sig = JSON.stringify(t.steps); if (!t._sup || t._sup.sig !== sig) { const s = tqSim(b, t, { ideal: true }), I = { sig, uses: s.uses, tools: supTools(s), prods: s.prods.map(p => ({ key: tqKey(t, p), cord: p.mat === 'cord' ? p.strength || .3 : 0, caps: Object.fromEntries(Object.entries(tqGood(p)).map(([c, v]) => [c, v * .7])), name: tqProdName(p), own: !!p.vs, fat: p.mat === 'fat', water: p.mat === 'basket' && tqTight(p), zones: p.gm ? gmFacts(p.gm).zones || 'T' : undefined, cover: madeCover(p), fit: madeFit(p, tqKey(t, p), tqProdName(p)) })) }; Object.defineProperty(t, '_sup', { value: I, enumerable: false, configurable: true, writable: true }); } return t._sup; }
 // every accepted way of making something that passes the test, and who can do it: bench methods and older designs alike
 function supWays(b, test) {
   const out = []; for (const t of b.techs || []) { if (!t.steps.length) continue; const I = supTech(b, t), pr = I.prods.find(test); if (pr) out.push({ t, key: pr.key, name: pr.name, uses: I.uses, tools: I.tools, per: I.prods.filter(test).length, ok: tqAccepted(t) }); }
@@ -26,7 +26,7 @@ const supRawCords = R => Object.keys(GATHER).filter(k => k === 'bark' || (RAW[k]
 function supCopy(P) { return { gather: Object.assign({}, P.gather), hunt: P.hunt, res: Object.assign({}, P.res), make: P.make.slice(), top: P.top }; }
 // n more of k, counted against what lies in the pile and is not spoken for yet. Returns how it comes, or why it cannot
 function supNeed(R, b, k, n, P, path) {
-  if (k === 'air' || k === 'water') return { how: 'have' }; if (k === 'fire') return b.fire.lit ? { how: 'have' } : { how: 'no', why: 'it takes a fire' };
+  if (k === 'air' || k === 'water') return { how: 'have' }; if (k === 'arm') return sgHurt(b).length ? { how: 'have' } : { how: 'no', why: 'nobody is hurt' }; if (k === 'fire') return b.fire.lit ? { how: 'have' } : { how: 'no', why: 'it takes a fire' };
   const short = Math.ceil(n - Math.max(0, supHeld(b, k) - (P.res[k] || 0)) - 1e-9); P.res[k] = (P.res[k] || 0) + n; if (short <= 0) return { how: 'have' };
   if (path.length > SUP.depth) return { how: 'no', why: 'it takes too many steps' };
   const make = test => { let why = null; for (const w of supWays(b, test)) { if (!w.ok) { why = why || { how: 'no', why: 'a way is known, but the council has not accepted it yet', name: w.name }; continue; }
@@ -55,14 +55,15 @@ function supKnow(R, b, k) { if (!RAW[k] || matState(b, k) >= 3) return; if (!mat
 function supPlan(R, b, wants) { const P = { gather: {}, res: {}, make: [], hunt: {}, top: {} }; for (const k of Object.keys(wants).sort((x, y) => (x === 'tie') - (y === 'tie'))) P.top[k] = supNeed(R, b, k, wants[k], P, []); return P; }
 // what is wanted right now: the shelter in hand, and what goes into the things the makers keep in stock
 function supWants(R, b) { const B = b.shBuild, s = B && sbById(b, B.uid); return s ? sbNeed(s.todo) : {}; }
-function supKept(R, b) { return (b.techs || []).filter(t => t.keep > 0 && tqAccepted(t) && tqHas(b, t) < t.keep); }
+function supKept(R, b) { return (b.techs || []).filter(t => tqAccepted(t)).map(t => ({ t, goal: tqGoal(R, b, t), has: tqHas(b, t) })).filter(x => x.has < x.goal).sort((x, y) => x.has / x.goal - y.has / y.goal); } // what is shortest first
 function supStep(R, b) {
   if (b.trek) { supWish(b, {}); supHunters(R, b, false); b.sup = null; return; } const tick = R.day % TICKS_PER_DAY; if (R.day % SUP.every && b.sup) { supWork(R, b, tick); return; }
   const wants = supWants(R, b); for (const k in wants) if (k !== 'tie') supKnow(R, b, k);
   const P = supPlan(R, b, wants), Q = { gather: {}, res: Object.assign({}, P.res), make: [], hunt: P.hunt, top: {} };
   for (const t of b.techs || []) if (t.want > R.day) { const I = supTech(b, t); for (const u in I.uses) if (matFound(b, u)) { supKnow(R, b, u); supNeed(R, b, u, I.uses[u], Q, [t.id]); } } // someone wants to try a method: what it takes is fetched
-  if (b.jobs.craft) for (const t of supKept(R, b)) { const I = supTech(b, t), n = t.keep - tqHas(b, t); for (const u in I.uses) supNeed(R, b, u, I.uses[u] * n, Q, [t.id]); } // the makers' own stock: only fetch what goes into it, they do the rest in the morning
-  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
+  for (const { t, goal, has } of supKept(R, b)) { const I = supTech(b, t), k = tqMain(b, t)[0]; if (supNeed(R, b, k, Math.max(0, (b.items[k] || 0) - (Q.res[k] || 0)) + goal - has, Q, []).how === 'no') for (const u in I.uses) supNeed(R, b, u, I.uses[u], Q, [k]); } // something is not to be had yet: the rest is brought already
+  const daily = {}; for (const m of Q.make) if (m.w.t) (daily[m.w.t.id] = daily[m.w.t.id] || { id: m.w.t.id, n: 0 }).n += m.n; else if (!b.queue.some(q => q.key === m.key)) b.queue.push({ key: m.key, repeat: m.n }); // done by the makers through the day (techStep)
+  const g = Object.assign({}, P.gather); for (const k in Q.gather) g[k] = Math.max(g[k] || 0, Q.gather[k]); supWish(b, g); supHunters(R, b, Object.keys(P.hunt).length > 0); b.sup = { daily: Object.values(daily), top: P.top, make: P.make, gather: P.gather, hunt: P.hunt, done: b.sup && b.sup.uid === (b.shBuild || {}).uid ? b.sup.done : {}, uid: (b.shBuild || {}).uid };
   supWork(R, b, tick); }
 // the gatherers' list goes up while something is missing, and back to what the player set afterwards
 function supWish(b, want) { const W = b.supW = b.supW || {}; for (const k in W) if (!(want[k] > 0)) { if (b.wish[k] === W[k][1]) b.wish[k] = W[k][0]; delete W[k]; }

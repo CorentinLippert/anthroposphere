@@ -1,6 +1,7 @@
 // ---------------------------------------------------------------- moving a heap: the menu, choosing the place, the walking
 // Click a heap (or tap it): what it is, and "Move this heap". Then click the ground where it should lie.
 function heapMenuItems(q, add, head) { const b = R.band, k = q.h.k, [w, n, x] = heapWord(b, q.h), M = heapMvOf(b, k); head(`${L10N.tr(w)} · ${L10N.tr(n)}`); if (x) head(x, true);
+  if (k === 'made') add('Ask for more or fewer', () => { openWin('wStores', true); $('pStores').scrollTop = 0; });
   add('Move this heap', () => heapPick(k, q.at), b.trek ? 'they are on the way' : ''); if (M && !M.hold) add('Leave it as it is now', () => { heapStop(R, b, k); ui._vSig = null; toast('They leave it as it lies.'); });
   if (M && M.hold) add('Go on carrying it over', () => heapGo(k, null, heapSpotOf(b, k))); }
 function openHeapMenu(q, e) { const m = $('ctx'); m.innerHTML = ''; $('srcTip').style.display = 'none';
@@ -36,8 +37,8 @@ function stepHaul(b, p, v, seat, goTo, sp, dt) {
   if (o.st === 'start') o.st = o.n > 0 ? 'carry' : 'fetch';
   if (o.st === 'fetch') { drop(); const s = M.old[0]; if (!s) { endOrder(R, b, p, true); if (!M.old.length && !heapCrew(b, k).length) heapDone(b, k, M); return; } v.opose = 'walk'; v.st = 'ord'; o.at = [s.u, s.v]; if (goTo(...edge(o.at, to, s.n), sp)) { o.st = 'lift'; o.t = 1.2; } return; }
   if (o.st === 'lift') { v.opose = 'bend'; v.st = 'work'; o.t -= dt; if (o.t <= 0) o.st = heapTake(R, b, p) ? 'carry' : 'fetch'; return; }
-  if (o.st === 'carry') { v.carry = k === 'pole' || k === 'log' ? 'build' : 'haul'; v.cway = 'long'; v.cm = k; v.tk = k === 'food' ? 'food:' + (Object.keys(b.food).sort((x, y) => b.food[y] - b.food[x])[0] || 'roots') : k; v.opose = 'walk'; v.st = 'oret'; if (goTo(...edge(to, o.at || seatUV(b), heapShare(b, k, heapLies(b, k)).now), sp * .85)) { o.st = 'lay'; o.t = .7; } return; }
-  if (o.st === 'lay') { v.opose = 'bend'; v.st = 'work'; o.t -= dt; if (o.t <= 0) { const n = heapPut(R, b, p); drop(); if (n > 0) floatOver(b, k, `+${Math.max(1, Math.round(n))}`); o.st = 'fetch'; } } }
+  if (o.st === 'carry') { v.carry = k === 'pole' || k === 'log' ? 'build' : 'haul'; v.cway = 'long'; v.cm = k; v.tk = k === 'food' ? 'food:' + (Object.keys(b.food).sort((x, y) => b.food[y] - b.food[x])[0] || 'roots') : k === 'made' ? (madeAll(b)[0] || { k: 'stick' }).k : k; v.opose = 'walk'; v.st = 'oret'; if (goTo(...edge(to, o.at || seatUV(b), heapShare(b, k, heapLies(b, k)).now), sp * .85)) { o.st = 'lay'; o.t = .7; } return; }
+  if (o.st === 'lay') { v.opose = 'bend'; v.st = 'work'; o.t -= dt; if (o.t <= 0) { const n = heapPut(R, b, p); drop(); if (n > 0) floatOver(b, k === 'made' ? (madeAll(b)[0] || { k }).k : k, `+${Math.max(1, Math.round(n))}`); o.st = 'fetch'; } } }
 const seatUV = () => [.55, .45];
 function heapDone(b, k, M) { delete b.heapMv[k]; const w = k === 'food' ? 'Food' : itemName(k); msg(R, M.trips > 1 ? `The heap lies in its new place: ${w}, carried over in ${M.trips} loads.` : `The heap lies in its new place: ${w}.`, 'info'); }
 if (window.__game) Object.assign(window.__game, { heapPiles, heapSpots, heapWhyNot, heapGo, heapMove, heapStop, heapCrew, openHeapMenu, heapPick, stepDay: typeof stepDay === 'function' ? stepDay : null, addItem, screenOf, footAt }); // for tests

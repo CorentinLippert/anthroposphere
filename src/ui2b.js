@@ -23,12 +23,21 @@ function fog() {
 }
 // ------------------------------------------------------------- isometric view
 const map = $('map'); let mg = map.getContext('2d');
-function resizeMap() { const r = map.getBoundingClientRect(), dpr = devicePixelRatio || 1; map.width = Math.max(1, r.width * dpr); map.height = Math.max(1, r.height * dpr); mg = map.getContext('2d'); mg.setTransform(dpr, 0, 0, dpr, 0, 0); ui.dirty = true; }
+// Giving a canvas a new size empties it, and the browser shows it like that before the next picture is due: a flash.
+// So the size is only touched when it really changes, and the picture is drawn again at once.
+function resizeMap() {
+  const r = map.getBoundingClientRect(), dpr = devicePixelRatio || 1, w = Math.max(1, Math.floor(r.width * dpr)), h = Math.max(1, Math.floor(r.height * dpr)); if (map.width === w && map.height === h) return;
+  map.width = w; map.height = h; mg = map.getContext('2d'); mg.setTransform(dpr, 0, 0, dpr, 0, 0); ui.dirty = true;
+  if (R && ui.cache) try { drawIso(performance.now()); } catch (e) { showErr('map', e); }
+}
 new ResizeObserver(resizeMap).observe(map);
 // A phone short of graphics memory can wipe a canvas at any moment and hand it back empty, with its scaling forgotten.
 // Every picture kept in a canvas may be gone then, so all of them are drawn again.
+const MAPQ = { dpr: 2, t: -1e9 }; // how sharp the landscape picture is: sharper than 2 costs a phone too much memory
 function canvasWiped() {
-  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; forestLight = new WeakMap(); forestContact = null; FOREST.m.clear(); TREES.m.clear(); HID.dots = null; ui.dirty = true;
+  for (const c of [ui.cache && ui.cache.cv, ui.job && ui.job.cv, ui.spare]) if (c) c.width = c.height = 0; // give the room back now, not when the browser gets round to it: otherwise the next picture is one too many again
+  const now = performance.now(); if (now - MAPQ.t > 3000) MAPQ.dpr = Math.max(1, MAPQ.dpr - .35); MAPQ.t = now; // and ask for a little less each time (one shortage reports several canvases)
+  ui.cache = ui.job = ui.spare = ui.maskSpare = GND.fog = GND.wave = WAVE.pic = WAVE.mask = null; WIND.spare = WIND.C = null; if (++WIND.wiped > 0) WIND.on = false; /* short of memory: the forest stands still */ forestContact = null; FOREST.m.clear(); FOREST.px = 0; HID.dots = null; ui.dirty = true;
   for (const k in WETIM) delete WETIM[k]; for (const k in LOAD_PIC) delete LOAD_PIC[k];
 }
 map.addEventListener('contextrestored', canvasWiped);
@@ -47,9 +56,31 @@ function vertexHeights() {
   for (let vy = 0; vy <= S; vy++) for (let vx = 0; vx <= S; vx++) {
     let s = 0, n = 0, sea = false;
     for (const [dx, dy] of [[-1, -1], [0, -1], [-1, 0], [0, 0]]) { const x = vx + dx, y = vy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.type[i] === 1) sea = true; s += R.elev[i]; n++; }
-    const e = s / n; VH[vy * (S + 1) + vx] = sea ? 0 : Math.max(.015, e - .12 + Math.pow(Math.max(0, e - .8), 1.3) * 2.2); // the heights are drawn steeper, so mountains read as mountains
+    const e = s / n; VH[vy * (S + 1) + vx] = sea ? 0 : vShown(e); // ground.js
   }
-  VHseed = R.seed; return VH;
+  VHseed = R.seed; wallHeights(); return VH;
+}
+// Walls of rock: between the corners the height does not slope evenly but drops at once, along a ragged edge.
+// For every corner: the lowest and highest ground around it, and how much of a wall it is part of (0 for ordinary slopes).
+const WALL = { lo: null, hi: null, k: null };
+function wallHeights() {
+  WALL.k = null; if (!R.tall) return; const n = R.S + 1, lo = new Float32Array(n * n), hi = new Float32Array(n * n), k = new Float32Array(n * n);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) { let a = 1e9, b = -1e9; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= n || v >= n) continue; const h = VH[v * n + u]; a = Math.min(a, h); b = Math.max(b, h); }
+    const i = y * n + x, t = clamp((b - a - .42) / .3, 0, 1); lo[i] = a; hi[i] = b; k[i] = t * t * (3 - 2 * t); }
+  const r = new Float32Array(n * n).fill(1); for (const [i, d] of fallsOf(R)) for (const t of [i, d]) { const v = ((t / R.S) | 0) * n + t % R.S; r[v] = r[v + 1] = r[v + n] = r[v + n + 1] = .1; } // running water has worn the rock smooth
+  Object.assign(WALL, { lo, hi, k, r, hid: null });
+}
+// high ground in front hides the low ground behind it: 1 for tiles nobody can see from where the player looks
+function behindWall(i) {
+  vertexHeights(); if (!WALL.k) return 0; const S = R.S; if (!WALL.hid) { const H = WALL.hid = new Uint8Array(R.N); for (let k = 0; k < R.N; k++) { const x = k % S + .5, y = ((k / S) | 0) + .5, h = groundH(x, y); for (let s = .5; s < 12 && x + s < S && y + s < S; s += .5) if ((groundH(x + s, y + s) - h) * 2.4 > s + .45) { H[k] = 1; break; } } }
+  return WALL.hid[i]; }
+const nearWall = i => { const K = WALL.k; if (!K) return false; const n = R.S + 1, v = ((i / R.S) | 0) * n + i % R.S; return !!(K[v] || K[v + 1] || K[v + n] || K[v + n + 1]); }; // a tile with a piece of rock wall on it
+const highLand = i => !!R.tall && (R.elev[i] > (R.climate.coastal ? 1 : 1.25) || cliffAt(R, i) > .8 && R.elev[i] > .55);
+function groundH(x, y) { // height at any point, in the units of VH
+  const S = R.S, n = S + 1, x0 = clamp(Math.floor(x), 0, S - 1), y0 = clamp(Math.floor(y), 0, S - 1), fx = clamp(x - x0, 0, 1), fy = clamp(y - y0, 0, 1), i = y0 * n + x0;
+  const at = A => (A[i] * (1 - fx) + A[i + 1] * fx) * (1 - fy) + (A[i + n] * (1 - fx) + A[i + n + 1] * fx) * fy, h = at(VH), K = WALL.k; if (!K || !(K[i] || K[i + 1] || K[i + n] || K[i + n + 1])) return h;
+  const k = at(K), lo = at(WALL.lo), hi = at(WALL.hi), t = clamp((h - lo) / (hi - lo), 0, 1), r = t + ((vnoise(x * 2.3, y * 2.3, 1501) - .5) * .34 + (vnoise(x * 6.1, y * 6.1, 1502) - .5) * .08) * at(WALL.r) * Math.min(1, 5 * t * (1 - t)), s = clamp((r - .37) / .26, 0, 1);
+  return lo + (hi - lo) * (t + (s * s * (3 - 2 * s) - t) * k);
 }
 const HS = () => cam.z * 2.4; // pixels per unit of elevation
 const vh = (vx, vy) => VH[vy * (R.S + 1) + vx] * HS();
@@ -63,16 +94,21 @@ function groundCol(i, noShore) {
   if (R.field[i]) return [138, 102, 64];
   const m = clamp(R.soilW[i] / CFG.SOIL_CAP, 0, 1), herb = clamp(R.herbC[i] / 1.2, 0, 1), forest = clamp(R.bioC[i] / CFG.FOREST_K, 0, 1);
   let c = mix([176, 164, 102], [104, 146, 62], Math.max(herb, m * .75));
+  const cl = R.climate || {}, lush = R.lush ? R.lush[i] : 1;
+  if (R.arid) c = mix(c, mix([216, 190, 130], [190, 150, 102], clamp((fbm(i % R.S / 6, ((i / R.S) | 0) / 6, R.seed + 61, 2) - .4) * 3, 0, 1)), clamp((R.arid ? R.arid[i] : 0) * 1.2 - .1, 0, 1)); // sand and stony ground
+  if (R.chill) c = mix(c, [146, 142, 104], R.chill[i] * .65); // moss and lichen
   c = mix(c, [66, 96, 44], forest * .55);
   if (R.type[i] === 2) c = mix(c, [86, 128, 66], .5);
   if (R.marsh && R.marsh[i]) c = mix(c, [78, 104, 72], .6); // a bog: dark, sodden, sedge and moss
-  if (R.stone[i] || R.elev[i] > .74) c = mix(c, [142, 134, 116], .45);
-  if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
+  if (isStony(R, i)) c = mix(c, [142, 134, 116], .45);
+  if (R.tall) c = mix(c, [128, 122, 112], Math.max(cliffAt(R, i) * .8, clamp((R.elev[i] - 1.6) * 2, 0, .8))); // walls and high rock
+  else if (R.elev[i] > 1) c = mix(c, [128, 120, 108], clamp((R.elev[i] - 1) * 2.5, 0, .7)); // bare mountain rock
   const snowLine = 1.25 + (R.climate ? R.climate.baseT - 8 : 0) * .03 + (R.T > 8 ? .15 : R.T < 2 ? -.2 : 0);
-  if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
+  if (R.woodK) { const t = tileT(R, i, R.T); if (R.T >= 0 && t < 1) c = mix(c, [236, 240, 242], clamp((1 - t) * .3, 0, .9)); } // snow lies as low as the cold reaches
+  else if (R.elev[i] > snowLine) c = mix(c, [236, 240, 242], clamp((R.elev[i] - snowLine) * 6, 0, .85)); // snow on the peaks feeds the springs
   if (!noShore && nearSea(i)) c = mix(c, [214, 198, 146], .65);
   if (R.dug[i]) c = mix(c, [110, 80, 52], .5);
-  const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
+  const doy = R.day % 360; if (R.T < 0) c = mix(c, [226, 230, 232], .55 + .3 * (cl.tundra || 0)); else if (doy > 240 && doy < 300) c = mix(c, [176, 146, 82], .18);
   return c;
 }
 // ------------------------------------------------------------- water: sea, lakes, rivers, brooks and springs
@@ -143,6 +179,7 @@ function waterWidth(i, z, usual) {
   return z * clamp(.16 + .22 * Math.log2(a / CFG.WIDTH_ACC + 1), .16, 1.3) * flow * wob; // a stream to a broad river, in step with trees and people
 }
 function waterStory(i) { // where this water comes from, told plainly
+  if (overWall(i) && R.acc[i] >= BROOK_ACC) return 'Here the water falls over a wall of rock.';
   let j = i, far = i; for (let n = 0; n < 300; n++) { let best = -1; for (const k of nbrs8(R, j)) if (R.down[k] === j && (best < 0 || R.acc[k] > R.acc[best])) best = k; if (best < 0 || R.acc[best] < BROOK_ACC) break; j = far = best; }
   let o = i; for (let n = 0; n < 400 && isLake(o) && R.down[o] >= 0 && isLake(R.down[o]); n++) o = R.down[o]; // a lake drains all the land around it
   const up = Math.round(R.acc[o]), d = Math.round(dist(R, i, far)), hi = R.elev[far] - R.elev[i];
@@ -257,7 +294,7 @@ function drawWaters(g, r, z, soft) { // soft: ground.js has painted the water al
   lakeWater(); // rivers run in under the lake's surface and vanish into it
   }
   // springs: where the hillside gives up its water, a small pool among stones
-  if (z > 7) for (const L of lines) { if (!L.c.spring) continue; const [x, y] = L.P[0], s = z * .17;
+  if (z > 7) for (const L of lines) { if (!L.c.spring || behindWall(L.c.tiles[0])) continue; const [x, y] = L.P[0], s = z * .17;
     g.fillStyle = ice ? '#cfe0e8' : '#2f6a8a'; g.beginPath(); g.ellipse(x, y, s * 1.3, s * .7, 0, 0, 7); g.fill();
     g.fillStyle = ice ? '#eef6f9' : '#6fb6d8'; g.beginPath(); g.ellipse(x - s * .2, y - s * .15, s * .7, s * .3, 0, 0, 7); g.fill();
     const i = L.c.tiles[0]; for (let k = 0; k < 4; k++) { const a = k * 1.7 + hash2(i, k, 8) * .8, sx = x + Math.cos(a) * s * 1.5, sy = y + Math.sin(a) * s * .8, rr = s * (.28 + hash2(i, k, 9) * .2);
@@ -328,11 +365,11 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
       }
       if (!soft) { g.fillStyle = fill; g.strokeStyle = fill; g.lineWidth = 1;
         g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill(); g.stroke(); }
-      if (z > 14 && R.type[i] !== 1) { // ground texture: tufts and soil flecks
+      if (z > 14 && R.type[i] !== 1 && !behindWall(i)) { // ground texture: tufts and soil flecks
         const [cx, cy] = iso(x + .5, y + .5, i); for (const G of soft && m && byWater(i) ? [g, m] : [g]) { const g = G;
         if (soft) riverStones(g, i, x, y, cx, cy, z);
         else for (let k = 0; k < 5; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 60), hash2(y, x, k + 61)); g.fillStyle = k % 2 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,220,.07)'; g.fillRect(px, py, z * .12, z * .05); }
-        if (R.marsh && R.marsh[i]) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
+        if (!soft && bogHere(i)) marshPools(g, i, x, y, cx, cy, z); // open water between tussocks
         forestFloor(g, i, x, y, cx, cy, z); // litter, moss, ferns and fallen trunks under the trees
         if (R.srcs) srcGround(g, i, x, y, cx, cy, z); // earth, crust and stones of a resource spot, part of the ground
         if (z >= 60) closeGround(g, i, x, y, cx, cy, z); // the camp close-up: grass blades, pebbles, flowers, soil
@@ -341,38 +378,39 @@ function drawStatic(g, r, t, m) { // m: the mask of what stands before moving wa
       if (R.type[i] === 1 && !soft) waterTileDeco(g, i, x, y, [p0, p1, p2, p3], z);
     }
   }
+  fbGround(g, vis, z); // what fire left (burnui.js)
   if (typeof campGround === 'function') campGround(g, z); // the trampled clearing round the camp, the path to water, old camps
   // pass 2: brooks, rivers and lakes (see drawWaters)
   const C = j => iso(j % S + .5, ((j / S) | 0) + .5, j);
   drawWaters(g, r, z, soft); if (soft && m) drawWaters(m, r, z, true);
   // fords and crossings: stepping stones where a stream is shallow, logs where the band built a crossing
-  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2) continue; const x = i % S, y = (i / S) | 0, rp = soft && riverAt(i), [cx, cy] = rp ? iso(rp.x, rp.y, i) : C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
+  if (z > 12 && typeof isFord === 'function') for (const i of vis) { if (R.type[i] !== 2 || behindWall(i)) continue; const x = i % S, y = (i / S) | 0, rp = soft && riverAt(i), [cx, cy] = rp ? iso(rp.x, rp.y, i) : C(i), d = R.down[i], [dx2, dy2] = d >= 0 ? C(d) : [cx - z, cy - z * .5];
     let up = -1; for (const j of nbrs8(R, i)) if (R.down[j] === i && (up < 0 || R.acc[j] > R.acc[up])) up = j; // the course through this tile: from the main inflow to the outflow, so bends are crossed straight
     const ex = d >= 0 ? d % S : x - 1, ey = d >= 0 ? (d / S) | 0 : y, fx = up >= 0 ? up % S : 2 * x - ex, fy = up >= 0 ? (up / S) | 0 : 2 * y - ey;
     const gx = rp ? rp.tx : ex - fx || ex - x, gy = rp ? rp.ty : ey - fy || (ex - fx ? 0 : ey - y), gl = Math.hypot(gx, gy) || 1, scr = (u, v) => [(u - v), (u + v) * .5]; // directions on the ground, then turned to the screen
     const [ux, uy] = scr(gx / gl, gy / gl), [px0, py0] = scr(-gy / gl, gx / gl), w = rp ? rp.hw * 2 * riverFlow() * z : waterWidth(i, z); // along the flow, and across it (one tile unit = z)
     for (const G of soft && m ? [g, m] : [g]) if (R.cross && R.cross[i]) drawCrossing(G, cx, cy, px0, py0, ux, uy, w, z, x, y);
     else if (isFord(R, i)) drawFord(G, cx, cy, ux, uy, px0, py0, w, z, x, y); }
-  return vis.filter(i => R.type[i] === 0); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
+  return vis.filter(i => R.type[i] === 0 && !behindWall(i)); // pass 3 (trees, rocks, fields) is drawn bit by bit, see stepCache
 }
 // The landscape is redrawn into a fresh cache a slice at a time (about 10 ms per frame), so the map never freezes;
 // the old cache stays on screen until the new one is complete.
 const CACHE_M = 1.6; // the cache covers this many view widths, so short pans need no redraw
 function startCache(now, W, H) {
-  const dpr = Math.min(2, devicePixelRatio || 1), M = CACHE_M, old = ui.job; // sharper than 2 costs a phone too much memory
+  const dpr = Math.min(MAPQ.dpr, devicePixelRatio || 1), M = CACHE_M, old = ui.job;
   let cv = (old && old.cv) || ui.spare; ui.spare = null; if (!cv) { cv = document.createElement('canvas'); cv.addEventListener('contextrestored', canvasWiped); }
   if (cv.width !== Math.round(W * M * dpr) || cv.height !== Math.round(H * M * dpr)) { cv.width = Math.round(W * M * dpr); cv.height = Math.round(H * M * dpr); }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const J = { cv, g, cx: cam.x - W * (M - 1) / 2, cy: cam.y - H * (M - 1) / 2, cz: cam.z, W, H, day: R.day, key: cacheKey(), pos: 0, t: now };
-  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000, maskStart(J, W * M, H * M)); }); J.soft = cam.soft;
+  withCam(J, () => { J.list = drawStatic(g, { width: W * M, height: H * M }, now / 1000, maskStart(J, W * M, H * M)); windMap(J, W * M, H * M); }); J.soft = cam.soft;
   ui.job = J; return J;
 }
 function withCam(J, f) { const o = [cam.x, cam.y, cam.z]; cam.x = J.cx; cam.y = J.cy; cam.z = J.cz; try { f(); } finally { [cam.x, cam.y, cam.z] = o; } }
 function stepCache(now, budget) {
   const J = ui.job; if (!J) return; const t0 = performance.now(), S = R.S;
   J.q = J.q || []; SCN = { L: J.q };
-  try { withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (x + y !== J.row) { J.row = x + y; sceneFlush(J.q, J.row); } drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && byWater(i)) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } if (J.pos >= J.list.length) sceneFlush(J.q, 1e9); }); } finally { SCN = null; }
-  if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; } ui.cache = J; ui.job = null; }
+  try { withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (x + y !== J.row) { J.row = x + y; sceneFlush(J.q, J.row); } drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && (byWater(i) || bogNear(i))) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } if (J.pos >= J.list.length) sceneFlush(J.q, 1e9); }); } finally { SCN = null; }
+  if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; WIND.spare = ui.cache.wind; } ui.cache = J; ui.job = null; }
 }
 const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
 function drawIso(now) {
@@ -389,22 +427,24 @@ function drawIso(now) {
   g.fillStyle = '#0c1410'; g.fillRect(0, 0, W, H);
   const k = z / C.cz; // while zooming, stretch the cached picture until zooming stops
   g.drawImage(C.cv, C.cx * k - cam.x, C.cy * k - cam.y, C.W * CACHE_M * k, C.H * CACHE_M * k);
+  drawWind(g, W, H, now); // the crowns sway (wind.js)
   // what is on screen now
   const vis = [];
   for (let i = 0; i < R.N; i++) { if (R.type[i] === 1) continue; const [cx, cy] = iso(i % S + .5, ((i / S) | 0) + .5, i); if (cx < -z * 2 || cx > W + z * 2 || cy < -z * 3 || cy > H + z * 2) continue; vis.push(i); }
   vis.sort((a, b) => (a % S + ((a / S) | 0)) - (b % S + ((b / S) | 0)));
   drawFlow(g, W, H, t);
-  bucketPeople();
+  bucketPeople(); cam.vw = W; cam.vh = H;
   ui.cacheHeaps = []; // filled again by drawCache (packui.js)
   const scene = drawStanding(g, vis, z, t); // people, animals, the camp and the trees among them, back to front (scene.js)
   if (z > 9) drawHiddenOutlines(g, scene, t);
   drawNight(g, W, H, z, t);
   // pass 4: exploration fog. Black where nobody has been; dimmed where you have been but nobody is now
-  if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D();
+  if (!ui.noFog) { const F = fog(), dim = new Path2D(), dark = new Path2D(), far = new Path2D();
     for (let i = 0; i < R.N; i++) { if (F.seen[i]) continue; const x = i % S, y = (i / S) | 0, p0 = vpt(x, y), p1 = vpt(x + 1, y), p2 = vpt(x + 1, y + 1), p3 = vpt(x, y + 1); if (p1[0] < -z || p3[0] > W + z || p2[1] < -z * 2 || p0[1] - z * 2 > H) continue;
       if (F.explored[i]) { dim.moveTo(p0[0], p0[1]); dim.lineTo(p1[0], p1[1]); dim.lineTo(p2[0], p2[1]); dim.lineTo(p3[0], p3[1]); dim.closePath(); }
-      else { const L = z * 1.6; dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
-    softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = '#0b100d'; c.fill(dark); }); }
+      else if (highLand(i)) { far.moveTo(p0[0], p0[1]); far.lineTo(p1[0], p1[1]); far.lineTo(p2[0], p2[1]); far.lineTo(p3[0], p3[1]); far.closePath(); } // mountains are seen from afar, blue with distance, long before anyone has been there
+      else { const L = z * (x && y ? 1.6 : 3.2); dark.moveTo(p0[0], p0[1] - L); dark.lineTo(p1[0] + .5, p1[1] - L); dark.lineTo(p1[0] + .5, p1[1]); dark.lineTo(p2[0], p2[1] + .5); dark.lineTo(p3[0] - .5, p3[1]); dark.lineTo(p3[0] - .5, p3[1] - L); dark.closePath(); } }
+    softFog(g, W, H, z, c => { c.fillStyle = 'rgba(8,12,10,.5)'; c.fill(dim); c.fillStyle = `rgba(${mix([104, 128, 146], [12, 18, 26], darkness(dayPhase())).map(Math.round)},.62)`; c.fill(far); c.fillStyle = '#0b100d'; c.fill(dark); }); }
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
   drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawHeapPick(g, z);
@@ -416,8 +456,8 @@ function drawIso(now) {
 }
 // extra ground detail when the view is close enough to see single blades and stones
 function closeGround(g, i, x, y, cx, cy, z) {
-  const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : () => false; // nothing of the meadow lies in the river
-  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = R.stone[i] || R.elev[i] > .72, n = Math.round(10 + herb * 40);
+  if (nearWall(i)) return; const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false; // nothing of the meadow lies in the river or on a rock wall
+  const herb = clamp(R.herbC[i] / 1.2, 0, 1), dry = R.day % 360 > 230 || R.T < 0, stony = isStony(R, i), n = Math.round((10 + herb * 40) * (R.lush ? R.lush[i] : 1));
   g.lineWidth = Math.max(1, z / 90); g.lineCap = 'round';
   for (let k = 0; k < n; k++) { const u = hash2(x * 7 + k, y, 91), v = hash2(y * 7 + k, x, 92); if (wet(u, v)) continue; const [px, py] = tp(cx, cy, z, u, v), hh = z * (.03 + hash2(k, x + y, 93) * .05) * (.5 + herb);
     g.strokeStyle = dry ? (k % 3 ? '#b39a58' : '#9c8648') : (k % 3 ? 'rgba(70,110,40,.85)' : 'rgba(120,160,70,.85)'); g.beginPath(); g.moveTo(px, py); g.lineTo(px - hh * .35, py - hh); g.moveTo(px, py); g.lineTo(px + hh * .3, py - hh * .9); g.stroke(); }
@@ -425,68 +465,50 @@ function closeGround(g, i, x, y, cx, cy, z) {
     g.fillStyle = '#6f6a5e'; g.beginPath(); g.ellipse(px, py + r * .3, r * 1.2, r * .7, 0, 0, 7); g.fill(); g.fillStyle = '#a9a394'; g.beginPath(); g.ellipse(px - r * .2, py, r, r * .6, 0, 0, 7); g.fill(); }
   if (!dry && herb > .4) for (let k = 0; k < 4; k++) { if (hash2(x, y, 97 + k) > .5 || wet(hash2(x, k, 98), hash2(y, k, 99))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 98), hash2(y, k, 99)); g.fillStyle = ['#e8d36a', '#f1efe6', '#b98fd0', '#e89a5a'][k]; g.beginPath(); g.arc(px, py - z * .03, Math.max(1.2, z * .012), 0, 7); g.fill(); }
 }
-function outline(i, c) { const g = mg, z = cam.z, [cx, cy] = iso(i % R.S + .5, ((i / R.S) | 0) + .5, i); g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); g.moveTo(cx, cy - z * .5); g.lineTo(cx + z, cy); g.lineTo(cx, cy + z * .5); g.lineTo(cx - z, cy); g.closePath(); g.stroke(); }
+function outline(i, c) { const g = mg, x = i % R.S, y = (i / R.S) | 0; g.strokeStyle = c; g.lineWidth = 2; g.beginPath(); for (let k = 0; k < 32; k++) { const f = (k % 8) / 8, s = k >> 3; g.lineTo(...footAt(x + [f, 1, 1 - f, 0][s], y + [0, f, 1, 1 - f][s])); } g.closePath(); g.stroke(); } // follows the ground, also over a wall
 // local tile coords (u,v in 0..1) → screen
 function tp(cx, cy, z, u, v) { return [cx + (u - v) * z, cy + (u + v - 1) * z * .5]; }
-// Trees are drawn once per zoom level into small sprites, then stamped: this keeps panning and zooming smooth
-const TREES = { z: 0, dpr: 0, m: new Map() };
-function treeSprite(zIgnored, conifer, size, hfac, hueB, autumn) {
-  const z = zIgnored >= 60 ? 160 : 64, dpr = Math.min(2, devicePixelRatio || 1); // drawn once at a fixed size and scaled when stamped
-  if (TREES.dpr !== dpr) { TREES.dpr = dpr; TREES.m.clear(); }
-  const key = z + '|' + (conifer ? 1 : 0) + '|' + size.toFixed(3) + '|' + hfac.toFixed(2) + '|' + hueB + '|' + (autumn ? 1 : 0); let cv = TREES.m.get(key); if (cv) return cv;
-  cv = document.createElement('canvas'); cv.width = Math.ceil(z * 1.2 * dpr); cv.height = Math.ceil(z * 2 * dpr); const g = cv.getContext('2d'); g.scale(cv.width / (z * 1.2), cv.height / (z * 2));
-  const px = z * .6, py = z * 1.8, hgt = z * 1.1 * size * hfac;
-      g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .12, py, z * .28 * size, z * .12 * size, 0, 0, 7); g.fill();
-      g.fillStyle = '#5c3d22'; g.fillRect(px - z * .04, py - hgt * .45, z * .08, hgt * .45);
-      if (conifer) { for (let l = 0; l < 3; l++) { const w = z * .3 * size * (1 - l * .25), yy = py - hgt * (.3 + l * .25); g.fillStyle = l % 2 ? '#2c6436' : '#235a2f'; g.beginPath(); g.moveTo(px, yy - hgt * .35); g.lineTo(px + w, yy); g.lineTo(px - w, yy); g.fill(); } }
-      else { const rr = z * .32 * size, cy2 = py - hgt * .62, hue = hueB; g.fillStyle = hue ? '#2d5a26' : '#33622a'; for (const [ox, oy, rf] of [[-.45, .15, .7], [.45, .15, .7], [0, -.3, .75], [0, .1, .85]]) { g.beginPath(); g.arc(px + ox * rr, cy2 + oy * rr, rr * rf, 0, 7); g.fill(); } g.fillStyle = hue ? '#4f8a3a' : '#5a9440'; g.beginPath(); g.arc(px - rr * .25, cy2 - rr * .35, rr * .45, 0, 7); g.fill(); g.fillStyle = 'rgba(190,220,120,.35)'; g.beginPath(); g.arc(px - rr * .35, cy2 - rr * .5, rr * .2, 0, 7); g.fill(); if (autumn) { g.fillStyle = 'rgba(214,140,50,.55)'; g.beginPath(); g.arc(px + rr * .3, py - hgt * .6, rr * .5, 0, 7); g.fill(); } }
-  TREES.m.set(key, cv); return cv;
-}
 function drawTileThings(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
-  const wet = byWater(i) ? (u, v) => wetSpot(x + u, y + v, .05) : () => false;
-  if (R.herbC[i] > .35 && z > 12 && !R.field[i]) { const col = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; for (let k = 0; k < 4; k++) { const u = hash2(x, y, k + 40), v = hash2(y, x, k + 41); if (wet(u, v)) continue; const [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); }, px, py, 3, z * .2); if (SCN && SCN.still && SCN.L.length) SCN.L[SCN.L.length - 1].low = true; } }
+  const wall = nearWall(i), wet = wall || byWater(i) ? (u, v) => (wall && wallSpot(x + u, y + v)) || wetSpot(x + u, y + v, .05) : bogHere(i) ? bogWet(x, y) : () => false;
+  if (R.herbC[i] > .35 && z > 12 && !R.field[i] && !bogHere(i)) { const col = R.day % 360 > 230 ? '#b9a45e' : '#5f9a3e'; for (let k = 0; k < 4; k++) { const u = hash2(x, y, k + 40), v = hash2(y, x, k + 41); if (wet(u, v)) continue; const [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => { g.strokeStyle = col; g.lineWidth = 1; g.beginPath(); g.moveTo(px, py); g.lineTo(px - 2, py - z * .18); g.moveTo(px, py); g.lineTo(px + 2, py - z * .16); g.stroke(); }, px, py, 3, z * .2); if (SCN && SCN.still && SCN.L.length) SCN.L[SCN.L.length - 1].low = true; } }
   if (!(SCN && SCN.still)) stand(g, x + y, g => { // flat on the ground: painted once, with the landscape
   if (R.flint[i] && !R.srcs) { for (let k = 0; k < 4; k++) { const [px, py] = tp(cx, cy, z, .2 + hash2(x, k, 5) * .6, .2 + hash2(y, k, 6) * .6); g.fillStyle = '#e9e6dc'; g.beginPath(); g.ellipse(px, py, z * .09, z * .05, 0, 0, 7); g.fill(); g.fillStyle = '#4a4e5a'; g.fillRect(px - 1, py - 1, 2, 2); } }
   if (R.clay[i] && !R.srcs) { const [px, py] = tp(cx, cy, z, .35, .6); g.fillStyle = 'rgba(176,112,70,.45)'; g.beginPath(); g.ellipse(px, py, z * .22, z * .08, 0, 0, 7); g.fill(); }
-  if ((R.stone[i] || R.elev[i] > .72) && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
+  if (isStony(R, i) && !wall && z > 10) { g.fillStyle = '#b5b1a5'; for (let k = 0; k < 3; k++) { if (wet(hash2(x, k, 7), hash2(y, k, 8))) continue; const [px, py] = tp(cx, cy, z, hash2(x, k, 7), hash2(y, k, 8)); const r = z * (.035 + .03 * hash2(x + k, y, 9)), c = hash2(y, x + k, 10); g.fillStyle = 'rgba(20,16,10,.25)'; g.beginPath(); g.ellipse(px + r * .25, py + r * .35, r * 1.15, r * .62, 0, 0, 7); g.fill(); g.fillStyle = '#77736a'; g.beginPath(); g.ellipse(px, py, r, r * .66, c - .5, 0, 7); g.fill(); g.fillStyle = c > .5 ? '#a8a396' : '#9b9789'; g.beginPath(); g.ellipse(px - r * .1, py - r * .16, r * .84, r * .46, c - .5, 0, 7); g.fill(); g.fillStyle = 'rgba(235,230,215,.35)'; g.beginPath(); g.ellipse(px - r * .3, py - r * .3, r * .4, r * .17, c - .5, 0, 7); g.fill(); } }
+  if (!wall) landDecor(g, i, x, y, cx, cy, z, wet);
   if (R.dug[i]) { const [px, py] = tp(cx, cy, z, .5, .5); g.fillStyle = '#3a2717'; g.beginPath(); g.ellipse(px, py, z * .38, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#5d4128'; g.beginPath(); g.ellipse(px, py - 2, z * .38, z * .12, 0, Math.PI, 0); g.fill(); }
   if (R.field[i]) { const cr = clamp(R.cropC[i] / .7, 0, 1), cc = R.day % 360 > 170 ? mix([150, 120, 60], [226, 192, 80], cr) : mix([110, 90, 55], [116, 176, 66], cr); g.strokeStyle = shadeRGB(cc, 1); g.lineWidth = Math.max(1, z * .08); for (let k = 1; k < 5; k++) { const [a1, a2] = tp(cx, cy, z, k / 5, .08), [b1, b2] = tp(cx, cy, z, k / 5, .92); g.beginPath(); g.moveTo(a1, a2); g.lineTo(b1, b2); g.stroke(); } }
-  if (R.stump[i] && R.bioC[i] < 5 && z > 10) { g.fillStyle = '#6b4a2e'; for (let k = 0; k < 3; k++) { const [px, py] = tp(cx, cy, z, hash2(x, y, k + 20), hash2(y, x, k + 30)); g.fillRect(px - 2, py - 3, 4, 3); } }
   });
   // trees, drawn back to front inside the tile
   const bio = R.cave && R.cave[i] ? Math.min(R.bioC[i], 6) : R.bioC[i];
-  if (bio > 3) drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i), typeof campClear === 'function' ? campClear(i) : null); // species, ages and layers: see forest.js
+  drawForest(g, i, x, y, cx, cy, z, bio, R.srcs && srcOf(R, i), typeof campClear === 'function' ? campClear(i) : null); // species, ages and layers: see forest.js
+  if (bogHere(i)) drawBogPlants(g, i, x, y, z, campClear(i));
   if (R.srcs) drawSource(g, i, x, y, cx, cy, z); // the spot things come from: a gravel bar, a berry patch, an ochre scar (after the trees: it stands in their clearing)
-  if (R.flat && R.flat[i] === 2) { const [px, py] = footAt(x + .55, y + .6); stand(g, x + y + 1.15, g => { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }, px, py, z * .5, z * .3); }
+  if (R.flat && R.flat[i] === 2) { const [px, py] = footAt(x + .55, y + .6); stand(g, FLAT + x + y + 1.15, g => { g.fillStyle = 'rgba(0,0,0,.22)'; g.beginPath(); g.ellipse(px + z * .04, py + z * .06, z * .42, z * .17, 0, 0, 7); g.fill(); g.fillStyle = '#8a8478'; g.beginPath(); g.ellipse(px, py, z * .4, z * .15, -.08, 0, 7); g.fill(); g.fillStyle = '#a49e90'; g.beginPath(); g.ellipse(px - z * .03, py - z * .03, z * .33, z * .1, -.08, 0, 7); g.fill(); }, px, py, z * .5, z * .3); }
   if (R.cave && R.cave[i]) { const [px, py] = footAt(x + .2, y + .2); stand(g, x + y + CAVE.front, g => drawCaveRock(g, cx, cy, z), px, py, z * 1.3, z * 1.8); } // cave.js
 }
 // things that move or flicker: drawn every frame on top of the cached landscape
 function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   const b = R.band;
   const mark = (d, f, w, h) => { const [px, py] = footAt(x + .5, y + .5); stand(g, d, f, px, py, z * w, z * h); }; // things that fill their tile
-  if (R.burn[i]) for (let k = 0; k < 4; k++) { const u = .2 + hash2(x, k, 12) * .6, v = .2 + hash2(y, k, 13) * .6, [px, py] = footAt(x + u, y + v); stand(g, x + u + y + v, g => flame(g, px, py, z * .5, t + k), px, py, z * .2, z * .6); }
+  if (R.burn[i]) fbWild(g, i, x, y, z, t); // burnui.js
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) stand(g, OVER + x + y, g => drawSrcPin(g, i, cx, cy, z), 0, 0, 0, 0);
   // the band's things on the ground
-  if (b && b.tiles[i]) mark(x + y + 1.1, g => drawPlaced(g, b.tiles[i], cx, cy, z, i), .6, 1.2);
+  if (b && b.tiles[i]) mark(((b.tiles[i].pole || 0) < 3 && !b.tiles[i].log ? FLAT : 0) + x + y + 1.1, g => drawPlaced(g, b.tiles[i], cx, cy, z, i), .6, 1.2);
   if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) { const [px, py] = footAt(s.x, s.y); stand(g, FLAT + s.x + s.y, g => drawShelterShadow(g, s, px, py, z), 0, 0, 0, 0); stand(g, s.x + s.y, g => drawShelterAt(g, s, px, py, z), px, py + z * .3, z * .9, z * 1.4); }
-  if (b && b.places && fog().explored[i]) stand(g, OVER + x + y, g => drawPlaceMarks(g, i, cx, cy, z), 0, 0, 0, 0);
+  if (b && b.places && fog().explored[i]) drawPlaceMarks(g, i, x, y, z);
+  if (b && b.traps && b.traps.length) drawTraps(g, i, z, t);
   if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);
   if (b && i === b.camp && !b.trek) drawCamp(g, cx, cy, z, t);
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && fog().explored[i]) drawOtherCamp(g, o, cx, cy, z, t);
-  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) mark(x + y + 1.1, g => drawKilnMap(g, k, cx, cy, z, t), .7, .8);
+  if (b && b.kilns) for (const k of b.kilns) if (k.tile === i && !k.in) { const [px, py] = footAt(x + .78, y + .3), low = specLow(k.spec); // an open fire pit lies flat, only its flame stands
+    stand(g, (low ? FLAT : 0) + x + y + 1.08, g => drawKilnMap(g, k, px, py, z, t), px, py, z * .3, z * .55); if (k.built && k.last && R.day - k.last.day < 1) stand(g, x + y + 1.081, g => hearthFire(g, k.spec, px, py, z, t, low ? .85 : .9), px, py, z * .3, z * .6); }
+  if (b && b.heapFire) for (const q of b.heapFire) if (sbTile(R, q.x, q.y) === i && R.day - q.day < 4) { const [px, py] = footAt(q.x, q.y), v = 1 - (R.day - q.day) / 5; stand(g, x + y + 1.09, g => { flame(g, px, py, z * .5 * v, t + q.x * 7); flame(g, px - z * .09, py + z * .02, z * .32 * v, t * 1.1 + 3); flame(g, px + z * .1, py + z * .03, z * .36 * v, t * .9 + 5); }, px, py, z * .3, z * .6); }
   if (b && b.projects) for (const P of b.projects) if (P.tile === i && typeof drawProjMap === 'function') mark(x + y + 1, g => drawProjMap(g, P, cx, cy, z), 1, 1);
 }
-function drawKilnMap(g, k, cx, cy, z, t) { // a small structure off to the side of the hearth; it glows for a day after a firing
-  const [px, py] = tp(cx, cy, z, .78, .3), s = z * .16, S = k.spec, col = S.wall === 'clay' || S.top !== 'none' ? '#9a6a48' : '#8f8c84';
-  g.globalAlpha = k.built ? 1 : .55;
-  if (S.seal) { g.fillStyle = '#5a4632'; g.beginPath(); g.ellipse(px, py, s * 1.4, s * .8, 0, Math.PI, 0); g.fill(); }
-  else if (S.top !== 'none') { g.fillStyle = col; g.beginPath(); g.ellipse(px, py, s * 1.1, s * 1.3, 0, Math.PI, 0); g.fill(); if (S.top === 'chimney') g.fillRect(px - s * .2, py - s * 1.9, s * .4, s * .7); g.fillStyle = '#1a120c'; g.fillRect(px - s * .3, py - s * .45, s * .6, s * .45); }
-  else if (S.wall !== 'none') { g.fillStyle = col; g.fillRect(px - s, py - s * .8, s * 2, s * .8); g.fillStyle = '#1a120c'; g.beginPath(); g.ellipse(px, py - s * .8, s, s * .3, 0, 0, 7); g.fill(); }
-  else { g.fillStyle = '#2a2018'; g.beginPath(); g.ellipse(px, py, s * 1.1, s * .45, 0, 0, 7); g.fill(); if (S.base === 'ring') for (let a = 0; a < 6; a++) { g.fillStyle = '#8f8c84'; g.beginPath(); g.ellipse(px + Math.cos(a) * s * 1.1, py + Math.sin(a) * s * .45, s * .25, s * .17, 0, 0, 7); g.fill(); } }
-  g.globalAlpha = 1;
-  if (k.built && k.last && R.day - k.last.day < 1) flame(g, px, py - s * .4, z * .35, t);
-}
+function drawKilnMap(g, k, px, py, z, t) { // a fire place or oven off to the side of the hearth (firepits.js); it glows for a day after a firing
+  g.globalAlpha = k.built ? 1 : .55; if (specLow(k.spec)) hearthLies(g, k.spec, px, py, z, t, .85, k.built && k.last && R.day - k.last.day < 1); else ovenStands(g, k.spec, px, py, z, .9); g.globalAlpha = 1; }
 // The fire on the map, made like the council's: many soft tongues that rise, thin out and cool. By day light alone would be lost on the bright grass,
 // so a body of deeper orange lies under the light. The tongues are painted once per shade and then stamped.
 const FIRE = { im: null };
@@ -500,13 +522,6 @@ function flame(g, x, y, s, t, o) { // s: twice its height, about; o.sparks: a re
       g.globalAlpha = a0 * Math.min(1, l * 8) * Math.pow(1 - l, .8) * (k0 ? .55 : .8); const a = Math.sin(t * 2.3 + q) * .16 - side * .25, c = Math.cos(a), e = Math.sin(a); g.save(); g.transform(c, e, -e, c, px, py); g.drawImage(L[Math.min(5, Math.floor(l * 6 + Math.abs(side) * 1.2))], -w, -w * 2.25, w * 2, w * 4.5); g.restore(); } }
   if (o && o.sparks && h > 12) for (let k = 0; k < 7; k++) { const sp = .35 + .3 * hash2(k, 5, 43), c = t * sp + hash2(k, 6, 43), l = c % 1, r = Math.floor(c); g.globalAlpha = a0 * (1 - l) * Math.min(1, l * 6) * .9; g.fillStyle = l < .5 ? '#ffd98a' : '#ff9a3c'; g.beginPath(); g.arc(x + (hash2(k, r, 44) - .5) * h * .5 + Math.sin(c * 9 + k) * h * .08 + h * l * .25, y - h * (.3 + l * 1.5), Math.max(.7, h * .014), 0, 7); g.fill(); }
   g.restore(); }
-// the hearth: ash, charred wood and a bed of embers that breathes
-function hearthBed(g, x, y, z, ash, lit, t) { const el = (px, py, a, b, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(px, py, a, b, 0, 0, 7); g.fill(); };
-  el(x, y, z * ash, z * ash * .5, 'rgba(66,60,54,.85)'); el(x - z * .012, y - z * .006, z * ash * .82, z * ash * .38, 'rgba(136,130,121,.8)'); el(x, y, z * .1, z * .046, '#1d1511');
-  if (lit) { const f = .8 + .2 * Math.sin(t * 2.6) * Math.sin(t * 1.1 + 1), q = g.createRadialGradient(x, y, 0, x, y, z * .11); q.addColorStop(0, `rgba(255,196,92,${.95 * f})`); q.addColorStop(.45, `rgba(255,104,28,${.8 * f})`); q.addColorStop(1, 'rgba(150,30,8,0)'); g.save(); g.translate(x, y); g.scale(1, .5); g.translate(-x, -y); g.fillStyle = q; g.beginPath(); g.arc(x, y, z * .11, 0, 7); g.fill(); g.restore(); }
-  g.lineCap = 'round'; const r = Math.max(1.4, z * .034); for (let k = 0; k < 5; k++) { const a = k * 1.257 + .5, x1 = x + Math.cos(a) * z * .145, y1 = y + Math.sin(a) * z * .068, x2 = x + Math.cos(a) * z * .025, y2 = y + Math.sin(a) * z * .012 - z * .028; // sticks laid in a star, burning at the inner end
-    const ln = (w, c, o) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x1, y1 + o); g.lineTo(x2, y2 + o); g.stroke(); }; ln(r, 'rgba(18,12,8,.6)', r * .35); ln(r, '#3b2819', 0); ln(r * .45, '#6d4c30', -r * .2);
-    if (lit) { g.strokeStyle = `rgba(255,${130 + 50 * Math.sin(t * 3 + k * 2) | 0},50,.85)`; g.lineWidth = r * .7; g.beginPath(); g.moveTo(x2 + (x1 - x2) * .3, y2 + (y1 - y2) * .3); g.lineTo(x2, y2); g.stroke(); } } }
 // warm light on the ground around a fire, flickering
 function fireLight(g, x, y, r, t, a = 1) { const f = 1 + .05 * Math.sin(t * 7) + .03 * Math.sin(t * 13); g.save(); g.translate(x, y); g.scale(1, .5); for (const [m, R0, c] of [['soft-light', r * 1.25, '255,190,90'], ['lighter', r * .7, '255,120,30']]) { g.globalCompositeOperation = m; const q = g.createRadialGradient(0, 0, 0, 0, 0, R0 * f); q.addColorStop(0, `rgba(${c},${(m === 'lighter' ? .3 : .8) * a})`); q.addColorStop(.5, `rgba(${c},${(m === 'lighter' ? .08 : .35) * a})`); q.addColorStop(1, `rgba(${c},0)`); g.fillStyle = q; g.beginPath(); g.arc(0, 0, R0 * f, 0, 7); g.fill(); } g.restore(); }
 function drawPlaced(g, t, cx, cy, z, i) {
@@ -535,8 +550,11 @@ function overlayVal(i) {
   return null;
 }
 // picking: test the diamonds front to back
+function groundPick(mx, my, step = .08) { // the spot under a point of the screen: along the line of sight, from the nearest ground back to the farthest, the first that covers it
+  const z = cam.z, S = R.S, a = (mx + cam.x) / z, t1 = Math.min(2 * S, (my + cam.y + 6 * HS()) / z * 2); for (let t = t1; t >= 0; t -= step) { const x = (t + a) / 2, y = (t - a) / 2; if (x < 0 || y < 0 || x >= S || y >= S) continue; const sy = t * z * .5 - groundH(x, y) * HS() - cam.y; if (sy <= my) return my - sy > z * 3 ? null : [x, y]; } return null; }
 function tileAt(e) {
   if (!R) return -1; const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, z = cam.z, S = R.S;
+  if (WALL.k) { const p = groundPick(mx, my); return p ? (p[1] | 0) * S + (p[0] | 0) : -1; }
   for (let s = 2 * S - 2; s >= 0; s--) {
     const xa = Math.max(0, s - S + 1), xb = Math.min(S - 1, s);
     for (let x = xa; x <= xb; x++) { const y = s - x, i = y * S + x, [cx, cy] = iso(x + .5, y + .5, i); if (Math.abs(mx - cx) / z + Math.abs(my - cy) / (z * .5) <= 1) return i; }
@@ -548,11 +566,11 @@ map.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, 
 map.addEventListener('pointermove', e => {
   if (!R) return;
   if (drag) { const dx = e.clientX - drag.x, dy = e.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > (drag.touch ? 12 : 4)) drag.moved = true; if (drag.moved) { cam.x = drag.cx - dx; cam.y = drag.cy - dy; ui.dirty = true; } }
-  else if (ui.tool !== 'inspect') { const t = tileAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
+  else if (ui.tool !== 'inspect') { const t = spotAt(e); if (t !== ui.hoverTile) { ui.hoverTile = t; ui.dirty = true; } }
   if (!drag || !drag.moved) srcTipAt(e, drag ? -1 : tileAt(e)); else srcTipAt(e, -1);
 });
 map.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') srcTipAt(e, -1); }); // a finger always leaves: what it tapped stays readable for a while
-map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = tileAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) clickTile(t); });
+map.addEventListener('pointerup', e => { const d = drag; drag = null; if (!R || (d && d.moved) || e.button === 2) return; if (d && !ui.place && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 420))) return; /* a long tap opened the menu: it is not also a tap */ const t = spotAt(e); if (typeof villClick === 'function' && villClick(e, t)) return; if (t >= 0) { const T = typeof treeAtScreen === 'function' && !(srcOf(R, t)) ? treeAtScreen(...mapXY(e)) : null; ui.tree = T && [T.i, T.s]; clickTile(t); } });
 map.addEventListener('wheel', e => { if (!R) return; e.preventDefault(); const r = map.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; const k = e.deltaY < 0 ? 1.15 : 1 / 1.15, nz = clamp(cam.z * k, 8, ZOOM_MAX), f = nz / cam.z; cam.x = (cam.x + mx) * f - mx; cam.y = (cam.y + my) * f - my; cam.z = nz; ui.zoomT = performance.now(); ui.dirty = true; }, { passive: false });
 function clickTile(i) {
   const b = R.band; ui.staticV = (ui.staticV || 0) + 1;
@@ -577,16 +595,17 @@ let toastT = 0; function toast(t) { const el = $('toast'); el.innerHTML = `<span
 
 // ------------------------------------------------------------- panels
 // OpenTTD-style windows: several can be open, dragged around, brought to front
-let winZ = 6;
+let winPile = []; // the open windows, the last one touched on top; they stay under the full screens (bench, council) however often they are opened
+function winFront(w) { winPile = winPile.filter(x => x !== w && x.classList.contains('on')).concat(w); winPile.forEach((x, i) => { x.style.zIndex = Math.min(8, 6 + i); }); }
 const WIN_ALIAS = { wTree: ['wRes', 'found'], wFinds: ['wRes', 'found'] };
 function closeWins(but) { document.querySelectorAll('.win.on').forEach(w => { if (w.id !== but) w.classList.remove('on'); }); syncMenu(); }
 function soloWin(id) { if (innerWidth <= 900) return closeWins(id); if ($(id).classList.contains('dock')) document.querySelectorAll('.win.dock.on').forEach(w => { if (w.id !== id) w.classList.remove('on'); }); } // one tab at a time; on a phone one window at a time
-function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) w.style.zIndex = ++winZ; syncMenu(); refreshPanels(true); }
+function openWin(id, keep) { if (WIN_ALIAS[id]) { const [w, s] = WIN_ALIAS[id]; resSub(s); return openWin(w, true); } const w = $(id); const show = keep || !w.classList.contains('on'); if (show) soloWin(id); w.classList.toggle('on', show); if (show) winFront(w); syncMenu(); refreshPanels(true); }
 function syncMenu() { document.querySelectorAll('#menu [data-w]').forEach(b => b.classList.toggle('on', $(b.dataset.w).classList.contains('on'))); }
 document.querySelectorAll('#menu [data-w]').forEach(b => b.onclick = () => openWin(b.dataset.w));
 document.querySelectorAll('.win').forEach(w => {
   w.querySelector('.wx').onclick = () => { w.classList.remove('on'); syncMenu(); };
-  w.addEventListener('pointerdown', () => { w.style.zIndex = ++winZ; });
+  w.addEventListener('pointerdown', () => { winFront(w); });
   const h = w.querySelector('.wh'); let d = null;
   h.addEventListener('pointerdown', e => { if (e.target.closest('button') || w.classList.contains('dock') || innerWidth <= 900) return; d = [e.clientX - w.offsetLeft, e.clientY - w.offsetTop]; h.setPointerCapture(e.pointerId); });
   h.addEventListener('pointermove', e => { if (!d) return; const p = w.parentElement; w.style.left = clamp(e.clientX - d[0], -w.offsetWidth + 80, p.clientWidth - 80) + 'px'; w.style.top = clamp(e.clientY - d[1], 0, p.clientHeight - 40) + 'px'; });
@@ -596,6 +615,7 @@ const JOBS = [['forage', 'Forage', 'roots, berries, nuts, greens'], ['hunt', 'Hu
 const FIND_NAME = { ochre: 'Red ochre', pyrite: 'Firestone (pyrite)', fungus: 'Tinder fungus', redberry: 'Red berries (poison)', blueberry: 'Blueberries', palecap: 'Pale mushroom (poison)', browncap: 'Brown mushroom', willow: 'Willow bark', salt: 'Salt' };
 // one place that turns any key (material, made thing, find, kind of food) into words
 function itemName(k) {
+  if (k === 'made') return 'Things your people made';
   if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
   if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
   return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k;
@@ -627,9 +647,9 @@ function refreshBand(force) {
       <details><summary>The wise, and who knows what</summary><h3>The wise</h3><div id="bWise"></div><h3>Who knows what</h3><p class="note">Skills live in people. Whoever found a technique does it best; at each gathering they show up to two others. If the last one who knows it dies, it is lost.</p><div id="bSkills"></div></details>
       <details><summary>How they live</summary><div class="portrait"><canvas id="bPort"></canvas><p id="bLooks"></p></div><div class="stats" id="bStats"></div></details>
       <details><summary>Dangers in this valley</summary><div id="bDanger"></div></details>`;
-    $('pStores').innerHTML = `<div id="bHay"></div><h3>What they keep at camp</h3><p class="note">Set how much of each you want. Gatherers fetch it from the nearest place they know, without being told where. New materials join the list once the council has found a use for them.</p><div id="bWish"></div><div id="bRes"></div>
+    $('pStores').innerHTML = `<div id="bHay"></div><h3>Things your people made</h3><p class="note">Your people make these when something needs them. Ask for a number only if you always want some at hand.</p><div id="bMade"></div><h3>What they keep at camp</h3><p class="note">Set how much of each you want. Gatherers fetch it from the nearest place they know, without being told where. New materials join the list once the council has found a use for them.</p><div id="bWish"></div><div id="bRes"></div>
       <details><summary>How food keeps</summary><div id="bFood"></div></details>
-      <details><summary>Things your people made</summary><p class="note">Set how many of each to keep. When one breaks or runs short, the makers make another.</p><div id="bMade"></div><h3>Making queue</h3><div id="bQueue"></div><h3>What you can do best</h3><div id="bCaps"></div></details>`;
+      <details><summary>Making queue</summary><div id="bQueue"></div><h3>What you can do best</h3><div id="bCaps"></div></details>`;
   }
   const keep = b.keep || { r: .5, m: [] };
   if (typeof refreshResPage === 'function') refreshResPage(b);
@@ -647,14 +667,21 @@ function refreshBand(force) {
     renderWise(b);
     const sk = rows || '<p class="note">Nobody has found a technique yet.</p>'; if ($('bSkills').dataset.k !== sk) { $('bSkills').dataset.k = sk; $('bSkills').innerHTML = sk; } }
   if (htmlIf($('bWish'), Object.keys(GATHER).filter(k => matState(b, k) >= 3 && growsHere(R, k)).map(k => { const why = gatherBlock(R, b, k, caps); const g = GATHER[k]; let slow = ''; if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) slow = `slow by hand: ${CAPS[c].toLowerCase()} ${g.need[c]}+ would help`; return `<div class="wish"><i class="wi" data-ic="${k}" data-s="34"></i><span><b>${RAW[k].name}</b> <span class="cnt">${fmt(Math.floor(b.items[k] || 0))}</span><small class="${why && !(b.items[k] >= b.wish[k]) ? 'blk' : ''}" title="${typeof lotsText === 'function' ? esc(lotsText(b, k) || '') : ''}">${wishNow(b, k, why, slow)}</small></span><button data-w="${k}" data-d="-5" aria-label="less">−</button><output>${b.wish[k] || 0}</output><button data-w="${k}" data-d="5" aria-label="more">+</button></div>`; }).join(''))) { icons($('bWish')); $('bWish').querySelectorAll('button').forEach(x => x.onclick = () => { const k = x.dataset.w; b.wish[k] = Math.max(0, (b.wish[k] || 0) + +x.dataset.d); refreshBand(); }); }
-  const made = Object.entries(b.designs).filter(([k]) => (b.items[k] || 0) > 0 || b.designs[k].made);
-  $('bMade').innerHTML = made.length ? made.map(([k, d]) => { const st = !d.agreed ? (b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet') : ''; return `<div class="wish"><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(b.items[k] || 0)}</span><small>${st ? esc(st) + ' · ' : ''}${esc(capLine(d.props.caps))}${` · each survives about ${usesOf(d.props)} uses${d.props.weak ? ' (the ' + esc(d.props.weak) + ' gives way first)' : ''}${b.items[k] > 0 ? `; ${Math.round(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)))} uses left in what you hold${d.rate > .05 ? `, at today's work about ${esc(dur(Math.max(0, (b.items[k] - (d.wear || 0)) * usesOf(d.props)) / d.rate))}` : ''}` : ''}`}</small></span><button data-k="${k}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep">${d.keep || 0}</output><button data-k="${k}" data-d="1" aria-label="keep more">+</button></div>`; }).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>';
-  $('bMade').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k]; d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d)); if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design), repeat: 0 }); refreshBand(true); });
+  refreshMade(b);
   $('bQueue').innerHTML = b.queue.length ? b.queue.map((q, k) => `<div class="mach"><span>${esc(b.designs[q.key].name)}${q.repeat > 1 ? ' × ' + q.repeat : ''}<br><small class="note">${q.blocked ? 'waiting for materials or a missing skill' : q.started ? fmt(q.left, 1) + ' person-days left' : 'waiting'}${b.jobs.craft ? '' : ' · nobody is assigned to make things'}</small></span><button data-q="${k}">Drop</button></div>`).join('') : '<p class="note">Empty.</p>';
   $('bQueue').querySelectorAll('[data-q]').forEach(x => x.onclick = () => { const q = b.queue.splice(+x.dataset.q, 1)[0]; if (q && q.started) { R.litC[b.camp] += q.Cheld; b.C -= q.Cheld; } refreshBand(true); });
   const cs = Object.entries(CAPS).map(([k, n]) => [k, n, caps[k] || 0]).filter(c => c[2] > 0).sort((a, c) => c[2] - a[2]);
   $('bCaps').innerHTML = cs.length ? cs.map(([k, n, v]) => `<div class="cap"><span>${n}</span><div class="bar"><i style="width:${v}%;background:var(--fire)"></i></div><output>${v}</output></div>`).join('') : '<p class="note">Bare hands only.</p>';
 }
+// the things they made, and how many they should keep. What a method gives is asked for from the method itself
+function refreshMade(b) {
+  const L = Object.entries(b.designs).filter(([k, d]) => (b.items[k] || 0) >= 1 || d.made).map(([k, d]) => { const t = d.tq && (b.techs || []).find(t => t.id === d.tq), on = t && tqAccepted(t), main = t ? tqMain(b, t) : []; return { k, d, t, on, by: t && (!on || !main.includes(k)), dup: t && main.indexOf(k) > 0, n: t && main[0] === k ? tqHas(b, t) : b.items[k] || 0 }; })
+    .filter(x => !x.dup && (x.n >= 1 || !x.by)).sort((x, y) => !!x.by - !!y.by || (y.n >= 1) - (x.n >= 1));
+  const row = ({ k, d, t, on, by, n }) => { const use = usesOf(d.props), left = Math.round(Math.max(0, (n - (d.wear || 0)) * use)), st = t ? on ? by ? '' : tqWork(R, b, t) : 'The council has not accepted this way of making it yet.' : d.agreed ? '' : b.talks.some(t => t.key === k) ? 'still being talked over' : 'not agreed yet';
+    return `<div class="wish"><i class="wi" data-ic="${esc(k)}" data-s="34"></i><span><b>${esc(d.name)}</b> <span class="cnt">${fmt(Math.floor(n))}</span>${st ? `<small>${esc(st)}</small>` : ''}<small title="${esc(`each survives about ${use} uses`)}${n > 0 ? `; ${esc(`${left} uses left in what you hold`)}` : ''}">${esc(capLine(d.props.caps))}</small></span>${by ? '' : `<button data-k="${esc(k)}" data-d="-1" aria-label="keep fewer">−</button><output title="How many to keep"${t ? ' class="kw"' : ''}>${t ? tqKeepWord(t) : d.keep || 0}</output><button data-k="${esc(k)}" data-d="1" aria-label="keep more">+</button>`}</div>`; };
+  if (!htmlIf($('bMade'), L.length ? L.map(row).join('') : '<p class="note">Nothing yet. Your people have bare hands, a few stones and sticks.</p>')) return; icons($('bMade'));
+  $('bMade').querySelectorAll('[data-k]').forEach(x => x.onclick = () => { const d = b.designs[x.dataset.k], t = d.tq && b.techs.find(t => t.id === d.tq); if (t) { tqAsk(t, +x.dataset.d); return refreshMade(b); }
+    d.keep = Math.max(0, Math.min(30, (d.keep || 0) + +x.dataset.d)); if (!d.agreed && d.keep > 0 && !b.talks.some(t => t.key === x.dataset.k)) b.talks.push({ key: x.dataset.k, left: talkDays(d.design), repeat: 0 }); refreshBand(true); }); }
 function refreshTile() {
   const i = ui.sel, b = R.band; if (i < 0) { $('pTile').innerHTML = '<p class="note">Click any tile on the map.</p>'; return; }
   if (!fog().explored[i]) { $('pTile').innerHTML = `<h3>Unexplored</h3><p class="note">${fmt(dist(R, i, b.camp), 1)} tiles from camp. Nobody in the band has been here yet. Move camp toward it to find out what lies there.</p>`; return; }
@@ -664,11 +691,13 @@ function refreshTile() {
   if (R.others) for (const o of R.others) if (o.camp === i && o.pop > 0 && !o.trek) h += `<p>${o.met ? `<b>${esc(o.name)}</b> live here.` : '<b>Strangers</b> live here.'} ${o.fed < .7 ? 'They look hungry.' : 'They look well fed.'}</p>`;
   if (fog().seen[i]) for (const p of R.preds) if (p.idx === i) h += `<p class="note" style="color:var(--bad)"><b>${esc(PREDS[p.kind].name)}</b> here${p.hunger > .6 ? ', hungry' : ''}. ${esc(PREDS[p.kind].hint)}</p>`;
   { const t = b.tiles && b.tiles[i]; if (t && t.used) h += `<p class="note">Its covers have sheltered ${fmt(t.used)} nights of sleep so far${t.wear ? ` and are ${Math.round(t.wear * 100)}% of the way to the next one wearing through` : ''}. The more people sleep under them, the faster they wear.</p>`; }
-  if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">${['', 'The waves have hollowed it out of the cliff.', 'The river has cut it into its bank.', 'It is a deep crack in the mountain.', 'Water has eaten it out of the pale rock.'][R.cave[i]]}</p>`;
+  if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">${CAVE_MADE[R.cave[i]]}</p>`;
   else if (R.lime && R.lime[i] && R.type[i] === 0) h += `<p class="note">The rock here is pale, and rain slowly eats it away. Ground like this can hide caves.</p>`;
   if (R.cave[i]) h += `<p class="note" style="color:var(--ink)">Dry shelter for the whole band, and a fire inside stays lit in the rain. Move camp here to use it.</p>`;
   if (R.flat && R.flat[i] === 2) h += `<p class="note" style="color:var(--ink)">A big flat stone. A good place to work things with your hands: blows land where they are aimed, and things can be pressed and ground on it.</p>`;
   if (R.type[i] === 2 || isBrook(i)) h += `<p class="note" style="color:var(--ink)">${waterStory(i)}</p>`;
+  const tree = ui.tree && dist(R, ui.tree[0], i) < 5 && R.tr.st[treeAt(...ui.tree)] ? { q: treeAt(...ui.tree), i: ui.tree[0], s: ui.tree[1], st: R.tr.st[treeAt(...ui.tree)] } : null; // the tree that was clicked
+  if (tree) { const nm = treeName(R, tree.q), can = fellCan(tree), why = can && fellNo(tree); h += `<div class="row" style="border-left:3px solid #7fa85a;padding:2px 0 4px 10px;margin:6px 0;display:block"><b>${esc(nm[0].toUpperCase() + nm.slice(1))}</b><p class="note" style="margin:2px 0 6px">${esc(treeSays(R, tree.q))}</p>${can ? `<button id="aFell" ${why ? 'disabled' : ''}>${esc(fellSay(tree.i, tree.s))}</button>${why ? `<small> (${esc(why)})</small>` : ''}` : ''}</div>`; }
   if (R.type[i] === 0 && !R.field[i]) h += `<p class="note" title="Observer instruments: ${fmt((1 - R.picked[i]) * 100)}% of wild food left">Wild food for foragers: ${esc(plentyWords(1 - R.picked[i], 1))}.</p>`;
   if (R.type[i] === 0) {
     const can = Object.keys(GATHER).filter(k => tags.includes(GATHER[k].src) && growsHere(R, k));
@@ -687,7 +716,7 @@ function refreshTile() {
     h += `</div>`;
     if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. At the council, talk a stone or a branch over and suggest piling it up to build.</p>`;
     else if (placeable.length && dist(R, i, b.camp) <= 3) h += `<h3>Put things down here</h3><div class="place2"><span class="note">How many each time</span><button id="pMinus" aria-label="fewer">−</button><output id="pN">${ui.placeN || 3}</output><button id="pPlus" aria-label="more">+</button></div><div class="dropz" id="pDrop" style="width:100%;min-height:54px;margin:6px 0"><span>Click a thing below, or drag it here</span></div><div class="inv" id="pInv">${placeable.map(k => `<button class="ic" data-pk="${k}" title="Put ${esc(itemName(k))} down here"><span class="pic" data-ic="${k}"></span><span>${esc(itemName(k))}</span><b>${fmt(b.items[k])}</b></button>`).join('')}</div><p class="note">Anything can be placed on the ground. What it adds up to depends on what you put together.</p>`;
-  } else if (R.type[i] === 2) h += `<p>${gi('wave')} ${isLake(i) ? 'Still water here' : 'The river here: ' + esc(riverWords(R, i))}.</p><p>${gi('fish')} Fish: ${esc(plentyWords(R.fishC, R.fish0))}.</p><details class="obs"><summary>${gi('ufo')} <span>Observer instruments</span></summary><table>${row('Water flowing', fmt(R.sw[i]), 'mm')}${row('Fish in the whole valley', fmt(R.fishC * 1000), 'kgC')}</table></details>`;
+  } else if (R.type[i] === 2) h += `<p>${gi('wave')} ${isLake(i) ? 'Still water here' : 'The river here: ' + esc(riverWords(R, i))}.</p><p>${gi('fish')} Fish: ${esc(plentyWords(R.fishC, R.fish0))}.</p>${trSay(R.band, i)}<details class="obs"><summary>${gi('ufo')} <span>Observer instruments</span></summary><table>${row('Water flowing', fmt(R.sw[i]), 'mm')}${row('Fish in the whole valley', fmt(R.fishC * 1000), 'kgC')}</table></details>`;
   // only rebuild when something changed, so buttons and choices stay usable between game ticks
   const sig = i + '|' + h; if ($('pTile').dataset.sig === sig) return; $('pTile').dataset.sig = sig;
   $('pTile').innerHTML = h;
@@ -701,6 +730,7 @@ function refreshTile() {
   on('aMove', () => askMove(i));
   on('aDig', () => { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); });
   on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
+  on('aFell', () => fellOrder(...ui.tree));
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
 }
 function refreshLedger(force) { refreshHub(force); }
@@ -741,17 +771,16 @@ function refreshTalk(force) {
   el.querySelectorAll('[data-dt]').forEach(x => x.onclick = () => { b.talks.splice(+x.dataset.dt, 1); refreshTalk(true); });
 }
 function refreshFinds(force) {
-  const b = R.band, el = $('pFinds');
-  const sig = JSON.stringify([Object.entries(b.finds).map(([k, e]) => [k, e.n, Object.keys(e.tests).length, e.known]), b.fire.lit]);
+  const b = R.band, el = $('pFinds'), fk = Object.keys(b.finds).filter(f => FINDS[f]);
+  const sig = JSON.stringify([fk.map(k => { const e = b.finds[k]; return [k, e.n, Object.keys(e.tests).length, e.known, e.shun, (e.tried || []).length]; }), (b.tasting || []).length]);
   if (!force && el.dataset.sig === sig) return; el.dataset.sig = sig;
-  const fk = Object.keys(b.finds);
-  let h = `<p class="note">Foragers bring back things nobody understands. Strike one on stone in a way of doing things, and see what it does.</p>`;
-  h += fk.length ? fk.map(f => { const F = FINDS[f], e = b.finds[f]; return `<div class="find"><span class="sw" style="background:${F.col}"></span><b>${esc(F.look)}</b> × ${fmt(e.n)}${e.known ? `<br><span style="color:var(--good)">${esc(F.use)}</span>${e.who ? ` <small class="note">(${esc(e.who)} found out)</small>` : ''}` : ''}${Object.keys(e.tests).length ? `<ul>${Object.entries(e.tests).map(([t, r]) => `<li>${esc(TESTS[t])}: ${esc(r)}</li>`).join('')}</ul>` : ''}</div>`; }).join('') + `<button class="primary" id="fBench" style="width:100%;margin-top:8px">Try them in a way of doing things</button>` : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>';
-  el.innerHTML = h;
-  if ($('fBench')) $('fBench').onclick = () => openTech();
+  const row = f => { const F = FINDS[f], e = b.finds[f], run = TASTE[f] && tsRun(b, f), notes = (e.tried || []).slice(-3).map(x => `<li><b>${esc(x.who)}:</b> ${esc(x.t)}</li>`).concat(Object.entries(e.tests).map(([t, r]) => `<li>${esc(TESTS[t])}: ${esc(r)}</li>`));
+    return `<div class="find"><div class="fhead"><i data-ic="f:${f}" data-s="34"></i><span><b>${esc(F.look)}</b>${e.n >= 1 ? ` × ${fmt(e.n)}` : ''}${e.known ? `<br><span style="color:var(--good)">${esc(F.use)}</span>${e.who ? ` <small class="note">(${esc(e.who)} found out)</small>` : ''}` : e.shun ? '<br><small class="note">Everyone leaves it alone.</small>' : ''}</span></div>${notes.length ? `<ul>${notes.join('')}</ul>` : ''}${e.known ? '' : run ? `<button data-ts="${f}">${esc(run.who)} is trying it. Wait and see.</button>` : TASTE[f] ? `<button class="primary" data-ts="${f}">${F.food ? 'Find out if it can be eaten' : 'Find out what it does'}</button>` : `<button data-tb="${f}">Try it on the workbench</button>`}</div>`; };
+  el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
+  icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
-function techName(k) { if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
   const nodes = new Map(), edges = new Set();
@@ -837,7 +866,8 @@ function drawPortrait(cv, b, season) {
   if (c.bone) { g.fillStyle = '#efe6cf'; for (let k = 0; k < 7; k++) { const a = Math.PI * (.15 + k * .7 / 6); g.beginPath(); g.arc(cx + Math.cos(a) * 11, 52 + Math.sin(a) * 9, 1.8, 0, 7); g.fill(); } }
   // what they carry: the band's best working tool
   const src = (b.caps && b.caps.src) || {}, hx = cx + w + 10, hy = 96;
-  if (src.throw || src.pierce) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3; g.beginPath(); g.moveTo(hx - 4, 165); g.lineTo(hx + 6, 14); g.stroke(); const d = b.designs[src.throw || src.pierce]; g.fillStyle = d && d.design.parts.some(p => p.src === 'flint' || p.src === 'pebble') ? '#8f8c84' : '#5a3a20'; g.beginPath(); g.moveTo(hx + 2, 22); g.lineTo(hx + 7, 4); g.lineTo(hx + 10, 22); g.fill(); }
+  if (src.launch) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(hx - 6, 40); g.quadraticCurveTo(hx + 26, 95, hx - 6, 150); g.stroke(); g.strokeStyle = '#e6d8b0'; g.lineWidth = 1; g.beginPath(); g.moveTo(hx - 6, 40); g.lineTo(hx - 6, 150); g.stroke(); }
+  else if (src.throw || src.pierce) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3; g.beginPath(); g.moveTo(hx - 4, 165); g.lineTo(hx + 6, 14); g.stroke(); const d = b.designs[src.throw || src.pierce]; g.fillStyle = d && d.design.parts.some(p => p.src === 'flint' || p.src === 'pebble') ? '#8f8c84' : '#5a3a20'; g.beginPath(); g.moveTo(hx + 2, 22); g.lineTo(hx + 7, 4); g.lineTo(hx + 10, 22); g.fill(); }
   else if (src.chop || src.dig) { g.strokeStyle = '#8a5c33'; g.lineWidth = 3.5; g.beginPath(); g.moveTo(hx, hy + 8); g.lineTo(hx + 4, hy - 44); g.stroke(); const d = b.designs[src.chop || src.dig]; if (d && d.design.cross) { g.fillStyle = '#8f8c84'; g.beginPath(); g.moveTo(hx - 8, hy - 50); g.lineTo(hx + 16, hy - 46); g.lineTo(hx + 14, hy - 38); g.lineTo(hx - 6, hy - 40); g.fill(); } }
   else if (src.cut || src.scrape) { g.fillStyle = '#8f8c84'; g.beginPath(); g.moveTo(hx - 2, hy); g.lineTo(hx + 9, hy - 10); g.lineTo(hx + 6, hy + 3); g.fill(); }
 }
@@ -860,8 +890,8 @@ function drawHero(cv, b) {
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, s * 1.3, s * .3, 0, 0, 7); g.fill();
     g.lineCap = 'round'; g.strokeStyle = skin; g.lineWidth = s * .5; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * 1.1 * d, y - s * .3); g.lineTo(x + s * 1.2 * d, y); g.stroke();
     g.lineWidth = s * .85; g.beginPath(); g.moveTo(x, y - s * .4); g.lineTo(x + s * .15 * d, y - s * 2); g.stroke();
-    const wear = { cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear];
-    if (L.wear === 'cloak' || L.wear === 'raw') { g.fillStyle = wear; g.beginPath(); g.moveTo(x - s * .7, y - s * 2.1); g.lineTo(x + s * .8, y - s * 2.1); g.lineTo(x + s * .9, y - s * .2); g.lineTo(x - s * .9, y - s * .2); g.fill(); }
+    const wear = { sewn: '#a9713f', cloak: '#c49a6a', mat: '#b8a26a', raw: '#6e4a30', grass: '#c9b27a', loin: '#6a4a30' }[L.wear];
+    if (L.wear === 'cloak' || L.wear === 'raw' || L.wear === 'sewn') { g.fillStyle = wear; g.beginPath(); g.moveTo(x - s * .7, y - s * 2.1); g.lineTo(x + s * .8, y - s * 2.1); g.lineTo(x + s * .9, y - s * .2); g.lineTo(x - s * .9, y - s * .2); g.fill(); }
     else { g.fillStyle = wear; g.fillRect(x - s * .5, y - s * .7, s, s * .5); }
     const talk = Math.sin(performance.now() / 400 + k * 1.7) > 0;
     g.strokeStyle = skin; g.lineWidth = s * .32; g.beginPath(); g.moveTo(x + s * .1 * d, y - s * 1.8); g.lineTo(x + s * (talk ? 1.1 : .6) * d, y - s * (talk ? 2.4 : 1.1)); g.stroke();
@@ -969,8 +999,9 @@ function drawNight(g, W, H, z, t) {
   if (b) for (const k of b.kilns || []) if (k.built && k.last && R.day - k.last.day < 1) glow(k.tile, z * 1.6, .35);
   for (let i = 0; i < R.N; i++) if (R.burn[i]) glow(i, z * 1.4, .3);
   g.restore();
+  fbNight(g, z, t, d);
   // fires shine through the dark; not over someone who stands before them
-  if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .02, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); g.restore(); } }
+  if (b && b.fire.lit && !b.trek) { const [ux, uy] = firePos(), [px, py] = footAt(ux, uy), sm = b.fire.smoke || 0; if (!b.people.some(p => p.v && p.v.x + p.v.y > ux + uy && p.v.x + p.v.y < ux + uy + .75 && Math.abs(p.v.x - p.v.y - ux + uy) < .28)) { g.save(); g.globalAlpha = Math.min(1, d * 1.1); flame(g, px, py - z * .03, z * .42 * (1 - .45 * sm), t, { sparks: 1 }); if (campRing(b)) fireFront(g, px, py, z, t); g.restore(); } }
 }
 function epochHtml(b) {
   if (!b || typeof epochOf !== 'function') return '';

@@ -11,7 +11,8 @@ function lensTileHtml(R, b, i) {
     if (r.hidden) { h += `<div class="lr hid"><span class="li">${r.icon}</span><span class="lw">${esc(r.hidden)}</span><span class="lm">?</span></div>`; continue; }
     h += `<div class="lr"><span class="li">${r.icon}</span><span class="lw">${esc(r.words)}${(r.extra || []).map(e => `<small>${esc(e)}</small>`).join('')}</span><span class="lm">${marksOf(r.marks, 4)}</span></div>`;
   }
-  return h + '</div>';
+  const why = plantWhy(R, i); // what the climate allows here
+  return h + '</div>' + (why ? `<p class="note">${esc(why)}</p>` : '');
 }
 
 // the overlay menu: the band's own ways of looking at the land, plus the observers' instruments

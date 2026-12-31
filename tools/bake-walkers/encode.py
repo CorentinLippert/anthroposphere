@@ -1,21 +1,32 @@
 # Packs the PNGs of run.cjs into one sheet per body and clothing, and writes src/bakedwalkers.js. Usage: python3 encode.py <dir with PNGs>
+# m: for the grey suits (gar, robe) the map of what lies where, see REST in bake.js; t: the figure that turns round in the sewing window.
 # A frame: [x, y, w, h, then pairs counted from the ground point: top left corner, front hand, back hand, shoulders, head].
 import base64, io, json, os, sys
 from PIL import Image
 d = sys.argv[1]; meta = json.load(open(os.path.join(d, 'meta.json'))); F = .33; WID = 620; groups = {}; sheets = {}
 for k in sorted(meta): b, w, p = k.split('_'); groups.setdefault(b + '_' + w, []).append(p)
-for g, poses in groups.items():
-    cells = []
+groups = {(g, t): ps for g, all_ in groups.items() for t in (0, 1) if (ps := [p for p in all_ if p.startswith('turn') == bool(t)])}; turn = {}
+def near(im, box, size, step):  # the map keeps its exact numbers: no blending, only every third point or so
+    c = im.crop(box).resize(size, Image.NEAREST).convert('RGB'); return c.point(lambda v: min(255, (v + step // 2) // step * step))
+for (g, t), poses in groups.items():
+    F = .85 if t else .33; cells = []
     for p in poses:
-        im = Image.open(os.path.join(d, f'{g}_{p}.png')).convert('RGBA'); x0, y0, x1, y1 = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox(); c = im.crop((x0, y0, x1, y1)).convert('RGBa'); c = c.resize((round(c.width * F), round(c.height * F)), Image.LANCZOS).convert('RGBA')
-        A = meta[f'{g}_{p}']['at']; o = A['o']; r = lambda q: [round((q[0] - o[0]) * F, 1), round((q[1] - o[1]) * F, 1)]; cells.append((p, c, r([x0, y0]) + r(A['hf']) + r(A['hb']) + r([(A['sf'][0] + A['sb'][0]) / 2, (A['sf'][1] + A['sb'][1]) / 2]) + r(A['head'])))
+        im = Image.open(os.path.join(d, f'{g}_{p}.png')).convert('RGBA'); box = im.getchannel('A').point(lambda a: 255 if a > 8 else 0).getbbox(); c = im.crop(box).convert('RGBa'); size = (round(c.width * F), round(c.height * F)); c = c.resize(size, Image.LANCZOS).convert('RGBA')
+        A = meta[f'{g}_{p}']['at']; o = A['o']; r = lambda q: [round((q[0] - o[0]) * F, 1), round((q[1] - o[1]) * F, 1)]; mp = os.path.join(d, f'{g}_{p}.map.png'); m = near(Image.open(mp), box, size, 1 if t else 2) if os.path.exists(mp) else None
+        cells.append((p, c, r(box[:2]) + r(A['hf']) + r(A['hb']) + r([(A['sf'][0] + A['sb'][0]) / 2, (A['sf'][1] + A['sb'][1]) / 2]) + r(A['head']), m))
     cells.sort(key=lambda q: -q[1].height); x = y = row = 0; pos = {}
-    for p, c, m in cells:
+    for p, c, q, m in cells:
         if x + c.width > WID: x = 0; y += row + 2; row = 0
-        pos[p] = [x, y, c.width, c.height] + m; row = max(row, c.height); x += c.width + 2
-    s = Image.new('RGBA', (WID, y + row))
-    for p, c, m in cells: s.paste(c, tuple(pos[p][:2]))
-    b = io.BytesIO(); s.save(b, 'WEBP', quality=62, method=6, alpha_quality=35); sheets[g] = {'u': 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode(), 'f': pos}
+        pos[p] = [x, y, c.width, c.height] + (q[:2] if t else q); row = max(row, c.height); x += c.width + 2
+    s = Image.new('RGBA', (WID, y + row)); M = Image.new('RGB', s.size)
+    for p, c, q, m in cells:
+        s.paste(c, tuple(pos[p][:2]))
+        if m: M.paste(m, tuple(pos[p][:2]))
+    url = lambda im, **k: (b := io.BytesIO(), im.save(b, 'WEBP', method=6, **k), 'data:image/webp;base64,' + base64.b64encode(b.getvalue()).decode())[2]
+    (turn if t else sheets)[g] = {'u': url(s, quality=62, alpha_quality=35), 'f': pos, **({'m': url(M, lossless=True, quality=100)} if cells[0][3] else {})}
+F = .33
 u = next(iter(meta.values()))['u'] * F
-js = '// The band on the map, baked from 3D models by tools/bake-walkers; frames are explained in its encode.py. u: pixels for one metre.\nconst BAKED_WALK = ' + json.dumps({'u': round(u, 2), 's': sheets}, separators=(',', ':')) + ';\n'
-open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'bakedwalkers.js'), 'w').write(js); print(len(sheets), 'sheets', len(js) // 1024, 'KB')
+out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'src', 'bakedwalkers.js')
+if os.path.exists(out): old = json.loads(open(out).read().split('const BAKED_WALK = ')[1].rstrip().rstrip(';')); sheets = {**old['s'], **sheets}; turn = turn or old.get('t', {})  # sheets that were not baked this time stay as they are
+js = '// The band on the map, baked from 3D models by tools/bake-walkers; frames are explained in its encode.py. u: pixels for one metre.\nconst BAKED_WALK = ' + json.dumps({'u': round(u, 2), 's': sheets, 't': turn}, separators=(',', ':')) + ';\n'
+open(out, 'w').write(js); print(len(sheets), 'sheets', len(js) // 1024, 'KB')
