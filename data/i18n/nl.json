@@ -7013,5 +7013,9 @@
 "We only meet the others by chance. I want a place where everybody knows to come, and where nobody carries a spear.": "We ontmoeten de anderen alleen bij toeval. Ik wil een plek waar iedereen weet te komen, en waar niemand een speer draagt.",
 "Basket after basket of earth, all of us, until it lies there like a sleeping animal. That is what I see.": "Mand na mand aarde, wij allemaal, tot hij daar ligt als een slapend dier. Dat is wat ik zie.",
 "pits lie in a wide ring": "kuilen liggen in een wijde kring",
-"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring"
+"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
+"needs {}": "nodig: {}",
+"The building still needs {}.": "Voor het gebouw is nog nodig: {}.",
+"fetched first, something waits for it": "wordt eerst gehaald, er wordt op gewacht",
+"{} found {} to the {}. The gatherers will fetch it.": "{} vond {} in het {}. De verzamelaars gaan het halen."
 }

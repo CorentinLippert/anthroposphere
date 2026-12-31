@@ -65,7 +65,7 @@ function jobNow(b, k) { // who does this job now, on what, or why nothing happen
   return ppl.slice(0, 5).map(p => nameOf(R, p)).join(', ') + (ppl.length > 5 ? ` and ${ppl.length - 5} more` : ''); }
 function wishNow(b, k, why, slow) { // one short line: who is on it, how far, or what stands in the way
   const want = b.wish[k] || 0, on = b.people.filter(p => p.role === 'gather' && p.fetch === k).map(p => nameOf(R, p)); if (!want) return 'not asked for'; if ((b.items[k] || 0) >= want) return 'enough at camp'; if (why) return why;
-  const d = matNear(R, b.camp, k, 14)[1], far = d < 3 ? 'close by' : d < 8 ? 'a short walk away' : 'a long walk away'; return `${on.length ? `${on.join(', ')} on it, ${far}` : `${far}, waiting for free hands`}${slow ? ' · ' + slow : ''}`; }
+  const d = matNear(R, b.camp, k, 14)[1], far = d < 3 ? 'close by' : d < 8 ? 'a short walk away' : 'a long walk away'; return `${on.length ? `${on.join(', ')} on it, ${far}` : `${far}, waiting for free hands`}${((b.sup && b.sup.first) || {})[k] > (b.items[k] || 0) ? ' · fetched first, something waits for it' : ''}${slow ? ' · ' + slow : ''}`; }
 function refreshPeople() {
   const b = R.band; refreshHerd(); refreshTribes(); if (!$('bNow')) return; const n = adults(b), used = Object.values(b.jobs).reduce((a, v) => a + v, 0), nd = b.needs || needsOf(R, b);
   const nb = (ic, l, v) => `<div class="nd"><span>${gi(ic)} <em>${l}</em></span><div class="bar"><i style="width:${fmt(Math.min(1, v) * 100)}%;background:${v > .75 ? 'var(--good)' : v > .45 ? 'var(--fire)' : 'var(--bad)'}"></i></div></div>`;

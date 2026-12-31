@@ -4,9 +4,12 @@ function resNums(b) {
   const A = b.flow || {}, P = FOOD_PER_DAY * TICKS_PER_DAY, pop = Math.max(1, b.people.length), need = b.people.length * FOOD_PER_DAY * (R.T < 5 && !b.fire.lit ? 1.25 : 1), foodDays = b.foodC / (pop * FOOD_PER_DAY); // in ticks, like every duration (see dur)
   const W = waterState(R, b), fh = fuelHeld(b), fn = fuelNeed(R, b), fw = fuelWet(b), fuelDays = fuelGood(b) / fn; // wet wood gives less than half the heat
   const bk = Object.keys(b.items).filter(k => (b.items[k] || 0) >= 1 && ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0]));
-  const bHeld = bk.reduce((a, k) => a + Math.floor(b.items[k]), 0), bWant = Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).reduce((a, k) => a + (b.wish[k] || 0), 0);
+  // a building in hand: how much of what it still takes is here. Else the wish list. What nobody asked for does not fill the bar
+  const B = b.shBuild, s = B && sbById(b, B.uid), takes = s ? sbNeed(s.todo) : {}, lack = s ? sbLack(b, s.todo) : {}, forB = Object.keys(lack).length > 0, ask = forB ? takes : Object.fromEntries(Object.keys(b.wish || {}).filter(k => ['build', 'stone', 'fibre', 'animal'].includes(resOf(b, k)[0])).map(k => [k, b.wish[k] || 0]));
+  const bWant = Object.values(ask).reduce((a, n) => a + n, 0), bHeld = bWant ? Object.keys(ask).reduce((a, k) => a + Math.min(ask[k], Math.floor(sbHave(b, k))), 0) : bk.reduce((a, k) => a + Math.floor(b.items[k]), 0);
+  const missing = Object.keys(lack).map(k => sbCount(b, k, lack[k])).join(', ');
   const health = b.people.reduce((a, p) => a + Math.max(0, Math.min(1, p.health)), 0) / pop;
-  return { A, P, pop, need, foodDays, W, fh, fw, fn, fuelDays, bk, bHeld, bWant, health };
+  return { A, P, pop, need, foodDays, W, fh, fw, fn, fuelDays, bk, bHeld, bWant, missing, health };
 }
 const pct = v => Math.round(Math.max(0, Math.min(1, v)) * 100);
 const barCol = v => v > .66 ? 'var(--good)' : v > .33 ? 'var(--fire)' : 'var(--bad)';
@@ -23,7 +26,7 @@ function refreshResBar() {
       b.fire.lit ? `Firewood: ${fmt(N.fh)} branches' worth (a log counts as 20), enough for ${dur(N.fuelDays)}.\nThe fire eats ${fmt(N.fn * TICKS_PER_DAY)} a day${seasonOf(R) === 3 ? ' (winter: twice as much)' : ''}; burned lately ${fmt((A.fuel || 0) * TICKS_PER_DAY)} a day.\nIt must be fed with dry dead wood all the time, or it goes out.${wetTip}`
         : `No fire burns. ${fmt(N.fh)} branches' worth of wood is kept at camp.${wetTip}`, N.fh > 0 ? N.fw / N.fh : 0],
     ['build', 'logs', 'Materials', N.bWant ? N.bHeld / N.bWant : Math.min(1, N.bHeld / 40), `${fmt(N.bHeld)}${N.bWant ? ' / ' + fmt(N.bWant) : ''}`,
-      `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
+      `Building and making materials kept at camp: ${N.bk.map(k => `${fmt(Math.floor(b.items[k]))} ${itemName(k).toLowerCase()}`).join(', ') || 'none'}.${N.missing ? `\nThe building still needs ${N.missing}.` : N.bWant ? `\nThe wish list asks for ${fmt(N.bWant)} in all.` : ''}`],
     ['people', 'people', 'People', N.health, `${N.pop} · ${pct(N.health)}%`, `${N.pop} people, ${b.people.filter(p => p.age >= 12).length} adults. Average health ${pct(N.health)}%.`],
   ];
   const sig = items.map(x => x[0] + pct(x[3]) + x[4] + x[5] + pct(x[6] || 0)).join('|'); if (el.dataset.sig === sig) return; el.dataset.sig = sig;

@@ -165,12 +165,14 @@ const seenBy = (R, i) => !R.band || !R.band.seen || !!R.band.seen[i];
 function scoutStep(R, b) {
   if (R.day % TICKS_PER_DAY !== 5) return; const caps = b.caps || {};
   const lack = Object.keys(b.wish).filter(k => (b.items[k] || 0) < b.wish[k] * .5 && GATHER[k] && matState(b, k) >= 3 && /within a day/.test(gatherBlock(R, b, k, caps)));
+  const F = (b.sup && b.sup.first) || {}, waits = k => F[k] > (b.items[k] || 0); lack.sort((x, y) => waits(y) - waits(x)); const due = lack.length > 0 && waits(lack[0]) ? lack[0] : null; // a building waits for it: they look every day
   const hungry = b.landLeft != null && b.landLeft < .45;
   const wood = lack.includes('stick'); // without dead wood there is no fire: they look for it every day
-  if (!lack.length && !hungry) return; if (R.rnd() > (wood ? 1 : .35)) return;
+  if (!lack.length && !hungry) return; if (R.rnd() > (wood || due ? 1 : .35)) return;
   const who = b.people.filter(p => p.age >= 14 && p.mode !== 'order' && p.health > .6); if (!who.length) return;
   const p = who[Math.floor(R.rnd() * who.length)], i = scoutOut(R, b, p, wood ? 6 : 0, wood); if (i < 0) return;
   if (wood) { const s = srcNear(R, b.camp, 'stick', 14)[0]; if (s >= 0) { msg(R, `${nameOf(R, p)} found fallen wood to the ${dirName(R, b.camp, s)}. The gatherers will fetch it.`, 'good'); return; } }
+  if (due) { const s = matNear(R, b.camp, due, 14)[0]; if (s >= 0) { msg(R, `${nameOf(R, p)} found ${RAW[due].name.toLowerCase()} to the ${dirName(R, b.camp, s)}. The gatherers will fetch it.`, 'good'); return; } }
   const what = lack.length ? (RAW[lack[0]] ? RAW[lack[0]].name : lack[0]).toLowerCase() : 'fresh food';
   msg(R, `${nameOf(R, p)} went looking for ${what} beyond the known land, and came back knowing ${dirName0(R, b.camp, i)} a little better.`, 'info');
 }
@@ -279,6 +281,7 @@ function bandStep(R, planet) {
   const spots = typeof foodSpots === 'function' ? foodSpots(R, base, onWay ? 3 : 6) : null;
   if (spots) seasonF = s === 3 ? .8 : 1; // with real spots, the season lives in each spot: tubers all year, berries in summer, nuts in autumn
   const enough = b.people.length * FOOD_PER_DAY * Math.max(3, (winterHere(R, b) ? 4 : 1.5) / Math.max(.012, (b.keep && b.keep.r) || .1)); // the better food keeps, the more they lay by
+  b.foodEnough = enough;
   for (const fp of workersOf(b, 'forage').concat(typeof sbOutFor === 'function' ? sbOutFor(b, 'food') : [])) {
     const A = onWay ? null : workArea(b, fp), mySpots = A && spots ? foodSpots(R, A.c, A.r) : spots;
     if (b.foodC + forage > enough) break; // nobody walks out for food that would only rot
@@ -345,29 +348,23 @@ function bandStep(R, planet) {
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
   trStep(R, b); // what the traps in the river caught (fishtrap.js)
-  // --- gathering: work through the wish list, nearest sources first
+  // --- gathering: the most wanted things first (gatherList, supply.js)
   let gl = onWay ? 0 : b.jobs.gather + idle * .3;
   if (!onWay && typeof sbGetStep === 'function') sbGetStep(R, b, wearOut); // builders out for what their building lacks
   for (const o of b.orders) { if (gl <= 0) break; if (o.kind === 'dig') { const need = 3; if ((caps.dig || 0) < 15) continue; o.done = (o.done || 0) + Math.min(gl, 1) * (caps.dig / 50); gl -= Math.min(gl, 1); if (o.done >= need) { R.dug[o.idx] = Math.min(3, R.dug[o.idx] + 1); o.finished = true; msg(R, `A pit has been dug${R.clay[o.idx] ? ' into the clay bank' : ''}.`, 'info'); } } }
   b.orders = b.orders.filter(o => !o.finished);
+  // one go at one thing: takes no more hands than it needs, so whoever is done early helps with the next. Returns the hands used
+  const fetchSome = (k, to, src, F, hands) => { const g = GATHER[k], want = to - (b.items[k] || 0) + 1e-6; if (want <= 2e-6) return 0; // a hair more, so that six are never 5.9999 and one short
+    let rate = g.rate * GATHER_PACE * F * waterF * contain(k); if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0; if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
+    if (!(rate > 0)) return 0; const labour = Math.min(hands, want / rate), got = takeFromWorld(R, k, src, Math.min(want, rate * labour)); // the carbon comes from the world store it really comes from
+    if (!(got > 0)) return 0; addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); b.known[k] = 1; if (g.need) for (const c2 in g.need) wearOut(c2, labour); return labour; };
   for (const gp of workersOf(b, 'gather')) { const A = workArea(b, gp); if (!A || gl <= 0) continue; // gatherers with their own area take what the band wants from there
-    for (const k in b.wish) { const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue; const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why && !/within a day/.test(why)) continue;
-      const [src] = matNear(R, A.c, k, A.r); if (src < 0) continue; let rate = g.rate * GATHER_PACE; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-      rate *= walkShare(R, b, src) * workerSkill(gp, k === 'log' || k === 'pole' ? 'wood' : 'gather') * waterF; if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
-      const labour = Math.min(gl, 1); gl -= labour; let got = takeFromWorld(R, k, src, Math.min(want, rate * labour * contain(k)));
-      if (got > 0) { addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); b.known[k] = 1; } if (g.need) for (const c2 in g.need) wearOut(c2); break; } }
-  for (const k in b.wish) {
-    if (gl <= 0) break; const want = b.wish[k] - (b.items[k] || 0); if (want <= 0) continue;
-    const g = GATHER[k]; if (!g) continue; const why = gatherBlock(R, b, k, caps); if (why) continue;
-    let rate = g.rate * GATHER_PACE; if (g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c]) rate *= g.slow || 0;
-    const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; rate /= (1 + d / 4); rate *= waterF; // the further the nearest spot, the more of the day goes on walking and searching
-    if (k === 'clay') rate *= R.dug[src] ? 1.5 : .5;
-    const labour = Math.min(gl, 1); gl -= labour; let got = Math.min(want, rate * labour * contain(k));
-    // take the carbon from the world store it really comes from
-    got = takeFromWorld(R, k, src, got);
-    if (got > 0) { addItem(b, k, got); haulAdd(R, b, 'gather', k, got); if (typeof lotAdd === 'function') lotAdd(R, b, k, src, got); if (!b.known[k]) { b.known[k] = 1; } }
-    if (g.need) for (const c2 in g.need) wearOut(c2);
-  }
+    let mine = Math.min(gl, 1); for (const { k, to } of gatherList(R, b)) { if (mine < .02) break; const why = gatherBlock(R, b, k, caps); if (why && !/within a day/.test(why)) continue;
+      const [src] = matNear(R, A.c, k, A.r); if (src < 0) continue; const u = fetchSome(k, to, src, walkShare(R, b, src) * workerSkill(gp, k === 'log' || k === 'pole' ? 'wood' : 'gather'), mine); mine -= u; gl -= u; } }
+  for (let turn = 0; turn < 3 && gl > .02; turn++) { let used = 0; // with hands left over, they go once more for what is still short
+    for (const { k, to } of gatherList(R, b)) { if (gl <= .02) break; if (gatherBlock(R, b, k, caps)) continue;
+      const [src, d] = matNear(R, b.camp, k, 14); if (src < 0) continue; const u = fetchSome(k, to, src, 1 / (1 + d / 4), Math.min(gl, 1)); gl -= u; used += u; } // the further the nearest spot, the more of the day goes on walking and searching
+    if (!used) break; }
   sampleStep(R, b);
   if (typeof piecesStep === 'function') piecesStep(R, b); // real pieces: species, quality, drying
   if (typeof makeStep === 'function') makeStep(R, b); // kits being made from real pieces, and kits drying or getting damp
