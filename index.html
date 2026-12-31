@@ -74,7 +74,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 /* crafting sheet */
 .modal{position:fixed;inset:0;background:rgba(5,8,7,.78);display:none;z-index:30;padding:18px;overflow:auto}
 .modal.on{display:block}
-.pjgrid{display:grid;grid-template-columns:380px 1fr 320px;gap:18px;padding:14px 18px 18px}#pjGrid{width:360px;height:360px;border-radius:10px;cursor:crosshair;margin:8px 0;display:block}.pjd div{padding:3px 0}.pjd .ok{color:var(--good)}.pjd .miss{color:var(--bad)}.pjteam{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}.pjp{text-align:left;padding:5px 9px;min-height:0;height:auto;flex:none;display:block;width:100%}.pjp small{display:block;color:var(--mute)}.pjp.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.pjp.on small{color:#3a2410}
+.pjgrid{display:grid;grid-template-columns:380px 1fr 320px;gap:18px;padding:14px 18px 18px}#pjGrid{width:360px;height:360px;border-radius:10px;cursor:crosshair;margin:8px 0;display:block}.pjd div{padding:3px 0}.pjd .ok{color:var(--good)}.pjd .miss{color:var(--bad)}.pjteam{display:flex;flex-direction:column;gap:4px;max-height:420px;overflow:auto}.pjp{text-align:left;padding:5px 9px;min-height:0;height:auto;flex:none;display:block;width:100%}.pjp small{display:block;color:var(--mute)}.pjp.on{background:var(--fire);color:#1a1208;border-color:var(--fire)}.pjp.on small{color:#3a2410}@media (max-width:1100px){.pjgrid{grid-template-columns:minmax(0,1fr)}#pjGrid{width:min(360px,100%);height:auto;aspect-ratio:1}.pjteam{max-height:300px}}
 #built .built{max-width:560px;margin:5vh auto}#cxAll{margin-left:auto}.builtc canvas{display:block;width:100%}.builtb{padding:14px 18px 18px}.builtb h2{font-size:24px;margin:2px 0 8px}.builtb h2 small{font-size:14px;color:#f2c46b;font-weight:600;margin-left:6px}.builtb .note{margin:0}.builtb ul{margin:0 0 10px;padding-left:18px;font-size:15px;line-height:1.5}.builtf{border-left:3px solid var(--fire);background:var(--panel2);border-radius:0 10px 10px 0;padding:10px 13px;margin:12px 0}.builtf[hidden]{display:none}.builtf p{margin:4px 0 0;font-size:14.5px;line-height:1.5}.builta{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.builta button{flex:1 1 180px;min-height:44px}#built{z-index:31}@media(max-width:700px){#built{padding:10px}#built .built{margin:0 auto}#cxAll{margin-left:0}}
 #mile .mile{max-width:760px;margin:6vh auto;padding:18px 20px;text-align:left}#mileC{width:100%;height:auto;border-radius:10px;display:block;margin-bottom:12px}#mile h2{font-size:26px;margin:4px 0 8px}#mile p{font-size:15.5px;line-height:1.55;margin:0 0 14px}
 .sheet{max-width:1180px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -518,7 +518,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '757f2a027cc9';
+const BUILD = 'a47f5bbb32f1';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7168,7 +7168,9 @@ const I18N = {"fr":{
 "What a day.": "Quelle journée.",
 "My feet are tired.": "J’ai mal aux pieds.",
 "The dark comes quickly.": "La nuit tombe vite.",
-"Good to be back.": "Quel bonheur d’être de retour."
+"Good to be back.": "Quel bonheur d’être de retour.",
+"no free hands, everyone is busy with daily work: lower some jobs in the Population tab": "pas de mains libres, tout le monde est pris par le travail quotidien : réduisez quelques tâches dans l'onglet Population",
+"too many of the team are busy with daily work: lower some jobs in the Population tab": "trop de membres de l'équipe sont pris par le travail quotidien : réduisez quelques tâches dans l'onglet Population"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -13819,7 +13821,9 @@ const I18N = {"fr":{
 "What a day.": "Wat een dag.",
 "My feet are tired.": "Mijn voeten zijn moe.",
 "The dark comes quickly.": "Het wordt snel donker.",
-"Good to be back.": "Fijn om terug te zijn."
+"Good to be back.": "Fijn om terug te zijn.",
+"no free hands, everyone is busy with daily work: lower some jobs in the Population tab": "geen handen vrij, iedereen is bezig met het dagelijkse werk: verlaag wat taken op het tabblad Bevolking",
+"too many of the team are busy with daily work: lower some jobs in the Population tab": "te veel mensen van de ploeg zijn bezig met het dagelijkse werk: verlaag wat taken op het tabblad Bevolking"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -17009,7 +17013,7 @@ function lushStep(R, k) { // k: how far the plants' limits move towards what the
 }
 function lushYear(R) { for (let i = 0; i < R.N; i++) R.rainY[i] += (R.yRain[i] - R.rainY[i]) * .2; R.yRain.fill(0); lushStep(R, .2); } // the rain that really fell changes what can grow: fewer trees, less vapour, less rain downwind
 // why a place looks as it does, in words
-function plantWhy(R, i) {
+function climateWhy(R, i) {
   if (!R.woodK || R.type[i] !== 0) return ''; const wet = R.root[i] > .5, high = R.elev[i] > 1.05;
   if (R.tall && cliffAt(R, i) > .6) return 'A wall of rock: only a few plants hold on in its cracks.';
   if (R.chill[i] > .6) return high ? 'Too cold up here for trees: the higher, the colder.' : 'The summer is too short and cool for trees.';
@@ -17696,7 +17700,6 @@ function itemName0b(band, k) { return RAW[k] ? RAW[k].name : band.designs[k] ? b
 function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 // how many uses (one person working with it for a day) a thing survives
 function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
-function itemC(band, k) { return RAW[k] ? RAW[k].C : band.designs[k] ? band.designs[k].props.C : 0; }
 function bestCaps(band) {
   const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0, shot: 0, sew: 0, wear: 0, haul: 0, trap: 0 };
   const src = {};
@@ -19436,13 +19439,13 @@ function projStep(R, b, free) {
   const P = projActive(b); if (!P) return;
   const team = teamOf(b, P); P.team = team.map(p => p.id);
   const spec = planSpec(b, P), missing = projMissing(b, P, spec), caps = b.caps || bestCaps(b);
-  let hands = Math.min(team.length, free); if (hands <= 0) { P.stall = 'no free hands: everyone is busy with daily work'; return; }
+  let hands = Math.min(team.length, free); if (hands <= 0) { P.stall = 'no free hands, everyone is busy with daily work: lower some jobs in the Population tab'; return; }
   // the next element the team can do
   const todo = spec.cells.filter(c => (P.prog[c.i] || 0) < 1);
   if (!todo.length) return projFinish(R, b, P, spec);
   const can = todo.find(c => { const E = PEL[c.k]; return !missing.includes(E.disc) && hands >= E.crew && Object.entries(E.cap || {}).every(([q, v]) => (caps[q] || 0) >= v) && ((P.prog[c.i] || 0) > 0 || Object.entries(E.mat).every(([m, n]) => (b.items[m] || 0) >= n)); });
   if (!can) { const c = todo[0], E = PEL[c.k];
-    P.stall = missing.includes(E.disc) ? `nobody in the team is a ${DISC[E.disc].who}` : hands < E.crew ? `a ${E.name.toLowerCase()} needs ${E.crew} people at once` : Object.keys(E.cap || {}).some(q => (caps[q] || 0) < E.cap[q]) ? 'nothing to dig with' : `waiting for ${Object.keys(E.mat).map(m => itemName0(b, m).toLowerCase()).join(', ')}`;
+    P.stall = missing.includes(E.disc) ? `nobody in the team is a ${DISC[E.disc].who}` : hands < E.crew ? (team.length >= E.crew ? 'too many of the team are busy with daily work: lower some jobs in the Population tab' : `a ${E.name.toLowerCase()} needs ${E.crew} people at once`) : Object.keys(E.cap || {}).some(q => (caps[q] || 0) < E.cap[q]) ? 'nothing to dig with' : `waiting for ${Object.keys(E.mat).map(m => itemName0(b, m).toLowerCase()).join(', ')}`;
     return; }
   P.stall = '';
   const E = PEL[can.k];
@@ -27125,7 +27128,7 @@ function renderProj() {
   // palette
   $('pjTools').innerHTML = Object.entries(PEL).map(([k, E]) => `<button class="jc ${proj.tool === k ? 'on' : ''}" data-tool="${k}" title="${esc(E.note)}" ${A ? 'disabled' : ''}><span>${esc(E.name)}<small>${esc(DISC[E.disc].who)} · ${E.crew > 1 ? E.crew + ' at once' : 'one person'}</small></span></button>`).join('') + `<button class="jc ${proj.tool === 'erase' ? 'on' : ''}" data-tool="erase" ${A ? 'disabled' : ''}><span>Clear a spot</span></button>`;
   $('pjTools').querySelectorAll('[data-tool]').forEach(x => x.onclick = () => { proj.tool = x.dataset.tool; renderProj(); });
-  drawPlan($('pjGrid'), A);
+  drawProjPlan($('pjGrid'), A);
   // what it takes
   const mats = Object.entries(spec.mat).map(([m, n]) => `${n} ${esc(itemName0(b, m).toLowerCase())}${(b.items[m] || 0) < n && !A ? ` <span style="color:var(--bad)">(you hold ${fmt(b.items[m] || 0)})</span>` : ''}`);
   if (spec.boulders) mats.unshift(`${spec.boulders} great stone${spec.boulders > 1 ? 's' : ''} dragged from rocks ${fmt(A ? A.rock : rockDist(R, b.camp), 0)} tiles away`);
@@ -27154,7 +27157,7 @@ function renderProj() {
   $('pjGo').onclick = () => { if (A) { projGiveUp(R, b, A); proj = { cells: {}, name: '', team: [], tool: 'stone' }; toast('The band gave up the work. What already stands, stays.'); renderProj(); return; }
     const r = projStart(R, b, proj, (proj.name || '').trim() || 'The great work', proj.team); toast(r.text || `Work on "${r.P.name}" begins.`); if (r.ok) proj.active = r.P.id; renderProj(); };
 }
-function drawPlan(cv, A) {
+function drawProjPlan(cv, A) {
   const g = cv.getContext('2d'), W = cv.width, H = cv.height, n = PGRID, c = W / n;
   g.fillStyle = '#5b6b3a'; g.fillRect(0, 0, W, H); g.fillStyle = 'rgba(255,255,255,.04)'; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if ((i + j) % 2) g.fillRect(i * c, j * c, c, c);
   g.strokeStyle = 'rgba(255,240,200,.18)'; g.setLineDash([4, 5]); g.beginPath(); g.arc(W / 2, H / 2, c * 3, 0, 7); g.stroke(); g.setLineDash([]);
@@ -30755,7 +30758,7 @@ function lensTileHtml(R, b, i) {
     if (r.hidden) { h += `<div class="lr hid"><span class="li">${r.icon}</span><span class="lw">${esc(r.hidden)}</span><span class="lm">?</span></div>`; continue; }
     h += `<div class="lr"><span class="li">${r.icon}</span><span class="lw">${esc(r.words)}${(r.extra || []).map(e => `<small>${esc(e)}</small>`).join('')}</span><span class="lm">${marksOf(r.marks, 4)}</span></div>`;
   }
-  const why = plantWhy(R, i); // what the climate allows here
+  const why = climateWhy(R, i); // what the climate allows here
   return h + '</div>' + (why ? `<p class="note">${esc(why)}</p>` : '');
 }
 
