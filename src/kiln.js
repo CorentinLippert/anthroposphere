@@ -80,20 +80,30 @@ function kilnStart(R, b, S, name) {
   const pr = kCheck(b, S); if (pr.length) return { ok: false, text: pr[0] };
   const c = kCost(b, S); for (const k in c.items) if ((b.items[k] || 0) < c.items[k]) return { ok: false, text: `Not enough ${itemName0(b, k).toLowerCase()} (need ${c.items[k]}).` };
   let held = 0; for (const k in c.items) { held += itemC(b, k) * c.items[k]; useItem(b, k, c.items[k]); } // carbon in hide and cord stays with the structure
-  b.kilns = b.kilns || []; const k = { id: 'k' + (b.nextId++), name: name || 'Fire pit', spec: Object.assign({}, S), tile: b.camp, left: c.days, built: false, C: held, day: R.day, runs: 0 };
+  b.kilns = b.kilns || []; const k = { id: 'k' + (b.nextId++), name: name || 'Fire pit', spec: Object.assign({}, S), tile: b.camp, left: c.days, built: false, C: held, day: R.day, runs: 0, paid: c.items };
   b.C += held; k.near = true; b.kilns.push(k);
-  msg(R, `The band started building "${k.name}". ${b.jobs.craft ? 'The makers will take ' + dur(c.days) + '.' : 'Nobody is assigned to make things yet.'}`, 'info');
+  msg(R, `The band started building "${k.name}". It takes ${dur(c.days)} of work.`, 'info');
   return { ok: true, k };
 }
-function kilnBuildStep(R, b, cl) {
+// ---- who digs and builds it: people with a name, like the builders of a shelter (build.js). k.own: the player chose them
+const KCREW = 2;
+const kilnCrew = (b, k) => b.people.filter(p => p.ord && p.ord.kind === 'kiln' && p.ord.k === k.id);
+const kilnOpen = b => (b.kilns || []).find(k => !k.built && k.near) || null; // the one being worked on now
+function kilnAdd(R, b, k, p, auto) { if (!k || k.built) return 'It is finished already.'; if (b.trek) return 'They are still walking. Wait until they have made camp.'; if (!kNear(R, b, k)) return 'It is too far from camp.'; if (p.ord && p.ord.kind === 'kiln' && p.ord.k === k.id) return '';
+  const why = giveOrder(R, b, p, { kind: 'kiln', k: k.id, idx: -1, auto: !!auto }); if (!why && !auto) k.own = true; return why; }
+function kilnDrop(R, b, p) { const k = (b.kilns || []).find(k => p.ord && k.id === p.ord.k); if (k) k.own = true; endOrder(R, b, p, true); }
+function kilnHands(R, b, k) { // left to themselves: whoever is free comes, and if everybody has a job one of them leaves it for a while
+  if (k.own) return; const team = kilnCrew(b, k), want = b.fed < .8 ? 1 : KCREW, fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
+  while (team.length < want) { assignRoles(b); const L = b.people.filter(fit).sort(by), of = r => L.find(p => p.role === r), p = of('idle') || (b.queue.length ? null : of('craft')) || (!team.length || b.jobs.gather > 1 ? of('gather') : null) || (!team.length ? of('craft') || of('forage') || of('fish') || of('hunt') || of('fire') : null); if (!p || kilnAdd(R, b, k, p, true)) return; team.push(p); } }
+// the player changes their mind before it is finished: the materials go back to the pile
+function kilnCancel(R, b, k) { if (k.built || k.in) return; for (const p of kilnCrew(b, k)) endOrder(R, b, p, true); let C = 0; const it = k.paid || {}; for (const i in it) { C += itemC(b, i) * it[i]; addItem(b, i, it[i]); } b.C -= C; const rest = Math.max(0, (k.C || 0) - C); b.C -= rest; R.litC[k.tile] += rest; b.kilns = b.kilns.filter(x => x !== k); }
+function kilnBuildStep(R, b) {
   if ((b.kilns || []).some(k => k.in && !sbById(b, k.in))) b.kilns = b.kilns.filter(k => !k.in || sbById(b, k.in)); // the building over it is gone
-  for (const k of b.kilns || []) {
-    k.near = kNear(R, b, k);
-    if (k.built || !kNear(R, b, k) || cl <= 0) continue;
-    const w = Math.min(cl, k.left); k.left -= w; cl -= w;
-    if (k.left <= 1e-9) kilnReady(R, b, k);
-  }
-  return cl;
+  for (const k of b.kilns || []) k.near = kNear(R, b, k);
+  const k = b.trek ? null : kilnOpen(b); for (const p of b.people) if (p.ord && p.ord.kind === 'kiln' && (!k || p.ord.k !== k.id)) endOrder(R, b, p, true);
+  if (!k) return; kilnHands(R, b, k); if (nightTick(R)) return;
+  for (const p of kilnCrew(b, k)) { const w = Math.min(k.left, workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * WORK_DAY); k.left -= w; xp(p, 'build', w * 1.5 * xpMult(p, 'build')); }
+  if (k.left <= 1e-9) { for (const p of kilnCrew(b, k)) endOrder(R, b, p, true); kilnReady(R, b, k); }
 }
 // finished: it can be fired from now on
 function kilnReady(R, b, k) { k.built = true; const ph = kPhysics(b, k.spec); k.T = ph.T;
@@ -123,7 +133,7 @@ function kilnRun(R, b, k, load, n) {
   k.runs++; const T = ph.T * (.95 + R.rnd() * .08) * (1 - .25 * damp); k.wear = (k.wear || 0) + (T > 1200 ? 2 : 1) / kLife(k.spec); const p = someAdult(R, b), who = p ? nameOf(R, p) : 'Someone';
   const t = Math.round(T / 10) * 10, atm = ph.reducing ? 'smoky, starved of air (reducing)' : 'bright, with plenty of air (oxidising)';
   let text = `${who} fired "${k.name}". It peaked near ${t} °C, ${atm}. `, hit = null; if (damp > .3) text += 'Much of the wood was wet and stole heat from the fire. ';
-  const credit = key => { if (knowsFlag(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
+  const credit = key => { if (knows(b, key)) return; (b.know.kiln = b.know.kiln || {})[key] = 1; b.know.who[key] = who; b.know.from[key] = [k.id]; if (p) giveSkill(p, key, 1); (b.skillMax = b.skillMax || {})[key] = 1; (b.kilnUsed = b.kilnUsed || {})[key] = 1; hit = key; };
   if (!load) text += T >= 600 ? 'Hot enough to fire clay.' : 'Not hot enough for clay yet.';
   else if (load.startsWith('f:') && load.slice(2) === 'malachite') {
     useFind(R, b, 'malachite', n);
@@ -142,6 +152,7 @@ function kilnRun(R, b, k, load, n) {
     else text += `The ${d.name} came out dry but still raw clay.`;
   } else text += 'It came out scorched, nothing else.';
   if (hit) { const ins = INSIGHTS.find(i => i.k === hit); text += ' ' + ins.s.replace('{n}', who); msg(R, ins.s.replace('{n}', who), 'good'); }
+  if (k.in) text += fbKiln(R, b, k); else { const got = pitSparks(R, b, k); if (got) { text += got; msg(R, `"${k.name}" was fired.${got}`, 'bad'); } }
   text += kilnWorn(R, b, k);
   k.last = { day: R.day, T, text }; (b.kilnLog = b.kilnLog || []).unshift({ day: R.day, k: k.name, T, text }); b.kilnLog.length = Math.min(b.kilnLog.length, 8);
   return { ok: true, text, hit, T };

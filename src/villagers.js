@@ -113,7 +113,7 @@ function syncPins(b) {
 // ---- direct orders. The walking happens in the view (people.js); the effects are here.
 // kinds: go (walk to a tile and look around), gather (bring back an armful from a tile), scout (walk out
 // into the unknown and come back), learn (work beside a master), rest (stay by the fire and heal)
-const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', work: 'Help with the great work' };
+const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', haul: 'Move a heap', fell: 'Cut down a tree', work: 'Help with the great work' };
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
   if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(b, p); } // the player calls a builder away
@@ -128,7 +128,7 @@ function giveOrder(R, b, p, o) {
   return '';
 }
 function endOrder(R, b, p, quiet) {
-  const o = p.ord; if (!o) return; p.ord = null;
+  const o = p.ord; if (!o) return; if (o.kind === 'haul') heapDrop(b, o); p.ord = null;
   p.mode = o.prevMode && o.prevMode !== 'order' ? o.prevMode : 'auto'; p.pin = o.prevPin;
   if (o.from) { const n = adults(b); let sum = 0; for (const k in b.jobs) sum += b.jobs[k]; if (sum < n) b.jobs[o.from]++; }
   b._roleSig = null; if (p.v) { p.v.st = 'back'; p.v.carry = null; }
@@ -136,17 +136,17 @@ function endOrder(R, b, p, quiet) {
 // what can be taken from a tile by hand
 function gatherOptions(R, b, i) {
   const tags = tileTags(R, i), caps = b.caps || {}, out = [], sp = typeof srcOf === 'function' && R.srcs ? srcOf(R, i) : null;
-  for (const k in GATHER) { const g = GATHER[k]; if (R.srcs ? !(sp && SRC_KINDS[sp.k].gives && SRC_KINDS[sp.k].gives[k] && srcRoom(R, i, k) >= 1) : !tags.includes(g.src)) continue; if (!growsHere(R, k)) continue;
+  for (const k in GATHER) { const g = GATHER[k]; if (R.srcs ? !((sp && SRC_KINDS[sp.k].gives && SRC_KINDS[sp.k].gives[k] || treeRoom(R, i, k) >= 1) && srcRoom(R, i, k) >= 1) : !tags.includes(g.src)) continue; if (!growsHere(R, k)) continue;
     const ms = matState(b, k);
     let why = ms === 3 ? '' : ms ? 'nobody has found a use for it yet' : '';
     if (!why && g.need) for (const c in g.need) if ((caps[c] || 0) < g.need[c] && !g.slow) why = `needs something good at ${CAPS[c].toLowerCase()} (${g.need[c]}+)`;
     out.push({ k, known: ms >= 1, sample: !ms, why }); }
   return out;
 }
-function carryMult(b) { const c = b.caps || {}; return (c.contain || 0) >= 30 ? 2.5 : (hasCord(b) && knowsFlag(b, 'lash') ? 1.6 : 1); }
+function carryMult(b, p) { const c = p && bkOf(b, p); return Math.max(c ? 1 + 1.5 * Math.min(1, c.v / 60) : 1, bkTied(b) ? 1.6 : 1); } // their own basket (basket.js), or a tied bundle
 // one load: what a grown person holds in both arms. Dry grass weighs little but fills the arms; stones are the other way round.
-const ARMFUL = { stick: 6, pole: 2, log: 1, pebble: 4, flint: 3, grass: 5, bark: 6, reed: 6, clay: 2, resin: 3, seeds: 2 }, LONG = { stick: 1, pole: 1, log: 0 }; // LONG: too long for a basket, but it can be tied in a bundle
-function armful(b, k, p) { const m = LONG[k] == null ? carryMult(b) : LONG[k] ? Math.min(1.6, carryMult(b)) : 1; return Math.max(1, Math.round((ARMFUL[k] || 5) * m * (p ? strengthOf(p) * (.7 + .1 * aptScore(p, 'gather')) : 1))); }
+const ARMFUL = { stick: 6, pole: 2, log: 1, pebble: 4, flint: 3, grass: 5, bark: 6, birchbark: 6, reed: 6, clay: 2, resin: 3, seeds: 2 }, LONG = { stick: 1, pole: 1, log: 0 }; // LONG: too long for a basket, but it can be tied in a bundle
+function armful(b, k, p) { const m = LONG[k] == null ? carryMult(b, p) : LONG[k] ? Math.min(1.6, carryMult(b)) : 1; return Math.max(1, Math.round((ARMFUL[k] || 5) * m * (p ? strengthOf(p) * (.7 + .1 * aptScore(p, 'gather')) : 1))); }
 // how much slower the picking goes without the right tool
 function handSlow(b, k) { const g = GATHER[k]; if (g && g.need) for (const c in g.need) if (((b.caps || {})[c] || 0) < g.need[c]) return g.slow || 0; return 1; }
 // somebody sent to gather puts one load down at camp. They go back and forth for a day, or until the spot is empty: false means they stop
@@ -208,6 +208,7 @@ function villagerStep(R, b) {
   if (R.day % 6 === 0 || !b._snap || b.people.some(q => !(q.id in b._snap))) { b._alive = [...ids]; b._names = {}; b._kin = {}; b._snap = {}; for (const q of b.people) { b._names[q.id] = q.name; b._snap[q.id] = { id: q.id, sex: q.sex, age: q.age, name: q.name, apt: q.apt, traits: q.traits }; b._kin[q.id] = b.people.filter(r => r.mother === q.id || r.father === q.id).map(r => r.id); } } else b._alive = [...ids];
   moodStep(R, b); wishStep(R, b);
   crossingStep(R, b);
+  if (typeof fellAuto === 'function') fellAuto(R, b);
   assignRoles(b);
 }
 
@@ -223,15 +224,17 @@ function riverUp(R) {
   R._up = up; return up;
 }
 function fordLimit(R) { if (R._fordLim != null) return R._fordLim; const up = riverUp(R), v = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 2 && !(R.lake && R.lake[i])) v.push(up[i]); v.sort((a, c) => a - c); R._fordLim = v.length ? v[Math.floor(v.length * .3)] : 0; return R._fordLim; }
-function isFord(R, i) { return R.type[i] === 2 && !(R.lake && R.lake[i]) && riverUp(R)[i] <= fordLimit(R); } // the smallest third of the streams (a lake is never waded)
+function isFord(R, i) { return R.type[i] === 2 && !(R.lake && R.lake[i]) && riverUp(R)[i] <= fordLimit(R) && !(R.tall && fallsOf(R).some(f => f[0] === i || f[1] === i)); } // the smallest third of the streams (a lake is never waded, nor a waterfall)
 function passable(R, i) { return R.type[i] === 0 || R.type[i] === 2 && (isFord(R, i) || !!(R.cross && R.cross[i])); }
+// a wall of rock stops people: they go round to where the slope is gentle
+const stepOk = (R, i, j) => !R.tall || Math.abs(R.elev[i] - R.elev[j]) <= CLIFF;
 // how many steps it takes to walk from camp to every tile (65535: no way there at all)
 function reachMap(R) {
   const b = R.band; if (!b) return null; const key = b.camp + ':' + (R.crossN || 0);
   if (R._reach && R._reachKey === key) return R._reach;
   const S = R.S, m = new Uint16Array(R.N).fill(65535), q = [b.camp]; m[b.camp] = 0; let h = 0;
   while (h < q.length) { const i = q[h++], x = i % S, y = (i / S) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (m[j] !== 65535 || !passable(R, j)) continue; m[j] = m[i] + 1; q.push(j); } }
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (m[j] !== 65535 || !passable(R, j) || !stepOk(R, i, j)) continue; m[j] = m[i] + 1; q.push(j); } }
   R._reach = m; R._reachKey = key; return m;
 }
 function walkDist(R, i) { const m = reachMap(R); if (!m) return 0; let d = m[i]; if (R.type[i] === 2) for (const o of [1, -1, R.S, -R.S]) if (i + o >= 0 && i + o < R.N) d = Math.min(d, m[i + o] + 1); return d; } // water itself (fish, reeds) is reached from its bank
@@ -242,7 +245,7 @@ function routeTiles(R, from, to) {
   if (from === to) return [to]; const S = R.S, prev = new Int32Array(R.N).fill(-1), q = [from]; prev[from] = from; let h = 0;
   const ok = j => passable(R, j) || j === to;
   while (h < q.length) { const i = q[h++]; if (i === to) break; const x = i % S, y = (i / S) | 0;
-    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (prev[j] >= 0 || !ok(j)) continue;
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (prev[j] >= 0 || !ok(j) || !stepOk(R, i, j)) continue;
       if (dx && dy && (!ok(y * S + nx) || !ok(ny * S + x))) continue; prev[j] = i; q.push(j); } }
   if (prev[to] < 0) return null; const path = []; for (let i = to; i !== from; i = prev[i]) path.push(i); path.reverse(); return path;
 }

@@ -16,13 +16,14 @@ const CARRY_WAYS = {
     took: n => `The council took up ${n}'s idea: from now on, they drag loads on two poles tied together.` },
 };
 const CARRY_GEAR = { pole: { poles: 1, hands: 2 }, travois: { poles: 2, hands: 1 } };
+const haulOf = (b, k) => (((b.designs[k] || {}).props || {}).caps || {}).haul || 0; // how good a thing made on the bench is for dragging a load
 function carryKnows(b, w) { return !!(b.carryWays && b.carryWays[w]); }
 // someone who had to leave things behind thinks of a better way; sooner if the band promised to look for one
 function carryIdeaStep(R, b) {
   if (R.day % TICKS_PER_DAY !== 10 || b.trek) return; const L = b.carryIdeas || (b.carryIdeas = []);
   const asked = (b.questions || []).some(q => q.need === 'carry' && !q.answered && q.promised != null), felt = (b.leftShare || 0) > .1; if (!asked && !felt) return;
   if (!knowsFlag(b, 'lash') || !hasCord(b) || !((b.items.pole || 0) >= 1)) return; // they must have tied things, and have a straight pole to look at
-  const w = !carryKnows(b, 'pole') ? 'pole' : !carryKnows(b, 'travois') && b.know.poleMoved ? 'travois' : null; if (!w || L.some(x => x.w === w && (!x.aside || R.day - x.aside < WONDER_COOLDOWN / 2))) return;
+  const w = !carryKnows(b, 'pole') ? 'pole' : !carryKnows(b, 'travois') && b.know.poleMoved && !Object.keys(b.designs).some(k => haulOf(b, k) > 0) ? 'travois' : null; if (!w || L.some(x => x.w === w && (!x.aside || R.day - x.aside < WONDER_COOLDOWN / 2))) return;
   if (hash2(R.day, 811, R.seed) > (asked ? .4 : .15)) return; const p = suffererOf(R, b, 'carry'); if (!p) return;
   b.carryIdeas = L.filter(x => x.w !== w); b.carryIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day });
   msg(R, `${nameOf(R, p)} has an idea for carrying: "${CARRY_WAYS[w].name}". Talk it over at the council.`, 'good');
@@ -36,9 +37,14 @@ function cDecideCarry(R, b, T, v) {
 }
 // hand out poles until everything fits or the poles, the cord or the strong people run out. W: from carriers()
 function carryGear(b, W, total) {
-  const use = { pole: 0, cord: 0 }, tie = hasCord(b); if (!tie || (b.pack || {}).pole < 0) return use;
-  let poles = Math.floor(b.items.pole || 0), cords = Math.floor(b.items[tie] || 0), cap = W.reduce((a, c) => a + c.cap, 0); use.key = tie;
+  const use = { pole: 0, cord: 0, own: {} }, tie = hasCord(b); let cap = W.reduce((a, c) => a + c.cap, 0);
   const free = () => W.filter(c => c.s >= .7 && !c.gear).sort((x, y) => x.cap - y.cap || x.p.id - y.p.id); // those with the least in their hands first
+  // frames made on the bench need no council and no loose poles: somebody drags one as soon as there is too much for their arms
+  const mats = Object.keys(b.designs).filter(k => haulOf(b, k) > 0 && b.items[k] >= 1 && !((b.pack || {})[k] < 0)).sort((x, y) => haulOf(b, y) - haulOf(b, x));
+  for (const k of mats) for (let n = Math.floor(b.items[k]); n > 0 && cap < total; n--) { const c = free()[0], now = c ? LOAD.travois * c.s * clamp(.5 + .01 * haulOf(b, k), .5, 1) : 0; if (!c || now <= c.cap) break;
+    use.own[k] = (use.own[k] || 0) + 1; cap += now - c.cap; c.gear = c.way = 'travois'; c.lay = (b.designs[k].piece || {}).lay; c.cap = now; }
+  if (!tie || (b.pack || {}).pole < 0) return use;
+  let poles = Math.floor(b.items.pole || 0), cords = Math.floor(b.items[tie] || 0); use.key = tie;
   const take = w => { const G = CARRY_GEAR[w], F = free(); if (!carryKnows(b, w) || poles < G.poles || cords < 1 || F.length < G.hands) return false;
     const T = F.slice(0, G.hands), was = T.reduce((a, c) => a + c.cap, 0), s = Math.min(...T.map(c => c.s)), now = LOAD[w] * s * G.hands; if (now <= was) return false;
     poles -= G.poles; cords--; use.pole += G.poles; use.cord++; cap += now - was; for (const c of T) { c.gear = c.way = w; c.cap = LOAD[w] * s; } if (T[1]) { T[0].mate = T[1].p.id; T[1].mate = T[0].p.id; } return true; };

@@ -1,7 +1,7 @@
 // ------------------------------------------------------------- what comes along: the packing screen, and the things left at old camps
 // Everybody stands there with their load. Below, two heaps: what comes along and what stays here. A tap moves a thing to the
 // other heap. Weights are shown as the people feel them (full arms, a full basket); the numbers are in the Observatory.
-const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', pole: 'a pole for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
+const WAY_WORD = { hands: 'bare hands', bundle: 'a tied bundle', basket: 'a basket', bag: 'a hide bag', sack: 'a bag with straps', pole: 'a pole for two', travois: 'a dragged frame', pack: 'on its back', dogdrag: 'a small dragged frame', none: 'too small to carry' };
 const heftWord = kg => kg >= HEAVY.two ? 'very heavy' : kg >= HEAVY.hand ? 'heavy' : 'light';
 const loadWord = c => c.way === 'none' ? WAY_WORD.none : c.cap <= 0 || c.kg < c.cap * .1 ? 'free hands' : c.kg < c.cap * .6 ? 'light load' : c.kg < c.cap * .95 ? 'heavy load' : 'cannot take more';
 const packN = n => n >= 1 ? fmt(Math.round(n)) : '<1';
@@ -35,7 +35,7 @@ function renderPackLine(b, S) { const el = $('roamLeft'); el.style.display = S.l
 const CACHE_AT = [[.95, .3], [.35, .95], [.9, .85], [.2, .3]];
 function drawCache(g, i, cx, cy, z) { const b = R.band, c = z >= 14 && cacheAt(b, i); if (!c) return; 
   const by = {}; for (const k in c.it) { const q = k.startsWith('food:') ? 'food' : k; by[q] = (by[q] || 0) + c.it[k]; } const L = Object.keys(by).filter(k => by[k] >= .3 && k !== 'food' || by[k] > .5).sort((x, y) => (y === 'food' ? 2 : by[y] * kgOf(b, y)) - (x === 'food' ? 2 : by[x] * kgOf(b, x))).slice(0, 4);
-  L.forEach((k, n) => { const [px, py] = tp(cx, cy, z, ...CACHE_AT[n]); if (k === 'food') { stampRes(g, 'h_mat_0', px, py, z, 1.05); for (const [q, f] of Object.entries(FOOD_RES)) if (c.it['food:' + q] > .3) stampRes(g, 'f_' + f, px, py, z, 1.15); } else drawHeap(g, k, Math.max(1, Math.round(by[k])), px, py, z, i + n * 13); ui.cacheHeaps.push({ c, x: px, y: py, r: z * .3 }); }); }
+  L.forEach((k, n) => { const X = i % R.S + CACHE_AT[n][0], Y = ((i / R.S) | 0) + CACHE_AT[n][1], [px, py] = footAt(X, Y); stand(g, X + Y, g => { if (k === 'food') { stampRes(g, 'h_mat_0', px, py, z, 1.05); for (const [q, f] of Object.entries(FOOD_RES)) if (c.it['food:' + q] > .3) stampRes(g, 'f_' + f, px, py, z, 1.15); } else drawHeap(g, k, Math.max(1, Math.round(by[k])), px, py, z, i + n * 13); }, px, py, z * .3, z * .4); ui.cacheHeaps.push({ c, x: px, y: py, r: z * .3 }); }); }
 function cacheTip(q) { const el = $('srcTip'), c = q.c, b = R.band, L = Object.keys(c.it).filter(k => c.it[k] >= .5).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x)); el.innerHTML = `<b>Left at the old camp</b><small>${esc(dur(Math.max(1, R.day - c.day)))} ago</small><br>${L.slice(0, 6).map(k => `<small>${esc(itemName(k))}: ${fmt(Math.round(c.it[k]))}</small>`).join('<br>')}`; el.style.borderColor = '#d9b46a'; el.style.left = (q.x + 14) + 'px'; el.style.top = (q.y + 10) + 'px'; el.style.display = 'block'; }
 function loadsCard(b) { const P = packPlan(R, b), C = b.caches || [], row = (n, v) => `<tr><td>${n}</td><td class="n">${fmt(v)} kg</td></tr>`; return `<div class="hcard"><b>What they own and can carry</b><table>${row('All they own', P.total)}${row('What they can carry', P.cap)}${row('Waiting at old camps', C.reduce((a, c) => a + cacheKg(b, c), 0))}</table></div>`; }
 // ---- the two ways to carry that the council can take up: a small sketch for the council, and the real thing on the walk
@@ -46,9 +46,14 @@ function drawCarryWay(g, w, u) { const body = (x, y) => { g.fillStyle = '#c98f63
 // drawn over the walker: (sx, sy) their shoulder, s their size
 function drawCarryGear(g, p, v, sx, sy, s) {
   const pic = loadPic(v.tk), w = s * 2.3, lash = '#d9c38a';
-  if (v.tway === 'travois') { const L = s * 3.6, bx = sx - (v.wx || v.dir || 1) * L, by = sy + s * 1.9 - (v.wy || 0) * L; // the far ends scrape the ground behind them
-    for (const o of [-.28, .28]) strokeL(g, [[sx, sy + s * .1], [bx + o * s * 1.6 * (v.wy || .3), by + o * s * 1.4]], '#a8834f', Math.max(1.4, s * .16));
-    const at = f => [sx + (bx - sx) * f, sy + (by - sy) * f]; strokeL(g, [at(.45), at(.5)], lash, s * .5); const [lx, ly] = at(.62); g.drawImage(pic, lx - w / 2, ly - w * .68, w, w); return; }
+  if (v.tway === 'travois') { // one end in the hands, the other scraping over the ground; the poles join there, or cross behind the walker and end apart (v.tlay)
+    let fx = v.wx || 0, fy = v.wy || 0; const fl = Math.hypot(fx, fy); if (fl < .05) { fx = (v.dir || 1) * .9; fy = .45; } else { fx /= fl; fy /= fl; } const E = 4.3, X = v.tlay === 'crossed', J = !v.tlay || v.tlay === 'joined', nr = fx > 0 ? 1 : -1; // nr: which side is nearer to us
+    const half = t => X ? .62 * (1.5 - t) / 1.9 : J ? .62 * (1 - t / (E + .15)) : .5, at = (t, d) => [sx - fx * t * s - 2 * fy * d * s, sy + s * (.72 + 1.2 * clamp(t, 0, 9) / E * (t > E ? E / t : 1)) - fy * t * s + fx * .5 * d * s];
+    const ln = (t0, d0, t1, d1, c, w) => strokeL(g, [at(t0, d0), at(t1, d1)], c, w), wd = Math.max(1.4, s * .15), side = (d, t0, t1) => ln(t0, d * half(t0), t1, d * half(t1), d === nr ? '#a8834f' : '#8a6a42', wd);
+    for (const d of J ? [0] : [-1, 1]) ln(E, d * half(E), E + 2.2, d * half(E), 'rgba(58,40,24,.28)', Math.max(1.4, s * .16)); // the groove they leave
+    side(-nr, .35, E); const b0 = X ? 2.3 : .95, b1 = X ? 3.7 : 2.5; for (let k = 0; k < 5; k++) { const t = b0 + (b1 - b0) * k / 4, h = Math.abs(half(t)) + .14; ln(t, -h, t, h, '#7b5a3a', Math.max(1, s * .1)); }
+    side(nr, -.45, E); { const t = X ? 1.5 : E - .5, q = at(t, 0); if (X || J) strokeL(g, [[q[0], q[1] - s * .13], [q[0], q[1] + s * .13]], lash, Math.max(1.2, s * .2)); }
+    const [lx, ly] = at((b0 + b1) / 2, 0); g.drawImage(pic, lx - w / 2, ly - w * .72, w, w); g.strokeStyle = 'rgba(50,34,20,.8)'; g.lineWidth = Math.max(.8, s * .06); for (const o of [-.22, .22]) { g.beginPath(); g.moveTo(lx + o * w - s * .1, ly); g.quadraticCurveTo(lx + o * w * .6, ly - w * .62, lx + o * w + s * .1, ly); g.stroke(); } return; }
   const m = R.band.people.find(q => q.id === v.tmate); if (!m || !m.v || p.id > m.id) return; const z = cam.z, dx = m.v.x - v.x, dy = m.v.y - v.y; if (Math.hypot(dx, dy) > 1) return; // one of the two draws the pole
   const ex = sx + (dx - dy) * z, ey = sy + (dx + dy) * z * .5 - (hAt(m.v.x, m.v.y) - hAt(v.x, v.y)), cx = (sx + ex) / 2, cy = (sy + ey) / 2, o = s * .35 / (Math.hypot(ex - sx, ey - sy) || 1);
   strokeL(g, [[sx - (ex - sx) * o, sy - (ey - sy) * o], [ex + (ex - sx) * o, ey + (ey - sy) * o]], '#a8834f', Math.max(1.4, s * .17)); strokeL(g, [[cx, cy], [cx, cy + s * .5]], lash, Math.max(1, s * .08)); g.drawImage(pic, cx - w / 2, cy + s * .1, w, w); }

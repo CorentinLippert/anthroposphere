@@ -14,9 +14,11 @@ function cTalk(b) { return b.cTalk && b.cTalk.met === b.metDay ? b.cTalk : null;
 // ---------------------------------------------------------------- topics laid by the fire
 function cTopics(R, b) {
   const out = [];
+  for (const t of (b.techs || []).slice()) tqGoneOn(R, b, t);
   for (const t of b.techs || []) { const st = tqCouncilState(t); if (!t.who || st !== 'new') continue; // asked to do better: it comes back once it has changed
     out.push({ id: 'm' + t.id, kind: 'method', t, who: t.who, title: tqTitle(b, t), sub: t.council ? `${t.who} brings it back, changed` : `A way of doing things, by ${t.who}` }); }
   if (typeof shDesigns === 'function') for (const d of shDesigns(b)) if (d.ready && d.who && shState(d) === 'new') out.push({ id: 's' + d.id, kind: 'shelter', d, who: d.who, title: d.name || 'A shelter to sleep in', sub: `A shelter, laid out by ${d.who}` });
+  out.push(...idTopics(R, b));
   for (const x of b.huntIdeas || []) if (!x.aside && !(typeof huntKnows === 'function' && huntKnows(b, x.w))) out.push({ id: 'h' + x.w, kind: 'plan', x, who: x.who, title: HUNT_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to hunt, thought up by ${x.who}` });
   for (const x of b.carryIdeas || []) if (!x.aside && !carryKnows(b, x.w)) out.push({ id: 'c' + x.w, kind: 'carry', x, who: x.who, title: CARRY_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `A way to carry, thought up by ${x.who}` });
   for (const x of b.keepIdeas || []) if (!x.aside && !keepKnows(b, x.w)) out.push({ id: 'k' + x.w, kind: 'keep', x, who: x.who, title: KEEP_WAYS[x.w].name, sub: x.from ? `Seen at the camp of the ${x.from}, by ${x.who}` : `An idea, thought up by ${x.who}` });
@@ -32,7 +34,7 @@ function tqTitle(b, t) { const n = t.name || (typeof tqLabel === 'function' ? tq
 // ---------------------------------------------------------------- what the facts say about a method
 function cMethodFacts(b, t) {
   const ideal = tqSim(b, t, { ideal: true }), pr = ideal.prods[ideal.prods.length - 1], val = ideal.fire ? 100 : pr ? Math.max(0, ...Object.values(tqGood(pr))) : 0;
-  const rate = (t.okN || 0) / Math.max(1, t.tries || 0), cost = Object.values(ideal.uses).reduce((a, v) => a + v, 0) - (ideal.uses.fire || 0) - (ideal.uses.water || 0) - (ideal.uses.air || 0);
+  const rate = (t.okN || 0) / Math.max(1, t.tries || 0), cost = Object.values(ideal.uses).reduce((a, v) => a + v, 0) - (ideal.uses.fire || 0) - (ideal.uses.water || 0) - (ideal.uses.air || 0) - (ideal.uses.arm || 0);
   const doubts = [];
   if ((t.okN || 0) < 2) doubts.push(`We only heard it worked once. Maybe it was luck.`);
   if (rate < .4) doubts.push(`It fails more often than it works. ${t.okN || 0} of ${t.tries || 0} tries.`);
@@ -57,7 +59,7 @@ function cStances(R, b, T) {
     if (T.kind === 'method') { const t = T.t, F = T.F || (T.F = cMethodFacts(b, t)), knows = nameOf(R, p) === t.who || skillOf(p, 'tq:' + t.id) >= .15;
       const v = F.q + cLean(R, b, p, T) + (cWiseIn(p, 'craft') ? .15 * Math.sign(F.q - .45) : 0) + (F.fire && cWiseIn(p, 'spirit') ? .1 : 0);
       s = knows ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
-    else if (T.kind === 'shelter') { const J = T.J || (T.J = shJudge(T.d, b.caps)), pop = b.people.length, q = (J.stands ? .3 : 0) + .22 * J.rain + .25 * Math.min(1, J.places / Math.max(1, pop / 2)) + .18 * J.warm + (J.wob ? -.05 : 0) + (J.windIn > .3 ? -.06 : 0);
+    else if (T.kind === 'shelter') { const J = T.J || (T.J = shJudge(T.d, b.caps)), pop = b.people.length, q = (J.stands ? .3 : 0) + .22 * J.rain + .25 * Math.min(1, J.places / Math.max(1, pop / 2)) + .18 * J.warm + (J.wob ? -.05 : 0) + (J.windIn > .3 ? -.06 : 0) - (((T.B = T.B || fbJudge(T.d, J, b.caps)) || {}).st === 'sure' ? .16 : (T.B || {}).st === 'sparks' ? .05 : 0);
       const v = q + cLean(R, b, p, T) + (cWiseIn(p, 'build') ? .15 * Math.sign(q - .45) : 0); s = nameOf(R, p) === T.d.who ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'plan') { const hx = ((p.xp || {}).hunt || 0), v = .4 + Math.min(.25, hx / 40) + cLean(R, b, p, T) + ((p.traits || []).includes('bold') ? .1 : 0) - ((p.traits || []).includes('cautious') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
     else if (T.kind === 'carry') { const v = .42 + Math.min(.2, (b.leftShare || 0) * .5) + cLean(R, b, p, T) + (cWiseIn(p, 'craft') || cWiseIn(p, 'gather') ? .1 : 0); s = p.id === T.x.pid ? 'yes' : v >= .5 ? 'yes' : v < .38 ? 'doubt' : 'calm'; }
@@ -77,7 +79,8 @@ function cAgree(R, b, T) { const st = cStances(R, b, T), ids = Object.keys(st); 
 // ---------------------------------------------------------------- raising a topic: who speaks, and what they say
 function cRaise(R, b, T) {
   const old = cTalk(b); if (old && old.id === T.id) return { ok: true, talk: old };
-  if (T.kind !== 'find' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
+  cSettle(R, b);
+  if (T.kind !== 'find' && T.kind !== 'idea' && (b.tries || 0) <= 0) return { ok: false, text: 'No topics left tonight. They meet again ' + meetWhen(R, b) + '.' };
   const beats = [], ad = cAdults(b), say = (p, text, s) => beats.push({ pid: p ? p.id : null, who: cName(R, p), text, s: s || '' });
   const pick = (f, salt) => { const c = ad.filter(f); return c.length ? c[Math.floor(hash2(b.metDay || 0, salt, c.length + R.seed) * c.length)] : null; };
   if (T.kind === 'method') {
@@ -93,7 +96,7 @@ function cRaise(R, b, T) {
     b.tries--; const d = T.d, J = T.J = shJudge(d, b.caps), st = cStances(R, b, T), me = cByName(R, b, d.who) || pick(p => st[p.id] === 'yes', 1);
     say(me, J.stands ? `I laid it out with sticks in the dirt. It stands. ${J.places ? `${J.places} of us can sleep in it` : J.rain < .5 && J.sleepers ? 'Nobody would sleep dry in it yet' : 'Nobody fits in it yet'}, and it keeps out ${J.rain >= .8 ? 'the rain' : J.rain >= .4 ? 'some of the rain' : 'little of the rain'}.` : 'I laid it out with sticks in the dirt. Some of it does not stand yet, but look at the idea.', 'yes');
     const fan = pick(p => p !== me && st[p.id] === 'yes', 2); if (fan) say(fan, J.warm > .5 ? 'Warm and dry at night. My old bones would thank you.' : 'A roof over the children when it pours. That alone is worth it.', 'yes');
-    const why = []; if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places && J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
+    const why = [], W = fbJudge(d, J, b.caps); if (!J.stands) why.push('Half of it falls down. I would not sleep under that.'); if (W && W.st !== 'safe') why.push(W.st === 'sure' ? `The fire is right under the ${fbWord(b, W.w)}. It will burn down with us in it.` : `Sparks will fly into the ${fbWord(b, W.w)}. Who watches the fire at night?`); if (J.rain < .5) why.push('The rain will come straight through.'); if (J.places && J.places < b.people.length / 3) why.push(`Only ${J.places} fit in it. What about the rest of us?`);
     if (J.windIn > .3) why.push('It opens to the west. The wind comes from there.'); if (J.wob) why.push('The tops are not lashed. One storm and it is down.'); why.push('We move on so often. Is it worth the work?');
     ad.filter(p => st[p.id] === 'doubt').slice(0, 2).forEach((p, i) => say(p, why[i] || why[why.length - 1], 'doubt'));
   } else if (T.kind === 'plan') {
@@ -125,6 +128,7 @@ function cRaise(R, b, T) {
     say(me, `${needQuestion(q.need)} ${C_NEED_SAY[q.need] ? C_NEED_SAY[q.need][0] : ''}`.trim(), 'yes');
     const lines = (C_NEED_SAY[q.need] || []).slice(1), st = cStances(R, b, T);
     lines.forEach((l, i) => { const p = pick(x => x !== me && st[x.id] === 'yes', 10 + i) || pick(x => x !== me, 20 + i); if (p) say(p, l, 'yes'); });
+  } else if (T.kind === 'idea') { idRaise(R, b, T, say, pick);
   } else if (T.kind === 'find') {
     const r = examineThing(R, b, T.k); if (!r.ok) return r; for (const l of r.D.lines.slice(-6)) say(cByName(R, b, l.who), l.t, '');
   }
@@ -133,6 +137,7 @@ function cRaise(R, b, T) {
 }
 // a thing from the basket, looked at again (free) to suggest a use for it
 function cRaiseThing(R, b, k) {
+  cSettle(R, b);
   const r = examineThing(R, b, k); if (!r.ok) return r;
   const beats = r.D.lines.slice(-5).map(l => { const p = cByName(R, b, l.who); return { pid: p ? p.id : null, who: l.who, text: l.t, s: '' }; });
   b.cTalk = { id: 't' + k, k, met: b.metDay, beats, shown: 1, day: R.day }; return { ok: true, talk: b.cTalk };
@@ -151,14 +156,16 @@ function cDecideMethod(R, b, T, v) {
   else { t.council = v; t.councilV = JSON.stringify(t.steps); t.councilDay = R.day; t.agree = A.yes / Math.max(1, A.n);
     if (v === 'yes') for (const p of cAdults(b)) if (A.st[p.id] === 'yes' && skillOf(p, 'tq:' + t.id) < .05) giveSkill(p, 'tq:' + t.id, .05); // those who agreed listened closely
     const text = v === 'yes' ? `The council accepted ${t.who}'s way to ${tqTitle(b, t).toLowerCase()}: ${A.yes} of ${A.n} agreed. The makers take it up, and those who know it will show the others.` : `The council asked ${t.who} for a surer or better way to ${tqTitle(b, t).toLowerCase()}.`;
-    msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day }); }
+    msg(R, text, v === 'yes' ? 'good' : 'info'); (b.wiseLog = b.wiseLog || []).unshift({ who, text, day: R.day });
+if (v === 'yes' && tqMain(b, t).length) msg(R, `From now on they make it whenever something needs it: ${itemName0(b, tqMain(b, t)[0])}. You can also use it on the bench to work out something new, even with none at camp.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecideShelter(R, b, T, v) {
   const d = T.d, A = cAgree(R, b, T); if (v === 'yes' && A.yes * 2 < A.n) return { why: `Only ${A.yes} of ${A.n} agree. Most of the circle must agree.` };
   d.council = v; d.councilV = JSON.stringify([d.parts, d.cov]); d.ready = false; const nm = d.name || 'shelter';
-  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Press “Choose where to build the shelter” on the map to pick the spot.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
+  const text = v === 'yes' ? `The council accepted ${d.who}'s ${nm}: ${A.yes} of ${A.n} agreed. Open Buildings and press Build.` : v === 'better' ? `The council asked ${d.who} for a better ${nm}.` : `The council set aside ${d.who}'s ${nm}.`;
   msg(R, text, v === 'yes' ? 'good' : 'info'); if (v === 'yes') (b.wiseLog = b.wiseLog || []).unshift({ who: d.who, text, day: R.day });
+  if (v === 'yes') (b.agreed = b.agreed || []).push(d.id); // shown to the player in a window of its own (builtui.js)
   cEnd(R, b, T, v); return { ok: true };
 }
 function cDecidePlan(R, b, T, v) {
@@ -173,6 +180,16 @@ function cDecideWorry(R, b, T, v) {
   else { q.dropped = R.day; for (const p of b.people) p.mood = clamp((p.mood == null ? .7 : p.mood) - .03, 0, 1); msg(R, `The band decided to bear it for now. ${q.who} looks away.`, 'info'); }
   cEnd(R, b, T, v); return { ok: true };
 }
+// Agreement counts, also when nobody presses the choice: what most of the circle agrees on is accepted once the talk about it stops.
+// Where to go, other peoples, hardships and new finds stay with the player. cSettle gives the topic that was settled
+const cYes = { shelter: (R, b, T, v) => cDecideShelter(R, b, T, v), method: (R, b, T, v) => cDecideMethod(R, b, T, v), plan: (R, b, T, v) => cDecidePlan(R, b, T, v), carry: (R, b, T, v) => cDecideCarry(R, b, T, v), keep: (R, b, T, v) => cDecideKeep(R, b, T, v), herd: (R, b, T, v) => cDecideHerd(R, b, T, v) };
+function cSettle(R, b) { const c = cTalk(b); if (!c || c.done) return null; const T = cTopics(R, b).find(t => t.id === c.id); if (!T || !cYes[T.kind]) return null;
+  const A = cAgree(R, b, T); return A.yes * 2 >= A.n && !cYes[T.kind](R, b, T, 'yes').why ? T : null; }
+// they settle what waits by the fire among themselves: on an evening without the player, or when the player leaves it to them
+function cAmong(R, b) { const done = [], now = cSettle(R, b); if (now) done.push(now);
+  for (const T of cTopics(R, b)) { if ((b.tries || 0) <= 0) break; if (!cYes[T.kind]) continue; const A = cAgree(R, b, T), yes = A.yes * 2 >= A.n; if (!yes && T.kind !== 'shelter') continue;
+    if (cRaise(R, b, T).ok && !cYes[T.kind](R, b, T, yes ? 'yes' : 'better').why && yes) done.push(T); }
+  return done; }
 function cEnd(R, b, T, v) { const c = cTalk(b); if (c) { c.done = v; c.shown = c.beats.length; } if ((b.tries || 0) <= 0 && typeof councilEnd === 'function') councilEnd(R, b, null); }
 // ---------------------------------------------------------------- the whisper
 function cWhispers(R, b) { const w = b.whisper || (b.whisper = { n: C_WHISPER_MAX, t: R.day }), step = C_WHISPER_DAYS * TICKS_PER_DAY;

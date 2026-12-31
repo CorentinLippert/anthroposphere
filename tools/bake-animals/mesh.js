@@ -6,10 +6,10 @@ export function noise(x, y, z) { const X = Math.floor(x), Y = Math.floor(y), Z =
   return L(L(L(g(0, 0, 0), g(1, 0, 0), u), L(g(0, 1, 0), g(1, 1, 0), u), v), L(L(g(0, 0, 1), g(1, 0, 1), u), L(g(0, 1, 1), g(1, 1, 1), u), v), w); }
 // ---- limbs: a cone with round ends from a to b
 export let P = [], extra = []; export const reset = () => { P = []; extra = []; };
-export const limb = (a, b, ra, rb, col, k = .05, flat = 1) => P.push({ a, b, ra, rb, c: C(col), k, ab: b.clone().sub(a), l2: Math.max(1e-9, b.distanceToSquared(a)), flat });
+export const limb = (a, b, ra, rb, col, k = .05, flat = 1) => { const p = { a, b, ra, rb, c: C(col), k, ab: b.clone().sub(a), l2: Math.max(1e-9, b.distanceToSquared(a)), flat }; P.push(p); return p; };
 export const chain = (pts, r0, r1, col, k) => { for (let i = 0; i < pts.length - 1; i++) { const t = i / (pts.length - 1), u = (i + 1) / (pts.length - 1); limb(pts[i], pts[i + 1], r0 + (r1 - r0) * t, r0 + (r1 - r0) * u, col, k); } };
 export const dot = (p, r, col, s) => extra.push([p, r, col, s]);
-function dist(p, q) { const t = Math.max(0, Math.min(1, ((q.x - p.a.x) * p.ab.x + (q.y - p.a.y) * p.ab.y + (q.z - p.a.z) * p.ab.z) / p.l2)); const dx = q.x - p.a.x - p.ab.x * t, dy = q.y - p.a.y - p.ab.y * t, dz = (q.z - p.a.z - p.ab.z * t) / p.flat; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.ra + (p.rb - p.ra) * t); }
+export function dist(p, q) { const t = Math.max(0, Math.min(1, ((q.x - p.a.x) * p.ab.x + (q.y - p.a.y) * p.ab.y + (q.z - p.a.z) * p.ab.z) / p.l2)); const dx = q.x - p.a.x - p.ab.x * t, dy = q.y - p.a.y - p.ab.y * t, dz = (q.z - p.a.z - p.ab.z * t) / p.flat; return Math.sqrt(dx * dx + dy * dy + dz * dz) - (p.ra + (p.rb - p.ra) * t); }
 function field(q) { let d = 9; for (const p of P) { const e = dist(p, q), k = p.k, h = Math.max(k - Math.abs(d - e), 0) / k; d = Math.min(d, e) - h * h * k * .25; } return d; }
 export function mesh(paint, fur, N0 = 150, sharp = 70) { // surface nets
   const lo = V(9, 9, 9), hi = V(-9, -9, -9); for (const p of P) for (const e of [p.a, p.b]) { const r = Math.max(p.ra, p.rb) + .06; lo.min(V(e.x - r, e.y - r, e.z - r)); hi.max(V(e.x + r, e.y + r, e.z + r)); }

@@ -34,7 +34,7 @@ function sbWhyNot(R, b, d, x, y, skip) {
   if (x < 0 || y < 0 || x >= S || y >= S) return 'Outside the valley.';
   if (Math.hypot(x - cx, y - cy) > SB.reach) return 'Too far from the fire.';
   if (Math.hypot(x - cx, y - cy) < SB.hearth + r * .5) return 'Too close to the fire: sparks would set it alight.';
-  if (wet(i)) return 'The ground is under water.'; for (let k = 0; k < 8; k++) if (R.type[sbTile(R, x + Math.cos(k * .785) * r, y + Math.sin(k * .785) * r)] !== 0) return 'Part of it would stand in the water.';
+  if (wet(i)) return 'The ground is under water.'; for (let k = 0; k < 8; k++) if (R.type[sbTile(R, x + Math.cos(k * .785) * (r + .4), y + Math.sin(k * .785) * (r + .4))] !== 0) return 'Part of it would stand in the water.';
   for (const s of b.shelters || []) if (s.uid !== skip && Math.hypot(s.x - x, s.y - y) < (r + sbRadius(s) * SB.m) * .85) return 'Another shelter stands there.';
   if (sbSite(R, x, y).slope > .92) return 'Too steep to build on.'; return ''; }
 const sbScore = g => g.shield + (1 - g.damp) * 1.1 + (1 - g.slope) * .6 + (1 - g.shade) * .35;
@@ -60,7 +60,7 @@ function sbSteps(from, d, caps, site) { // what has to be done to turn what stan
 // what mending takes: only the open or worn faces (all of them, or the ones asked for), and poles that fell
 function sbMendSteps(s, caps, keys) {
   const out = [], add = o => out.push(Object.assign({ st: 0, need: {} }, o));
-  if (!keys) for (const p of s.parts) if ((s.down || {})[p.id]) add({ t: 'raise', id: p.id, w: .3, ph: 1 });
+  if (!keys) for (const p of s.parts) if ((s.down || {})[p.id]) add({ t: 'raise', id: p.id, w: .3, ph: 1, need: s.down[p.id] === 2 ? { [p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole']: 1 } : {} }); // 2: burnt, so a new one is needed
   for (const f of shFrame({ parts: s.parts, cov: s.cov }, caps).faces) { const L = s.cov[f.key] || [], c = sbHeld(s, f.key); if (!L.length || c >= SB.worn || (keys && !keys.includes(f.key))) continue; const need = {}; let w = 0;
     for (const m of L) { const n = Math.max(1, Math.ceil(f.area / coverOf(m).area * (1 - c) * (c > 0 ? .6 : 1))); need[m] = (need[m] || 0) + n; w += .15 * n; }
     add({ t: 'patch', key: f.key, need, w, ph: 5 }); }
@@ -80,17 +80,17 @@ function shStartBuild(R, b, d, at) {
   at = at || sbBest(R, b, d); if (!at) return 'There is no good ground for it near the fire.';
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
   const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
-  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true };
+  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true, fw: 1 };
   if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
   (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
   const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
 function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That shelter is gone.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.todo && s.todo.length) return 'They have to finish the work on it first.';
-  if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
+  if (s.burn) return 'It is burning!'; if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
   s.todo = todo; s.tot = todo.length; s.isNew = false; s.ext = true; if (d.name) s.name = d.name; b.shDesigns = shDesigns(b).filter(x => x !== d); sbQueue(R, b, s); msg(R, `Your people start adding on to ${sbName(s)}.`, 'info'); return ''; }
 // a copy of a standing shelter to draw on: what stands stays, the rest can be added
 function sbExtendDesign(R, b, s, who) { const old = shDesigns(b).find(x => x.ext === s.uid); if (old) return old; const c = JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits }));
-  const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
-function shMend(R, b, s, keys) { if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
+  const d = { id: (b.shN = (b.shN || 0) + 1), parts: c.parts, cov: c.cov, fits: c.fits, nid: Math.max(0, ...c.parts.map(p => p.id)), who, made: R.day, areas: 1, ext: s.uid, name: s.name, base: { parts: c.parts.map(p => p.id), cov: Object.fromEntries(Object.entries(c.cov).map(([k, L]) => [k, L.length])), fits: c.fits.length } }; shDesigns(b).push(d); return d; } // things to put in or take out go straight into the building (fitSync)
+function shMend(R, b, s, keys) { if (s.strip) return 'They are taking it down.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.burn) return 'It is burning!'; const st = sbMendSteps(s, b.caps, keys).filter(n => !(s.todo || []).some(o => o.t === n.t && o.st !== 2 && (n.key ? o.key === n.key : o.id === n.id))); if (!st.length) return 'Nothing on it needs mending.';
   const going = s.todo && s.todo.length; s.todo = (s.todo || []).concat(st); s.tot = going ? s.tot + st.length : st.length; if (!going) { s.isNew = false; s.ext = false; } sbQueue(R, b, s); return ''; }
 function sbQueue(R, b, s) { if (!b.shBuild) sbTake(R, b, s); }
 function sbTake(R, b, s) { sbStop(R, b); b.shBuild = { uid: s.uid, own: false, hand: {}, day: R.day }; }
@@ -114,6 +114,19 @@ function sbAutoCrew(R, b, s) {
   if (team.length >= want) return; assignRoles(b); const fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
   for (const p of b.people.filter(p => fit(p) && p.role === 'idle').sort(by).slice(0, want - team.length)) { sbAdd(R, b, p, true); team.push(p); }
   while (team.length < Math.min(2, want)) { assignRoles(b); const spare = b.jobs.gather > 1 || !team.length, p = b.people.filter(p => fit(p) && ((p.role === 'gather' && spare) || (p.role === 'craft' && !b.queue.length))).sort(by)[0] || (b.jobs.forage > 2 && b.fed > .85 ? b.people.filter(p => fit(p) && p.role === 'forage').sort(by)[0] : null); if (!p) break; sbAdd(R, b, p, true); team.push(p); } }
+// ---- which wood goes where: the springiest saplings are bent into arches, the stiffest stand straight. Stiff wood takes longer to bend and may snap;
+// a springy arch gives with the wind. A part remembers its tree (p.sp); without one the wood is an ordinary sapling
+const ARCH = { flex: .6, snap: .58, tries: 2 }; // flex: when the tree is not known; snap: stiffer than this may break; tries: how many break at most before one holds
+const archFlex = sp => WOODS[sp] ? WOODS[sp].flex : ARCH.flex;
+function archPick(b, bend) { let best = null; for (const o of lotList(b, 'pole')) if (o.n >= .99 && WOODS[o.sp] && (!best || (archFlex(o.sp) - archFlex(best)) * (bend ? 1 : -1) > 0)) best = o.sp; return best; }
+function archTake(b, s, t) { const p = t.p || (t.t === 'raise' && s.parts.find(q => q.id === t.id)); if (!p || !t.need.pole) return; const sp = archPick(b, p.k === 'hoop'); if (sp) { p.sp = sp; const L = b.lots.pole[sp]; L.n = Math.max(0, L.n - 1); } else delete p.sp; if (p.k === 'hoop') t.w = SH_WORK.hoop * (1 + Math.max(0, .8 - archFlex(p.sp))); }
+const archRisk = (sp, p, skill) => clamp((ARCH.snap - archFlex(sp)) * 1.3 * clamp(1.4 / (Math.hypot(p.x2 - p.x, p.y2 - p.y) || 1), .8, 1.5) * (1 - .5 * skill), 0, .5); // a narrow arch bends it further
+function archSnaps(R, b, s, t, w) { const p = t.p; if (t.t !== 'part' || p.k !== 'hoop' || (t.broke || 0) >= ARCH.tries || hash2(R.day + p.id * 7, s.uid + (t.broke || 0), 531) >= archRisk(p.sp, p, sbSkill(w))) return false;
+  t.broke = (t.broke || 0) + 1; R.litC[s.tile] += t.C; s.C -= t.C; b.C -= t.C; t.C = 0; t.have = false; delete t.left; t.st = 0; msg(R, `The sapling snapped while ${nameOf(R, w)} was bending it: ${archName(p.sp)} is too stiff for arches. They look for another one.`, 'warn'); return true; }
+const archName = sp => WOODS[sp] ? WOODS[sp].name.replace(/\s*\(.*\)/, '').toLowerCase() : 'this wood';
+// what an arch would be made of today: the springiest sapling in the pile, or else of the trees around the camp
+function archWood(R, b) { return archPick(b, true) || woodMix(R, b.camp).filter(([, f]) => f > .12).map(([k]) => k).sort((x, y) => archFlex(y) - archFlex(x))[0] || null; }
+const archSays = sp => archFlex(sp) >= .7 ? 'bends easily and gives with the wind' : archFlex(sp) >= ARCH.snap ? 'bends well enough' : 'stiff, it may snap while they bend it';
 // is there a step that can be done with what lies in the pile (or one already in hand)
 function sbCanWork(b, s) { if (s.todo.some(t => t.st === 1)) return true; const open = s.todo.filter(t => t.st !== 2), ph = Math.min(...open.map(t => sbPh(b, s, t))); return open.some(t => sbPh(b, s, t) === ph && sbReady(b, t)); }
 // builders the player chose, with nothing to put up: they fetch along with the gatherers
@@ -127,27 +140,31 @@ function sbWork(R, b) {
   if (b.trek) { if (B) { const left = s && s.todo.length && s.isNew; sbStop(R, b); if (left) msg(R, `The half-built ${s.name || 'shelter'} was left behind. If the band comes back in time, they can finish it.`, 'warn'); } return; }
   if (B && (!s || !shNear(R, s, b.camp))) { sbStop(R, b); B = null; }
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
+  if (s.burn) return; // first the fire has to go out
+  if (nightTick(R)) return; // it is dark: they sleep (watch.js)
   if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
   const team = sbBuilders(b); for (const id in B.hand) if (!team.some(p => p.id === +id)) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[id]; } // someone was called away
   B.wait = ''; let busy = 0;
-  for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace / TICKS_PER_DAY; const m = sbMaster(p, team);
+  for (const p of team) { let left = workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace * WORK_DAY / TICKS_PER_DAY; const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
       if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
-        if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
+        if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; archTake(b, s, t); if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
         h = B.hand[p.id] = { i, left: t.left != null ? t.left : t.w }; }
       const d = Math.min(left, h.left); h.left -= d; left -= d; busy++;
       xp(p, 'build', d * 1.1 * xpMult(p, 'build') * (B.own ? 1.4 : 1) * (m ? 1.8 : 1)); // learning beside someone who knows goes much faster
-      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; t.st = 2; B.last = R.day; sbDone(R, b, s, t, sbQuality(p, team), p); } } }
+      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; if (archSnaps(R, b, s, t, p)) continue; t.st = 2; B.last = R.day; sbDone(R, b, s, t, sbQuality(p, team), p); } } }
   if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !team.length ? 'hands' : ''; }
   const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
   if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, team); }
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
-  if (t.t === 'part') { const was = s.parts.slice(); s.parts.push(t.p); if (t.p.k === 'ridge' && Object.keys(s.cov).length) shCarry(shParted(was, s.parts, b.caps), s.cov, s.fc); } else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
+  if (TD_STEP[t.t]) return tdDone(R, b, s, t); // taking it down (homes.js)
+  if (t.t === 'part') { const was = s.parts.slice(); s.parts.push(t.p); if (t.p.k !== 'tie' && Object.keys(s.cov).length) shCarry(shParted(was, s.parts, b.caps), s.cov, s.fc); } else if (t.t === 'cov') { (s.cov[t.key] = s.cov[t.key] || []).push(t.m); if (s.cov[t.key].length === 1) s.fc[t.key] = 1; } else if (t.t === 'fit') { s.fits.push(t.f); madeLight(R, b, s, t.f, t.C); } else if (t.t === 'refit') { t.x.out = 0; madeLight(R, b, s, t.x, t.C); }
   else if (t.t === 'raise') delete s.down[t.id]; else if (t.t === 'patch') s.fc[t.key] = 1;
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
+  if (s.strip) return tdFinish(R, b, s);
   const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
   const role = shopRole(b, s), shop = role === 'house' ? '' : ROLES[role].name; if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
   msg(R, `${who} finished ${sbName(s)}${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${s.places} to sleep dry`}.`, 'good');
@@ -156,7 +173,7 @@ function sbFinish(R, b, s, team) {
 function sbAlive(s) { return { parts: s.parts.filter(p => !(s.down || {})[p.id]), cov: s.cov, fits: s.fits, fc: s.fc }; }
 function sbRefresh(b, s) { const J = shJudge(sbAlive(s), b.caps, s.site), g = s.site || { damp: 0, shade: 0 }; let a = 0, c = 0; for (const f of J.F.faces) if ((s.cov[f.key] || []).length) { a += f.area; c += f.area * sbHeld(s, f.key); }
   s.cond = a ? c / a : 1; s.rain = J.rain; s.windIn = J.windIn; s.wob = J.wob; s.warm = clamp(J.warm * (1 - .25 * g.damp) * (1.08 - .16 * g.shade), 0, 1); s.stands = J.stands;
-  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; s.dur = shDur(s); }
+  s.places = J.rain >= .3 ? Math.max(0, Math.round(J.sleepers * Math.min(1, J.rain / .8)) - Math.floor((s.fits || []).length / 2)) : 0; if (s.burn || s.strip) s.places = 0; s.dur = shDur(s); }
 function shPlacesAt(R, b, i) { let n = 0; for (const s of b.shelters || []) if (shNear(R, s, i)) n += s.places; return n; }
 // how much a night inside warms, against sleeping in the open: .6 in an ordinary shelter, more in a tight one out of the wind
 function sbWarmth(R, b) { if (R.cave && R.cave[b.camp]) return .6; let n = 0, w = 0; for (const s of shHere(R, b)) { n += s.places; w += s.places * s.warm; } return n ? clamp(.4 + .5 * w / n, .4, .7) : .6; }
@@ -170,22 +187,22 @@ function sbStorm(R, b, W) {
   for (const s of b.shelters || []) { const near = shNear(R, s, b.camp), g = s.site || { shield: 0 }, J = shJudge(sbAlive(s), b.caps, g), wind = W * (1 - .65 * g.shield); let torn = [], worn = 0;
     J.F.faces.forEach((f, n) => { const L = s.cov[f.key] || []; if (!L.length || !(sbHeld(s, f.key) > 0)) return; const v = sbSide(J, f), top = L[L.length - 1], hold = Math.max(...L.map(m => (MADE.cov[m] || {}).kind === 'net' ? MADE.cov[m].grip : 0), SB_GRIP[top] || coverOf(top).grip || .4) + .07 * Math.min(2, L.length - 1) + .45 * ((s.q || .5) - .5) - .25 * (1 - sbHeld(s, f.key));
       const m = wind * (.5 + .6 * Math.max(0, v)) - hold + (hash2(R.day + n, s.uid, 511) - .5) * .3; if (m > .12) { sbRip(R, b, s, f.key); torn.push(v); } else if (m > 0) { s.fc[f.key] = sbHeld(s, f.key) * .6; worn++; } });
-    let fell = 0; const hold = .55 + .45 * (s.q || .5) - (J.wob ? .2 : 0); if (wind > hold) for (const p of s.parts) if (p.k !== 'tie' && !s.down[p.id] && fell < 2 && hash2(p.id, R.day, 512) < (wind - hold) * 1.6) { s.down[p.id] = 1; fell++; }
+    let fell = 0; const hold = .55 + .45 * (s.q || .5) - (J.wob ? .2 : 0); if (wind > hold) for (const p of s.parts) if (p.k !== 'tie' && !s.down[p.id] && fell < 2 && hash2(p.id, R.day, 512) < (wind - hold) * 1.6 * (p.k === 'hoop' ? clamp(1.6 - archFlex(p.sp), .6, 1.3) : 1)) { s.down[p.id] = 1; fell++; }
     if (!torn.length && !worn && !fell) continue; s.v = (s.v || 0) + 1; sbRefresh(b, s); if (!near) continue; s.hit = R.day;
     msg(R, torn.length ? `The storm tore ${sbName(s)} open on ${sbSideName(Math.max(...torn))}. The rain comes in there until someone mends it.` : fell ? `The storm knocked down part of the frame of ${sbName(s)}.` : `The storm pulled at the covers of ${sbName(s)}. It still holds, but it is worn.`, 'warn'); } }
 function shStep(R, b) {
   madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
-  supStep(R, b); sbWork(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
+  supStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
-  if (!b.shelters || !b.shelters.length) return; const night = tick === DUSK_TICK; if (night) shopEvening(R, b);
+  if (!b.shelters || !b.shelters.length) return homesStep(R, b); const night = tick === DUSK_TICK; if (night) shopEvening(R, b);
   // covers wear with every night slept under them, faster on damp ground and where the work was poor; empty shelters fall apart and return to the soil
   for (const s of b.shelters) { const here = s.here, g = s.site || { damp: 0 }, soft = (1 + .7 * g.damp) * (1.35 - .7 * (s.q || .5));
     let w = 0; if (here) { if (night) w = Math.min(b.people.length, s.places) / (s.places * 90 * s.dur + 1) * soft; } else { w = 1 / 400; s.frame -= 1 / 1500; }
     if (w) { let i = 0; for (const k in s.cov) { const c = sbHeld(s, k); if (c > 0) { s.fc[k] = Math.max(0, c - w * (.6 + .8 * hash2(i, s.uid, 521))); if (!(s.fc[k] > 0)) { s.fc[k] = 1e-9; sbRip(R, b, s, k); s.v = (s.v || 0) + 1; } } i++; } }
-    if (night || (!here && tick === 0)) { sbRefresh(b, s); if (here && s.cond < .5 && !s.warned && !(s.todo || []).length) { s.warned = true; msg(R, `The covers of ${sbName(s)} are wearing thin. Click it on the map to see where it leaks.`, 'warn'); } if (s.cond > .8) s.warned = false; } }
+    if (night || (!here && tick === 0)) { sbRefresh(b, s); if (here && !s.burn && s.cond < .5 && !s.warned && !(s.todo || []).length) { s.warned = true; msg(R, `The covers of ${sbName(s)} are wearing thin. Click it on the map to see where it leaks.`, 'warn'); } if (s.cond > .8) s.warned = false; } }
   for (const s of b.shelters.filter(s => s.frame <= 0)) { R.litC[s.tile] += s.C; b.C -= s.C; }
-  b.shelters = b.shelters.filter(s => s.frame > 0); }
+  b.shelters = b.shelters.filter(s => s.frame > 0); homesStep(R, b); }
 if (typeof module !== 'undefined') module.exports = { shStartBuild, shStep, shMend };

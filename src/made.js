@@ -5,17 +5,18 @@
 let MADE = { cov: {}, fit: {} }; // of the band that is played; what a method once gave stays known, because buildings still stand with it
 const coverOf = m => SH_COVER[m] || MADE.cov[m] || SH_COVER.stick;
 const fitOf = f => FITS[f] || (MADE.fit[f] && MADE.fit[f].spec ? MADE.fit[f] : null); // only what has to be built there: fires
-const fitIs = (x, f) => !x.out && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again
+const fitIs = (x, f) => !x.out && !x.cold && (x.f === f || (fitOf(x.f) || {}).like === f); // out: cracked by its own heat, until someone builds it up again. cold: no fire is kept in it (burn.js)
 const SEW = { awl: .6 }; // stitching without anything sharp to make the holes
 // the cover a made thing gives (p as it comes out of tqSim), or null
 function madeCover(p) {
   const q = p.q || .4, n = p.sewn || 1, src = tqBase((p.refs || [])[0] || p.src || '');
-  if (p.mat === 'hide') return { kind: 'hide', need: 1, ins: Math.min(1, .8 + .1 * (p.smoked || 0) + (n > 1 ? .1 : 0)), area: 1.4 * n * (n > 1 ? .93 : 1), dur: Math.min(1, .75 + .2 * (p.smoked || 0) + (n > 1 ? .1 * q : 0)), grip: n > 1 ? .76 + .16 * q : .78, sewn: n, smoked: p.smoked || 0 };
-  if (p.mat === 'mat') return { kind: 'mat', need: q >= .6 ? 1 : q >= .15 ? 2 : 3, ins: .5 + .2 * q, area: n > 1 ? 1.2 * n : clamp(.3 * (p.n || 3), .9, 1.8), dur: .4 + .5 * q, grip: .5 + .25 * q, sewn: n, src };
+  const T = tqTight(p) ? .25 : 0; // tar on it: one layer keeps the rain out, and it does not rot
+  if (p.mat === 'hide') return { kind: 'hide', need: 1, ins: Math.min(1, .8 + .1 * (p.smoked || 0) + (n > 1 ? .1 : 0)), area: 1.4 * n * (n > 1 ? .93 : 1), dur: Math.min(1, .75 + .2 * (p.smoked || 0) + (n > 1 ? .1 * q : 0) + T), tar: T ? 1 : 0, grip: n > 1 ? .76 + .16 * q : .78, sewn: n, smoked: p.smoked || 0 };
+  if (p.mat === 'mat') return { kind: 'mat', need: T || q >= .6 ? 1 : q >= .15 ? 2 : 3, ins: .5 + .2 * q, area: n > 1 ? 1.2 * n : clamp(.3 * (p.n || 3), .9, 1.8), dur: Math.min(1, .4 + .5 * q + T), tar: T ? 1 : 0, grip: .5 + .25 * q, sewn: n, src };
   if (p.mat === 'net') return { kind: 'net', need: 1e9, ins: 0, area: clamp(.5 * (p.n || 3), 1.5, 3), dur: .5 + .4 * q, grip: .8 + .15 * q }; // keeps no rain out, but holds down what lies under it
   return null; }
 function madeFit(p, key, name) { // only for its picture and name: what it holds follows from its use (workshop.js)
-  if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
+  if (p.vs) return { kind: p.vs.m === 'clay' ? 'pot' : 'basket', of: name, vs: tqPlain(p) }; if (p.mat === 'basket') return { kind: 'basket', of: name }; if (p.mat === 'clay' && p.shape === 'pot') return { kind: 'pot', of: name };
   return null; }
 // a fire pit the player designed (kiln.js), as something that can stand inside a building
 const pitKey = S => 'pit' + tqSeedOf(JSON.stringify(['base', 'wall', 'top', 'tunnels', 'blowers', 'tubes', 'bellows', 'fuel', 'seal'].map(k => S[k])));
