@@ -256,7 +256,7 @@ const THINK = {
 const THINK_TR = { curious: ['What is that, over there?', 'I have never seen that before.'], storyteller: ['Have I told you about the great winter?'], thoughtful: ['Why does the river never stop?', 'Where do the stars go by day?'], sociable: ['Come and sit with us!', 'Did you hear what happened?'], playful: ['Race you to the tree!'], bold: ['I am not afraid of wolves.'], cautious: ['Better back before dark.'], solitary: ['Peace and quiet at last.'], patient: ['Slowly does it.'], stubborn: ['I know my own way.'] };
 function thoughtFor(b, p) {
   const nm = q => nameOf(R, q), o = p.v && p.v.nl ? null : p.ord, r = Math.random(), tr = p.traits || [];
-  if (p.v && p.v.nl === 'watch') return ['All quiet.', 'What was that sound?', 'Sleep well, all of you.', 'So many stars tonight.'][Math.floor(r * 4)]; 
+  if (p.v && p.v.nl === 'watch') return ['All quiet.', 'What was that sound?', 'Sleep well, all of you.', 'So many stars tonight.'][Math.floor(r * (rainHere(R) > .3 ? 3 : 4))]; 
   if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;

@@ -36,7 +36,8 @@ function drawCaveIn() {
     g.fillStyle = hide ? '#7d5232' : '#a8934f'; g.beginPath(); for (let q = 0; q <= 22; q++) { const a = q / 22 * 6.283, s = 1 + (hash2(q % 22, sd, 30) - .5) * .16; g.lineTo(x + Math.cos(a) * w * s, y + Math.sin(a) * hh * s); } g.fill();
     g.strokeStyle = hide ? '#a77b52' : '#d0ba78'; g.lineWidth = 1; g.beginPath(); for (let q = 0; q < 20; q++) { const a = hash2(q, sd, 50) * 6.28, d = Math.sqrt(hash2(q, sd, 51)) * .82, X = x + Math.cos(a) * d * w, Y = y + Math.sin(a) * d * hh; g.moveTo(X, Y); g.lineTo(X + (hash2(q, sd, 52) - .5) * w * .3, Y + (hash2(q, sd, 53) - .5) * hh * .3); } g.stroke();
     g.fillStyle = hide ? '#b58a5e' : '#8f7d42'; g.beginPath(); g.ellipse(x - w * .66, y - hh * .25, w * .23, hh * .34, 0, 0, 7); g.fill();
-    label(nameOf(R, p), x, y + hh + fs * .75, '', !caveHome(b, p)); hits.push([x, y + 4, Math.max(20, w), p]); });
+    const zz = p.v && p.v.inn === 'cave'; if (zz) drawSleeper(g, p, t, x + w * .04, y, { hx: -.707, hy: .707, hide }, w / .27); // asleep in it
+    label(nameOf(R, p), x, y + hh + fs * .75, '', !zz && !caveHome(b, p)); hits.push([x, y + 4, Math.max(20, w), p]); });
   // the stores: the biggest first, the rest in words under the picture
   const S = (home ? caveList(b) : []).sort((x, y) => y.n - x.n), max = 6, show = S.slice(0, max), y1 = N ? .6 : .65, cols = N ? 3 : show.length;
   show.forEach((h, k) => { const r = Math.floor(k / cols), n = Math.min(cols, show.length - r * cols), i = k % cols, u = n > 1 ? i / (n - 1) * 2 - 1 : 0, y = H * (y1 + (N ? r * .115 : i % 2 * .05)), x = cx + u * W * (N ? r ? .25 : .33 : n > 4 ? .3 : .25), z = W * (N ? .25 : n > 5 ? .19 : .23); if (RESIM.ready) drawHeapBaked(g, h.k, h.n, x, y, z * (h.k === 'grass' ? .8 : 1), 7);
