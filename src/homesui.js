@@ -26,7 +26,7 @@ function bedPlaces(s, n) {
     for (let i = 0; i < n && cand.length; i++) { let best = null, bv = -1e9; for (const c of cand) { const v = -got.reduce((t, o) => t + lap(c, o), 0) * 6 - Math.max(0, .7 - c.f) * 5 + Math.hypot(c.x, c.y) * .25 - c.turn * .05; if (v > bv) { bv = v; best = c; } } got.push(best); L.push([best.q[0], best.q[1], way + (best.turn ? 1.571 : 0)]); } } // along the walls first, the middle stays free
   BEDS.set(s, { k, L }); return L; }
 function bedItems(g, s, P, z) { const b = R.band; if (!b || !(s.uid > 0) || s.isNew) return []; const n = bedsIn(b, s), hides = n ? bedHidesFor(b, s) : 0, dry = bedDry();
-  return bedPlaces(s, n).map(([x, y, way], k) => [P([x, y, 0])[2] - .6, () => drawBed(g, (du, dv) => P([x + du / SB.m, y + dv / SB.m, .02]), way, k < hides, dry, k + s.uid, z, .85)]); }
+  return bedPlaces(s, n).map(([x, y, way], k) => [P([x, y, 0])[2] - .6, () => drawBed(g, (du, dv) => P([x + du / SB.m, y + dv / SB.m, .02]), way, k < hides, dry, k + s.uid, z, .85)]).concat(innSleepers(b, s).map(p => { const B = p.v.bed, [px, py, d] = P([(B.x - s.x) / SB.m, (B.y - s.y) / SB.m, .05]); return [d - .3, () => drawSleeper(g, p, performance.now() / 1000, px, py, B, z)]; })); }
 // ------------------------------------------------------------------ in the window of a building
 const homeSig = (b, s) => sleepersIn(b, s).map(p => p.id).join() + '/' + sleepersOut(b).length + (s.strip ? 'd' : '') + (ui.tdAsk === s.uid ? 'a' : '');
 function homeHtml(b, s) { if (!s.here || s.strip || s.isNew) return ''; const L = sleepersIn(b, s), out = sleepersOut(b).length, taken = Math.floor((s.fits || []).length / 2), cave = inCave(b), left = s.places - L.length;

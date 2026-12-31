@@ -177,8 +177,8 @@ function sbBring(R, b, id) { const B = b.shBuild, g = B && B.get && B.get[id]; i
   const n = takeFromWorld(R, g.k, g.i, g.n) || takeFromWorld(R, g.k, g.i, g.n / 4); if (!(n > 0)) return; addItem(b, g.k, n); b.known[g.k] = 1; haulAdd(R, b, 'build' + id, g.k, n); if (typeof lotAdd === 'function') lotAdd(R, b, g.k, g.i, n); }
 // one tick out there (called with the other gatherers in band.js)
 function sbGetStep(R, b, wear) { const G = sbGets(b);
-  for (const id in G) { const g = G[id], p = b.people.find(p => p.id === +id); if (g.job || !p) continue; const t = R.day - g.day, lack = Math.max(((b.sup && b.sup.gather) || {})[g.k] || 0, b.wish[g.k] || 0) - (b.items[g.k] || 0);
-    g.n += sbGetRate(b, g.k, g.d) * workerSkill(p, g.k === 'log' || g.k === 'pole' ? 'wood' : 'gather', b); xp(p, 'gather', .02 * xpMult(p, 'gather')); for (const c in GATHER[g.k].need || {}) wear(c);
+  for (const id in G) { const g = G[id], p = b.people.find(p => p.id === +id); if (g.job || !p) continue; if (nightTick(R)) { g.slept = (g.slept || 0) + 1; continue; } const t = R.day - g.day - (g.slept || 0), lack = Math.max(((b.sup && b.sup.gather) || {})[g.k] || 0, b.wish[g.k] || 0) - (b.items[g.k] || 0);
+    g.n += WORK_DAY * sbGetRate(b, g.k, g.d) * workerSkill(p, g.k === 'log' || g.k === 'pole' ? 'wood' : 'gather', b); xp(p, 'gather', .02 * xpMult(p, 'gather')); for (const c in GATHER[g.k].need || {}) wear(c);
     const full = Math.min(armful(b, g.k, p), srcRoom(R, g.i, g.k)); if (g.n >= full) g.n = full;
     if (t >= g.far + SB_GET.stay && (g.n >= full || !(lack > g.n)) || t >= g.far + SB_GET.max) sbBring(R, b, id); } }
 const sbOutFor = (b, job) => { const G = sbGets(b); return b.people.filter(p => G[p.id] && G[p.id].job === job); };
@@ -192,6 +192,7 @@ function sbWork(R, b) {
   if (B && (!s || !shNear(R, s, b.camp))) { sbStop(R, b); B = null; }
   if (!B) { const n = shHere(R, b).find(s => s.todo && s.todo.length); if (!n) return; sbTake(R, b, n); B = b.shBuild; s = n; } // the next one that waits, or one left unfinished here before
   if (s.burn) return; // first the fire has to go out
+  if (nightTick(R)) return; // it is dark: they sleep (watch.js)
   if (s.ordV !== 1) { s.ordV = 1; for (const id in B.hand) { const h = B.hand[id], t = s.todo[h.i]; if (t && t.st === 1 && t.t === 'part') { t.st = 0; t.left = h.left; delete B.hand[id]; } } sbReorder(b, s); } // whoever was putting up a beam lets go of it, the posts come first
   if (R.day % 3 === 0 || R.day === B.day) { sbAutoCrew(R, b, s); }
   const crew = sbBuilders(b); for (const id in B.get) if (!crew.some(p => p.id === +id)) sbBring(R, b, id); else if (B.get[id].job && (R.day - B.get[id].day > (B.get[id].job === 'food' ? 9 : TICKS_PER_DAY) || sbCanWork(b, s) || (B.get[id].job === 'hunt' && !Object.keys((b.sup || {}).hunt || {}).length))) delete B.get[id];
@@ -200,7 +201,7 @@ function sbWork(R, b) {
   const loose = sbLoose(s), was = B.hold; B.hold = null; if (loose != null && team.length > 1) { const q = was && team.find(p => p.id === was.pid) || team.find(p => p.id === B.lastBy && !B.hand[p.id]) || team.find(p => !B.hand[p.id]); if (q) { B.hold = { id: loose, pid: q.id, t: was && was.id === loose ? was.t : R.day }; team.splice(team.indexOf(q), 1); team.push(q); } }
   B.wait = ''; let busy = 0;
   for (const p of team) { if (B.hold && B.hold.pid === p.id) { if (busy) continue; B.hold = null; } // the one who holds the pole keeps holding while the others work; with nobody else at it they prop it up and go on
-    let left = (loose != null && team.length === 1 ? .75 : 1) * workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace / TICKS_PER_DAY; const m = sbMaster(p, team);
+    let left = (loose != null && team.length === 1 ? .75 : 1) * workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace * WORK_DAY / TICKS_PER_DAY; const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
       if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
         if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; archTake(b, s, t); if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
