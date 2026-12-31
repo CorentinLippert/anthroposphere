@@ -10,6 +10,7 @@ function campClear(i) {
   const near = (j, r) => { const jx = j % S + .55, jy = ((j / S) | 0) + .45; if (Math.abs(jx - x - .5) < r * 3 + .7 && Math.abs(jy - y - .5) < r * 3 + .7) out.push([jx - x, jy - y, r]); };
   near(b.camp, 1.35 + .35 * campLife(b)); // wide enough for the heaps round the hearth to be seen
   for (const s of b.shelters || []) if (Math.abs(s.x - x - .5) < 2.5 && Math.abs(s.y - y - .5) < 2.5) out.push([s.x - x, s.y - y, .5]); // room for the shelters
+  for (const P of b.projects || []) if (P.state === 'yes' && Math.abs(P.x - x - .5) < 9 && Math.abs(P.y - y - .5) < 9) { if (Math.abs(P.x - x - .5) < 5 && Math.abs(P.y - y - .5) < 5) out.push([P.x - x, P.y - y, GW.rad * GW.m * 1.05]); if (wkRad(P) > GW.rad) for (const [j, L] of wkByTile(P)) if (Math.abs(j % S - x) < 2 && Math.abs(((j / S) | 0) - y) < 2) for (const e of L) if (e.st === 2 && Math.hypot(e.x, e.y) > GW.rad) { const [ex, ey] = wkAt(P, e.x, e.y); out.push([ex - x, ey - y, .3 + (e.k === 'heap' ? heapR(e.h) * GW.m : 0)]); } } // open sky over the middle of a great work, and round what stands further out
   for (const [u, v] of heapOwn(b)) { const hx = b.camp % S + u - x, hy = ((b.camp / S) | 0) + v - y; if (Math.abs(hx - .5) < 1.5 && Math.abs(hy - .5) < 1.5) out.push([hx, hy, .3]); } // and for a heap that was moved
   if (b.oldCamps) for (const o of b.oldCamps) { const a = (R.day - o.left) / OLD_CAMP_T; if (a < .7 && o.i !== b.camp) near(o.i, (.75 + .55 * o.life) * (1 - a / .7)); }
   if (R.cave) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const cx = x + dx, cy = y + dy; if (cx >= 0 && cy >= 0 && cx < S && cy < S && R.cave[cy * S + cx]) out.push([dx + .05, dy + .05, .95]); } // nothing grows through the rock of a cave
@@ -77,9 +78,8 @@ function drawCamp(g, cx, cy, z, t) {
     (isLog ? add : flat)(u - .04, v - .04, g => { const [px, py] = P(u, v);
       if (isLog) stampRes(g, 'seatlog_' + Math.round((a + 1.571) / .3927) % 8, px, py, z, .95); else stampRes(g, 'seat_' + k % 3, px, py, z, .9); }); }
   // sleeping places at the back, away from the smoke, for those without a bed in a building (in a cave they are inside, out of sight): hides if any are left, else heaped grass and leaves
-  if (life > .03 && !rock) { const nb = Math.ceil(sleepersOut(b).length / BED_FOR), hides = bedHidesFor(b, null), dry = bedDry();
-    const step = Math.min(.55, 2.6 / Math.max(1, nb)), cand = []; for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = FU + Math.cos(a) * rr, v = FV + Math.sin(a) * rr; if (cand.length >= nb) break; if (land(u, v)) cand.push([a, u, v]); }
-    cand.forEach(([a, u, v], k) => flat(u, v, g => drawBed(g, (du, dv) => P(u + du, v + dv), a, k < hides, dry, k, z))); }
+  if (life > .03 && !rock) { const hides = bedHidesFor(b, null), dry = bedDry();
+    campBeds(b).forEach(([u, v, a], k) => flat(u, v, g => drawBed(g, (du, dv) => P(u + du, v + dv), a, k < hides, dry, k, z))); }
   // the heaps: branches, stones, straw, food and all the rest (piles.js)
   campHeaps(b, P, z, (u, v, f) => add(u, v, f));
   // the knapping corner: an anvil stone, a hammerstone and a scatter of sharp flakes that grows with every day here
@@ -106,7 +106,7 @@ function campRack(b) { const it = b.items; if (!((b.food.meat || 0) + (b.food.fi
 // shelters the band built, drawn from their own parts (same scale as people: 1.6 m is a person's height)
 function shFrameOf(s) { const k = (s.v || 0) + '|' + s.parts.length; if (s._fk !== k) { s._fk = k; s._F = shFrame({ parts: s.parts, cov: s.cov }, R.band.caps); } return s._F; } // worked out again only when something changed
 function drawShelterAt(g, s, ox, oy, z, ghost) {
-  const F = shFrameOf(s), k = z * SB.m, down = s.down || {}, items = [], hands = (s.todo || []).filter(t => t.st === 1); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
+  const F = shFrameOf(s), k = z * SB.m, down = s.down || {}, items = [], see = ghost ? 0 : nlSee(s) * .8, hands = (s.todo || []).filter(t => t.st === 1); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
   const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]], fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
   const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([cvPoleDepth((A[2] + C[2]) / 2 - .01, [0, 1, 2].map(i => (a[i] + c[i]) / 2), sides), () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
@@ -125,11 +125,11 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   // the covers, laid piece by piece (covers.js); each side is a kept picture
   const sides = [], mid = F.faces.length ? cvMid(F.faces) : [0, 0, 0];
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
-    sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
+    sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); if (see && !back) g.globalAlpha *= 1 - see; g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
     if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } const off = hands.find(t => t.t === 'strip' && t.key === f.key); if (c > .05) cover(f, L, c, off && L.length < 2 ? 1 - sbDoneShare(s, off) : 1); if (c < .45 && !ghost && !s.burn && !s.strip) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
-  for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
+  for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); if (see) g.globalAlpha *= 1 - see; g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
   for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); const dn = up && hands.find(t => t.t === 'pull' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : dn ? 1 - sbDoneShare(s, dn) : up); }
   if (z >= 30 && !ghost) items.push(...bedItems(g, s, P, z)); // the beds of those who sleep in it (homesui.js)
   if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side

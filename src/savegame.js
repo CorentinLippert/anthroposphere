@@ -9,7 +9,7 @@
 const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
-const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', 'img']);
+const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', '_bt', '_btk', 'img']);
 // a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
 function sgCopy(o, seen = new Map()) {
   if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;
@@ -62,7 +62,7 @@ async function sgLoad(key) {
       const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
     if (newer) for (const k in D.planet.lands || {}) { const L = D.planet.lands[k]; if (L.left && !L.left.had) L.left.had = [...had0]; }
-    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band);
+    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); wkOld(r, r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;
   } catch (e) { console.error(e); planet = was; R = null; GAME = null; toastIntro('This game could not be opened.'); return false; }
