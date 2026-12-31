@@ -116,7 +116,7 @@ function syncPins(b) {
 const ORDER_NAME = { go: 'Go there', gather: 'Gather there', scout: 'Scout the land', learn: 'Learn from', rest: 'Rest by the fire', build: 'Help to build', visit: 'Visit the neighbours', haul: 'Move a heap', fell: 'Cut down a tree', work: 'Help with the great work' };
 function giveOrder(R, b, p, o) {
   initVillager(R, b, p);
-  if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(b, p); } // the player calls a builder away
+  if (p.ord && p.ord.kind === 'build' && b.shBuild) { b.shBuild.own = true; sbLetGo(R, b, p); } // the player calls a builder away
   if (p.age < 12 && o.kind !== 'rest') return 'Children stay near the camp.';
   if (o.idx >= 0 && typeof reachable === 'function' && !reachable(R, o.idx)) return `${nameOf(R, p)} cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).`;
   if (p.mode === 'order' && p.ord) endOrder(R, b, p, true);
