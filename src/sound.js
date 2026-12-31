@@ -104,8 +104,8 @@ function sndTick() {
   if (night && forest > .08 && due('owl', 22)) sfx('owl', Math.random() * 2 - 1, fv);
   if (night && R.T > 10 && due('cricket', .6)) sfx('cricket', Math.random() * 2 - 1, .6);
   // work you can see: knapping and chopping, in the close-up
-  if (b && z >= 40) for (const p of b.people) { if (!p.v || p.v.st !== 'work') continue; const [px, py] = screenOf(p); if (px < 0 || px > W || py < 0 || py > H) continue; const x = (px - W / 2) / (W / 2), vol = .35 + .5 * close;
-    const pose = p.role === 'order' ? p.v.opose : p.role === 'craft' ? 'knap' : p.role === 'gather' ? 'chop' : null;
+  if (b && z >= 40) for (const p of b.people) { if (!p.v || p.v.st !== 'work' || p.v.nl) continue; const [px, py] = screenOf(p); if (px < 0 || px > W || py < 0 || py > H) continue; const x = (px - W / 2) / (W / 2), vol = .35 + .5 * close;
+    const pose = p.role === 'order' ? p.v.opose : p.role === 'craft' ? 'knap' : p.role === 'gather' ? p.v.wp : null;
     if (pose === 'knap' && due('knap' + p.id, .9)) sfx('knap', x, vol * .6); if (pose === 'chop' && due('chop' + p.id, .8)) sfx('chop', x, vol * .5); }
   // a predator near the band howls (once in a while)
   if (b && R.preds) for (const pr of R.preds) { const d = dist(R, pr.idx, b.camp); if (d < 9 && due('howl', 35)) { const [px] = iso(pr.idx % S + .5, ((pr.idx / S) | 0) + .5, pr.idx); sfx('howl', (px - W / 2) / (W / 2), clamp(1 - d / 10, .3, 1)); break; } }
