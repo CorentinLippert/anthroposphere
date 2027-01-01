@@ -253,10 +253,10 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:900px){.win#wCave{max-height:78%}}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
 @media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
-#vs,#gm{z-index:42}#vs .vsbox,#gm .vsbox{box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.vstop,.vsset,.vsend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vstop{gap:18px}.vstop .spacer{flex:1}.vsset button{padding:3px;min-width:46px;min-height:46px;display:grid;place-items:center}.vsset button.on{border-color:#f2a43a;background:#3a2c14}#vsAmt output{display:flex;align-items:center;gap:4px;min-width:62px;justify-content:center;font-size:18px}#vsClose,#gmClose{font-size:20px;min-width:46px;min-height:46px}
-.vsmain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.vsmain canvas{display:block}#vsLine,#vsTurn,#gmFlat,#gmTurn{width:100%;height:auto;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;max-height:62vh;object-fit:contain}.vsr{display:flex;flex-direction:column;gap:8px}.vsend{justify-content:space-between;flex-wrap:nowrap}#vsGood,#gmGood{flex:1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#vsGood .tqbar,#gmGood .tqbar{width:200px}.vsb{display:flex}.tqbar .vsb u{display:block;height:100%;background:#7a5a2c}.vswarn{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #f2a43a;border-radius:8px;font-size:20px;color:#f2a43a;animation:tqpulse 1.6s infinite}#vsOk{font-size:28px;min-width:84px;min-height:54px}
+#vs,#gm,#kn{z-index:42}#vs .vsbox,#gm .vsbox,#kn .vsbox{box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.vstop,.vsset,.vsend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vstop{gap:18px}.vstop .spacer{flex:1}.vsset button{padding:3px;min-width:46px;min-height:46px;display:grid;place-items:center}.vsset button.on{border-color:#f2a43a;background:#3a2c14}#vsAmt output{display:flex;align-items:center;gap:4px;min-width:62px;justify-content:center;font-size:18px}#vsClose,#gmClose,#knClose{font-size:20px;min-width:46px;min-height:46px}
+.vsmain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.vsmain canvas{display:block}#vsLine,#vsTurn,#gmFlat,#gmTurn{width:100%;height:auto;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;max-height:62vh;object-fit:contain}.vsr{display:flex;flex-direction:column;gap:8px}.vsend{justify-content:space-between;flex-wrap:nowrap}#vsGood,#gmGood,#knGood{flex:1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#vsGood .tqbar,#gmGood .tqbar,#knGood .tqbar{width:200px}.vsb{display:flex}.tqbar .vsb u{display:block;height:100%;background:#7a5a2c}.vswarn{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #f2a43a;border-radius:8px;font-size:20px;color:#f2a43a;animation:tqpulse 1.6s infinite}#knFlat{display:block;width:min(100%,62vh);aspect-ratio:1;margin:0 auto;border-radius:10px;touch-action:none;cursor:crosshair}#knHand{justify-content:center}#knWho{display:flex;flex-direction:column;align-items:center;gap:4px}#knWho canvas{border-radius:50%}#knWho span{display:flex;gap:3px}#knWho i{width:7px;height:7px;border-radius:50%;background:#34433a}#knWho i.on{background:#f2a43a}#knOk{font-size:28px;min-width:72px;min-height:54px}#vsOk{font-size:28px;min-width:84px;min-height:54px}
 .gmneed{display:flex;align-items:center;gap:4px;font-size:17px}#gmHand{justify-content:center}.tqp{position:relative}.vsgo{animation:tqpulse 1.4s infinite;border-color:#f2a43a!important}
-@media(max-width:900px){#vs,#gm{padding:0}#vs .vsbox,#gm .vsbox{border-radius:0;border:0;padding:8px;height:100%}#vs .vsend,#gm .vsend{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#141a16;border-top:1px solid #34433a}#vsMat button,#vsAmt button,#gm .vsset button{min-width:42px}.vstop{gap:8px}.vsmain{grid-template-columns:1fr;justify-items:center}#vsLine,#vsTurn,#gmFlat,#gmTurn{width:min(100%,31vh);max-height:none}.vsr{align-items:center;width:100%}#vsGood .tqbar,#gmGood .tqbar{width:28%;min-width:90px}.vsset{justify-content:center}}
+@media(max-width:900px){#vs,#gm,#kn{padding:0}#vs .vsbox,#gm .vsbox,#kn .vsbox{border-radius:0;border:0;padding:8px;height:100%}#vs .vsend,#gm .vsend,#kn .vsend{position:sticky;bottom:-8px;margin:auto -8px -8px;padding:8px;background:#141a16;border-top:1px solid #34433a}#vsMat button,#vsAmt button,#gm .vsset button,#kn .vsset button{min-width:42px}.vstop{gap:8px}.vsmain{grid-template-columns:1fr;justify-items:center}#vsLine,#vsTurn,#gmFlat,#gmTurn{width:min(100%,31vh);max-height:none}.vsr{align-items:center;width:100%}#vsGood .tqbar,#gmGood .tqbar,#knGood .tqbar{width:28%;min-width:90px}.vsset{justify-content:center}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 #intro{position:fixed;inset:0;z-index:60;background:#05070b;overflow:hidden;transition:opacity .7s}#intro.out{opacity:0}
 #inCanvas{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -463,6 +463,10 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div class="vstop"><div id="gmKind" class="vsset"></div><div id="gmMat" class="vsset"></div><div id="gmSt" class="vsset"></div><span class="spacer"></span><button id="gmClose" title="close" aria-label="close">✕</button></div>
   <div class="vsmain"><canvas id="gmFlat"></canvas><canvas id="gmTurn"></canvas></div><div id="gmHand" class="vsset"></div>
   <div class="vsend"><div id="gmGood"></div><button id="gmOk" class="primary" title="put it on the bench" aria-label="put it on the bench">✓</button></div></div></div>
+<div class="modal" id="kn" role="dialog" aria-modal="true" aria-label="Chip a stone into your own shape"><div class="vsbox">
+  <div class="vstop"><div id="knMat" class="vsset"></div><span class="spacer"></span><button id="knClose" title="close" aria-label="close">✕</button></div>
+  <canvas id="knFlat"></canvas><div id="knHand" class="vsset"></div>
+  <div class="vsend"><div id="knWho"></div><div id="knGood"></div><button id="knOk" class="primary" title="put it on the bench" aria-label="put it on the bench">✓</button></div></div></div>
 <div class="modal" id="vs" role="dialog" aria-modal="true" aria-label="Draw your own pot or basket"><div class="vsbox">
   <div class="vstop"><div id="vsMat" class="vsset"></div><div id="vsAmt" class="vsset"></div><span class="spacer"></span><button id="vsClose" title="close" aria-label="close">✕</button></div>
   <div class="vsmain"><canvas id="vsLine"></canvas><div class="vsr"><canvas id="vsTurn"></canvas><div id="vsInk" class="vsset"></div></div></div>
@@ -534,7 +538,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'e924db7f37ed';
+const BUILD = '58cfe8ffdd8b';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7297,7 +7301,6 @@ const I18N = {"fr":{
 "The stone will fly off and hit someone.": "La pierre va s'envoler et blesser quelqu'un.",
 "With a sharp stone in my fist I can cut a twig, but a tree only laughs at me. My arm is too short for a real blow.": "Avec une pierre tranchante dans le poing, je coupe une brindille, mais un arbre se moque de moi. Mon bras est trop court pour un vrai coup.",
 "And one flake is too light to bite into wood. It should be the big stone that is sharp, and I do not know how to get it that way, or how to swing it.": "Et un éclat est trop léger pour mordre dans le bois. C'est la grosse pierre qui devrait être tranchante, et je ne sais ni comment y arriver, ni comment la manier.",
-"I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together.": "Je garde toujours les éclats et je jette la pierre. Mais quand je la tourne et que je frappe tout autour, c'est la pierre elle-même qui devient tranchante. Il ne lui manque alors qu'un bras plus long que le mien, et de quoi tenir les deux ensemble.",
 "{} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.": "{} a attaché une pierre au long tranchant au bout d'un bâton. Le bras est plus long, et le coup porte bien plus fort : une hache.",
 "strike again and again, turning the stone after every blow": "frapper encore et encore, en tournant la pierre après chaque coup",
 "no free hands, everyone is busy with daily work: lower some jobs in the Population tab": "pas de mains libres, tout le monde est pris par le travail quotidien : réduisez quelques tâches dans l'onglet Population",
@@ -7532,7 +7535,6 @@ const I18N = {"fr":{
 "Work on \"{}\" rests: everybody is needed to find food.": "Le travail à « {} » s'arrête : tout le monde doit chercher à manger.",
 "Working on the great work": "Travaille à la grande œuvre",
 "Works on it": "Y travaille",
-"Year {}": "An {}",
 "You can always go on with it: draw something new, and the council will talk about it.": "Vous pouvez toujours la poursuivre : dessinez autre chose, et le conseil en parlera.",
 "You chose who works on it.": "Vous avez choisi qui y travaille.",
 "a ditch closes it off from the everyday world": "un fossé la sépare du monde de tous les jours",
@@ -7651,8 +7653,6 @@ const I18N = {"fr":{
 "Basket after basket of earth, all of us, until it lies there like a sleeping animal. That is what I see.": "Panier après panier de terre, tous ensemble, jusqu'à ce qu'il soit couché là comme un animal endormi. Voilà ce que je vois.",
 "pits lie in a wide ring": "des fosses forment un grand cercle",
 "heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
-"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
-"heaps of earth lie in a wide ring": "des tas de terre forment un grand cercle",
 "needs {}": "il faut {}",
 "The building still needs {}.": "Il manque encore pour la construction : {}.",
 "fetched first, something waits for it": "ramassé en premier, on l'attend",
@@ -7736,7 +7736,64 @@ const I18N = {"fr":{
 "bone-tipped arrows with feathers": "flèches empennées à pointe d'os",
 "Bone-tipped arrows with feathers": "Flèches empennées à pointe d'os",
 "make bone-tipped arrows with feathers": "faire des flèches empennées à pointe d'os",
-"Make bone-tipped arrows with feathers": "Faire des flèches empennées à pointe d'os"
+"Make bone-tipped arrows with feathers": "Faire des flèches empennées à pointe d'os",
+"I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together. Laid across the wood it would chop, and pointing ahead it would stab.": "Je garde toujours les éclats et je jette la pierre. Mais quand je la tourne et que je frappe tout autour, c'est la pierre elle-même qui devient tranchante. Il ne lui manque alors qu'un bras plus long que le mien, et de quoi tenir les deux ensemble. Posée en travers du bois, elle couperait, et pointée vers l'avant, elle percerait.",
+"harpoon": "harpon",
+"Harpoon": "Harpon",
+"harpoons": "harpons",
+"Harpoons": "Harpons",
+"make harpoons": "faire des harpons",
+"Make harpoons": "Faire des harpons",
+"barbed arrow": "flèche barbelée",
+"Barbed arrow": "Flèche barbelée",
+"barbed arrows": "flèches barbelées",
+"Barbed arrows": "Flèches barbelées",
+"make barbed arrows": "faire des flèches barbelées",
+"Make barbed arrows": "Faire des flèches barbelées",
+"barbed arrow with feathers": "flèche barbelée empennée",
+"Barbed arrow with feathers": "Flèche barbelée empennée",
+"barbed arrows with feathers": "flèches barbelées empennées",
+"Barbed arrows with feathers": "Flèches barbelées empennées",
+"make barbed arrows with feathers": "faire des flèches barbelées empennées",
+"Make barbed arrows with feathers": "Faire des flèches barbelées empennées",
+"toothed blade": "lame dentée",
+"Toothed blade": "Lame dentée",
+"toothed blades": "lames dentées",
+"Toothed blades": "Lames dentées",
+"make toothed blades": "faire des lames dentées",
+"Make toothed blades": "Faire des lames dentées",
+"toothed knife": "couteau denté",
+"Toothed knife": "Couteau denté",
+"toothed knives": "couteaux dentés",
+"Toothed knives": "Couteaux dentés",
+"make toothed knives": "faire des couteaux dentés",
+"Make toothed knives": "Faire des couteaux dentés",
+"barbed point": "pointe barbelée",
+"Barbed point": "Pointe barbelée",
+"barbed points": "pointes barbelées",
+"Barbed points": "Pointes barbelées",
+"make barbed points": "faire des pointes barbelées",
+"Make barbed points": "Faire des pointes barbelées",
+"shaped point": "pointe taillée",
+"Shaped point": "Pointe taillée",
+"shaped points": "pointes taillées",
+"Shaped points": "Pointes taillées",
+"make shaped points": "faire des pointes taillées",
+"Make shaped points": "Faire des pointes taillées",
+"shaped blade": "lame taillée",
+"Shaped blade": "Lame taillée",
+"shaped blades": "lames taillées",
+"Shaped blades": "Lames taillées",
+"make shaped blades": "faire des lames taillées",
+"Make shaped blades": "Faire des lames taillées",
+"chip a stone into the shape you draw": "tailler une pierre selon la forme que tu dessines",
+"Put a flake in the picture first, or a stone that flakes were struck from.": "Mets d'abord dans l'image un éclat, ou une pierre dont on a détaché des éclats.",
+"start again with the whole stone": "recommencer avec la pierre entière",
+"how deep it stabs": "à quel point elle s'enfonce",
+"how well it saws": "à quel point elle scie",
+"how well it holds on": "à quel point elle s'accroche",
+"The finest hand for stone here:": "La meilleure main pour la pierre ici :",
+"Chip a stone into your own shape": "Tailler une pierre à ta façon"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -14500,7 +14557,6 @@ const I18N = {"fr":{
 "The stone will fly off and hit someone.": "De steen vliegt eraf en raakt iemand.",
 "With a sharp stone in my fist I can cut a twig, but a tree only laughs at me. My arm is too short for a real blow.": "Met een scherpe steen in mijn vuist snijd ik een twijg door, maar een boom lacht me uit. Mijn arm is te kort voor een echte klap.",
 "And one flake is too light to bite into wood. It should be the big stone that is sharp, and I do not know how to get it that way, or how to swing it.": "En één afslag is te licht om in hout te bijten. De grote steen zelf moet scherp zijn, en ik weet niet hoe ik dat voor elkaar krijg, of hoe ik ermee moet zwaaien.",
-"I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together.": "Ik bewaar altijd de afslagen en gooi de steen weg. Maar als ik hem draai en rondom sla, krijgt de steen zelf een snede. Dan heeft hij alleen nog een langere arm nodig dan de mijne, en iets wat die twee bij elkaar houdt.",
 "{} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.": "{} bond een steen met een lange scherpe snede aan het eind van een stok. De arm is nu langer, en de klap komt veel harder aan: een bijl.",
 "strike again and again, turning the stone after every blow": "steeds opnieuw slaan, en de steen na elke klap draaien",
 "no free hands, everyone is busy with daily work: lower some jobs in the Population tab": "geen handen vrij, iedereen is bezig met het dagelijkse werk: verlaag wat taken op het tabblad Bevolking",
@@ -14735,7 +14791,6 @@ const I18N = {"fr":{
 "Work on \"{}\" rests: everybody is needed to find food.": "Het werk aan \"{}\" ligt stil: iedereen is nodig om eten te zoeken.",
 "Working on the great work": "Werkt aan het grote werk",
 "Works on it": "Werkt eraan",
-"Year {}": "Jaar {}",
 "You can always go on with it: draw something new, and the council will talk about it.": "Je kunt er altijd aan verdergaan: teken iets nieuws en de raad praat erover.",
 "You chose who works on it.": "Jij koos wie eraan werkt.",
 "a ditch closes it off from the everyday world": "een greppel scheidt het van de gewone wereld",
@@ -14854,8 +14909,6 @@ const I18N = {"fr":{
 "Basket after basket of earth, all of us, until it lies there like a sleeping animal. That is what I see.": "Mand na mand aarde, wij allemaal, tot hij daar ligt als een slapend dier. Dat is wat ik zie.",
 "pits lie in a wide ring": "kuilen liggen in een wijde kring",
 "heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
-"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
-"heaps of earth lie in a wide ring": "hopen aarde liggen in een wijde kring",
 "needs {}": "nodig: {}",
 "The building still needs {}.": "Voor het gebouw is nog nodig: {}.",
 "fetched first, something waits for it": "wordt eerst gehaald, er wordt op gewacht",
@@ -14939,7 +14992,64 @@ const I18N = {"fr":{
 "bone-tipped arrows with feathers": "gevederde pijlen met benen punt",
 "Bone-tipped arrows with feathers": "Gevederde pijlen met benen punt",
 "make bone-tipped arrows with feathers": "gevederde pijlen met benen punt maken",
-"Make bone-tipped arrows with feathers": "Gevederde pijlen met benen punt maken"
+"Make bone-tipped arrows with feathers": "Gevederde pijlen met benen punt maken",
+"I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together. Laid across the wood it would chop, and pointing ahead it would stab.": "Ik bewaar altijd de afslagen en gooi de steen weg. Maar als ik hem draai en rondom sla, krijgt de steen zelf een snede. Dan heeft hij alleen nog een langere arm nodig dan de mijne, en iets wat die twee bij elkaar houdt. Dwars op het hout zou hij hakken, en recht vooruit zou hij steken.",
+"harpoon": "harpoen",
+"Harpoon": "Harpoen",
+"harpoons": "harpoenen",
+"Harpoons": "Harpoenen",
+"make harpoons": "harpoenen maken",
+"Make harpoons": "Harpoenen maken",
+"barbed arrow": "pijl met weerhaken",
+"Barbed arrow": "Pijl met weerhaken",
+"barbed arrows": "pijlen met weerhaken",
+"Barbed arrows": "Pijlen met weerhaken",
+"make barbed arrows": "pijlen met weerhaken maken",
+"Make barbed arrows": "Pijlen met weerhaken maken",
+"barbed arrow with feathers": "gevederde pijl met weerhaken",
+"Barbed arrow with feathers": "Gevederde pijl met weerhaken",
+"barbed arrows with feathers": "gevederde pijlen met weerhaken",
+"Barbed arrows with feathers": "Gevederde pijlen met weerhaken",
+"make barbed arrows with feathers": "gevederde pijlen met weerhaken maken",
+"Make barbed arrows with feathers": "Gevederde pijlen met weerhaken maken",
+"toothed blade": "getand mes van steen",
+"Toothed blade": "Getand mes van steen",
+"toothed blades": "getande messen van steen",
+"Toothed blades": "Getande messen van steen",
+"make toothed blades": "getande messen van steen maken",
+"Make toothed blades": "Getande messen van steen maken",
+"toothed knife": "getand mes met heft",
+"Toothed knife": "Getand mes met heft",
+"toothed knives": "getande messen met heft",
+"Toothed knives": "Getande messen met heft",
+"make toothed knives": "getande messen met heft maken",
+"Make toothed knives": "Getande messen met heft maken",
+"barbed point": "punt met weerhaken",
+"Barbed point": "Punt met weerhaken",
+"barbed points": "punten met weerhaken",
+"Barbed points": "Punten met weerhaken",
+"make barbed points": "punten met weerhaken maken",
+"Make barbed points": "Punten met weerhaken maken",
+"shaped point": "gevormde punt",
+"Shaped point": "Gevormde punt",
+"shaped points": "gevormde punten",
+"Shaped points": "Gevormde punten",
+"make shaped points": "gevormde punten maken",
+"Make shaped points": "Gevormde punten maken",
+"shaped blade": "gevormd lemmet",
+"Shaped blade": "Gevormd lemmet",
+"shaped blades": "gevormde lemmeten",
+"Shaped blades": "Gevormde lemmeten",
+"make shaped blades": "gevormde lemmeten maken",
+"Make shaped blades": "Gevormde lemmeten maken",
+"chip a stone into the shape you draw": "een steen in de vorm slaan die je tekent",
+"Put a flake in the picture first, or a stone that flakes were struck from.": "Leg eerst een afslag in het beeld, of een steen waar al afslagen van af zijn.",
+"start again with the whole stone": "opnieuw beginnen met de hele steen",
+"how deep it stabs": "hoe diep hij steekt",
+"how well it saws": "hoe goed hij zaagt",
+"how well it holds on": "hoe goed hij blijft haken",
+"The finest hand for stone here:": "De beste steenbewerker hier:",
+"Chip a stone into your own shape": "Een steen in je eigen vorm slaan"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -21703,7 +21813,8 @@ function tqBeat(r, q, f, cp) { const M = TQ_MAT[q.mat] || {}; if (!M.plant) retu
 const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
-  if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; } } // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
+  if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; }
+  if (!b.axeRule2) { b.axeRule2 = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldAxe = 1; for (const d of Object.values(b.designs || {})) if (d.piece && tqAxed(d.piece)) for (const q of d.piece.parts) if (tqAxe(q)) q.ax = 1; } } // oldAxe: in daily use from before it mattered which way the head lies // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
@@ -21712,7 +21823,7 @@ const TQ_BUSY = new Set();
 function tqMadePiece(b, k) { const d = b && b.designs && b.designs[k]; if (!d || d.tq == null) return null; if (d.piece) return d.piece; const t = (b.techs || []).find(t => t.id === d.tq); if (!t || TQ_BUSY.has(k)) return null;
   TQ_BUSY.add(k); try { const p = tqSim(b, t, { ideal: true }).prods.find(p => tqKey(t, p) === k); if (p) d.piece = tqPlain(p); } finally { TQ_BUSY.delete(k); } return d.piece || null; }
 const tqPlain = p => { const q = JSON.parse(JSON.stringify(p)); for (const k of ['id', 'refs', 'from', 'was', 'wet', 'heat', 'hot', 'ember', 'flame']) delete q[k]; return q; };
-const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0].concat(p.tar ? [p.tar] : [], p.fl ? ['fl' + p.fl.n + p.fl.s] : [], (p.parts || []).filter(q => q.fl).map(q => 'fl' + q.fl.n + q.fl.s))); // has it been worked on?
+const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0].concat(p.tar ? [p.tar] : [], p.fl ? ['fl' + p.fl.n + p.fl.s] : [], p.kd ? ['kn' + p.kd] : [], (p.parts || []).filter(q => q.fl).map(q => 'fl' + q.fl.n + q.fl.s))); // has it been worked on?
 function tqNeeds(b, k, id, n = 0) { const d = b.designs[k]; if (!d || d.tq == null) return false; if (d.tq === id || n > 6) return true; const t = (b.techs || []).find(t => t.id === d.tq); return !!t && t.steps.some(s => s.objs.some(o => tqNeeds(b, tqBase(o.ref), id, n + 1))); }
 function tqMadeList(b, t) { return Object.keys(b.designs || {}).filter(k => { const d = b.designs[k], q = d.tq != null && (b.techs || []).find(q => q.id === d.tq); return d.tq != null && ((b.items[k] || 0) >= 1 || (q && tqAccepted(q) && tqMain(b, q)[0] === k)) && !(t && tqNeeds(b, k, t.id)) && tqMadePiece(b, k); }); }
 function tqShelf(b, t) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || matState(b, k) >= 1 || k === 'pebble' || k === 'stick') out.push(k); // seen once is enough to think with
@@ -21742,6 +21853,7 @@ const tqAxed = p => !!p && p.mat === 'tool' && (p.parts || []).some(tqAxe) && p.
 // the outline of a thing, in its own frame (px; +y is down)
 function tqShape(p) {
   if (p.vs) return vsShape(p.vs); // a pot or basket the player drew (vessel.js)
+  if (p.kn) return p.kn; // chipped into a shape (knap.js)
   const m = p.mat, sc = Math.cbrt(Math.max(.002, p.mass) / ({ cobble: .7, flint: .8, pyrite: .5, find: .2 }[m] || 1)), seed = tqSeedOf(p.id);
   const ell = (rx, ry, n, rough) => { const o = []; for (let i = 0; i < n; i++) { const a = i / n * 6.283, k = 1 + (hash2(seed, i, 3) - .5) * rough; o.push([Math.cos(a) * rx * k, Math.sin(a) * ry * k]); } return o; };
   if (m === 'air') return ell(10, 10, 10, 0);
@@ -21790,9 +21902,10 @@ function tqShape(p) {
 const tqCleft = p => 12 + 32 * p.split; // how far the split runs down the wood
 const TQ_OPEN = .3; // from here on it takes a stone
 const tqWedge = p => p.mat === 'tool' ? Math.max(0, ...(p.parts || []).filter(q => (TQ_MAT[q.mat] || {}).stone).map(q => q.edge || 0)) : (TQ_MAT[p.mat] || {}).stone && p.edge > .15 ? p.edge : 0; // an edge that goes into the grain
+const TQ_SLIT = .2; // a thin tip needs less
 const tqLight = p => p.mat !== 'tool' && p.mass < .12 && tqTip(p) > .15; // a flake or a splinter that can tip an arrow
 const tqGrain = p => !!((TQ_MAT[p.mat] || {}).wood || p.mat === 'reed'); // long fibres side by side: it splits along its length
-const tqSits = (p, W) => W.split >= TQ_OPEN && tqLight(p) || W.split >= TQ_OPEN && tqStoneM(p) && p.shape !== 'flake' && p.mass >= .12 && (!(p.edge > .15) || tqAxe(p) || W.split >= .6);
+const tqSits = (p, W) => W.split >= TQ_SLIT && tqLight(p) || W.split >= TQ_OPEN && tqStoneM(p) && p.shape !== 'flake' && p.mass >= .12;
 const tqSeat = (W, x, y, a, p) => tqRot([[(W.splitS || 1) * (tqHalf(W) - (p && tqLight(p) ? p.shape === 'flake' ? 0 : -10 : 9)), 0]], a || 0, x, y)[0]; // the middle of a stone that sits in the split; a light tip (p) looks out of it
 const tqAhead = (p, a, s) => a + (s < 0 ? Math.PI : 0) + (p.shape === 'flake' ? Math.PI : 0); // a tip turned so that its point leads the way out of end s
 // which end of the wood is pushed or struck along its grain: 1, -1, or 0 when it is hit from the side
@@ -21846,7 +21959,7 @@ const tqDrills = (p, a, pr) => tqTwirls(p) || !!(pr && p.shape === 'flake' && tq
 const tqSwing = p => { const q = ((p + .5) % 2 + 2) % 2; return (q < 1 ? q : 2 - q) - .5; }; // to and fro around the middle: from 0 to .5, to -.5, and back
 const tqBowD = p => 9 + 9 * (p.draw || .5); // half the depth of the curve
 const tqSpring = b => { let f = 0, n = 0; for (const k of ['pole', 'stick']) for (const sp in ((b && b.lots) || {})[k] || {}) { const W = MATERIALS.woods[sp], o = b.lots[k][sp]; if (W && o.n >= 1) { f = Math.max(f, W.flex); n++; } } return n ? f : .6; }; // they pick the springiest wood that lies at camp
-const tqTip = p => { const M = TQ_MAT[p.mat] || {}; return M.wood ? 0 : p.mat === 'bone' ? (p.point || 0) * .8 : M.stone ? p.edge || 0 : 0; }; // how well a thing pierces as the tip of something
+const tqTip = p => { const M = TQ_MAT[p.mat] || {}; return M.wood ? 0 : p.mat === 'bone' ? (p.point || 0) * .8 : M.stone ? (p.edge || 0) * (p.knf ? .5 + .6 * p.knf.pt : 1) : 0; }; // how well a thing pierces as the tip of something
 // a light straight stem with a sharp end flies from a string; anything heavier only falls over. 0 .. 100
 function tqShot(p) { if (!p) return 0; const M = TQ_MAT[p.mat] || {}; if (M.wood) return p.mass <= .25 && p.len >= .35 && p.point > .3 ? Math.round(45 * p.point * (1 + .3 * (p.hardened || 0)) * (1 + .4 * tqFletch(p))) : 0;
   if (p.mat !== 'tool' || p.kind || !p.parts || p.mass > .3) return 0; const st = p.parts.find(q => q.mat === 'reed' || ((TQ_MAT[q.mat] || {}).wood && q.len >= .35)); if (!st || p.parts.length !== 2) return 0;
@@ -21891,7 +22004,7 @@ const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => t
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
-function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
+function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(b);
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
@@ -21934,11 +22047,11 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
     // an edge pushed into the end of a stick follows the grain and splits it; a stone pushed there sits down in the split
     const isWood = tqGrain;
     const cleave = (W, s, amt, f, cp) => { const w = W.p; if (w.splitS && w.splitS !== s) w.split = 0; w.splitS = s; w.split = +clamp((w.split || 0) + amt, 0, 1).toFixed(3); r.res = 'cleft'; r.ev.push({ f, k: 'cleft', on: w.id }, { f, k: 'shave', x: cp[0], y: cp[1] }); };
-    const seat = (S, W, f) => { [S.x, S.y] = tqSeat(W.p, W.x, W.y, W.a, S.p); if (tqLight(S.p)) S.a = tqAhead(S.p, W.a, W.p.splitS || 1); S.stop = true; r.res = 'set'; r.ev.push({ f, k: 'made', x: S.x, y: S.y }); };
+    const seat = (S, W, f) => { [S.x, S.y] = tqSeat(W.p, W.x, W.y, W.a, S.p); S.a = tqLight(S.p) ? tqAhead(S.p, W.a, W.p.splitS || 1) : tqLodge(S.p, S.a, W.a, W.p.splitS || 1); S.stop = true; r.res = 'set'; r.ev.push({ f, k: 'made', x: S.x, y: S.y }); };
     const oldEnd = t.oldEnd && (!t.councilV || tqAccepted(t));
     for (const B of solid) if (B.pr && B.o.pr && !isWood(B.p) && !oldEnd) { const d = [B.pr.dx, B.pr.dy], L = Math.hypot(...d) || 1, P = tqRot(B.shape, B.a, B.x + d[0] / L * 1.5, B.y + d[1] / L * 1.5), T = touching(B, P), W = T && T.O.B; if (!W || !isWood(W.p)) continue;
       const cp = tqContactPt(P, T.O.P), s = tqEndHit(W.p, W.x, W.y, W.a, cp, d), e = tqWedge(B.p); if (!s) continue;
-      if (W.p.splitS === s && tqSits(B.p, W.p) && !(tqLight(B.p) && W.p.split < .6)) { seat(B, W, 1); continue; } // a flake first opens the split all the way
+      if (W.p.splitS === s && tqSits(B.p, W.p)) { if (tqLight(B.p) && e && W.p.split < .6) cleave(W, s, (.25 + .75 * e) * B.P * .5 * steady, TQ_N / 2, cp); seat(B, W, 1); continue; } // a flake opens the split further as it goes in
       if (e) { const amt = (.25 + .75 * e) * B.P * Math.min(1.5, .6 + (B.mv ? Math.hypot(B.mv.dx, B.mv.dy) : 0) / 80) * [1, 1.6, 2.4][(st.dur || 1) - 1] * .9 * steady; B.wedge = [-s * Math.cos(W.a) * amt * 24 / TQ_N, -s * Math.sin(W.a) * amt * 24 / TQ_N]; cleave(W, s, amt, TQ_N / 2, cp); } }
     const snap = () => r.frames.push(bodies.map(B => [B.x, B.y, B.a]));
     snap();
@@ -21980,7 +22093,7 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
       if (!O.B) { if (MA.stone && E > 8) { const z = { lp: tqRot([[cp[0] - B.x, cp[1] - B.y]], -B.a, 0, 0)[0] }; brk(A, B, z, E * (O.mat === 'slab' ? 1 : .6), .5, f, cp, [-dir[0], -dir[1]], 1); } else r.res = r.res || 'tock'; return; }
       { const n = [1, 4, 8][(st.dur || 1) - 1], bite = (e, k) => (.25 + .75 * e) * k * n * (.7 + .3 * steady), back = [-dir[0], -dir[1]]; // blows on the end of a stick, along its grain
         for (const [S, W, d] of [[B, O.B, dir], [O.B, B, back]]) { if (!isWood(W.p) || isWood(S.p)) continue; const s = tqEndHit(W.p, W.x, W.y, W.a, cp, d), e = tqWedge(S.p); if (!s) continue;
-          if (W.p.splitS === s && tqSits(S.p, W.p) && !(tqLight(S.p) && W.p.split < .6)) { seat(S, W, f); return; } if (e) { cleave(W, s, bite(e, .16 + .07 * E), f, cp); return; } }
+          if (W.p.splitS === s && tqSits(S.p, W.p)) { if (tqLight(S.p) && e && W.p.split < .6) cleave(W, s, bite(e, .16 + .07 * E), f, cp); seat(S, W, f); return; } if (e) { cleave(W, s, bite(e, .16 + .07 * E), f, cp); return; } }
         // a stone or a club that strikes an edge set on the end of a stick drives it in
         const e = tqWedge(T); if (e && T.mat !== 'tool' && T.mass < .3 && (MA.stone || MA.wood) && E > .3) for (const W of solid) { if (W === B || W === O.B || !isWood(W.p)) continue; const P = tqRot(O.B.shape, O.B.a, O.B.x + dir[0] * 7, O.B.y + dir[1] * 7), Q = polyOf(W); if (!tqSAT(P, Q)) continue;
           const at = tqContactPt(P, Q), s = tqEndHit(W.p, W.x, W.y, W.a, at, dir); if (!s) continue; const amt = bite(e, .38 + .06 * E); cleave(W, s, amt, f, at); O.B.x -= s * Math.cos(W.a) * Math.min(1, amt) * 18; O.B.y -= s * Math.sin(W.a) * Math.min(1, amt) * 18; return; } }
@@ -22091,7 +22204,10 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
     const dragged = (V, rest, over, binder, hold, f) => { const used = V.two.concat(V.across, rest), n = V.across.length, bed = over || (n ? 'stick' : null), [cx, cy] = centre(V.two); for (const C of used) goneB(C, f);
       born1({ src: 'tool', mat: 'tool', kind: 'travois', lay: V.lay.k, over: bed, n, q: clamp(.3 + .4 * hold + (over ? .3 : .1 * Math.min(3, n)), .05, 1), bind: hold, binder, wood: V.two[0].p.mat, len: Math.min(...V.two.map(C => C.p.len)), refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, V.lay.a, f + 2);
       r.res = 'travois'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); };
-    for (const gst of st.g || []) { const pts = gst.pts; if (!pts || pts.length < 2) continue; const L = tqStrokeLen(pts), f = TQ_N;
+    for (const gst of (st.g || []).slice().sort((x, y) => (y.k === 'knap') - (x.k === 'knap'))) { const pts = gst.pts; if (!pts || pts.length < 2) continue; const L = tqStrokeLen(pts), f = TQ_N;
+      if (gst.k === 'knap') { // chipped into the shape the player drew (knap.js), before anything is tied
+        const S = live().find(C => C.o.ref === gst.ref); if (!S || !knCan(S.p)) { r.res = r.res || 'none'; continue; } r.res = knMake(S.p, gst, ctx.knap == null ? sk : ctx.knap, dice, ideal); S.shape = tqHull(tqShape(S.p));
+        r.ev.push({ f: f - 2, k: 'knap', on: S.p.id, x: S.x, y: S.y }, { f: f - 2, k: r.res === 'chip' ? 'crack' : 'made', x: S.x, y: S.y }); continue; }
       if (gst.k === 'shape') { // built up or woven by hand into the shape the player drew (vessel.js)
         const V = vsMake(gst, live(), steady); if (!V) { r.res = r.res || 'loose'; r.ev.push({ f, k: 'loose', x: gst.x, y: gst.y }); continue; } for (const C of V.used) goneB(C, f);
         born1(V.p, gst.x, gst.y, 0, f + 2); r.res = V.p.mat === 'clay' ? 'shape' : 'basket'; sign(V.p.mat === 'clay' ? 'shapePot' : 'weave'); r.ev.push({ f: f + 2, k: 'made', x: gst.x, y: gst.y }); continue; }
@@ -22161,11 +22277,11 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
           r.res = 'fishtrap'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign('fishtrap'); continue; }
         if (!binder) { loose('noTie'); continue; }
         let things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed); if (things.some(C => tqAxe(C.p)) && things.some(C => (TQ_MAT[C.p.mat] || {}).wood)) things = things.filter(C => C.p.shape !== 'flake'); // the flakes that lie about are not tied in with an axe head
-        const mid = centre(hull.map(q => ({ x: q[0], y: q[1] }))), cleft = things.concat(inHull(C => C.p.mat === 'reed' && C !== binder)).filter(C => isWood(C.p) && C.p.split >= TQ_OPEN).map(W => { const at = C => tqSeat(W.p, W.x, W.y, W.a, C.p), far = C => { const q = at(C); return Math.hypot(C.x - q[0], C.y - q[1]); },
-          S = things.concat(live().filter(C => tqLight(C.p) && !things.includes(C) && !C.fixed && far(C) < 30 && Math.hypot(C.x - mid[0], C.y - mid[1]) < 60)).filter(C => tqSits(C.p, W.p) && far(C) < 60).sort((x, y) => tqLight(x.p) - tqLight(y.p) || far(x) - far(y))[0]; return S ? { W, S, q: at(S), light: tqLight(S.p) } : null; }).find(Boolean); // a heavy stone before the flake that made the split
+        const mid = centre(hull.map(q => ({ x: q[0], y: q[1] }))), cleft = things.concat(inHull(C => C.p.mat === 'reed' && C !== binder)).filter(C => isWood(C.p) && C.p.split >= TQ_SLIT).map(W => { const at = C => tqSeat(W.p, W.x, W.y, W.a, C.p), far = C => { const q = at(C); return Math.hypot(C.x - q[0], C.y - q[1]); },
+          S = things.concat(live().filter(C => tqLight(C.p) && !things.includes(C) && !C.fixed && far(C) < 30 && Math.hypot(C.x - mid[0], C.y - mid[1]) < 60)).filter(C => tqSits(C.p, W.p) && far(C) < 60).sort((x, y) => far(x) - far(y) + (tqLight(x.p) - tqLight(y.p)) * 14)[0]; return S ? { W, S, q: at(S), light: tqLight(S.p) } : null; }).find(Boolean); // what lies in the split; between two that lie about as near, the heavy stone rather than the flake that made the split
         const feathers = inHull(C => C.p.mat === 'feather');
         if (cleft && cleft.light) { things = [cleft.W, cleft.S]; [cleft.S.x, cleft.S.y] = cleft.q; cleft.S.a = tqAhead(cleft.S.p, cleft.W.a, cleft.W.p.splitS || 1); }
-        else if (cleft) { things = [cleft.S].concat(things.filter(C => C !== cleft.S && !tqStoneM(C.p))); [cleft.S.x, cleft.S.y] = cleft.q; } // the stone goes into the split, and the wood is tied shut on it
+        else if (cleft) { things = [cleft.S].concat(things.filter(C => C !== cleft.S && !tqStoneM(C.p))); [cleft.S.x, cleft.S.y] = cleft.q; cleft.S.a = tqLodge(cleft.S.p, cleft.S.a, cleft.W.a, cleft.W.p.splitS || 1); } // the stone goes into the split, and the wood is tied shut on it
         if (things.length === 1 && tqTip(things[0].p) > .15 && things[0].p.mass < .12) { const stem = inHull(C => C.p.mat === 'reed' && C !== binder)[0]; if (stem) things.unshift(stem); } // a light tip sits well on a light stem
         // feathers: on a stem or a handle they are tied along it, where they lie; by themselves they are strung side by side on the cord
         const deck = (p, C) => { const st = tqStemOf(p); if (!st) return null; const a = C.a + (st === p ? 0 : st.a || 0), o = st === p ? [C.x, C.y] : tqRot([[st.dx || 0, st.dy || 0]], C.a, C.x, C.y)[0], half = st.mat === 'reed' ? 60 : tqHalf(st), u = feathers.reduce((s, q) => s + (q.x - o[0]) * Math.cos(a) + (q.y - o[1]) * Math.sin(a), 0) / feathers.length, s = u < 0 ? -1 : 1, was = st.fl && st.fl.s === s ? st.fl.n : 0;
@@ -22186,12 +22302,12 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule) tqInit(b);
         const glue = live().some(C => C.p.molten && things.some(D => tqSAT(polyOf(C), polyOf(D)))) ? .25 : 0, pitch = live().find(C => C.p.mat === 'tar' && (tqSAT(polyOf(C), hull) || things.some(D => tqSAT(polyOf(C), polyOf(D)))));
         const bind = clamp(bs * wetB * clamp(Math.max(L / per / 3, passes / 10), .3, 1) * steady + glue + (pitch ? Math.min(.4, .12 + .35 * pitch.p.amt) : 0) + (cleft ? .15 + .15 * cleft.W.p.split : 0), .05, 1), [cx, cy] = centre(things);
         const two = rails(things), sheet = two && (sheetB(binder) ? binder : inHull(C => C !== binder && (TQ_MAT[C.p.mat] || {}).sheet)[0]); if (two && (sheet || two.across.length || two.lay.k !== 'side')) { dragged(two, sheet && sheet !== binder ? [sheet, binder] : [binder], sheet && sheet.p.mat, bm.mat, bind, f); sign('lash'); continue; }
-        const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }, cleft && C === cleft.S ? cleft.light ? {} : { set: 1 } : cleft && C === cleft.W ? { grip: 1 } : {}));
+        const parts = things.map(C => Object.assign({}, C.p, { dx: Math.round(C.x - cx), dy: Math.round(C.y - cy), a: C.a, scars: (C.p.scars || []).slice() }, cleft && C === cleft.S ? cleft.light ? {} : { set: 1 } : cleft && C === cleft.W ? { grip: 1 } : {}, t.oldAxe && (!t.councilV || tqAccepted(t)) && tqAxe(C.p) ? { ax: 1 } : {}));
         const reed = !cleft && parts.find(q => q.mat === 'reed'), tip = reed && parts.length === 2 && parts.find(q => q !== reed && tqTip(q) > .15 && q.mass < .12); if (tip) { const ux = Math.cos(reed.a), uy = Math.sin(reed.a), al = (tip.dx - reed.dx) * ux + (tip.dy - reed.dy) * uy; tip.dx = Math.round(reed.dx + al * ux); tip.dy = Math.round(reed.dy + al * uy); tip.a = tqAhead(tip, reed.a, al < 0 ? -1 : 1); } // laid on the end, in line with the stem
         const stemC = feathers.length && things.find(C => C.p === tqStemOf({ parts: things.map(q => q.p) })), dk = stemC && !sheetB(binder) && deck(stemC.p, stemC); if (dk) parts[things.indexOf(stemC)].fl = dk.fl;
         const all = things.concat([binder], pitch ? [pitch] : [], dk ? feathers : []); for (const C of all) goneB(C, f);
         born1({ src: 'tool', mat: 'tool', parts, bind, glue: pitch ? 2 : glue > 0 ? 1 : 0, binder: bm.mat, refs: [].concat(...all.map(C => tqRefs(C.p))), mass: things.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
-        r.res = 'tied'; sign('lash'); if (tqAxed({ mat: 'tool', parts })) sign('haft'); { const T = { mat: 'tool', parts, bind, mass: .1 }; if (dk && tqFletch(T) && tqShot(T)) sign('fletch'); } r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
+        r.res = 'tied'; sign('lash'); if (tqAxed({ mat: 'tool', parts }) && !tqAimed({ mat: 'tool', parts })) sign('haft'); { const T = { mat: 'tool', parts, bind, mass: .1 }; if (dk && tqFletch(T) && tqShot(T)) sign('fletch'); } r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'sew') { // a thread drawn back and forth over the edge where sheets meet makes one bigger sheet of them; something sharp makes the holes
         const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && !M.sheet; }).map(C => [C, tqInside(pts[0], polyOf(C)) ? 0 : Math.hypot(C.x - pts[0][0], C.y - pts[0][1])]).sort((x, y) => x[1] - y[1]).filter(x => x[1] < 40 || hitsStroke(polyOf(x[0]), pts)).map(x => x[0])[0];
         const bored = live().filter(C => C.p.mat === 'bone' && C.p.shape !== 'splinter' && C.p.holes > 0 && hitsStroke(polyOf(C), pts)); if (binder && bored.length && !live().some(C => (TQ_MAT[C.p.mat] || {}).sheet && hitsStroke(polyOf(C), pts))) { string(binder, bored, f); continue; } // threaded one by one
@@ -22287,7 +22403,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   if (p.kind === 'travois') return { haul: Math.round(100 * p.q) }; if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'plumes') return { adorn: Math.round(90 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
     out.cut = Math.round(100 * p.edge * clamp(p.mass / .03, .3, 1)); out.scrape = Math.round(85 * p.edge); out.pound = Math.round(100 * hand * round * M.tough);
-    out.chop = Math.round(100 * p.edge * clamp(p.mass / .5, 0, 1) * .8); out.throw = Math.round(60 * clamp(1 - Math.abs(p.mass - .3) / .5, 0, 1)); }
+    out.chop = Math.round(100 * p.edge * clamp(p.mass / .5, 0, 1) * .8); if (p.knf) { out.cut = Math.round(Math.min(100, out.cut * (1 + .25 * p.knf.saw))); out.chop = Math.max(out.chop, Math.round(42 * p.knf.saw * p.edge)); out.pierce = Math.round(18 * p.edge * p.knf.pt); } out.throw = Math.round(60 * clamp(1 - Math.abs(p.mass - .3) / .5, 0, 1)); }
   if (M.wood) { const h = p.hardened || 0; out.dig = Math.round((30 + 50 * p.point) * (1 + .3 * h)); out.pierce = Math.round(60 * p.point * clamp(p.len / .3, 0, 1) * (1 + .5 * h)); out.throw = Math.round(20 * clamp(p.len / .3, 0, 1)); const s = tqShot(p); if (s) out.shot = s; else if (p.fl) out.adorn = Math.round(25 + 9 * Math.min(5, p.fl.n)); }
   if (p.mat === 'cord') out.bind = Math.round(100 * (p.strength || .3));
   if (p.mat === 'mat') out.cover = Math.round(75 * (p.q || .4)); if (p.mat === 'net') out.net = Math.round(85 * (p.q || .4)); if (p.mat === 'basket') out.contain = Math.round(80 * (p.q || .4));
@@ -22295,10 +22411,10 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   if (p.mat === 'tool' && p.parts) { // what tied-together things do: a head on a handle chops, pierces or pounds; how firmly it is tied sets how hard it can be used
     const shot = tqShot(p), light = p.parts.some(q => q.mat === 'reed') ? .3 : 1, wd = p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood || q.mat === 'reed').sort((x, y) => (y.len || 0) - (x.len || 0))[0], heads = p.parts.filter(q => (TQ_MAT[q.mat] || {}).stone || q.mat === 'bone'), bind = p.bind || .3;
     if (wd && heads.length) { const half = Math.min(220, wd.len * 145) / 2, c = Math.cos(wd.a || 0), sn = Math.sin(wd.a || 0), handle = clamp(wd.len / .6, .3, 1.4);
-      for (const h of heads) { const along = Math.abs(((h.dx || 0) - (wd.dx || 0)) * c + ((h.dy || 0) - (wd.dy || 0)) * sn), end = clamp((along / half - .3) / .5, 0, 1);
-        out.chop = Math.max(out.chop || 0, Math.round(110 * (h.edge || 0) * clamp(h.mass / .4, .15, 1) * handle * bind * (.5 + .5 * end)));
-        out.pierce = Math.max(out.pierce || 0, Math.round(95 * light * (h.mat === 'bone' ? tqTip(h) : h.edge || 0) * (h.shape === 'flake' || h.shape === 'splinter' ? 1 : .4) * handle * bind * end));
-        out.pound = Math.max(out.pound || 0, Math.round(100 * clamp(h.mass / .6, 0, 1) * (h.shape === 'whole' ? 1 : .6) * handle * bind * (.4 + .6 * end))); }
+      for (const h of heads) { const F = h.knf, ahead = tqAxe(h) && !h.ax && tqHeadTurn(h, wd) < Math.PI / 4, along = Math.abs(((h.dx || 0) - (wd.dx || 0)) * c + ((h.dy || 0) - (wd.dy || 0)) * sn), end = clamp((along / half - .3) / .5, 0, 1);
+        out.chop = Math.max(out.chop || 0, Math.round(110 * (h.edge || 0) * clamp(h.mass / .4, .15, 1) * handle * bind * (.5 + .5 * end) * (ahead ? .2 : 1))); if (F && F.saw) out.cut = Math.max(out.cut || 0, Math.round(110 * h.edge * bind)), out.chop = Math.max(out.chop, Math.round(60 * F.saw * h.edge * bind));
+        out.pierce = Math.max(out.pierce || 0, Math.round(95 * light * (h.mat === 'bone' ? tqTip(h) : h.edge || 0) * (h.shape === 'flake' || h.shape === 'splinter' ? 1 : ahead ? 1.05 : .4) * (F ? (.55 + .55 * F.pt) * (1 + .12 * F.barb + .08 * F.foot) : 1) * handle * bind * end)); /* hooks keep a fish or a deer from slipping off */
+        out.pound = Math.max(out.pound || 0, Math.round(100 * clamp(h.mass / .6, 0, 1) * (h.shape === 'whole' ? 1 : .6) * handle * bind * (.4 + .6 * end) * (ahead ? .3 : 1))); }
       if (out.pierce > 20) out.throw = Math.round(55 * handle * bind); if (shot) out.shot = shot; }
     else if (p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).length >= 2) out.build = Math.round(60 * bind); }
   return out; }
@@ -22308,16 +22424,17 @@ function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 
   if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes' || p.kind === 'bag') return gmName(p);
   if (p.kind) return { travois: 'Dragged frame', fishtrap: 'Fish trap', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', plumes: p.n > 2 ? 'Feather headdress' : 'Feather pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
+  if (p.mat === 'tool' && p.parts && knOf(p)) { const K = knKind(knOf(p).knf); if (K === 'barb' && tqShot(p)) return 'Barbed arrow' + (tqFletch(p) ? ' with feathers' : ''); if (K === 'barb' && tqGood(p).pierce >= 12) return 'Harpoon'; if (K === 'saw' && !tqShot(p) && !tqAimed(p)) return 'Toothed knife'; }
   if (p.mat === 'tool' && tqShot(p)) return (p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow') + (tqFletch(p) ? ' with feathers' : ''); if (p.mat === 'reed' && p.fl) return 'Feathered shaft'; if ((TQ_MAT[p.mat] || {}).wood && p.fl) return tqShot(p) ? 'Feathered arrow' : 'Feathered staff';
-  if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; if (tqAxed(p) && g.chop >= 15) return 'Hafted axe'; if (top && top[0] === 'pound' && (p.parts || []).some(q => q.set)) return 'Stone maul'; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
+  if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; if (tqAimed(p)) return 'Tipped spear'; if (tqAxed(p) && g.chop >= 15) return 'Hafted axe'; if (top && top[0] === 'pound' && (p.parts || []).some(q => q.set)) return 'Stone maul'; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
   if ((p.mat === 'stick' || p.mat === 'pole') && p.hardened >= .3 && p.point >= .3) return p.mat === 'pole' ? 'Fire-hardened spear' : 'Fire-hardened point';
-  if (p.shape === 'flake') return p.thin > .7 ? `Thin ${S.toLowerCase()} flake` : `${S} flake`; if (tqAxe(p)) return 'Hand axe'; if (p.shape === 'core') return p.mat === 'cobble' ? 'Cobble chopper' : 'Flint core';
+  if (p.knf) return knName(p); if (p.shape === 'flake') return p.thin > .7 ? `Thin ${S.toLowerCase()} flake` : `${S} flake`; if (tqAxe(p)) return 'Hand axe'; if (p.shape === 'core') return p.mat === 'cobble' ? 'Cobble chopper' : 'Flint core';
   if (p.shape === 'half' || p.shape === 'chunk') return `Sharp ${S.toLowerCase()} chunk`; if (p.shape === 'pointed') return p.mat === 'pole' ? 'Pointed pole' : 'Pointed stick'; if (p.hardened >= .3) return 'Hardened stick'; return S; }
 const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
-const tqLabelOf = p => 'make ' + tqProdName(p).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?( with feathers)?$/, 's$1').replace(/ss$/, 'sses');
+const tqLabelOf = p => 'make ' + tqProdName(p).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?( with feathers)?$/, 's$1').replace(/ss$/, 'sses').replace(/knifes$/, 'knives');
 function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? tqLabelOf(ideal.prods[ideal.prods.length - 1]) : 'a method'; }
-const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : p.kind === 'plumes' ? 'pl' + p.n : (q => q && q.fl ? 'fl' + q.fl.n + (tqFletch(p) ? 'w' : '') : '')(tqStemOf(p))); // every drawn shape is a thing of its own, also when the drawing is changed later
+const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : p.kind === 'plumes' ? 'pl' + p.n : (q => q && q.fl ? 'fl' + q.fl.n + (tqFletch(p) ? 'w' : '') : '')(tqStemOf(p))) + (q => q ? 'k' + q.kd + { saw: 'a', barb: 'b', point: 'p', shape: 'h' }[knKind(q.knf)] : '')(knOf(p)) + (tqAimed(p) ? 's' : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
 function tqApply(R, b, t, out, who) {
@@ -22359,7 +22476,7 @@ function tqTry(R, b, t, pid) {
   if (!tqTriesLeft(R, b, p)) return { why: 'tired' };
   t.touch = tqDay(R); const k = b.tqTries[p.id] && b.tqTries[p.id].day === tqDay(R) ? b.tqTries[p.id] : (b.tqTries[p.id] = { day: tqDay(R), n: 0 }); k.n++;
   const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
-  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
+  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place, knap: knSkill(p, key) }); if (knUsed(t)) knLearn(p);
   const who = nameOf(R, p); out.made = tqApply(R, b, t, out, who);
   const got = out.ok && tqGot(R, b, t, out, p);
   if (got) { const n = tqLabel(b, t); if (!t.who || tqIdOf(t.name || n) !== tqIdOf(n)) { t.who = who; t.day = R.day; t.okN = t.tries = 0; t.name = n; lifeLog(R, p, `Worked out how to ${n}.`); } t.name = n; TQ_NAMES['tq:' + t.id] = n; } // it is called after what it makes now
@@ -22371,9 +22488,9 @@ function tqTry(R, b, t, pid) {
 // ---------------------------------------------------------------- one invention, one method
 // Whoever strikes a flake on the way to a needle has found two things. Each becomes a method of its own, with its own talk at the council.
 const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
-const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')); // what sort of thing came out of a real try, however well it went
+const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : ''); // what sort of thing came out of a real try, however well it went
 const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
-const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd }, { ideal: true });
+const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe }, { ideal: true });
 // all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
 function tqOnTheWay(b, t) { const S = t.steps, end = tqRunOf(b, t, S), main = end.prods[end.prods.length - 1], out = new Map();
   for (let k = 1; k <= S.length; k++) for (const p of (k === S.length ? end : tqRunOf(b, t, S.slice(0, k))).prods) { const id = tqIdOf(tqLabelOf(p)); if ((main && (p.id === main.id || id === tqIdOf(tqLabelOf(main)))) || out.has(id)) continue; out.set(id, { id, p, k, end: end.prods.some(q => q.id === p.id) }); }
@@ -22385,7 +22502,7 @@ function tqJust(b, t, w) { const cl = x => JSON.parse(JSON.stringify(x)), want =
   for (let i = S.length - 1; i >= 0; i--) { for (let j = ((S[i] || {}).g || []).length - 1; j >= 0; j--) go(N => N[i].g.splice(j, 1)); for (let j = ((S[i] || {}).objs || []).length - 1; j >= 0; j--) go(N => N[i].objs.splice(j, 1)); }
   const L = tqRunOf(b, t, S), p = L.prods[L.prods.length - 1]; return !L.fire && p && tqIdOf(tqLabelOf(p)) === w.id ? S : null; }
 const tqHasWay = (b, t, id) => (b.techs || []).find(q => q !== t && q.who && q.name && tqIdOf(q.name) === id);
-function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
+function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, t.oldAxe && tqAccepted(t) ? { oldAxe: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
 // after a real try: did the thing itself come out, and what else was found on the way?
 function tqGot(R, b, t, out, p) { tqGoneOn(R, b, t); const W = tqOnTheWay(b, t), open = t.idea && SIGN_WAYS[t.idea] && !sgKnows(b, t.idea), who = nameOf(R, p), came = new Set(out.prods.map(tqSort));
   const main = !open && (out.fire || (!W.fire && !!W.main && came.has(tqSort(W.main)))), L = W.list.slice(); if (open && W.main && !W.fire) L.push({ id: tqIdOf(tqLabelOf(W.main)), p: W.main, k: t.steps.length, end: true }); // an idea that is not finished yet: what came out so far stands on its own
@@ -22434,7 +22551,7 @@ function tqWork(R, b, t) {
   if (!tqPlaceOk(R, b, t.place)) return 'It needs a flat stone near camp.'; const miss = tqMissing(b, t); if (!miss.length) return 'It is needed: they are making it.';
   const u = supTech(b, t).uses, L = supLines(R, b, Object.fromEntries(miss.map(k => [k, u[k]]))); return L.length ? L.map(l => `${itemName0(b, l.k)}: ${l.text}`).join(' · ') : 'Something it takes is missing.'; }
 function tqRun(R, b, t, p) { t.touch = tqDay(R); const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
-  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place });
+  const out = tqSim(b, t, { skill: clamp(.15 + .6 * s + .25 * hands, .05, .97), dice: () => tqDice(R, b), wet: rainHere(R) > 2 && !roof, place: t.place, knap: knSkill(p, key) }); if (knUsed(t)) knLearn(p);
   tqApply(R, b, t, out, nameOf(R, p)); giveSkill(p, key, Math.min(1, s + (out.ok ? .02 : .008) * (1 - s))); t.tries = (t.tries || 0) + 1; if (out.ok) t.okN = (t.okN || 0) + 1; return out; }
 // ---------------------------------------------------------------- the council talks a method over before the whole band takes it up
 // Only an accepted method is made every day by the makers and shown to others at the gatherings. Changing it means talking it over again.
@@ -22550,6 +22667,62 @@ function vsCheck(q) { const num = (v, lo, hi) => typeof v === 'number' && isFini
   let top = 0; const prof = []; for (const p of q.prof) { if (!Array.isArray(p) || !num(p[0], .5, VS.r) || !num(p[1], top, VS.h)) return null; top = p[1]; prof.push([p[0], p[1]]); } if (top < 1.5) return null;
   const ink = []; for (const k of Array.isArray(q.ink) ? q.ink.slice(0, VS.inks) : []) { if (!k || !Object.prototype.hasOwnProperty.call(VS_INK, k.c) || !num(k.n, 1, 12) || !Array.isArray(k.pts) || !k.pts.length || k.pts.length > VS.pts || !k.pts.every(p => Array.isArray(p) && num(p[0], -20, 20) && num(p[1], 0, 1))) return null; ink.push({ c: k.c, n: Math.round(k.n), pts: k.pts.map(p => [p[0], p[1]]) }); }
   return vsGesture({ m: q.m, src: q.src, fin: q.fin === 1 ? 1 : 0, prof, ink }, q.x, q.y); }
+// ------------------------------------------------------------- a stone chipped into the shape the player drew
+// Flakes come off where the hand wants them: whoever knows stone can give a flake or a struck stone teeth, hooks, a point or a
+// narrow foot. The drawing is one more motion in a method (st.g, k 'knap': which stone, and the outline that is left of it), so
+// somebody has to do it for real. Fine teeth need a fine hand: a beginner's come out blunt, or the stone snaps.
+// Outlines are in the stone's own frame, in px of the picture. What the shape is good for is read from the outline itself (knFacts).
+const KN = { pts: 90, cuts: 40, least: .22 };
+const knCan = p => !!(p && tqStoneM(p) && p.mat !== 'find' && p.mat !== 'pyrite' && (p.shape === 'flake' || p.shape === 'core' || p.shape === 'half' || p.shape === 'chunk'));
+// what there is to begin with. A flake, seen from its flat side, is broader than it looks in the picture
+function knBlank(p) { if (p.kn) return p.kn.map(q => q.slice()); if (p.shape !== 'flake') return tqShape(p).map(q => [+q[0].toFixed(1), +q[1].toFixed(1)]); const s = clamp(Math.cbrt(p.mass / .04), .8, 1.3); return [[-17, .4], [-12, -3.6], [-6, -6.2], [1, -7.4], [8, -7], [13, -4.6], [14.5, 0], [13, 4.8], [7, 7.3], [0, 7.6], [-7, 6], [-13, 3.4]].map(q => [+(q[0] * s).toFixed(1), +(q[1] * s).toFixed(1)]); }
+const knLong = P => { const x = P.map(q => q[0]); return Math.max(...x) - Math.min(...x); };
+const knHash = P => tqSeedOf(JSON.stringify(P)).toString(36);
+// one stroke across the rim: what it cuts off falls away, the bigger part stays. In and out again and again makes teeth
+function knCross(a, b, c, d) { const ux = b[0] - a[0], uy = b[1] - a[1], vx = d[0] - c[0], vy = d[1] - c[1], z = ux * vy - uy * vx; if (Math.abs(z) < 1e-9) return null; const s = ((c[0] - a[0]) * vy - (c[1] - a[1]) * vx) / z, t = ((c[0] - a[0]) * uy - (c[1] - a[1]) * ux) / z; return s >= 0 && s < 1 && t >= 0 && t < 1 ? [s, t] : null; }
+function knHits(P, S, from) { const H = []; for (let i = Math.max(0, Math.floor(from)); i < S.length - 1; i++) for (let j = 0; j < P.length; j++) { const X = knCross(S[i], S[i + 1], P[j], P[(j + 1) % P.length]); if (X && i + X[0] > from) H.push({ u: i + X[0], v: j + X[1], q: [S[i][0] + (S[i + 1][0] - S[i][0]) * X[0], S[i][1] + (S[i + 1][1] - S[i][1]) * X[0]] }); } return H.sort((a, b) => a.u - b.u); }
+function knRim(P, q) { let b = null, bd = 1e9; P.forEach((a, i) => { const c = P[(i + 1) % P.length], dx = c[0] - a[0], dy = c[1] - a[1], t = clamp(((q[0] - a[0]) * dx + (q[1] - a[1]) * dy) / (dx * dx + dy * dy || 1), 0, 1), x = a[0] + dx * t, y = a[1] + dy * t, d = Math.hypot(x - q[0], y - q[1]); if (d < bd) { bd = d; b = [x, y]; } }); return b; }
+function knCut(P, S0) { let S = S0.slice(); if (S.length < 2) return P; const out = q => { const r = knRim(P, q), d = Math.hypot(r[0] - q[0], r[1] - q[1]) || 1; return [r[0] + (r[0] - q[0]) / d * .6, r[1] + (r[1] - q[1]) / d * .6]; }; // a stroke that begins or ends inside runs on to the nearest rim
+  if (tqInside(S[0], P)) S = [out(S[0])].concat(S); if (tqInside(S[S.length - 1], P)) S.push(out(S[S.length - 1]));
+  let from = -1; for (let n = 0; n < 80; n++) { const H = knHits(P, S, from); if (H.length < 2) break; const [A, B] = H, m = Math.floor(B.u) - Math.floor(A.u), mid = m ? S[Math.floor(A.u) + 1] : [(A.q[0] + B.q[0]) / 2, (A.q[1] + B.q[1]) / 2]; if (!tqInside(mid, P)) { from = A.u + 1e-6; continue; }
+    const way = S.slice(Math.floor(A.u) + 1, Math.floor(B.u) + 1), arc = (a, b) => { const o = [], N = P.length; let k = Math.floor(a) + 1, steps = Math.floor(b) - Math.floor(a); if (steps < 0 || (steps === 0 && b < a)) steps += N; for (; steps > 0; steps--, k++) o.push(P[k % N]); return o; };
+    const one = [A.q].concat(way, [B.q], arc(B.v, A.v)), two = [A.q].concat(way, [B.q], arc(A.v, B.v).reverse()); P = tqArea(one) >= tqArea(two) ? one : two; from = B.u + 1e-6; }
+  return P; }
+// fewer points, the same shape
+function knThin(P, eps) { const keep = new Uint8Array(P.length), go = (a, b) => { let bi = -1, bd = eps; const A = P[a], B = P[b % P.length], dx = B[0] - A[0], dy = B[1] - A[1], l = Math.hypot(dx, dy); for (let i = a + 1; i < b; i++) { const d = l < 1e-6 ? Math.hypot(P[i][0] - A[0], P[i][1] - A[1]) : Math.abs((P[i][0] - A[0]) * dy - (P[i][1] - A[1]) * dx) / l; if (d > bd) { bd = d; bi = i; } } if (bi > 0) { keep[bi] = 1; go(a, bi); go(bi, b); } };
+  let f = 0; P.forEach((q, i) => { if (Math.hypot(q[0] - P[0][0], q[1] - P[0][1]) > Math.hypot(P[f][0] - P[0][0], P[f][1] - P[0][1])) f = i; }); if (!f) return P; keep[0] = keep[f] = 1; go(0, f); go(f, P.length); return P.filter((q, i) => keep[i]); }
+function knTidy(P) { let e = .08, Q = knThin(P, e); while (Q.length > KN.pts && e < 2) Q = knThin(P, e *= 1.4); return Q.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]); }
+const knMirror = S => S.map(q => [q[0], -q[1]]);
+function knEven(P, n) { const C = P.concat([P[0]]), L = [0]; for (let i = 1; i < C.length; i++) L.push(L[i - 1] + Math.hypot(C[i][0] - C[i - 1][0], C[i][1] - C[i - 1][1])); const T = L[L.length - 1], o = []; let j = 0; for (let i = 0; i < n; i++) { const d = T * i / n; while (L[j + 1] < d) j++; const k = (d - L[j]) / (L[j + 1] - L[j] || 1); o.push([C[j][0] + (C[j + 1][0] - C[j][0]) * k, C[j][1] + (C[j + 1][1] - C[j][1]) * k]); } return { P: o, d: T / n }; }
+// what a hand of this skill (0 .. 1) makes of the drawing: small things run together, and the line wavers
+function knHand(P, k, dice) { const sg = 1.35 * Math.pow(1 - clamp(k, 0, 1), 1.3); if (sg < .05) return P; const E = knEven(P, 240), w = Math.ceil(3 * sg / E.d), K = []; for (let i = -w; i <= w; i++) K.push(Math.exp(-(((i * E.d) / sg) ** 2) / 2)); const s = K.reduce((a, v) => a + v, 0), ph = [dice(), dice(), dice()].map(v => v * 6.283), wob = sg * .28;
+  return knTidy(E.P.map((q, i) => { let x = 0, y = 0; for (let j = -w; j <= w; j++) { const e = E.P[(i + j + 240) % 240]; x += e[0] * K[j + w]; y += e[1] * K[j + w]; } const a = i / 240 * 6.283; return [x / s + wob * Math.sin(a * 7 + ph[0]), y / s + wob * (Math.sin(a * 5 + ph[1]) + Math.sin(a * 11 + ph[2])) * .7]; })); }
+// what the outline is good for. pt: how sharply it runs out, saw: a row of teeth, barb: hooks that point backwards, foot: a narrow end that goes into a shaft
+function knFacts(P0, flake) { const P = knEven(P0, 300).P.map(q => [flake ? -q[0] : q[0], q[1]]), us = P.map(q => q[0]), u1 = Math.max(...us), u0 = Math.min(...us), L = u1 - u0 || 1, k = L / 28, top = us.indexOf(u1), wide = u => { let a = 0, b = 0; P.forEach((q, i) => { const n = P[(i + 1) % P.length]; if ((q[0] - u) * (n[0] - u) <= 0 && q[0] !== n[0]) { const v = q[1] + (n[1] - q[1]) * (u - q[0]) / (n[0] - q[0]); a = Math.min(a, v); b = Math.max(b, v); } }); return b - a; };
+  const full = Math.max(...[.2, .35, .5, .65].map(f => wide(u0 + f * L))), pt = clamp((2 - wide(u1 - .18 * L) / (.18 * L)) / 1.4, 0, 1), foot = wide(u0 + .1 * L) < .62 * full ? 1 : 0; let teeth = 0, barbs = 0;
+  for (const dir of [1, -1]) { const C = []; for (let i = 0; i < 300; i++) { const q = P[(top + dir * i + 600) % 300]; if (q[0] < u0 + .07 * L) break; C.push(q); } const s = Math.sign(C.reduce((a, q) => a + q[1], 0)) || 1, v = C.map(q => q[1] * s), E = []; // along one side, from the tip to the foot: out to a tooth, back in behind it
+    let lo = 0, hi = 0, up = true; for (let i = 1; i < v.length; i++) { if (up) { if (v[i] > v[hi]) hi = i; if (v[hi] - v[i] > .42 * k) { E.push([lo, hi]); up = false; lo = i; } } else { if (v[i] < v[lo]) lo = i; if (v[i] - v[lo] > .42 * k) { E[E.length - 1].push(lo); up = true; hi = i; } } } if (!up && E.length) E[E.length - 1].push(lo);
+    let n = 0; for (const [a, h, z] of E) { if (z == null) continue; const drop = v[h] - v[z], back = C[h][0] - C[z][0], front = C[a][0] - C[h][0]; n++; if (drop > 1 * k && back < .8 * drop && front > back + .6 * k) barbs++; } teeth = Math.max(teeth, n); }
+  const saw = teeth >= (barbs > 1 ? 5 : 4) ? clamp(teeth / 8, .5, 1) : 0; return { pt: +pt.toFixed(2), saw, barb: !saw && barbs ? Math.min(3, barbs) : 0, foot }; }
+const knKind = F => !F ? '' : F.saw ? 'saw' : F.barb ? 'barb' : F.pt > .5 ? 'point' : 'shape';
+const knGesture = (ref, P, L) => ({ k: 'knap', ref, L: +L.toFixed(1), pts: P });
+// done by hand on the stone itself. Returns how it went: 'knap', or 'chip' when a thin place gave way
+function knMake(p, gs, k, dice, ideal) { const B = knBlank(p), f = clamp(knLong(B) / gs.L, .5, 1.6), D = gs.pts.map(q => [q[0] * f, q[1] * f]), a0 = tqArea(B), flake = p.shape === 'flake', want = knFacts(D, flake), fine = (want.saw ? .5 : 0) + .25 * want.barb; let P = ideal ? D : knHand(D, k, dice), snap = false;
+  if (!ideal && dice() < (1 - k) * (.08 + .22 * fine)) { snap = true; const x0 = Math.min(...P.map(q => q[0])), c = x0 + knLong(P) * (.4 + .2 * dice()), lo = -99, hi = 99; P = knCut(P, [[c, lo], [c + 1.5, 0], [c, hi]]); }
+  const r = clamp(tqArea(P) / a0, .05, 1); p.kn = P.map(q => [+q[0].toFixed(2), +q[1].toFixed(2)]); p.kd = knHash(gs.pts) + (snap ? 'x' : ''); p.knf = snap ? { pt: 0, saw: 0, barb: 0, foot: 0 } : knFacts(P, flake); p.mass *= Math.pow(r, 1.2); p.edge = clamp(Math.max(p.edge || 0, .5) + .2 * (ideal ? 1 : k), 0, .95) * (snap ? .6 : 1); if (!flake) p.shape = 'core'; return snap ? 'chip' : 'knap'; }
+// how fine a hand somebody has for stone: practice with this way, with stone in general, clever fingers, and being wise in making things
+function knSkill(p, key) { const hands = p.apt ? (p.apt.hands - 1) / 4 : .3, l = Math.max(...['craft', 'weapons'].map(d => typeof enlLevel === 'function' ? enlLevel(p, d) : 0)); return clamp(.08 + .5 * Math.max(skillOf(p, 'knap'), .8 * (key ? skillOf(p, key) : 0)) + .2 * hands + .06 * l, .05, .98); }
+const knBest = (b, key) => (b.people || []).filter(p => p.age >= 12).sort((x, y) => knSkill(y, key) - knSkill(x, key))[0] || null;
+const knUsed = t => t.steps.some(s => (s.g || []).some(q => q.k === 'knap'));
+function knLearn(p) { const s = skillOf(p, 'knap'); giveSkill(p, 'knap', s + .05 * (1 - s)); if (typeof xp === 'function') xp(p, 'craft', 1); }
+const knOf = p => p && (p.knf ? p : p.parts && p.parts.find(q => q.knf)) || null; // the worked stone in a thing
+function knName(p) { const S = p.mat === 'flint' ? 'flint' : 'stone', k = knKind(p.knf); return { saw: 'Toothed blade', barb: 'Barbed point', point: 'Shaped point', shape: 'Shaped blade' }[k]; }
+// ---- a stone head on a handle: pointing ahead it stabs, lying across it chops. 0 .. 90 degrees between the two
+function tqHeadTurn(h, w) { const s = ((h.dx || 0) - (w.dx || 0)) * Math.cos(w.a || 0) + ((h.dy || 0) - (w.dy || 0)) * Math.sin(w.a || 0) < 0 ? -1 : 1, d = (h.a || 0) - tqAhead(h, w.a || 0, s); return Math.abs(Math.asin(clamp(Math.sin(d), -1, 1))); }
+const tqWoodOf = p => (p.parts || []).filter(q => (TQ_MAT[q.mat] || {}).wood).sort((x, y) => (y.len || 0) - (x.len || 0))[0];
+const tqAimed = p => { const h = p && p.mat === 'tool' && !p.kind && (p.parts || []).find(tqAxe), w = h && tqWoodOf(p); return !!w && !h.ax && tqHeadTurn(h, w) < Math.PI / 4; };
+// set in a split, a long head settles one way or the other: straight ahead, point first, or square across
+function tqLodge(p, a, wa, s) { if (!tqAxe(p)) return a; const to = tqAhead(p, wa, s), d = Math.atan2(Math.sin(a - to), Math.cos(a - to)); return Math.abs(Math.sin(d)) < Math.SQRT1_2 ? to : to + (d < 0 ? -1 : 1) * Math.PI / 2; }
 // ---------------------------------------------------------------- the baskets go along
 // A basket is only worth something in somebody's hands. Whoever goes out for food or materials takes a free one from
 // camp, the best first, and brings it back full: more comes home with them, and only with them. Only a bag that
@@ -22713,8 +22886,8 @@ const SIGN_WAYS = {
     pitch: 'The deer hear me long before my spear can reach them. But a bent branch snaps back faster than my arm, and it could throw something light for us.', gap: 'I just cannot keep it bent. As soon as I let go, it is a straight branch again. Something has to hold both ends.', how: 'I want a young pole that stays bent when I let go. A good cord could hold its two ends, if we tie it while the wood is pressed down.' },
   needle: { name: 'A splinter that pulls a thread', by: ['craft', 'gather'], fan: 'The wind comes in everywhere, under this hide.', ready: (b, R) => sgSeen(b, 'bone') && sgSeen(b, 'hide') && (!!hasCord(b) || sgSeen(b, 'sinew')) && coldWinters(R), doubt: ['You will only prick your fingers.'],
     pitch: 'A good blow on a bone gives a long thin splinter. One of those could slip through a hide and pull a thread after it, and then the hide would stay closed round us.', gap: 'But the thread does not hold on to it. The splinter needs more work, and I do not know what kind.', how: 'Break a bone, and you get a long thin splinter. I want it to pull a thread behind it, so it needs a small hole in the thick end. Only the point of a very sharp stone can bite into bone.' },
-  haft: { name: 'A stone with a longer arm', by: ['craft', 'gather'], fan: 'My hands still sting from the last tree.', ready: b => sgSeen(b, 'flint') && sgSeen(b, 'stick', 'pole') && (!!hasCord(b) || sgSeen(b, 'sinew')) && !Object.values(b.designs || {}).some(d => tqAxed(d.piece)), doubt: ['The stone will fly off and hit someone.'],
-    pitch: 'With a sharp stone in my fist I can cut a twig, but a tree only laughs at me. My arm is too short for a real blow.', gap: 'And one flake is too light to bite into wood. It should be the big stone that is sharp, and I do not know how to get it that way, or how to swing it.', how: 'I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together.' },
+  haft: { name: 'A stone with a longer arm', by: ['craft', 'gather'], fan: 'My hands still sting from the last tree.', ready: b => sgSeen(b, 'flint') && sgSeen(b, 'stick', 'pole') && (!!hasCord(b) || sgSeen(b, 'sinew')) && !Object.values(b.designs || {}).some(d => tqAxed(d.piece) && !tqAimed(d.piece)), doubt: ['The stone will fly off and hit someone.'],
+    pitch: 'With a sharp stone in my fist I can cut a twig, but a tree only laughs at me. My arm is too short for a real blow.', gap: 'And one flake is too light to bite into wood. It should be the big stone that is sharp, and I do not know how to get it that way, or how to swing it.', how: 'I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together. Laid across the wood it would chop, and pointing ahead it would stab.' },
   fletch: { name: 'What the birds know about flying', by: ['hunt', 'nature'], fan: 'I have watched them all my life, and never asked how they do it.', ready: b => sgSeen(b, 'feather') && Object.values(b.designs || {}).some(d => d.piece && tqShot(d.piece)), doubt: ['An arrow is not a bird.'],
     pitch: 'My arrow leaves the bow well, and then its tail begins to swing, and it lands beside the deer. A bird never does that.', gap: 'I threw a feather, and it always turned the same way round, quill first. I do not know how to give that to an arrow.', how: 'I want the tail of the arrow to follow its point. Something light should hold it on the air there. The birds leave us enough of it by the water.' },
   plumes: { name: 'To look like more than we are', by: ['spirit', 'story'], fan: 'From behind the grass they will think you are a crane.', ready: b => sgSeen(b, 'feather') && !!hasCord(b), doubt: ['The wind will take it before evening.'],
@@ -29897,6 +30070,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'juice': g.fillStyle = '#d8c070'; g.beginPath(); g.moveTo(0, -11); g.quadraticCurveTo(9, 2, 0, 9); g.quadraticCurveTo(-9, 2, 0, -11); g.fill(); break;
     case 'point': g.fillStyle = '#7b5a3a'; g.beginPath(); g.moveTo(-14, -3); g.lineTo(6, -3); g.lineTo(14, 0); g.lineTo(6, 3); g.lineTo(-14, 3); g.fill(); break;
     case 'cleft': case 'set': g.save(); g.rotate(-.5); g.scale(.62, .62); if (res === 'set') tqBody(g, { mat: 'cobble', shape: 'whole', mass: .35, id: 'set' }, 11, 0, 1.57); tqBody(g, { mat: 'pole', len: .34, split: .55, splitS: 1, grip: res === 'set' ? 1 : 0, id: res }, -4, 0, 0); g.restore(); break;
+    case 'knap': case 'chip': g.save(); g.scale(.8, .8); tqBody(g, { mat: 'flint', shape: 'flake', mass: .05, edge: .7, id: 'kn', kn: KN_ICON }, 0, 0, .8); if (res === 'chip') { g.strokeStyle = '#e0563a'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-9, 7); g.lineTo(-1, 2); g.lineTo(1, -3); g.lineTo(9, -8); g.stroke(); } g.restore(); break;
     case 'fletch': g.save(); g.beginPath(); g.arc(0, 0, 15, 0, 7); g.clip(); g.rotate(-.6); g.scale(.62, .62); tqBody(g, { mat: 'reed', id: res, fl: { n: 3, s: -1, at: .3 } }, 14, 0, 0); g.restore(); break;
     case 'plumes': g.save(); g.scale(.42, .42); g.translate(0, 8); drawPlumes(g, { n: 5, id: res }, '#d0b07a'); g.restore(); break;
     case 'snap': tqDrawPiece(g, { shape: 'snapped' }, 0, 0, .5); break;
@@ -29950,11 +30124,12 @@ const TQ_GROUPS = [
   { k: 'hand', name: 'Place, turn and hold', tools: ['place', 'spin', 'hold'] },
   { k: 'force', name: 'Move, press, scrape, rub, blow and dig', tools: ['move', 'press', 'scrape', 'rub', 'blow', 'dig'] }, // rub: palms rubbing, twirls a stick like a drill or twists fibres into cord
   { k: 'fibre', name: 'Tie, weave and stitch', tools: ['wrap', 'weave', 'sew'] },
-  { k: 'draw', name: 'Draw a whole thing yourself', tools: ['pot', 'basket', 'garment'] },
+  { k: 'draw', name: 'Draw a whole thing yourself', tools: ['knap', 'pot', 'basket', 'garment'] },
   { k: 'erase', name: 'Rub out', tools: ['erase'] },
 ];
-const TQ_OPENS = { pot: () => vsOpen('clay'), basket: () => vsOpen('weave'), garment: () => gmOpen() }; // tools that open a window of their own instead of working in the picture
-const TQ_TOOL_SAY = { rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', press: 'draw a press: which way and how hard', scrape: 'scrape: take a thing and rub to and fro with it, left and right', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', pot: 'draw your own pot', basket: 'draw your own basket', garment: 'cut and sew your own clothes', erase: 'rub out a stroke or motion, then the hand, then the thing' };
+const TQ_OPENS = { pot: () => vsOpen('clay'), basket: () => vsOpen('weave'), garment: () => gmOpen(), knap: () => knOpen() }; // tools that open a window of their own instead of working in the picture
+const TQ_TOOL_SAY = { knap: 'chip a stone into the shape you draw', rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', press: 'draw a press: which way and how hard', scrape: 'scrape: take a thing and rub to and fro with it, left and right', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', pot: 'draw your own pot', basket: 'draw your own basket', garment: 'cut and sew your own clothes', erase: 'rub out a stroke or motion, then the hand, then the thing' };
+const KN_ICON = [[-17, 0], [-8, -7], [-5.5, -3.6], [1, -8], [3, -4], [8, -7.5], [9.5, -3], [15, -3], [15, 3], [9.5, 3], [8, 7.5], [3, 4], [1, 8], [-5.5, 3.6], [-8, 7]];
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
 // water, drawn as what it is: it fills its hole from wall to wall or lies as a flat puddle, its surface never quite still.
 // p.warm: it steams, p.boil: it boils, p.brew: something is steeped in it. waves: [x, how high, how old] of what just fell in
@@ -29978,7 +30153,7 @@ function tqPoolOf(t, i, r, o) { return tqBase(o.ref) !== 'water' ? null : tqPool
 const tqOutline = (t, i, r, o, p) => { const W = tqPoolOf(t, i, r, o); return W ? W.P : tqRot(tqShape(p), o.a || 0, o.x, o.y); };
 // a thing in the scene, drawn from its state
 const TQ_COL = { reed: '#a8b060', sinew: '#e6d6b8', hide: '#8a6244', cord: '#b89a60', mat: '#b8a060', net: 'rgba(200,176,128,.35)', basket: '#a8884a', clay: '#8a5a3e', resin: 'rgba(216,140,40,.85)', charcoal: '#222', bone: '#e8e0cc', birchbark: '#e6dfcd', tar: '#17110d', fat: '#f3ead0' }; for (const k in FIBRE_PLANTS) TQ_COL[k] = FIBRE_PLANTS[k].col;
-function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
+function tqBody(g, p, x, y, a, drape) { if (p.vs) return vsBody(g, p, x, y, a); if (p.kn) return knBody(g, p, x, y, a); const P = tqRot(tqShape(p), a, x, y), m = p.mat, M = TQ_MAT[m] || {}, F = p.src && p.src.startsWith('f:') ? FINDS[p.src.slice(2)] : null;
   const path = () => { g.beginPath(); P.forEach(([px, py], k) => k ? g.lineTo(px, py) : g.moveTo(px, py)); g.closePath(); };
   g.save();
   if (m === 'air') { for (let k = 0; k < 3; k++) { g.fillStyle = `rgba(230,236,240,${.5 - k * .12})`; g.beginPath(); g.arc(x - 6 + k * 7, y + (k % 2 ? -3 : 3), 7 - k, 0, 7); g.fill(); } g.strokeStyle = 'rgba(230,236,240,.7)'; g.lineWidth = 1.5; g.beginPath(); g.arc(x - 14, y, 4, -1, 1); g.stroke(); g.restore(); return; }
@@ -30122,6 +30297,7 @@ function tqModeIcon(g, m, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s);
   else if (m === 'wrap') { g.fillStyle = '#efe6d0'; g.fillRect(-12, -3, 24, 6); g.strokeStyle = TQ_GCOL.wrap; for (let k = -1; k <= 1; k++) { g.beginPath(); g.ellipse(k * 5, 0, 3, 8, .3, 0, 7); g.stroke(); } }
   else if (m === 'weave') { g.lineWidth = 1.5; for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(k * 7, -11); g.lineTo(k * 7, 11); g.stroke(); } g.strokeStyle = TQ_GCOL.weave; g.lineWidth = 2; g.beginPath(); g.moveTo(-12, -6); g.lineTo(12, -6); g.lineTo(-12, 0); g.lineTo(12, 0); g.lineTo(-12, 6); g.lineTo(12, 6); g.stroke(); }
   else if (m === 'sew') { g.fillStyle = '#c4935e'; g.fillRect(-12, -3, 11, 13); g.fillRect(1, -3, 11, 13); g.strokeStyle = TQ_GCOL.sew; for (let k = 0; k < 3; k++) { g.beginPath(); g.moveTo(-5, k * 4.5 + .5); g.lineTo(5, k * 4.5 - 2); g.stroke(); } g.strokeStyle = '#efe6d0'; g.beginPath(); g.moveTo(1, -5); g.lineTo(10, -13); g.stroke(); }
+  else if (m === 'knap') tqBody(g, { mat: 'flint', shape: 'flake', mass: .05, edge: .7, id: 'kn', kn: KN_ICON }, 0, 0, 1.1);
   else if (m === 'garment') gmFit(g, gmPlainIcon, 0, 0, 26);
   else if (m === 'pot' || m === 'basket') { const pot = m === 'pot', side = d => { if (pot) { g.moveTo(d * 5, 12); g.bezierCurveTo(d * 15, 5, d * 11, -4, d * 5, -7); g.lineTo(d * 7, -12); } else { g.moveTo(d * 6, 11); g.quadraticCurveTo(d * 12, 6, d * 13, -7); } }; // the left half is the thing, the right half the line that is drawn
     g.save(); g.beginPath(); g.rect(-16, -16, 16, 32); g.clip(); g.beginPath(); side(-1); g.lineTo(0, pot ? -12 : -7); g.lineTo(0, pot ? 12 : 11); g.closePath(); g.fillStyle = pot ? '#a86a48' : '#8f7a40'; g.fill(); if (!pot) { g.clip(); g.strokeStyle = '#e0cc88'; g.lineWidth = 1.3; for (let k = 0; k < 5; k++) for (let i = 0; i < 4; i++) { const u = -14 + i * 4 + k % 2 * 2; g.beginPath(); g.moveTo(u, -5 + k * 3.6); g.lineTo(u + 2.4, -5 + k * 3.6); g.stroke(); } } g.restore();
@@ -30158,7 +30334,7 @@ function tqStroke(g, gs, frac, pts0) { if (gs.k === 'shape') return vsStroke(g, 
 function tqHeadIcon(g, p, half) { const h = p.parts && p.parts.find(q => q.set), w = h && p.parts.find(q => q.grip); if (!w) return false; const wa = (w.a || 0) + (w.splitS > 0 ? Math.PI : 0), a = 2.3 - wa, f = tqRot([[(h.dx || 0) + Math.cos(wa) * 26, (h.dy || 0) + Math.sin(wa) * 26]], a, 0, 0)[0];
   g.save(); g.beginPath(); g.rect(-half, -half, half * 2, half * 2); g.clip(); g.scale(half / 56, half / 56); tqBody(g, p, -f[0], -f[1], a); g.restore(); return true; }
 // wood that holds a stone in its split is drawn once more, over the stone
-function tqGrips(g, L) { for (const [w, q] of L) { if (!(w.split >= TQ_OPEN) || w.flame) continue; if (L.some(([p, z]) => { const c = tqSeat(w, q[0], q[1], q[2], p); return tqSits(p, w) && Math.hypot(z[0] - c[0], z[1] - c[1]) < 5; })) tqBody(g, Object.assign({}, w, { grip: 1 }), q[0], q[1], q[2]); } }
+function tqGrips(g, L) { for (const [w, q] of L) { if (!(w.split >= TQ_SLIT) || w.flame) continue; if (L.some(([p, z]) => { const c = tqSeat(w, q[0], q[1], q[2], p); return tqSits(p, w) && Math.hypot(z[0] - c[0], z[1] - c[1]) < 5; })) tqBody(g, Object.assign({}, w, { grip: 1 }), q[0], q[1], q[2]); } }
 function tqPanel(cv, t, i, r, view) {
   const st = t.steps[i], dpr = (devicePixelRatio || 1) * TQ_Z; if (cv.width !== Math.round(TQ_PW * dpr)) { cv.width = Math.round(TQ_PW * dpr); cv.height = Math.round(TQ_PH * dpr); } const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
   const cam = view && view.cam; if (cam) g.setTransform(dpr * cam.z, 0, 0, dpr * cam.z, dpr * (TQ_PW / 2 - cam.x * cam.z), dpr * (TQ_PH / 2 - cam.y * cam.z)); // closer to what happens
@@ -30175,7 +30351,7 @@ function tqPanel(cv, t, i, r, view) {
       if (!frame) { const far = p.mat === 'air' ? 8 : Math.max(6, ...tqRot(tqShape(p), o.a || 0, 0, 0).map(q => o.pr ? -(q[0] * o.pr.dx + q[1] * o.pr.dy) / (Math.hypot(o.pr.dx, o.pr.dy) || 1) : -q[1])); if (view && view.hot === o.ref && o.ref !== 'air') { g.save(); g.strokeStyle = 'rgba(255,236,170,.9)'; g.lineWidth = 1.6; g.setLineDash([4, 3]); g.beginPath(); tqRot(tqShape(p), o.a || 0, o.x, o.y).forEach((q, j) => j ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke(); g.restore(); }
         if (o.hold && o.ref !== 'air' && !o.pr) tqHand(g, o.x + 4, o.y - 26, .9, 'rgba(239,230,208,.6)'); if (o.sc) tqScrapeMark(g, o.x, o.y - far - 10, o.sc, 'rgba(143,208,238,.75)'); if (o.mv) tqForceArrow(g, o.x, o.y, o.mv.dx, o.mv.dy, 'move'); if (o.pr) tqForceArrow(g, o.x, o.y, o.pr.dx * .6, o.pr.dy * .6, 'press', far); if (o.tn) { if (tqTwirls(p)) tqZig(g, p, [o.x, o.y, o.a || 0], o.tn); else tqLoops(g, o.x, o.y, o.tn, 1); } } });
     tqGrips(g, there); tqWaters(g, t, r ? (late ? r.holes : r.holes0) : [], there, frame ? r.ev.filter(e => e.k === 'splash' && view.f >= e.f).map(e => [e.x, e.s, view.f - e.f]) : null);
-    for (const gs of st.g || []) if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N || ((gs.k === 'shape' || gs.k === 'garment') && view.f < TQ_N + 2)) tqStroke(g, gs, view.f / TQ_N); }
+    for (const gs of st.g || []) if (gs.k === 'knap') { const k = st.objs.findIndex(o => o.ref === gs.ref), o = st.objs[k]; if (o && (!frame || view.f < TQ_N - 2)) knStroke(g, gs, frame ? view.f / (TQ_N - 2) : null, frame && frame[k] || [o.x, o.y, o.a || 0], pre[gs.ref] || tqFresh(gs.ref, true, () => .5)); } else if (!frame) tqStroke(g, gs); else if (view.f <= TQ_N || ((gs.k === 'shape' || gs.k === 'garment') && view.f < TQ_N + 2)) tqStroke(g, gs, view.f / TQ_N); }
   if (frame && r) { // things that came off or were made, and what flies
     for (const nb of r.born) { const e = nb.e || nb.ef || r.ev.find(x => x.k === 'flake' || x.k === 'split' || x.k === 'snap'); if (!e || view.f < e.f) continue; if (r.ev.some(x => x.k === 'gone' && x.on === nb.p.id && x.f <= view.f)) continue; const q = Math.min(1, (view.f - e.f) / 10); tqBody(g, nb.p, e.x + (nb.x - e.x) * q, e.y + (nb.y - e.y) * q - (nb.e ? 0 : Math.sin(q * Math.PI) * 30), nb.a * q); }
     for (const e of r.ev) { const q = view.f - e.f; if (q < 0) continue;
@@ -30203,7 +30379,7 @@ function tqAim(t, i, r) { const st = t.steps[i]; let x0 = 1e9, y0 = 1e9, x1 = -1
   const size = o => { let m = 8; for (const q of tqShape(r.pre[o.ref] || tqFresh(o.ref, true, () => .5))) m = Math.max(m, Math.hypot(q[0], q[1])); return m; };
   st.objs.forEach((o, k) => { const F = r.frames.map(f => f[k]).filter(Boolean), a = F[0]; if (!a) return; const moved = tqMoves(o) || F.some(q => Math.hypot(q[0] - a[0], q[1] - a[1]) > 3 || Math.abs(q[2] - a[2]) > .1); if (!moved && !r.ev.some(e => e.on === o.ref)) return; const d = o.ref === 'air' ? 10 : size(o); for (const q of F) grow(q[0], q[1], d); });
   for (const e of r.ev) { if (e.x != null) { grow(e.x, e.y, 26); grow(e.x, Math.min(e.y + 24, TQ_GY), 20); } for (const q of e.path || []) grow(q[0], q[1], 8); }
-  for (const n of r.born) grow(n.x, n.y, 18); for (const gs of st.g || []) for (const q of gs.pts) grow(q[0], q[1], 14);
+  for (const n of r.born) grow(n.x, n.y, 18); for (const gs of st.g || []) if (gs.k === 'knap') { const o = st.objs.find(o => o.ref === gs.ref); if (o) grow(o.x, o.y, 34); } else for (const q of gs.pts) grow(q[0], q[1], 14);
   if (x1 < x0) return TQ_FULL; const z = clamp(Math.min(TQ_PW / (x1 - x0 + 16), TQ_PH / (y1 - y0 + 16)), 1, 2), hw = TQ_PW / 2 / z, hh = TQ_PH / 2 / z;
   return { x: clamp((x0 + x1) / 2, hw, TQ_PW - hw), y: clamp((y0 + y1) / 2, hh, TQ_PH - hh), z }; }
 // when a thing changes during the scene: at the event that concerns it (an ember, a flame, dust), else at the first knock it takes, else at the end
@@ -30227,7 +30403,7 @@ function tqPut(t, i, r, o) { if (o.ref === 'air' || tqMoves(o)) return; if (tqBa
   if (!(TQ_MAT[p0.mat] || {}).wood && p0.mat !== 'fire' && t.steps[i].objs.some(q => { const W = q !== o && tqPoolOf(t, i, r, q); return W && o.x > W.x0 && o.x < W.x1; })) { o.hold = null; return tqSettleIn(t, i, r, o); } // let go over water, it sinks to the bottom
   if (p0.mat === 'cobble' && t.steps[i].objs.some(q => q !== o && tqBase(q.ref) === 'fire' && Math.abs(q.x - o.x) < 34 && q.y > o.y && q.y - o.y < 90)) { o.hold = null; return tqSettleIn(t, i, r, o); } // a stone let go over the fire lies in it
   if (p0.mat === 'fire' || !(TQ_MAT[p0.mat] || {}).wood && r && (r.holes0 || []).some(h => Math.abs(h.x - o.x) < h.w / 2)) { o.hold = null; return tqSettleIn(t, i, r, o); } // let go over a hole, it falls in; a fire never hangs in the air
-  if (tqStoneM(p0) || tqLight(p0)) for (const q of t.steps[i].objs) { const w = q !== o && q.ref !== 'air' && ((r && r.pre[q.ref]) || {}); if (!w || !w.split || !tqSits(p0, w)) continue; const c = tqSeat(w, q.x, q.y, q.a, p0); if (Math.hypot(o.x - c[0], o.y - c[1]) < 22) { if (tqLight(p0)) o.a = tqAhead(p0, q.a || 0, w.splitS || 1); o.x = Math.round(c[0]); o.y = Math.round(c[1]); o.hold = q.hold = 1; return; } } // put into the split end of a stick, it stays there
+  if (tqStoneM(p0) || tqLight(p0)) for (const q of t.steps[i].objs) { const w = q !== o && q.ref !== 'air' && ((r && r.pre[q.ref]) || {}); if (!w || !w.split || !tqSits(p0, w)) continue; const c = tqSeat(w, q.x, q.y, q.a, p0); if (Math.hypot(o.x - c[0], o.y - c[1]) < 36) { o.a = tqLight(p0) ? tqAhead(p0, q.a || 0, w.splitS || 1) : tqLodge(p0, o.a || 0, q.a || 0, w.splitS || 1); o.x = Math.round(c[0]); o.y = Math.round(c[1]); o.hold = q.hold = 1; return; } } // put into the split end of a stick, it stays there
   if (tqLaidOver(t, i, r, o)) { o.hold = 1; return; } const y0 = o.y, h = o.hold; o.hold = null; tqSettleIn(t, i, r, o); if (o.y - y0 > 8) { o.y = y0; o.hold = 1; } else if (h && o.y - y0 > 8) o.hold = 1; }
 function tqHand(g, x, y, s, col) { g.save(); g.translate(x, y); g.scale(s, s); g.strokeStyle = col; g.lineWidth = 1.8; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   g.moveTo(-6, 9); g.lineTo(-7, 0); for (let k = 0; k < 4; k++) { const fx = -6 + k * 4; g.lineTo(fx, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -9 + Math.abs(k - 1.5) * 1.5); g.lineTo(fx + 3, -2); } g.lineTo(9, 1); g.lineTo(11, -3); g.lineTo(7, 9); g.closePath(); g.stroke(); g.restore(); }
@@ -30358,7 +30534,7 @@ function renderTech() {
     cv.addEventListener('pointerdown', e => { if (e.button !== 0 || far) return; Q.sel = i; const p = at(e);
       if (Q.mode === 'rub') { st.g = st.g || []; const gs = { k: 'twist', pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs, rub: 1 }; return; } // the palms: a zigzag or circles; on fibres it twists cord, on a stick it twirls it (decided when the hand lifts)
       if (TQ_GCOL[Q.mode]) { st.g = st.g || []; const gs = { k: Q.mode, pts: [[Math.round(p.x), Math.round(p.y)]] }; st.g.push(gs); tqCap(cv, e); if (Q.run) Q.run = null; drag = { gs }; return; } // a stroke of the hand: twist, wrap, weave, dig
-      if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
+      if (Q.mode === 'erase' && st.g && st.g.length) { let bk = -1, bd = 12; st.g.forEach((gs, k) => { if (gs.k === 'knap') { const o = st.objs.find(o => o.ref === gs.ref); if (!o || Math.hypot(o.x - p.x, o.y - p.y) < 14) { bk = k; bd = 0; } return; } for (const q of gs.pts) { const d = Math.hypot(q[0] - p.x, q[1] - p.y); if (d < bd) { bd = d; bk = k; } } }); if (bk >= 0) { st.g.splice(bk, 1); return tqEdited(t); } }
       let o = pick(p);
       if (Q.mode === 'blow') { if (!o || o.ref !== 'air') { o = { ref: 'air', x: Math.round(p.x), y: Math.round(p.y), a: 0 }; st.objs.push(o); } tqCap(cv, e); if (Q.run) Q.run = null; drag = { o, x0: p.x, y0: p.y, ox: o.x, oy: o.y, blow: 1 }; return; }
       if (!o && Q.mode === 'place') { const gs = (st.g || []).find(q => q.k === 'shape' && tqInside([p.x, p.y], q.pts)); if (gs) return vsOpen(gs.m, gs); const gw = (st.g || []).find(q => q.k === 'garment' && tqInside([p.x, p.y], q.pts)); if (gw) return gmOpen(gw); } // touch the shape to change it
@@ -30798,6 +30974,54 @@ function gmApply() { const b = R.band, t = GU.t, i = GU.i, st = t.steps[i], v = 
   const B = gmBox(v), floor = t.place === 'stone' ? TQ_SLAB.y : TQ_GY; st.g.push(gmGesture(v, 232, Math.round(floor - 4 - (B.y1 - B.y0) * GM_PX / 2))); gmClose(); ui.tq.mode = 'place'; tqEdited(t); tqPlay(t, ui.tq.ideal, i); }
 // where it starts: on an empty picture, once there is a needle, a hand holds out a coat
 gmInit(); if (window.__game) Object.assign(window.__game, { GU, gmOpen, gmApply, gmSig, gmFacts: (...a) => gmFacts(...a), gmGood: (...a) => gmGood(...a), gmName: (...a) => gmName(...a), gmLine: (...a) => gmLine(...a) }); // for tests
+// ------------------------------------------------------------- the window where a stone is chipped into a shape, and how such a stone looks
+// Without words: the stone lies there, its tip up, the handle hinted at below. A stroke across the rim cuts off what lies outside of it.
+// The stone that shows is what the finest hand of the band would make of the drawing; the line is the drawing itself.
+const KU = { on: false, W: 440, H: 440 };
+function knBody(g, p, x, y, a, s) { const P0 = p.kn, sk = TQ_SKIN[p.mat] || TQ_SKIN.cobble, at = q => { const v = tqRot([[q[0] * (s || 1), q[1] * (s || 1)]], a, x, y)[0]; return v; }, N = P0.length, x0 = Math.min(...P0.map(q => q[0])), x1 = Math.max(...P0.map(q => q[0])), z = (s || 1) * (x1 - x0) / 28, path = () => { g.beginPath(); P0.forEach((q, i) => { const v = at(q); i ? g.lineTo(...v) : g.moveTo(...v); }); g.closePath(); };
+  g.save(); g.lineJoin = 'round'; path(); g.fillStyle = sk[1]; g.fill(); g.clip(); // short scars run in from the rim to a ridge along the middle
+  const E = knEven(P0, 34).P, c = (x0 + x1) / 2; E.forEach((q, i) => { const n = E[(i + 1) % 34], r = v => [c + (v[0] - c) * .55, v[1] * .16], up = q[1] + n[1] < 0; g.fillStyle = `rgba(${up ? '255,255,255' : '0,0,0'},${.05 + .15 * hash2(i, 5, 77)})`; g.beginPath(); [q, n, r(n), r(q)].forEach((v, k) => k ? g.lineTo(...at(v)) : g.moveTo(...at(v))); g.closePath(); g.fill(); g.strokeStyle = 'rgba(0,0,0,.28)'; g.lineWidth = clamp(.35 * z, .3, 1.6); g.stroke(); });
+  g.restore(); g.save(); g.lineJoin = 'round'; path(); g.strokeStyle = 'rgba(20,16,12,.55)'; g.lineWidth = clamp(.9 * z, .7, 4); g.stroke(); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = clamp(.4 * z, .4, 1.8); g.stroke(); g.restore(); }
+// in the picture on the bench: the coming shape round the stone; while it is played a hand goes round and chips fly
+function knStroke(g, gs, frac, o, p) { if (!o || !p) return; const f = clamp(knLong(knBlank(p)) / gs.L, .5, 1.6), P = tqRot(gs.pts.map(q => [q[0] * f, q[1] * f]), o[2] || 0, o[0], o[1]); g.save();
+  if (frac == null) { g.strokeStyle = 'rgba(16,20,18,.8)'; g.lineWidth = 3; g.lineJoin = 'round'; g.beginPath(); P.forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.closePath(); g.stroke(); g.strokeStyle = '#f2a43a'; g.lineWidth = 1.3; g.stroke(); }
+  else { const E = knEven(P, 60).P, k = Math.floor(clamp(frac, 0, .999) * 60), q = E[k], hit = Math.abs(Math.sin(frac * 40)); tqHand(g, q[0] + 3, q[1] - 10 - 6 * hit, .8, 'rgba(239,230,208,.95)'); for (let j = 0; j < 9; j++) { const w = (frac * 9 + j / 9) % 1, e = E[(k + 60 - Math.floor(w * 4)) % 60]; g.fillStyle = j % 2 ? '#d9d2c2' : '#8f897c'; g.globalAlpha = 1 - w; g.fillRect(e[0] + (hash2(j, k >> 2, 9) - .5) * 26 * w, e[1] - 8 * w + 34 * w * w, 2, 1.6); } } g.restore(); }
+// ---- the window
+const knAt = (t, i) => { const L = tqSim(R.band, t, { ideal: true }).log[i]; return ref => (L && L.pre[ref]) || null; };
+function knOpen(ref) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i], pre = knAt(t, i), S = st.objs.filter(o => knCan(pre(o.ref))).map(o => ({ ref: o.ref, p: pre(o.ref) }));
+  if (!S.length) return toast('Put a flake in the picture first, or a stone that flakes were struck from.'); const has = (st.g || []).filter(q => q.k === 'knap').map(q => q.ref), one = S.find(q => q.ref === ref) || S.find(q => has.includes(q.ref)) || S.slice().sort((x, y) => x.p.mass - y.p.mass)[0];
+  Object.assign(KU, { on: true, t, i, S, mir: true, best: knBest(b, 'tq:' + t.id), drag: null, raw: null, hint: !has.length }); $('toast').style.display = 'none'; $('kn').classList.add('on'); knPick(one); requestAnimationFrame(knFrame); }
+function knClose() { KU.on = false; $('kn').classList.remove('on'); }
+function knPick(s) { const gs = (KU.t.steps[KU.i].g || []).find(q => q.k === 'knap' && q.ref === s.ref); KU.ref = s.ref; KU.p = s.p; KU.B = knBlank(s.p); KU.flake = s.p.shape === 'flake'; const xs = KU.B.map(q => q[0]), ys = KU.B.map(q => Math.abs(q[1])), L = knLong(KU.B), f = gs ? L / gs.L : 1; KU.s = Math.min(300 / L, 190 / Math.max(...ys)); KU.xm = (Math.max(...xs) + Math.min(...xs)) / 2; KU.cur = gs ? gs.pts.map(q => [q[0] * f, q[1] * f]) : KU.B; KU.was = gs ? [KU.B] : []; knShow(); }
+function knShow() { const k = KU.best ? knSkill(KU.best, 'tq:' + KU.t.id) : .2; KU.out = Object.assign({}, KU.p, { kn: KU.cur === KU.B ? KU.B : knHand(KU.cur, k, () => .5), edge: .8 }); KU.k = k; KU.dirty = true; knBar(); }
+const knD = () => KU.flake ? 1 : -1, knX = q => [KU.W / 2 - knD() * q[1] * KU.s, 186 + knD() * (q[0] - KU.xm) * KU.s], knU = q => [knD() * (q[1] - 186) / KU.s + KU.xm, -knD() * (q[0] - KU.W / 2) / KU.s]; // turned, never mirrored, so a tooth is on the same side on the bench
+function knBar() { const M = $('knMat'), H = $('knHand'), G = $('knGood'); M.innerHTML = H.innerHTML = G.innerHTML = '';
+  if (KU.S.length > 1) for (const s of KU.S) vsBtn(M, s.ref === KU.ref, tqProdName(s.p), g => { g.translate(18, 18); const z = Math.min(1, 15 / Math.max(...tqShape(s.p).map(q => Math.hypot(...q)))); g.scale(z, z); tqBody(g, s.p, 0, 0, -.5); }, () => knPick(s));
+  vsBtn(H, KU.mir, 'the same left and right', g => { g.strokeStyle = '#efe6d0'; g.lineWidth = 2; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(18, 5); g.lineTo(18, 31); g.stroke(); g.setLineDash([]); g.fillStyle = '#d9b46a'; for (const d of [-1, 1]) { g.beginPath(); g.moveTo(18 + d * 3, 7); g.lineTo(18 + d * 11, 19); g.lineTo(18 + d * 6, 19); g.lineTo(18 + d * 6, 29); g.lineTo(18 + d * 3, 29); g.fill(); } }, () => { KU.mir = !KU.mir; knBar(); });
+  vsBtn(H, false, 'take back the last thing you did', g => { g.strokeStyle = '#efe6d0'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(9, 14); g.lineTo(22, 14); g.arc(22, 20, 6, -1.57, 1.57); g.lineTo(13, 26); g.moveTo(14, 9); g.lineTo(9, 14); g.lineTo(14, 19); g.stroke(); }, () => { KU.cur = KU.was.pop(); knShow(); }, !KU.was.length);
+  vsBtn(H, false, 'start again with the whole stone', g => tqModeIcon(g, 'erase', 18, 18, 1), () => { KU.was.push(KU.cur); KU.cur = KU.B; knShow(); }, KU.cur === KU.B);
+  const full = knFacts(KU.cur, KU.flake), F = { pt: 0, saw: 0, barb: 0 }; for (let j = 0; j < 9; j++) { let n = 0; const f = KU.cur === KU.B ? full : knFacts(knHand(KU.cur, KU.k, () => hash2(j, n++, 31)), KU.flake); for (const q in F) F[q] += f[q] / 9; } KU.F = F; // orange: what this hand gets out of it on the whole, pale: what a master would
+  for (const [v, top, word, draw] of [[F.pt, full.pt, 'how deep it stabs', g => { g.moveTo(14, 3); g.lineTo(21, 24); g.lineTo(14, 20); g.lineTo(7, 24); }], [F.saw, full.saw, 'how well it saws', g => { g.moveTo(4, 8); for (let i = 0; i < 4; i++) { g.lineTo(6.5 + i * 5, 19); g.lineTo(9 + i * 5, 12); } g.lineTo(24, 8); }], [F.barb / 2, full.barb / 2, 'how well it holds on', g => { g.moveTo(14, 2); g.lineTo(23, 15); g.lineTo(17, 13); g.lineTo(17, 26); g.lineTo(11, 26); g.lineTo(11, 13); g.lineTo(5, 15); }]]) {
+    const r = document.createElement('div'), c = document.createElement('canvas'), d = 2; r.className = 'tqbar'; r.title = word; c.width = c.height = 28 * d; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(d, d); g.fillStyle = '#e6dcc2'; g.beginPath(); draw(g); g.closePath(); g.fill(); r.appendChild(c); r.insertAdjacentHTML('beforeend', `<span class="vsb" style="background:linear-gradient(90deg,#6f6148 ${Math.round(100 * clamp(top, 0, 1))}%,#2a2a22 0)"><i style="width:${Math.round(100 * clamp(v, 0, 1))}%"></i></span>`); G.appendChild(r); }
+  const W = $('knWho'); W.innerHTML = ''; if (KU.best) { W.title = L10N.tr('The finest hand for stone here:') + ' ' + nameOf(R, KU.best); W.appendChild(faceCanvas(KU.best, 54)); W.insertAdjacentHTML('beforeend', `<span>${[1, 2, 3, 4, 5].map(n => `<i class="${KU.k >= n * .2 - .1 ? 'on' : ''}"></i>`).join('')}</span>`); }
+  $('knOk').disabled = KU.cur === KU.B; }
+function knFrame(now) { if (!KU.on || !$('tq').classList.contains('on')) return knClose(); requestAnimationFrame(knFrame); const ghost = KU.hint && KU.cur === KU.B && !KU.raw; if (!KU.dirty && !ghost) return; KU.dirty = false;
+  const cv = $('knFlat'), k = Math.min(2, devicePixelRatio || 1), { W, H, s } = KU; if (cv.width !== W * k) { cv.width = W * k; cv.height = H * k; } const g = cv.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.lineCap = g.lineJoin = 'round';
+  const bg = g.createRadialGradient(W / 2, H * .4, 30, W / 2, H / 2, W * .75); bg.addColorStop(0, '#6a4a34'); bg.addColorStop(1, '#2e2018'); g.fillStyle = bg; g.fillRect(0, 0, W, H); // on a hide over the knee
+  const line = (P, c, w, shut, dash) => { g.strokeStyle = c; g.lineWidth = w; g.setLineDash(dash || []); g.beginPath(); P.forEach((q, i) => { const v = knX(q); i ? g.lineTo(...v) : g.moveTo(...v); }); if (shut) g.closePath(); g.stroke(); g.setLineDash([]); };
+  const low = Math.max(...KU.B.map(q => knX(q)[1])), hw = clamp(3.2 * s, 14, 34), gr = g.createLinearGradient(W / 2 - hw, 0, W / 2 + hw, 0); gr.addColorStop(0, 'rgba(120,86,52,.25)'); gr.addColorStop(.5, 'rgba(190,146,94,.45)'); gr.addColorStop(1, 'rgba(120,86,52,.25)'); g.fillStyle = gr; g.fillRect(W / 2 - hw, low - 22, hw * 2, H); g.strokeStyle = 'rgba(230,200,150,.35)'; g.lineWidth = 1.5; g.setLineDash([5, 6]); g.strokeRect(W / 2 - hw, low - 22, hw * 2, H); g.setLineDash([]); // where a handle would go
+  line(KU.B, 'rgba(255,240,210,.3)', 1.5, true, [4, 6]); g.save(); const c = knX([0, 0]); knBody(g, KU.out, c[0], c[1], (KU.flake ? 1 : -1) * Math.PI / 2, s * 1); g.restore();
+  if (KU.mir) line([[-99, 0], [99, 0]], 'rgba(255,240,210,.16)', 1, false, [2, 7]); if (KU.cur !== KU.B) line(KU.cur, 'rgba(242,164,58,.95)', 1.8, true);
+  if (KU.raw) { line(KU.raw, '#ffd27a', 3); if (KU.mir) line(knMirror(KU.raw), 'rgba(255,210,122,.45)', 2.5); }
+  if (ghost) { const u = matchMedia('(prefers-reduced-motion:reduce)').matches ? .7 : (now % 3600) / 3600, f = clamp(u / .7, 0, 1), P = []; for (let i = 0; i <= 10; i++) P.push([W / 2 + 200 * .2 + (i % 2 ? 58 : 96) * .62 + 20, 96 + i * 17]); const n = f * 10, j = Math.floor(n), e = j >= 10 ? P[10] : [P[j][0] + (P[j + 1][0] - P[j][0]) * (n - j), P[j][1] + (P[j + 1][1] - P[j][1]) * (n - j)]; g.globalAlpha = u > .85 ? (1 - u) / .15 : 1; g.strokeStyle = 'rgba(255,210,122,.8)'; g.lineWidth = 3; g.beginPath(); P.slice(0, j + 1).concat([e]).forEach((q, i) => i ? g.lineTo(...q) : g.moveTo(...q)); g.stroke(); tqHand(g, e[0] + 8, e[1] + 18, 1.8, 'rgba(255,244,216,.95)'); g.globalAlpha = 1; } }
+function knDone() { const S = KU.raw; KU.raw = null; KU.dirty = true; if (!S || S.length < 2 || tqStrokeLen(S) < .8 || KU.was.length >= KN.cuts) return; let P = knCut(KU.cur, S); if (KU.mir) P = knCut(P, knMirror(S)); P = knTidy(P); if (P.length < 4 || tqArea(P) < KN.least * tqArea(KU.B) || Math.abs(tqArea(P) - tqArea(KU.cur)) < .02) return; KU.was.push(KU.cur); KU.cur = P; KU.hint = false; knShow(); }
+function knApply() { const t = KU.t, i = KU.i, st = t.steps[i]; if (KU.cur === KU.B || !st) return; st.g = (st.g || []).filter(q => !(q.k === 'knap' && q.ref === KU.ref)); st.g.push(knGesture(KU.ref, knTidy(KU.cur), knLong(KU.B))); knClose(); ui.tq.mode = 'place'; tqEdited(t); tqPlay(t, ui.tq.ideal, i); }
+function knInit() { const C = $('knFlat'), at = e => { const r = C.getBoundingClientRect(); return knU([(e.clientX - r.left) * KU.W / r.width, (e.clientY - r.top) * KU.H / r.height]); };
+  C.addEventListener('pointerdown', e => { if (e.button) return; tqCap(C, e); KU.raw = [at(e)]; KU.dirty = true; });
+  C.addEventListener('pointermove', e => { if (!KU.raw) return; for (const v of (e.getCoalescedEvents && e.getCoalescedEvents().length ? e.getCoalescedEvents() : [e])) { const q = at(v), l = KU.raw[KU.raw.length - 1]; if (Math.hypot(q[0] - l[0], q[1] - l[1]) > 1.6 / KU.s && KU.raw.length < 900) KU.raw.push(q); } KU.dirty = true; });
+  C.addEventListener('pointerup', knDone); C.addEventListener('pointercancel', () => { KU.raw = null; KU.dirty = true; });
+  $('knClose').onclick = knClose; $('knOk').onclick = knApply; window.addEventListener('keydown', e => { if (KU.on && e.key === 'Escape') { e.stopPropagation(); knClose(); } }, true); }
+knInit(); if (window.__game) Object.assign(window.__game, { KU, knX, knOpen, knApply, knPick }); // for tests
 // ------------------------------------------------------------- saved methods: carried from one game to another
 // The player keeps a list of their own methods, each with a name and a category, and picks from it in any game. The list lives in
 // the browser (localStorage); a file is only for moving it to another device or giving it to a friend.
@@ -30809,6 +31033,7 @@ const MF_CATS = { fire: 'Fire', tool: 'Tools', hunt: 'Weapons and hunting', cord
 const mfName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MF_MAX.name) : '', mfCat = c => Object.prototype.hasOwnProperty.call(MF_CATS, c) ? c : 'other';
 const mfNum = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : null;
 const mfDrawn = t => t.steps.some(s => s.objs.length);
+function knCheck(q) { if (!q || q.k !== 'knap' || !mfRefOk(q.ref) || !Array.isArray(q.pts) || q.pts.length < 4 || q.pts.length > KN.pts + 6) return null; const L = mfNum(q.L, 5, 120), P = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -70, 70), mfNum(p[1], -70, 70)] : [null, null]); return L === null || P.some(p => p[0] === null || p[1] === null) || tqArea(P) < 20 ? null : knGesture(q.ref, P, L); }
 function mfRefOk(ref) { if (typeof ref !== 'string') return false; if (ref === 'air' || /^o:\d{1,2}(\.\d{1,2})?$/.test(ref)) return true;
   const m = /^([a-z:]+?)(#\d{1,3})?$/i.exec(ref); if (!m) return false; const k = m[1];
   return k === 'fire' || k === 'water' || k === 'arm' || k === 'food:roots' || TQ_HEAPS.includes(k) || (k.startsWith('f:') && Object.prototype.hasOwnProperty.call(FINDS, k.slice(2))); }
@@ -30819,7 +31044,7 @@ function mfStep(s) {
   for (const o of s.objs) { if (!o || !mfRefOk(o.ref)) return null; const x = mfNum(o.x, 0, TQ_PW), y = mfNum(o.y, 0, TQ_PH); if (x === null || y === null) return null;
     const c = { ref: o.ref, x, y, a: mfNum(o.a, -7, 7) || 0 }, mv = vec(o.mv, 400), pr = vec(o.pr, 90), tn = mfNum(o.tn, -12, 12), sc = vec(o.sc, 160); if (sc) c.sc = Object.assign(sc, { n: Math.round(mfNum(o.sc.n, 2, 12) || 4) }); if (mv) c.mv = mv; if (tn) c.tn = tn; if (pr) c.pr = pr; if (o.hold) c.hold = 1; st.objs.push(c); }
   if (Array.isArray(s.g)) { if (s.g.length > MF_MAX.strokes) return null; const gs = [];
-    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
+    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'knap') { const v = knCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
       const pts = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -50, TQ_PW + 50), mfNum(p[1], -50, TQ_PH + 50)] : [null, null]); if (pts.some(p => p[0] === null || p[1] === null)) return null; gs.push({ k: q.k, pts }); }
     if (gs.length) st.g = gs; }
   if (s.dur === 2 || s.dur === 3) st.dur = s.dur;
