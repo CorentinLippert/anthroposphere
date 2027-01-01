@@ -25,7 +25,7 @@ function nlDoor(b, s) { const r = sbRadius({ parts: s.plan || s.parts }) * SB.m 
 function nlUp(b, v) { if (!v.nl) return; if (v.inn && v.door) { v.x = v.door[0]; v.y = v.door[1]; } v.nl = v.inn = v.bed = v.door = null; v.lay = 0; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'ord') { v.st = 'rest'; v.t = 1; } v._cp = null; v.torch = 0; }
 // one person in the evening and the night; false when it is day for them
 const NL_RUN = Date.now() % 1e9; // a saved game opened again: nobody goes on with half a movement of last time
-function nlFresh(v) { if (v.run === NL_RUN) return; v.run = NL_RUN; for (const k of ['hunt', 'tree', 'look', 'clip', 'clip0', 'yawn', 'wk', 'wp', 'nl', 'inn', 'bed', 'door', 'lay', 'torch', 'tip', 'sneak', 'bare', 'kill']) if (k in v) delete v[k]; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'work') { v.st = 'rest'; v.t = 0; } }
+function nlFresh(v) { if (v.run === NL_RUN) return; v.run = NL_RUN; for (const k of ['hunt', 'tree', 'look', 'clip', 'clip0', 'yawn', 'wk', 'wp', 'nl', 'inn', 'bed', 'door', 'lay', 'torch', 'tip', 'sneak', 'bare', 'kill', 'fl', 'lit', '_fw', 'late']) if (k in v) delete v[k]; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'work') { v.st = 'rest'; v.t = 0; } }
 function nightStep(b, p, v, k, seat, goTo, walk, moving, dt) {
   nlFresh(v);
   const ph = dayPhase(), o = p.role === 'order' && p.ord, late = hash2(p.id, 12, 81); if (ui.speed >= 3 || b.trek || ph < NL.eve || o && !['build', 'kiln', 'rest', 'work'].includes(o.kind)) { if (!v.nl) return false; const slept = v.nl === 'sleep'; nlUp(b, v); if (slept && !o && ui.speed < 3) { v.st = 'rest'; v.t = 2.5 + late * 4; v.yawn = ACT_T; } return false; }

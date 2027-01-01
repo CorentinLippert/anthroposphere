@@ -41,7 +41,7 @@ function trekStart(R, b, from, to) {
 }
 function trekTile(R, b) { const T = b.trek; return T ? T.path[Math.min(T.path.length - 1, Math.floor(T.k))] : b.camp; }
 function trekStep(R, b) {
-  const T = b.trek; if (!T) return; seenInit(R, b); T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
+  const T = b.trek; if (!T) return; seenInit(R, b); if (fhTrek(R, b)) return; T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
   if (T.beyond) { T.k = T.path.length - 1; T.edge = 1; return; } // they stand at the edge of the land: landCross takes them over
   b.trek = null; b.daysHere = 0; b.landWarn = 0; b.tired = campTired(R, b, b.camp); b.tiredAt = -1; reveal(R, b, b.camp, 7);
   for (const p of b.people) if (p.area && dist(R, p.area.c, b.camp) > 12) p.area = null; // their old work area is too far now: they keep the job, around the new camp

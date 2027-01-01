@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '3b52ab3cad64';
+const BUILD = '6a61b725b600';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7836,7 +7836,21 @@ const I18N = {"fr":{
 "best for ornament first": "les plus beaux pour se parer d'abord",
 "best for catching fish first": "les meilleurs pour pêcher d'abord",
 "The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "La méthode est sur l'établi, avec celles qui fabriquent ses pièces. Personne dans la bande ne les connaît encore : commencez par les pièces.",
-"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez."
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez.",
+"{} died in the flames.": "{} a péri dans les flammes.",
+"{} suffocated in the smoke.": "{} a péri dans la fumée.",
+"{} did not survive the burns.": "{} n'a pas survécu à ses brûlures.",
+"The fire burnt {}.": "Le feu a brûlé {}.",
+"The smoke is choking {}.": "La fumée étouffe {}.",
+"Not everyone got out of the burning building.": "Tout le monde n'a pas pu sortir du bâtiment en feu.",
+"Fire on the way. The band goes round it.": "Le feu est sur le chemin. La bande le contourne.",
+"The fire bars the way. The band waits until it has burnt out.": "Le feu barre le chemin. La bande attend qu'il s'éteigne.",
+"Choking on the smoke.": "Étouffe dans la fumée.",
+"Badly burnt. Rest and care keep the wounds from getting worse.": "Brûlures graves. Le repos et les soins évitent qu'elles s'aggravent.",
+"Has burns that are healing.": "A des brûlures qui guérissent.",
+"Coughing from the smoke.": "Tousse à cause de la fumée.",
+"I cannot breathe…": "Je ne peux plus respirer…",
+"Run!": "Fuyez !"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15129,7 +15143,21 @@ const I18N = {"fr":{
 "best for ornament first": "mooiste om te dragen eerst",
 "best for catching fish first": "beste om vis te vangen eerst",
 "The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "De methode ligt op de werkbank, samen met de methodes voor de onderdelen. Niemand in de groep kent ze nog: begin met de onderdelen.",
-"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan."
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan.",
+"{} died in the flames.": "{} is omgekomen in de vlammen.",
+"{} suffocated in the smoke.": "{} is gestikt in de rook.",
+"{} did not survive the burns.": "{} heeft de brandwonden niet overleefd.",
+"The fire burnt {}.": "Het vuur heeft {} verbrand.",
+"The smoke is choking {}.": "De rook verstikt {}.",
+"Not everyone got out of the burning building.": "Niet iedereen kwam uit het brandende gebouw.",
+"Fire on the way. The band goes round it.": "Vuur op de weg. De groep loopt eromheen.",
+"The fire bars the way. The band waits until it has burnt out.": "Het vuur verspert de weg. De groep wacht tot het is uitgebrand.",
+"Choking on the smoke.": "Stikt bijna in de rook.",
+"Badly burnt. Rest and care keep the wounds from getting worse.": "Zwaar verbrand. Rust en zorg voorkomen dat de wonden erger worden.",
+"Has burns that are healing.": "Heeft brandwonden die genezen.",
+"Coughing from the smoke.": "Hoest door de rook.",
+"I cannot breathe…": "Ik krijg geen lucht…",
+"Run!": "Rennen!"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -21230,9 +21258,9 @@ function walkDist(R, i) { const m = reachMap(R); if (!m) return 0; let d = m[i];
 // lim: how far people will walk for daily work (in steps); without it, anywhere they can get to at all
 function reachable(R, i, lim) { return walkDist(R, i) <= (lim == null ? 65000 : lim); }
 // a walking route over passable tiles (breadth first, 8 neighbours without cutting corners), as tile centres
-function routeTiles(R, from, to) {
+function routeTiles(R, from, to, noFire) { // noFire: a map of tiles to keep out of (fhHot in scorch.js)
   if (from === to) return [to]; const S = R.S, prev = new Int32Array(R.N).fill(-1), q = [from]; prev[from] = from; let h = 0;
-  const ok = j => passable(R, j) || j === to;
+  const ok = j => (passable(R, j) || j === to) && !(noFire && noFire[j]);
   while (h < q.length) { const i = q[h++]; if (i === to) break; const x = i % S, y = (i / S) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (prev[j] >= 0 || !ok(j) || !stepOk(R, i, j)) continue;
       if (dx && dy && (!ok(y * S + nx) || !ok(ny * S + x))) continue; prev[j] = i; q.push(j); } }
@@ -24060,7 +24088,7 @@ function sbStorm(R, b, W) {
 function shStep(R, b) {
   madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
-  supStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
+  supStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); fhStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
@@ -24332,8 +24360,7 @@ function fbIgnite(R, b, s, w, why, from) {
   if (s.burn) return; const B = s.burn = { day: R.day, why, m: w.m, k: w.k, f: {}, h0: {}, p: {}, by: {}, in: w.k === 'thing' ? .4 : 0, saved: 0, lost: [], n: 0 }; if (w.k === 'cov') { B.f[w.key] = .03; B.h0[w.key] = sbHeld(s, w.key); } else if (w.k === 'part') B.p[w.key] = .1;
   s.v = (s.v || 0) + 1; b.alarm = { day: R.day, uid: s.uid, x: s.x, y: s.y }; const nm = sbCapit(sbName(s));
   msg(R, why === 'next' ? `The fire jumped over: ${sbName(s)} is burning too!` : why === 'wild' ? `The wildfire reached ${sbName(s)}. It is burning!` : why === 'pit' ? `${nm} is on fire! Sparks from beside it lit the ${fbWord(b, w)}.` : why === 'kiln' ? `${nm} is on fire! The fire pit was fired hot, and the ${fbWord(b, w)} caught.` : `${nm} is on fire! The hearth lit the ${fbWord(b, w)}.`, 'bad');
-  const t = R.day % TICKS_PER_DAY, night = t >= DUSK_TICK || t < 2; if (night && s.here && !s.isNew) { let n = 0; for (const p of sleepersIn(b, s)) if (hash2(p.id, R.day, 953) < .3 * (burnOf(w.m)[1] > .35 ? 1 : .5)) { p.health = Math.max(.12, p.health - .1 - .2 * hash2(p.id, R.day, 954)); n++; lifeLog(R, p, `Ran out of ${sbName(s)} while it burned, and got hurt.`); } // nobody dies in it, but some get hurt
-    if (n) msg(R, n === 1 ? 'Everyone ran out. One of them was hurt by the flames.' : `Everyone ran out. ${n} of them were hurt by the flames.`, 'bad'); }
+  const t = R.day % TICKS_PER_DAY, night = t >= DUSK_TICK || t < 2; if (night && s.here && !s.isNew) fhSleepers(R, b, s, w.m); // scorch.js
   for (const p of b.people) if (typeof moodFx === 'function') moodFx(R, p, -.15, TICKS_PER_DAY * 3, 'fire'); }
 const sbCapit = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 // carbon that burns leaves the building: most of it into the air, some as charcoal into the soil
@@ -24434,12 +24461,70 @@ function wfBand(R, b) {
     if (!b.trek && bd <= 5 && bd > 0 && R.day - (b.warnWild == null ? -1e9 : b.warnWild) > 20) { b.warnWild = R.day; b.alarm = { day: R.day, uid: 0, x: bi % R.S + .5, y: ((bi / R.S) | 0) + .5 }; msg(R, `${bd <= 1.5 ? `A wildfire burns right beside the camp, to the ${dirName(R, i, bi)}.` : `A wildfire burns ${Math.round(bd)} tiles to the ${dirName(R, i, bi)} of the camp.`} Move away, or hope for rain.`, 'bad'); }
     if (!b.trek && bd <= 1.5) { let left = fbHands(R, b) * .22; for (const f of R.fires) if (dist(R, f.idx, i) <= 1.5) { const need = .3 + wfFuel(R, f.idx) + R.bioC[f.idx] / 25; if (left < need) continue; left -= need; f.days = 0; R.burn[f.idx] = 0; R.char[f.idx] = R.day; } R.fires = R.fires.filter(f => R.burn[f.idx]); } // they beat out what comes right up to the camp
     for (const s of b.shelters || []) if (!s.burn && R.burn[s.tile] && hash2(R.day, s.uid, 970) < .6 * (1 - (s.soak || 0))) { const f = fbSides(b, s).filter(f => sbHeld(s, f.key) > .05).sort((p, q) => p.mid[2] - q.mid[2])[0]; if (f) fbIgnite(R, b, s, { k: 'cov', key: f.key, m: s.cov[f.key][s.cov[f.key].length - 1], p: f.mid }, 'wild'); }
-    if (R.burn[i] && !b.trek) { const a = airOf(R, i); let any = 0; for (const k of ['grass', 'stick', 'reed', 'bark']) { const n = heapOf(b, k) * .3; if (n < 1) continue; R.co2[a] += useItem(b, k, n) * RAW[k].C; if (b.wet && b.wet[k]) b.wet[k] = Math.min(b.wet[k], b.items[k]); any = 1; } for (const p of b.people) if (hash2(p.id, R.day, 971) < .15) p.health = Math.max(.12, p.health - .08); if (any && R.day - (b.warnCamp || -1e9) > 20) { b.warnCamp = R.day; msg(R, 'The wildfire runs through the camp. What lay in the open is burning.', 'bad'); } } }
+    if (R.burn[i] && !b.trek) { const a = airOf(R, i); let any = 0; for (const k of ['grass', 'stick', 'reed', 'bark']) { const n = heapOf(b, k) * .3; if (n < 1) continue; R.co2[a] += useItem(b, k, n) * RAW[k].C; if (b.wet && b.wet[k]) b.wet[k] = Math.min(b.wet[k], b.items[k]); any = 1; } if (any && R.day - (b.warnCamp || -1e9) > 20) { b.warnCamp = R.day; msg(R, 'The wildfire runs through the camp. What lay in the open is burning.', 'bad'); } } }
   else if (b.wild && b.wild.day != null) { const n = b.wild.n; b.wild = null; if (n >= 3) { b.wildN = (b.wildN || 0) + n; msg(R, `The fire has died down. ${n} tiles of land burnt because of your people. The ash feeds new grass, but a forest takes many years to come back.`, 'warn'); } } }
 const wfRisky = (R, b) => wfOpen(R, b) && wfDry(R, b.camp) - WF.dry > .08 && wfFuel(R, b.camp) > 0;
 // the band leaves: is a fire left burning in dry grass? b.douse: the player had them put it out first
 function wfLeave(R, b, from, lit) { const out = b.douse; b.douse = false; if (lit && !out && !wfRing(R, b, from) && !fireInside(b)) b.embers = { i: from, day: R.day + 3 }; }
 if (typeof module !== 'undefined') module.exports = { fbRisk, fbJudge, fbStep, wfStep };
+// ---------------------------------------------------------------- fire and smoke harm people
+// Whoever stands in flames is burnt, whoever breathes smoke for long suffocates, and both can kill. What counts is where somebody really
+// is and for how long: while the player watches, the map measures it (scorchui.js) and leaves it in p.fx = { h heat, s smoke }, in ticks
+// of full flames. With nobody watching, fhGuess estimates it. A single stride through low flames hurts; staying in a burning forest kills.
+// p.smoke: smoke in the lungs, 0 .. 1.6, gone after a few hours of clean air. p.burnt: how bad the burns are, 0 .. 1. Bad burns go on
+// draining strength for days: rest, poultices and bandages help. Randomness uses hash2, so the world's dice stay the same.
+const FH = { burn: .5, lung: .5, clear: .3, choke: .9, bad: .35, flare: .03 };
+const fhFrail = p => p.age < 8 || p.age > 55 ? 1.4 : 1;
+const fhBurning = (R, b) => R.fires.length > 0 || (b.shelters || []).some(s => s.burn) || (b.heapFire || []).some(q => R.day - q.day < 3);
+// heat and smoke at a spot of the map
+function fhAt(R, b, x, y) {
+  let h = 0, s = 0; const S = R.S, cx = Math.floor(x), cy = Math.floor(y);
+  if (R.fires.length) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const u = cx + dx, v = cy + dy; if (u < 0 || v < 0 || u >= S || v >= S || !R.burn[v * S + u]) continue; const wood = wfWood(R, v * S + u);
+    if (!dx && !dy) { h = Math.max(h, wood ? 1.3 : .8); s = Math.max(s, wood ? 1 : .5); continue; }
+    const d = Math.hypot(dx > 0 ? cx + 1 - x : dx < 0 ? x - cx : 0, dy > 0 ? cy + 1 - y : dy < 0 ? y - cy : 0), lee = x - u - (y - v) > 0; if (d < .35) h = Math.max(h, .3 * (1 - d / .35)); if (d < 1) s = Math.max(s, (wood ? .6 : .3) * (1 - d) * (lee ? 1 : .4)); } // the smoke drifts to the right of the picture
+  for (const q of b.shelters || []) { if (!q.burn) continue; const d = Math.hypot(x - q.x, y - q.y) / SB.m - sbRadius(q); if (d > 2) continue; const hot = Math.min(1, fbArea(b, q) / 4); if (d < 0) { h = Math.max(h, hot); s = Math.max(s, .4 + .6 * hot); } else s = Math.max(s, .4 * hot * (1 - d / 2)); }
+  for (const q of b.heapFire || []) if (R.day - q.day < 3 && Math.hypot(x - q.x, y - q.y) < .14) h = Math.max(h, .6);
+  return { h, s }; }
+// ---- hurt by it. why: 'burn' or 'smoke'. True when they died of it
+function fhHurt(R, b, p, dmg, why) {
+  const heal = (knows(b, 'bandage') ? .2 : 0) + (knows(b, 'poultice') ? .15 : 0); p.health -= dmg * (why === 'burn' ? 1 - heal : 1); b.harm = Math.min(1, (b.harm || 0) + dmg); if (why === 'burn') p.burnt = Math.min(1, (p.burnt || 0) + dmg * 1.3);
+  if (p.health > 0) return false; fhDies(R, b, p, why === 'burn' ? `${nameOf(R, p)} died in the flames.` : `${nameOf(R, p)} suffocated in the smoke.`); return true; }
+function fhDies(R, b, p, t) { b.people.splice(b.people.indexOf(p), 1); b.deaths++; b.fireDead = (b.fireDead || 0) + 1; if (typeof ritesOnDeath === 'function') ritesOnDeath(R, b, p); b.griefUntil = R.day + 120; msg(R, t, 'bad'); }
+// nobody is watching: who was near the flames, and for how long
+function fhGuess(R, b) {
+  const S = R.S, give = (p, h, s) => { const e = p.fx = p.fx || { h: 0, s: 0 }; e.h += h; e.s += s; }, die = (p, q) => hash2(p.id * 3 + q, R.day, 2301), at = b.trek ? trekTile(R, b) : b.camp, beside = nbrs8(R, at).filter(j => R.burn[j]).length;
+  if (R.burn[at]) { for (const p of b.people) if (die(p, 1) < (b.trek ? .5 : .25)) give(p, .15 + .6 * die(p, 2), .5); } else if (beside) for (const p of b.people) if (die(p, 1) < .02 * beside) give(p, .1 + .3 * die(p, 2), .4);
+  if (b.trek) return; const n = R.fires.filter(f => dist(R, f.idx, at) <= 6).length; if (n) for (const p of b.people) if (['forage', 'hunt', 'gather', 'fish'].includes(p.role) && die(p, 3) < .003 * Math.min(12, n)) give(p, .2 + .6 * die(p, 4), .4); }
+// once a tick: what the flames and the smoke did to everybody
+function fhStep(R, b) {
+  const any = fhBurning(R, b); if (any && !(R.day - (R.fireEyes == null ? -99 : R.fireEyes) <= 1)) fhGuess(R, b); const burnt = [], choke = [], med = medCount(b); let at = null;
+  const tell = (p, L, k) => { const o = p.fhTold = p.fhTold || {}; if (R.day - (o[k] == null ? -99 : o[k]) < TICKS_PER_DAY) return; o[k] = R.day; L.push(nameOf(R, p)); if (p.v && !at) at = p.v; };
+  for (const p of b.people.slice()) { const e = p.fx, fr = fhFrail(p); if (e) delete p.fx;
+    if (any && p.v && p.v.beat === R.day && hash2(p.id, R.day, 2302) < FH.flare) { p.health -= .03; p.burnt = Math.min(1, (p.burnt || 0) + .12); tell(p, burnt, 'b'); } // a gust while they beat at the flames
+    if (e && e.h > .08) { if (fhHurt(R, b, p, Math.min(1.2, e.h) * FH.burn * (.7 + .6 * hash2(p.id, R.day, 2303)) * fr, 'burn')) continue; tell(p, burnt, 'b'); if (p.ord && p.ord.kind === 'rest') p.ord.day = R.day; }
+    if (e && e.s > .05) p.smoke = Math.min(1.6, (p.smoke || 0) + Math.min(1.2, e.s) * FH.lung * fr); else if (p.smoke) { p.smoke -= FH.clear; if (p.smoke <= 0) delete p.smoke; }
+    if (p.smoke > FH.choke) { if (fhHurt(R, b, p, .1 + .35 * (p.smoke - FH.choke), 'smoke')) continue; tell(p, choke, 's'); }
+    if (p.burnt) { const rest = p.ord && p.ord.kind === 'rest' ? 1 : 0; if (p.burnt > FH.bad) { p.health -= .02 * (p.burnt - FH.bad) * (1 - .25 * med) * (rest ? .6 : 1); if (p.health <= 0) { fhDies(R, b, p, `${nameOf(R, p)} did not survive the burns.`); continue; } } p.burnt -= .004 * (1 + .5 * med + rest); if (p.burnt <= 0) delete p.burnt; } }
+  if (burnt.length) msg(R, `The fire burnt ${burnt.join(', ')}.`, 'bad'); if (choke.length) msg(R, `The smoke is choking ${choke.join(', ')}.`, 'bad');
+  if (at && !(b.alarm && R.day - b.alarm.day < 20)) b.alarm = { day: R.day, uid: 0, x: at.x, y: at.y }; }
+// the sleepers in a building that catches fire at night. Somebody on watch wakes most of them in time
+function fhSleepers(R, b, s, m) {
+  const L = sleepersIn(b, s).slice(), quick = burnOf(m)[1] > .35 ? 1 : .5, late = b.trek || !watchers(R, b).length ? 1 : .5; let hurt = 0, dead = 0;
+  for (const p of L) { const r = hash2(p.id, R.day, 953), v = hash2(p.id, R.day, 954), worst = r < .1 * quick * late * fhFrail(p); if (r >= .3 * quick) continue; if (worst) p.smoke = Math.min(1.6, (p.smoke || 0) + .9);
+    if (fhHurt(R, b, p, worst ? (.45 + .7 * v) * fhFrail(p) : .08 + .2 * v, worst && v > .5 ? 'smoke' : 'burn')) { dead++; continue; } hurt++; lifeLog(R, p, `Ran out of ${sbName(s)} while it burned, and got hurt.`); }
+  if (dead) msg(R, 'Not everyone got out of the burning building.', 'bad'); else if (hurt) msg(R, hurt === 1 ? 'Everyone ran out. One of them was hurt by the flames.' : `Everyone ran out. ${hurt} of them were hurt by the flames.`, 'bad'); }
+// a way that keeps clear of the fire: not beside it if that can be helped, never through it
+function fhHot(R) { const m = new Uint8Array(R.N); for (const f of R.fires) if (R.burn[f.idx]) { m[f.idx] = 1; for (const j of nbrs8(R, f.idx)) m[j] = 1; } return m; }
+function fhRoute(R, from, to) { return R.burn[to] ? null : routeTiles(R, from, to, fhHot(R)) || routeTiles(R, from, to, R.burn); }
+// ---- the band on the move: round the fire if there is a way, else they stop in front of it, and back away when it comes closer
+function fhTrek(R, b) {
+  const T = b.trek; T.hold = 0; if (!R.fires.length) return false; const k = Math.min(T.path.length - 1, Math.floor(T.k)), at = T.path[k], end = T.path[T.path.length - 1]; if (k >= T.path.length - 1 || !T.path.slice(k + 1, k + 8).some(i => R.burn[i] || nbrs8(R, i).some(j => R.burn[j]))) return false;
+  const say = (w, t) => { if (T.said === w) return; T.said = w; msg(R, t, 'warn'); }, P = fhRoute(R, at, end);
+  if (P && P.length <= (T.path.length - k) * 2.5 + 10) { if (P.some((i, n) => i !== T.path[k + 1 + n])) say('round', 'Fire on the way. The band goes round it.'); T.path = T.path.slice(0, k + 1).concat(P); return false; }
+  if (!T.path.slice(k + 1, k + 3 + Math.ceil(T.v)).some(i => R.burn[i])) return false; // still a little way to go
+  say('wait', 'The fire bars the way. The band waits until it has burnt out.'); T.hold = 1; const back = Math.max(0, Math.floor(T.k - T.v)); if (nbrs8(R, at).some(j => R.burn[j]) && !R.burn[T.path[back]]) T.k = Math.max(0, T.k - T.v); return true; }
+// words for somebody's card
+const fhWord = p => p.smoke > FH.choke ? 'Choking on the smoke.' : p.burnt > FH.bad ? 'Badly burnt. Rest and care keep the wounds from getting worse.' : p.burnt > .05 ? 'Has burns that are healing.' : p.smoke > .3 ? 'Coughing from the smoke.' : '';
 // ---------------------------------------------------------------- big game and the ways of the hunt
 // Mammoths walk the cold valleys in small herds: a mountain of meat, hide, sinew and bone, but a single hunter who
 // goes near one is trampled. Only many hunters together, with a plan, bring one down. Plans are ideas: a hunter who
@@ -24639,7 +24724,7 @@ function trekStart(R, b, from, to) {
 }
 function trekTile(R, b) { const T = b.trek; return T ? T.path[Math.min(T.path.length - 1, Math.floor(T.k))] : b.camp; }
 function trekStep(R, b) {
-  const T = b.trek; if (!T) return; seenInit(R, b); T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
+  const T = b.trek; if (!T) return; seenInit(R, b); if (fhTrek(R, b)) return; T.k += T.v; reveal(R, b, trekTile(R, b), 5); if (T.k < T.path.length - 1) return;
   if (T.beyond) { T.k = T.path.length - 1; T.edge = 1; return; } // they stand at the edge of the land: landCross takes them over
   b.trek = null; b.daysHere = 0; b.landWarn = 0; b.tired = campTired(R, b, b.camp); b.tiredAt = -1; reveal(R, b, b.camp, 7);
   for (const p of b.people) if (p.area && dist(R, p.area.c, b.camp) > 12) p.area = null; // their old work area is too far now: they keep the job, around the new camp
@@ -27102,28 +27187,31 @@ function workSpot(b, p) {
 const SIT_T = .7; // seconds to sit down or get up
 const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
-  const b = R.band; if (!b || b.gone) return; actTick(dt); assignRoles(b); fbWatch(b); if (ui.speed > 0) stepShots(dt * (HURRY[ui.speed] || 0));
+  const b = R.band; if (!b || b.gone) return; actTick(dt); assignRoles(b); fbWatch(b); if (ui.speed > 0 && !ui.skip) R.fireEyes = R.day; if (ui.speed > 0) stepShots(dt * (HURRY[ui.speed] || 0));
   const moving = ui.speed > 0, rush = HURRY[ui.speed] || 0;
   if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
   const n = b.people.length;
   b.people.forEach((p, k) => {
     if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
-    const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
+    const v = p.v, seat = seatOf(p, k, n), sick = (p.health < .4 ? .55 : 1) * (p.smoke > .6 ? .75 : 1);
     const walk = WALK * rush * (.9 + hash2(p.id, 28, 1) * .2); // everybody has a pace of their own
     v.t -= dt * rush; bkTake(b, p);
     if (moving) v.mv = v.up = false; // mv: really walking this moment; up: getting to their feet first
+    if (moving && !ui.skip) fhFeel(b, p, v, dt * SPEEDS[ui.speed]); let inFire = false; // scorchui.js
     const goRaw = (gx, gy, sp) => { if (Math.hypot(gx - v.x, gy - v.y) < .05) return true; if (!(sp > 0)) return false; if (v.sitA > 0) { v.sitA -= dt * rush / SIT_T; v.up = true; return false; }
-      const [cx, cy] = b.trek || inWay(b, v.x, v.y) && inWay(b, gx, gy) ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), [tx, ty] = b.trek ? [gx, gy] : goRound(b, v, cx, cy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
-    if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
+      const [cx, cy] = b.trek || inWay(b, v.x, v.y) && inWay(b, gx, gy) ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), [tx, ty] = b.trek ? [gx, gy] : goRound(b, v, cx, cy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); if (!inFire && R.fires.length) { const n = fhTile(v.x + dx / d * m, v.y + dy / d * m); if (R.burn[n] && n !== fhTile(v.x, v.y)) { v.mv = false; return false; } } v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const run = (x, y, sp) => { inFire = true; const r = goRaw(x, y, sp); inFire = false; return r; };
+    if (b.trek) { if (moving && fhMove(b, p, v, null, run, walk, moving)) return; if (v.ff) { v.ff = 0; v.opose = null; } if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
-      const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y); if (ti === cur || typeof routeTiles !== 'function' || inWay(b, v.x, v.y) && inWay(b, tx, ty)) return goRaw(tx, ty, sp); // inside the camp the finer way of goRound serves, square by square they would turn back at every border
+      const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y), fw = fhWay(v, cur, ti); if (fw === -1) return false; if (fw != null) { goRaw(fw % S + .5, ((fw / S) | 0) + .5, sp); return false; } if (ti === cur || typeof routeTiles !== 'function' || inWay(b, v.x, v.y) && inWay(b, tx, ty)) return goRaw(tx, ty, sp); // inside the camp the finer way of goRound serves, square by square they would turn back at every border
       if (v._rt !== ti) { v._rt = ti; v._path = routeTiles(R, cur, ti); v._pk = 0; }
       const P = v._path; if (!P || !P.length) return goRaw(tx, ty, sp);
       const k = P.indexOf(cur); if (k >= v._pk) v._pk = k + 1;
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       let m = v._pk; if (inWay(b, v.x, v.y)) while (m + 1 < P.length && inWay(b, P[m + 1] % S + .5, ((P[m + 1] / S) | 0) + .5)) m++; // out of the camp in one go
       const n = P[m]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
+    if (fhMove(b, p, v, goTo, run, walk, moving)) { nlUp(b, v); return; } // too close to the flames (scorchui.js)
     if (fbPeople(b, p, v, goTo, walk, moving)) { nlUp(b, v); return; } // something burns (burnui.js)
     if (v.mt) nlUp(b, v); if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
     if (nightStep(b, p, v, k, seat, goTo, walk, moving, dt * rush)) return; // the evening and the night (nightui.js)
@@ -27239,7 +27327,7 @@ function drawPerson(g, p, t) {
   if (v.nl === 'watch' && pose !== 'walk' || v.torch && v.nl) { const X1 = fr === 'look' ? bx2 : fx2, Y1 = fr === 'look' ? by2 : fy2; // a burning branch, or a spear or staff to lean on
     if (v.torch) { const x = X1 + s * .3 * d, y = Y1 - s * .95; limb(X1 - s * .08 * d, Y1 + s * .3, x, y, Math.max(1.4, s * .11), '#6b4a2c'); v.tip = [x, y]; g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(x, y, Math.max(1.4, s * .13), 0, 7); g.fill(); if (z > 14) flame(g, x, y + z * .02, z * .16, t + p.id, {}); }
     else { limb(X1, py + s * .05, X1 + s * .06 * d, Math.min(Y1 - s * .8, py - s * 3.3), tw, '#8a5c33'); if (src.throw || src.pierce) { g.fillStyle = '#a9a59a'; g.beginPath(); g.arc(X1 + s * .06 * d, Math.min(Y1 - s * .8, py - s * 3.3), tw, 0, 7); g.fill(); } } }
-  if (tilt) g.restore(); if (!p.str && ui.speed > 0) workBits(g, p, C, pose, px, py, fx2, fy2, s, d, z);
+  if (tilt) g.restore(); if (!p.str) fhMarks(g, p, px, py, hx, hy, s, z, t); if (!p.str && ui.speed > 0) workBits(g, p, C, pose, px, py, fx2, fy2, s, d, z);
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 
@@ -27455,7 +27543,7 @@ function nlDoor(b, s) { const r = sbRadius({ parts: s.plan || s.parts }) * SB.m 
 function nlUp(b, v) { if (!v.nl) return; if (v.inn && v.door) { v.x = v.door[0]; v.y = v.door[1]; } v.nl = v.inn = v.bed = v.door = null; v.lay = 0; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'ord') { v.st = 'rest'; v.t = 1; } v._cp = null; v.torch = 0; }
 // one person in the evening and the night; false when it is day for them
 const NL_RUN = Date.now() % 1e9; // a saved game opened again: nobody goes on with half a movement of last time
-function nlFresh(v) { if (v.run === NL_RUN) return; v.run = NL_RUN; for (const k of ['hunt', 'tree', 'look', 'clip', 'clip0', 'yawn', 'wk', 'wp', 'nl', 'inn', 'bed', 'door', 'lay', 'torch', 'tip', 'sneak', 'bare', 'kill']) if (k in v) delete v[k]; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'work') { v.st = 'rest'; v.t = 0; } }
+function nlFresh(v) { if (v.run === NL_RUN) return; v.run = NL_RUN; for (const k of ['hunt', 'tree', 'look', 'clip', 'clip0', 'yawn', 'wk', 'wp', 'nl', 'inn', 'bed', 'door', 'lay', 'torch', 'tip', 'sneak', 'bare', 'kill', 'fl', 'lit', '_fw', 'late']) if (k in v) delete v[k]; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'work') { v.st = 'rest'; v.t = 0; } }
 function nightStep(b, p, v, k, seat, goTo, walk, moving, dt) {
   nlFresh(v);
   const ph = dayPhase(), o = p.role === 'order' && p.ord, late = hash2(p.id, 12, 81); if (ui.speed >= 3 || b.trek || ph < NL.eve || o && !['build', 'kiln', 'rest', 'work'].includes(o.kind)) { if (!v.nl) return false; const slept = v.nl === 'sleep'; nlUp(b, v); if (slept && !o && ui.speed < 3) { v.st = 'rest'; v.t = 2.5 + late * 4; v.yawn = ACT_T; } return false; }
@@ -29497,7 +29585,7 @@ function renderVill(force) {
 function updVill(b, p) {
   const el = $('vDo'); if (!el) return; el.textContent = doingText(b, p); $('vCarry').textContent = 'In ' + pronoun(p, 'their') + ' hands: ' + carryText(b, p);
   const mood = p.mood == null ? clamp(((b.needs || {}).m || 1) / 1.25, 0, 1) : p.mood;
-  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('') + (moodLine(p) ? `<p class="note vmood">${moodLine(p)}</p>` : '');
+  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('') + (fhWord(p) ? `<p class="note">${fhWord(p)}</p>` : '') + (moodLine(p) ? `<p class="note vmood">${moodLine(p)}</p>` : '');
 }
 // ---- the strip of faces at the bottom of the close-up
 function renderStrip() { } // the People window lists everyone; click a name there
@@ -29520,7 +29608,7 @@ const THINK_TR = { curious: ['What is that, over there?', 'I have never seen tha
 function thoughtFor(b, p) {
   const nm = q => nameOf(R, q), o = p.v && p.v.nl ? null : p.ord, r = Math.random(), tr = p.traits || [];
   if (p.v && p.v.nl === 'watch') return ['All quiet.', 'What was that sound?', 'Sleep well, all of you.', 'So many stars tonight.'][Math.floor(r * (rainHere(R) > .3 ? 3 : 4))]; 
-  if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
+  if (p.smoke > .6) return 'I cannot breathe…'; if (p.v && p.v.ff && p.v.fl) return 'Run!'; if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
   if (p.wish && r < .45) return { job: 'I want to ' + wishText(R, b, p).replace(/^wants to |^would like to |^would rather /, '') + '.', learn: 'If only ' + (personById(b, p.wish.master) ? nm(personById(b, p.wish.master)) : 'the master') + ' would teach me…', scout: 'What lies beyond those hills?', rest: 'I need to lie down…' }[p.wish.kind];
@@ -32041,13 +32129,13 @@ function fbNight(g, z, t, d) { const b = R.band; for (const s of b && b.shelters
 // ------------------------------------------------------------------ people: some run for water and back, the children keep away
 const fbNear = b => (b.shelters || []).find(s => s.burn && s.here) || null;
 function fbPeople(b, p, v, goTo, walk, moving) {
-  let at = null, r = .5, s = fbNear(b); if (s) { at = [s.x, s.y]; r = sbRadius(s) * SB.m + .16; } else if (R.fires.length) { const f = R.fires.find(f => dist(R, f.idx, b.camp) <= 1.5 && f.idx !== b.camp); if (f) at = [f.idx % R.S + .5, ((f.idx / R.S) | 0) + .5]; }
+  let at = null, r = .5, s = fbNear(b); if (s) { at = [s.x, s.y]; r = sbRadius(s) * SB.m + .16; } else if (R.fires.length) { const f = R.fires.find(f => dist(R, f.idx, b.camp) <= 1.5 && f.idx !== b.camp); if (f) { at = [f.idx % R.S + .5, ((f.idx / R.S) | 0) + .5]; r = .78; } }
   if (!at) { if (v.ff) { v.ff = 0; v.opose = null; v.carry = null; v.st = 'back'; } return false; }
-  if (p.ord && !['build', 'kiln', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true;
+  if (p.ord && !['build', 'kiln', 'go', 'rest'].includes(p.ord.kind) || Math.hypot(v.x - at[0], v.y - at[1]) > 6) return false; if (!v.ff) { v.ff = 1; v.fs = p.id % 2; v.t = 0; } v.carry = null; if (!moving) return true; const weak = p.age < 12 || p.health < .45 || p.smoke > .6;
   const a = hash2(p.id, 63, 1) * 6.283, ring = q => [at[0] + Math.cos(a) * q, at[1] + Math.sin(a) * q], look = () => { const sx = (at[0] - at[1]) - (v.x - v.y); if (Math.abs(sx) > .02) v.dir = sx > 0 ? 1 : -1; }, dry = q => R.type[clamp(q[1] | 0, 0, R.S - 1) * R.S + clamp(q[0] | 0, 0, R.S - 1)] === 0;
-  if (p.age < 12) { const q = ring(1.5 + .4 * hash2(p.id, 64, 1)), h = [b.camp % R.S + .3, ((b.camp / R.S) | 0) + .3]; if (goTo(...(dry(q) ? q : h), walk * 1.9)) { v.opose = 'stand'; look(); } else v.opose = 'walk'; return true; }
+  if (weak) { const q = ring(1.5 + .4 * hash2(p.id, 64, 1)), h = [b.camp % R.S + .3, ((b.camp / R.S) | 0) + .3]; if (goTo(...(dry(q) ? q : h), walk * 1.9)) { v.opose = 'stand'; look(); } else v.opose = 'walk'; return true; }
   if (!FBV.w || FBV.w.c !== b.camp) { const w = waterNear(R, b.camp, 3); FBV.w = { c: b.camp, w: w >= 0 ? w : -1 }; } const w = FBV.w.w, src = w >= 0 ? [w % R.S + .5 + (at[0] - w % R.S - .5) * .45, ((w / R.S) | 0) + .5 + (at[1] - ((w / R.S) | 0) - .5) * .45] : ring(r + .5);
-  const to = v.fs ? src : ring(r); if (goTo(...(dry(to) ? to : ring(r + .2)), walk * 1.9)) { if (v.ft == null) v.ft = 1.1; v.ft -= .016 * (HURRY[ui.speed] || 1); v.opose = v.fs ? 'bend' : 'heave'; look(); if (v.ft <= 0) { v.ft = null; v.fs = v.fs ? 0 : 1; } } else v.opose = 'walk'; return true; }
+  const to = v.fs ? src : ring(r); if (goTo(...(dry(to) ? to : ring(r + .2)), walk * 1.9)) { if (v.ft == null) v.ft = 1.1; v.ft -= .016 * (HURRY[ui.speed] || 1); v.opose = v.fs ? 'bend' : 'heave'; if (!v.fs) v.beat = R.day; look(); if (v.ft <= 0) { v.ft = null; v.fs = v.fs ? 0 : 1; } } else v.opose = 'walk'; return true; }
 // something caught fire: time slows down, so there is time to see it
 function fbWatch(b) { const A = b.alarm; if (!A || FBV.last === A.uid + ':' + (A.t0 || (A.t0 = A.day)) || R.day - A.t0 > 3) return; FBV.last = A.uid + ':' + A.t0; ui.skip = false; for (const p of b.people) p.thought = null; if (ui.speed > 1) setSpeed(1); const s = sbById(b, A.uid); if (R.msgs[0]) toast((R.msgs.find(m => m.k === 'bad') || R.msgs[0]).t); if (s && (cam.z < 30 || !onScreen(s.x, s.y))) { ui.dirty = true; centerOn(s.tile); } }
 function onScreen(x, y) { const [px, py] = footAt(x, y), r = map.getBoundingClientRect(); return px > 0 && py > 0 && px < r.width && py < r.height; }
@@ -32074,6 +32162,34 @@ function fbHtml(b, s) { if (s.burn) return `<p class="fbn sure">${s.here ? 'It i
   return `<h3>The fire inside</h3>${W ? `<p class="fbn ${W.st}">${esc(fbSay(b, W))}</p>` : ''}${(s.soak || 0) > .4 && W && W.st !== 'safe' ? '<p class="note">The covers are wet now, so they catch less easily.</p>' : ''}<div class="acts"><button id="fbCold">${cold ? 'Keep the fire in here again' : 'Keep no fire in here'}</button></div>`; }
 function fbWire(b, s, again) { const x = $('fbCold'); if (x) x.onclick = () => { const cold = fbHearths(s).some(x => !x.cold); fbCold(R, b, s, cold); for (const d of shDesigns(b)) if (d.ext === s.uid) for (const q of d.fits || []) { const f = s.fits.find(x => x.f === q.f && x.x === q.x && x.y === q.y); if (f) { if (f.cold) q.cold = 1; else delete q.cold; } } toast(cold ? 'They keep the fire outside from now on.' : b.fire.lit ? 'The fire burns inside again.' : 'They will keep the fire in here, once there is one.'); again(); }; }
 if (window.__game) Object.assign(window.__game, { fbRisk, fbJudge, fbStep, fbIgnite, fbSay, fbLit, fbCold, fbTry, wfStep, wfLight, wfFuel, wfDry, wfBand, wfStones, wfRing, FITS }); // for tests
+// ---------------------------------------------------------------- people and fire on the map (rules in scorch.js)
+// Nobody walks into flames of their own will: they go round, or wait. Whoever is caught runs for clean ground, and when the camp itself
+// burns everybody gathers at a safe distance. What they feel on the way is measured here, every moment, where they really are.
+function fhFeel(b, p, v, ticks) { if (!fhBurning(R, b)) return; if (v.inn === 'cave') return; const q = fhAt(R, b, v.x, v.y); if (q.h > .05 || q.s > .03) { const e = p.fx = p.fx || { h: 0, s: 0 }; e.h += q.h * ticks; e.s += q.s * ticks; } if (q.h > .5) v.lit = ACT_T; }
+const fhTile = (x, y) => clamp(Math.floor(y), 0, R.S - 1) * R.S + clamp(Math.floor(x), 0, R.S - 1);
+const fhBeside = i => nbrs8(R, i).some(j => R.burn[j]);
+// the nearest ground without fire on it or beside it, as a path of tiles; flames in between count as a long way
+function fhEscape(from, far) {
+  const S = R.S, D = new Map([[from, 0]]), B = new Map(), Q = [[from]]; let ok2 = -1;
+  for (let c = 0; c < Q.length && c < 90; c++) for (const i of Q[c] || []) { if (D.get(i) !== c) continue; if (!R.burn[i] && i !== from) { if (ok2 < 0) ok2 = i; if (!fhBeside(i) && !(far && nbrs8(R, i).some(fhBeside))) { ok2 = i; c = 99; break; } }
+    const x = i % S, y = (i / S) | 0; for (const j of nbrs8(R, i)) { const u = j % S, w = (j / S) | 0; if (!passable(R, j) || !stepOk(R, i, j) || u !== x && w !== y && (!passable(R, y * S + u) || !passable(R, w * S + x))) continue; const d = c + (R.burn[j] ? 7 : 1) + (u !== x && w !== y ? 1 : 0); if (!(D.get(j) <= d)) { D.set(j, d); B.set(j, i); (Q[d] = Q[d] || []).push(j); } } }
+  if (ok2 < 0) return null; const P = []; for (let i = ok2; i !== from; i = B.get(i)) P.push(i); return P.reverse(); }
+// where everybody gathers while the camp burns, or is about to
+function fhRefuge(b) { const c = ui._fhr; if (c && c.day === R.day && c.camp === b.camp) return c.i; const near = R.fires.filter(f => dist(R, f.idx, b.camp) <= 1.5).length, bad = R.burn[b.camp] || near > 3; let i = -1; if (bad) { const old = c && c.camp === b.camp ? c.i : -1; if (old >= 0 && !R.burn[old] && !fhBeside(old)) i = old; else { const P = fhEscape(b.camp, true); if (P) i = P[P.length - 1]; } } ui._fhr = { day: R.day, camp: b.camp, i }; return i; }
+// one person; true when the fire decides what they do now
+function fhMove(b, p, v, goTo, run, walk, moving) {
+  if (!fhBurning(R, b)) { v.fl = null; return false; } if (!moving) return !!v.fl; const cur = fhTile(v.x, v.y), q = fhAt(R, b, v.x, v.y), house = (b.shelters || []).find(s => s.burn && Math.hypot(v.x - s.x, v.y - s.y) < sbRadius(s) * SB.m);
+  if (q.h > .1 || house || v.fl) { // in it, or too close: run
+    if (!v.ff) p.thought = null; v.ff = 1; v.carry = null; v.late = 1; v.opose = 'run'; if (house && !R.burn[cur]) { const a = Math.atan2(v.y - house.y, v.x - house.x) || p.id, r = sbRadius(house) * SB.m + .3; run(house.x + Math.cos(a) * r, house.y + Math.sin(a) * r, walk * 2.1); return true; }
+    if (!v.fl || v.fl.day !== R.day) { const P = fhEscape(cur, false); v.fl = P ? { day: R.day, P, k: 0 } : null; } const F = v.fl; if (!F) { v.opose = 'stand'; return true; } const i = F.P[F.k], c = i == null || run(i % R.S + .5 + (hash2(p.id, i, 2304) - .5) * .4, ((i / R.S) | 0) + .5 + (hash2(p.id, i, 2305) - .5) * .4, walk * 2.1); if (c && ++F.k >= F.P.length) v.fl = null; return true; }
+  if (b.trek) return false; const i = fhRefuge(b); if (i < 0 || Math.hypot(v.x - b.camp % R.S, v.y - ((b.camp / R.S) | 0)) > 7) return false;
+  v.ff = 1; v.carry = null; if (goTo(i % R.S + .5 + (hash2(p.id, 1, 2306) - .5) * .9, ((i / R.S) | 0) + .5 + (hash2(p.id, 2, 2306) - .5) * .9, walk * 1.9)) { v.opose = 'stand'; const sx = b.camp % R.S - ((b.camp / R.S) | 0) - (v.x - v.y); if (Math.abs(sx) > .02) v.dir = sx > 0 ? 1 : -1; } else v.opose = 'run'; return true; }
+// the next tile on a way round the fire; -1: there is no way, they wait; null: nothing burns on their way
+function fhWay(v, cur, to) { if (!R.fires.length || cur === to) return null; const K = v._fw; if (!K || K.day !== R.day || K.to !== to) { const P = routeTiles(R, cur, to), hit = P && P.some(i => R.burn[i]); v._fw = { day: R.day, to, P: !hit ? 0 : fhRoute(R, cur, to), k: 0 }; } const W = v._fw; if (W.P === 0) return null; if (!W.P) return -1; const n = W.P.indexOf(cur); if (n >= W.k) W.k = n + 1; return W.k < W.P.length ? W.P[W.k] : null; }
+// flames on somebody who was just in them, and the cough of who breathed smoke
+function fhMarks(g, p, px, py, hx, hy, s, z, t) { const v = p.v; if (v.lit && ACT_T - v.lit < 1.3 && ACT_T >= v.lit) { const k = 1 - (ACT_T - v.lit) / 1.6; flame(g, px - s * .25, py - s * .9, s * 1.5 * k, t * 1.1 + p.id); flame(g, px + s * .25, py - s * 1.5, s * 1.2 * k, t + p.id + 3); }
+  if (p.smoke > .3 && z > 22) for (let n = 0; n < 3; n++) { const u = (ACT_T * .7 + n / 3 + p.id * .37) % 1; g.fillStyle = `rgba(150,146,140,${(.5 * (1 - u)).toFixed(2)})`; g.beginPath(); g.arc(hx + (v.dir || 1) * s * (.3 + u * .6), hy - u * s * .7, s * (.1 + u * .22), 0, 7); g.fill(); } }
+if (window.__game) Object.assign(window.__game, { fhAt, fhStep, fhHurt, fhEscape, fhMove, fhWay });
 // ---------------------------------------------------------------- building on the map: choosing the spot, the builders, the leaks
 // The player picks the ground with a see-through shelter under the pointer, sees who carries what, can change the
 // builders at any time, and clicks an open side to have just that side mended. The rules are in build.js.
@@ -32394,9 +32510,10 @@ function drawRoam(g, z, t) {
 }
 // the walkers in a long line along the route, the oldest who knows the way in front
 function trekWalk(b, p, k, dt, goRaw) {
-  const T = b.trek; trekLoads(b); if (T.rank) k = T.rank[p.id] == null ? k : T.rank[p.id]; const S = R.S, f = clamp(T.k + (ui.acc % 1) * T.v - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i; { const wx = (c % S - a % S) - (((c / S) | 0) - ((a / S) | 0)), wy = ((c % S - a % S) + (((c / S) | 0) - ((a / S) | 0))) * .5, l = Math.hypot(wx, wy); if (l) { p.v.wx = wx / l; p.v.wy = wy / l; } }
+  const T = b.trek; trekLoads(b); if (T.rank) k = T.rank[p.id] == null ? k : T.rank[p.id]; const S = R.S, f = clamp(T.k + (T.hold ? 0 : (ui.acc % 1) * T.v) - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i; { const wx = (c % S - a % S) - (((c / S) | 0) - ((a / S) | 0)), wy = ((c % S - a % S) + (((c / S) | 0) - ((a / S) | 0))) * .5, l = Math.hypot(wx, wy); if (l) { p.v.wx = wx / l; p.v.wy = wy / l; } }
   const tx = (a % S) * (1 - u) + (c % S) * u + .5 + (hash2(p.id, 71, 1) - .5) * .2, ty = ((a / S) | 0) * (1 - u) + ((c / S) | 0) * u + .5 + (hash2(p.id, 72, 1) - .5) * .2;
-  p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
+  p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; const v = p.v, d = Math.hypot(tx - v.x, ty - v.y), w = fhWay(v, fhTile(v.x, v.y), fhTile(tx, ty)); if (d < .4) v.late = 0; const sp = Math.max(.4, v.late ? Math.min(d * 2.5, 1.1 * HURRY[ui.speed]) : d * 2.5); // who had to run from a fire catches up on foot
+  if (w === -1) return; if (w != null) goRaw(w % S + .5, ((w / S) | 0) + .5, sp); else goRaw(tx, ty, sp);
 }
 // what each walker has on their back: worked out once, when they set off
 function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads = {}; T.rank = {}; let n = 0; const W = packPlan(R, b).W, put = p => { if (p && T.rank[p.id] == null) { T.rank[p.id] = n; const c = W.find(q => q.p === p); n += c && c.way === 'travois' && T.loads[p.id] ? 3.4 : 1; } }; // a dragged frame needs room behind it
@@ -33550,7 +33667,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopI
 const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
-const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_roSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', '_bt', '_btk', 'img']);
+const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_roSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_fw', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', '_bt', '_btk', 'img']);
 // a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
 function sgCopy(o, seen = new Map()) {
   if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;
