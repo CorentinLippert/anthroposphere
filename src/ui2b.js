@@ -609,7 +609,7 @@ function itemName(k) {
   if (k === 'made') return 'Things your people made';
   if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
   if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
-  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k;
+  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || ((R.band.tqPcs || {})[k] ? tqProdName(R.band.tqPcs[k]) : k);
 }
 function refreshPanels(force) {
   if (!R) return;
