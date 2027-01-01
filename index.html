@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'd21d76400928';
+const BUILD = '12588a04c97b';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -1775,6 +1775,7 @@ const I18N = {"fr":{
 "It flops about. A heavy stone across a wooden handle might be more interesting.": "Ça ballotte. Une lourde pierre en travers d'un manche en bois serait peut-être plus intéressante.",
 "It flutters or falls short. Something heavier and compact would fly.": "Ça voltige ou tombe trop court. Quelque chose de plus lourd et compact volerait.",
 "It has fibres, but they tear easily.": "Il y a des fibres, mais elles se déchirent facilement.",
+"It has long threads that are hard to tear, but they cling to the stem.": "Il y a de longs fils difficiles à déchirer, mais ils collent à la tige.",
 "It has no edge. Maybe a stone could be broken to give one.": "Ça n'a pas de tranchant. On pourrait peut-être casser une pierre pour en obtenir un.",
 "It has no hardness at all.": "Ça n'a aucune dureté.",
 "It has no point to go in.": "Ça n'a pas de pointe pour entrer.",
@@ -9152,6 +9153,7 @@ const I18N = {"fr":{
 "It flops about. A heavy stone across a wooden handle might be more interesting.": "Het flappert alle kanten op. Een zware steen dwars op een houten steel is misschien interessanter.",
 "It flutters or falls short. Something heavier and compact would fly.": "Het fladdert of valt te kort. Iets zwaarders en compacters zou vliegen.",
 "It has fibres, but they tear easily.": "Het heeft vezels, maar die scheuren makkelijk.",
+"It has long threads that are hard to tear, but they cling to the stem.": "Het heeft lange draden die moeilijk scheuren, maar ze zitten vast aan de stengel.",
 "It has no edge. Maybe a stone could be broken to give one.": "Het heeft geen snede. Misschien kun je een steen breken om er een te krijgen.",
 "It has no hardness at all.": "Het heeft helemaal geen hardheid.",
 "It has no point to go in.": "Het heeft geen punt om in te dringen.",
@@ -19259,7 +19261,7 @@ const SAMPLE = {
 };
 // Plant fibres: which grow in a valley depends on its climate (mean temperature t and wetness w ranges).
 // ret: the stems must rot in water for a long while (retting) before the fibre comes free; then they are beaten.
-// Without that, they give only a weak, stiff strand. Leaves like yucca are beaten or scraped, no soaking needed.
+// Without that, the bark peeled off in strips makes a rougher cord, which still holds well. Leaves like yucca are beaten or scraped, no soaking needed.
 const FIBRE_PLANTS = {
   nettle: { name: 'Nettle stems', look: 'a bundle of tall stinging stems', saw: 'They sting, but the skin of the stem is stringy and hard to tear.', src: 'wet', t: [1, 20], w: [.35, 1.3], fibre: .8, tough: .7, ret: 1, col: '#6f8a48' },
   hemp: { name: 'Wild hemp stems', look: 'tall stems with hand-shaped leaves', saw: 'The stems are hollow and their skin pulls off in long threads.', src: 'open', t: [6, 28], w: [.2, 1.1], fibre: .9, tough: .85, ret: 1, col: '#8aa050' },
@@ -19272,7 +19274,7 @@ const FIBRE_PLANTS = {
   cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
 };
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];
-  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
+  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, strips: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
   GATHER[k] = { rate: 6, src: F.src, need: F.need || null, slow: F.need ? .4 : 0, clim: { t: F.t, w: F.w } };
   SAMPLE[k] = { look: F.look, saw: F.saw, hint: F.ret ? 'Left a long time in water, the stems might give up their threads.' : 'Twisted together, the strands could make a cord.' }; }
 // does it grow in this valley at all
@@ -20271,7 +20273,7 @@ function aspectsOf(b, k) { // what the band notices by looking, weighing, bendin
   if (p.point) o.push('It ends in a point.');
   if ((p.len || 0) >= 1.3) o.push('It is long, longer than an arm.');
   if ((p.flex || 0) >= .5) o.push('It bends and springs back.'); else if ((p.flex || 0) >= .25) o.push('It bends a little before it would break.');
-  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
+  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if (p.strips) o.push('It has long threads that are hard to tear, but they cling to the stem.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
   if ((p.cover || 0) >= .5) o.push('It is wide enough to wrap around a body.');
   if ((p.contain || 0) >= .4) o.push('It is hollow: things could sit inside it.');
   if ((p.tinder || 0) >= .5) o.push('It is very dry and would catch a spark.');
@@ -22050,22 +22052,27 @@ const TQ_MAT = {
   cord: { hard: 0, tough: .6, soft: 1, fibre: 1, absorb: .5, tinder: .3 }, mat: { hard: 0, tough: .5, soft: 1, sheet: 1, absorb: .5, tinder: .3 }, basket: { hard: 1, tough: .5, absorb: .3, tinder: .2 },
   net: { hard: 0, tough: .6, soft: 1, sheet: 1 }, tool: { hard: 3, tough: .6 },
 };
-// plant fibres: soft strands; the ones that need retting give a poor strand until soaked a long time, then beaten
+// plant fibres: soft strands; the bark of hemp, nettle, flax and lime peels off in long strips that hold well as they are; soaked a long time, then beaten, it gives the best threads of all
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k]; TQ_MAT[k] = { hard: 1, tough: F.tough, soft: 1, fibre: F.fibre, ret: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .35, fuel: .15, absorb: .6, plant: 1 }; }
 const TQ_HEAPS = ['pebble', 'flint', 'stick', 'pole', 'grass', 'bark', 'birchbark', 'reed', 'sinew', 'hide', 'clay', 'resin', 'bone', 'feather', 'charcoal'].concat(Object.keys(FIBRE_PLANTS));
+const tqGoodFibre = k => ((TQ_MAT[k] || {}).fibre || 0) >= .5; // hemp, nettle, lime bast, yucca, sinew...: a cord of these is never called weak, only grass, reed and the like
 // how good a strand is for cord, from what it is and what was done to it
 function tqFibre(p) { const M = TQ_MAT[p.mat] || {}; if (p.mat === 'cord') return Math.max(.2, p.strength || .4);
-  let f = M.fibre || 0; if (M.plant) f *= M.ret ? (p.retted ? (p.beaten ? 1 : .6) : p.beaten ? .35 : .25) : p.beaten ? 1 : .6;
+  let f = M.fibre || 0; if (M.plant) f *= M.ret ? (p.retted ? (p.beaten ? 1 : .8) : p.beaten ? .7 : .6) : p.beaten ? 1 : .6;
   if (p.wet > .3 && (p.mat === 'bark' || p.mat === 'sinew' || p.mat === 'hide' || p.mat === 'linden')) f *= 1.25; if (p.mat === 'grass' && p.powder) f *= .5; return f; }
 // stems and leaves beaten with a stone: the woody part breaks and the threads come free
 function tqBeat(r, q, f, cp) { const M = TQ_MAT[q.mat] || {}; if (!M.plant) return false; q.beaten = 1; r.res = r.res || 'beat'; r.ev.push({ f, k: 'shave', on: q.id, x: cp ? cp[0] : null, y: cp ? cp[1] : null }); return true; }
 const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
-function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
+function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.fibreRule) tqFibreRule(b); if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
   if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; }
   // from before water ran away and raw pots broke: methods in daily use go on as they were (oldWater), and whoever has fired clay knows that fire (hotFire)
   if (!b.waterRule) { b.waterRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldWater = 1; if (!b.hotFire && ((b.know && b.know.ops && b.know.ops.fireClay) || Object.values(b.designs || {}).some(d => d.piece && d.piece.fired))) b.hotFire = 1; }
   if (!b.axeRule2) { b.axeRule2 = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldAxe = 1; for (const d of Object.values(b.designs || {})) if (d.piece && tqAxed(d.piece)) for (const q of d.piece.parts) if (tqAxe(q)) q.ax = 1; } } // oldAxe: in daily use from before it mattered which way the head lies // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
+// from before the bark of hemp and its like made a proper cord without soaking: the weak cords the band has become proper ones
+function tqFibreRule(b) { b.fibreRule = 1; for (const k in b.designs || {}) { const d = b.designs[k], p = d.piece, s = d.design && d.design.parts && d.design.parts[0] && d.design.parts[0].src; if (d.tq == null || d.name !== 'Weak cord' || !tqGoodFibre(s)) continue;
+    const up = TQ_MAT[s].ret ? 2.4 : 1, v = x => Math.min(1, (x || .1) * up); d.name = 'Cord'; if (d.props) { d.props.cordS = v(d.props.cordS); d.props.dur = Math.max(d.props.dur || 0, d.props.cordS); if (d.props.caps && d.props.caps.bind) d.props.caps.bind = Math.round(Math.min(70, d.props.caps.bind * up)); }
+    if (p) { p.strength = v(p.strength); p.good = 1; } const t = (b.techs || []).find(t => t.id === d.tq); if (t && t.name === 'make weak cords') TQ_NAMES['tq:' + t.id] = t.name = 'make cords'; } }
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : f === 'willow' ? 'bitter' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
@@ -22279,7 +22286,7 @@ const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => t
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
-function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 || !b.waterRule)) tqInit(b); if (b && !b.hotFire && b.kilns && b.kilns.length && kilnBest(b) >= 600) b.hotFire = 1;
+function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 || !b.waterRule || !b.fibreRule)) tqInit(b); if (b && !b.hotFire && b.kilns && b.kilns.length && kilnBest(b) >= 600) b.hotFire = 1;
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
@@ -22510,7 +22517,7 @@ function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 ||
         const strength = cords ? clamp(strands.reduce((a, C) => a + (C.p.strength || .3), 0) / strands.length * (1 + .35 * (strands.length - 1)) * tw, .05, 1)
           : clamp(strands.reduce((a, C) => a + tqFibre(C.p), 0) / strands.length * (.35 + .3 * Math.min(3, thick)) * tw, .05, 1);
         const [cx, cy] = centre(strands); for (const C of strands) goneB(C, f);
-        born1({ src: 'cord', mat: 'cord', refs: [].concat(...strands.map(C => tqRefs(C.p))), mass: strands.reduce((a, C) => a + C.p.mass, 0) * .9, len: +(span / 145 + .05).toFixed(2), px: Math.round(span * .92), strength, n: strands.length, ply: cords ? strands.length : 1, shape: 'whole', scars: [] }, cx, cy, Math.atan2(uy, ux) % Math.PI, f + 2);
+        born1({ src: 'cord', mat: 'cord', refs: [].concat(...strands.map(C => tqRefs(C.p))), mass: strands.reduce((a, C) => a + C.p.mass, 0) * .9, len: +(span / 145 + .05).toFixed(2), px: Math.round(span * .92), strength, n: strands.length, ply: cords ? strands.length : 1, ...(strands.every(C => C.p.mat === 'cord' ? C.p.good : tqGoodFibre(C.p.mat)) ? { good: 1 } : {}), shape: 'whole', scars: [] }, cx, cy, Math.atan2(uy, ux) % Math.PI, f + 2);
         r.res = 'cord'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'weave') { // over and under, back and forth through several strands: a sheet; with cords a net; round a stick frame a basket
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.soft || M.weave) && (M.fibre || M.weave) && hitsStroke(polyOf(C), pts); }), rev = tqReversals(pts);
@@ -22721,7 +22728,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   return out; }
 const tqTight = p => (p.tar || 0) >= .5; // enough tar on it to keep water out
 function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 'fat') return 'Bone fat'; if (tqTight(p)) return p.mat === 'hide' ? 'Tarred hide' : p.mat === 'mat' ? 'Tarred mat' : 'Tarred basket'; if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
-  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
+  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 || p.good ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
   if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes' || p.kind === 'bag') return gmName(p);
   if (p.kind) return { travois: 'Dragged frame', fishtrap: 'Fish trap', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', plumes: p.n > 2 ? 'Feather headdress' : 'Feather pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
@@ -34020,10 +34027,10 @@ async function sgLoad(key) {
   try {
     const r = D.R; bonesOld(r); const G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD, had0 = G.base.R.slice();
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
-      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
+      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); if (!r.band.fibreRule) had.add('band.fibreRule'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
     if (newer) for (const k in D.planet.lands || {}) { const L = D.planet.lands[k]; if (L.left && !L.left.had) L.left.had = [...had0]; }
-    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); wkOld(r, r.band);
+    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); if (!r.band.fibreRule) tqFibreRule(r.band); wkOld(r, r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;
   } catch (e) { console.error(e); planet = was; R = null; GAME = null; toastIntro('This game could not be opened.'); return false; }
