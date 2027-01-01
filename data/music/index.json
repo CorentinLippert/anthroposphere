@@ -1,0 +1,34 @@
+{
+ "songs-claps": {
+  "need": "sticks",
+  "from": "freesound.org/s/417882 (urbanson4, women and men singing and clapping, El-Obeid, Sudan)"
+ },
+ "songs-women": {
+  "need": "sticks",
+  "from": "freesound.org/s/704863 (geoffvt, women singing, Dumazulu village, South Africa)"
+ },
+ "songs-warriors": {
+  "need": "sticks",
+  "from": "freesound.org/s/704915 (geoffvt, warriors singing, Dumazulu village, South Africa)"
+ },
+ "drums-circle": {
+  "need": "drum",
+  "from": "freesound.org/s/198491 (peridactyloptrix, drummers of Drum Africa, London)"
+ },
+ "drums-fast": {
+  "need": "drum",
+  "from": "freesound.org/s/198491 (peridactyloptrix, drummers of Drum Africa, London)"
+ },
+ "drums-assam": {
+  "need": "drum",
+  "from": "freesound.org/s/34866 (grololo, drums of an Assamese people, Miao, Arunachal Pradesh)"
+ },
+ "flute-slow": {
+  "need": "flute",
+  "from": "freesound.org/s/276977 (Petrucio, after SpawnofSirius, Native American flute)"
+ },
+ "flute-low": {
+  "need": "flute",
+  "from": "freesound.org/s/265867 (Wood_Flutes, low bamboo flute)"
+ }
+}

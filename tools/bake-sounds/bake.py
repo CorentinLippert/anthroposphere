@@ -2,7 +2,6 @@
 # with where every one comes from and the note it sounds. build.py packs them into ../sounds.js. Needs ffmpeg and numpy.
 #   python3 tools/bake-sounds/bake.py <folder of sources>
 # <folder>/vcsl   git clone of github.com/sgossner/VCSL (Creative Commons 0)
-# <folder>/voice  git clone of github.com/vocobox/human-voice-dataset (MIT, (c) 2014 vocobox)
 # <folder>/field  recordings from freesound.org, named <number>.mp3 (all Creative Commons 0), listed in FIELD below
 import json, os, subprocess, sys
 import numpy as np
@@ -10,11 +9,6 @@ SR = 44100; src = sys.argv[1]; out = os.path.join(os.path.dirname(os.path.abspat
 def load(f, af=None):
     r = subprocess.run(['ffmpeg', '-v', 'error', '-i', f] + (['-af', af] if af else []) + ['-ac', '1', '-ar', str(SR), '-f', 'f32le', '-'], capture_output=True, check=True)
     return np.frombuffer(r.stdout, np.float32).copy()
-def pitch(x):
-    s = x[int(len(x) * .35):][:8192]; s = s - s.mean(); a = np.fft.irfft(abs(np.fft.rfft(s * np.hanning(len(s)), 32768)) ** 2); lo, hi = SR // 1300, SR // 60; k = lo + int(np.argmax(a[lo:hi]))
-    for j in range(lo, hi):
-        if a[j] > .9 * a[k] and a[j] > a[j - 1] and a[j] >= a[j + 1]: k = j; break
-    d = (a[k - 1] - a[k + 1]) / (2 * (a[k - 1] - 2 * a[k] + a[k + 1])); return 12 * np.log2(SR / (k + d) / 440) + 69
 def trim(x, length, fade, lead=.004):
     i = int(np.argmax(abs(x) > .05 * abs(x).max())); x = x[max(0, i - int(lead * SR)):][:int(length * SR)].copy(); n = min(len(x), int(fade * SR)); x[-n:] *= np.cos(np.linspace(0, np.pi / 2, n)) ** 2; return x
 index = {}
@@ -26,22 +20,7 @@ def vc(name, f, length, fade=.1, **k): save(name, trim(load(os.path.join(V, f)),
 # two sticks: struck wood, not the concert claves' ring
 for n, f in enumerate(['Claves/Claves1_Hit_v1_rr1_Mid', 'Claves/Claves1_Hit_v2_rr1_Mid', 'Claves/Claves2_Hit_v2_rr1_Mid', 'Claves/Claves2_Hit_v3_rr1_Mid']): vc(f'stick{n}', ST + f + '.wav', .22, .15)
 for n in range(1, 5): vc(f'clap{n - 1}', ST + f'Claps/Clap_rr{n}.wav', .4, .2)
-for n, f in enumerate(['HDrumL_Hit_v2_rr1', 'HDrumL_Hit_v3_rr1', 'HDrumL_HitMuted_v2_rr1', 'HDrumL_HitMuted_v3_rr2']): vc(f'drum{n}', FD + f + '_Sum.wav', 1.8 if n < 2 else .8, .6 if n < 2 else .3)
-for n, f in enumerate(['HDrumS_Hit_v2_rr1', 'HDrumS_Hit_v3_rr1', 'HDrumS_HitMuted_v2_rr1', 'HDrumS_Hand_v1_rr1']): vc(f'tap{n}', FD + f + '_Sum.wav', 1.1 if n < 2 else .6, .5 if n < 2 else .3)
-# the flute: a wooden one, long notes
-for n in ['E3', 'G3', 'A3', 'C4', 'D4', 'E4', 'G4', 'A4']:
-    f = f'Aerophones/Edge-blown Aerophones/Baroque Tenor Recorder/SusVib/TenRecorder_SusVib_{n}_rr1_Main.wav'
-    if os.path.exists(os.path.join(V, f)): x = load(os.path.join(V, f)); save('flute' + n, trim(x, 2.6, .5), 'VCSL: ' + f, note=pitch(x))
-# voices: one singer, several takes of every vowel. Women: the same vowels sung higher by a smaller throat
-M = 'data/voices/martin/voyels/exports/mono/'
-for v, takes in {'a': ['', '-4'], 'e': ['-2', '-4'], 'o': ['', '-3'], 'ou': ['-2', '-4']}.items():
-    for n, t in enumerate(takes):
-        f = f'{M}_-{v}-c3{t}.wav'; p = os.path.join(src, 'voice', f); o = 'vocobox/human-voice-dataset: ' + f
-        x = load(p); save(f'man_{v}{n}', trim(x, 1.15, .22, .01), o, note=pitch(x))
-        up = lambda half, throat=1: load(p, f'rubberband=pitch={2 ** (half / 12)}:formant=preserved:pitchq=quality,asetrate={int(SR * throat)},aresample={SR}')
-        x = up(8, 1.17); save(f'woman_{v}{n}', trim(x, 1.1, .2, .01), o + ' (raised)', note=pitch(x))
-        if n: continue # high notes, so that no voice has to be sped up much
-        x = up(5); save(f'man_{v}h', trim(x, 1.15, .22, .01), o + ' (raised)', note=pitch(x)); x = up(13, 1.17); save(f'woman_{v}h', trim(x, 1.1, .2, .01), o + ' (raised)', note=pitch(x))
+for n, f in enumerate(['HDrumL_Hit_v2_rr1', 'HDrumL_Hit_v3_rr1']): vc(f'drum{n}', FD + f + '_Sum.wav', 1.8, .6) # to call the council
 # wolves, fire, water: freesound.org, Creative Commons 0. number: who recorded it
 FIELD = {500646: 'betchkal, a lone wolf at Cooper Creek, Wrangell-St. Elias National Park', 519592: 'Nivatius, wolves of Yellowstone, National Park Service sound library', 472401: 'growling wolf, "21_Lobo_gruñendo"', 414767: 'samarobryn, fire crackling in a fireplace', 730299: 'HECKFRICKER, a stream close by, Vancouver Island', 819935: 'gentle rain on hogweed, Keighley'}
 def field(n, a, b, af): return load(os.path.join(src, 'field', f'{n}.mp3'), af)[int(a * SR):int(b * SR)]
@@ -54,5 +33,20 @@ H = 'highpass=f=200,lowpass=f=4000,afftdn=nr=15:nf=-45'
 once('howl0', 500646, 1.5, 11, H, kbps=48); once('howl1', 500646, 11.3, 21, H, kbps=48); once('howl2', 500646, 40.2, 50, H, kbps=48); once('howlpack', 519592, 19, 34.5, 'highpass=f=200,lowpass=f=5000', .6, 2, kbps=48)
 once('growl0', 472401, .1, 3, 'highpass=f=50', .05, .8); once('growl1', 472401, 6, 8.6, 'highpass=f=50', .15, .8)
 loop('fire', 414767, 20, 13, 'highpass=f=250,afftdn=nr=24:nf=-35', kbps=56); loop('river', 730299, 8, 12, 'highpass=f=120,lowpass=f=3200', kbps=56); loop('rain', 819935, 6, 11, 'highpass=f=200,lowpass=f=6500,afftdn=nr=14:nf=-50', kbps=56)
+# ---- the music: real performances by real people, one file each in data/music, opened only when it is played (music.js)
+MUSIC = { # name: number, from, to, what must be invented, filters, who and where
+  'songs-claps': (417882, 38, 88, 'sticks', 'highpass=f=110,afftdn=nr=10:nf=-35', 'urbanson4, women and men singing and clapping, El-Obeid, Sudan'),
+  'songs-women': (704863, 0, 46.5, 'sticks', 'highpass=f=90', 'geoffvt, women singing, Dumazulu village, South Africa'),
+  'songs-warriors': (704915, 0, 41.5, 'sticks', 'highpass=f=70', 'geoffvt, warriors singing, Dumazulu village, South Africa'),
+  'drums-circle': (198491, 12, 62, 'drum', 'highpass=f=35', 'peridactyloptrix, drummers of Drum Africa, London'),
+  'drums-fast': (198491, 120, 168, 'drum', 'highpass=f=35', 'peridactyloptrix, drummers of Drum Africa, London'),
+  'drums-assam': (34866, 0, 34.8, 'drum', 'highpass=f=45', 'grololo, drums of an Assamese people, Miao, Arunachal Pradesh'),
+  'flute-slow': (276977, 0, 53, 'flute', 'highpass=f=100', 'Petrucio, after SpawnofSirius, Native American flute'),
+  'flute-low': (265867, 0, 30.9, 'flute', 'highpass=f=80', 'Wood_Flutes, low bamboo flute')}
+mout = os.path.join(out, '..', 'music'); songs = {}
+for name, (n, a, b, need, af, who) in MUSIC.items():
+    L = b - a; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-ss', str(a), '-t', str(L), '-i', os.path.join(src, 'field', f'{n}.mp3'), '-map_metadata', '-1', '-af', f'{af},loudnorm=I=-18:TP=-2:LRA=11,afade=t=in:d=0.8,afade=t=out:st={L - 3}:d=3', '-ac', '1', '-ar', str(SR), '-b:a', '80k', os.path.join(mout, name + '.mp3')], check=True)
+    songs[name] = {'need': need, 'from': f'freesound.org/s/{n} ({who})'}
+json.dump(songs, open(os.path.join(mout, 'index.json'), 'w'), indent=1)
 json.dump(index, open(os.path.join(out, 'index.json'), 'w'), indent=1)
 print(len(index), 'sounds,', sum(os.path.getsize(os.path.join(out, n + '.mp3')) for n in index) // 1024, 'KB')
