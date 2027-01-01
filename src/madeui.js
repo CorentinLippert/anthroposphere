@@ -25,7 +25,7 @@ function madePot(g, kind, u) { const pot = kind === 'pot', L = Q => { g.beginPat
   g.fillStyle = pot ? '#6a3a20' : '#5a4526'; g.beginPath(); g.ellipse(24 * u, 17 * u, 14 * u, 4.5 * u, 0, 0, 7); g.fill(); g.strokeStyle = pot ? '#d08a5a' : '#dcc083'; g.lineWidth = 2 * u; g.stroke(); return true; }
 // the picture of a made cover on the shelves and in the lists
 function madeIcon(g, k, s) { const c = MADE.cov[k], u = s / 48; if (!c) return !!(MADE.fit[k] && !MADE.fit[k].spec) && madePot(g, MADE.fit[k].kind, u); const pts = (c.kind === 'hide' ? (c.sewn > 1 ? [[4, 11], [44, 9], [45, 39], [3, 40]] : [[9, 9], [39, 8], [41, 40], [7, 40]]) : [[5, 9], [43, 9], [43, 39], [5, 39]]).map(p => p.map(v => v * u));
-  if (c.kind === 'net') { madeNet(g, pts, false); g.strokeStyle = '#d9c38a'; g.lineWidth = 2 * u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
+  if (c.kind === 'net') { netIcon(g, s); return true; }
   coverPaint(g, pts, [k], true); g.strokeStyle = 'rgba(30,18,8,.6)'; g.lineWidth = u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
 // what lies inside, drawn in depth. P turns metres into the picture (x, y, z -> x, y, how near); n: how much lies there, 0 leaves the marked spot empty
 const PIT_OPEN = { base: 'open', wall: 'none', top: 'none', tunnels: 0, tubes: 0, bellows: 0 };

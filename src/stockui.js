@@ -36,8 +36,8 @@ function refreshResBar() {
 // the Resources page: daily needs first, then every stored thing by category and tier
 function resPageHtml(b) {
   const N = resNums(b), A = N.A, rate = (v0) => (v => v >= .05 ? fmt(v, v < 1 ? 1 : 0) : v > 0 ? '<0.1' : '0')(v0 * TICKS_PER_DAY);
-  const flowCell = k => { const i = (A.inn || {})[k] || 0, o = (A.out || {})[k] || 0, d = i - o; return `<td class="n rin">${i > .004 ? '+' + rate(i) : ''}</td><td class="n rout">${o > .004 ? '−' + rate(o) : ''}</td><td class="n">${Math.abs(d) < .01 ? '<span class="rst">=</span>' : d > 0 ? '<span class="rup">▲</span>' : '<span class="rdn">▼</span>'}</td>`; };
-  const tier = t => `<span class="tier t${t}" title="${TIER_NAME[t]}">${'●'.repeat(t)}${'○'.repeat(3 - t)}</span>`;
+  const flowCells = L => { const S = w => L.reduce((a, k) => a + ((A[w] || {})[k] || 0), 0), i = S('inn'), o = S('out'), d = i - o; return `<td class="n rin">${i > .004 ? '+' + rate(i) : ''}</td><td class="n rout">${o > .004 ? '−' + rate(o) : ''}</td><td class="n">${Math.abs(d) < .01 ? '<span class="rst">=</span>' : d > 0 ? '<span class="rup">▲</span>' : '<span class="rdn">▼</span>'}</td>`; };
+  const flowCell = k => flowCells([k]), tier = t => `<span class="tier t${t}" title="${TIER_NAME[t]}">${'●'.repeat(t)}${'○'.repeat(3 - t)}</span>`;
   let h = `<div class="rkey"><span>${tier(1)} as found in nature</span><span>${tier(2)} prepared by hand</span><span>${tier(3)} made things</span><span class="note">+ comes in, − goes out, per day (lately)</span></div>`;
   // daily needs
   const por = v => fmt(v / FOOD_PER_DAY, 1);
@@ -50,8 +50,10 @@ function resPageHtml(b) {
   for (const C of RES_CATS) {
     let rows = [];
     if (C.k === 'food') rows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i></td><td>${esc(FOODS[k].name)}</td><td>${tier(k === 'seedmeal' ? 2 : 1)}</td><td class="n">${fmt(b.food[k] / N.P)} portions</td><td colspan="3" class="note">keeps ${esc(dur(1 / Math.max(.01, ((b.keep && b.keep.r) || .1) * FOODS[k].rot)))}</td></tr>`);
-    for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
+    const made = [...keys].filter(k => resOf(b, k)[0] === C.k && b.designs[k]); // things of one sort on one line (shelfui.js)
+    for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k && !b.designs[k]).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
       rows.push(`<tr><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}${FUELWOOD[k] && wetN(b, k) >= 1 ? `<small class="wetn">${fmt(wetN(b, k))} wet</small>` : ''}</td><td>${tier(resOf(b, k)[1])}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${b.wish && b.wish[k] ? `<small> / ${b.wish[k]}</small>` : ''}</td>${flowCell(k)}</tr>`);
+    rows.push(...sfResRows(b, made, flowCells, tier(C.k === 'made' ? 3 : 2)));
     if (!rows.length) continue;
     h += `<section data-c="${C.k}"><h3>${C.name}</h3><table class="rtab fix"><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"><col class="c5"><col class="c7"></colgroup>${rows.join('')}</table></section>`;
   }
@@ -59,5 +61,5 @@ function resPageHtml(b) {
 }
 function refreshResPage(b) {
   const el = $('bRes'); if (!el) return; const h = resPageHtml(b); if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h;
-  el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22)));
+  el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22))); sfResWire(el, b);
 }
