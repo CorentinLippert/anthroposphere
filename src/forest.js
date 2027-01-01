@@ -72,13 +72,13 @@ function stampTree(g, sp, age, vr, px, py, z, sc) { const L = TREE_LOOK[sp] || T
 // everything that stands or lies on a tile, back to front: { q, s, sp, st, u, v, h } for the trees, { bush } for the undergrowth
 function standOf(i, bio, spot, clear) {
   const x = i % R.S, y = (i / R.S) | 0, T = R.tr, out = [], room = spot ? .5 : 1, dry = byWater(i), wall = nearWall(i), add = o => { if (!(dry && wetSpot(x + o.u, y + o.v, 0)) && !(wall && wallSpot(x + o.u, y + o.v))) out.push(o); }; // no trunk stands in the river or on a rock wall
-  if (T) for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = T.st[q]; if (!st) continue; const [u, v] = treeUV(R, i, s); add({ q, s, st, sp: treeKind(R, q), u: u * room, v: v * room, h: treeH(R, q) }); }
+  if (T) for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = T.st[q]; if (!st || pcHeld(R.band, q)) continue; const [u, v] = treeUV(R, i, s); add({ q, s, st, sp: treeKind(R, q), u: u * room, v: v * room, h: treeH(R, q) }); }
   if (spot && out.length > 4) { out.sort((a, b) => b.h - a.h); out.length = 4; } // room for what the spot offers
   // hazel and elder under the trees, most where the wood is half open, few where it is dry
   const cover = clamp(bio / CFG.FOREST_K, 0, 1), n = bio < 3 ? 0 : spot ? 1 : Math.round((cover * (1 - cover) * 7 + cover * 1.4) * (R.woodK ? clamp(R.rainY[i] / 500 - .1, 0, 1) : 1)), mix = n ? woodMix(R, i).filter(([k]) => TREE_LOOK[k] && TREE_LOOK[k].shrub) : [];
   if (mix.length) { const cells = treeSpots(R, i); for (let k = 0; k < Math.min(6, n); k++) { const c = cells[15 - k], hh = hash2(x + k, y, 722); add({ bush: 1, sp: mix[hash2(x, y, k + 760) < mix[0][1] / mix.reduce((a, m) => a + m[1], 0) ? 0 : mix.length - 1][0], u: (((c & 3) + .2 + hash2(x, y, k * 5 + 712) * .6) / 4 * .9 + .05) * room, v: (((c >> 2) + .2 + hash2(y, x, k * 5 + 713) * .6) / 4 * .9 + .05) * room, h: .55 + hh * .5, vr: (hash2(x, y, k + 770) * 6) | 0 }); } }
-  if (clear) { const near = (t, k, f) => clear.some(([cu, cv, r]) => Math.hypot(t.u - cu, t.v - cv) < r * k * (t.u + t.v > cu + cv ? f : 1)); // a camp clearing: the trees step back from the hearth, further in front, so the camp can be seen
-    return out.filter(t => t.st === 3 ? !near(t, .8, 1) : !near(t, .8 + .4 * hash2(Math.round(t.u * 50), Math.round(t.v * 50), 990), 2)).map(t => near(t, 1.6, 1.9) && !t.bush && t.st < 3 ? Object.assign(t, { h: Math.min(t.h, .5) }) : t).sort((a, b) => a.u + a.v - b.u - b.v); }
+  if (clear) { const near = (t, k, f) => clear.some(([cu, cv, r]) => Math.hypot(t.u - cu, t.v - cv) < r * k * (t.u + t.v > cu + cv ? f : 1)), all = pcChoosing(), keep = t => all && !t.bush && all.has(t.q); // a camp clearing: the trees step back from the hearth, further in front, so the camp can be seen
+    return out.filter(t => keep(t) || (t.st === 3 ? !near(t, .8, 1) : !near(t, .8 + .4 * hash2(Math.round(t.u * 50), Math.round(t.v * 50), 990), 2))).map(t => near(t, 1.6, 1.9) && !keep(t) && !t.bush && t.st < 3 ? Object.assign(t, { h: Math.min(t.h, .5) }) : t).sort((a, b) => a.u + a.v - b.u - b.v); }
   return out.sort((a, b) => a.u + a.v - b.u - b.v);
 }
 // what a tree looks like now, as a picture and its height in pixels

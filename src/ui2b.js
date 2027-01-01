@@ -496,7 +496,7 @@ function drawTileDyn(g, i, x, y, cx, cy, z, t) {
   if (ui.overlay === 'sources' && R.srcs && (ui.noFog || fog().explored[i])) stand(g, OVER + x + y, g => drawSrcPin(g, i, cx, cy, z), 0, 0, 0, 0);
   // the band's things on the ground
   if (b && b.tiles[i]) mark(((b.tiles[i].pole || 0) < 3 && !b.tiles[i].log ? FLAT : 0) + x + y + 1.1, g => drawPlaced(g, b.tiles[i], cx, cy, z, i), .6, 1.2);
-  if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) { const [px, py] = footAt(s.x, s.y); stand(g, FLAT + s.x + s.y, g => drawShelterShadow(g, s, px, py, z), 0, 0, 0, 0); stand(g, s.x + s.y, g => drawShelterAt(g, s, px, py, z), px, py + z * .3, z * .9, z * 1.4); }
+  pcHuts(g, i, z);
   if (b && b.places && fog().explored[i]) drawPlaceMarks(g, i, x, y, z);
   if (b && b.traps && b.traps.length) drawTraps(g, i, z, t);
   if (b && b.caches && b.caches.length && fog().explored[i]) drawCache(g, i, cx, cy, z);

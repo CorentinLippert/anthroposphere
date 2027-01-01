@@ -23,7 +23,7 @@ const sleepersIn = (b, s) => b.people.filter(p => p.home === s.uid);
 const sleepersOut = b => b.people.filter(p => !homeOf(b, p) || !homeOf(b, p).here);
 // ------------------------------------------------------------------ taking it down
 const TD_STEP = { strip: 1, pull: 1, unfit: 1 };
-const TD_KEEP = { hide: .9, bark: .6, reed: .5, grass: .5, stick: .7 }; // how much of a whole cover can be used again; made things hold together better
+const TD_KEEP = { hide: .9, bark: .6, reed: .5, grass: .5, stick: .7, pole: .95 }; // how much of a whole cover can be used again; made things hold together better
 const tdKeep = m => TD_KEEP[m] || .85;
 const tdItem = p => p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole';
 function tdSteps(s, caps) { const out = [];
