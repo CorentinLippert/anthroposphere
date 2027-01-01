@@ -221,6 +221,9 @@ function renderCircle() {
   else if (T && (T.kind === 'work' || T.kind === 'haul')) { const need = Math.ceil(A.n / 2), w = T.kind === 'work';
     add(w ? 'Build it together' : 'Do it this way', w ? `${T.who} will carry the plan. The work goes on for years, whenever the band camps nearby.` : 'From now on they move their great stones like this.', () => { const r = cDecideWork(R, b, T, 'yes'); if (r.why) return toast(r.why); after(); }, A.yes < need ? `Needs ${need} of ${A.n} to agree; ${A.yes} do` : '');
     add(w ? 'Think it over again' : 'Set it aside', w ? 'The drawing stays. Change it and bring it again.' : 'They keep to the old way.', () => { cDecideWork(R, b, T, 'aside'); after(); }); }
+  else if (T && T.kind === 'idea' && SIGN_WAYS[T.k] && SIGN_WAYS[T.k].perch) {
+    add('Draw it together', `${T.who} shows the place. You draw the house, in your own way.`, () => { tk.done = 'draw'; pcFromIdea(b, T.k); });
+    add('Not now', 'They keep thinking about it, and may bring it back later.', () => { idAside(R, b, T); renderCircle(); refreshTalk(true); }); }
   else if (T && T.kind === 'idea') { const old = idTech(b, T.k);
     add('Work on it at the bench', old ? 'The sketch lies there. Add what is missing, in your own way.' : `${T.who} scratches it on the bench as far as it goes. You add what is missing, in your own way.`, () => { idToBench(b, T.k); tk.done = 'bench'; });
     add('Not now', T.r.w ? 'They keep thinking about it, and may bring it back later.' : 'The sketch waits at the bench. You can go on with it any time.', () => { if (T.r.w) idAside(R, b, T); else { idOpen(R, b, T.k); tk.done = 'aside'; } renderCircle(); refreshTalk(true); }); }
@@ -249,6 +252,6 @@ function cxDoneText(T, v) { if (!T) return 'Decided.'; if (T.kind === 'method') 
   if (T.kind === 'tribe') return v === 'yes' ? 'Agreed. They set off.' : 'Set aside.';
   if (T.kind === 'work') return v === 'yes' ? 'Agreed. The first of them go out to the place in the morning.' : 'Not like this. The drawing stays.'; if (T.kind === 'haul') return v === 'yes' ? 'Agreed. They do it this way from now on.' : 'Set aside.';
   if (T.kind === 'round') return v === 'yes' ? 'Agreed. The place is marked in the Notebook.' : 'Not this time.';
-  if (T.kind === 'idea') return v === 'bench' ? 'The sketch lies on the bench.' : 'Another time, then.';
+  if (T.kind === 'idea') return v === 'draw' ? 'The place is open now when you draw a building.' : v === 'bench' ? 'The sketch lies on the bench.' : 'Another time, then.';
   if (T.kind === 'worry') return v === 'look' ? 'They promised to look for a way.' : 'They will bear it for now.'; return 'They put it back in the basket.'; }
 if (window.__game) Object.assign(window.__game, { openLab, renderCircle, cxState }); // for tests
