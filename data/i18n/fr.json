@@ -5936,7 +5936,6 @@
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Désormais ils en fabriquent dès que quelque chose le demande : {}. Vous pouvez aussi vous en servir sur l'établi pour inventer autre chose, même s'il n'y en a pas au camp.",
 "Ask for more or fewer": "En demander plus ou moins",
 "Still missing: {}. It will be gathered or made.": "Il manque encore : {}. Ce sera cueilli ou fabriqué.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Celle-ci utilise des objets d'une autre méthode et ne peut pas encore être enregistrée pour d'autres parties.",
 "how many they always keep at hand": "combien ils en gardent toujours sous la main",
 "they make it when it is needed; ask for a number if you always want some at hand": "ils en fabriquent au besoin ; fixez un nombre si vous en voulez toujours sous la main",
 "{} uses left in what you hold": "encore {} utilisations dans ce que vous avez",
@@ -7286,5 +7285,7 @@
 "best for warmth first": "les plus chauds d'abord",
 "best for music first": "les meilleurs pour la musique d'abord",
 "best for ornament first": "les plus beaux pour se parer d'abord",
-"best for catching fish first": "les meilleurs pour pêcher d'abord"
+"best for catching fish first": "les meilleurs pour pêcher d'abord",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "La méthode est sur l'établi, avec celles qui fabriquent ses pièces. Personne dans la bande ne les connaît encore : commencez par les pièces.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez."
 }
