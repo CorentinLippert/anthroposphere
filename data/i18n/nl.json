@@ -1228,6 +1228,7 @@
 "It flops about. A heavy stone across a wooden handle might be more interesting.": "Het flappert alle kanten op. Een zware steen dwars op een houten steel is misschien interessanter.",
 "It flutters or falls short. Something heavier and compact would fly.": "Het fladdert of valt te kort. Iets zwaarders en compacters zou vliegen.",
 "It has fibres, but they tear easily.": "Het heeft vezels, maar die scheuren makkelijk.",
+"It has long threads that are hard to tear, but they cling to the stem.": "Het heeft lange draden die moeilijk scheuren, maar ze zitten vast aan de stengel.",
 "It has no edge. Maybe a stone could be broken to give one.": "Het heeft geen snede. Misschien kun je een steen breken om er een te krijgen.",
 "It has no hardness at all.": "Het heeft helemaal geen hardheid.",
 "It has no point to go in.": "Het heeft geen punt om in te dringen.",
@@ -5936,7 +5937,6 @@
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Vanaf nu maken ze het zodra iets erom vraagt: {}. Je kunt het ook op de werkbank gebruiken om iets nieuws uit te vinden, zelfs als er niets van in het kamp ligt.",
 "Ask for more or fewer": "Vraag er meer of minder",
 "Still missing: {}. It will be gathered or made.": "Ontbreekt nog: {}. Het wordt verzameld of gemaakt.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Deze gebruikt dingen uit een andere methode en kan nog niet voor andere spellen worden bewaard.",
 "how many they always keep at hand": "hoeveel ze er altijd bij de hand houden",
 "they make it when it is needed; ask for a number if you always want some at hand": "ze maken het als het nodig is; vraag een aantal als je er altijd wat bij de hand wilt",
 "{} uses left in what you hold": "nog {} keer te gebruiken met wat je hebt",
@@ -7291,5 +7291,7 @@
 "Music on": "Muziek aan",
 "Music off": "Muziek uit",
 "The songs of your band, with the instruments it has made": "De liederen van je groep, met de instrumenten die ze hebben gemaakt",
-"Music volume": "Volume van de muziek"
+"Music volume": "Volume van de muziek",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "De methode ligt op de werkbank, samen met de methodes voor de onderdelen. Niemand in de groep kent ze nog: begin met de onderdelen.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan."
 }

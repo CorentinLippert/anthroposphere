@@ -1228,6 +1228,7 @@
 "It flops about. A heavy stone across a wooden handle might be more interesting.": "Ça ballotte. Une lourde pierre en travers d'un manche en bois serait peut-être plus intéressante.",
 "It flutters or falls short. Something heavier and compact would fly.": "Ça voltige ou tombe trop court. Quelque chose de plus lourd et compact volerait.",
 "It has fibres, but they tear easily.": "Il y a des fibres, mais elles se déchirent facilement.",
+"It has long threads that are hard to tear, but they cling to the stem.": "Il y a de longs fils difficiles à déchirer, mais ils collent à la tige.",
 "It has no edge. Maybe a stone could be broken to give one.": "Ça n'a pas de tranchant. On pourrait peut-être casser une pierre pour en obtenir un.",
 "It has no hardness at all.": "Ça n'a aucune dureté.",
 "It has no point to go in.": "Ça n'a pas de pointe pour entrer.",
@@ -5936,7 +5937,6 @@
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Désormais ils en fabriquent dès que quelque chose le demande : {}. Vous pouvez aussi vous en servir sur l'établi pour inventer autre chose, même s'il n'y en a pas au camp.",
 "Ask for more or fewer": "En demander plus ou moins",
 "Still missing: {}. It will be gathered or made.": "Il manque encore : {}. Ce sera cueilli ou fabriqué.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Celle-ci utilise des objets d'une autre méthode et ne peut pas encore être enregistrée pour d'autres parties.",
 "how many they always keep at hand": "combien ils en gardent toujours sous la main",
 "they make it when it is needed; ask for a number if you always want some at hand": "ils en fabriquent au besoin ; fixez un nombre si vous en voulez toujours sous la main",
 "{} uses left in what you hold": "encore {} utilisations dans ce que vous avez",
@@ -7291,5 +7291,7 @@
 "Music on": "Musique activée",
 "Music off": "Musique coupée",
 "The songs of your band, with the instruments it has made": "Les chants de votre clan, avec les instruments qu'il a fabriqués",
-"Music volume": "Volume de la musique"
+"Music volume": "Volume de la musique",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "La méthode est sur l'établi, avec celles qui fabriquent ses pièces. Personne dans la bande ne les connaît encore : commencez par les pièces.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez."
 }

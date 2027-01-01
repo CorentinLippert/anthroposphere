@@ -545,7 +545,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'db40a16908c6';
+const BUILD = 'eb20a49844f4';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -1776,6 +1776,7 @@ const I18N = {"fr":{
 "It flops about. A heavy stone across a wooden handle might be more interesting.": "Ça ballotte. Une lourde pierre en travers d'un manche en bois serait peut-être plus intéressante.",
 "It flutters or falls short. Something heavier and compact would fly.": "Ça voltige ou tombe trop court. Quelque chose de plus lourd et compact volerait.",
 "It has fibres, but they tear easily.": "Il y a des fibres, mais elles se déchirent facilement.",
+"It has long threads that are hard to tear, but they cling to the stem.": "Il y a de longs fils difficiles à déchirer, mais ils collent à la tige.",
 "It has no edge. Maybe a stone could be broken to give one.": "Ça n'a pas de tranchant. On pourrait peut-être casser une pierre pour en obtenir un.",
 "It has no hardness at all.": "Ça n'a aucune dureté.",
 "It has no point to go in.": "Ça n'a pas de pointe pour entrer.",
@@ -6484,7 +6485,6 @@ const I18N = {"fr":{
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Désormais ils en fabriquent dès que quelque chose le demande : {}. Vous pouvez aussi vous en servir sur l'établi pour inventer autre chose, même s'il n'y en a pas au camp.",
 "Ask for more or fewer": "En demander plus ou moins",
 "Still missing: {}. It will be gathered or made.": "Il manque encore : {}. Ce sera cueilli ou fabriqué.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Celle-ci utilise des objets d'une autre méthode et ne peut pas encore être enregistrée pour d'autres parties.",
 "how many they always keep at hand": "combien ils en gardent toujours sous la main",
 "they make it when it is needed; ask for a number if you always want some at hand": "ils en fabriquent au besoin ; fixez un nombre si vous en voulez toujours sous la main",
 "{} uses left in what you hold": "encore {} utilisations dans ce que vous avez",
@@ -7839,7 +7839,9 @@ const I18N = {"fr":{
 "Music on": "Musique activée",
 "Music off": "Musique coupée",
 "The songs of your band, with the instruments it has made": "Les chants de votre clan, avec les instruments qu'il a fabriqués",
-"Music volume": "Volume de la musique"
+"Music volume": "Volume de la musique",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "La méthode est sur l'établi, avec celles qui fabriquent ses pièces. Personne dans la bande ne les connaît encore : commencez par les pièces.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -9071,6 +9073,7 @@ const I18N = {"fr":{
 "It flops about. A heavy stone across a wooden handle might be more interesting.": "Het flappert alle kanten op. Een zware steen dwars op een houten steel is misschien interessanter.",
 "It flutters or falls short. Something heavier and compact would fly.": "Het fladdert of valt te kort. Iets zwaarders en compacters zou vliegen.",
 "It has fibres, but they tear easily.": "Het heeft vezels, maar die scheuren makkelijk.",
+"It has long threads that are hard to tear, but they cling to the stem.": "Het heeft lange draden die moeilijk scheuren, maar ze zitten vast aan de stengel.",
 "It has no edge. Maybe a stone could be broken to give one.": "Het heeft geen snede. Misschien kun je een steen breken om er een te krijgen.",
 "It has no hardness at all.": "Het heeft helemaal geen hardheid.",
 "It has no point to go in.": "Het heeft geen punt om in te dringen.",
@@ -13779,7 +13782,6 @@ const I18N = {"fr":{
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Vanaf nu maken ze het zodra iets erom vraagt: {}. Je kunt het ook op de werkbank gebruiken om iets nieuws uit te vinden, zelfs als er niets van in het kamp ligt.",
 "Ask for more or fewer": "Vraag er meer of minder",
 "Still missing: {}. It will be gathered or made.": "Ontbreekt nog: {}. Het wordt verzameld of gemaakt.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Deze gebruikt dingen uit een andere methode en kan nog niet voor andere spellen worden bewaard.",
 "how many they always keep at hand": "hoeveel ze er altijd bij de hand houden",
 "they make it when it is needed; ask for a number if you always want some at hand": "ze maken het als het nodig is; vraag een aantal als je er altijd wat bij de hand wilt",
 "{} uses left in what you hold": "nog {} keer te gebruiken met wat je hebt",
@@ -15134,7 +15136,9 @@ const I18N = {"fr":{
 "Music on": "Muziek aan",
 "Music off": "Muziek uit",
 "The songs of your band, with the instruments it has made": "De liederen van je groep, met de instrumenten die ze hebben gemaakt",
-"Music volume": "Volume van de muziek"
+"Music volume": "Volume van de muziek",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "De methode ligt op de werkbank, samen met de methodes voor de onderdelen. Niemand in de groep kent ze nog: begin met de onderdelen.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -19096,7 +19100,7 @@ const SAMPLE = {
 };
 // Plant fibres: which grow in a valley depends on its climate (mean temperature t and wetness w ranges).
 // ret: the stems must rot in water for a long while (retting) before the fibre comes free; then they are beaten.
-// Without that, they give only a weak, stiff strand. Leaves like yucca are beaten or scraped, no soaking needed.
+// Without that, the bark peeled off in strips makes a rougher cord, which still holds well. Leaves like yucca are beaten or scraped, no soaking needed.
 const FIBRE_PLANTS = {
   nettle: { name: 'Nettle stems', look: 'a bundle of tall stinging stems', saw: 'They sting, but the skin of the stem is stringy and hard to tear.', src: 'wet', t: [1, 20], w: [.35, 1.3], fibre: .8, tough: .7, ret: 1, col: '#6f8a48' },
   hemp: { name: 'Wild hemp stems', look: 'tall stems with hand-shaped leaves', saw: 'The stems are hollow and their skin pulls off in long threads.', src: 'open', t: [6, 28], w: [.2, 1.1], fibre: .9, tough: .85, ret: 1, col: '#8aa050' },
@@ -19109,7 +19113,7 @@ const FIBRE_PLANTS = {
   cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
 };
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];
-  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
+  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, strips: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
   GATHER[k] = { rate: 6, src: F.src, need: F.need || null, slow: F.need ? .4 : 0, clim: { t: F.t, w: F.w } };
   SAMPLE[k] = { look: F.look, saw: F.saw, hint: F.ret ? 'Left a long time in water, the stems might give up their threads.' : 'Twisted together, the strands could make a cord.' }; }
 // does it grow in this valley at all
@@ -20108,7 +20112,7 @@ function aspectsOf(b, k) { // what the band notices by looking, weighing, bendin
   if (p.point) o.push('It ends in a point.');
   if ((p.len || 0) >= 1.3) o.push('It is long, longer than an arm.');
   if ((p.flex || 0) >= .5) o.push('It bends and springs back.'); else if ((p.flex || 0) >= .25) o.push('It bends a little before it would break.');
-  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
+  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if (p.strips) o.push('It has long threads that are hard to tear, but they cling to the stem.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
   if ((p.cover || 0) >= .5) o.push('It is wide enough to wrap around a body.');
   if ((p.contain || 0) >= .4) o.push('It is hollow: things could sit inside it.');
   if ((p.tinder || 0) >= .5) o.push('It is very dry and would catch a spark.');
@@ -21887,28 +21891,33 @@ const TQ_MAT = {
   cord: { hard: 0, tough: .6, soft: 1, fibre: 1, absorb: .5, tinder: .3 }, mat: { hard: 0, tough: .5, soft: 1, sheet: 1, absorb: .5, tinder: .3 }, basket: { hard: 1, tough: .5, absorb: .3, tinder: .2 },
   net: { hard: 0, tough: .6, soft: 1, sheet: 1 }, tool: { hard: 3, tough: .6 },
 };
-// plant fibres: soft strands; the ones that need retting give a poor strand until soaked a long time, then beaten
+// plant fibres: soft strands; the bark of hemp, nettle, flax and lime peels off in long strips that hold well as they are; soaked a long time, then beaten, it gives the best threads of all
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k]; TQ_MAT[k] = { hard: 1, tough: F.tough, soft: 1, fibre: F.fibre, ret: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .35, fuel: .15, absorb: .6, plant: 1 }; }
 const TQ_HEAPS = ['pebble', 'flint', 'stick', 'pole', 'grass', 'bark', 'birchbark', 'reed', 'sinew', 'hide', 'clay', 'resin', 'bone', 'feather', 'charcoal'].concat(Object.keys(FIBRE_PLANTS));
+const tqGoodFibre = k => ((TQ_MAT[k] || {}).fibre || 0) >= .5; // hemp, nettle, lime bast, yucca, sinew...: a cord of these is never called weak, only grass, reed and the like
 // how good a strand is for cord, from what it is and what was done to it
 function tqFibre(p) { const M = TQ_MAT[p.mat] || {}; if (p.mat === 'cord') return Math.max(.2, p.strength || .4);
-  let f = M.fibre || 0; if (M.plant) f *= M.ret ? (p.retted ? (p.beaten ? 1 : .6) : p.beaten ? .35 : .25) : p.beaten ? 1 : .6;
+  let f = M.fibre || 0; if (M.plant) f *= M.ret ? (p.retted ? (p.beaten ? 1 : .8) : p.beaten ? .7 : .6) : p.beaten ? 1 : .6;
   if (p.wet > .3 && (p.mat === 'bark' || p.mat === 'sinew' || p.mat === 'hide' || p.mat === 'linden')) f *= 1.25; if (p.mat === 'grass' && p.powder) f *= .5; return f; }
 // stems and leaves beaten with a stone: the woody part breaks and the threads come free
 function tqBeat(r, q, f, cp) { const M = TQ_MAT[q.mat] || {}; if (!M.plant) return false; q.beaten = 1; r.res = r.res || 'beat'; r.ev.push({ f, k: 'shave', on: q.id, x: cp ? cp[0] : null, y: cp ? cp[1] : null }); return true; }
 const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
-function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
+function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.fibreRule) tqFibreRule(b); if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
   if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; }
   // from before water ran away and raw pots broke: methods in daily use go on as they were (oldWater), and whoever has fired clay knows that fire (hotFire)
   if (!b.waterRule) { b.waterRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldWater = 1; if (!b.hotFire && ((b.know && b.know.ops && b.know.ops.fireClay) || Object.values(b.designs || {}).some(d => d.piece && d.piece.fired))) b.hotFire = 1; }
   if (!b.axeRule2) { b.axeRule2 = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldAxe = 1; for (const d of Object.values(b.designs || {})) if (d.piece && tqAxed(d.piece)) for (const q of d.piece.parts) if (tqAxe(q)) q.ax = 1; } } // oldAxe: in daily use from before it mattered which way the head lies // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
+// from before the bark of hemp and its like made a proper cord without soaking: the weak cords the band has become proper ones
+function tqFibreRule(b) { b.fibreRule = 1; for (const k in b.designs || {}) { const d = b.designs[k], p = d.piece, s = d.design && d.design.parts && d.design.parts[0] && d.design.parts[0].src; if (d.tq == null || d.name !== 'Weak cord' || !tqGoodFibre(s)) continue;
+    const up = TQ_MAT[s].ret ? 2.4 : 1, v = x => Math.min(1, (x || .1) * up); d.name = 'Cord'; if (d.props) { d.props.cordS = v(d.props.cordS); d.props.dur = Math.max(d.props.dur || 0, d.props.cordS); if (d.props.caps && d.props.caps.bind) d.props.caps.bind = Math.round(Math.min(70, d.props.caps.bind * up)); }
+    if (p) { p.strength = v(p.strength); p.good = 1; } const t = (b.techs || []).find(t => t.id === d.tq); if (t && t.name === 'make weak cords') TQ_NAMES['tq:' + t.id] = t.name = 'make cords'; } }
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : f === 'willow' ? 'bitter' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
 // with the thing (d.piece). Something that this very method goes into, however far along, is left out: it could never be begun.
 const TQ_BUSY = new Set();
-function tqMadePiece(b, k) { const d = b && b.designs && b.designs[k]; if (!d || d.tq == null) return null; if (d.piece) return d.piece; const t = (b.techs || []).find(t => t.id === d.tq); if (!t || TQ_BUSY.has(k)) return null;
+function tqMadePiece(b, k) { const d = b && b.designs && b.designs[k]; if (!d) return b && b.tqPcs && b.tqPcs[k] || null; /* from a saved method, and nobody here has made one yet */ if (d.tq == null) return null; if (d.piece) return d.piece; const t = (b.techs || []).find(t => t.id === d.tq); if (!t || TQ_BUSY.has(k)) return null;
   TQ_BUSY.add(k); try { const p = tqSim(b, t, { ideal: true }).prods.find(p => tqKey(t, p) === k); if (p) d.piece = tqPlain(p); } finally { TQ_BUSY.delete(k); } return d.piece || null; }
 const tqPlain = p => { const q = JSON.parse(JSON.stringify(p)); for (const k of ['id', 'refs', 'from', 'was', 'wet', 'heat', 'hot', 'ember', 'flame', 'fit']) delete q[k]; return q; };
 const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0].concat(p.tar ? [p.tar] : [], p.fl ? ['fl' + p.fl.n + p.fl.s] : [], p.kd ? ['kn' + p.kd] : [], (p.parts || []).filter(q => q.fl).map(q => 'fl' + q.fl.n + q.fl.s))); // has it been worked on?
@@ -22116,7 +22125,7 @@ const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => t
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
-function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 || !b.waterRule)) tqInit(b); if (b && !b.hotFire && b.kilns && b.kilns.length && kilnBest(b) >= 600) b.hotFire = 1;
+function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 || !b.waterRule || !b.fibreRule)) tqInit(b); if (b && !b.hotFire && b.kilns && b.kilns.length && kilnBest(b) >= 600) b.hotFire = 1;
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
@@ -22347,7 +22356,7 @@ function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 ||
         const strength = cords ? clamp(strands.reduce((a, C) => a + (C.p.strength || .3), 0) / strands.length * (1 + .35 * (strands.length - 1)) * tw, .05, 1)
           : clamp(strands.reduce((a, C) => a + tqFibre(C.p), 0) / strands.length * (.35 + .3 * Math.min(3, thick)) * tw, .05, 1);
         const [cx, cy] = centre(strands); for (const C of strands) goneB(C, f);
-        born1({ src: 'cord', mat: 'cord', refs: [].concat(...strands.map(C => tqRefs(C.p))), mass: strands.reduce((a, C) => a + C.p.mass, 0) * .9, len: +(span / 145 + .05).toFixed(2), px: Math.round(span * .92), strength, n: strands.length, ply: cords ? strands.length : 1, shape: 'whole', scars: [] }, cx, cy, Math.atan2(uy, ux) % Math.PI, f + 2);
+        born1({ src: 'cord', mat: 'cord', refs: [].concat(...strands.map(C => tqRefs(C.p))), mass: strands.reduce((a, C) => a + C.p.mass, 0) * .9, len: +(span / 145 + .05).toFixed(2), px: Math.round(span * .92), strength, n: strands.length, ply: cords ? strands.length : 1, ...(strands.every(C => C.p.mat === 'cord' ? C.p.good : tqGoodFibre(C.p.mat)) ? { good: 1 } : {}), shape: 'whole', scars: [] }, cx, cy, Math.atan2(uy, ux) % Math.PI, f + 2);
         r.res = 'cord'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'weave') { // over and under, back and forth through several strands: a sheet; with cords a net; round a stick frame a basket
         const strands = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return (M.soft || M.weave) && (M.fibre || M.weave) && hitsStroke(polyOf(C), pts); }), rev = tqReversals(pts);
@@ -22558,7 +22567,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   return out; }
 const tqTight = p => (p.tar || 0) >= .5; // enough tar on it to keep water out
 function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 'fat') return 'Bone fat'; if (tqTight(p)) return p.mat === 'hide' ? 'Tarred hide' : p.mat === 'mat' ? 'Tarred mat' : 'Tarred basket'; if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
-  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
+  if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 || p.good ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
   if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes' || p.kind === 'bag') return gmName(p);
   if (p.kind) return { travois: 'Dragged frame', fishtrap: 'Fish trap', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', plumes: p.n > 2 ? 'Feather headdress' : 'Feather pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
@@ -22943,6 +22952,13 @@ const GM_PX = .74; // bench px per cm
 const gmBox = v => { let x = 5, y0 = GM.h, y1 = 0; for (const c of v.pcs) if (!c.cut) for (const q of c.pts) { x = Math.max(x, Math.abs(q[0])); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); } for (const l of v.sl || []) for (const q of l.pts) { x = Math.max(x, Math.abs(q[0]) + 3); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1] + 3); } return { x, y0, y1 }; };
 function gmShape(v) { const B = gmBox(v), m = (B.y0 + B.y1) / 2, R = []; for (let i = 0; i <= 8; i++) { const y = B.y1 - 1 - (B.y1 - B.y0 - 2) * i / 8; let x = B.x; while (x > 3 && ![1, 2].some(s => gmAt(v, s, x, y).length || gmAt(v, s, -x, y).length)) x -= 2; R.push([x * GM_PX, (m - y) * GM_PX]); } return R.concat(R.slice().reverse().map(([x, y]) => [-x, y])); } // the outline, row by row
 const gmGesture = (v, x, y) => Object.assign(v.bag ? { bag: 1, sl: v.sl || [] } : {}, { k: 'garment', pcs: v.pcs, ink: v.ink || [], st: v.st, x, y, pts: gmShape(v).map(q => [Math.round(q[0] + x), Math.round(q[1] + y)]) });
+// read back from a saved method: every field checked, or null
+function gmCheck(q) { const num = (v, lo, hi) => typeof v === 'number' && isFinite(v) && v >= lo && v <= hi, has = (o, k) => Object.prototype.hasOwnProperty.call(o, k), line = (L, lo, hi) => Array.isArray(L) && L.length >= lo && L.length <= hi && L.every(p => Array.isArray(p) && num(p[0], -90, 90) && num(p[1], -10, GM.h + 10)) ? L.map(p => [p[0], p[1]]) : null, stuff = k => typeof k === 'string' && (k === 'hide' || MF_MADE.test(k));
+  if (!q || !Array.isArray(q.pcs) || !q.pcs.length || q.pcs.length > GM.pcs || ![1, 2, 3].includes(q.st) || !num(q.x, -50, TQ_PW + 50) || !num(q.y, -150, TQ_PH + 50)) return null; const pcs = [], ink = [], sl = [];
+  for (const c of q.pcs) { const pts = c && line(c.pts, 3, GM.pts); if (!pts || ![0, 1, 2].includes(c.s || 0) || !c.cut && (!stuff(c.k) || !has(GM_LOOK, c.l))) return null; pcs.push(Object.assign(c.cut ? { cut: 1 } : { k: c.k, l: c.l }, { s: c.s || 0, m: c.m ? 1 : 0, pts })); }
+  for (const c of Array.isArray(q.ink) ? q.ink.slice(0, GM.inks) : []) { const pts = c && line(c.pts, 1, GM.inkPts); if (!pts || !['f:ochre', 'charcoal', 'feather'].includes(c.c) || ![0, 1, 2].includes(c.s || 0)) return null; ink.push({ c: c.c, s: c.s || 0, m: c.m ? 1 : 0, pts }); }
+  for (const c of q.bag && Array.isArray(q.sl) ? q.sl.slice(0, GB.sl) : []) { const pts = c && line(c.pts, 2, 200); if (!pts || !stuff(c.k) || !has(GM_LOOK, c.l)) return null; sl.push({ k: c.k, l: c.l, m: c.m ? 1 : 0, pts }); }
+  return pcs.some(c => !c.cut) ? gmGesture(Object.assign(q.bag ? { bag: 1, sl } : {}, { pcs, ink, st: q.st }), q.x, q.y) : null; }
 // done on the bench: enough of every stuff, enough thread, and a needle with an eye. Returns what came out, or null
 function gmMake(gs, live, steady) {
   const F = gmFacts(gs), M = C => TQ_MAT[C.p.mat] || {}, eye = live.find(C => C.p.shape === 'splinter' && C.p.holes > 0 && C.p.point >= .4), thread = live.filter(C => M(C).fibre && M(C).soft && !M(C).sheet).slice(0, F.thread); if (!eye || !gmFits(F) || thread.length < F.thread) return null;
@@ -26663,7 +26679,7 @@ function itemName(k) {
   if (k === 'made') return 'Things your people made';
   if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
   if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
-  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || k;
+  return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || ((R.band.tqPcs || {})[k] ? tqProdName(R.band.tqPcs[k]) : k);
 }
 function refreshPanels(force) {
   if (!R) return;
@@ -28546,7 +28562,11 @@ function blob(g, x, y, rx, ry, col, rot) { g.fillStyle = col; g.beginPath(); g.e
 function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
 // draw the icon for any key into a box of size s at (0,0)
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
+// a made thing by its shape alone, when nobody in this band has made one yet
+function partDraw(g, p, s) { if (p.vs) return vsIcon(g, p, s); const P = tqShape(p), xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = s * .8 / Math.max(x1 - x0, y1 - y0, 20); g.save(); g.translate(s / 2, s / 2); g.scale(k, k); tqBody(g, p, -(x0 + x1) / 2, -(y0 + y1) / 2, 0); g.restore(); }
+function partIcon(p, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); partDraw(g, p, s); return cv; }
 function drawIcon(g, k, s) {
+  const part = !R.band.designs[k] && (R.band.tqPcs || {})[k]; if (part) return partDraw(g, part, s);
   const own = vsOf(k); if (own) return vsIcon(g, own, s); // a pot or basket the player drew
   if (((R.band.designs[k] || {}).piece || {}).mat === 'net') return netIcon(g, s);
   if (madeIcon(g, k, s)) return; // what a method makes to cover with
@@ -31311,15 +31331,16 @@ knInit(); if (window.__game) Object.assign(window.__game, { KU, knX, knOpen, knA
 // A saved method is only its drawing: the pictures, the place, and which results the player has already watched.
 // Nobody in the new band knows it. Someone has to do it for real first, with materials the band has gathered,
 // and the council decides as for any other method. Everything read back is checked, since a file may come from anyone.
-const MF_KIND = 'anthroposphere-methods', MF_MAX = { bytes: 2e6, methods: 200, steps: 24, objs: 30, strokes: 30, pts: 80, name: 60 };
+const MF_KIND = 'anthroposphere-methods', MF_MAX = { bytes: 2e6, methods: 200, steps: 24, objs: 60, strokes: 30, pts: 80, name: 60, with: 24 };
 const MF_CATS = { fire: 'Fire', tool: 'Tools', hunt: 'Weapons and hunting', cord: 'Cord and weaving', pot: 'Pots and containers', build: 'Building', hide: 'Hides and clothing', food: 'Food and healing', other: 'Other' };
 const mfName = v => typeof v === 'string' ? v.replace(/\s+/g, ' ').trim().slice(0, MF_MAX.name) : '', mfCat = c => Object.prototype.hasOwnProperty.call(MF_CATS, c) ? c : 'other';
 const mfNum = (v, lo, hi) => typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : null;
 const mfDrawn = t => t.steps.some(s => s.objs.length);
 function knCheck(q) { if (!q || q.k !== 'knap' || !mfRefOk(q.ref) || !Array.isArray(q.pts) || q.pts.length < 4 || q.pts.length > KN.pts + 6) return null; const L = mfNum(q.L, 5, 120), P = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -70, 70), mfNum(p[1], -70, 70)] : [null, null]); return L === null || P.some(p => p[0] === null || p[1] === null) || tqArea(P) < 20 ? null : knGesture(q.ref, P, L); }
+const MF_MADE = /^tq\d{1,7}_[a-z0-9]{1,60}$/; // a thing that another method makes (tqKey in tech.js)
 function mfRefOk(ref) { if (typeof ref !== 'string') return false; if (ref === 'air' || /^o:\d{1,2}(\.\d{1,2})?$/.test(ref)) return true;
-  const m = /^([a-z:]+?)(#\d{1,3})?$/i.exec(ref); if (!m) return false; const k = m[1];
-  return k === 'fire' || k === 'water' || k === 'arm' || k === 'food:roots' || TQ_HEAPS.includes(k) || (k.startsWith('f:') && Object.prototype.hasOwnProperty.call(FINDS, k.slice(2))); }
+  const m = /^([a-z:]+?|tq\d+_[a-z0-9]+)(#\d{1,3})?$/i.exec(ref); if (!m) return false; const k = m[1];
+  return MF_MADE.test(k) || k === 'fire' || k === 'water' || k === 'arm' || k === 'food:roots' || TQ_HEAPS.includes(k) || (k.startsWith('f:') && Object.prototype.hasOwnProperty.call(FINDS, k.slice(2))); }
 // one picture, rebuilt field by field; null when something in it does not exist in this version of the game
 function mfStep(s) {
   if (!s || !Array.isArray(s.objs) || s.objs.length > MF_MAX.objs) return null; const st = { objs: [] };
@@ -31327,23 +31348,54 @@ function mfStep(s) {
   for (const o of s.objs) { if (!o || !mfRefOk(o.ref)) return null; const x = mfNum(o.x, 0, TQ_PW), y = mfNum(o.y, 0, TQ_PH); if (x === null || y === null) return null;
     const c = { ref: o.ref, x, y, a: mfNum(o.a, -7, 7) || 0 }, mv = vec(o.mv, 400), pr = vec(o.pr, 90), tn = mfNum(o.tn, -12, 12), sc = vec(o.sc, 160); if (sc) c.sc = Object.assign(sc, { n: Math.round(mfNum(o.sc.n, 2, 12) || 4) }); if (mv) c.mv = mv; if (tn) c.tn = tn; if (pr) c.pr = pr; if (o.hold) c.hold = 1; st.objs.push(c); }
   if (Array.isArray(s.g)) { if (s.g.length > MF_MAX.strokes) return null; const gs = [];
-    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'knap') { const v = knCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
+    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'garment') { const v = gmCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'knap') { const v = knCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
       const pts = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -50, TQ_PW + 50), mfNum(p[1], -50, TQ_PH + 50)] : [null, null]); if (pts.some(p => p[0] === null || p[1] === null)) return null; gs.push({ k: q.k, pts }); }
     if (gs.length) st.g = gs; }
   if (s.dur === 2 || s.dur === 3) st.dur = s.dur;
   if (Array.isArray(s.at)) { const x = mfNum(s.at[0], TQ_VW / 2, TQ_DW - TQ_VW / 2), y = mfNum(s.at[1], TQ_VH / 2, TQ_DH - TQ_VH / 2); if (x !== null && y !== null) st.at = [x, y]; }
   return st; }
+// ---------------------------------------------------------------- things from other methods
+// A method may be made with what other methods make: cord, a needle, a smoked hide. Those methods are saved along with it (with), the
+// ones that come first at the front, and in the saved copy they are numbered from MF_ID on. What a thing is called in a game (tqKey)
+// holds the number of its method, so every name is found anew, here and in the game that takes the method in.
+const MF_ID = 9000001;
+const mfBand = hot => ({ techs: [], designs: {}, tqPcs: {}, tipRule: 1, endRule: 1, axeRule2: 1, waterRule: 1, hotFire: hot ? 1 : 0 }); // stands in for a band: it only knows the things these methods make
+const mfWants = steps => { const S = new Set(), walk = o => { if (typeof o === 'string') { const k = tqBase(o); if (MF_MADE.test(k)) S.add(k); } else if (o && typeof o === 'object') for (const k in o) walk(o[k]); }; walk(steps); return [...S]; };
+const mfRename = (o, map) => typeof o === 'string' ? (k => MF_MADE.test(k) && map[k] ? map[k] + o.slice(k.length) : o)(tqBase(o)) : Array.isArray(o) ? o.map(v => mfRename(v, map)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, mfRename(v, map)])) : o;
+// what comes out of a method is put among the things that band knows; returns the things and their names
+function mfMakes(P, t) { const prods = tqSim(P, t, { ideal: true }).prods; return prods.map(p => { const key = tqKey(t, p); P.tqPcs[key] = tqPlain(p); return { key, name: tqProdName(p) }; }); }
+// a method of this game as it can leave it: { steps, with, hot }, or null when a thing in it can no longer be traced to how it is made
+function mfOut(b, t) { if (!mfWants(t.steps).length) return { steps: t.steps };
+  const P = mfBand(b.hotFire), map = {}, out = [], busy = new Set();
+  const need = k => { if (map[k]) return true; const q = b.techs.find(q => q.id === +/^tq(\d+)_/.exec(k)[1]); if (!q || q.id === t.id || busy.has(k)) return false; busy.add(k);
+    for (const S of [q.steps, q.councilV && JSON.parse(q.councilV), q.tried]) { if (!S || !S.length) continue; const was = tqRunOf(b, q, S).prods.map(p => ({ key: tqKey(q, p), name: tqProdName(p) })), at = was.findIndex(w => w.key === k); if (at < 0 || !mfWants(S).every(need) || out.length >= MF_MAX.with) continue;
+      const steps = mfRename(S, map).map(mfStep); if (steps.includes(null)) continue; const d = { id: MF_ID + out.length, name: mfName(q.label), cat: mfCat(q.cat), place: q.place, done: !!q.who || !!q.fromDone, seen: S === q.steps ? [...tqSeen(q)] : [], steps }, now = mfMakes(P, d); if (now.length !== was.length || now[at].name !== was[at].name) continue;
+      was.forEach((w, i) => { map[w.key] = map[w.key] || now[i].key; }); out.push(d); busy.delete(k); return true; }
+    return false; };
+  return mfWants(t.steps).every(need) ? { steps: mfRename(t.steps, map), with: out, hot: !!b.hotFire } : null; }
+const mfSeenOk = (v, n) => Array.isArray(v) ? [...new Set(v.filter(i => Number.isInteger(i) && i >= 0 && i < n))] : [], mfPlace = p => p === 'stone' || p === 'basin' ? p : 'ground';
 function mfMethod(m) { if (!m || !Array.isArray(m.steps) || !m.steps.length || m.steps.length > MF_MAX.steps) return null; const steps = m.steps.map(mfStep); if (steps.includes(null) || !mfDrawn({ steps })) return null;
-  const t = { steps, place: m.place === 'stone' || m.place === 'basin' ? m.place : 'ground', seen: Array.isArray(m.seen) ? [...new Set(m.seen.filter(i => Number.isInteger(i) && i >= 0 && i < steps.length))] : [], done: !!m.done, name: mfName(m.name), cat: mfCat(m.cat) };
-  try { tqSim(null, t, { ideal: true }); } catch (e) { return null; } if (m.cat === undefined) t.cat = mfGuess(t); return t; } // files from before the categories
-const mfKey = t => JSON.stringify([t.place, t.steps.map(s => { const c = mfStep(s); if (c) delete c.at; return c; })]); // the same method, wherever its sketches sit on the drawing
+  const t = { steps, place: mfPlace(m.place), seen: mfSeenOk(m.seen, steps.length), done: !!m.done, name: mfName(m.name), cat: mfCat(m.cat) };
+  try {
+    if (mfWants(steps).length) { if (!Array.isArray(m.with) || m.with.length > MF_MAX.with) return null; const P = mfBand(m.hot), L = [];
+      for (const q of m.with) { if (!q || !Array.isArray(q.steps) || !q.steps.length || q.steps.length > MF_MAX.steps) return null; const S = q.steps.map(mfStep); if (S.includes(null) || !mfWants(S).every(k => P.tqPcs[k])) return null;
+        const d = { id: MF_ID + L.length, name: mfName(q.name), cat: mfCat(q.cat), place: mfPlace(q.place), done: !!q.done, seen: mfSeenOk(q.seen, S.length), steps: S }; mfMakes(P, d); L.push(d); }
+      if (!mfWants(steps).every(k => P.tqPcs[k])) return null; t.with = L; t.hot = !!m.hot; Object.defineProperty(t, 'band', { value: P, enumerable: false }); }
+    tqSim(t.band || null, t, { ideal: true }); } catch (e) { return null; } if (m.cat === undefined) t.cat = mfGuess(t); return t; } // files from before the categories
+const mfBare = t => [t.place, t.steps.map(s => { const c = mfStep(s); if (c) delete c.at; return c; })];
+const mfKey = t => JSON.stringify(mfBare(t).concat(t.with && t.with.length ? [t.with.map(mfBare)] : [])); // the same method, wherever its sketches sit on the drawing
+const mfKeyIn = (b, t) => { const o = mfOut(b, t); return mfKey(o ? Object.assign({ place: t.place }, o) : t); }; // for a method of this game
 // what is kept of a method
-const mfPack = t => ({ name: t.name, cat: t.cat, place: t.place, done: t.done, seen: t.seen, steps: t.steps });
+const mfPack = t => Object.assign({ name: t.name, cat: t.cat, place: t.place, done: t.done, seen: t.seen, steps: t.steps }, t.with && t.with.length ? { with: t.with, hot: !!t.hot } : {});
 const mfWrite = ts => JSON.stringify({ kind: MF_KIND, version: 1, methods: ts.map(mfPack) }, null, 1);
 // { list, bad } or { why }
 function mfRead(text) { let d; try { d = JSON.parse(text); } catch (e) { return { why: 'file' }; } if (!d || d.kind !== MF_KIND || !Array.isArray(d.methods)) return { why: 'file' };
   const all = d.methods.slice(0, MF_MAX.methods), list = all.map(mfMethod).filter(Boolean); return list.length ? { list, bad: d.methods.length - list.length } : { why: d.methods.length ? 'version' : 'empty' }; }
-function mfTake(R, b, m) { const t = newTech(b, JSON.parse(JSON.stringify(m.steps)), { place: m.place, touch: tqDay(R), from: 'file', fromDone: m.done, label: m.name, cat: m.cat }); if (m.seen.length) { t.seenV = JSON.stringify(t.steps); t.seenS = m.seen.slice(); } return t; }
+// into this game. The methods for its parts come along, unless the band already has the same one
+function mfAdd(R, b, m, steps) { const t = newTech(b, JSON.parse(JSON.stringify(steps)), { place: m.place, touch: tqDay(R), from: 'file', fromDone: m.done, label: m.name, cat: m.cat }); if (m.seen.length) { t.seenV = JSON.stringify(t.steps); t.seenS = m.seen.slice(); } return t; }
+function mfTake(R, b, m) { if (!m.with) return mfAdd(R, b, m, m.steps); const P = mfBand(m.hot), map = {}; b.tqPcs = b.tqPcs || {};
+  for (const d of m.with) { const was = mfMakes(m.band, d), steps = mfRename(d.steps, map), k = mfKey({ place: d.place, steps }), t = b.techs.find(q => mfKey(q) === k) || mfAdd(R, b, d, steps), now = mfMakes(P, { id: t.id, place: d.place, steps }); was.forEach((w, i) => { if (now[i]) { map[w.key] = now[i].key; b.tqPcs[now[i].key] = P.tqPcs[now[i].key]; } }); }
+  return mfAdd(R, b, m, mfRename(m.steps, map)); }
 // ---------------------------------------------------------------- the player's own list, kept in the browser
 // Entries this version cannot read stay in the store untouched, so a newer or older game never loses them.
 const MF_STORE = 'anthro.methods';
@@ -31353,7 +31405,7 @@ function mfLib() { return mfRaw().map(x => { const m = mfMethod(x); if (m) m.id 
 const mfNewId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const mfTwin = (name, cat) => mfLib().find(m => m.cat === cat && m.name.toLowerCase() === name.toLowerCase());
 // a first guess at the category, from what comes out of the method; the player can change it
-function mfGuess(t) { const o = tqSim(null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire) return 'fire'; if (!p) return 'other';
+function mfGuess(t, b) { const o = tqSim(b || t.band || null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire) return 'fire'; if (!p) return 'other';
   if (p.mat === 'cord' || p.mat === 'mat') return 'cord'; if (p.mat === 'net' || p.kind === 'fishtrap') return 'hunt'; if (p.mat === 'fat') return 'food'; if (p.mat === 'basket' || p.mat === 'clay') return 'pot'; if (p.mat === 'hide') return 'hide';
   const top = Object.entries(tqGood(p)).sort((x, y) => y[1] - x[1])[0]; return !top || !top[1] ? 'other' : top[0] === 'pierce' || top[0] === 'throw' || top[0] === 'launch' || top[0] === 'shot' ? 'hunt' : top[0] === 'sew' || top[0] === 'wear' ? 'hide' : top[0] === 'build' ? 'build' : 'tool'; }
 // ---------------------------------------------------------------- the window: saving one method, or choosing from the list
@@ -31365,25 +31417,25 @@ function mfIcon(g, into) { g.strokeStyle = '#efe6d0'; g.lineWidth = 2.2; g.lineC
   else { g.beginPath(); g.moveTo(7, 4); g.lineTo(21, 4); g.lineTo(21, 24); g.lineTo(14, 18); g.lineTo(7, 24); g.closePath(); g.stroke(); g.strokeStyle = '#f2a43a'; g.beginPath(); g.moveTo(14, 7.5); g.lineTo(14, 14.5); g.moveTo(10.5, 11); g.lineTo(17.5, 11); g.stroke(); } } // a bookmark
 function mfShow(mode) { if (tqAnim) tqAnim.stop = 1; MF.mode = mode; MF.del = null; $('toast').style.display = 'none'; $('mf').classList.add('on'); mfRender(); }
 function mfClose() { $('mf').classList.remove('on'); MF.mode = null; if ($('tq').classList.contains('on')) renderTech(); }
-function mfSaveOpen(t) { if (!t || !mfDrawn(t)) return toast('There is no method to save yet: lay something on the bench first.'); if (t.steps.some(s => s.objs.some(o => R.band.designs[tqBase(o.ref)]))) return toast('This one is made with things from another method, and cannot be saved for other games yet.'); MF.t = t; MF.cat = mfCat(t.cat || mfGuess(t));
-  const known = tqAllSeenBefore(tqSeen(t), t.steps.length); mfShow('save'); $('mfName').value = t.label || (known && (t.who || mfGuess(t) !== 'other') ? L10N.tr(tqTitle(R.band, { name: t.name, steps: t.steps, place: t.place })) : ''); mfCheck(); if (!matchMedia('(max-width:900px)').matches) $('mfName').select(); }
+function mfSaveOpen(t) { if (!t || !mfDrawn(t)) return toast('There is no method to save yet: lay something on the bench first.'); const o = mfOut(R.band, t); if (!o) return toast('Something in this method comes from another one that no longer makes it. Get that one to work again, then save.'); MF.t = t; MF.out = o; const gb = o.with ? R.band : null; MF.cat = mfCat(t.cat || mfGuess(t, gb));
+  const known = tqAllSeenBefore(tqSeen(t), t.steps.length); mfShow('save'); $('mfName').value = t.label || (known && (t.who || mfGuess(t, gb) !== 'other') ? L10N.tr(tqTitle(R.band, { name: t.name, steps: t.steps, place: t.place })) : ''); mfCheck(); if (!matchMedia('(max-width:900px)').matches) $('mfName').select(); }
 function mfLibOpen() { MF.on = new Set(); MF.filter = 'all'; mfShow('lib'); }
 function mfChips(el, all, cur, f) { el.innerHTML = ''; for (const k of (all ? ['all'] : []).concat(Object.keys(MF_CATS))) { const n = all ? MF.list.filter(m => k === 'all' || m.cat === k).length : 0; if (all && !n && k !== 'all') continue;
   const x = document.createElement('button'); x.className = k === cur ? 'on' : ''; x.setAttribute('aria-pressed', k === cur); const s = document.createElement('span'); s.textContent = k === 'all' ? 'All' : MF_CATS[k]; x.appendChild(s); if (all) x.insertAdjacentHTML('beforeend', `<b>${n}</b>`); x.onclick = () => f(k); el.appendChild(x); } }
-function mfDraw(cv, t, seen) { tqDrawing(cv, t, tqSim(R.band, t, { ideal: true }), -1, seen); cv.style.aspectRatio = `${TQ_DW} / ${Math.min(TQ_DH, Math.max(...t.steps.map((s, k) => tqSpot(t, k)[1])) + TQ_VH / 2 + 16)}`; } // only the part that is drawn on
+function mfDraw(cv, t, seen) { tqDrawing(cv, t, tqSim(t.band || R.band, t, { ideal: true }), -1, seen); cv.style.aspectRatio = `${TQ_DW} / ${Math.min(TQ_DH, Math.max(...t.steps.map((s, k) => tqSpot(t, k)[1])) + TQ_VH / 2 + 16)}`; } // only the part that is drawn on
 function mfRender() { const save = MF.mode === 'save'; $('mfSave').hidden = !save; $('mfPick').hidden = save;
   $('mfTitle').textContent = save ? 'Save this method' : 'Your saved methods';
   $('mfNote').textContent = save ? 'It joins your saved methods, and you can use it again in any new game.' : 'Choose the methods you want in this game. The band still has to gather the materials, and someone has to do a method for real before anyone knows it.';
   if (save) { const cv = $('mfPic'); mfDraw(cv, MF.t, tqSeen(MF.t)); mfChips($('mfCats'), false, MF.cat, k => { MF.cat = k; mfRender(); }); return mfCheck(); }
   MF.list = mfLib(); if (MF.filter !== 'all' && !MF.list.some(m => m.cat === MF.filter)) MF.filter = 'all'; mfChips($('mfFilter'), true, MF.filter, k => { MF.filter = k; mfRender(); });
-  const b = R.band, have = new Set((b.techs || []).map(mfKey)), el = $('mfList'), top = el.scrollTop; el.innerHTML = '';
+  const b = R.band, have = new Set((b.techs || []).map(t => mfKeyIn(b, t))), el = $('mfList'), top = el.scrollTop; el.innerHTML = '';
   if (!MF.list.length) { const p = document.createElement('p'); p.className = 'mfnone'; p.textContent = 'Nothing saved yet. Open a method on the bench and press the bookmark to keep it here.'; el.appendChild(p); }
   for (const m of MF.list) { if (MF.filter !== 'all' && m.cat !== MF.filter) continue; const card = document.createElement('div'); card.className = 'mfcard' + (MF.on.has(m.id) ? ' on' : '');
     const pick = document.createElement('button'); pick.className = 'mfpick'; pick.setAttribute('aria-pressed', MF.on.has(m.id)); const cv = document.createElement('canvas'); pick.appendChild(cv); mfDraw(cv, m, new Set(m.seen));
     const name = document.createElement('b'); if (m.name) { name.setAttribute('translate', 'no'); name.textContent = m.name; } else name.textContent = 'No name'; pick.appendChild(name); // the player's own words are never translated
     const cat = document.createElement('small'); cat.textContent = MF_CATS[m.cat]; pick.appendChild(cat);
-    const use = tqSim(b, m, { ideal: true }).uses, mats = document.createElement('span'); mats.className = 'mfmats'; for (const k in use) { const q = document.createElement('span'); q.className = tqHave(b, k) < use[k] ? 'lack' : ''; q.title = k === 'fire' ? 'the camp fire' : k === 'water' ? 'water' : k === 'arm' ? 'somebody who is hurt' : itemName(k);
-      if (k === 'fire' || k === 'water' || k === 'arm') { const c = document.createElement('canvas'); c.width = c.height = 52; c.style.width = c.style.height = '26px'; const g = c.getContext('2d'); g.translate(26, k === 'fire' ? 32 : 28); g.scale(.6, .6); tqBody(g, { mat: k, shape: 'whole', id: k, mass: 1 }, 0, 0, 0); q.appendChild(c); } else { q.appendChild(iconCanvas(k, 26)); const x = document.createElement('i'); x.textContent = use[k]; q.appendChild(x); } mats.appendChild(q); } pick.appendChild(mats);
+    const use = tqSim(m.band || b, m, { ideal: true }).uses, part = k => m.band && m.band.tqPcs[k], mats = document.createElement('span'); mats.className = 'mfmats'; for (const k in use) { const q = document.createElement('span'); q.className = tqHave(b, k) < use[k] ? 'lack' : ''; q.title = k === 'fire' ? 'the camp fire' : k === 'water' ? 'water' : k === 'arm' ? 'somebody who is hurt' : part(k) ? tqProdName(part(k)) : itemName(k);
+      if (k === 'fire' || k === 'water' || k === 'arm') { const c = document.createElement('canvas'); c.width = c.height = 52; c.style.width = c.style.height = '26px'; const g = c.getContext('2d'); g.translate(26, k === 'fire' ? 32 : 28); g.scale(.6, .6); tqBody(g, { mat: k, shape: 'whole', id: k, mass: 1 }, 0, 0, 0); q.appendChild(c); } else { q.appendChild(part(k) ? partIcon(part(k), 26) : iconCanvas(k, 26)); const x = document.createElement('i'); x.textContent = use[k]; q.appendChild(x); } mats.appendChild(q); } pick.appendChild(mats);
     if (have.has(mfKey(m))) { const tag = document.createElement('small'); tag.textContent = 'Already in this game'; pick.appendChild(tag); }
     pick.onclick = () => { MF.on.has(m.id) ? MF.on.delete(m.id) : MF.on.add(m.id); card.classList.toggle('on', MF.on.has(m.id)); pick.setAttribute('aria-pressed', MF.on.has(m.id)); mfCount(); }; card.appendChild(pick);
     const del = document.createElement('button'); del.className = 'mfdel'; del.textContent = MF.del === m.id ? 'Delete for good?' : 'Delete'; del.onclick = () => { if (MF.del !== m.id) { MF.del = m.id; return mfRender(); } MF.del = null; MF.on.delete(m.id); mfKeep(mfRaw().filter(x => !x || String(x.id) !== m.id)); mfRender(); }; card.appendChild(del); el.appendChild(card); }
@@ -31391,10 +31443,10 @@ function mfRender() { const save = MF.mode === 'save'; $('mfSave').hidden = !sav
 function mfCount() { const n = MF.on.size; $('mfGo').disabled = !n; $('mfGo').textContent = 'Use in this game'; $('mfN').textContent = n ? `${n} / ${MF.list.length}` : ''; $('mfFileOut').disabled = !MF.list.length; $('mfFileOut').textContent = n ? 'Copy the chosen ones to a file' : 'Copy them all to a file'; }
 function mfCheck() { const n = mfName($('mfName').value), twin = n && mfTwin(n, MF.cat); $('mfGo').disabled = !n; $('mfN').textContent = ''; $('mfGo').textContent = twin ? 'Replace it' : 'Save'; $('mfTwin').textContent = twin ? 'You already saved a method with this name here. Saving replaces it.' : ''; }
 function mfGo() { if ($('mfGo').disabled) return;
-  if (MF.mode === 'save') { const t = MF.t, name = mfName($('mfName').value), twin = mfTwin(name, MF.cat), m = Object.assign(mfPack({ name, cat: MF.cat, place: t.place, done: !!t.who || !!t.fromDone, seen: [...tqSeen(t)], steps: t.steps }), { id: twin ? twin.id : mfNewId() });
+  if (MF.mode === 'save') { const t = MF.t, name = mfName($('mfName').value), twin = mfTwin(name, MF.cat), m = Object.assign(mfPack({ name, cat: MF.cat, place: t.place, done: !!t.who || !!t.fromDone, seen: [...tqSeen(t)], steps: MF.out.steps, with: MF.out.with, hot: MF.out.hot }), { id: twin ? twin.id : mfNewId() });
     if (!mfMethod(m)) return toast('This method has too many pieces to be saved.'); const raw = mfRaw(), at = raw.findIndex(x => x && String(x.id) === m.id); at >= 0 ? raw[at] = m : raw.push(m); if (!mfKeep(raw)) return; t.label = name; t.cat = MF.cat; mfClose(); refreshPanels(true); return toast('Saved. You will find it in your saved methods in every new game.'); }
-  const ts = MF.list.filter(m => MF.on.has(m.id)); if (!ts.length) return; const made = ts.map(m => mfTake(R, R.band, m)); $('mf').classList.remove('on'); MF.mode = null; ui.tq = ui.tq || { pid: null, sel: 0, mode: 'place' }; ui.tq.sel = 0; ui.tq.run = null; openTech(made[0].id);
-  toast(made.length === 1 ? 'The method is on the bench. Nobody in the band knows it yet: let someone try it.' : `${made.length} methods are on the bench. Nobody in the band knows them yet: let someone try them.`); }
+  const ts = MF.list.filter(m => MF.on.has(m.id)); if (!ts.length) return; const n0 = R.band.techs.length, made = ts.map(m => mfTake(R, R.band, m)), parts = R.band.techs.length - n0 > made.length; $('mf').classList.remove('on'); MF.mode = null; ui.tq = ui.tq || { pid: null, sel: 0, mode: 'place' }; ui.tq.sel = 0; ui.tq.run = null; openTech(made[0].id);
+  toast(made.length === 1 && parts ? 'The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.' : made.length === 1 ? 'The method is on the bench. Nobody in the band knows it yet: let someone try it.' : `${made.length} methods are on the bench. Nobody in the band knows them yet: let someone try them.`); }
 // ---------------------------------------------------------------- a copy in a file: for another device, or for a friend
 function mfFileOut() { const ts = MF.on.size ? MF.list.filter(m => MF.on.has(m.id)) : MF.list; if (!ts.length) return; const a = document.createElement('a'), d = new Date(), two = v => String(v).padStart(2, '0'); a.href = URL.createObjectURL(new Blob([mfWrite(ts)], { type: 'application/json' })); a.download = `anthroposphere-methods-${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}.json`;
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); toast('The file is in your downloads.'); }
@@ -31406,7 +31458,7 @@ function mfInit() { for (const [id, into] of [['tqOut', 0], ['tqIn', 1]]) { cons
   $('tqOut').onclick = () => mfSaveOpen(tqCur(R.band)); $('tqIn').onclick = mfLibOpen; $('mfName').oninput = mfCheck; $('mfName').onkeydown = e => { if (e.key === 'Enter') mfGo(); else if (e.key === 'Escape') mfClose(); };
   $('mfFileIn').onclick = () => { $('mfFile').value = ''; $('mfFile').click(); }; $('mfFile').onchange = e => mfPicked(e.target.files[0]); $('mfFileOut').onclick = mfFileOut;
   $('mfClose').onclick = $('mfCancel').onclick = mfClose; $('mfGo').onclick = mfGo; }
-if (window.__game) Object.assign(window.__game, { mfRead, tqMarkSeen }); // for tests
+if (window.__game) Object.assign(window.__game, { mfRead, tqMarkSeen, mfOut, mfTake, mfPack, mfKey, mfKeyIn, mfSaveOpen, mfLibOpen, tqKey: (t, p) => tqKey(t, p), tqProdName: p => tqProdName(p), gmGesture: (...a) => gmGesture(...a) }); // for tests
 // The shelter bench: set poles, bent saplings, beams and lashing in a picture that turns (shelterviews.js), cover the faces
 // they make, and watch it stand, or fall. No words needed: icons, numbers and a rain test.
 const SHV = { m: 6.4, px: 0 }; // the top view shows 6.4 m of ground
@@ -33600,10 +33652,10 @@ async function sgLoad(key) {
   try {
     const r = D.R; bonesOld(r); const G = D.game || { id: mfNewId(), base: { R: [], p: [] } }, newer = D.build !== BUILD, had0 = G.base.R.slice();
     if (newer) { await sgTx('readwrite', (m, d) => { const q = m.get('old:' + G.id); q.onsuccess = () => { if (q.result && q.result.day >= meta.day) return; m.put(Object.assign({}, meta, { key: 'old:' + G.id, kind: 'old' })); d.put(D, 'old:' + G.id); }; });
-      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
+      const f = makeRegion(makePlanet(D.planet.seed), r.ci, { prehistory: true, path: r.path }), base = sgBase(f), had = new Set(G.base.R); if (r.tall === undefined) had.add('tall'); if (r.hs === undefined) had.add('hs'); /* a land made before there were great mountains stays as it is */ if (!r.woodK) for (const k of ['woodK', 'lush', 'arid', 'chill', 'root', 'yRain', 'rainY', 'climate.tree', 'climate.desert', 'climate.tundra', 'climate.rain', 'climate.fall', 'climate.sAmp', 'climate.sPeak']) had.add(k); /* a valley begun before regions followed the world map keeps its own land */ if (!r.tr) had.add('tr'); if (!r.band.fibreRule) had.add('band.fibreRule'); sgFill(r, f, had, 3); if (!r.tr) treeInit(r); /* older games: its woods become single trees */ const p0 = f.band.people[0], hp = new Set(G.base.p); if (p0) for (const p of r.band.people) sgFill(p, p0, hp, 2);
       G.base = { R: [...new Set(G.base.R.concat(base.R))], p: [...new Set(G.base.p.concat(base.p))] }; }
     if (newer) for (const k in D.planet.lands || {}) { const L = D.planet.lands[k]; if (L.left && !L.left.had) L.left.had = [...had0]; }
-    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); wkOld(r, r.band);
+    planet = D.planet; r.rnd = rng(0); r.rnd.state(D.dice); r.onHarvest = i => harvestField(r, i); if (typeof madeOf === 'function') madeOf(r.band); shOldAreas(r.band); gmOld(r.band); if (!r.band.fibreRule) tqFibreRule(r.band); wkOld(r, r.band);
     if (meta.kind !== 'auto') G.id = mfNewId(); // an earlier moment opened again is a game of its own: it must not write over what came after
     R = r; GAME = G; selCell = r.ci;
   } catch (e) { console.error(e); planet = was; R = null; GAME = null; toastIntro('This game could not be opened.'); return false; }
