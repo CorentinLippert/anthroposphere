@@ -21,4 +21,4 @@ The player keeps their own list of bench methods, each with a name and a categor
 
 ## Sounds and music
 
-`src/sound.js` plays what is around the view, `src/music.js` the music of the band: real performances in `data/music`, chosen by the instruments it has invented. The short recordings in `data/sounds` (everything is Creative Commons 0, see `CREDITS.md` there) are packed into `sounds.js` by `build.py`; the game still runs without that file.
+`src/sound.js` plays what is around the view, `src/music.js` the music of the band: real performances in `data/music`, chosen by the instruments it has invented and by how many people there are (one hums, many sing together and louder). The short recordings in `data/sounds` (everything is Creative Commons 0, see `CREDITS.md` there) are packed into `sounds.js` by `build.py`; the game still runs without that file.

@@ -1,34 +1,106 @@
 {
- "songs-claps": {
+ "hum-night": {
   "need": "sticks",
-  "from": "freesound.org/s/417882 (urbanson4, women and men singing and clapping, El-Obeid, Sudan)"
+  "min": 1,
+  "max": 11,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/816688 (Pennywind, a woman humming alone)"
  },
- "songs-women": {
+ "hum-dark": {
   "need": "sticks",
-  "from": "freesound.org/s/704863 (geoffvt, women singing, Dumazulu village, South Africa)"
+  "min": 1,
+  "max": 11,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/193938 (AlucardsBride, a dark lullaby, hummed)"
  },
- "songs-warriors": {
+ "call-valley": {
   "need": "sticks",
-  "from": "freesound.org/s/704915 (geoffvt, warriors singing, Dumazulu village, South Africa)"
+  "min": 1,
+  "max": 99,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/787732 (ZebNilsson, kauk: old herding call of Sweden and Norway)"
  },
- "drums-circle": {
+ "chant-low": {
+  "need": "sticks",
+  "min": 4,
+  "max": 99,
+  "join": 4,
+  "beat": 1,
+  "from": "freesound.org/s/319253 and freesound.org/s/319254 (adharca, chant without words)"
+ },
+ "cave-voice": {
+  "need": "sticks",
+  "min": 5,
+  "max": 99,
+  "join": 3,
+  "beat": 1,
+  "from": "freesound.org/s/816640 (ItsThatRoboGuy, throat singing in a cave)"
+ },
+ "cave-voices": {
+  "need": "sticks",
+  "min": 10,
+  "max": 99,
+  "join": 3,
+  "beat": 1,
+  "from": "freesound.org/s/351980 (borralbi, throat singing in a cave in the Pyrenees)"
+ },
+ "drum-skin": {
   "need": "drum",
-  "from": "freesound.org/s/198491 (peridactyloptrix, drummers of Drum Africa, London)"
+  "min": 1,
+  "max": 99,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/275376 and freesound.org/s/275377 (adharca, a shaman's skin drum)"
  },
- "drums-fast": {
+ "drum-log": {
   "need": "drum",
-  "from": "freesound.org/s/198491 (peridactyloptrix, drummers of Drum Africa, London)"
+  "min": 7,
+  "max": 99,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/495627 (Michail Chayka for divjedrevo, beaten log and shaman drum of the Nivkh, Sakhalin)"
  },
- "drums-assam": {
-  "need": "drum",
-  "from": "freesound.org/s/34866 (grololo, drums of an Assamese people, Miao, Arunachal Pradesh)"
- },
- "flute-slow": {
+ "flute-breath": {
   "need": "flute",
-  "from": "freesound.org/s/276977 (Petrucio, after SpawnofSirius, Native American flute)"
+  "min": 1,
+  "max": 99,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/415627 (universildo, overtone flute without finger holes)"
  },
- "flute-low": {
+ "flute-earth": {
   "need": "flute",
-  "from": "freesound.org/s/265867 (Wood_Flutes, low bamboo flute)"
+  "min": 1,
+  "max": 99,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/697425 (AntonioRuizMochensen, round clay flute from before Columbus, Mexico)"
+ },
+ "flute-long": {
+  "need": "flute",
+  "min": 1,
+  "max": 99,
+  "join": 1,
+  "beat": 0,
+  "from": "freesound.org/s/372568 (ondrosik, Frantisek Krstenik plays the long shepherds' flute of Slovakia)"
+ },
+ "beat-sticks": {
+  "need": "beat",
+  "min": 0,
+  "max": 0,
+  "join": 1,
+  "beat": 0,
+  "from": "stick0 to stick2 of data/sounds"
+ },
+ "beat-drum": {
+  "need": "beat",
+  "min": 0,
+  "max": 0,
+  "join": 1,
+  "beat": 0,
+  "from": "drum0 and drum1 of data/sounds"
  }
 }

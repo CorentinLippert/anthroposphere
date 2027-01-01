@@ -25,7 +25,7 @@ acts = r('bakedacts.js'); open(os.path.join(d, '..', 'people-moves.js'), 'w', en
 import base64, json
 sdir = os.path.join(d, '..', 'data', 'sounds'); recs = json.load(open(os.path.join(sdir, 'index.json'), encoding='utf-8'))  # recordings (tools/bake-sounds): opened after the first click, see sound.js
 snd = '/* Recordings: where they come from is in data/sounds/CREDITS.md */\nwindow.GAME_SOUNDS = {\n' + ',\n'.join('"%s":[%s,"%s"]' % (n, recs[n].get('note', 0), base64.b64encode(open(os.path.join(sdir, n + '.mp3'), 'rb').read()).decode()) for n in recs) + '\n};\n'
-open(os.path.join(d, '..', 'sounds.js'), 'w', encoding='utf-8').write(snd); songs = json.load(open(os.path.join(d, '..', 'data', 'music', 'index.json'), encoding='utf-8')); s = s.replace('/*SONGS*/{}', json.dumps({n: songs[n]['need'] for n in songs}))  # the performances in data/music, fetched when one is played (music.js)
+open(os.path.join(d, '..', 'sounds.js'), 'w', encoding='utf-8').write(snd); songs = json.load(open(os.path.join(d, '..', 'data', 'music', 'index.json'), encoding='utf-8')); s = s.replace('/*SONGS*/{}', json.dumps({n: {k: v for k, v in songs[n].items() if k != 'from'} for n in songs}))  # the performances in data/music, fetched when one is played (music.js)
 s = s.replace('/*SOUNDS*/', hashlib.sha1(snd.encode()).hexdigest()[:10])
 s = s.replace('/*MOVES*/', hashlib.sha1(acts.encode()).hexdigest()[:10])
 s = s.replace('/*BUILD*/', hashlib.sha1(s.encode()).hexdigest()[:12])  # which version of the game wrote a save (savegame.js)
