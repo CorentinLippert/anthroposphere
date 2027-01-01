@@ -33445,5 +33445,8 @@ $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').
 }
 
 </script>
+<script>/* preview only: the bench opens with everything for a decoction at hand */
+(function wait(){const G=window.__game,R=G&&G.R,B=R&&R.band,i=document.getElementById('intro');if(!B||(i&&!i.hidden)||!B.fire)return setTimeout(wait,500);if(B.demoWater)return;B.demoWater=1;
+B.fire.lit=true;B.fire.fuel=5;B.water=true;Object.assign(B.items,{clay:8,birchbark:8,pebble:12,stick:12,hide:3,flint:4});B.finds.willow=B.finds.willow||{n:6,day:0,tests:{}};B.finds.willow.n=6;if(R.flat)R.flat[B.camp]=1;setTimeout(()=>G.openTech(),600)})();</script>
 </body>
 </html>
