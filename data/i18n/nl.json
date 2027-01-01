@@ -5936,7 +5936,6 @@
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Vanaf nu maken ze het zodra iets erom vraagt: {}. Je kunt het ook op de werkbank gebruiken om iets nieuws uit te vinden, zelfs als er niets van in het kamp ligt.",
 "Ask for more or fewer": "Vraag er meer of minder",
 "Still missing: {}. It will be gathered or made.": "Ontbreekt nog: {}. Het wordt verzameld of gemaakt.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Deze gebruikt dingen uit een andere methode en kan nog niet voor andere spellen worden bewaard.",
 "how many they always keep at hand": "hoeveel ze er altijd bij de hand houden",
 "they make it when it is needed; ask for a number if you always want some at hand": "ze maken het als het nodig is; vraag een aantal als je er altijd wat bij de hand wilt",
 "{} uses left in what you hold": "nog {} keer te gebruiken met wat je hebt",
@@ -7301,5 +7300,7 @@
 "You will set the whole camp on fire.": "Je steekt nog het hele kamp in brand.",
 "When I keep watch, I see nothing beyond the fire. I took a burning branch with me, and for a few steps the night drew back.": "Als ik de wacht houd, zie ik niets voorbij het vuur. Ik nam een brandende tak mee, en een paar stappen lang week de nacht terug.",
 "But the branch went out at once, and I stood in the dark. I do not know how to make the flame stay on it.": "Maar de tak ging meteen uit, en ik stond in het donker. Ik weet niet hoe ik de vlam erop kan houden.",
-"I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.": "Ik wil een vlam die ik kan dragen. Kaal hout gaat uit. Aan het eind van de stok moet iets zitten dat lang en langzaam brandt, stevig vastgemaakt, voordat hij het vuur in gaat."
+"I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.": "Ik wil een vlam die ik kan dragen. Kaal hout gaat uit. Aan het eind van de stok moet iets zitten dat lang en langzaam brandt, stevig vastgemaakt, voordat hij het vuur in gaat.",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "De methode ligt op de werkbank, samen met de methodes voor de onderdelen. Niemand in de groep kent ze nog: begin met de onderdelen.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan."
 }

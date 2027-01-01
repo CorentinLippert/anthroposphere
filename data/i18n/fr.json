@@ -5936,7 +5936,6 @@
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Désormais ils en fabriquent dès que quelque chose le demande : {}. Vous pouvez aussi vous en servir sur l'établi pour inventer autre chose, même s'il n'y en a pas au camp.",
 "Ask for more or fewer": "En demander plus ou moins",
 "Still missing: {}. It will be gathered or made.": "Il manque encore : {}. Ce sera cueilli ou fabriqué.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Celle-ci utilise des objets d'une autre méthode et ne peut pas encore être enregistrée pour d'autres parties.",
 "how many they always keep at hand": "combien ils en gardent toujours sous la main",
 "they make it when it is needed; ask for a number if you always want some at hand": "ils en fabriquent au besoin ; fixez un nombre si vous en voulez toujours sous la main",
 "{} uses left in what you hold": "encore {} utilisations dans ce que vous avez",
@@ -7301,5 +7300,7 @@
 "You will set the whole camp on fire.": "Tu vas mettre le feu à tout le camp.",
 "When I keep watch, I see nothing beyond the fire. I took a burning branch with me, and for a few steps the night drew back.": "Quand je monte la garde, je ne vois rien au-delà du feu. J'ai emporté une branche enflammée, et pendant quelques pas la nuit a reculé.",
 "But the branch went out at once, and I stood in the dark. I do not know how to make the flame stay on it.": "Mais la branche s'est éteinte aussitôt, et il a fait noir tout autour de moi. Je ne sais pas comment faire pour que la flamme y reste.",
-"I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.": "Je veux une flamme que je puisse porter. Le bois nu s'éteint. Il faudrait au bout du bâton quelque chose qui brûle longtemps et lentement, bien attaché, avant de le mettre au feu."
+"I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.": "Je veux une flamme que je puisse porter. Le bois nu s'éteint. Il faudrait au bout du bâton quelque chose qui brûle longtemps et lentement, bien attaché, avant de le mettre au feu.",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "La méthode est sur l'établi, avec celles qui fabriquent ses pièces. Personne dans la bande ne les connaît encore : commencez par les pièces.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez."
 }
