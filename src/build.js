@@ -23,10 +23,10 @@ function sbRadius(d) { let r = .8; for (const p of d.parts) for (const [x, y] of
 // what the ground is like: shield (from the west wind), damp, slope, shade; all 0..1
 function sbSite(R, x, y) {
   const S = R.S, i = sbTile(R, x, y), tx = i % S, ty = (i / S) | 0, at = (dx, dy) => clamp(ty + dy, 0, S - 1) * S + clamp(tx + dx, 0, S - 1), e = R.elev[i], wood = j => R.type[j] === 0 ? clamp(R.bioC[j] / 20, 0, 1) : 0;
-  const g = Math.max(Math.abs(R.elev[at(1, 0)] - R.elev[at(-1, 0)]), Math.abs(R.elev[at(0, 1)] - R.elev[at(0, -1)])) / 2;
+  const up = (dx, dy) => { const v = R.elev[at(dx, dy)] - e; return R.tall && Math.abs(v) > CLIFF ? 0 : v; }, g = Math.max(Math.abs(up(1, 0) - up(-1, 0)), Math.abs(up(0, 1) - up(0, -1))) / 2; // a rock wall beside it does not tilt the ground at its foot
   let shield = wood(i) * .25; for (let k = 1; k <= 3; k++) for (const dy of [-1, 0, 1]) { const j = at(-k, dy), w = (dy ? .5 : 1) / k * .28; shield += wood(j) * w + clamp((R.elev[j] - e) * 9, -.4, 1) * w; }
   let water = 0; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const j = at(dx, dy); if (R.type[j] !== 0 || (R.marsh && R.marsh[j]) || R.acc[j] >= CFG.BROOK_ACC) { const d = Math.hypot(tx + dx + .5 - x, ty + dy + .5 - y); water = Math.max(water, clamp(1.75 - d, 0, 1)); } }
-  return { shield: clamp(shield, 0, 1), damp: clamp(water * .75 + clamp(R.soilW[i] / CFG.SOIL_CAP - .45, 0, 1) * .7, 0, 1), slope: clamp((g - .012) / .085, 0, 1), shade: clamp(wood(i) * .6 + (wood(at(1, 0)) + wood(at(0, 1)) + wood(at(1, 1)) + wood(at(-1, 0))) * .1, 0, 1) };
+  return { shield: clamp(shield, 0, 1), damp: clamp(water * .75 + clamp(R.soilW[i] / CFG.SOIL_CAP - .45, 0, 1) * .7, 0, 1), slope: clamp((g - .012) / .2, 0, 1), shade: clamp(wood(i) * .6 + (wood(at(1, 0)) + wood(at(0, 1)) + wood(at(1, 1)) + wood(at(-1, 0))) * .1, 0, 1) };
 }
 // why it cannot stand there ('' when it can)
 function sbWhyNot(R, b, d, x, y, skip) {
@@ -36,6 +36,7 @@ function sbWhyNot(R, b, d, x, y, skip) {
   if (Math.hypot(x - cx, y - cy) < SB.hearth + r * .5) return 'Too close to the fire: sparks would set it alight.';
   if (wet(i)) return 'The ground is under water.'; for (let k = 0; k < 8; k++) if (R.type[sbTile(R, x + Math.cos(k * .785) * (r + .4), y + Math.sin(k * .785) * (r + .4))] !== 0) return 'Part of it would stand in the water.';
   for (const s of b.shelters || []) if (s.uid !== skip && Math.hypot(s.x - x, s.y - y) < (r + sbRadius(s) * SB.m) * .85) return 'Another shelter stands there.';
+  if (R.tall) for (let k = 0; k < 8; k++) { const q = r + .2, j = sbTile(R, x + Math.cos(k * .785) * q, y + Math.sin(k * .785) * q); if (Math.abs(R.elev[j] - R.elev[i]) > CLIFF) return 'A rock wall runs through there.'; } // the face is drawn a little wider than the step
   if (sbSite(R, x, y).slope > .92) return 'Too steep to build on.'; return ''; }
 const sbScore = g => g.shield + (1 - g.damp) * 1.1 + (1 - g.slope) * .6 + (1 - g.shade) * .35;
 // where the band itself would put it, and which way it would turn it
