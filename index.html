@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '6a61b725b600';
+const BUILD = '5f963e22a5f9';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -33756,6 +33756,11 @@ function sgInit() {
   let go = null; try { go = sessionStorage.getItem('anthro.open'); sessionStorage.removeItem('anthro.open'); } catch (e) { } if (go) $('inStart').hidden = true;
   sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
+// PREVIEW ONLY, never merge: a hut stands at camp, and a few seconds after the start a fire comes through the dry land towards it
+{ const go = () => { if (!R || !R.band || R.demoFire || !$('intro').hidden || $('planet').classList.contains('on')) return; const b = R.band; if (b.gone || R.day > 3) return; R.demoFire = 1;
+  for (const [k, n] of [['pole', 60], ['grass', 220], ['stick', 60]]) { b.mats[k] = 3; addItem(b, k, n); } const d = shNew(b, shMaker(b), R.day); SV_START.house[1](d); for (const f of shFrame({ parts: d.parts, cov: d.cov }, b.caps).faces) d.cov[f.key] = ['grass', 'grass']; d.name = 'Hut'; d.who = shMaker(b); d.council = 'yes'; d.councilV = JSON.stringify([d.parts, d.cov]); if (!shStartBuild(R, b, d)) for (const t of b.shelters[0].todo) t.left = .02;
+  ui.dirty = true; centerOn(b.camp); setTimeout(() => { R.tinder = 1; const S = R.S; let n = 0; for (const r of [2, 3]) for (let i = 0; i < R.N && n < 9; i++) { if (R.type[i] !== 0 || Math.round(dist(R, i, b.camp)) !== r || R.burn[i] || (i % S) < (b.camp % S)) continue; R.burn[i] = 1; R.fires.push({ idx: i, days: 5, by: 'camp' }); n++; } b.alarm = { day: R.day, uid: 0, x: b.camp % S + .5, y: ((b.camp / S) | 0) + .5 }; msg(R, 'A wildfire burns right beside the camp, to the east. Move away, or hope for rain.', 'bad'); }, 12000); };
+  setInterval(go, 400); }
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
