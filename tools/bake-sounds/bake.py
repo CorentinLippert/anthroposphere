@@ -22,7 +22,7 @@ for n, f in enumerate(['Claves/Claves1_Hit_v1_rr1_Mid', 'Claves/Claves1_Hit_v2_r
 for n in range(1, 5): vc(f'clap{n - 1}', ST + f'Claps/Clap_rr{n}.wav', .4, .2)
 for n, f in enumerate(['HDrumL_Hit_v2_rr1', 'HDrumL_Hit_v3_rr1']): vc(f'drum{n}', FD + f + '_Sum.wav', 1.8, .6) # to call the council
 # wolves, fire, water: freesound.org, Creative Commons 0. number: who recorded it
-FIELD = {500646: 'betchkal, a lone wolf at Cooper Creek, Wrangell-St. Elias National Park', 519592: 'Nivatius, wolves of Yellowstone, National Park Service sound library', 472401: 'growling wolf, "21_Lobo_gruñendo"', 414767: 'samarobryn, fire crackling in a fireplace', 730299: 'HECKFRICKER, a stream close by, Vancouver Island', 819935: 'gentle rain on hogweed, Keighley'}
+FIELD = {500646: 'betchkal, a lone wolf at Cooper Creek, Wrangell-St. Elias National Park', 519592: 'Nivatius, wolves of Yellowstone, National Park Service sound library', 472401: 'growling wolf, "21_Lobo_gruñendo"', 414767: 'samarobryn, fire crackling in a fireplace', 730299: 'HECKFRICKER, a stream close by, Vancouver Island', 819935: 'gentle rain on hogweed, Keighley', 564621: 'Nox_Sound, bushes on fire, close by', 494071: 'Kinoton, a big conifer falls in a forest', 869103: 'ozymandias37, a tall dead pine splinters and falls, Oregon'}
 def field(n, a, b, af): return load(os.path.join(src, 'field', f'{n}.mp3'), af)[int(a * SR):int(b * SR)]
 def once(name, n, a, b, af, fin=.05, fout=.5, **k): # a piece with soft ends
     x = field(n, a, b, af).copy(); i, j = int(fin * SR), int(fout * SR); x[:i] *= np.linspace(0, 1, i); x[-j:] *= np.cos(np.linspace(0, np.pi / 2, j)) ** 2; save(name, x, f'freesound.org/s/{n} ({FIELD[n]})', **k)
@@ -33,6 +33,9 @@ H = 'highpass=f=200,lowpass=f=4000,afftdn=nr=15:nf=-45'
 once('howl0', 500646, 1.5, 11, H, kbps=48); once('howl1', 500646, 11.3, 21, H, kbps=48); once('howl2', 500646, 40.2, 50, H, kbps=48); once('howlpack', 519592, 19, 34.5, 'highpass=f=200,lowpass=f=5000', .6, 2, kbps=48)
 once('growl0', 472401, .1, 3, 'highpass=f=50', .05, .8); once('growl1', 472401, 6, 8.6, 'highpass=f=50', .15, .8)
 loop('fire', 414767, 20, 13, 'highpass=f=250,afftdn=nr=24:nf=-35', kbps=56); loop('river', 730299, 8, 12, 'highpass=f=120,lowpass=f=3200', kbps=56); loop('rain', 819935, 6, 11, 'highpass=f=200,lowpass=f=6500,afftdn=nr=14:nf=-50', kbps=56)
+# a forest or a house on fire: the deep end is turned down, so that small speakers give the roar and not a rumble
+loop('blaze', 564621, .3, 9, 'highpass=f=130,highpass=f=130,equalizer=f=450:t=o:w=2:g=5,volume=12dB,alimiter=limit=0.8:level=0', kbps=72)
+once('crash0', 494071, 0, 7.5, 'highpass=f=50', .02, 1.5, kbps=56); once('crash1', 869103, 0, 7.5, 'highpass=f=50', .02, 1.5, kbps=56)
 # ---- the music: real performances by real people, one file each in data/music, opened only when it is played (music.js)
 MUSIC = { # name: number, from, to, what must be invented, filters, who and where
   'songs-claps': (417882, 38, 88, 'sticks', 'highpass=f=110,afftdn=nr=10:nf=-35', 'urbanson4, women and men singing and clapping, El-Obeid, Sudan'),

@@ -545,7 +545,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'eb20a49844f4';
+const BUILD = '3871b0ebc5aa';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -29736,17 +29736,17 @@ function sndInit() {
   SND.beds.wind = bed(SND.brown, 'lowpass', 500, .5);
   SND.beds.river = bed(SND.white, 'bandpass', 900, .4, ['lowpass', 2400]);
   SND.beds.rain = bed(SND.white, 'highpass', 2500, .5, ['lowpass', 7000]);
-  SND.beds.fire = bed(SND.brown, 'lowpass', 220, .6);
+  SND.beds.fire = bed(SND.brown, 'lowpass', 220, .6); SND.beds.blaze = bed(SND.brown, 'bandpass', 380, .5); // a camp fire; a forest or a house on fire
   recOpen();
 }
 // the recordings: { name: { buf, at: where the sound really begins, note: the key it sounds (midi), or how long a loop is } }
-function recOpen() { if (SND.recAsked) return; SND.recAsked = true; const s = document.createElement('script'); s.async = true; s.src = 'sounds.js?v=7a27ed2747'; s.onerror = () => {};
+function recOpen() { if (SND.recAsked) return; SND.recAsked = true; const s = document.createElement('script'); s.async = true; s.src = 'sounds.js?v=9d5ae28a43'; s.onerror = () => {};
   s.onload = async () => { const G = window.GAME_SOUNDS || {}; window.GAME_SOUNDS = null; for (const n in G) { try { const raw = atob(G[n][1]), a = new Uint8Array(raw.length); for (let i = 0; i < a.length; i++) a[i] = raw.charCodeAt(i); const buf = await SND.ctx.decodeAudioData(a.buffer), d = buf.getChannelData(0);
     let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); let i = 0; while (i < d.length && Math.abs(d[i]) < pk * .04) i++; SND.rec[n] = { buf, at: Math.max(0, i / buf.sampleRate - .003), note: G[n][0] }; } catch (e) { } } recBeds(); };
   document.head.appendChild(s); }
 function recPlay(name, o = {}) { const S = SND.rec[name]; if (!S) return null; const c = SND.ctx, s = c.createBufferSource(), g = c.createGain(), t = Math.max(c.currentTime, o.t || 0); s.buffer = S.buf; s.playbackRate.value = o.rate || 1; g.gain.value = o.v == null ? 1 : o.v; s.connect(g); g.connect(o.to || pan(o.x || 0)); s.start(t, S.at + (o.from || 0)); return { s, g, t }; }
 // a recorded fire, brook and rain take the place of filtered noise
-function recBeds() { const c = SND.ctx; for (const k of ['fire', 'river', 'rain']) { const S = SND.rec['loop_' + k], B = SND.beds[k]; if (!S || !B || B.rec) continue; const s = c.createBufferSource(), g = c.createGain(); s.buffer = S.buf; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + S.note; g.gain.value = 0; s.connect(g); g.connect(SND.air); s.start(0, .1 + Math.random() * S.note); B.g.gain.setTargetAtTime(0, c.currentTime, .3); B.s.stop(c.currentTime + 2); SND.beds[k] = { g, fl: B.fl, s, rec: true }; } }
+function recBeds() { const c = SND.ctx; for (const k of ['fire', 'river', 'rain', 'blaze']) { const S = SND.rec['loop_' + k], B = SND.beds[k]; if (!S || !B || B.rec) continue; const s = c.createBufferSource(), g = c.createGain(); s.buffer = S.buf; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + S.note; g.gain.value = 0; s.connect(g); g.connect(SND.air); s.start(0, .1 + Math.random() * S.note); B.g.gain.setTargetAtTime(0, c.currentTime, .3); B.s.stop(c.currentTime + 2); SND.beds[k] = { g, fl: B.fl, s, rec: true }; } }
 function sndSet(bed, v, t = .6) { const B = SND.beds[bed]; if (!B) return; B.g.gain.setTargetAtTime(Math.max(0, v), SND.ctx.currentTime, t); }
 function env(g, t0, a, peak, d) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d); }
 function pan(x) { const c = SND.ctx; if (!c.createStereoPanner) return SND.out; const p = c.createStereoPanner(); p.pan.value = clamp(x, -1, 1); p.connect(SND.out); return p; }
@@ -29782,6 +29782,8 @@ const SFX = {
   peck(x, v) { const c = SND.ctx; let t = c.currentTime; const n = 10 + Math.floor(Math.random() * 8), f = 900 + Math.random() * 500;
     for (let k = 0; k < n; k++) { const s2 = c.createBufferSource(); s2.buffer = SND.white; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = f; fl.Q.value = 8; const g = c.createGain(); env(g, t, .001, v * .5 * (1 - k / n * .6), .025); s2.connect(fl); fl.connect(g); g.connect(pan(x)); s2.start(t, Math.random(), .05); t += 1 / 16; } },
   owl(x, v) { const c = SND.ctx; let t = c.currentTime + .02; for (const [f, d] of [[390, .35], [360, .2], [370, .55]]) { const o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(f, t); o.frequency.linearRampToValueAtTime(f * .94, t + d); env(g, t, .04, v * .12, d); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + d + .1); t += d + .15; } },
+  crash(x, v) { recPlay(Math.random() < .5 ? 'crash0' : 'crash1', { x, v: v * .6, rate: .85 + Math.random() * .2 }); }, // a tree gives way somewhere in a forest fire
+  snap(x, v) { const c = SND.ctx, t = c.currentTime; for (let k = 0, n = 1 + Math.floor(Math.random() * 3); k < n; k++) { const s = c.createBufferSource(), f = c.createBiquadFilter(), g = c.createGain(), a = t + k * (.02 + Math.random() * .05); s.buffer = SND.white; f.type = 'bandpass'; f.frequency.value = 500 + Math.random() * 1200; f.Q.value = 1.5; env(g, a, .001, v * (.5 + Math.random() * .6), .05 + Math.random() * .08); s.connect(f); f.connect(g); g.connect(pan(x)); s.start(a, Math.random() * 2, .2); } }, // sap bursts in the heat, a branch breaks
   rustle(x, v) { const c = SND.ctx, t = c.currentTime, s2 = c.createBufferSource(); s2.buffer = SND.white; const fl = c.createBiquadFilter(); fl.type = 'bandpass'; fl.frequency.value = 3000 + Math.random() * 3000; fl.Q.value = .8; const g = c.createGain(), d = .6 + Math.random() * 1.2;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .05, t + d * .4); g.gain.linearRampToValueAtTime(0, t + d); s2.connect(fl); fl.connect(g); g.connect(pan(x)); s2.start(t, Math.random() * 2, d + .1); },
   drum(x, v, k = 0) { const c = SND.ctx, t = c.currentTime + k, o = c.createOscillator(), g = c.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(48, t + .3); env(g, t, .003, v, .45); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + .5);
@@ -29790,6 +29792,11 @@ const SFX = {
 };
 function sfx(name, x = 0, v = 1, k) { if (!SND.ctx || !SND.on || SND.ctx.state !== 'running') return; try { SFX[name](x, v, k); } catch (e) { } }
 function sndMoment(kind) { if (!SND.ctx || !SND.on || SND.ctx.state !== 'running') return; const T = { birth: [[7, 12, 16, 19], 'triangle', .14, .45], death: [[3, 0, -5], 'sine', .16, .9], animal: [[5, 9, 12], 'triangle', .1, .5], wise: [[12, 19, 24], 'sine', .1, .6], wound: [[5, 4], 'sawtooth', .05, .4] }[kind]; if (T) SFX.tune(...T); }
+// how much is on fire around the view: [0..1, left to right, whether trees are among it]. Every burning place counts, near ones most
+function blazeAt(b, W, H, z) { let sum = 0, px = 0, wood = false; const add = (x, y, i, w) => { const [sx, sy] = iso(x, y, i), d = Math.hypot(sx - W / 2, sy - H / 2) / Math.max(W, H), v = w / (1 + 14 * d * d) ** 2; sum += v; px += v * clamp((sx - W / 2) / (W / 2), -1, 1); return d; };
+  for (const f of R.fires || []) { const w = R.bioC[f.idx] > 6, d = add(f.idx % R.S + .5, ((f.idx / R.S) | 0) + .5, f.idx, w ? .5 : .2); if (w && d < .8) wood = true; }
+  for (const s of b && b.shelters || []) if (s.burn && s.here) add(s.x, s.y, b.camp, 1.1);
+  return [(1 - Math.exp(-sum * .6)) * (.3 + .7 * clamp((z - 8) / 50, 0, 1)), sum ? px / sum : 0, wood]; }
 // what is around the view, a few times a second
 function sndTick() {
   if (!SND.ctx || !SND.on || !R || $('planet').classList.contains('on')) { if (SND.ctx) for (const k in SND.beds) sndSet(k, 0, .3); return; }
@@ -29817,13 +29824,16 @@ function sndTick() {
   if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
-  const FV = SND.beds.fire.rec ? 1 : .25; sndSet('fire', (b && fbNear(b) ? Math.max(.15, campNear) : b && b.fire.lit ? campNear * close * .5 : 0) * FV);
+  const FV = SND.beds.fire.rec ? 1 : .25; sndSet('fire', (b && b.fire.lit ? campNear * close * .5 : 0) * FV);
+  const [blaze, bx, trees] = blazeAt(b, W, H, z), still = run ? 1 : .5; // it swells and sinks with the wind
+  sndSet('blaze', blaze * (.62 + .2 * Math.sin(now * .9) * Math.sin(now * .37 + 2) + .25 * gp) * still * (SND.beds.blaze.rec ? 2.5 : 1.2), .4);
   if (!run) return;
   const due = (k, gap) => { if ((SND.next[k] || 0) > now) return false; SND.next[k] = now + gap * (.5 + Math.random()); return true; };
   if (b && b.fire.lit && campNear > .05 && due('crack', .25)) sfx('crack', campX, campNear);
   if (river > .02 && due('drip', .9 / (river * 3 + .2))) sfx('drip', Math.random() * 1.4 - .7, clamp(river * 3, .3, 1) * (.5 + .5 * close));
+  if (blaze > .04) { const sx = clamp(bx + (Math.random() - .5) * 1.4, -1, 1); if (due('bcrack', (SND.beds.blaze.rec ? .6 : .1) + .4 * (1 - blaze))) sfx('crack', sx, .3 + blaze * .5); if (due('bsnap', 2.2 + 2 * (1 - blaze))) sfx('snap', sx, .2 + blaze * .4); if (trees && blaze > .15 && due('bcrash', 11)) sfx('crash', sx, .3 + blaze * .7); }
   // the forest: songs, calls, a woodpecker, leaves in the wind; an owl at night
-  const fv = .4 + forest * .9;
+  const fv = (.4 + forest * .9) * Math.max(0, 1 - blaze * 1.6); // the birds fall silent near a fire
   if (!night && !winter && forest > .04) { if (due('bird', 1.2 / (forest + .15))) sfx('bird', Math.random() * 2 - 1, fv); if (due('warble', 3 / (forest + .1))) sfx('warble', Math.random() * 2 - 1, fv);
     if (due('call', 7 / (forest + .1))) sfx('call', Math.random() * 2 - 1, fv * .8); if (forest > .15 && due('peck', 25)) sfx('peck', Math.random() * 2 - 1, fv * .7); }
   if (!night && winter && forest > .1 && due('bird', 6)) sfx('bird', Math.random() * 2 - 1, fv * .6);

@@ -77,5 +77,18 @@
   "from": "freesound.org/s/819935 (gentle rain on hogweed, Keighley)",
   "s": 11.2,
   "note": 11.0
+ },
+ "loop_blaze": {
+  "from": "freesound.org/s/564621 (Nox_Sound, bushes on fire, close by)",
+  "s": 9.2,
+  "note": 9.0
+ },
+ "crash0": {
+  "from": "freesound.org/s/494071 (Kinoton, a big conifer falls in a forest)",
+  "s": 7.5
+ },
+ "crash1": {
+  "from": "freesound.org/s/869103 (ozymandias37, a tall dead pine splinters and falls, Oregon)",
+  "s": 7.5
  }
 }
