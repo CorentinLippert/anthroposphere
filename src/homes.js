@@ -43,7 +43,7 @@ function shTakeDown(R, b, s) {
   const why = tdWhyNot(R, b, s); if (why) return why; const nm = sbName(s), fresh = s.isNew; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b);
   const extra = tdBrought(s); s.strip = { day: R.day, was: fresh ? null : JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits })), back: {} }; for (const [k, n] of extra) tdGive(R, b, s, k, n, n);
   b.shDesigns = shDesigns(b).filter(d => d.ext !== s.uid); s.isNew = s.ext = false; s.plan = s.bring = null; s.todo = tdSteps(s, b.caps); s.tot = s.todo.length; s.v = (s.v || 0) + 1;
-  if (!s.todo.length) { tdGone(R, b, s); msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
+  if (!s.todo.length) { tdGone(R, b, s); msg(R, !fresh && pcOn(s) === 'rock' ? `Your people fill in ${nm}.` : `Your people gave up building ${nm}.`, 'info'); return ''; }
   sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
 // they put back what they took off
 function tdUndo(R, b, s) { const T = s.strip; if (!T || !T.was) return 'It was never finished.'; if (s.burn) return 'It is burning!'; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); delete s.strip;
