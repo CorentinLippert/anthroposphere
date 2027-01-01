@@ -203,7 +203,7 @@ function sbWork(R, b) {
   const loose = sbLoose(s), was = B.hold; B.hold = null; if (loose != null && team.length > 1) { const q = was && team.find(p => p.id === was.pid) || team.find(p => p.id === B.lastBy && !B.hand[p.id]) || team.find(p => !B.hand[p.id]); if (q) { B.hold = { id: loose, pid: q.id, t: was && was.id === loose ? was.t : R.day }; team.splice(team.indexOf(q), 1); team.push(q); } }
   B.wait = ''; let busy = 0;
   for (const p of team) { if (B.hold && B.hold.pid === p.id) { if (busy) continue; B.hold = null; } // the one who holds the pole keeps holding while the others work; with nobody else at it they prop it up and go on
-    let left = (loose != null && team.length === 1 ? .75 : 1) * workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace * WORK_DAY / TICKS_PER_DAY; const m = sbMaster(p, team);
+    let left = (loose != null && team.length === 1 ? .75 : 1) * workerSkill(p, 'build', b) * (p.health < .5 ? .6 : 1) * (.85 + .05 * aptScore(p, 'build')) * SB.pace * WORK_DAY / TICKS_PER_DAY * pcCraft(s, team); const m = sbMaster(p, team);
     for (let guard = 0; guard < 6 && left > 0; guard++) { let h = B.hand[p.id];
       if (!h) { const ph = Math.min(...s.todo.filter(t => t.st !== 2).map(t => sbPh(b, s, t))), i = s.todo.findIndex(t => t.st === 0 && sbPh(b, s, t) === ph && sbReady(b, t)); if (i < 0) break; const t = s.todo[i]; t.st = 1;
         if (!t.have) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; t.C = C; archTake(b, s, t); if (t.t === 'patch') sbSwap(R, b, s, t); else s.C += C; t.have = true; } // still the band's matter, now standing on the ground
@@ -211,7 +211,7 @@ function sbWork(R, b) {
       const d = Math.min(left, h.left); h.left -= d; left -= d; busy++;
       xp(p, 'build', d * 1.1 * xpMult(p, 'build') * (B.own ? 1.4 : 1) * (m ? 1.8 : 1)); // learning beside someone who knows goes much faster
       if (h.left <= 1e-6 && B.hold && R.day - B.hold.t < SB.hold) { h.left = 1e-5; break; } // it takes a moment to bring the next pole to the one that is held
-      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; if (archSnaps(R, b, s, t, p)) continue; t.st = 2; B.last = R.day; B.lastBy = p.id; sbDone(R, b, s, t, sbQuality(p, team), p); if (t.t === 'part' && team.length > 1 && !B.hold && sbLoose(s) === t.p.id) { B.hold = { id: t.p.id, pid: p.id, t: R.day }; break; } } } }
+      if (h.left <= 1e-6) { const t = s.todo[h.i]; delete B.hand[p.id]; if (archSnaps(R, b, s, t, p)) continue; t.st = 2; B.last = R.day; B.lastBy = p.id; sbDone(R, b, s, t, sbQuality(p, team) * (.5 + .5 * pcCraft(s, team)), p); if (t.t === 'part' && team.length > 1 && !B.hold && sbLoose(s) === t.p.id) { B.hold = { id: t.p.id, pid: p.id, t: R.day }; break; } } } }
   { const T = s.todo.filter(t => t.st === 0), ph = Math.min(...T.map(t => sbPh(b, s, t))), more = T.some(t => sbPh(b, s, t) === ph && sbReady(b, t)), m = supReady(b); if (!more) for (const p of team) if (!B.hand[p.id] && !(B.hold && B.hold.pid === p.id) && !(m && B.maker === p.id)) sbSend(R, b, s, p); }
   if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !crew.length ? 'hands' : ''; }
   const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
@@ -228,7 +228,7 @@ function sbFinish(R, b, s, team) {
   const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
   const role = shopRole(b, s), shop = role === 'house' ? '' : ROLES[role].name; if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
   msg(R, `${who} finished ${sbName(s)}${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${s.places} to sleep dry`}.`, 'good');
-  if (wasNew) for (const p of team) { lifeLog(R, p, `Helped to build ${sbName(s)}.`); moodFx(R, p, .12, TICKS_PER_DAY * 3, 'built'); } }
+  if (wasNew) pcLearn(R, b, s, team); if (wasNew) for (const p of team) { lifeLog(R, p, `Helped to build ${sbName(s)}.`); moodFx(R, p, .12, TICKS_PER_DAY * 3, 'built'); } }
 // ------------------------------------------------------------------ living in it: how it does now, wear, storms
 function sbAlive(s) { return { parts: s.parts.filter(p => !(s.down || {})[p.id]), cov: s.cov, fits: s.fits, fc: s.fc }; }
 function sbRefresh(b, s) { const J = shJudge(sbAlive(s), b.caps, s.site), g = s.site || { damp: 0, shade: 0 }; let a = 0, c = 0; for (const f of J.F.faces) if ((s.cov[f.key] || []).length) { a += f.area; c += f.area * sbHeld(s, f.key); }

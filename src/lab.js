@@ -6,7 +6,11 @@ function blob(g, x, y, rx, ry, col, rot) { g.fillStyle = col; g.beginPath(); g.e
 function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); }
 // draw the icon for any key into a box of size s at (0,0)
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
+// a made thing by its shape alone, when nobody in this band has made one yet
+function partDraw(g, p, s) { if (p.vs) return vsIcon(g, p, s); const P = tqShape(p), xs = P.map(q => q[0]), ys = P.map(q => q[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), k = s * .8 / Math.max(x1 - x0, y1 - y0, 20); g.save(); g.translate(s / 2, s / 2); g.scale(k, k); tqBody(g, p, -(x0 + x1) / 2, -(y0 + y1) / 2, 0); g.restore(); }
+function partIcon(p, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); partDraw(g, p, s); return cv; }
 function drawIcon(g, k, s) {
+  const part = !R.band.designs[k] && (R.band.tqPcs || {})[k]; if (part) return partDraw(g, part, s);
   const own = vsOf(k); if (own) return vsIcon(g, own, s); // a pot or basket the player drew
   if (((R.band.designs[k] || {}).piece || {}).mat === 'net') return netIcon(g, s);
   if (madeIcon(g, k, s)) return; // what a method makes to cover with
