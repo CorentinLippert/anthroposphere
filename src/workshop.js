@@ -24,17 +24,19 @@ function thingKind(f) {
 // what a building can be: its word, and which work goes better there
 const ROLES = {
   house: { name: 'House', disc: {} }, barn: { name: 'Barn', disc: { gather: .3 } }, wood: { name: 'Wood store', disc: { gather: .2, fire: .2 } }, larder: { name: 'Food store', disc: { gather: .3 } }, smoke: { name: 'Smokehouse', disc: { fire: .25, gather: .2 } },
-  store: { name: 'Store house', disc: { gather: .25 } }, fire: { name: 'Fire house', disc: { fire: .35 } }, stone: { name: 'Stone store', disc: { craft: .15 } }, make: { name: "Makers' workshop", disc: { craft: .4 } }, pots: { name: 'Pottery', disc: { craft: .35, fire: .1 } },
+  store: { name: 'Store house', disc: { gather: .25 } }, fire: { name: 'Fire house', disc: { fire: .35 } }, stone: { name: 'Stone store', disc: { craft: .15 } }, knap: { name: "Stone knapper's workshop", disc: { craft: .4 } }, make: { name: "Makers' workshop", disc: { craft: .4 } }, weave: { name: "Weavers' workshop", disc: { craft: .35 } }, pots: { name: 'Pottery', disc: { craft: .35, fire: .1 } },
   hides: { name: 'Hide house', disc: { craft: .3 } }, hunt: { name: "Hunters' lodge", disc: { hunt: .4 } }, music: { name: 'Song house', disc: { music: .4, story: .2 } }, spirit: { name: 'Spirit house', disc: { spirit: .4 } }, heal: { name: "Healers' house", disc: { heal: .4 } } };
 const beside = (a, c, d) => Math.hypot(a.x - c.x, a.y - c.y) <= (d || FIT_BY);
 // how strongly the things in it make it each of these. much(x) says how full a spot is, 0 .. 1
-function rolesOf(fits, much) {
-  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k);
+const STRUCK = ['u:cut', 'u:scrape', 'u:chop', 'u:pound', 'u:hammer']; // what stones are struck for
+function rolesOf(fits, much, woven) {
+  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k), rock = t => t.k === 'stone' && (RAW[t.x.f] || {}).cls === 'stone', knap = L.some(rock) && L.some(t => STRUCK.includes(t.x.f));
   for (const { x, k, v } of L) { const hot = fires.some(q => beside(q, x));
     if (k === 'plant') add('barn', v); else if (k === 'wood') add(has('plant') ? 'barn' : 'wood', v * .8); else if (k === 'food') { add('larder', v); if (hot) add('smoke', v * 1.3); }
-    else if (k === 'stone') { if (!(x.f === 'pebble' && hot)) add(has('tool') ? 'make' : 'stone', v * .8); } // stones beside a fire are its hearth
-    else if (k === 'tool') add('make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
+    else if (k === 'stone') { if (!(x.f === 'pebble' && hot)) add(knap && rock({ x, k }) ? 'knap' : has('tool') ? 'make' : 'stone', v * .8); } // stones beside a fire are its hearth
+    else if (k === 'tool') add(knap && STRUCK.includes(x.f) ? 'knap' : 'make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
     else if (k === 'rite') add('spirit', v * 1.3); else if (k === 'heal') add('heal', v); else if (k === 'music') add('music', v * 1.4); else if (k === 'jar') add('store', v * .7); }
+  const reeds = L.filter(t => t.k === 'plant' && vsStuff(t.x.f) === 'weave').map(t => t.v), mats = L.filter(t => t.x.f === 'u:net' || ['u:cover', 'u:contain'].includes(t.x.f) && (!woven || woven(t.x))).map(t => t.v); if (reeds.length && mats.length) add('weave', .9 * Math.max(...reeds) + 1.1 * Math.max(...mats)); // strands beside something woven
   if (fires.length) add('fire', .75 + .1 * (fires.length - 1)); return out; }
 const roleTop = o => Object.keys(o).sort((a, c) => o[c] - o[a])[0] || 'house';
 const planRole = fits => roleTop(rolesOf(fits, () => 1)); // what a plan will be, once its things are there
@@ -46,7 +48,7 @@ function keptSpots(b) { const by = {}, out = [];
     L.sort((p, q) => p.room - q.room).forEach((p, i) => { p.n = Math.min(p.room, n / (L.length - i)); n -= p.n; out.push(p); }); }
   return out; }
 const keptMuch = p => p.n < 1 ? 0 : .5 + .5 * Math.min(1, p.n / (p.f.startsWith('u:') || p.f.startsWith('f:') ? 2 : 10));
-function shopRoles(b, s, K) { if (!s.here || s.isNew || !(s.fits || []).length) return {}; const M = new Map((K || keptSpots(b)).filter(p => p.s === s).map(p => [p.x, keptMuch(p)])); return rolesOf(s.fits, x => M.get(x) || 0); }
+function shopRoles(b, s, K) { if (!s.here || s.isNew || !(s.fits || []).length) return {}; const M = new Map((K || keptSpots(b)).filter(p => p.s === s).map(p => [p.x, keptMuch(p)])); return rolesOf(s.fits, x => M.get(x) || 0, x => thingItems(b, x.f).some(k => { const d = b.designs[k], m = d.piece ? d.piece.mat : d.props.cls; return m === 'fiber' && !d.piece || m === 'mat' || m === 'basket'; })); }
 const shopRole = (b, s) => roleTop(shopRoles(b, s)); // what it is right now
 const keptOf = (b, f) => keptSpots(b).reduce((n, p) => n + (p.f === f ? p.n : 0), 0); // how much of it lies inside
 const keptRoom = (L, fs) => L.reduce((n, p) => n + (fs.includes(p.f) ? THING_ROOM.stick * p.room / (THING_ROOM[p.f] || 40) : 0), 0); // room for firewood, in branches

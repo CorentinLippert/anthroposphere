@@ -253,6 +253,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:900px){.win#wCave{max-height:78%}}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
 @media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
+#cw{z-index:43}.cwm b,.cwm small{display:block}#cw .cwbox{box-sizing:border-box;width:min(440px,100%);max-height:100%;overflow:auto;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:14px}.cwtop{display:flex;align-items:center;gap:10px}.cwtop h2{flex:1;margin:0;font-size:19px}.cwtop button{font-size:20px;min-width:46px;min-height:46px}.cwl{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #2a352e}.cwl>.cwi{flex:none;width:44px;height:44px;display:grid;place-items:center;background:#1d2620;border-radius:9px}.cwl>span:nth-child(2){flex:1}.cwl b{display:block}.cwl small{display:block;color:#b9b39f}.cwl>i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#33302a;color:#a9a48f}.cwl.ok>i{background:#2f5a34;color:#d8f5cf}.cwn{margin:10px 0;color:#cfc8b2}#cw .wide{width:100%;min-height:46px}#tqModes button.shut{position:relative}#tqModes button.shut>canvas:first-child{opacity:.38}#tqModes .cwlock{position:absolute;right:2px;bottom:2px}.cwm{display:flex;gap:10px;align-items:center;margin:6px 0}
 #vs,#gm,#kn{z-index:42}#vs .vsbox,#gm .vsbox,#kn .vsbox{box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.vstop,.vsset,.vsend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vstop{gap:18px}.vstop .spacer{flex:1}.vsset button{padding:3px;min-width:46px;min-height:46px;display:grid;place-items:center}.vsset button.on{border-color:#f2a43a;background:#3a2c14}#vsAmt output{display:flex;align-items:center;gap:4px;min-width:62px;justify-content:center;font-size:18px}#vsClose,#gmClose,#knClose{font-size:20px;min-width:46px;min-height:46px}
 .vsmain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.vsmain canvas{display:block}#vsLine,#vsTurn,#gmFlat,#gmTurn{width:100%;height:auto;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;max-height:62vh;object-fit:contain}.vsr{display:flex;flex-direction:column;gap:8px}.vsend{justify-content:space-between;flex-wrap:nowrap}#vsGood,#gmGood,#knGood{flex:1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#vsGood .tqbar,#gmGood .tqbar,#knGood .tqbar{width:200px}.vsb{display:flex}.tqbar .vsb u{display:block;height:100%;background:#7a5a2c}.vswarn{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #f2a43a;border-radius:8px;font-size:20px;color:#f2a43a;animation:tqpulse 1.6s infinite}#knFlat{display:block;width:min(100%,62vh);aspect-ratio:1;margin:0 auto;border-radius:10px;touch-action:none;cursor:crosshair}#knHand{justify-content:center}#knWho{display:flex;flex-direction:column;align-items:center;gap:4px}#knWho canvas{border-radius:50%}#knWho span{display:flex;gap:3px}#knWho i{width:7px;height:7px;border-radius:50%;background:#34433a}#knWho i.on{background:#f2a43a}#knOk{font-size:28px;min-width:72px;min-height:54px}#vsOk{font-size:28px;min-width:84px;min-height:54px}
 .gmneed{display:flex;align-items:center;gap:4px;font-size:17px}#gmHand{justify-content:center}.tqp{position:relative}.vsgo{animation:tqpulse 1.4s infinite;border-color:#f2a43a!important}
@@ -463,6 +464,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div class="vstop"><div id="gmKind" class="vsset"></div><div id="gmMat" class="vsset"></div><div id="gmSt" class="vsset"></div><span class="spacer"></span><button id="gmClose" title="close" aria-label="close">✕</button></div>
   <div class="vsmain"><canvas id="gmFlat"></canvas><canvas id="gmTurn"></canvas></div><div id="gmHand" class="vsset"></div>
   <div class="vsend"><div id="gmGood"></div><button id="gmOk" class="primary" title="put it on the bench" aria-label="put it on the bench">✓</button></div></div></div>
+<div class="modal" id="cw" role="dialog" aria-modal="true" aria-labelledby="cwT"><div class="cwbox"></div></div>
 <div class="modal" id="kn" role="dialog" aria-modal="true" aria-label="Chip a stone into your own shape"><div class="vsbox">
   <div class="vstop"><div id="knMat" class="vsset"></div><span class="spacer"></span><button id="knClose" title="close" aria-label="close">✕</button></div>
   <canvas id="knFlat"></canvas><div id="knHand" class="vsset"></div>
@@ -538,7 +540,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'af43e4eec82a';
+const BUILD = 'd39e8e714d91';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7794,7 +7796,49 @@ const I18N = {"fr":{
 "how well it holds on": "à quel point elle s'accroche",
 "The finest hand for stone here:": "La meilleure main pour la pierre ici :",
 "Chip a stone into your own shape": "Tailler une pierre à ta façon",
-"A rock wall runs through there.": "Une paroi rocheuse passe à cet endroit."
+"A rock wall runs through there.": "Une paroi rocheuse passe à cet endroit.",
+"A building at camp": "Un bâtiment au camp",
+"A few poles and a cover are enough.": "Quelques perches et une couverture suffisent.",
+"Began to look after the {}.": "A commencé à s'occuper de ce lieu : {}.",
+"But they slid apart after a few steps, and the deer fell between them.": "Mais elles se sont écartées après quelques pas, et le cerf est tombé entre les deux.",
+"Dragging loads on poles": "Traîner des charges sur des perches",
+"Draw a building": "Dessiner un bâtiment",
+"Everything is there.": "Tout est là.",
+"I want to pull a load behind me instead of lifting it. Two long poles could carry it, if they stay together while I walk.": "Je veux tirer une charge derrière moi au lieu de la soulever. Deux longues perches pourraient la porter, si elles restent ensemble pendant que je marche.",
+"It takes a workshop:": "Il faut un atelier :",
+"My back would thank you.": "Mon dos te remercierait.",
+"Nobody yet": "Personne pour l'instant",
+"On the bench they can now draw {}.": "Sur l'établi, on peut maintenant dessiner {}.",
+"Poles that carry for us": "Des perches qui portent pour nous",
+"Put the things in a building": "Mettre ces choses dans un bâtiment",
+"Reeds, grass or bark, and beside them something that was woven.": "Des roseaux, de l'herbe ou de l'écorce, et à côté quelque chose de tressé.",
+"Somebody else": "Quelqu'un d'autre",
+"Somebody who has made a simple pot": "Une personne qui a déjà fait un pot simple",
+"Somebody who has struck a sharp stone": "Une personne qui a déjà taillé une pierre tranchante",
+"Somebody who has woven a mat": "Une personne qui a déjà tressé une natte",
+"Somebody who knows it": "Une personne qui s'y connaît",
+"Stone knapper's workshop": "Atelier de taille de pierre",
+"Stones, and beside them something sharp that was struck from one.": "Des pierres, et à côté un éclat tranchant détaché de l'une d'elles.",
+"The things of the craft inside": "Les matières du métier à l'intérieur",
+"Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.": "En attendant : pose une natte sur une autre, puis couds-les ou attache-les ensemble. Cela donne un panier simple.",
+"Until then: press a stone into soft clay. It becomes a simple pot.": "En attendant : enfonce une pierre dans l'argile molle. Cela donne un pot simple.",
+"Until then: strike one stone with another. What comes off is sharp.": "En attendant : frappe une pierre avec une autre. L'éclat qui s'en détache est tranchant.",
+"Weavers' workshop": "Atelier de vannerie",
+"Who looks after it": "Qui s'en occupe",
+"With a sharp stone I can cut long poles now. I leaned two of them on my shoulders and let the ends slide over the ground, and a whole deer lay on them.": "Avec une pierre tranchante, je peux maintenant couper de longues perches. J'en ai posé deux sur mes épaules en laissant glisser les bouts par terre, et un cerf entier tenait dessus.",
+"any shape of basket that you draw": "des paniers de la forme que tu veux",
+"any shape of pot that you draw": "des pots de la forme que tu veux",
+"any shape of stone that you draw": "des pierres de la forme que tu veux",
+"knows the craft well enough to look after it": "connaît assez bien le métier pour s'en occuper",
+"still missing": "manque encore",
+"{} can look after it.": "{} peut s'en occuper.",
+"{} could do more with a workshop": "{} pourrait faire plus avec un atelier",
+"{} now looks after the {}.": "{} s'occupe maintenant de ce lieu : {}.",
+"{} now looks after the {}. From here on they can make {}.": "{} s'occupe maintenant de ce lieu : {}. On peut désormais y faire {}.",
+"{} tied two long poles together and pulled them along by one end. What lay on them came along, without anybody carrying it.": "{} a attaché deux longues perches ensemble et les a tirées par un bout. Ce qui était posé dessus a suivi, sans que personne ne le porte.",
+"{}: a small roof at camp is enough, with this inside: {}": "{} : un petit toit au camp suffit, avec ceci à l'intérieur : {}",
+"there": "là",
+"Workshop": "Atelier"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15051,7 +15095,49 @@ const I18N = {"fr":{
 "how well it holds on": "hoe goed hij blijft haken",
 "The finest hand for stone here:": "De beste steenbewerker hier:",
 "Chip a stone into your own shape": "Een steen in je eigen vorm slaan",
-"A rock wall runs through there.": "Er loopt daar een rotswand."
+"A rock wall runs through there.": "Er loopt daar een rotswand.",
+"A building at camp": "Een gebouw in het kamp",
+"A few poles and a cover are enough.": "Een paar palen en een bedekking zijn genoeg.",
+"Began to look after the {}.": "Begon te zorgen voor deze plek: {}.",
+"But they slid apart after a few steps, and the deer fell between them.": "Maar na een paar stappen gleden ze uit elkaar, en het hert viel ertussen.",
+"Dragging loads on poles": "Lasten slepen op palen",
+"Draw a building": "Een gebouw tekenen",
+"Everything is there.": "Alles is er.",
+"I want to pull a load behind me instead of lifting it. Two long poles could carry it, if they stay together while I walk.": "Ik wil een last achter me aan trekken in plaats van hem op te tillen. Twee lange palen kunnen hem dragen, als ze bij elkaar blijven terwijl ik loop.",
+"It takes a workshop:": "Er is een werkplaats nodig:",
+"My back would thank you.": "Mijn rug zou je dankbaar zijn.",
+"Nobody yet": "Nog niemand",
+"On the bench they can now draw {}.": "Op de werkbank kun je nu {} tekenen.",
+"Poles that carry for us": "Palen die voor ons dragen",
+"Put the things in a building": "De spullen in een gebouw leggen",
+"Reeds, grass or bark, and beside them something that was woven.": "Riet, gras of bast, en ernaast iets dat gevlochten is.",
+"Somebody else": "Iemand anders",
+"Somebody who has made a simple pot": "Iemand die al een eenvoudige pot heeft gemaakt",
+"Somebody who has struck a sharp stone": "Iemand die al een scherpe steen heeft geslagen",
+"Somebody who has woven a mat": "Iemand die al een mat heeft gevlochten",
+"Somebody who knows it": "Iemand die het kan",
+"Stone knapper's workshop": "Steenslagerswerkplaats",
+"Stones, and beside them something sharp that was struck from one.": "Stenen, en ernaast iets scherps dat van een steen is geslagen.",
+"The things of the craft inside": "De spullen van het ambacht erin",
+"Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.": "Tot dan: leg een mat op een andere en naai of bind ze aan elkaar. Het wordt een eenvoudige mand.",
+"Until then: press a stone into soft clay. It becomes a simple pot.": "Tot dan: druk een steen in zachte klei. Het wordt een eenvoudige pot.",
+"Until then: strike one stone with another. What comes off is sharp.": "Tot dan: sla met een steen op een andere. Wat eraf springt is scherp.",
+"Weavers' workshop": "Vlechterswerkplaats",
+"Who looks after it": "Wie ervoor zorgt",
+"With a sharp stone I can cut long poles now. I leaned two of them on my shoulders and let the ends slide over the ground, and a whole deer lay on them.": "Met een scherpe steen kan ik nu lange palen kappen. Ik legde er twee op mijn schouders en liet de uiteinden over de grond glijden, en er lag een heel hert op.",
+"any shape of basket that you draw": "manden in elke vorm die je wilt",
+"any shape of pot that you draw": "potten in elke vorm die je wilt",
+"any shape of stone that you draw": "stenen in elke vorm die je wilt",
+"knows the craft well enough to look after it": "kent het ambacht goed genoeg om ervoor te zorgen",
+"still missing": "ontbreekt nog",
+"{} can look after it.": "{} kan ervoor zorgen.",
+"{} could do more with a workshop": "{} zou meer kunnen met een werkplaats",
+"{} now looks after the {}.": "{} zorgt nu voor deze plek: {}.",
+"{} now looks after the {}. From here on they can make {}.": "{} zorgt nu voor deze plek: {}. Vanaf nu kunnen jullie daar {} maken.",
+"{} tied two long poles together and pulled them along by one end. What lay on them came along, without anybody carrying it.": "{} bond twee lange palen aan elkaar en trok ze aan één kant voort. Wat erop lag kwam mee, zonder dat iemand het droeg.",
+"{}: a small roof at camp is enough, with this inside: {}": "{}: een klein dak in het kamp is genoeg, met dit erin: {}",
+"there": "aanwezig",
+"Workshop": "Werkplaats"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -19571,6 +19657,7 @@ const INSIGHTS = [
   { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
   { k: 'needle', t: 'op', s: '{n} ground a splinter of bone to a point and made an eye in its blunt end. The thread follows the point through the hide, and the seam closes tight.' },
   { k: 'haft', t: 'op', s: '{n} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.' },
+  { k: 'drag', t: 'op', s: '{n} tied two long poles together and pulled them along by one end. What lay on them came along, without anybody carrying it.' },
   { k: 'fletch', t: 'op', s: '{n} tied feathers to the tail of an arrow. It no longer swims through the air: it flies straight, and it hits where they look.' },
   { k: 'fishtrap', t: 'op', s: '{n} set one basket into the mouth of another and tied them. Whatever swims in finds no way out again: it can lie in the river and wait, while they do other things.' },
   { k: 'fatBoil', t: 'op', s: '{n} dropped stones from the fire into the water until it steamed, and a layer of white fat rose out of the broken bones. It is rich food, and it keeps.' },
@@ -19647,7 +19734,7 @@ function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b
 function spiritCount(b) { return ['paint', 'ornament', 'plumes', 'rhythm'].filter(k => knows(b, k)).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => knows(b, k)).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
-const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'], needle: ['bone', 'hide'], fishtrap: ['weave', '@cord'], fatBoil: ['bone', 'pebble', '@fire'], tar: ['birchbark', '@fire'] };
+const PRE = { drag: ['pole', '@cut'], knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'], needle: ['bone', 'hide'], fishtrap: ['weave', '@cord'], fatBoil: ['bone', 'pebble', '@fire'], tar: ['birchbark', '@fire'] };
 function inspiredBy(b, k, caps) {
   return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
 }
@@ -21816,7 +21903,8 @@ const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
   if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; }
-  if (!b.axeRule2) { b.axeRule2 = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldAxe = 1; for (const d of Object.values(b.designs || {})) if (d.piece && tqAxed(d.piece)) for (const q of d.piece.parts) if (tqAxe(q)) q.ax = 1; } } // oldAxe: in daily use from before it mattered which way the head lies // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
+  if (!b.axeRule2) { b.axeRule2 = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldAxe = 1; for (const d of Object.values(b.designs || {})) if (d.piece && tqAxed(d.piece)) for (const q of d.piece.parts) if (tqAxe(q)) q.ax = 1; }
+  if (!b.matRule) { b.matRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldMat = 1; } } // oldMat: in daily use from before two mats laid on each other became a basket // oldAxe: in daily use from before it mattered which way the head lies // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
 function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
@@ -22006,7 +22094,7 @@ const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => t
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
-function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(b);
+function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2 || !b.matRule) tqInit(b);
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
@@ -22205,7 +22293,9 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       const lay = tqLay(two[0], two[1]), across = L.filter(C => !two.includes(C)); return lay && across.every(C => Math.abs(Math.sin(C.a - lay.a)) > .5) ? { two, across, lay } : null; };
     const dragged = (V, rest, over, binder, hold, f) => { const used = V.two.concat(V.across, rest), n = V.across.length, bed = over || (n ? 'stick' : null), [cx, cy] = centre(V.two); for (const C of used) goneB(C, f);
       born1({ src: 'tool', mat: 'tool', kind: 'travois', lay: V.lay.k, over: bed, n, q: clamp(.3 + .4 * hold + (over ? .3 : .1 * Math.min(3, n)), .05, 1), bind: hold, binder, wood: V.two[0].p.mat, len: Math.min(...V.two.map(C => C.p.len)), refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, V.lay.a, f + 2);
-      r.res = 'travois'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); };
+      r.res = 'travois'; sign('drag'); r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); };
+    // two plain mats joined make the first basket: no frame, no drawing, and nothing to choose about its shape
+    const pairB = L => L.length === 2 && L.every(C => C.p.mat === 'mat' && !(C.p.sewn > 1)) && !(t.oldMat && tqAccepted(t)), bag = (L, from, hold, f) => { const [x, y] = centre(L); born1({ src: 'basket', mat: 'basket', refs: [].concat(...from.map(C => tqRefs(C.p))), mass: from.reduce((a, C) => a + C.p.mass, 0), n: 2, q: clamp(.25 + .35 * (L[0].p.q + L[1].p.q) / 2 + .3 * hold, .05, .75), shape: 'whole', scars: [] }, x, y, 0, f + 2); r.res = 'basket'; sign('weave'); r.ev.push({ f: f + 2, k: 'made', x, y }); };
     for (const gst of (st.g || []).slice().sort((x, y) => (y.k === 'knap') - (x.k === 'knap'))) { const pts = gst.pts; if (!pts || pts.length < 2) continue; const L = tqStrokeLen(pts), f = TQ_N;
       if (gst.k === 'knap') { // chipped into the shape the player drew (knap.js), before anything is tied
         const S = live().find(C => C.o.ref === gst.ref); if (!S || !knCan(S.p)) { r.res = r.res || 'none'; continue; } r.res = knMake(S.p, gst, ctx.knap == null ? sk : ctx.knap, dice, ideal); S.shape = tqHull(tqShape(S.p));
@@ -22278,6 +22368,7 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
           born1({ src: 'tool', mat: 'tool', kind: 'fishtrap', over: neck.p.mat, q: clamp(.1 + .3 * (bks[0].p.q || .5) + .2 * (neck.p.q || .5) + .4 * hold, .05, 1), bind: hold, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
           r.res = 'fishtrap'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); sign('fishtrap'); continue; }
         if (!binder) { loose('noTie'); continue; }
+        const lace = sheetB(binder) ? best(inHull(C => binds(C) && !sheetB(C))) : binder, mats = lace ? live().filter(C => C.p.mat === 'mat' && tqSAT(polyOf(C), hull)) : []; if (pairB(mats) && !inHull(C => C !== lace && !tqSoftM(C.p) && !C.fixed).length) { if (turnsW < .8) { loose('fewTurns'); continue; } const used = mats.concat([lace]), hold = clamp((lace.p.mat === 'cord' ? .5 + .5 * (lace.p.strength || .4) : tqFibre(lace.p) * 1.2) * (.6 + .4 * Math.min(2, turnsW) / 2) * steady, .05, 1); for (const C of used) goneB(C, f); bag(mats, used, hold, f); continue; }
         let things = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed); if (things.some(C => tqAxe(C.p)) && things.some(C => (TQ_MAT[C.p.mat] || {}).wood)) things = things.filter(C => C.p.shape !== 'flake'); // the flakes that lie about are not tied in with an axe head
         const mid = centre(hull.map(q => ({ x: q[0], y: q[1] }))), cleft = things.concat(inHull(C => C.p.mat === 'reed' && C !== binder)).filter(C => isWood(C.p) && C.p.split >= TQ_SLIT).map(W => { const at = C => tqSeat(W.p, W.x, W.y, W.a, C.p), far = C => { const q = at(C); return Math.hypot(C.x - q[0], C.y - q[1]); },
           S = things.concat(live().filter(C => tqLight(C.p) && !things.includes(C) && !C.fixed && far(C) < 30 && Math.hypot(C.x - mid[0], C.y - mid[1]) < 60)).filter(C => tqSits(C.p, W.p) && far(C) < 60).sort((x, y) => far(x) - far(y) + (tqLight(x.p) - tqLight(y.p)) * 14)[0]; return S ? { W, S, q: at(S), light: tqLight(S.p) } : null; }).find(Boolean); // what lies in the split; between two that lie about as near, the heavy stone rather than the flake that made the split
@@ -22322,6 +22413,7 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
         // laid side by side, sheets become one bigger sheet. Laid one on the other and closed along the edge with fine stitches, they fit round a body
         const span = C => { const xs = polyOf(C).map(q => q[0]); return [Math.min(...xs), Math.max(...xs)]; }, onTop = sheets.length > 1 && sheets.every((C, n) => { if (!n) return true; const [a0, a1] = span(sheets[0]), [b0, b1] = span(C); return Math.min(a1, b1) - Math.max(a0, b0) > .6 * Math.min(a1 - a0, b1 - b0); });
         for (const C of used) goneB(C, f);
+        if (pairB(sheets) && onTop && !eye) { bag(sheets, used, q, f); continue; } // one on the other, closed along the edge: a simple basket
         if (eye && onTop) { const S0 = sheets.find(C => C.p.mat === 'hide') || sheets[0], k0 = tqBase(S0.o.ref), gm = gmPlain(k0, gmLook(Object.assign({}, S0.p, { raw: k0 === 'hide' })) || 'skin'); born1({ src: 'tool', mat: 'tool', kind: 'clothes', gm, over: hide ? 'hide' : 'mat', q, bind: gmLasts(gm, q), binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: sheets.length, shape: 'whole', scars: [] }, cx, cy - 26, 0, f + 2);
           r.res = 'clothes'; r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy - 26 }); sign('needle'); continue; }
         born1({ src: 'sewn', mat: hide ? 'hide' : 'mat', refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), n: sheets.reduce((a, C) => a + (C.p.n || 1), 0), sewn: sheets.reduce((a, C) => a + (C.p.sewn || 1), 0), smoked: hide ? sheets.reduce((a, C) => a + (C.p.smoked || 0), 0) / sheets.length : 0, q, shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
@@ -22474,7 +22566,7 @@ function tqTriesLeft(R, b, p) { const k = (b.tqTries = b.tqTries || {})[p.id]; r
 // the player has someone try the method; their skill shows in how close each blow lands
 function tqTry(R, b, t, pid) {
   const p = b.people.find(q => q.id === pid); if (!p) return { why: 'nobody' }; if (!t.steps.length) return { why: 'empty' };
-  if (!tqPlaceOk(R, b, t.place)) return { why: 'place' }; const miss = tqMissing(b, t); if (miss.length) return { why: 'miss', miss };
+  if (!tqPlaceOk(R, b, t.place)) return { why: 'place' }; const miss = tqMissing(b, t); if (miss.length) return { why: 'miss', miss }; const wait = cwWaits(b, t); if (wait.length) return { why: 'shop', craft: wait[0] }; // a shape that is new here asks for a workshop of its craft
   if (!tqTriesLeft(R, b, p)) return { why: 'tired' };
   t.touch = tqDay(R); const k = b.tqTries[p.id] && b.tqTries[p.id].day === tqDay(R) ? b.tqTries[p.id] : (b.tqTries[p.id] = { day: tqDay(R), n: 0 }); k.n++;
   const key = 'tq:' + t.id, s = skillOf(p, key), hands = p.apt ? (p.apt.hands - 1) / 4 : .3, roof = R.cave && R.cave[b.camp];
@@ -22492,7 +22584,7 @@ function tqTry(R, b, t, pid) {
 const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
 const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : ''); // what sort of thing came out of a real try, however well it went
 const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
-const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe }, { ideal: true });
+const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe, oldMat: tqAccepted(t) && t.oldMat }, { ideal: true });
 // all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
 function tqOnTheWay(b, t) { const S = t.steps, end = tqRunOf(b, t, S), main = end.prods[end.prods.length - 1], out = new Map();
   for (let k = 1; k <= S.length; k++) for (const p of (k === S.length ? end : tqRunOf(b, t, S.slice(0, k))).prods) { const id = tqIdOf(tqLabelOf(p)); if ((main && (p.id === main.id || id === tqIdOf(tqLabelOf(main)))) || out.has(id)) continue; out.set(id, { id, p, k, end: end.prods.some(q => q.id === p.id) }); }
@@ -22504,7 +22596,7 @@ function tqJust(b, t, w) { const cl = x => JSON.parse(JSON.stringify(x)), want =
   for (let i = S.length - 1; i >= 0; i--) { for (let j = ((S[i] || {}).g || []).length - 1; j >= 0; j--) go(N => N[i].g.splice(j, 1)); for (let j = ((S[i] || {}).objs || []).length - 1; j >= 0; j--) go(N => N[i].objs.splice(j, 1)); }
   const L = tqRunOf(b, t, S), p = L.prods[L.prods.length - 1]; return !L.fire && p && tqIdOf(tqLabelOf(p)) === w.id ? S : null; }
 const tqHasWay = (b, t, id) => (b.techs || []).find(q => q !== t && q.who && q.name && tqIdOf(q.name) === id);
-function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, t.oldAxe && tqAccepted(t) ? { oldAxe: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
+function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, t.oldAxe && tqAccepted(t) ? { oldAxe: 1 } : {}, t.oldMat && tqAccepted(t) ? { oldMat: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
 // after a real try: did the thing itself come out, and what else was found on the way?
 function tqGot(R, b, t, out, p) { tqGoneOn(R, b, t); const W = tqOnTheWay(b, t), open = t.idea && SIGN_WAYS[t.idea] && !sgKnows(b, t.idea), who = nameOf(R, p), came = new Set(out.prods.map(tqSort));
   const main = !open && (out.fire || (!W.fire && !!W.main && came.has(tqSort(W.main)))), L = W.list.slice(); if (open && W.main && !W.fire) L.push({ id: tqIdOf(tqLabelOf(W.main)), p: W.main, k: t.steps.length, end: true }); // an idea that is not finished yet: what came out so far stands on its own
@@ -22542,7 +22634,7 @@ function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length 
     let have = 0; for (const k in b.designs) if (b.designs[k].tq !== t.id && !(c === 'wear' && !gmClash(b.designs[k].props.zones, m.zones)) && ((b.designs[k].props.caps || {})[c] || 0) >= v) have += b.items[k] || 0; n = Math.max(n, Math.min(TQ_MANY[c] || TQ_HANDS, U[c]) - have); }
   return n; }
 function tqReserve(b, t) { const L = b.shelters || []; if (!L.some(s => s.here && !s.isNew && (s.fits || []).length)) return 0; const m = tqMain(b, t)[0], k = m && b.designs[m] && thingKind('u:' + thingUse(b, m)), c = m && b.designs[m] && b.designs[m].props.cls;
-  const want = c === 'clay' ? 'pots' : c === 'hide' ? 'hides' : k === 'weapon' ? 'hunt' : 'make'; return L.some(s => { const o = shopRoles(b, s); return o[want] > 0 || o.make > 0; }) ? TQ_STORE : 0; }
+  const want = c === 'clay' ? 'pots' : c === 'hide' ? 'hides' : k === 'weapon' ? 'hunt' : 'make'; return L.some(s => { const o = shopRoles(b, s); return o[want] > 0 || o.make > 0 || o.knap > 0 || (o.weave > 0 && ['basket', 'fiber'].includes(c)); }) ? TQ_STORE : 0; }
 function tqGoal(R, b, t) { return !tqMain(b, t).length || tqSim(b, t, { ideal: true }).fire ? 0 : Math.max(t.keep || 0, tqDaily(R, b, t), tqReserve(b, t), !t.first && supTech(b, t).prods.slice(-1).some(p => p.own) ? 1 : 0); } // a shape of their own is always made once, whatever else they have
 function tqAsk(t, d) { t.keep = Math.max(0, Math.min(20, (t.keep || 0) + d)); }
 const tqKeepWord = t => t.keep > 0 ? `at least ${t.keep}` : 'as needed';
@@ -22586,13 +22678,13 @@ function tqKeepStep(R, b) { const d = tqDay(R);
     p.skills = p.skills || {}; p.skills[key] = Math.min(.3, (p.skills[key] || 0) + .04); } }
 function techStep(R, b) {
   if (!b.techs || !b.techs.length) return; if (!b.axeRule) { b.axeRule = 1; for (const t of b.techs.slice()) if (t.who && t.name && t.steps.length) { delete t.onV; tqGoneOn(R, b, t); } } // from before a well worked core counted as an axe head: the flakes keep their method, the head gets its own
-  const tick = R.day % TICKS_PER_DAY; if (tick === 5) tqKeepStep(R, b);
+  cwStep(R, b); const tick = R.day % TICKS_PER_DAY; if (tick === 5) tqKeepStep(R, b);
   if (R.day % TICKS_PER_DAY === DUSK_TICK && !b.fire.lit && b.makeFire !== false) { // fire on demand, by whoever knows a way
     for (const t of b.techs) { if (!tqSim(b, t, { ideal: true }).fire || tqMissing(b, t).length || !tqPlaceOk(R, b, t.place)) continue; const p = tqKnowers(b, t)[0]; if (!p) continue;
       const out = tqRun(R, b, t, p); msg(R, out.fire ? `The fire was out. ${nameOf(R, p)} made a new one before dark.` : `The fire was out. ${nameOf(R, p)} tried to make a new one, but it would not catch tonight.`, out.fire ? 'good' : 'info'); if (out.fire) break; } }
   if (tick % 4 !== 2 || tick >= DUSK_TICK || b.trek) return; // through the day the makers do what is needed, first things first (supply.js); without makers, somebody who knows how gives it a little time
   let n = Math.max(1, b.jobs.craft); for (const m of (b.sup && b.sup.daily) || []) { const t = b.techs.find(t => t.id === m.id); if (!t || !tqAccepted(t)) continue;
-    const ps = tqKnowers(b, t); for (; n > 0 && m.n > 0 && ps.length && !tqMissing(b, t).length && tqPlaceOk(R, b, t.place); n--) { const p = ps[n % Math.min(ps.length, Math.max(1, b.jobs.craft))], had = tqHas(b, t), ate = tqRun(R, b, t, p).ate; if (ate) { m.n--; continue; } if (tqHas(b, t) <= had) continue; m.n--;
+    const ps = cwFirst(b, t, tqKnowers(b, t)); for (; n > 0 && m.n > 0 && ps.length && !tqMissing(b, t).length && tqPlaceOk(R, b, t.place); n--) { const p = ps[n % Math.min(ps.length, Math.max(1, b.jobs.craft))], had = tqHas(b, t), ate = tqRun(R, b, t, p).ate; if (ate) { m.n--; continue; } if (tqHas(b, t) <= had) continue; m.n--;
       if (!t.first) { t.first = 1; msg(R, `${nameOf(R, p)} made the first for the whole band: ${itemName0(b, tqMain(b, t)[0])}. It lies at camp with the other things your people made.`, 'good'); } } }
 }
 // ---------------------------------------------------------------- an accident at work leaves a picture in someone's head: a first draft of a method
@@ -22900,6 +22992,8 @@ const SIGN_WAYS = {
     pitch: 'We throw the bones away, and there is fat in every one of them. I dropped a stone from the fire into the water, and the water jumped. Hot water could draw that fat out.', gap: 'But one stone cools down too soon, and a whole bone gives almost nothing. I have not found the right way yet.', how: 'Stones from the fire make water hot. I want it so hot that the fat floats out of the bones. That takes more than one stone, and the bones have to be open.' },
   tar: { name: 'Black drops from white bark', by: ['craft', 'nature'], fan: 'It is still on my thumb. It has been there for three days.', ready: b => b.fire.lit && sgSeen(b, 'birchbark'), doubt: ['Without air a fire dies.'],
     pitch: 'Birch bark sweats black drops just before it burns, and they stick like nothing else.', gap: 'But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.', how: 'I want birch bark to sweat without burning. If the fire were above and the bark shut in below the ground, no flame could reach it.' },
+  drag: { name: 'Poles that carry for us', by: ['gather', 'wood'], fan: 'My back would thank you.', ready: b => sgSeen(b, 'pole') && (!!hasCord(b) || sgSeen(b, 'sinew')) && !Object.values(b.designs || {}).some(d => d.piece && d.piece.kind === 'travois'), doubt: ['It will catch on every root.'],
+    pitch: 'With a sharp stone I can cut long poles now. I leaned two of them on my shoulders and let the ends slide over the ground, and a whole deer lay on them.', gap: 'But they slid apart after a few steps, and the deer fell between them.', how: 'I want to pull a load behind me instead of lifting it. Two long poles could carry it, if they stay together while I walk.' },
   green: { name: 'The stone that leaves its colour', by: ['nature', 'gather'], fan: 'I have never seen a stone with the colour of leaves.', ready: b => !!(b.finds.malachite && b.finds.malachite.n >= 1), doubt: ['Stones are heavy enough already.'],
     pitch: 'I carried this green stone all day, and the colour stayed on my hand. No other stone does that.', gap: 'I want to know what is in it. We should try it on other things and look closely.', how: 'I want to see the colour that sleeps in the green stone. It should leave a mark on something harder than itself.' },
   draft: { name: 'White embers', by: ['build'], fan: 'I saw it glow white. I had to step back.', ready: b => b.fire.lit && (sgSeen(b, 'clay') || !!(b.finds.malachite && b.finds.malachite.n >= 1)), doubt: ['Sparks will fly into the beds.'],
@@ -22911,15 +23005,18 @@ const SIGN_WAYS = {
   bellows: { name: 'A bag that breathes', by: ['build', 'craft'], fan: 'A giant that never runs out of breath!', ready: b => (knows(b, 'tube') || knows(b, 'blowpipe')) && sgSeen(b, 'hide') && !!hasCord(b), doubt: ['That is a good hide you want to ruin.'],
     pitch: 'We blow until we fall over. A hide holds more air than all of us together, and if we squeeze it, it breathes for us.', gap: 'But the air escapes on every side. It has to come out in one place only, and that part is not solved.', how: 'I want a hide to breathe for us. Closed everywhere, with one hollow mouth where the air comes out.' },
 };
+// ideas that come from working stone all day: a longer arm, a weapon that flies, a thread through a hide, a load on poles
+const KNAP_LEADS = ['haft', 'string', 'drag', 'needle', 'bore', 'fletch'];
 const sgKnows = (b, w) => w === 'green' ? !!(b.finds.malachite && b.finds.malachite.known) : knows(b, w);
 // who comes up with it: whoever has done that work longest, if it was long enough
 function sgWho(b, W) { let best = null, v = 1; for (const p of b.people) { if (p.age < 14) continue; for (const d of W.by) { const x = ((p.xp || {})[d] || 0) / (SIGN.xp[d] || SIGN.xp0) + (enl(p, d) ? 1 : 0); if (x >= v) { v = x; best = p; } } } return best; }
 function signStep(R, b) {
   if (R.day % TICKS_PER_DAY !== 11 || b.trek) return; sgLook(R, b); const L = b.signIdeas = (b.signIdeas || []).filter(x => !sgKnows(b, x.w) && !(x.on && !idTech(b, x.w))); // an idea whose sketch was rubbed out may come back
   for (const x of L) if (!x.on && !x.aside && R.day - x.day > SIGN.wait * TICKS_PER_DAY) x.aside = R.day; if (L.some(x => !x.aside && !x.on) || L.filter(x => x.on).length >= SIGN.most) return;
-  const hurt = sgHurt(b).length > 0, soon = R.day < (b.signNext || 0); if (soon && !hurt) return; // while somebody suffers, healing does not wait its turn
-  Object.keys(SIGN_WAYS).some((w, i) => { const W = SIGN_WAYS[w]; if (sgKnows(b, w) || (W.hurt ? !hurt : soon) || L.some(x => x.w === w && (x.on || R.day - x.aside < SIGN.aside * TICKS_PER_DAY)) || !W.ready(b, R) || hash2(R.day, 1409 + i, R.seed) > (W.hurt ? .35 : .12)) return false;
-    const p = sgWho(b, W); if (!p) return false; b.signIdeas = L.filter(x => x.w !== w); b.signIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day }); b.signNext = R.day + SIGN.gap * TICKS_PER_DAY;
+  const stones = cwState(b, 'knap'), from = w => stones.open && KNAP_LEADS.includes(w); // a place where stones are struck every day makes people think of what else an edge could do
+  const hurt = sgHurt(b).length > 0, soon = R.day < (b.signNext || 0) - (stones.open ? (SIGN.gap - CW.gap) * TICKS_PER_DAY : 0); if (soon && !hurt) return; // while somebody suffers, healing does not wait its turn
+  Object.keys(SIGN_WAYS).some((w, i) => { const W = SIGN_WAYS[w]; if (sgKnows(b, w) || (W.hurt ? !hurt : soon) || L.some(x => x.w === w && (x.on || R.day - x.aside < SIGN.aside * TICKS_PER_DAY)) || !W.ready(b, R) || hash2(R.day, 1409 + i, R.seed) > (W.hurt ? .35 : from(w) ? CW.talk : .12)) return false;
+    const p = sgWho(b, W) || (from(w) ? stones.who : null); if (!p) return false; b.signIdeas = L.filter(x => x.w !== w); b.signIdeas.push({ w, who: nameOf(R, p), pid: p.id, day: R.day }); b.signNext = R.day + SIGN.gap * TICKS_PER_DAY;
     msg(R, `${nameOf(R, p)} has an idea, but it is not finished: "${W.name}". Hear it at the council.`, 'good'); return true; }); }
 // ---------------------------------------------------------------- unfinished ideas: from the council to the bench
 // People who know their work come to the council with an idea. They tell how far they got and what they cannot solve. The bench is
@@ -22929,7 +23026,7 @@ function signStep(R, b) {
 // about the first fire (FIRE_IDEAS here, kept in b.fireIdeas), which follow from how far the tries really got (idTry reads the scene).
 // Listening costs no topic and nobody has to agree: nothing is known before somebody has done it. Randomness uses hash2, never R.rnd.
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
-const ID_ICON = { bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', fletch: 'feather', plumes: 'feather', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
+const ID_ICON = { bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', drag: 'pole', fletch: 'feather', plumes: 'feather', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
 // the first fire. on: when it is open; done: what settles it; say, gap: how far they got, and what is missing; more: what others add later on
 const FIRE_IDEAS = {
   dust: { name: 'Hot dust from two sticks', icon: 'smoke', by: ['craft', 'wood'], on: s => s.smoke, done: s => s.ember, saw: ['handDrill', 'plough'],
@@ -24015,17 +24112,19 @@ function thingKind(f) {
 // what a building can be: its word, and which work goes better there
 const ROLES = {
   house: { name: 'House', disc: {} }, barn: { name: 'Barn', disc: { gather: .3 } }, wood: { name: 'Wood store', disc: { gather: .2, fire: .2 } }, larder: { name: 'Food store', disc: { gather: .3 } }, smoke: { name: 'Smokehouse', disc: { fire: .25, gather: .2 } },
-  store: { name: 'Store house', disc: { gather: .25 } }, fire: { name: 'Fire house', disc: { fire: .35 } }, stone: { name: 'Stone store', disc: { craft: .15 } }, make: { name: "Makers' workshop", disc: { craft: .4 } }, pots: { name: 'Pottery', disc: { craft: .35, fire: .1 } },
+  store: { name: 'Store house', disc: { gather: .25 } }, fire: { name: 'Fire house', disc: { fire: .35 } }, stone: { name: 'Stone store', disc: { craft: .15 } }, knap: { name: "Stone knapper's workshop", disc: { craft: .4 } }, make: { name: "Makers' workshop", disc: { craft: .4 } }, weave: { name: "Weavers' workshop", disc: { craft: .35 } }, pots: { name: 'Pottery', disc: { craft: .35, fire: .1 } },
   hides: { name: 'Hide house', disc: { craft: .3 } }, hunt: { name: "Hunters' lodge", disc: { hunt: .4 } }, music: { name: 'Song house', disc: { music: .4, story: .2 } }, spirit: { name: 'Spirit house', disc: { spirit: .4 } }, heal: { name: "Healers' house", disc: { heal: .4 } } };
 const beside = (a, c, d) => Math.hypot(a.x - c.x, a.y - c.y) <= (d || FIT_BY);
 // how strongly the things in it make it each of these. much(x) says how full a spot is, 0 .. 1
-function rolesOf(fits, much) {
-  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k);
+const STRUCK = ['u:cut', 'u:scrape', 'u:chop', 'u:pound', 'u:hammer']; // what stones are struck for
+function rolesOf(fits, much, woven) {
+  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k), rock = t => t.k === 'stone' && (RAW[t.x.f] || {}).cls === 'stone', knap = L.some(rock) && L.some(t => STRUCK.includes(t.x.f));
   for (const { x, k, v } of L) { const hot = fires.some(q => beside(q, x));
     if (k === 'plant') add('barn', v); else if (k === 'wood') add(has('plant') ? 'barn' : 'wood', v * .8); else if (k === 'food') { add('larder', v); if (hot) add('smoke', v * 1.3); }
-    else if (k === 'stone') { if (!(x.f === 'pebble' && hot)) add(has('tool') ? 'make' : 'stone', v * .8); } // stones beside a fire are its hearth
-    else if (k === 'tool') add('make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
+    else if (k === 'stone') { if (!(x.f === 'pebble' && hot)) add(knap && rock({ x, k }) ? 'knap' : has('tool') ? 'make' : 'stone', v * .8); } // stones beside a fire are its hearth
+    else if (k === 'tool') add(knap && STRUCK.includes(x.f) ? 'knap' : 'make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
     else if (k === 'rite') add('spirit', v * 1.3); else if (k === 'heal') add('heal', v); else if (k === 'music') add('music', v * 1.4); else if (k === 'jar') add('store', v * .7); }
+  const reeds = L.filter(t => t.k === 'plant' && vsStuff(t.x.f) === 'weave').map(t => t.v), mats = L.filter(t => t.x.f === 'u:net' || ['u:cover', 'u:contain'].includes(t.x.f) && (!woven || woven(t.x))).map(t => t.v); if (reeds.length && mats.length) add('weave', .9 * Math.max(...reeds) + 1.1 * Math.max(...mats)); // strands beside something woven
   if (fires.length) add('fire', .75 + .1 * (fires.length - 1)); return out; }
 const roleTop = o => Object.keys(o).sort((a, c) => o[c] - o[a])[0] || 'house';
 const planRole = fits => roleTop(rolesOf(fits, () => 1)); // what a plan will be, once its things are there
@@ -24037,7 +24136,7 @@ function keptSpots(b) { const by = {}, out = [];
     L.sort((p, q) => p.room - q.room).forEach((p, i) => { p.n = Math.min(p.room, n / (L.length - i)); n -= p.n; out.push(p); }); }
   return out; }
 const keptMuch = p => p.n < 1 ? 0 : .5 + .5 * Math.min(1, p.n / (p.f.startsWith('u:') || p.f.startsWith('f:') ? 2 : 10));
-function shopRoles(b, s, K) { if (!s.here || s.isNew || !(s.fits || []).length) return {}; const M = new Map((K || keptSpots(b)).filter(p => p.s === s).map(p => [p.x, keptMuch(p)])); return rolesOf(s.fits, x => M.get(x) || 0); }
+function shopRoles(b, s, K) { if (!s.here || s.isNew || !(s.fits || []).length) return {}; const M = new Map((K || keptSpots(b)).filter(p => p.s === s).map(p => [p.x, keptMuch(p)])); return rolesOf(s.fits, x => M.get(x) || 0, x => thingItems(b, x.f).some(k => { const d = b.designs[k], m = d.piece ? d.piece.mat : d.props.cls; return m === 'fiber' && !d.piece || m === 'mat' || m === 'basket'; })); }
 const shopRole = (b, s) => roleTop(shopRoles(b, s)); // what it is right now
 const keptOf = (b, f) => keptSpots(b).reduce((n, p) => n + (p.f === f ? p.n : 0), 0); // how much of it lies inside
 const keptRoom = (L, fs) => L.reduce((n, p) => n + (fs.includes(p.f) ? THING_ROOM.stick * p.room / (THING_ROOM[p.f] || 40) : 0), 0); // room for firewood, in branches
@@ -24062,6 +24161,43 @@ const ROLE_DISC_OF = q => ({ forage: 'gather', gather: 'gather', hunt: 'hunt', f
 function shopEvening(R, b) { if (typeof workXp !== 'function') return; const K = keptSpots(b), on = r => b.shelters.some(s => shopRoles(b, s, K)[r] > 0);
   if (on('music')) { workXp(R, b, 'music', 1, .6); workXp(R, b, 'story', 1, .3); } if (on('spirit')) workXp(R, b, 'spirit', 1, .6); if (on('heal')) workXp(R, b, 'heal', 1, .4); }
 function hasFit(b, f) { return (b.shelters || []).some(s => s.here && !s.strip && s.cond > .2 && (s.fits || []).some(x => fitIs(x, f))); }
+// ---------------------------------------------------------------- a craft needs a place and somebody who masters it
+// The simple things can be made anywhere: a stone struck until it has an edge, clay pressed into a pot, two mats joined into a
+// basket. Giving a stone, a pot or a basket a shape of one's own takes more: a building at camp with the stuff of that craft in it
+// (workshop.js decides from the things inside what a building is), and somebody who has done the simple kind often enough to look after it.
+// What was drawn and tried once stays in the hands of the people, also when the workshop is left behind: only new shapes ask for one.
+const CRAFT = {
+  knap: { name: "Stone knapper's workshop", ic: 'flint', skills: ['knap', 'knapThin', 'knapHeavy'], made: p => tqStoneM(p) && p.shape !== 'whole' || (p.parts || []).some(q => tqStoneM(q) && q.shape !== 'whole'), stuff: f => !f.startsWith('u:') && thingKind(f) === 'stone' && !!RAW[f] && RAW[f].cls === 'stone', show: ['flint', 'u:cut'],
+    needs: 'Stones, and beside them something sharp that was struck from one.', simple: 'Until then: strike one stone with another. What comes off is sharp.', opens: 'any shape of stone that you draw', who: 'Somebody who has struck a sharp stone' },
+  pots: { name: 'Pottery', ic: 'clay', skills: ['shapePot'], made: p => p.mat === 'clay' && p.shape === 'pot', stuff: f => f === 'clay', show: ['clay'],
+    needs: 'Clay.', simple: 'Until then: press a stone into soft clay. It becomes a simple pot.', opens: 'any shape of pot that you draw', who: 'Somebody who has made a simple pot' },
+  weave: { name: "Weavers' workshop", ic: 'reed', skills: ['weave'], made: p => p.mat === 'mat' || p.mat === 'basket' || p.mat === 'net', stuff: f => vsStuff(f) === 'weave', show: ['reed', 'u:cover'],
+    needs: 'Reeds, grass or bark, and beside them something that was woven.', simple: 'Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.', opens: 'any shape of basket that you draw', who: 'Somebody who has woven a mat' } };
+const CW = { master: .5, talk: .3, gap: 3 }; // how well somebody has to know a craft to look after its workshop; chance a day that struck stones give somebody an idea, and days between two ideas while stones are worked
+const cwCraftOf = gs => gs.k === 'knap' ? 'knap' : gs.k === 'shape' ? gs.m === 'clay' ? 'pots' : 'weave' : null; // what a drawn shape belongs to
+const cwMark = gs => gs.k === 'knap' ? JSON.stringify(gs.pts) : JSON.stringify([gs.m, gs.src, gs.fin || 0, gs.prof, gs.ink || []]); // the drawing itself, wherever it lies in the picture
+// which craft a method exercises, from what comes out of it
+const CW_OF = new WeakMap();
+function cwOfTech(b, t) { const sig = JSON.stringify(t.steps), was = CW_OF.get(t); if (was && was.sig === sig) return was.L; const P = tqSim(b, t, { ideal: true }).prods, L = Object.keys(CRAFT).filter(c => P.some(CRAFT[c].made)); CW_OF.set(t, { sig, L }); return L; }
+// how well somebody knows a craft: the best of all they can do in it
+function cwSkill(b, p, c) { let v = Math.max(...CRAFT[c].skills.map(k => skillOf(p, k))); for (const t of b.techs || []) if (t.who) { const s = skillOf(p, 'tq:' + t.id); if (s > v && cwOfTech(b, t).includes(c)) v = s; } return v; }
+const cwAble = (b, c) => b.people.filter(p => p.age >= 12 && cwSkill(b, p, c) >= CW.master).map(p => ({ p, v: cwSkill(b, p, c) })).sort((x, y) => y.v - x.v || x.p.id - y.p.id).map(x => x.p);
+// the building at camp for it, if there is one
+function cwPlace(b, c) { const K = keptSpots(b); let best = null, bv = 0; for (const s of b.shelters || []) { if (!s.here || s.isNew || s.strip || s.cond <= .2) continue; const v = shopRoles(b, s, K)[c] || 0; if (v > bv) { bv = v; best = s; } } return best; }
+// who looks after a building of this craft: whom the player chose or who did so before, else the one who knows it best, if possible somebody without another workshop
+function cwMaster(b, s, c) { const L = cwAble(b, c); if (!L.length) return null; const was = (s.cw || {})[c], p = L.find(p => p.id === was); if (p) return p; const busy = new Set(); for (const q of b.shelters || []) for (const k in q.cw || {}) if (q.here && !(q === s && k === c)) busy.add(q.cw[k]); return L.find(p => !busy.has(p.id)) || L[0]; }
+function cwState(b, c) { const s = cwPlace(b, c), who = s ? cwMaster(b, s, c) : null; return { c, s, who, able: cwAble(b, c), open: !!(s && who) }; }
+const cwOpen = (b, c) => cwState(b, c).open;
+function cwSet(b, s, c, pid) { (s.cw = s.cw || {})[c] = pid; }
+// drawn shapes in a method that nobody here has ever tried: they wait for a workshop
+function cwWaits(b, t) { const done = new Set(), out = []; for (const q of b.techs || []) for (const st of (q.tried || []).concat(tqAccepted(q) ? q.steps : [])) for (const gs of st.g || []) if (cwCraftOf(gs)) done.add(cwMark(gs));
+  for (const st of t.steps) for (const gs of st.g || []) { const c = cwCraftOf(gs); if (c && !out.includes(c) && !done.has(cwMark(gs)) && !cwOpen(b, c)) out.push(c); } return out; }
+// whoever looks after the workshop makes the drawn shapes of their craft
+function cwFirst(b, t, ps) { const gs = t.steps.flatMap(s => s.g || []).find(cwCraftOf), c = gs && cwCraftOf(gs); if (!c) return ps; const m = cwState(b, c).who; return m && ps.includes(m) ? [m] : ps; }
+// once a day: who looks after what, and word of a craft that has found its place
+function cwStep(R, b) { if (R.day % TICKS_PER_DAY !== 13 || b.trek) return; const seen = b.cwSeen = b.cwSeen || {};
+  for (const c in CRAFT) { const S = cwState(b, c); if (!S.open) continue; const was = (S.s.cw || {})[c]; cwSet(b, S.s, c, S.who.id); if (was === S.who.id) continue; const n = nameOf(R, S.who); lifeLog(R, S.who, `Began to look after the ${CRAFT[c].name.toLowerCase()}.`);
+    msg(R, seen[c] ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}.` : `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. From here on they can make ${CRAFT[c].opens}.`, 'good'); seen[c] = seen[c] || R.day || 1; } }
 // ---------------------------------------------------------------- what the band's own ways of doing things give to a building
 // A method worked out at the bench and accepted at the council is a building material like any other: a woven mat, hides stitched
 // or smoked, a net to hold straw down. The player's own fire pits can go inside too.
@@ -26686,7 +26822,7 @@ function refreshFinds(force) {
   el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
   icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', drag: 'Dragging loads on poles', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -30131,6 +30267,7 @@ const TQ_GROUPS = [
   { k: 'erase', name: 'Rub out', tools: ['erase'] },
 ];
 const TQ_OPENS = { pot: () => vsOpen('clay'), basket: () => vsOpen('weave'), garment: () => gmOpen(), knap: () => knOpen() }; // tools that open a window of their own instead of working in the picture
+const TQ_CRAFT = { knap: 'knap', pot: 'pots', basket: 'weave' }; // tools that need a workshop of their craft (ateliers.js)
 const TQ_TOOL_SAY = { knap: 'chip a stone into the shape you draw', rub: 'rub between the palms: drag round a stick to twirl it like a drill (round a stone to grind it round), or scribble along fibres laid together to twist them into cord', place: 'place and turn things (wheel turns them)', move: 'draw a move: direction and speed', press: 'draw a press: which way and how hard', scrape: 'scrape: take a thing and rub to and fro with it, left and right', spin: 'turn a thing round: drag around it', hold: 'hold a thing where it is, or let it go', blow: 'blow: drag from where the breath starts', wrap: 'wrap: start on a cord or strip and wind it round the things to tie', weave: 'weave: go back and forth across three or more strands', sew: 'stitch: start on a cord or sinew and go back and forth over the edge where two hides or mats meet', dig: 'dig: scrape at the ground', pot: 'draw your own pot', basket: 'draw your own basket', garment: 'cut and sew your own clothes', erase: 'rub out a stroke or motion, then the hand, then the thing' };
 const KN_ICON = [[-17, 0], [-8, -7], [-5.5, -3.6], [1, -8], [3, -4], [8, -7.5], [9.5, -3], [15, -3], [15, 3], [9.5, 3], [8, 7.5], [3, 4], [1, 8], [-5.5, 3.6], [-8, 7]];
 const TQ_GCOL = { twist: '#f0c870', wrap: '#b8e08a', weave: '#8cc8ec', sew: '#f0a0b0', dig: '#e0a070' };
@@ -30486,7 +30623,7 @@ function tqToolbar(Q) { const bar = $('tqModes'); bar.innerHTML = ''; Q.last = Q
   for (const G of TQ_GROUPS) { const tools = G.tools.filter(n => n !== 'garment' || gmNeedle(R.band)), on = tools.includes(Q.mode), m = on ? Q.mode : Q.last[G.k] || tools[0], many = tools.length > 1, open = many && Q.fly === G.k, box = document.createElement('div'); box.className = 'tqgrp' + (many ? ' many' : '') + (open ? ' open' : '');
     const x = button(m, many ? G.name : TQ_TOOL_SAY[m]); x.classList.toggle('on', on); if (many) { x.setAttribute('aria-haspopup', 'true'); x.setAttribute('aria-expanded', open); }
     x.onclick = () => { if (!TQ_OPENS[m]) Q.last[G.k] = Q.mode = m; Q.fly = Q.fly === G.k || !many ? null : G.k; renderTech(); const b = $('tqModes').children[TQ_GROUPS.indexOf(G)]; if (b) b.firstChild.focus({ preventScroll: true }); }; box.appendChild(x); // the tool that shows is in the hand at once; its family opens under it
-    if (open) { const fly = document.createElement('div'); fly.className = 'tqfly'; for (const n of tools) { const y = button(n, TQ_TOOL_SAY[n]); y.classList.toggle('on', n === Q.mode); y.onclick = () => { Q.last[G.k] = n; Q.fly = null; if (!TQ_OPENS[n]) Q.mode = n; renderTech(); if (TQ_OPENS[n]) TQ_OPENS[n](); }; fly.appendChild(y); } box.appendChild(fly); }
+    if (open) { const fly = document.createElement('div'); fly.className = 'tqfly'; for (const n of tools) { const y = button(n, TQ_TOOL_SAY[n]); y.classList.toggle('on', n === Q.mode); if (TQ_CRAFT[n] && !cwOpen(R.band, TQ_CRAFT[n])) cwShut(y, n); y.onclick = () => { Q.last[G.k] = n; Q.fly = null; if (!TQ_OPENS[n]) Q.mode = n; renderTech(); if (TQ_OPENS[n]) TQ_OPENS[n](); }; fly.appendChild(y); } box.appendChild(fly); }
     bar.appendChild(box); } }
 function tqFlyClose() { if (!ui.tq || !ui.tq.fly) return false; ui.tq.fly = null; const o = document.querySelector('#tqModes .open'); if (o) { o.classList.remove('open'); o.querySelector('.tqfly').remove(); o.firstChild.setAttribute('aria-expanded', false); } return true; }
 document.addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closest('#tqModes .open')) tqFlyClose(); }, true); // working on closes the family, and the same touch already works
@@ -30596,7 +30733,7 @@ function renderTech() {
   const P = b.people.find(p => p.id === Q.pid), miss = tqMissing(b, t), tired = P && !tqTriesLeft(R, b, P), placeBad = !tqPlaceOk(R, b, t.place), empty = !t.steps.some(s => s.objs.length);
   $('tqPlay').onclick = () => tqPlay(t, ideal); $('tqPlay').disabled = empty;
   $('tqTry').disabled = !P || tired || placeBad || empty; $('tqTry').title = miss.length ? 'still to be fetched: ' + miss.map(k => itemName(k).toLowerCase()).join(', ') : tired ? `${P ? nameOf(R, P) : ''} has tried enough today` : placeBad ? 'no flat stone near camp' : `${P ? nameOf(R, P) : ''} tries it for real`;
-  $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { $('tqRest').scrollTop = 0; /* what came of it */ if ((out.found || []).length) toast(out.found.join(' ')); }); };
+  $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why === 'shop') return cwAsk(out.craft); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { $('tqRest').scrollTop = 0; /* what came of it */ if ((out.found || []).length) toast(out.found.join(' ')); }); };
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
   else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); if (!tqHeadIcon(g, pr, 24)) { { const z = pr.kind === 'travois' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); } prod.appendChild(c);
@@ -30760,7 +30897,8 @@ const vsUnit = k => tqFresh(k, true, () => .5).mass;
 // ---------------------------------------------------------------- the window
 const VU = { on: false, W: 400, H: 400, gy: 372, s: 9.6 }; // canvas size, the ground, px per cm
 const VS_SHOW = [[[5, 0], [8, 4], [10, 9], [9, 14], [5, 18], [4, 21], [5.5, 24]], [[4, 0], [8, 2], [11, 5], [13, 9]], [[7, 0], [8, 8], [9, 16], [10, 22]]]; // what the ghost hand sketches while nothing is drawn yet: only to show how it is done
-function vsOpen(kind, gs) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i]; gs = gs || (st.g || []).find(q => q.k === 'shape') || null; if (gs && kind && gs.m !== kind) gs = null;
+function vsOpen(m, gs) { const c = m === 'clay' ? 'pots' : 'weave'; if (!cwOpen(R.band, c)) return cwAsk(c); return vsOpenNow(m, gs); }
+function vsOpenNow(kind, gs) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i]; gs = gs || (st.g || []).find(q => q.k === 'shape') || null; if (gs && kind && gs.m !== kind) gs = null;
   const L = vsMats(b, t); if (!L.length) return toast('Nobody has found clay, reeds or anything else to shape yet.'); if (kind && !gs && !vsBest(b, L, kind)) return toast(kind === 'clay' ? 'Nobody has found clay yet.' : 'Nobody has found reeds, grass or bark to weave yet.'); const src = gs && L.includes(gs.src) ? gs.src : kind && vsBest(b, L, kind) || L.find(k => st.objs.some(o => tqBase(o.ref) === k)) || L[0], n = gs ? st.objs.filter(o => tqBase(o.ref) === gs.src).length : 0;
   Object.assign(VU, { on: true, t, i, gs, src, prof: gs ? gs.prof.map(q => q.slice()) : null, ink: gs ? JSON.parse(JSON.stringify(gs.ink || [])) : [], fin: gs ? gs.fin || 0 : 0, n: n || 3, own: n > 0, brush: 'turn', rep: 1, yaw: .5, raw: null, drag: null, spin: true, last: 0, T: null, dirty: true }); $('toast').style.display = 'none'; $('vs').classList.add('on'); vsBar(); requestAnimationFrame(vsFrame); }
 function vsClose() { VU.on = false; $('vs').classList.remove('on'); }
@@ -30991,7 +31129,7 @@ function knStroke(g, gs, frac, o, p) { if (!o || !p) return; const f = clamp(knL
   else { const E = knEven(P, 60).P, k = Math.floor(clamp(frac, 0, .999) * 60), q = E[k], hit = Math.abs(Math.sin(frac * 40)); tqHand(g, q[0] + 3, q[1] - 10 - 6 * hit, .8, 'rgba(239,230,208,.95)'); for (let j = 0; j < 9; j++) { const w = (frac * 9 + j / 9) % 1, e = E[(k + 60 - Math.floor(w * 4)) % 60]; g.fillStyle = j % 2 ? '#d9d2c2' : '#8f897c'; g.globalAlpha = 1 - w; g.fillRect(e[0] + (hash2(j, k >> 2, 9) - .5) * 26 * w, e[1] - 8 * w + 34 * w * w, 2, 1.6); } } g.restore(); }
 // ---- the window
 const knAt = (t, i) => { const L = tqSim(R.band, t, { ideal: true }).log[i]; return ref => (L && L.pre[ref]) || null; };
-function knOpen(ref) { const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i], pre = knAt(t, i), S = st.objs.filter(o => knCan(pre(o.ref))).map(o => ({ ref: o.ref, p: pre(o.ref) }));
+function knOpen(ref) { if (!cwOpen(R.band, 'knap')) return cwAsk('knap'); const b = R.band, t = tqCur(b); if (!t || tqFar(R, b, t)) return; if (tqAnim) tqAnim.stop = 1; const i = clamp(ui.tq.sel || 0, 0, t.steps.length - 1), st = t.steps[i], pre = knAt(t, i), S = st.objs.filter(o => knCan(pre(o.ref))).map(o => ({ ref: o.ref, p: pre(o.ref) }));
   if (!S.length) return toast('Put a flake in the picture first, or a stone that flakes were struck from.'); const has = (st.g || []).filter(q => q.k === 'knap').map(q => q.ref), one = S.find(q => q.ref === ref) || S.find(q => has.includes(q.ref)) || S.slice().sort((x, y) => x.p.mass - y.p.mass)[0];
   Object.assign(KU, { on: true, t, i, S, mir: true, best: knBest(b, 'tq:' + t.id), drag: null, raw: null, hint: !has.length }); $('toast').style.display = 'none'; $('kn').classList.add('on'); knPick(one); requestAnimationFrame(knFrame); }
 function knClose() { KU.on = false; $('kn').classList.remove('on'); }
@@ -31025,6 +31163,28 @@ function knInit() { const C = $('knFlat'), at = e => { const r = C.getBoundingCl
   C.addEventListener('pointerup', knDone); C.addEventListener('pointercancel', () => { KU.raw = null; KU.dirty = true; });
   $('knClose').onclick = knClose; $('knOk').onclick = knApply; window.addEventListener('keydown', e => { if (KU.on && e.key === 'Escape') { e.stopPropagation(); knClose(); } }, true); }
 knInit(); if (window.__game) Object.assign(window.__game, { KU, knX, knOpen, knApply, knPick }); // for tests
+// ------------------------------------------------------------- workshops of a craft: what is there, what is missing, and who looks after it
+function cwLock(s) { const cv = document.createElement('canvas'); cv.className = 'cwlock'; cv.width = cv.height = 32; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(2, 2); g.fillStyle = '#141a16'; g.beginPath(); g.arc(8, 8, 8, 0, 7); g.fill(); g.strokeStyle = '#f2a43a'; g.lineWidth = 1.6; g.lineJoin = 'round'; g.beginPath(); g.moveTo(2.5, 8.5); g.lineTo(8, 3); g.lineTo(13.5, 8.5); g.moveTo(4.5, 7.5); g.lineTo(4.5, 12.5); g.lineTo(11.5, 12.5); g.lineTo(11.5, 7.5); g.stroke(); return cv; } // a small roof: it takes a building
+function cwShut(bt, n) { bt.classList.add('shut'); bt.appendChild(cwLock(16)); bt.title = CRAFT[TQ_CRAFT[n]].name; bt.setAttribute('aria-label', L10N.tr('It takes a workshop:') + ' ' + L10N.tr(CRAFT[TQ_CRAFT[n]].name)); }
+// the window that says what a craft still asks for
+function cwAsk(c) { const b = R.band, C = CRAFT[c], S = cwState(b, c), here = (b.shelters || []).filter(s => s.here && !s.isNew && !s.strip && s.cond > .2), K = keptSpots(b), box = document.querySelector('#cw .cwbox'), back = document.activeElement;
+  const row = (ok, ic, name, say) => { const d = document.createElement('div'); d.className = 'cwl' + (ok ? ' ok' : ''); const i = document.createElement('span'); i.className = 'cwi'; i.appendChild(ic); const t = document.createElement('span'); t.innerHTML = `<b>${esc(name)}</b>${say ? `<small>${esc(say)}</small>` : ''}`; const m = document.createElement('i'); m.textContent = ok ? '✓' : '·'; m.setAttribute('role', 'img'); m.setAttribute('aria-label', L10N.tr(ok ? 'there' : 'still missing')); d.append(i, t, m); box.appendChild(d); };
+  const hut = document.createElement('span'); hut.innerHTML = gi('hut'); const who = S.who || S.able[0];
+  box.innerHTML = `<div class="cwtop"><h2 id="cwT">${esc(C.name)}</h2><button id="cwX" title="close" aria-label="close">✕</button></div>`;
+  row(here.length > 0, hut, 'A building at camp', here.length ? '' : 'A few poles and a cover are enough.');
+  row(!!S.s, iconCanvas(C.ic, 36), 'The things of the craft inside', S.s ? '' : C.needs);
+  row(!!who, who ? faceCanvas(who, 40) : Object.assign(document.createElement('span'), { textContent: '?' }), who ? nameOf(R, who) : 'Somebody who knows it', who ? 'knows the craft well enough to look after it' : C.who + '.');
+  box.insertAdjacentHTML('beforeend', `<p class="cwn">${esc(S.open ? 'Everything is there.' : C.simple)}</p>`); const go = document.createElement('button'); go.className = 'primary wide'; const shut = () => { $('cw').classList.remove('on'); if (back && back.isConnected) back.focus({ preventScroll: true }); };
+  if (!S.s) { go.textContent = here.length ? 'Put the things in a building' : 'Draw a building'; go.onclick = () => { shut(); closeTech(); if (here.length) { const s = here.slice().sort((x, y) => x.fits.length - y.fits.length)[0]; sbPutIn(b, s, C.show.find(f => thingN(b, f) >= 1 && !K.some(p => p.s === s && p.f === f)) || C.show[0]); } else { ui.theme = 'work'; drawPlan('work'); } }; box.appendChild(go); }
+  $('cwX').onclick = shut; $('cw').onclick = e => { if (e.target === $('cw')) shut(); }; $('cw').classList.add('on'); $('cwX').focus({ preventScroll: true }); }
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('cw').classList.contains('on')) { e.stopPropagation(); $('cwX').click(); } }, true);
+// ---- in the window of a building: who looks after it
+const cwHere = (b, s) => { const r = shopRoles(b, s); return Object.keys(CRAFT).filter(c => r[c] > 0); };
+const cwSig = (b, s) => s.here && !s.isNew && !s.strip ? cwHere(b, s).map(c => { const p = cwMaster(b, s, c); return c + (p ? p.id : '') + cwAble(b, c).length; }).join() : '';
+function cwHtml(b, s) { return cwHere(b, s).map((c, i) => { const p = cwMaster(b, s, c), L = cwAble(b, c); return `${i ? '' : '<h3>Who looks after it</h3>'}<div class="cwm"><span data-cwf="${p ? p.id : ''}"></span><span><b>${p ? esc(nameOf(R, p)) : 'Nobody yet'}</b><small class="note">${CRAFT[c].name}</small></span></div><p class="note">${p ? `On the bench they can now draw ${CRAFT[c].opens}.` : `${CRAFT[c].who} can look after it.`}</p>${L.length > 1 ? `<label class="vrow">Somebody else <select data-cws="${c}">${L.map(q => `<option value="${q.id}"${q === p ? ' selected' : ''}>${esc(nameOf(R, q))}</option>`).join('')}</select></label>` : ''}`; }).join(''); }
+function cwWire(b, s, el, again) { el.querySelectorAll('[data-cwf]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.cwf); if (p && x.dataset.cwf) { x.appendChild(faceCanvas(p, 44)); x.onclick = () => selectVillager(p); } });
+  el.querySelectorAll('[data-cws]').forEach(x => x.onchange = () => { cwSet(b, s, x.dataset.cws, +x.value); x.blur(); again(); }); }
+if (window.__game) Object.assign(window.__game, { cwState, cwAsk, cwWaits, cwStep, cwAble, cwSkill, cwOfTech, shopRoles, shopRole, keptSpots, rolesOf, newTech, SIGN_WAYS, addItem: (...a) => addItem(...a), giveSkill, tqApply, knows }); // for tests
 // ------------------------------------------------------------- saved methods: carried from one game to another
 // The player keeps a list of their own methods, each with a name and a category, and picks from it in any game. The list lives in
 // the browser (localStorage); a file is only for moving it to another device or giving it to a friend.
@@ -31849,7 +32009,7 @@ function refreshBuild(force) {
   const w = $('wShel'); if (!w.classList.contains('on')) return; const here = b.shelters ? b.shelters.filter(s => s.here || s.uid === ui.shSel) : [], s = here.find(s => s.uid === ui.shSel) || here[0], el = $('pShel');
   if (!s) { el.innerHTML = '<p class="note">No shelter stands here. Lay one out at the workbench, and bring it to the council.</p>'; ui._shSig = null; return; } ui.shSel = s.uid;
   const team = B && B.uid === s.uid ? sbBuilders(b) : [], open = (s.todo || []).filter(t => t.st !== 2), how = open.length && !b.trek ? supLines(R, b, sbNeed(s.todo)) : [], wait = open.length ? how.length && B && B.uid === s.uid ? B.wait === 'stuff' ? 'Waiting for material.' : 'Still to be found:' : sbWaitText(b, s) : '', worn = Object.keys(s.cov).filter(k => sbHeld(s, k) < SB.worn);
-  const sig = [s.uid, here.length, s.v, fbSig(b, s), homeSig(b, s), open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p) + sbOutWord(B, p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
+  const sig = [s.uid, here.length, s.v, fbSig(b, s), homeSig(b, s), open.length, how.map(l => l.k + l.n + l.text).join(), s.tot, team.map(p => p.id + sbLevel(p) + sbOutWord(B, p)).join(), wait, B && B.uid, B && B.own, worn.map(k => k + Math.round(sbHeld(s, k) * 10)).join(), s.here, s.places, cwSig(b, s), keptSpots(b).filter(p => p.s === s).map(p => p.f + Math.floor(p.n)).join()].join('|');
   if (document.activeElement && el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT' && !force) return; const cv0 = $('shCard'); if (!force && sig === ui._shSig && cv0) { sbDrawCard(cv0, s); return; } ui._shSig = sig;
   const F = shFrameOf(s), J = shJudge(sbAlive(s), b.caps, s.site), done = s.tot - open.length, busy = open.some(t => t.t === 'raise' || t.t === 'patch');
   const cost = need => Object.entries(need).map(([k, n]) => `${Math.ceil(n)} ${sbItemWord(b, k)}`).join(', '), leaks = s.isNew || s.strip ? [] : F.faces.filter(f => (s.cov[f.key] || []).length && sbHeld(s, f.key) < SB.worn && !open.some(t => t.key === f.key)), mend = s.isNew || s.strip ? [] : sbMendSteps(s, b.caps).filter(t => !open.some(o => o.t === t.t && (o.key ? o.key === t.key : o.id === t.id)));
@@ -31863,10 +32023,10 @@ function refreshBuild(force) {
   <label class="vrow">Add a builder <select id="sbAddS"><option value="">Choose…</option>${free.map(p => `<option value="${p.id}">${nameOf(R, p)} (${sbLevel(p)})</option>`).join('')}</select></label>
   <p class="note">${B.own ? 'You chose these builders. <a href="#" id="sbAuto">Let them sort it out themselves</a>' : 'They decide among themselves who helps. Pick someone to decide it yourself.'}</p>` : `<button class="primary" id="sbNow">Work on this one now</button>`}` : ''}
   ${s.isNew || s.strip ? tdHtml(b, s) : ''}${mend.length && !s.burn ? `<h3>What is broken or worn</h3>${leaks.map(f => { const t = mend.find(t => t.key === f.key), c = sbHeld(s, f.key); return t ? `<div class="sbl"><span><b>${sbCap(sbSideName(sbSide(J.hull.length ? J : { hull: [] }, f)))}</b><small>${c <= .05 ? 'torn open: the rain comes in' : c < .45 ? 'full of holes' : 'worn'} · ${cost(t.need)}</small></span><button data-mend="${f.key}">Mend</button></div>` : ''; }).join('')}${mend.some(t => t.t === 'raise') ? `<p class="note">Fallen poles to raise again: ${mend.filter(t => t.t === 'raise').length}.</p>` : ''}${mend.some(t => t.t === 'refit') ? '<p class="note">The fire pit inside cracked in the heat and has to be built up again.</p>' : ''}<button class="primary" id="sbAll">Mend everything</button>` : ''}
-  ${fbHtml(b, s)}${s.here && !s.isNew && !s.strip ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>` : ''}
+  ${fbHtml(b, s)}${s.here && !s.isNew && !s.strip ? `<h3>What lies inside</h3><div class="sbin">${inn.map(p => `<span><i data-in="${esc(p.f)}"></i><b>${Math.floor(p.n)}</b><small>${esc(thingName(p.f))}</small></span>`).join('') || '<p class="note">Nothing: it is a house. Put things in, and they decide what it is for.</p>'}</div><button class="primary" id="sbPut">Put things in or take them out</button>${cwHtml(b, s)}` : ''}
   <h3>The ground</h3>${sbFactsHtml(s.site)}
   ${s.here && !open.length ? '<div class="acts" style="margin-top:12px"><button id="sbExt">Add on to it</button></div>' : ''}${!s.here ? '<p class="note">It stands at another camp. The band can only use and mend it from there.</p>' : ''}`;
-  homeWire(b, s, el, () => { ui._shSig = null; refreshBuild(true); });
+  cwWire(b, s, el, () => { ui._shSig = null; refreshBuild(true); }); homeWire(b, s, el, () => { ui._shSig = null; refreshBuild(true); });
   { const g = el.querySelector('.supb'); if (g) g.onclick = () => { openWin('wShel', false); openTech(null, workPlace(R, b)); }; }
   sbIcons(el); const cv = $('shCard'); sbDrawCard(cv, s); el.querySelectorAll('.sbteam [data-p]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.p); x.querySelector('.sbface').appendChild(faceCanvas(p, 38)); x.querySelector('.sbface').onclick = () => selectVillager(p); });
   const say = (m, ok) => { toast(m || ok); ui._shSig = null; refreshBuild(true); };
@@ -31880,8 +32040,9 @@ function refreshBuild(force) {
   if ($('sbAuto')) $('sbAuto').onclick = e => { e.preventDefault(); if (b.shBuild) b.shBuild.own = false; refreshBuild(true); };
   if ($('sbAddS')) $('sbAddS').onchange = e => { const p = b.people.find(p => p.id === +e.target.value); e.target.blur(); if (p) say(sbAdd(R, b, p), `${nameOf(R, p)} comes to help.`); };
   el.querySelectorAll('[data-in]').forEach(x => x.appendChild(fitIconCv(x.dataset.in, 30)));
-  if ($('sbPut')) $('sbPut').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); ui.sh.mode = 'fit'; ui.sh.fit = ui.sh.fit && (fitOf(ui.sh.fit) || thingOk(ui.sh.fit)) ? ui.sh.fit : 'grass'; renderShelter(); };
+  if ($('sbPut')) $('sbPut').onclick = () => sbPutIn(b, s);
   if ($('sbExt')) $('sbExt').onclick = () => { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); }; }
+function sbPutIn(b, s, f) { const d = sbExtendDesign(R, b, s, shMaker(b)); openWin('wShel', false); openShelter(d.id); ui.sh.mode = 'fit'; ui.sh.fit = f || (ui.sh.fit && (fitOf(ui.sh.fit) || thingOk(ui.sh.fit)) ? ui.sh.fit : 'grass'); renderShelter(); }
 const sbCap = t => t ? t[0].toUpperCase() + t.slice(1) : t;
 $('bldChip').onclick = () => { const b = villB(), s = b && b.shBuild && sbById(b, b.shBuild.uid); if (s) openShelterCard(s); else if (ui.chipD) startPlacing(ui.chipD); };
 // ------------------------------------------------------------------ the builders at work, for the eye only
@@ -33101,7 +33262,7 @@ const THEMES = [
   { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A building with nothing in it is a house: people sleep there, dry and warm.', fit: null },
   { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Lay a fire inside a building and it is a fire house. Food kept beside that fire is smoked.', fit: 'fire', roles: ['fire', 'smoke'] },
   { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put dry grass inside and the building is a barn, food makes it a food store. What lies inside stays dry.', fit: 'grass', roles: ['barn', 'wood', 'larder', 'store', 'stone'] },
-  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['make', 'pots', 'hides', 'hunt'] },
+  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['knap', 'make', 'pots', 'weave', 'hides', 'hunt'] },
   { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. Instruments, red ochre or bones, or healing plants kept inside give the evenings a place of their own.', fit: 'bone', roles: ['music', 'spirit', 'heal'] },
 ];
 const themeOfRole = r => (THEMES.find(t => (t.roles || []).includes(r)) || THEMES[0]).k, themeOf = fits => themeOfRole(planRole(fits));
@@ -33180,6 +33341,7 @@ function focusNow(b) {
   { const d = foodAhead(R, b); if (d < ROAM.low) out.push(['land' + (b.landWarn || 0), 'leaf', 'The food around camp is running out', `${d < .5 ? 'Less than a day is left' : `It lasts ${dur(d * TICKS_PER_DAY)} more`}. They move only when you say so: compare the places you know.`, 'Places', () => openWin('wNotes', true)]); }
   if (!b.fire.lit) out.push(['fire', 'flame', fireKnown ? 'The fire is out' : 'The nights are cold and dark', fireKnown ? 'Those who know how will try again as soon as there is dry wood.' : 'Work out how to make fire: try things together.', 'Methods', () => { resSub('meth'); openWin('wRes', true); }]);
   if (!(b.shelters || []).some(s => s.here) && !R.cave[b.camp]) { const ok = mine.some(d => shState(d) === 'yes'); out.push(['roof', 'hut', 'Nobody sleeps under a roof', ok ? 'You have a plan ready to build.' : 'Draw a first shelter. Straw, firewood and food stay dry in it too.', 'Buildings', () => { ui.theme = 'home'; openWin('wBuild', true); }]); }
+  for (const c in CRAFT) { const S = cwState(b, c); if (S.s || !S.able.length) continue; const n = nameOf(R, S.able[0]); out.push(['craft' + c, CRAFT[c].ic === 'flint' ? 'hammer' : 'hut', `${n} could do more with a workshop`, `${CRAFT[c].name}: a small roof at camp is enough, with this inside: ${CRAFT[c].needs[0].toLowerCase() + CRAFT[c].needs.slice(1)}`, 'Workshop', () => cwAsk(c)]); break; } // knapping comes first: it is the oldest craft
   if ((b.woodOut || 0) >= 1 && fuelWet(b) >= 6 && fuelWet(b) > fuelHeld(b) * .4) out.push(['wood', 'logs', 'The firewood is wet', 'Wet wood smokes and gives little heat. Give it a place in a building with a tight roof.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   if ((b.hayOut || 0) >= 1) out.push(['hay', 'hay', 'Dry straw lies in the open', 'Rain will make it rot. Give it a place in a building with a tight roof.', 'Buildings', () => { ui.theme = 'store'; openWin('wBuild', true); }]);
   const off = b.focusOff || {}; return out.find(x => !(off[x[0]] > R.day)) || null; }
