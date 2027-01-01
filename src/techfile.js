@@ -27,7 +27,7 @@ function mfStep(s) {
   if (Array.isArray(s.at)) { const x = mfNum(s.at[0], TQ_VW / 2, TQ_DW - TQ_VW / 2), y = mfNum(s.at[1], TQ_VH / 2, TQ_DH - TQ_VH / 2); if (x !== null && y !== null) st.at = [x, y]; }
   return st; }
 function mfMethod(m) { if (!m || !Array.isArray(m.steps) || !m.steps.length || m.steps.length > MF_MAX.steps) return null; const steps = m.steps.map(mfStep); if (steps.includes(null) || !mfDrawn({ steps })) return null;
-  const t = { steps, place: m.place === 'stone' ? 'stone' : 'ground', seen: Array.isArray(m.seen) ? [...new Set(m.seen.filter(i => Number.isInteger(i) && i >= 0 && i < steps.length))] : [], done: !!m.done, name: mfName(m.name), cat: mfCat(m.cat) };
+  const t = { steps, place: m.place === 'stone' || m.place === 'basin' ? m.place : 'ground', seen: Array.isArray(m.seen) ? [...new Set(m.seen.filter(i => Number.isInteger(i) && i >= 0 && i < steps.length))] : [], done: !!m.done, name: mfName(m.name), cat: mfCat(m.cat) };
   try { tqSim(null, t, { ideal: true }); } catch (e) { return null; } if (m.cat === undefined) t.cat = mfGuess(t); return t; } // files from before the categories
 const mfKey = t => JSON.stringify([t.place, t.steps.map(s => { const c = mfStep(s); if (c) delete c.at; return c; })]); // the same method, wherever its sketches sit on the drawing
 // what is kept of a method

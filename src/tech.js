@@ -14,6 +14,7 @@ const TQ_MAT = {
   root: { hard: 1, absorb: .5 }, fungus: { hard: 1, tinder: .9, absorb: .6 },
   grass: { hard: 0, tough: .2, soft: 1, fibre: .25, tinder: .7, fuel: .1, absorb: .5 }, bark: { hard: 1, tough: .5, soft: .6, fibre: .6, tinder: .45, fuel: .4, absorb: .8 },
   birchbark: { hard: 1, tough: .5, soft: .6, fibre: .25, weave: .5, tinder: .6, light: .95, fuel: .4, absorb: .05, tar: 1 }, tar: { hard: 0, tough: .5 }, fat: { hard: 0 }, // light: a spark dies on it, but from a blown glow the oil takes fire at once. tar: oily bark that, heated where no air gets in, sweats a black glue
+  bitter: { hard: 1, tough: .5, soft: .6, fuel: .3, absorb: .1 }, // the bark of the willow: no stone, as the other finds are
   reed: { hard: 1, tough: .3, soft: .5, fibre: .15, weave: 1, tinder: .3, fuel: .2, absorb: .4 }, sinew: { hard: 0, tough: .9, soft: 1, fibre: .9, absorb: .8 },
   feather: { hard: 0, tough: .3, soft: 1, plume: 1, absorb: .1 }, // light and stiff: it steers what flies, and it adorns
   hide: { hard: 1, tough: .8, soft: 1, sheet: 1, absorb: .9 }, clay: { hard: 1, tough: .1, clay: 1, absorb: 1 }, resin: { hard: 0, resin: 1, tinder: .8, fuel: .7 },
@@ -34,21 +35,24 @@ const TQ_ROOT_C = .0003;
 const TQ_TRIES = 3; // tries one person can make in a day
 function tqInit(b) { b.techs = b.techs || []; b.tqSeq = b.tqSeq || 1; if (!b.tipRule) { b.tipRule = 1; for (const t of b.techs) if (t.who) t.flat = 1; }
   if (!b.endRule) { b.endRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldEnd = 1; }
+  // from before water ran away and raw pots broke: methods in daily use go on as they were (oldWater), and whoever has fired clay knows that fire (hotFire)
+  if (!b.waterRule) { b.waterRule = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldWater = 1; if (!b.hotFire && ((b.know && b.know.ops && b.know.ops.fireClay) || Object.values(b.designs || {}).some(d => d.piece && d.piece.fired))) b.hotFire = 1; }
   if (!b.axeRule2) { b.axeRule2 = 1; for (const t of b.techs) if (tqAccepted(t)) t.oldAxe = 1; for (const d of Object.values(b.designs || {})) if (d.piece && tqAxed(d.piece)) for (const q of d.piece.parts) if (tqAxe(q)) q.ax = 1; } } // oldAxe: in daily use from before it mattered which way the head lies // oldEnd: in daily use from before wood could be split, when an edge pushed against its end only pointed it // flat: worked out before a stone had to stand on its point, and still works
-function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
+function tqMatOf(k) { if (k === 'pebble') return 'cobble'; if (k === 'food:roots') return 'root'; if (k.startsWith('f:')) { const f = k.slice(2); return f === 'pyrite' ? 'pyrite' : f === 'fungus' ? 'fungus' : f === 'willow' ? 'bitter' : 'find'; } return TQ_MAT[k] ? k : 'find'; }
 function tqHave(b, k) { if (k === 'food:roots') return Math.min(12, Math.floor((b.food.roots || 0) / TQ_ROOT_C)); /* a handful at hand, not the whole store */ if (k === 'fire') return b.fire && b.fire.lit ? 9 : 0; if (k === 'water') return b.water === false ? 0 : 9; /* only with water near camp (no pots to carry it yet) */ if (k === 'arm') return sgHurt(b).length ? 9 : 0; /* somebody who is hurt or ill holds out an arm */ if (k.startsWith('f:')) return Math.floor((b.finds[k.slice(2)] || { n: 0 }).n); if (k === 'food:roots') return Math.floor((b.food.roots || 0) / TQ_ROOT_C); return Math.floor(b.items[k] || 0); }
 // What another method makes can be laid on the bench like any material: once accepted, or with one at hand. The piece itself is kept
 // with the thing (d.piece). Something that this very method goes into, however far along, is left out: it could never be begun.
 const TQ_BUSY = new Set();
 function tqMadePiece(b, k) { const d = b && b.designs && b.designs[k]; if (!d || d.tq == null) return null; if (d.piece) return d.piece; const t = (b.techs || []).find(t => t.id === d.tq); if (!t || TQ_BUSY.has(k)) return null;
   TQ_BUSY.add(k); try { const p = tqSim(b, t, { ideal: true }).prods.find(p => tqKey(t, p) === k); if (p) d.piece = tqPlain(p); } finally { TQ_BUSY.delete(k); } return d.piece || null; }
-const tqPlain = p => { const q = JSON.parse(JSON.stringify(p)); for (const k of ['id', 'refs', 'from', 'was', 'wet', 'heat', 'hot', 'ember', 'flame']) delete q[k]; return q; };
+const tqPlain = p => { const q = JSON.parse(JSON.stringify(p)); for (const k of ['id', 'refs', 'from', 'was', 'wet', 'heat', 'hot', 'ember', 'flame', 'fit']) delete q[k]; return q; };
 const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0].concat(p.tar ? [p.tar] : [], p.fl ? ['fl' + p.fl.n + p.fl.s] : [], p.kd ? ['kn' + p.kd] : [], (p.parts || []).filter(q => q.fl).map(q => 'fl' + q.fl.n + q.fl.s))); // has it been worked on?
 function tqNeeds(b, k, id, n = 0) { const d = b.designs[k]; if (!d || d.tq == null) return false; if (d.tq === id || n > 6) return true; const t = (b.techs || []).find(t => t.id === d.tq); return !!t && t.steps.some(s => s.objs.some(o => tqNeeds(b, tqBase(o.ref), id, n + 1))); }
 function tqMadeList(b, t) { return Object.keys(b.designs || {}).filter(k => { const d = b.designs[k], q = d.tq != null && (b.techs || []).find(q => q.id === d.tq); return d.tq != null && ((b.items[k] || 0) >= 1 || (q && tqAccepted(q) && tqMain(b, q)[0] === k)) && !(t && tqNeeds(b, k, t.id)) && tqMadePiece(b, k); }); }
 function tqShelf(b, t) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || matState(b, k) >= 1 || k === 'pebble' || k === 'stick') out.push(k); // seen once is enough to think with
   for (const f in b.finds) out.push('f:' + f); if ((b.food.roots || 0) > TQ_ROOT_C) out.push('food:roots'); if (b.water !== false) out.push('water'); if (b.fire && b.fire.lit) out.push('fire'); if (sgHurt(b).length) out.push('arm'); return out.concat(tqMadeList(b, t)); }
-const tqPlaceOk = (R, b, place) => place !== 'stone' || (typeof flatNear === 'function' && flatNear(R, b.camp, 3) >= 0);
+const tqRock = place => place === 'stone' || place === 'basin'; // basin: a hollow that rain and frost have worn into the rock
+const tqPlaceOk = (R, b, place) => !tqRock(place) || (typeof flatNear === 'function' && flatNear(R, b.camp, 3) >= 0);
 // where people can work: a flat stone in a cave or among rocks, or the bare ground
 function flatNear(R, t, d) { if (!R.flat) return -1; let best = -1, bd = 1e9; const S = R.S, x0 = t % S, y0 = (t / S) | 0;
   for (let dy = -d; dy <= d; dy++) for (let dx = -d; dx <= d; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (R.flat[i] && Math.hypot(dx, dy) < bd) { bd = Math.hypot(dx, dy); best = i; } } return best; }
@@ -71,7 +75,8 @@ function tqSeedOf(s) { let h = 7; for (const c of String(s)) h = (h * 31 + c.cha
 const tqAxe = p => !!p && p.shape === 'core' && ((p.scars || []).length >= 5 || (p.edge || 0) >= .55) && p.mass >= .25 && !!(TQ_MAT[p.mat] || {}).stone;
 const tqAxed = p => !!p && p.mat === 'tool' && (p.parts || []).some(tqAxe) && p.parts.some(q => (TQ_MAT[q.mat] || {}).wood); // and one that sits on a handle
 // the outline of a thing, in its own frame (px; +y is down)
-function tqShape(p) {
+function tqShape(p) { const P = tqShape0(p), z = p && p.fit; return z ? P.map(([x, y]) => [x * z, y * z]) : P; } // what stands in a pot is drawn to the size of the pot
+function tqShape0(p) {
   if (p.vs) return vsShape(p.vs); // a pot or basket the player drew (vessel.js)
   if (p.kn) return p.kn; // chipped into a shape (knap.js)
   const m = p.mat, sc = Math.cbrt(Math.max(.002, p.mass) / ({ cobble: .7, flint: .8, pyrite: .5, find: .2 }[m] || 1)), seed = tqSeedOf(p.id);
@@ -96,6 +101,7 @@ function tqShape(p) {
   if (m === 'grass') return [[-32, -6], [32, -6], [34, 0], [32, 6], [-32, 6], [-34, 0]];
   if (m === 'birchbark') return [[-20, -5], [-18, -6.5], [18, -6.5], [20, -5], [20, 5], [18, 6.5], [-18, 6.5], [-20, 5]]; // it rolls itself up
   if (m === 'tar') { const s = .7 + .5 * Math.min(1.2, p.amt || .1); return ell(11 * s, 6 * s, 12, .1); } if (m === 'fat') return ell(13, 6, 12, .12);
+  if (m === 'bitter') return [[-24, -3], [-8, -5], [10, -4.5], [24, -6], [25, 1], [9, 3], [-7, 2.5], [-23, 4]];
   if (m === 'bark') return [[-28, -3.5], [28, -3.5], [28, 3.5], [-28, 3.5]];
   const strip = (L, h) => [[-L, -h], [L, -h], [L, h], [-L, h]];
   if (TQ_MAT[m] && TQ_MAT[m].plant) return strip(p.beaten ? 46 : 50, p.beaten ? 3.2 : 2.4);
@@ -152,19 +158,40 @@ function tqContactPt(A, B) { const pts = A.filter(p => tqInside(p, B)).concat(B.
   let bd = 1e9, bp = A[0]; for (const p of A) for (const q of B) { const d = Math.hypot(p[0] - q[0], p[1] - q[1]); if (d < bd) { bd = d; bp = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; } } return bp; }
 // the ground, with any holes dug into it (each hole is its own floor), and the flat stone
 const tqRect = (x0, y0, x1, y1) => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-const tqStatics = (place, holes) => { const out = []; let x = -50; for (const h of (holes || []).slice().sort((a, c) => a.x - c.x)) { const a = h.x - h.w / 2, z = h.x + h.w / 2;
-    if (a > x) out.push({ id: 'ground' + out.length, mat: 'soil', poly: tqRect(x, TQ_GY, a, TQ_GY + 80), fixed: 1 }); out.push({ id: 'pit' + out.length, mat: 'soil', poly: tqRect(a, TQ_GY + h.d, z, TQ_GY + 80), fixed: 1 }); x = Math.max(x, z); }
-  out.push({ id: 'ground', mat: 'soil', poly: tqRect(x, TQ_GY, TQ_PW + 50, TQ_GY + 80), fixed: 1 });
+const tqStatics = (place, holes) => { const out = [], soil = place === 'basin' ? 'slab' : 'soil'; let x = -50; for (const h of (holes || []).slice().sort((a, c) => a.x - c.x)) { const a = h.x - h.w / 2, z = h.x + h.w / 2;
+    if (a > x) out.push({ id: 'ground' + out.length, mat: soil, poly: tqRect(x, TQ_GY, a, TQ_GY + 80), fixed: 1 }); out.push({ id: 'pit' + out.length, mat: soil, poly: tqRect(a, TQ_GY + h.d, z, TQ_GY + 80), fixed: 1 }); x = Math.max(x, z); }
+  out.push({ id: 'ground', mat: soil, poly: tqRect(x, TQ_GY, TQ_PW + 50, TQ_GY + 80), fixed: 1 });
   if (place === 'stone') out.push({ id: 'slab', mat: 'slab', poly: [[TQ_SLAB.x0, TQ_SLAB.y + 6], [TQ_SLAB.x0 + 14, TQ_SLAB.y], [TQ_SLAB.x1 - 14, TQ_SLAB.y], [TQ_SLAB.x1, TQ_SLAB.y + 6], [TQ_SLAB.x1, TQ_GY + 2], [TQ_SLAB.x0, TQ_GY + 2]], fixed: 1 }); return out; };
 // water has no shape of its own: poured near a hole it runs in and fills it from the bottom, on flat ground it spreads into a puddle.
 // xs: where all the water of the scene was poured (two helpings in one hole stand higher), polys: what lies there (a stone that sinks lifts the water)
 const TQ_WATER = 2600; // how much of the picture one helping fills
 const tqHoleAt = (x, holes, place) => place === 'stone' ? null : (holes || []).filter(h => Math.abs(h.x - x) < h.w / 2 + 40).sort((a, c) => Math.abs(a.x - x) - Math.abs(c.x - x) || a.d - c.d)[0] || null;
 const tqArea = P => { let a = 0; P.forEach((q, i) => { const n = P[(i + 1) % P.length]; a += q[0] * n[1] - n[0] * q[1]; }); return Math.abs(a) / 2; };
-function tqPool(x, holes, place, xs, polys) { const h = tqHoleAt(x, holes, place); if (!h) { const y = (place === 'stone' && x > TQ_SLAB.x0 && x < TQ_SLAB.x1 ? TQ_SLAB.y : TQ_GY) - 6; return { x, y, top: y - 5, bot: y + 6, x0: x - 62, x1: x + 62, hole: null, P: tqRot(tqShape({ mat: 'water' }), 0, x, y) }; }
-  const n = Math.max(1, (xs || []).filter(q => tqHoleAt(q, holes, place) === h).length), x0 = h.x - h.w / 2, x1 = h.x + h.w / 2, bot = TQ_GY + h.d; let top = bot - TQ_WATER * n / h.w;
+const TQ_BASIN = { x: 214, w: 104, d: 21, rock: 1 }; // the natural hollow in the rock: nothing runs out of it
+const tqHoles0 = place => place === 'basin' ? [TQ_BASIN] : [];
+// a helping of water: where it was poured and how much of it is left
+const tqWX = q => Array.isArray(q) ? q[0] : q, tqWL = q => Array.isArray(q) && q[1] != null ? q[1] : 1;
+// what can hold water when it stands upright: a pot, or a basket that was tarred
+const tqCup = p => !!p && ((p.mat === 'clay' && p.shape === 'pot' && !p.cracked) || (p.mat === 'basket' && tqTight(p)));
+function tqSpan(P, y) { const X = []; P.forEach((q, i) => { const n = P[(i + 1) % P.length]; if ((q[1] > y) !== (n[1] > y)) X.push(q[0] + (n[0] - q[0]) * (y - q[1]) / (n[1] - q[1])); }); return X.length > 1 ? [Math.min(...X), Math.max(...X)] : null; }
+function tqBowl(p, x, y, a) { if (!tqCup(p) || Math.cos(a || 0) < .9) return null; const P = tqRot(tqShape(p), a || 0, x, y), ys = P.map(q => q[1]), rim = Math.min(...ys), bot = Math.max(...ys) - 2.5, m = tqSpan(P, rim + 1.5), b = tqSpan(P, (rim + bot) / 2); if (!m || !b || bot - rim < 6) return null;
+  return { rim, bot, x0: Math.max(m[0], b[0]) + 2, x1: Math.min(m[1], b[1]) - 2, x: (m[0] + m[1]) / 2, P }; }
+const tqBowlAt = (x, bowls) => (bowls || []).find(w => x > w.x0 - 5 && x < w.x1 + 5) || null;
+function tqInside2(w, top) { const L = [], Q = []; for (let k = 0; k <= 8; k++) { const y = top + (w.bot - top) * k / 8, sp = tqSpan(w.P, Math.min(y, w.bot - .2)); if (!sp) continue; L.push([sp[0] + 2, y]); Q.push([sp[1] - 2, y]); } return L.length > 1 ? [L[0], Q[0]].concat(Q.slice(1), L.slice(1).reverse()) : tqRect(w.x0, top, w.x1, w.bot); } // the room inside a pot, below a line
+// how much a thing has to shrink to stand in this pot, and where it then stands
+function tqFit(w, p) { const P = tqShape0(p), xs = P.map(q => q[0]), ys = P.map(q => q[1]), W = Math.max(...xs) - Math.min(...xs), H = Math.max(...ys) - Math.min(...ys); return +Math.min(1, (w.x1 - w.x0) * .8 / W, (w.bot - w.rim) * .62 / H).toFixed(3); }
+const tqFoot = (w, p, a) => w.bot - Math.max(...tqRot(tqShape(p), a || 0, 0, 0).map(q => q[1]));
+const tqGoesIn = p => !!p && !['fire', 'water', 'air', 'arm', 'pole'].includes(p.mat) && !tqCup(p) && !((TQ_MAT[p.mat] || {}).wood);
+function tqInBowl(o, p, bowls) { if (!tqGoesIn(p) || tqMoves(o) || o.hold) return null; return (bowls || []).find(w => o.x > w.x0 - 3 && o.x < w.x1 + 3 && o.y > w.rim - 8 && o.y < w.bot + 2) || null; }
+function tqPool(x, holes, place, xs, polys, bowls) { const w = tqBowlAt(x, bowls); if (w) { const n = (xs || []).filter(q => tqBowlAt(tqWX(q), bowls) === w).reduce((a, q) => a + tqWL(q), 0) || 1, full = w.bot - w.rim - 4, top = w.bot - Math.max(3, full * Math.min(1, n)); return { x: w.x, y: Math.round((top + w.bot) / 2), top, bot: w.bot, x0: w.x0, x1: w.x1, hole: null, pot: w, P: tqInside2(w, top) }; }
+  const h = tqHoleAt(x, holes, place); if (!h) { const y = (place === 'stone' && x > TQ_SLAB.x0 && x < TQ_SLAB.x1 ? TQ_SLAB.y : TQ_GY) - 6; return { x, y, top: y - 5, bot: y + 6, x0: x - 62, x1: x + 62, hole: null, P: tqRot(tqShape({ mat: 'water' }), 0, x, y) }; }
+  const n = (xs || []).filter(q => !tqBowlAt(tqWX(q), bowls) && tqHoleAt(tqWX(q), holes, place) === h).reduce((a, q) => a + tqWL(q), 0) || 1, x0 = h.x - h.w / 2, x1 = h.x + h.w / 2, bot = TQ_GY + h.d; let top = bot - TQ_WATER * n / h.w;
   for (let k = 0; k < 3; k++) { let sunk = 0; for (const P of polys || []) { const vx = P.map(q => q[0]), vy = P.map(q => q[1]), a = Math.min(...vy), z = Math.max(...vy), cx = (Math.min(...vx) + Math.max(...vx)) / 2; if (cx > x0 && cx < x1 && z > top && a < bot) sunk += tqArea(P) * clamp((z - Math.max(a, top)) / Math.max(1, z - a), 0, 1); } top = bot - (TQ_WATER * n + sunk) / h.w; }
   top = Math.max(TQ_GY - 1, top); return { x: h.x, y: Math.round((top + bot) / 2), top, bot, x0, x1, hole: h, P: tqRect(x0, top, x1, bot) }; }
+// how well the water stays where it was poured. hold: rock, a pot, or earth smeared with clay. seep: bare earth, it sinks away within a good while. flat: it runs off at once
+const tqKeeps = W => W.pot || (W.hole && (W.hole.rock || W.hole.lined)) ? 'hold' : W.hole ? 'seep' : 'flat';
+// what hot water draws out of a bark. cold: it also comes out in cold water, if that takes long enough
+const tqBitter = p => p.src === 'f:willow' ? { cold: 1, k: 'brew' } : p.mat === 'birchbark' ? { cold: 0, k: 'brewBirch' } : null;
 // a stone that took up the heat of a fire
 const tqStoneM = p => !!(p && p.mat !== 'bone' && (TQ_MAT[p.mat] || {}).stone);
 const tqInFire = (P, F) => !!tqSAT(P.map(q => [q[0], q[1] + 3]), F);
@@ -224,11 +251,11 @@ const tqNear = (D, P) => [[0, 6], [0, -6], [6, 0], [-6, 0]].some(([ox, oy]) => t
 // soft dry things (fungus, grass, bark) fall apart when ground, pressed or struck
 const tqSoft = q => !!q && (q.mat === 'fungus' || q.mat === 'grass' || q.mat === 'bark') && !q.ember && !q.flame;
 function tqCrumble(r, q, f, cp) { if (!q.powder) { q.powder = 1; if (q.mat === 'fungus') q.shape = 'powder'; } r.res = r.res || 'powder'; r.ev.push({ f, k: 'dust', x: cp ? cp[0] : null, y: cp ? cp[1] : null, on: q.id }); }
-function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(b);
+function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 || !b.waterRule)) tqInit(b); if (b && !b.hotFire && b.kilns && b.kilns.length && kilnBest(b) >= 600) b.hotFire = 1;
   const ideal = !!ctx.ideal, dice = ideal ? () => .5 : ctx.dice, sk = ideal ? 1 : ctx.skill, place = ctx.place || t.place, inPlay = {}, born = {}, uses = {}, log = [];
   const get = ref => { if (ref === 'air') return { id: 'air', src: 'air', mat: 'air', mass: 0, shape: 'whole' }; if (ref.startsWith('o:')) { const p = born[ref]; return p && !p.gone ? p : null; }
     if (inPlay[ref]) return inPlay[ref].gone ? null : inPlay[ref]; const k = tqBase(ref); uses[k] = (uses[k] || 0) + 1; return (inPlay[ref] = tqFresh(ref, ideal, dice, b)); };
-  const wetF = ctx.wet ? .45 : 1, steady = ideal ? 1 : .6 + .6 * sk, holes = [], spent = []; let beats = 0;
+  const wetF = ctx.wet ? .45 : 1, steady = ideal ? 1 : .6 + .6 * sk, holes = tqHoles0(place), spent = [], oldWater = t.oldWater && (!t.councilV || tqAccepted(t)), ceramic = !b || !!b.hotFire || oldWater; let beats = 0;
   t.steps.forEach((st, i) => {
     const r = { i, ev: [], frames: [], end: [], born: [], sg: [], holes0: holes.slice() }; log.push(r);
     // what a person would notice while doing it: a sign of something new (signs.js says what each one teaches)
@@ -238,21 +265,28 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
     const snapP = () => { const m = {}; for (const o of st.objs) { const p = get(o.ref); if (p) m[o.ref] = Object.assign({}, p, { scars: (p.scars || []).slice() }); } return m; };
     for (const k in Object.assign({}, inPlay, born)) { const p = inPlay[k] || born[k]; if (!p) continue; if (p.heat && !p.ember) p.heat *= .6; if (p.hot) p.hot *= .7; if (p.boil) p.boil = 0; } // stones hold their heat for a while; the ember and the water calm down
     { const fires = st.objs.filter(o => tqBase(o.ref) === 'fire'); if (fires.length) for (const o of st.objs) { const p = o.mv && !o.pr && get(o.ref); if (tqStoneM(p) && fires.some(F => [0, p.mat === 'cobble' ? 24 : 0].some(d => tqInFire(tqRot(tqShape(p), o.a || 0, o.x, o.y + d), tqRot(tqShape({ mat: 'fire' }), F.a || 0, F.x, F.y))))) p.hot = Math.max(p.hot || 0, 3 * TM); } } // a stone that is taken out of the fire has lain in it before
+    { const bowls = []; for (const o of st.objs) { const p = get(o.ref); if (!p) continue; delete p.fit; const w = !tqMoves(o) && tqBowl(p, o.x, o.y, o.a); if (w) bowls.push(w); } for (const o of bowls.length ? st.objs : []) { const p = get(o.ref), w = p && tqInBowl(o, p, bowls); if (w) p.fit = tqFit(w, p); } } // what stands in a pot
     r.pre = snapP();
     const statics = tqStatics(place, holes), bodies = [];
     for (const o of st.objs) { const p = get(o.ref); if (!p) continue; let mv = o.mv, pr = o.pr, tn = o.tn, sc = o.sc; if (p.mat === 'fire' || p.mat === 'water' || p.mat === 'arm') mv = pr = tn = sc = null; if (sc && !pr) pr = { dx: 0, dy: 42 }; /* a scraping hand also leans on it */ // a fire and a puddle stay where they are, and whoever is hurt holds still
-      if (!ideal) { const wob = (1 - sk) * (place === 'stone' ? .55 : 1), rot = (v, a, s) => v && { dx: (v.dx * Math.cos(a) - v.dy * Math.sin(a)) * s, dy: (v.dx * Math.sin(a) + v.dy * Math.cos(a)) * s };
+      if (!ideal) { const wob = (1 - sk) * (tqRock(place) ? .55 : 1), rot = (v, a, s) => v && { dx: (v.dx * Math.cos(a) - v.dy * Math.sin(a)) * s, dy: (v.dx * Math.sin(a) + v.dy * Math.cos(a)) * s };
         mv = rot(mv, (dice() - .5) * .5 * wob, 1 + (dice() - .5) * .45 * wob); pr = rot(pr, (dice() - .5) * .4 * wob, 1 + (dice() - .5) * .4 * wob); if (tn) tn = tn * (1 + (dice() - .5) * .4 * wob); if (sc) sc = Object.assign(rot(sc, (dice() - .5) * .3 * wob, 1 + (dice() - .5) * .3 * wob), { n: sc.n }); }
       bodies.push({ o, p, raw: !ideal && mv && !pr ? o.mv : null, x: o.x, y: o.y, a: o.a || 0, mv, pr, tn, sc, shape: tqShape(p), held: !!(mv || pr || tn), air: p.mat === 'air', zone: p.mat === 'water', fixed: p.mat === 'fire' || p.mat === 'arm', slide: {}, heat: {}, hit: false }); }
     const polyOf = B => tqRot(B.shape, B.a, B.x, B.y), solid = bodies.filter(B => !B.air && !B.zone);
-    const pools = () => { const Z = bodies.filter(B => B.zone), xs = Z.map(B => B.x), H = Z.map(B => tqPool(B.x, holes, place, xs, solid.filter(C => !C.gone && C.p.mat !== 'fire').map(polyOf))); Z.forEach((B, k) => { const W = B.pool = H[k]; B.x = W.x; B.y = W.y; B.a = 0; B.shape = W.P.map(q => [q[0] - W.x, q[1] - W.y]); }); return Z; };
+    const pools = () => { const Z = bodies.filter(B => B.zone && !B.gone), bowls = solid.filter(C => !C.gone).map(C => { const w = tqBowl(C.p, C.x, C.y, C.a); if (w) w.B = C; return w; }).filter(Boolean); for (const B of Z) if (B.pot) { const w = bowls.find(w => w.B === B.pot); if (w) B.x = w.x; }
+      const xs = Z.map(B => [B.x, B.p.left]), H = Z.map(B => tqPool(B.x, holes, place, xs, solid.filter(C => !C.gone && !C.in && C.p.mat !== 'fire').map(polyOf), bowls)); Z.forEach((B, k) => { const W = B.pool = H[k]; if (W.pot) B.pot = W.pot.B; B.x = W.x; B.y = W.y; B.a = 0; B.shape = W.P.map(q => [q[0] - W.x, q[1] - W.y]); }); return Z; };
+    // what stands in a pot goes where the pot goes
+    for (const C of solid) { if (!C.p.fit) continue; const V = solid.find(V => { const w = V !== C && tqBowl(V.p, V.x, V.y, V.a); return w && tqInBowl(C.o, C.p, [w]); }); if (V) { C.in = V; C.rel = [C.x - V.x, C.y - V.y]; } }
+    const along = () => { for (const C of bodies) { if (C.in) { C.x = C.in.x + C.rel[0]; C.y = C.in.y + C.rel[1]; } else if (C.zone && C.pot && !C.gone) { C.x = C.pot.x; } } };
     // a hot stone carried to the water is lifted over and dropped in, whatever lies between; what a hand holds just over the water it lets go
-    for (const W of pools()) for (const B of solid) { if (B.fixed || B.fall || B.pr || B.tn || B.sc) continue; const Q = W.pool, hot = tqStoneM(B.p) && B.p.hot > 1.5, xs = polyOf(B).map(q => q[0] - B.x), r0 = Math.max(...xs), l0 = Math.min(...xs), inX = x => r0 - l0 < Q.x1 - Q.x0 ? clamp(x, Q.x0 - l0, Q.x1 - r0) : (Q.x0 + Q.x1) / 2;
+    for (const W of pools()) for (const B of solid) { if (B.fixed || B.fall || B.in || B === W.pot || B.pr || B.tn || B.sc) continue; const Q = W.pool, hot = tqStoneM(B.p) && B.p.hot > 1.5, xs = polyOf(B).map(q => q[0] - B.x), r0 = Math.max(...xs), l0 = Math.min(...xs), inX = x => r0 - l0 < Q.x1 - Q.x0 ? clamp(x, Q.x0 - l0, Q.x1 - r0) : (Q.x0 + Q.x1) / 2;
+      if (Q.pot) { if (!tqGoesIn(B.p)) continue; const x = B.o.x + (B.o.mv ? B.o.mv.dx : 0), y = B.o.y + (B.o.mv ? B.o.mv.dy : 0); if (x > Q.x0 - 10 && x < Q.x1 + 10 && y > Q.pot.rim - 50 && y < Q.bot + 10) { B.held = true; B.fall = { v: 1.5, W, arc: B.o.mv ? [B.x, B.y, Q.x, Math.min(B.y, Q.pot.rim - 26)] : null, pot: W.pot }; B.mv = null; } continue; }
       if (hot && B.o.mv) { const x = B.o.x + B.o.mv.dx, y = B.o.y + B.o.mv.dy; if (x > Q.x0 - 14 && x < Q.x1 + 14 && y > Q.top - 40) { B.mv = null; B.held = true; B.fall = { v: 1.5, W, arc: [B.x, B.y, inX(x), Math.min(B.y, Q.top - 24) - 6] }; } }
       else if (B.o.hold && !B.mv && !(TQ_MAT[B.p.mat] || {}).wood && B.x > Q.x0 && B.x < Q.x1) { const low = Math.max(...polyOf(B).map(q => q[1])); if (hot || low > Q.top - 30) { B.fall = { v: 1.5, W, arc: null }; if (Q.hole) B.x = inX(B.x); } } }
     const fallStep = (B, f) => { const F = B.fall, A = F.arc; if (A && f <= 20) { const q = f / 20, e = q * q * (3 - 2 * q); B.x = A[0] + (A[2] - A[0]) * e; B.y = A[1] + (A[3] - A[1]) * e - Math.sin(q * Math.PI) * 26; return; }
-      F.v += .5; const low = () => Math.max(...polyOf(B).map(q => q[1])); for (let k = 0; k < Math.ceil(F.v); k++) { if (touching(B, tqRot(B.shape, B.a, B.x, B.y + 1))) { B.stop = true; break; } B.y += 1; if (!B.wetAt && low() > F.W.pool.top + 2) { B.wetAt = f; F.v = Math.min(F.v, 3); r.ev.push({ f, k: 'splash', x: B.x, y: F.W.pool.top, s: clamp(B.p.mass * 1.4, .25, 1) }); } } };
-    const others = B => statics.map(s => ({ id: s.id, mat: s.mat, P: s.poly, fixed: 1 })).concat(solid.filter(C => C !== B && !tqPass(B.p, C.p)).map(C => ({ id: C.p.id, mat: C.p.mat, P: polyOf(C), B: C })));
+      F.v += .5; if (F.pot) { const w = tqBowl(F.pot.p, F.pot.x, F.pot.y, F.pot.a); if (!w) { B.stop = true; return; } if (!B.p.fit) B.p.fit = tqFit(w, B.p); const to = tqFoot(w, B.p, B.a); B.shape = tqShape(B.p); B.y = Math.min(to, B.y + F.v); if (!B.wetAt && B.y + 4 > F.W.pool.top) { B.wetAt = f; r.ev.push({ f, k: 'splash', x: B.x, y: F.W.pool.top, s: .3 }); } if (B.y >= to) { B.stop = true; B.in = F.pot; B.rel = [B.x - F.pot.x, B.y - F.pot.y]; } return; }
+      const low = () => Math.max(...polyOf(B).map(q => q[1])); for (let k = 0; k < Math.ceil(F.v); k++) { if (touching(B, tqRot(B.shape, B.a, B.x, B.y + 1))) { B.stop = true; break; } B.y += 1; if (!B.wetAt && low() > F.W.pool.top + 2) { B.wetAt = f; F.v = Math.min(F.v, 3); r.ev.push({ f, k: 'splash', x: B.x, y: F.W.pool.top, s: clamp(B.p.mass * 1.4, .25, 1) }); } } };
+    const others = B => statics.map(s => ({ id: s.id, mat: s.mat, P: s.poly, fixed: 1 })).concat(solid.filter(C => C !== B && !C.in && !tqPass(B.p, C.p)).map(C => ({ id: C.p.id, mat: C.p.mat, P: polyOf(C), B: C })));
     const touching = (B, P) => { let res = null; for (const O of others(B)) { const c = tqSAT(P, O.P); if (c && (!res || c.d > res.c.d)) res = { O, c }; } return res; };
     // an arrow lying across a bow, pulled back and let go: the bent wood throws it the other way
     for (const B of solid) if (B.mv && !B.pr && tqShot(B.p)) { const C = solid.find(C => C.p.kind === 'bow' && tqSAT(polyOf(B), polyOf(C))); if (!C) continue; const L = Math.hypot(B.mv.dx, B.mv.dy) || 1, ux = -B.mv.dx / L, uy = -B.mv.dy / L; if (ux * -Math.sin(C.a) + uy * Math.cos(C.a) < .5) continue;
@@ -261,7 +295,7 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       const n = Math.max(1, Math.ceil(F.v / 4)); for (let k = 0; k < n; k++) { const nx = B.x + F.ux * F.v / n, ny = B.y + (F.uy * F.v + F.vy) / n, P = tqRot(B.shape, B.a, nx, ny), O = others(B).find(O => tqSAT(P, O.P)); if (O) { B.stop = true; r.ev.push({ f, k: 'hit', x: clamp(nx + F.ux * 50, 6, TQ_PW - 6), y: ny }); return; } B.x = nx; B.y = ny; } };
     // a blow that would go past what it was drawn to hit only cuts the air: the hand sees it and strikes again, a little steadier each time
     for (const B of solid) if (B.raw && B.mv && !B.fly && !B.fall) { const O = others(B), meets = v => { for (let k = 1; k <= TQ_N; k++) { const P = tqRot(B.shape, B.a, B.x + v.dx * k / TQ_N, B.y + v.dy * k / TQ_N), T = O.find(q => tqSAT(P, q.P)); if (T) return T.id; } return null; }, to = meets(B.raw);
-      for (let n = 1; to && n < 4 && meets(B.mv) !== to; n++) { const w = (1 - sk) * (place === 'stone' ? .55 : 1) / (n + 1), a = (dice() - .5) * .5 * w, z = 1 + (dice() - .5) * .45 * w; B.mv = { dx: (B.raw.dx * Math.cos(a) - B.raw.dy * Math.sin(a)) * z, dy: (B.raw.dx * Math.sin(a) + B.raw.dy * Math.cos(a)) * z }; } }
+      for (let n = 1; to && n < 4 && meets(B.mv) !== to; n++) { const w = (1 - sk) * (tqRock(place) ? .55 : 1) / (n + 1), a = (dice() - .5) * .5 * w, z = 1 + (dice() - .5) * .45 * w; B.mv = { dx: (B.raw.dx * Math.cos(a) - B.raw.dy * Math.sin(a)) * z, dy: (B.raw.dx * Math.sin(a) + B.raw.dy * Math.cos(a)) * z }; } }
     // presses first bring the thing against whatever lies in that direction
     for (const B of solid) if (B.pr) { B.tip = tqOnPoint(B.p, B.a, B.pr); B.drill = tqDrills(B.p, B.a, B.pr); const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L; for (let k = 0; k < 220; k++) { const P = tqRot(B.shape, B.a, B.x + ux, B.y + uy); if (touching(B, P)) break; B.x += ux; B.y += uy; } B.P = Math.min(3, L / 30); }
     // an edge pushed into the end of a stick follows the grain and splits it; a stone pushed there sits down in the split
@@ -273,10 +307,10 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       const cp = tqContactPt(P, T.O.P), s = tqEndHit(W.p, W.x, W.y, W.a, cp, d), e = tqWedge(B.p); if (!s) continue;
       if (W.p.splitS === s && tqSits(B.p, W.p)) { if (tqLight(B.p) && e && W.p.split < .6) cleave(W, s, (.25 + .75 * e) * B.P * .5 * steady, TQ_N / 2, cp); seat(B, W, 1); continue; } // a flake opens the split further as it goes in
       if (e) { const amt = (.25 + .75 * e) * B.P * Math.min(1.5, .6 + (B.mv ? Math.hypot(B.mv.dx, B.mv.dy) : 0) / 80) * [1, 1.6, 2.4][(st.dur || 1) - 1] * .9 * steady; B.wedge = [-s * Math.cos(W.a) * amt * 24 / TQ_N, -s * Math.sin(W.a) * amt * 24 / TQ_N]; cleave(W, s, amt, TQ_N / 2, cp); } }
-    const snap = () => r.frames.push(bodies.map(B => [B.x, B.y, B.a]));
+    const snap = () => along() || r.frames.push(bodies.map(B => [B.x, B.y, B.a]));
     snap();
     for (let f = 1; f <= TQ_N; f++) {
-      for (const B of solid) { if (B.stop || B.fixed) continue; if (B.fly) { shootStep(B, f); continue; } if (B.fall) { fallStep(B, f); continue; } if (B.wedge) { B.x += B.wedge[0]; B.y += B.wedge[1]; continue; }
+      for (const B of solid) { if (B.stop || B.fixed || B.in) continue; if (B.fly) { shootStep(B, f); continue; } if (B.fall) { fallStep(B, f); continue; } if (B.wedge) { B.x += B.wedge[0]; B.y += B.wedge[1]; continue; }
         if (B.pr) { // held down: turning and moving slide against whatever it is pressed on
           const L = Math.hypot(B.pr.dx, B.pr.dy) || 1, ux = B.pr.dx / L, uy = B.pr.dy / L, da = B.tn ? B.tn * 6.283 / TQ_N : 0, sw = B.sc ? tqSwing(f / TQ_N * B.sc.n) - tqSwing((f - 1) / TQ_N * B.sc.n) : 0, dx = (B.mv ? B.mv.dx / TQ_N : 0) + (sw && B.sc.dx * sw), dy = (B.mv ? B.mv.dy / TQ_N : 0) + (sw && B.sc.dy * sw);
           if (!B.drill) B.a += da; B.x += dx; B.y += dy; // a stick turned between the palms spins on its own length: it stays upright
@@ -329,7 +363,7 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       if (!MA.stone || (MA.hard || 0) < MT.hard - 2.5) { r.res = r.res || 'bounce'; return; }
       const lp = tqRot([[cp[0] - O.B.x, cp[1] - O.B.y]], -O.B.a, 0, 0)[0]; const E1 = E * clamp(MA.hard / MT.hard, .2, 1.15), N = [1, 4, 8][(st.dur || 1) - 1], z0 = { lp }; brk(T, O.B, z0, E1, cosA, f, cp, dir, 0);
       // going on for a while: the hand turns the stone a little after every blow and strikes the next spot of its rim, until it would break or one goes wrong
-      const sound = () => T.shape === 'core' || T.shape === 'whole'; if (N > 1 && T.mat !== 'bone' && sound()) { const wob = ideal ? 0 : (1 - sk) * (place === 'stone' ? .55 : 1), A8 = r.again = { on: T.id, by: A.id, f, n: 1, gap: 4, dir }; let good = r.res === 'flake', out = 0;
+      const sound = () => T.shape === 'core' || T.shape === 'whole'; if (N > 1 && T.mat !== 'bone' && sound()) { const wob = ideal ? 0 : (1 - sk) * (tqRock(place) ? .55 : 1), A8 = r.again = { on: T.id, by: A.id, f, n: 1, gap: 4, dir }; let good = r.res === 'flake', out = 0;
         for (let k = 1; k < N; k++) { if (z0.ev < .55 && E1 > 3 + 40 * T.mass * MT.tough) break; if (r.res === 'bruise' || r.res === 'tock') out += .12; /* a dull knock: the next blow goes nearer to the rim */ const th = k * 6.283 / N, u = lp[0], v = lp[1] / .65, fk = f + k * A8.gap; r.res = null;
           brk(T, O.B, { lp: [u * Math.cos(th) - v * Math.sin(th), (u * Math.sin(th) + v * Math.cos(th)) * .65], dv: out + (dice() - .5) * .4 * wob, k }, E1 * (1 + (dice() - .5) * .6 * wob), cosA, fk, cp, dir, 0); A8.n = k + 1; if (r.res === 'flake') good = true; if (!sound()) break; }
         if (sound() && good) r.res = 'flake'; r.ev.push({ f: f + (A8.n - 1) * A8.gap + 1, k: 'worked', on: T.id }); }
@@ -376,12 +410,16 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       if (dice() < clamp((H - 4) / 6, 0, 1)) { // the hot dust smoulders: an ember, which drops onto whatever lies below
         const below = solid.filter(C => C !== B && C.p.mat && TQ_MAT[C.p.mat] && TQ_MAT[C.p.mat].tinder).find(C => { const P2 = polyOf(C), xs = P2.map(q => q[0]), ys = P2.map(q => q[1]); return cp[0] > Math.min(...xs) - 10 && cp[0] < Math.max(...xs) + 10 && Math.min(...ys) > cp[1] - 14 && Math.min(...ys) < cp[1] + 70; });
         const holder = below ? below.p : (O.B && TQ_MAT[T.mat] && TQ_MAT[T.mat].wood ? T : A); holder.ember = 1; holder.heat = Math.max(holder.heat || 0, 1.2); r.res = 'ember'; r.ev.push({ f: TQ_N * .7, k: 'ember', on: holder.id, x: cp[0], y: cp[1] }); r.ev.push({ f: TQ_N * .7, k: 'heat', on: holder.id, h: holder.heat }); } } }
+    // wet clay pressed down in a hole is smeared over the earth, and a hide pressed into it covers it: then no water gets through
+    for (const C of solid) { if (C.gone || !((C.p.mat === 'clay' && C.p.shape === 'whole' && !C.p.fired) || (C.p.mat === 'hide' && !(C.p.holes)))) continue; const n = holes.findIndex(h => !h.rock && !h.lined && Math.abs(C.x - h.x) < h.w / 2 + 6), h = holes[n]; if (!h || Math.max(...polyOf(C).map(q => q[1])) < TQ_GY - 8) continue;
+      const by = solid.find(B => B !== C && B.pr && tqSAT(tqRot(B.shape, B.a, B.x + Math.sign(B.pr.dx), B.y + 2 * Math.sign(B.pr.dy)), polyOf(C))); if (!(C.pr || C.mv || C.tn || by)) continue;
+      holes[n] = Object.assign({}, h, { lined: C.p.mat }); C.p.gone = 1; C.gone = 1; if (C.p.mat === 'clay') spent.push(...tqRefs(C.p)); r.res = 'lined'; r.ev.push({ f: TQ_N, k: 'gone', on: C.p.id }, { f: TQ_N, k: 'made', x: h.x, y: TQ_GY }); }
     // pressing down without sliding crushes soft things
-    for (const B of solid) if (B.pr && Object.values(B.slide).every(v => v < 4)) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B) continue; const S = T.O.B.p;
+    for (const B of solid) if (B.pr && Object.values(B.slide).every(v => v < 4)) { const T = touching(B, tqRot(B.shape, B.a, B.x + B.pr.dx / 40, B.y + B.pr.dy / 40)); if (!T || !T.O.B || T.O.B.gone || B.gone) continue; const S = T.O.B.p;
       if ((TQ_MAT[B.p.mat] || {}).stone && (B.P || 1) * B.p.mass > .4 && tqBeat(r, S, TQ_N / 2, [B.x, B.y + 16])) continue;
       if (tqSoft(S) && (B.P || 1) * B.p.mass > .4) { tqCrumble(r, S, TQ_N / 2, [B.x, B.y + 16]); continue; }
       if (S.mat === 'clay' && !S.fired && !S.dried && (B.P || 1) * B.p.mass > .1) { S.shape = 'pot'; r.res = 'shape'; sign('shapePot'); r.ev.push({ f: TQ_N / 2, k: 'shape', on: S.id }); continue; }
-      if (S.mat === 'root' && (B.P || 1) * B.p.mass > .5) { S.smash = Math.min(3, (S.smash || 0) + 1); S.shape = 'smashed'; if (S.smash >= 2 && (place === 'stone')) S.juice = 1; r.res = S.juice ? 'juice' : 'smash'; } }
+      if (S.mat === 'root' && (B.P || 1) * B.p.mass > .5) { S.smash = Math.min(3, (S.smash || 0) + 1); S.shape = 'smashed'; if (S.smash >= 2 && tqRock(place)) S.juice = 1; r.res = S.juice ? 'juice' : 'smash'; } }
     // resin smeared on a wound seals it and keeps it clean
     for (const B of solid) if (B.p.mat === 'resin' && !B.p.flame && (B.pr || B.mv)) { const C = solid.find(C => C.p.mat === 'arm' && [[0, 0], [0, 4], [0, -4], [4, 0], [-4, 0]].some(([ox, oy]) => tqSAT(tqRot(B.shape, B.a, B.x + ox, B.y + oy), polyOf(C)))); if (!C) continue;
       C.p.salve = 1; B.p.gone = 1; B.gone = 1; spent.push(...tqRefs(B.p)); r.ev.push({ f: TQ_N, k: 'gone', on: B.p.id }, { f: TQ_N, k: 'salve', on: C.p.id }); r.res = 'salve'; sign('poultice'); }
@@ -548,19 +586,29 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
         if (!pts.some(q => q[1] >= TQ_GY - 12)) { r.res = r.res || 'none'; continue; }
         const tool = Math.max(10, ...live().map(C => C.p.point > .3 ? 22 + 14 * C.p.point : (TQ_MAT[C.p.mat] || {}).stone && C.p.edge > .2 ? 18 : C.p.mat === 'bone' ? 16 : 0));
         const xs = pts.map(q => q[0]), hx = (Math.min(...xs) + Math.max(...xs)) / 2, w = clamp(Math.max(...xs) - Math.min(...xs) + 16, 26, 70), d = Math.round(Math.min(46, tool * (T >= 4 ? 1.5 : 1) * (ctx.wet ? 1.2 : 1) * (.7 + .3 * steady)));
-        holes.push({ x: Math.round(hx), w: Math.round(w), d }); r.res = 'dig'; r.ev.push({ f: f + 2, k: 'dig', x: hx, y: TQ_GY, w, d }); continue; } }
+        if (place === 'basin') { r.res = r.res || 'none'; continue; } // nobody digs in rock
+        let H = { x: Math.round(hx), w: Math.round(w), d }; for (let n = holes.length - 1; n >= 0; n--) { const q = holes[n], a = Math.min(q.x - q.w / 2, H.x - H.w / 2), z = Math.max(q.x + q.w / 2, H.x + H.w / 2); if (oldWater || z - a >= q.w + H.w || z - a > 130) continue; H = { x: (a + z) / 2, w: z - a, d: Math.max(q.d, H.d) }; holes.splice(n, 1); } // dug into one another they are one hole
+        holes.push(H); r.res = 'dig'; r.ev.push({ f: f + 2, k: 'dig', x: hx, y: TQ_GY, w, d }); continue; } }
     pools(); // a hole that was just dug takes the water in
     // fire: what lies in the embers or hangs over them changes with time; a fire in a pit holds its heat better
     const srcs = live().filter(C => C.p.mat === 'fire' || C.p.flame);
     // oily bark that gets hot where no air comes in does not burn: in a hole or under a pot, with something over it that does not burn, near the embers
     const ext = C => { const P = polyOf(C), xs = P.map(q => q[0]), ys = P.map(q => q[1]); return [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]; }, shutIn = new Set(), tarred = [];
-    for (const C of srcs.length ? live() : []) { if (!(TQ_MAT[C.p.mat] || {}).tar || C.p.flame) continue; const [x0, x1, y0, y1] = ext(C), hole = holes.find(h => h.d >= 8 && Math.abs(C.x - h.x) < h.w / 2 && y1 > TQ_GY), pit = !!hole, lids = live().filter(D => { const M = TQ_MAT[D.p.mat] || {}; if (D === C || !(M.clay || M.stone && D.p.mat !== 'bone') || !(pit || M.clay)) return false; /* on flat ground only clay closes round it */ const e = ext(D); return e[2] < y0 + 3 && e[3] > y0 - 16; });
+    for (const C of srcs.length ? live() : []) { if (!(TQ_MAT[C.p.mat] || {}).tar || C.p.flame) continue; if (!oldWater && bodies.some(W => W.zone && !W.gone && (W.pot ? C.in === W.pot : tqKeeps(W.pool) !== 'flat' && !C.in && tqSAT(polyOf(C), polyOf(W))))) continue; /* under water it only steeps */ const [x0, x1, y0, y1] = ext(C), hole = holes.find(h => h.d >= 8 && Math.abs(C.x - h.x) < h.w / 2 && y1 > TQ_GY), pit = !!hole, lids = live().filter(D => { const M = TQ_MAT[D.p.mat] || {}; if (D === C || !(M.clay || M.stone && D.p.mat !== 'bone') || !(pit || M.clay)) return false; /* on flat ground only clay closes round it */ const e = ext(D); return e[2] < y0 + 3 && e[3] > y0 - 16; });
       let open = 0; for (let k = 0; k < 10; k++) { const x = x0 + (x1 - x0) * (k + .5) / 10; if (!lids.some(D => { const e = ext(D); return x >= e[0] - 2 && x <= e[1] + 2; })) open++; } if (!lids.length || open > 3) continue;
       const S = srcs.find(S => { const e = ext(S); return e[0] < x1 && e[1] > x0 && e[3] > y0 - 48 && e[2] < y1 + 30; }); if (!S) continue; for (const D of lids) shutIn.add(D); shutIn.add(C); const X = 2.5 * T * (S.p.mat === 'fire' ? 1 : .5); C.p.sweat = (C.p.sweat || 0) + X;
       if (C.p.sweat < 8) { r.res = r.res || 'smoke'; r.ev.push({ f: FE + 6, k: 'smoke', x: C.x, y: TQ_GY - 8 }); } else tarred.push([C, .5 * (hole && hole.d >= 14 ? 1 : .7) * clamp(.25 + C.p.sweat / 32, 0, 1) * (1 - .1 * open) * (.7 + .3 * steady)]); }
     const drip = (L, x, y, f) => { const amt = L.reduce((a, q) => a + q[1], 0); for (const [C] of L) goneB(C, f); born1({ src: 'birchbark', mat: 'tar', amt: +amt.toFixed(3), q: clamp(amt, 0, 1), refs: [].concat(...L.map(([C]) => tqRefs(C.p))), mass: .02 + .1 * amt, shape: 'whole', scars: [] }, x, y, 0, f + 2); r.res = 'tar'; r.ev.push({ f: f + 2, k: 'made', x, y }); sign('tar'); };
     if (tarred.length) drip(tarred, tarred[0][0].x, tarred[0][0].y - 8, FE + 16);
-    for (const C of live()) { if (C.p.mat === 'fire' || shutIn.has(C)) continue; const p = C.p, M = TQ_MAT[p.mat] || {}, PC = polyOf(C), ys = PC.map(q => q[1]), xs = PC.map(q => q[0]); let X = 0, inn = false;
+    // water in a pot over the fire: fired clay bears it and the water gets hot, raw clay splits and lets it all go
+    const spill = (W, f, x, y) => { if (W.gone) return; W.p.left = 0; W.p.gone = 1; W.gone = 1; r.ev.push({ f, k: 'gone', on: W.p.id }, { f, k: 'drain', x, y }); };
+    const pourOut = (V, f) => { for (const W of bodies) if (W.zone && W.pot === V) spill(W, f, V.x, V.y + 8); for (const C of solid) if (C.in === V) C.in = null; };
+    for (const V of live()) { if (oldWater || !bodies.some(W => W.zone && !W.gone && W.pot === V)) continue; if (!tqBowl(V.p, V.x, V.y, V.a)) { pourOut(V, FE); r.res = 'spill'; continue; } // tipped over
+      const P = polyOf(V), xs = P.map(q => q[0]), low = Math.max(...P.map(q => q[1])); let X = 0, inn = false; for (const S of srcs) { if (S === V) continue; const SP = polyOf(S), sx = SP.map(q => q[0]), sy = SP.map(q => q[1]), pow = S.p.mat === 'fire' ? 1 : .5, on = !!tqSAT(tqRot(V.shape, V.a, V.x, V.y + 3), SP); if (on || (Math.max(...xs) > Math.min(...sx) - 8 && Math.min(...xs) < Math.max(...sx) + 8 && low < Math.min(...sy) + 4 && low > Math.min(...sy) - 70)) { const q = (on ? 3 : 1) * T * pow; if (q > X) { X = q; inn = on; } } }
+      if (X <= 0) continue; if (V.p.mat !== 'clay') { if (inn) pourOut(V, FE + 8); continue; } shutIn.add(V);
+      if (!V.p.fired) { V.p.cracked = 1; V.p.shape = 'cracked'; r.ev.push({ f: FE + 6, k: 'crack', on: V.p.id, x: V.x, y: V.y }, { f: FE + 8, k: 'hiss', x: V.x, y: low }); pourOut(V, FE + 7); r.res = 'potcrack'; continue; }
+      for (const W of bodies) if (W.zone && !W.gone && W.pot === V) { const Q = clamp(X / 4, 0, 2); W.p.warm = (W.p.warm || 0) + Q; if (X >= 3) { W.p.boil = (W.p.boil || 0) + Q; r.res = 'boil'; r.ev.push({ f: FE + 4, k: 'boil', on: W.p.id, x: V.x, y: W.pool.top }); } else { r.res = r.res || 'steam'; r.ev.push({ f: FE + 4, k: 'steam', x: V.x, y: W.pool.top }); } } }
+    for (const C of live()) { if (C.p.mat === 'fire' || C.in || shutIn.has(C)) continue; const p = C.p, M = TQ_MAT[p.mat] || {}, PC = polyOf(C), ys = PC.map(q => q[1]), xs = PC.map(q => q[0]); let X = 0, inn = false;
       for (const S of srcs) { if (S === C) continue; const SP = polyOf(S), sx = SP.map(q => q[0]), sy = SP.map(q => q[1]), pow = (S.p.mat === 'fire' ? 1 : .5) * (S.p.mat === 'fire' && S.y > TQ_GY + 4 ? 1.3 : 1);
         if (tqSAT(tqRot(C.shape, C.a, C.x, C.y + 3), SP)) { if (3 * T * pow > X) { X = 3 * T * pow; inn = true; } }
         else if (Math.max(...xs) > Math.min(...sx) - 8 && Math.min(...xs) < Math.max(...sx) + 8 && Math.max(...ys) < Math.min(...sy) + 4 && Math.max(...ys) > Math.min(...sy) - 70 && T * pow > X) { X = T * pow; inn = false; } }
@@ -568,7 +616,7 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       if (M.clay && inn && (p.wet || 0) > .4 && !p.fired) { p.cracked = 1; p.shape = 'cracked'; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); continue; } // wet clay bursts in the fire
       if (p.wet > 0) { const dry = Math.min(p.wet, X * .35); p.wet -= dry; X -= dry / .35; r.ev.push({ f: FE, k: 'steam', x: at[0], y: at[1] }); if (X <= 0) { r.res = r.res || 'steam'; continue; } }
       if (p.vs && inn && M.clay && !p.fired && vsCracks(p, vsFacts(p.vs, p.mass))) { p.cracked = 1; p.shape = 'cracked'; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); continue; } // walls too thin, or too thick and still damp inside
-      if (M.clay) { if (inn) { p.fire = (p.fire || 0) + X; if (p.fire >= 10 && !p.fired) { p.fired = 1; r.res = 'fired'; r.ev.push({ f: fh, k: 'fired', on: p.id }); } } else if (!p.dried) { p.dried = 1; r.res = r.res || 'dried'; r.ev.push({ f: fh, k: 'dried', on: p.id }); } continue; }
+      if (M.clay) { if (inn) { p.fire = (p.fire || 0) + X; if (p.fire >= 10 && !p.fired && ceramic) { p.fired = 1; r.res = 'fired'; r.ev.push({ f: fh, k: 'fired', on: p.id }); } else if (!p.fired) { p.dried = 1; if (p.fire >= 10) r.res = 'lowfire'; else r.res = r.res || 'dried'; r.ev.push({ f: fh, k: 'dried', on: p.id }); } /* a camp fire only dries it: it takes the heat of a built kiln to turn clay to stone */ } else if (!p.dried) { p.dried = 1; r.res = r.res || 'dried'; r.ev.push({ f: fh, k: 'dried', on: p.id }); } continue; }
       if (M.resin) { if (inn && X >= 3) { p.flame = 1; p.fromFire = 1; r.ev.push({ f: fh, k: 'flame', on: p.id }); } else { p.molten = 1; r.res = r.res || 'melt'; r.ev.push({ f: fh, k: 'melt', on: p.id }); } continue; }
       if (M.stone) { if (inn) { p.hot = Math.max(p.hot || 0, X); if (p.mat === 'flint' && X >= 3) { p.shape = 'chunk'; p.edge = Math.max(p.edge || 0, .3); p.crazed = 1; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); } else { r.res = r.res || 'hot'; r.ev.push({ f: fh, k: 'hot', on: p.id }); } }
         else if (p.mat === 'flint') { p.treat = clamp((p.treat || 0) + X * .15, 0, 1); r.res = r.res || 'treat'; r.ev.push({ f: fh, k: 'treat', on: p.id }); } continue; } // flint warmed slowly over a fire flakes more cleanly
@@ -580,27 +628,32 @@ function tqSim(b, t, ctx) { if (!b.tipRule || !b.endRule || !b.axeRule2) tqInit(
       if (inn && (M.tinder || M.fuel || M.wood || M.soft) && !p.flame) { p.flame = 1; p.fromFire = 1; p.heat = 3; r.res = r.res === 'flame' ? 'flame' : 'catch'; r.ev.push({ f: fh, k: 'flame', on: p.id });
         if ((M.fuel || 0) < .3 && X >= 3) { p.ash = 1; goneB(C, fh + 6); } } } // a brand keeps burning; grass and cord flare and are gone
     // water: what lies in it soaks it up, embers die, hot stones crack, unfired clay slumps
-    for (const W of bodies.filter(B => B.zone)) { const WP = polyOf(W);
-      for (const C of live()) { if (C.p.mat === 'fire' || !(tqSAT(polyOf(C), WP) || (C.p.hot > 1.5 && tqInFire(polyOf(C), WP)))) continue; const p = C.p, M = TQ_MAT[p.mat] || {}, fw = C.wetAt ? C.wetAt + 1 : FE + 4;
+    for (const W of bodies.filter(B => B.zone)) { if (W.gone) continue; const WP = polyOf(W), keeps = oldWater ? 'hold' : tqKeeps(W.pool), Tw = keeps === 'hold' ? T : Math.min(T, keeps === 'seep' ? 4 : 1), inW = C => C.p.mat !== 'fire' && (W.pool.pot ? C === W.pot || C.in === W.pot : !C.in && !!(tqSAT(polyOf(C), WP) || (C.p.hot > 1.5 && tqInFire(polyOf(C), WP)))), weak = [];
+      for (const C of live()) { if (W.gone) break; if (!inW(C) || (C === W.pot && !(C.p.mat === 'clay' && !C.p.fired))) continue; const p = C.p, M = TQ_MAT[p.mat] || {}, fw = C.wetAt ? C.wetAt + 1 : FE + 4;
         if (p.flame || p.ember || p.heat) { p.flame = p.ember = 0; p.heat = 0; r.res = 'out'; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: C.y }); r.ev.push({ f: fw, k: 'heat', on: p.id, h: 0 }); }
         if (p.hot > 1.5 && tqStoneM(p)) { // the heat of the stone goes into the water, and it boils round it: longer in the fire, more heat. A river stone bears it once, the next time it bursts; flint bursts at once
+          if (keeps === 'flat') { p.hot = 0; r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: W.pool.top - 2 }); continue; } // a puddle is gone in a puff of steam
           const Q = 1 + clamp((p.hot - 3) / 9, 0, 1); p.hot = 0; p.dips = (p.dips || 0) + 1; W.p.warm = (W.p.warm || 0) + Q; W.p.boil = (W.p.boil || 0) + Q; if (!['brew', 'fat'].includes(r.res)) r.res = 'boil';
           r.ev.push({ f: fw, k: 'hiss', on: p.id, x: C.x, y: W.pool.top - 2 }, { f: fw + 2, k: 'boil', on: W.p.id, x: C.x, y: W.pool.top });
           if (p.mat !== 'cobble' || p.dips > 1) { p.shape = 'chunk'; p.edge = Math.max(p.edge || 0, .2); r.ev.push({ f: fw + 2, k: 'crack', on: p.id, x: C.x, y: C.y }); } continue; }
-        if (M.clay && !p.fired && (p.shape === 'pot' || p.shape === 'tube') && T >= 4) { p.shape = 'whole'; delete p.vs; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); }
-        if (p.src === 'f:willow') { if (T >= 12 || (T >= 4 && (W.p.warm || live().some(D => tqStoneM(D.p) && D.p.hot > 1.5 && tqSAT(polyOf(D), WP))))) { W.p.brew = 1; C.p.gone = 1; C.gone = 1; spent.push(...tqRefs(p)); r.res = 'brew'; r.ev.push({ f: fw + 6, k: 'gone', on: p.id }, { f: fw + 6, k: 'brew', on: W.p.id }); sign('brew'); } else r.res = r.res || 'soak'; continue; } // the bitterness goes into the water: slowly in cold water, sooner with hot stones
-        const was = p.wet || 0; p.wet = Math.min(1, was + (M.absorb || 0) * T * .3); if (M.clay) { p.dried = 0; }
-        if (M.ret && !p.retted) { p.soakT = (p.soakT || 0) + T; if (p.soakT >= 12) { p.retted = 1; r.res = 'ret'; r.ev.push({ f: fw + 6, k: 'ret', on: p.id }); } } // the stems rot soft in the water and the threads loosen
+        if (M.clay && !p.fired && (p.shape === 'pot' || p.shape === 'tube') && T >= 4) { p.shape = 'whole'; delete p.vs; r.res = 'slump'; r.ev.push({ f: fw, k: 'slump', on: p.id }); if (C === W.pot) { pourOut(C, fw + 2); break; } }
+        const bit = tqBitter(p); if (bit) { const hot = W.p.warm || (keeps !== 'flat' && live().some(D => tqStoneM(D.p) && D.p.hot > 1.5 && inW(D))); if (keeps !== 'flat' && ((Tw >= 4 && hot) || (Tw >= 12 && bit.cold))) { W.p.brew = 1; C.p.gone = 1; C.gone = 1; spent.push(...tqRefs(p)); r.res = 'brew'; r.ev.push({ f: fw + 6, k: 'gone', on: p.id }, { f: fw + 6, k: 'brew', on: W.p.id }); sign(bit.k); } else weak.push(hot ? 'weakTime' : 'weakHeat'); continue; } // what is in the bark goes into the water: soon when it is hot, and out of willow also in cold water, slowly
+        const was = p.wet || 0; p.wet = Math.min(1, was + (M.absorb || 0) * Tw * .3); if (M.clay) { p.dried = 0; }
+        if (M.ret && !p.retted) { p.soakT = (p.soakT || 0) + Tw; if (p.soakT >= 12) { p.retted = 1; r.res = 'ret'; r.ev.push({ f: fw + 6, k: 'ret', on: p.id }); } } // the stems rot soft in the water and the threads loosen
         if (p.wet > was + .05) { r.res = r.res || 'soak'; r.ev.push({ f: fw, k: 'soak', on: p.id }); } }
       // hot water draws the fat out of bones: broken ones give it up, whole ones keep most of it
-      const heat = W.p.warm || 0, bones = heat ? live().filter(C => C.p.mat === 'bone' && !C.p.holes && !(C.p.point >= .5) && tqSAT(polyOf(C), WP)) : []; if (!bones.length) continue;
-      const got = bones.filter(C => C.p.shape !== 'splinter').reduce((a, C) => a + (C.p.shape === 'broken' ? 1 : .2), 0) * Math.min(1, heat / 3) * Math.min(1, T / 4); if (got < .15) { if (!W.p.boil) r.res = 'steam'; r.ev.push({ f: FE + 6, k: 'steam', x: W.x, y: W.pool.top - 2 }); continue; }
+      const heat = W.p.warm || 0, bones = heat ? live().filter(C => C.p.mat === 'bone' && !C.p.holes && !(C.p.point >= .5) && inW(C)) : []; if (bones.length) fat: {
+      const got = bones.filter(C => C.p.shape !== 'splinter').reduce((a, C) => a + (C.p.shape === 'broken' ? 1 : .2), 0) * Math.min(1, heat / 3) * Math.min(1, Tw / 4); if (got < .15) { if (!W.p.boil) r.res = 'steam'; r.ev.push({ f: FE + 6, k: 'steam', x: W.x, y: W.pool.top - 2 }); break fat; }
       for (const C of bones) goneB(C, FE + 14); born1({ src: 'bone', mat: 'fat', q: clamp(got / bones.length, .05, 1), refs: [].concat(...bones.map(C => tqRefs(C.p))), mass: .05 * got, shape: 'whole', scars: [] }, W.x, W.pool.top - 3, 0, FE + 16); r.born[r.born.length - 1].float = 1; /* it swims on the water */ r.res = 'fat'; r.ev.push({ f: FE + 16, k: 'made', x: W.x, y: W.pool.top - 3 }); sign('fatBoil'); }
-    // where everything ends up (loose things settle again)
-    const fin = r.frames[r.frames.length - 1].map((q, k) => bodies[k].zone ? [bodies[k].x, bodies[k].y, 0] : q);
+      if (weak.length && !['brew', 'fat', 'slump'].includes(r.res)) r.res = weak.includes('weakTime') ? 'weakTime' : 'weakHeat';
+      // and where nothing holds it, the water goes its way
+      if (W.gone || keeps === 'hold') continue; const gone = keeps === 'flat' ? 1 : .12 * T; W.p.left = +Math.max(0, (W.p.left == null ? 1 : W.p.left) - gone).toFixed(3); if (W.p.left > .08) continue; const lost = W.pool, dry = keeps === 'flat' && tqRock(place) ? 'spread' : 'seep';
+      spill(W, FE + 12, lost.x, lost.bot); if (!['brew', 'fat', 'slump', 'potcrack', 'ret', 'lined', 'fired'].includes(r.res) || keeps === 'flat') r.res = ['brew', 'fat', 'potcrack', 'fired', 'flame'].includes(r.res) ? r.res : dry; }
+    along(); // where everything ends up (loose things settle again)
+    const fin = r.frames[r.frames.length - 1].map((q, k) => bodies[k].zone || bodies[k].in ? [bodies[k].x, bodies[k].y, bodies[k].a] : q);
     r.end = bodies.map((B, k) => ({ ref: B.o.ref, x: B.fly ? clamp(fin[k][0], 40, TQ_PW - 40) : fin[k][0], y: fin[k][1], a: fin[k][2], gone: B.gone ? 1 : 0 }));
     r.post = {}; for (const B of bodies) r.post[B.o.ref] = Object.assign({}, B.p, { scars: (B.p.scars || []).slice() });
-    const endPolys = tqStatics(place, holes).map(x => x.poly).concat(bodies.filter(B => !B.air && !B.zone && !B.gone).map(B => tqRot(tqShape(B.p), fin[bodies.indexOf(B)][2], fin[bodies.indexOf(B)][0], fin[bodies.indexOf(B)][1])));
+    const endPolys = tqStatics(place, holes).map(x => x.poly).concat(bodies.filter(B => !B.air && !B.zone && !B.in && !B.gone).map(B => tqRot(tqShape(B.p), fin[bodies.indexOf(B)][2], fin[bodies.indexOf(B)][0], fin[bodies.indexOf(B)][1])));
     for (const nb of r.born) { const o = { ref: nb.p.id, x: clamp(nb.x, 20, TQ_PW - 20), y: Math.min(nb.y, TQ_GY - 30), a: nb.a }; if (nb.e) o.y = nb.y; if (!nb.float) tqSettle(o, tqShape(nb.p), endPolys); nb.x = o.x; nb.y = o.y; r.post[nb.p.id] = Object.assign({}, nb.p, { scars: [] }); r.end.push(o); endPolys.push(tqRot(tqShape(nb.p), o.a, o.x, o.y)); }
     r.holes = holes.slice(); r.res = r.res || (bodies.some(B => B.held) || (st.g && st.g.length) || (bodies.some(B => B.p.mat === 'fire') && bodies.length > 1) ? 'none' : 'empty');
   });
@@ -710,7 +763,7 @@ function tqTry(R, b, t, pid) {
 const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
 const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : ''); // what sort of thing came out of a real try, however well it went
 const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
-const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe }, { ideal: true });
+const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe, oldWater: tqAccepted(t) && t.oldWater }, { ideal: true });
 // all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
 function tqOnTheWay(b, t) { const S = t.steps, end = tqRunOf(b, t, S), main = end.prods[end.prods.length - 1], out = new Map();
   for (let k = 1; k <= S.length; k++) for (const p of (k === S.length ? end : tqRunOf(b, t, S.slice(0, k))).prods) { const id = tqIdOf(tqLabelOf(p)); if ((main && (p.id === main.id || id === tqIdOf(tqLabelOf(main)))) || out.has(id)) continue; out.set(id, { id, p, k, end: end.prods.some(q => q.id === p.id) }); }
@@ -722,7 +775,7 @@ function tqJust(b, t, w) { const cl = x => JSON.parse(JSON.stringify(x)), want =
   for (let i = S.length - 1; i >= 0; i--) { for (let j = ((S[i] || {}).g || []).length - 1; j >= 0; j--) go(N => N[i].g.splice(j, 1)); for (let j = ((S[i] || {}).objs || []).length - 1; j >= 0; j--) go(N => N[i].objs.splice(j, 1)); }
   const L = tqRunOf(b, t, S), p = L.prods[L.prods.length - 1]; return !L.fire && p && tqIdOf(tqLabelOf(p)) === w.id ? S : null; }
 const tqHasWay = (b, t, id) => (b.techs || []).find(q => q !== t && q.who && q.name && tqIdOf(q.name) === id);
-function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, t.oldAxe && tqAccepted(t) ? { oldAxe: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
+function tqOwnWay(R, b, t, w, S, rec) { const n = newTech(b, S, Object.assign({ place: t.place, off: t.id, name: tqLabelOf(w.p), touch: tqDay(R), tried: JSON.parse(JSON.stringify(S)) }, t.flat ? { flat: 1 } : {}, t.oldEnd && tqAccepted(t) ? { oldEnd: 1 } : {}, t.oldAxe && tqAccepted(t) ? { oldAxe: 1 } : {}, t.oldWater && tqAccepted(t) ? { oldWater: 1 } : {}, rec)); TQ_NAMES['tq:' + n.id] = n.name; return n; }
 // after a real try: did the thing itself come out, and what else was found on the way?
 function tqGot(R, b, t, out, p) { tqGoneOn(R, b, t); const W = tqOnTheWay(b, t), open = t.idea && SIGN_WAYS[t.idea] && !sgKnows(b, t.idea), who = nameOf(R, p), came = new Set(out.prods.map(tqSort));
   const main = !open && (out.fire || (!W.fire && !!W.main && came.has(tqSort(W.main)))), L = W.list.slice(); if (open && W.main && !W.fire) L.push({ id: tqIdOf(tqLabelOf(W.main)), p: W.main, k: t.steps.length, end: true }); // an idea that is not finished yet: what came out so far stands on its own
