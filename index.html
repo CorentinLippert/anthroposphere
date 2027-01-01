@@ -302,6 +302,12 @@ body:has(#tq.on) .toast{position:fixed;bottom:22px;z-index:50}@media(min-width:9
   .tqstrip{flex:none;flex-direction:column;align-items:stretch;padding:8px;gap:8px;overflow:visible}.tqp{order:-3;width:auto}.tqstrip .tqshelf{order:-2;flex:none}.tqadd{order:-1;width:100%;height:44px;margin:0;font-size:28px}.tqdraw{width:auto}
   .tqdraw canvas,.tqp canvas{width:100%!important;height:auto!important}.tqdraw canvas{touch-action:pan-y}
   .tqtools button{min-height:36px;padding:2px 12px;font-size:15px}.tqbot{flex-wrap:wrap;padding:6px;gap:8px}.tqshelf{flex-basis:100%;flex-wrap:nowrap;overflow-x:auto;max-height:none}.tqi{flex:none;width:52px;min-height:52px}.tqmid{flex:1;min-width:0}.tqwho{flex-wrap:wrap}}
+/* things of one sort in one place (shelfui.js) */
+.sfg{border-bottom-width:3px;border-bottom-color:#8a8676}.sfg::before{content:'';position:absolute;right:5px;top:5px;border:4px solid transparent;border-bottom-color:#c9c3b0;border-top:0}.sfg.open{border-color:#f2a43a;background:#3a2c14}.sfoff{color:#a9a48f;border-style:dashed}
+#tqGrp{position:absolute;z-index:4;width:300px;max-width:calc(100% - 16px);display:flex;flex-direction:column;box-sizing:border-box;padding:8px;background:#1d2620;border:1px solid #f2a43a;border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}#tqGrp.away{opacity:.15;pointer-events:none}
+.sfh{display:flex;align-items:center;gap:6px;flex:none;padding:0 2px 6px}.sfh>b{flex:none}.sfu{flex:1;display:flex;gap:3px;justify-content:flex-end;flex-wrap:wrap}.sfh button{padding:3px 5px;min-height:34px;min-width:34px}.sfu .on{border-color:#f2a43a;background:#3a2c14}.sfl{overflow-y:auto;overscroll-behavior:contain;min-height:0}
+.sfr{display:flex;align-items:center;gap:10px;padding:3px 2px}.sfr .tqi{flex:none}.sfn{flex:1;min-width:0;font-size:14px}.sfb{display:block;height:6px;margin-top:5px;background:#2a2a24;border-radius:3px;overflow:hidden}.sfb i{display:block;height:100%;background:#f2a43a}.sfd{flex:none;min-width:44px;min-height:44px;padding:4px;color:#c9c3b0}.sfd svg{display:block;margin:auto}.sfd:hover{color:#ffb0a0}
+.rtab .sfb{height:4px;margin-top:2px;max-width:120px}.rtab .sfd{min-width:30px;min-height:28px;padding:2px;margin-left:6px;vertical-align:middle}.rtab .sfd svg{width:16px;height:16px}.rtab .sfo{background:none;border:0;padding:4px 0;color:inherit;font:inherit;text-align:left;cursor:pointer}.sfsub td:nth-child(2){padding-left:18px}
 /* the bench on a phone: the picture, the things to lay in it and the play button never leave the screen, only what lies between them scrolls */
 @media(max-width:900px){#tq .tqbox{overflow:hidden}#tq .tqtop{flex:none}#tq .tqlist{flex:1 1 0;order:0}#tq #tqClose{order:1;flex:none;min-width:48px;min-height:48px}#tq #tqModes{order:3;flex:1 0 100%}
   #tqHold{display:block;flex:none;padding:6px 6px 0}#tqHold .tqp{padding:4px;border-radius:10px}#tqHold .tqp>canvas{width:min(100%,max(200px,calc((100dvh - 400px)*1.39)))!important;margin:0 auto}
@@ -538,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'af43e4eec82a';
+const BUILD = 'ea145d77228c';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7794,7 +7800,39 @@ const I18N = {"fr":{
 "how well it holds on": "à quel point elle s'accroche",
 "The finest hand for stone here:": "La meilleure main pour la pierre ici :",
 "Chip a stone into your own shape": "Tailler une pierre à ta façon",
-"A rock wall runs through there.": "Une paroi rocheuse passe à cet endroit."
+"A rock wall runs through there.": "Une paroi rocheuse passe à cet endroit.",
+"Flint flakes": "Éclats de silex",
+"Cobble flakes": "Éclats de galet",
+"Stone flakes": "Éclats de pierre",
+"Cords": "Cordes",
+"Arrows": "Flèches",
+"Mats": "Nattes",
+"Spears": "Lances",
+"Thrown away": "Jeté",
+"Thrown away: open to take something back": "Jeté : ouvrir pour reprendre quelque chose",
+"{}: open to choose": "{} : ouvrir pour choisir",
+"Take it back": "Le reprendre",
+"Throw one away": "En jeter un",
+"Take it off the shelf": "L'enlever de la liste",
+"Throw one away: {}": "En jeter un : {}",
+"Take it off the shelf: {}": "L'enlever de la liste : {}",
+"best for cutting first": "les meilleurs pour couper d'abord",
+"best for piercing first": "les meilleurs pour percer d'abord",
+"best for chopping first": "les meilleurs pour hacher d'abord",
+"best for scraping first": "les meilleurs pour racler d'abord",
+"best for pounding first": "les meilleurs pour frapper d'abord",
+"best for throwing first": "les meilleurs pour lancer d'abord",
+"best for digging first": "les meilleurs pour creuser d'abord",
+"best for tying first": "les meilleurs pour attacher d'abord",
+"best for covering first": "les meilleurs pour couvrir d'abord",
+"best for carrying first": "les meilleurs pour porter d'abord",
+"best for catching first": "les meilleurs pour attraper d'abord",
+"best for shooting first": "les meilleurs pour tirer d'abord",
+"best for sewing first": "les meilleurs pour coudre d'abord",
+"best for warmth first": "les plus chauds d'abord",
+"best for music first": "les meilleurs pour la musique d'abord",
+"best for ornament first": "les plus beaux pour se parer d'abord",
+"best for catching fish first": "les meilleurs pour pêcher d'abord"
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15051,7 +15089,39 @@ const I18N = {"fr":{
 "how well it holds on": "hoe goed hij blijft haken",
 "The finest hand for stone here:": "De beste steenbewerker hier:",
 "Chip a stone into your own shape": "Een steen in je eigen vorm slaan",
-"A rock wall runs through there.": "Er loopt daar een rotswand."
+"A rock wall runs through there.": "Er loopt daar een rotswand.",
+"Flint flakes": "Vuursteenafslagen",
+"Cobble flakes": "Keienafslagen",
+"Stone flakes": "Steenafslagen",
+"Cords": "Touwen",
+"Arrows": "Pijlen",
+"Mats": "Matten",
+"Spears": "Speren",
+"Thrown away": "Weggegooid",
+"Thrown away: open to take something back": "Weggegooid: open om iets terug te nemen",
+"{}: open to choose": "{}: open om te kiezen",
+"Take it back": "Terugnemen",
+"Throw one away": "Eén weggooien",
+"Take it off the shelf": "Uit de lijst halen",
+"Throw one away: {}": "Eén weggooien: {}",
+"Take it off the shelf: {}": "Uit de lijst halen: {}",
+"best for cutting first": "beste om te snijden eerst",
+"best for piercing first": "beste om te steken eerst",
+"best for chopping first": "beste om te hakken eerst",
+"best for scraping first": "beste om te schrapen eerst",
+"best for pounding first": "beste om te slaan eerst",
+"best for throwing first": "beste om te werpen eerst",
+"best for digging first": "beste om te graven eerst",
+"best for tying first": "beste om te binden eerst",
+"best for covering first": "beste om te bedekken eerst",
+"best for carrying first": "beste om te dragen eerst",
+"best for catching first": "beste om te vangen eerst",
+"best for shooting first": "beste om te schieten eerst",
+"best for sewing first": "beste om te naaien eerst",
+"best for warmth first": "warmste eerst",
+"best for music first": "beste voor muziek eerst",
+"best for ornament first": "mooiste om te dragen eerst",
+"best for catching fish first": "beste om vis te vangen eerst"
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -28410,6 +28480,7 @@ function strokeL(g, pts, col, w) { g.strokeStyle = col; g.lineWidth = w; g.lineC
 const CLS_COL = { metal: '#c87533', charcoal: '#2a2a2c', wood: '#8a5c33', stone: '#8f8c84', fiber: '#c9b27a', reed: '#9fb070', clay: '#b8693f', resin: '#d9a441', hide: '#a77b52', bone: '#e6dcc4', seed: '#d8c27a', tool: '#7a6a5a' }; // colour of a made thing, by what its head is made of
 function drawIcon(g, k, s) {
   const own = vsOf(k); if (own) return vsIcon(g, own, s); // a pot or basket the player drew
+  if (((R.band.designs[k] || {}).piece || {}).mat === 'net') return netIcon(g, s);
   if (madeIcon(g, k, s)) return; // what a method makes to cover with
   const c = s / 2, u = s / 48; g.save(); g.lineJoin = 'round';
   const raw = RAW[k] ? k : null, food = k.startsWith('food:') ? k.slice(5) : null, find = k.startsWith('f:') ? k.slice(2) : null, des = R.band.designs[k];
@@ -28454,7 +28525,7 @@ function drawIcon(g, k, s) {
     else if (find === 'salt') { for (const [x, y] of [[18, 30], [28, 28], [24, 22], [32, 33]]) { g.fillStyle = col; g.beginPath(); g.moveTo(x * u, (y - 6) * u); g.lineTo((x + 5) * u, y * u); g.lineTo(x * u, (y + 5) * u); g.lineTo((x - 5) * u, y * u); g.fill(); } }
     else { blob(g, 24 * u, 28 * u, 13 * u, 10 * u, col); blob(g, 20 * u, 24 * u, 5 * u, 3 * u, 'rgba(255,255,255,.25)'); }
   } else if (des && des.piece && (des.piece.parts || []).some(q => q.set)) { g.save(); g.translate(24 * u, 24 * u); tqHeadIcon(g, des.piece, 22 * u); g.restore();
-  } else if (des && des.piece && (des.piece.kind || des.piece.shape === 'tube' || des.piece.shape === 'splinter' || des.piece.mat === 'tar' || des.piece.tar || des.piece.fl || (TQ_MAT[des.piece.mat] || {}).stone && des.piece.mat !== 'bone' && des.piece.shape !== 'whole' || tqAxed(des.piece) || tqShot(des.piece) && des.piece.mat === 'tool')) { g.save(); g.translate(24 * u, 25 * u); g.scale(.72 * u, .72 * u); const pc = des.piece, big = pc.kind === 'plumes' ? .78 : pc.fl ? 28 / Math.max(...tqShape(pc).map(q => q[0])) : pc.shape === 'flake' ? 1.5 : tqAxed(pc) ? .55 : (TQ_MAT[pc.mat] || {}).stone && pc.mat !== 'bone' ? 1 : pc.kind === 'bow' || pc.kind === 'travois' ? 44 / Math.max(...tqShape(pc).map(q => q[0])) * .62 : pc.mat === 'tool' && !pc.kind ? .5 : pc.gm ? 44 / Math.max(gmBox(pc.gm).x * 2, gmBox(pc.gm).y1 - gmBox(pc.gm).y0) / GM_PX : 1; g.scale(big, big); tqBody(g, pc, pc.kind === 'bellows' ? -4 : 0, 0, pc.kind === 'bow' ? -1.2 : pc.kind ? 0 : -.5); g.restore();
+  } else if (des && des.piece && (des.piece.kind || des.piece.shape === 'tube' || des.piece.shape === 'splinter' || des.piece.mat === 'tar' || des.piece.tar || des.piece.fl || (TQ_MAT[des.piece.mat] || {}).stone && des.piece.mat !== 'bone' && des.piece.shape !== 'whole' || tqAxed(des.piece) || tqShot(des.piece) && des.piece.mat === 'tool')) { g.save(); g.translate(24 * u, 25 * u); g.scale(.72 * u, .72 * u); const pc = des.piece, big = pc.kind === 'plumes' ? .78 : pc.fl ? 28 / Math.max(...tqShape(pc).map(q => q[0])) : pc.shape === 'flake' ? 2.5 : tqAxed(pc) ? .55 : (TQ_MAT[pc.mat] || {}).stone && pc.mat !== 'bone' ? 1 : pc.kind === 'bow' || pc.kind === 'travois' ? 44 / Math.max(...tqShape(pc).map(q => q[0])) * .62 : pc.mat === 'tool' && !pc.kind ? .5 : pc.gm ? 44 / Math.max(gmBox(pc.gm).x * 2, gmBox(pc.gm).y1 - gmBox(pc.gm).y0) / GM_PX : 1; g.scale(big, big); tqBody(g, pc, pc.kind === 'bellows' ? -4 : 0, 0, pc.kind === 'bow' ? -1.2 : pc.kind ? 0 : -.5); g.restore();
   } else if (des) {
     const p = des.props || {}, caps = p.caps || {}, parts = des.design.parts, head = parts[parts.length - 1], hc = head && RAW[head.src] ? CLS_COL[RAW[head.src].cls] : '#8f8c84';
     if ((caps.music || 0) >= 45 && parts.some(q => q.ops.includes('scrape')) && !p.holes) { g.fillStyle = '#7a4a2a'; g.beginPath(); g.moveTo(13 * u, 18 * u); g.lineTo(35 * u, 18 * u); g.quadraticCurveTo(30 * u, 30 * u, 33 * u, 42 * u); g.lineTo(15 * u, 42 * u); g.quadraticCurveTo(18 * u, 30 * u, 13 * u, 18 * u); g.fill(); g.fillStyle = '#e8d6b0'; g.beginPath(); g.ellipse(24 * u, 18 * u, 11 * u, 4 * u, 0, 0, 7); g.fill(); g.strokeStyle = '#d9c38a'; g.lineWidth = u; for (let i = 0; i < 4; i++) strokeL(g, [[(15 + i * 6) * u, 19 * u], [(17 + i * 5) * u, 40 * u]], '#d9c38a', u); }
@@ -30334,7 +30405,7 @@ function tqStroke(g, gs, frac, pts0) { if (gs.k === 'shape') return vsStroke(g, 
   g.beginPath(); pts.slice(0, n).forEach(([x, y], k) => k ? g.lineTo(x, y) : g.moveTo(x, y)); const c0 = g.strokeStyle, w0 = g.lineWidth; g.strokeStyle = 'rgba(16,20,18,.8)'; g.lineWidth = w0 + 2.5; g.stroke(); g.strokeStyle = c0; g.lineWidth = w0; g.stroke(); g.setLineDash([]); const e = pts[n - 1];
   if (frac != null) tqHand(g, e[0] + 2, e[1] - 12, .8, 'rgba(239,230,208,.9)'); else { g.save(); g.translate(pts[0][0], pts[0][1]); g.fillStyle = 'rgba(20,26,22,.7)'; g.beginPath(); g.arc(0, 0, 9, 0, 7); g.fill(); g.restore(); tqModeIcon(g, gs.k, pts[0][0], pts[0][1], .42); } g.restore(); }
 // a small picture of a stone set in a long handle: close to the stone, with the first part of the handle. half: half the room there is
-function tqHeadIcon(g, p, half) { const h = p.parts && p.parts.find(q => q.set), w = h && p.parts.find(q => q.grip); if (!w) return false; const wa = (w.a || 0) + (w.splitS > 0 ? Math.PI : 0), a = 2.3 - wa, f = tqRot([[(h.dx || 0) + Math.cos(wa) * 26, (h.dy || 0) + Math.sin(wa) * 26]], a, 0, 0)[0];
+function tqHeadIcon(g, p, half) { if (p.mat === 'net') { g.save(); g.translate(-half, -half); netIcon(g, half * 2); g.restore(); return true; } const h = p.parts && p.parts.find(q => q.set), w = h && p.parts.find(q => q.grip); if (!w) return false; const wa = (w.a || 0) + (w.splitS > 0 ? Math.PI : 0), a = 2.3 - wa, f = tqRot([[(h.dx || 0) + Math.cos(wa) * 26, (h.dy || 0) + Math.sin(wa) * 26]], a, 0, 0)[0];
   g.save(); g.beginPath(); g.rect(-half, -half, half * 2, half * 2); g.clip(); g.scale(half / 56, half / 56); tqBody(g, p, -f[0], -f[1], a); g.restore(); return true; }
 // wood that holds a stone in its split is drawn once more, over the stone
 function tqGrips(g, L) { for (const [w, q] of L) { if (!(w.split >= TQ_SLIT) || w.flame) continue; if (L.some(([p, z]) => { const c = tqSeat(w, q[0], q[1], q[2], p); return tqSits(p, w) && Math.hypot(z[0] - c[0], z[1] - c[1]) < 5; })) tqBody(g, Object.assign({}, w, { grip: 1 }), q[0], q[1], q[2]); } }
@@ -30571,18 +30642,20 @@ function renderTech() {
     if (ideal.log.some(r => r.born.length) && !tqAllSeenBefore(seen, t.steps.length)) tqPlay(t, ideal, null, go); else go(); }; /* what comes off is watched first, then it lies ready in the next picture */ if (phone) $('tqHold').querySelector('.tqtools').appendChild(add); else strip.querySelector('.tqp').after(add);
   // the heaps, things that came off in earlier pictures, and a puff of air
   const shelf = $('tqShelf'); shelf.innerHTML = ''; const outs = []; ideal.log.forEach((r, i) => { if (tqAllSeenBefore(seen, i + 1)) r.born.forEach(nb => outs.push(nb.p)); }); // what came off shows up only once it has been watched, or really done
-  const here = new Set(((t.steps[Q.sel] || {}).objs || []).map(o => o.ref)), one = new Set(), lie = outs.filter(p => { if (p.shape !== 'flake') return true; if (here.has(p.id)) return false; const s = p.id.split('.')[0]; if (one.has(s)) return false; one.add(s); return true; }); // of many flakes from one picture the next free one is enough
-  for (const k of lie.map(p => p.id).concat(tqShelf(b, t))) { const el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
+  const here = new Set(((t.steps[Q.sel] || {}).objs || []).map(o => o.ref)), lie = outs.filter(p => p.shape !== 'flake' || !here.has(p.id));
+  const put = k => { const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far || !tqCanAdd(b, t, k)) return renderTech(); const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); };
+  const groups = sfGroups(b, t, lie.map(p => p.id).concat(tqShelf(b, t)), outs); // things of one sort share one place (shelfui.js)
+  for (const gr of groups) { if (gr.L) { shelf.appendChild(sfTile(gr, put)); continue; } const k = gr.k, el = document.createElement('button'); el.className = 'ic tqi'; const c = document.createElement('canvas'); c.width = c.height = 84; c.style.width = c.style.height = '42px'; const g = c.getContext('2d'); g.scale(2, 2);
     if (k === 'arm') { g.translate(21, 21); g.scale(.3, .42); tqBody(g, { mat: 'arm', id: 'arm', shape: 'whole', mass: 99 }, 0, 0, 0); el.appendChild(c); el.title = 'somebody who is hurt holds out an arm'; }
-    else if (k === 'air' || k === 'fire' || k === 'water' || k.startsWith('o:')) { const p = k === 'air' || k === 'fire' || k === 'water' ? { mat: k, shape: 'whole', id: k, mass: 1 } : outs.find(q => q.id === k); g.translate(21, k === 'fire' || k === 'water' ? 24 : 21); if (!tqHeadIcon(g, p, 19)) { g.scale(k === 'fire' || k === 'water' ? .42 : .55, k === 'fire' || k === 'water' ? .42 : .55); tqBody(g, p, 0, 0, 0); } el.appendChild(c);
-      el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : k === 'fire' ? 'the camp fire: put things in it or hold them over it' : k === 'water' ? 'water: things put in it soak' : `made in picture ${k.slice(2).split('.')[0] * 1 + 1}`; if (k.startsWith('o:')) el.insertAdjacentHTML('beforeend', `<b>${k.slice(2).split('.')[0] * 1 + 1}</b>`); }
+    else if (k === 'air' || k === 'fire' || k === 'water') { const p = { mat: k, shape: 'whole', id: k, mass: 1 }; g.translate(21, k === 'air' ? 21 : 24); { const z = k === 'air' ? .55 : .42; g.scale(z, z); } tqBody(g, p, 0, 0, 0); el.appendChild(c);
+      el.title = k === 'air' ? 'a puff of air: draw a move on it to blow' : k === 'fire' ? 'the camp fire: put things in it or hold them over it' : 'water: things put in it soak'; }
     else { const n = tqHave(b, k), left = k === 'fire' || k === 'water' ? n : n - tqUsed(t, k); el.appendChild(iconCanvas(k, 42)); if (left >= 1) el.insertAdjacentHTML('beforeend', `<b>${left}</b>`); el.title = itemName(k); }
-    makeDraggable(el, k); tqTouchDrag(el, k); el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } if (!tqCanAdd(b, t, k)) return; const i = Math.min(Q.sel || 0, t.steps.length - 1); if (i < 0 || far) return; const o = { ref: tqNewRef(t, i, k), x: 60 + (t.steps[i].objs.length * 47) % 220, y: 40, a: 0 }; t.steps[i].objs.push(o); tqSettleIn(t, i, ideal.log[i], o); tqEdited(t); }; shelf.appendChild(el); }
+    makeDraggable(el, k); tqTouchDrag(el, k); el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } put(k); }; shelf.appendChild(el); }
   const who = $('tqWho'); who.innerHTML = ''; const ad = b.people.filter(p => p.age >= 12); if (!ad.some(p => p.id === Q.pid)) Q.pid = (tqKnowers(b, t)[0] || ad.slice().sort((x, y) => (y.apt ? y.apt.hands : 0) - (x.apt ? x.apt.hands : 0))[0] || {}).id;
   for (const p of ad) { const sk = skillOf(p, 'tq:' + t.id), el = document.createElement('button'); el.className = 'tqf' + (p.id === Q.pid ? ' on' : ''); const c = document.createElement('canvas'); c.width = c.height = 88; c.style.width = c.style.height = '44px'; drawFace(c, p);
     const g = c.getContext('2d'); g.lineWidth = 6; g.strokeStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.arc(44, 44, 40, 0, 7); g.stroke(); if (sk > 0) { g.strokeStyle = sk >= .15 ? '#f2a43a' : '#8a8676'; g.beginPath(); g.arc(44, 44, 40, -Math.PI / 2, -Math.PI / 2 + 6.283 * sk); g.stroke(); }
     el.appendChild(c); el.insertAdjacentHTML('beforeend', `<i>${'•'.repeat(tqTriesLeft(R, b, p))}</i>`); el.title = `${nameOf(R, p)}${sk >= .15 ? ' knows this' : sk > 0 ? ' has tried this' : ''}`; el.onclick = () => { Q.pid = p.id; renderTech(); }; who.appendChild(el); }
-  for (const [el, x] of slid) el.scrollLeft = x; if (phone && Q.whoSeen !== Q.pid) { const f = who.querySelector('.on'); if (f) who.scrollLeft = f.offsetLeft - who.offsetLeft - 40; } Q.whoSeen = Q.pid; // rows keep their place when the screen is drawn again
+  for (const [el, x] of slid) el.scrollLeft = x; sfPanel(b, t, groups, put); if (phone && Q.whoSeen !== Q.pid) { const f = who.querySelector('.on'); if (f) who.scrollLeft = f.offsetLeft - who.offsetLeft - 40; } Q.whoSeen = Q.pid; // rows keep their place when the screen is drawn again
   const okStone = tqPlaceOk(R, b, 'stone'); $('tqGround').classList.toggle('on', t.place !== 'stone'); $('tqStone').classList.toggle('on', t.place === 'stone'); $('tqStone').disabled = !okStone; $('tqStone').title = okStone ? 'on a big flat stone' : 'no flat stone near camp';
   for (const [id, surf] of [['tqDirt', 'ground'], ['tqWall', 'wall']]) { const bt = $(id); if (bt.dataset.drawn) continue; bt.dataset.drawn = 1; bt.textContent = ''; const c = document.createElement('canvas'); c.width = c.height = 56; c.style.width = c.style.height = '28px'; const g = c.getContext('2d'); g.scale(56 / TQ_DW * 1, 56 / TQ_DH); tqSurfaceBg(g, surf); g.setTransform(1, 0, 0, 1, 0, 0);
     const ink = tqInk(surf, 0); if (surf === 'wall') { g.fillStyle = ink.line; g.beginPath(); g.ellipse(28, 33, 9, 11, 0, 0, 7); g.fill(); for (let k = 0; k < 5; k++) { g.save(); g.translate(28, 30); g.rotate(-1.2 + k * .55); g.fillRect(-2.5, -24, 5, 14); g.restore(); } }
@@ -30689,6 +30762,79 @@ function tqRubTwirl(t, i, preR, st, gs) {
 function tqZig(g, p, pos, n) { const P = tqShape(p); let L = 6; for (const q of P) L = Math.max(L, Math.abs(q[0])); const c = Math.cos(pos[2]), s = Math.sin(pos[2]), k = Math.max(2, Math.round(Math.abs(n) * 2));
   g.save(); g.strokeStyle = TQ_GCOL.twist; g.lineWidth = 2.2; g.lineCap = g.lineJoin = 'round'; g.beginPath();
   for (let j = 0; j <= k; j++) { const al = -L * .75 + 1.5 * L * j / k, pe = j % 2 ? 11 : -11, x = pos[0] + al * c - pe * s, y = pos[1] + al * s + pe * c; j ? g.lineTo(x, y) : g.moveTo(x, y); } g.stroke(); g.restore(); }
+// ---------------------------------------------------------------- things of one sort lie together
+// Twenty flakes are twenty different things to the makers, but the player looks for "a flake". On the bench's shelf and on the
+// Resources page the same sort of thing is one entry. Opened, it shows every piece from the best to the worst, for whatever
+// use the player picks, and pieces that are no good can be thrown away.
+// What cannot be undone is only done to what really lies at camp, one piece at a time; the rest is a matter of what the list shows.
+const SF_USES = [['cut', 'flake'], ['pierce', 'point'], ['chop', 'chop'], ['scrape', 'scrape'], ['pound', 'strike'], ['throw', 'throw'], ['dig', 'dig'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['shot', 'arrow'], ['launch', 'bend'], ['sew', 'needle'], ['wear', 'clothes'], ['music', 'music'], ['adorn', 'thread'], ['trap', 'fishtrap']];
+const SF_WORD = { cut: 'cutting', pierce: 'piercing', chop: 'chopping', scrape: 'scraping', pound: 'pounding', throw: 'throwing', dig: 'digging', bind: 'tying', cover: 'covering', contain: 'carrying', net: 'catching', shot: 'shooting', launch: 'shooting', sew: 'sewing', wear: 'warmth', music: 'music', adorn: 'ornament', trap: 'catching fish' };
+// what sort of thing a name stands for: how well it came out does not count, only what it is
+const SF_SORTS = [[/^(thin |sharp )?(\w+) (flake|chunk)$/i, m => `${m[2][0].toUpperCase() + m[2].slice(1).toLowerCase()} flakes`], [/\b(cord|rope)$/i, () => 'Cords'], [/\barrow( with feathers)?$/i, () => 'Arrows'], [/\b(mat)$/i, () => 'Mats'], [/^(tipped|fire-hardened) spear$/i, () => 'Spears']];
+function sfSort(name) { for (const [re, f] of SF_SORTS) { const m = re.exec(name); if (m) return f(m); } return name; }
+// one thing on the shelf: id, its piece, how many are free, how good it is for each use
+function sfItem(b, t, k, outs) { const born = k.startsWith('o:'), p = born ? outs.find(q => q.id === k) : tqMadePiece(b, k); if (!p) return null;
+  const M = TQ_MAT[p.mat] || {}, called = born ? tqProdName(p) : itemName(k), name = born && !M.stone && /stone/i.test(called) ? itemName(p.mat) : called; return { k, p, born, name, n: born ? 1 : Math.max(0, tqHave(b, k) - tqUsed(t, k)), good: tqGood(p), worth: tqWorth(p), sig: k + '|' + tqLook(p) }; }
+// for the shelf: entries in the order in which they first appear. A heap as found in nature stays as it is
+function sfGroups(b, t, keys, outs) { const G = [], by = {}; for (const k of keys) { const d = b.designs && b.designs[k], x = k.startsWith('o:') || (d && d.tq != null) ? sfItem(b, t, k, outs) : null; if (!x) { G.push({ k }); continue; }
+    if (sfOff(b, t, x)) { (by['#off'] = by['#off'] || { id: '#off', L: [] }).L.push(x); continue; }
+    const id = sfSort(x.name); if (!by[id]) G.push(by[id] = { id, L: [] }); by[id].L.push(x); }
+  for (const g of G) if (g.L) g.L = sfRank(g.L); if (by['#off']) G.push(by['#off']); return G; }
+const sfRank = (L, use) => L.slice().sort((x, y) => use ? (y.good[use] || 0) - (x.good[use] || 0) || y.worth - x.worth : y.worth - x.worth || y.n - x.n);
+// thrown off the shelf: a piece of this drawing is remembered with the drawing (by how it looks, so a new blow brings a new piece), a made thing with the band
+const sfOff = (b, t, x) => x.born ? (t.off || []).includes(x.sig) : !!(b.shelfOff && b.shelfOff[x.k]) && !(b.items[x.k] >= 1); // made again, it is there again
+function sfHide(b, t, x, off) { if (x.born) t.off = (t.off || []).filter(s => s !== x.sig).concat(off ? [x.sig] : []); else { b.shelfOff = b.shelfOff || {}; if (off) b.shelfOff[x.k] = 1; else delete b.shelfOff[x.k]; } }
+// really gone: it goes back to the ground at camp, with the carbon that is in it
+function sfToss(R, b, k, n) { const c = itemC(b, k), got = useItem(b, k, n); R.litC[b.camp] += c * got; return got; }
+// pieces that came out (nearly) alike are one line: the line is its first piece, and same holds them all
+const sfAlike = (x, y) => x.name === y.name && x.born === y.born && SF_USES.every(([c]) => Math.abs((x.good[c] || 0) - (y.good[c] || 0)) <= 3);
+function sfStack(L) { const out = []; for (const x of L) { const y = out.find(y => sfAlike(x, y)); if (y) { y.same.push(x); y.n += x.n; } else out.push(Object.assign({}, x, { same: [x] })); } return out; }
+// the uses in which these pieces differ or are any good, best known first
+const sfUses = L => SF_USES.filter(([c]) => L.some(x => (x.good[c] || 0) >= 15)).sort((u, v) => Math.max(...L.map(x => x.good[v[0]] || 0)) - Math.max(...L.map(x => x.good[u[0]] || 0))).slice(0, 5);
+// the piece itself, as large as the box allows
+function sfPic(x, s) { const own = !x.born && !(TQ_MAT[x.p.mat] || {}).stone; if (own) return iconCanvas(x.k, s);
+  const cv = document.createElement('canvas'), d = devicePixelRatio || 1; cv.width = cv.height = s * d; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(d, d); g.translate(s / 2, s / 2);
+  if (tqHeadIcon(g, x.p, s * .45)) return cv;
+  const r = Math.max(...tqShape(x.p).map(q => Math.hypot(q[0], q[1]))) || 1, z = Math.min(s * .44 / r, s / 42 * 1.9); g.scale(z, z); tqBody(g, x.p, 0, 0, x.p.shape === 'flake' ? -.5 : 0); return cv; }
+const sfBin = (back) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${back ? '<path d="M4 9h10a5 5 0 0 1 0 10H8M4 9l4-4M4 9l4 4"/>' : '<path d="M4 7h16M9 7V4h6v3M6.5 7l1 13h9l1-13M10 11v5M14 11v5"/>'}</svg>`;
+// a tile for a group: its best piece, how many there are, and a mark that there is more behind it
+function sfTile(g, put) { const el = document.createElement('button'), off = g.id === '#off', n = g.L.reduce((a, x) => a + x.n, 0), many = off || g.L.length > 1; el.className = 'ic tqi' + (many ? ' sfg' : '') + (off ? ' sfoff' : '') + (many && ui.tq.grp === g.id ? ' open' : '');
+  if (off) { el.innerHTML = sfBin(); el.insertAdjacentHTML('beforeend', `<b>${g.L.length}</b>`); el.title = 'Thrown away: open to take something back'; } else { el.appendChild(sfPic(g.L[0], 42)); if (n >= 1 && (many || !g.L[0].born)) el.insertAdjacentHTML('beforeend', `<b>${n}</b>`); el.title = many ? `${g.id}: open to choose` : g.L[0].name; }
+  if (many) { el.setAttribute('aria-expanded', ui.tq.grp === g.id); el.setAttribute('aria-haspopup', 'true'); }
+  if (!off) { const k = g.L[0].k; makeDraggable(el, k); tqTouchDrag(el, k); } // dragging takes the best one
+  el.onclick = () => { if (el._dragged) { el._dragged = 0; return; } if (!many) return put(g.L[0].k); ui.tq.grp = ui.tq.grp === g.id ? null : g.id; renderTech(); }; return el; }
+// the opened group, just above the shelf
+function sfPanel(b, t, G, put) { const old = $('tqGrp'), top = old ? old.querySelector('.sfl').scrollTop : 0, was = old && old.dataset.g; if (old) old.remove(); const Q = ui.tq, g = Q.grp && G.find(g => g.id === Q.grp && (g.id === '#off' || g.L.length > 1)); if (!g) { Q.grp = null; return; }
+  const off = g.id === '#off', uses = off ? [] : sfUses(g.L); if (!uses.some(u => u[0] === Q.grpUse)) Q.grpUse = null; const L = sfStack(off ? g.L : sfRank(g.L, Q.grpUse)), box = document.createElement('div'); box.id = 'tqGrp'; box.dataset.g = g.id; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', off ? 'Thrown away' : g.id);
+  box.innerHTML = `<div class="sfh"><b>${off ? 'Thrown away' : esc(g.id)}</b><span class="sfu"></span><button class="sfx" title="Close">✕</button></div><div class="sfl"></div>`; box.querySelector('.sfx').onclick = () => { Q.grp = null; renderTech(); };
+  if (uses.length > 1) for (const [c, sym] of uses) { const u = document.createElement('button'); u.className = Q.grpUse === c ? 'on' : ''; u.title = `best for ${SF_WORD[c]} first`; u.setAttribute('aria-pressed', Q.grpUse === c); u.appendChild(symCanvas(sym, 22)); u.onclick = () => { Q.grpUse = Q.grpUse === c ? null : c; box.querySelector('.sfl').scrollTop = 0; renderTech(); }; box.querySelector('.sfu').appendChild(u); }
+  const ul = box.querySelector('.sfl'); for (const x of L) { const row = document.createElement('div'), pic = document.createElement('button'), v = Math.min(100, Math.round(Q.grpUse ? x.good[Q.grpUse] || 0 : x.worth)); row.className = 'sfr'; pic.className = 'ic tqi'; pic.appendChild(sfPic(x, 42)); if (x.n > 1 || (x.n && !x.born)) pic.insertAdjacentHTML('beforeend', `<b>${x.n}</b>`);
+    pic.title = x.born ? `made in picture ${x.k.slice(2).split('.')[0] * 1 + 1}` : x.name; row.appendChild(pic); row.insertAdjacentHTML('beforeend', `<span class="sfn">${esc(x.name)}<span class="sfb" title="${v}%"><i style="width:${v}%"></i></span></span>`);
+    const bin = document.createElement('button'); bin.className = 'sfd'; bin.innerHTML = sfBin(off); row.appendChild(bin);
+    if (off) { bin.title = 'Take it back'; pic.disabled = true; bin.onclick = () => { sfHide(b, t, x.same[0], false); renderTech(); }; }
+    else { const last = x.same.filter(y => !y.born && (b.items[y.k] || 0) >= 1).pop(), real = !!last, one = last || x.same[x.same.length - 1]; bin.title = real ? 'Throw one away' : 'Take it off the shelf'; bin.setAttribute('aria-label', bin.title + ': ' + x.name);
+      bin.onclick = () => { if (real) sfToss(R, b, one.k, 1); if (!real || !(b.items[one.k] >= 1)) sfHide(b, t, one, true); renderTech(); };
+      makeDraggable(pic, x.k); tqTouchDrag(pic, x.k); pic.addEventListener('dragstart', () => { Q.grp = null; setTimeout(() => box.classList.add('away')); }); pic.addEventListener('dragend', () => box.remove());
+      pic.onclick = () => { if (pic._dragged) { pic._dragged = 0; return; } Q.grp = null; put(x.k); }; }
+    ul.appendChild(row); }
+  document.querySelector('#tq .tqbox').appendChild(box); const B = box.offsetParent.getBoundingClientRect(), S = $('tqShelf').getBoundingClientRect(), tile = $('tqShelf').querySelector('.sfg.open'), r = tile ? tile.getBoundingClientRect() : S, w = box.offsetWidth;
+  box.style.left = clamp(r.left + r.width / 2 - w / 2 - B.left, 8, Math.max(8, B.width - w - 8)) + 'px'; box.style.bottom = B.bottom - S.top + 6 + 'px'; box.style.maxHeight = Math.max(160, S.top - B.top - 16) + 'px'; if (was === g.id) ul.scrollTop = top; }
+document.addEventListener('pointerdown', e => { const Q = ui.tq; if (!Q || !Q.grp || !e.target.closest || e.target.closest('#tqGrp,.sfg')) return; Q.grp = null; const x = $('tqGrp'); if (x) x.remove(); document.querySelectorAll('#tqShelf .open').forEach(o => { o.classList.remove('open'); o.setAttribute('aria-expanded', false); }); }, true);
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && ui.tq && ui.tq.grp && $('tqGrp') && $('tq').classList.contains('on') && !$('vs').classList.contains('on')) { ui.tq.grp = null; renderTech(); e.stopImmediatePropagation(); } }, true);
+// ---- the Resources page: the same sort of made thing on one line, opened with a click
+function sfResRows(b, keys, cell, tier) { const by = new Map(); for (const k of keys) { const id = sfSort(itemName(k)); by.has(id) ? by.get(id).push(k) : by.set(id, [k]); } const open = ui.resOpen || {}, worth = k => Math.max(0, ...Object.values((b.designs[k].props || {}).caps || {}).map(v => +v || 0)); let out = [];
+  const row = (k, sub) => `<tr class="${sub ? 'sfsub' : ''}"><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}<span class="sfb" title="${Math.min(100, Math.round(worth(k) / .7))}%"><i style="width:${Math.min(100, Math.round(worth(k) / .7))}%"></i></span></td><td>${tier}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${(b.items[k] || 0) >= 1 ? `<button class="sfd" data-toss="${esc(k)}" title="Throw one away" aria-label="Throw one away: ${esc(itemName(k))}">${sfBin()}</button>` : ''}</td>${cell([k])}</tr>`;
+  for (const [id, L] of by) { L.sort((x, y) => worth(y) - worth(x)); if (L.length < 2) { out.push(row(L[0])); continue; } const on = !!open[id];
+    out.push(`<tr class="sfgr"><td data-ic="${esc(L[0])}"></td><td><button class="sfo" data-open="${esc(id)}" aria-expanded="${on}">${on ? '▾' : '▸'} <span>${esc(id)}</span></button></td><td>${tier}</td><td class="n">${fmt(L.reduce((a, k) => a + Math.floor(b.items[k] || 0), 0))}</td>${cell(L)}</tr>`); if (on) for (const k of L) out.push(row(k, true)); }
+  return out; }
+function sfResWire(el, b) { el.querySelectorAll('[data-open]').forEach(x => x.onclick = () => { const o = ui.resOpen = ui.resOpen || {}; o[x.dataset.open] = !o[x.dataset.open]; refreshResPage(b); }); el.querySelectorAll('[data-toss]').forEach(x => x.onclick = () => { sfToss(R, b, x.dataset.toss, 1); refreshResPage(b); }); }
+// ---- a net, as a sign: a mesh that hangs from its rope between two hands' width of cord, heavy with stones along the foot
+function netIcon(g, s) { const u = s / 48, top = x => 9 + 5 * Math.sin((x - 5) / 38 * Math.PI), foot = x => 37 + 4 * Math.sin((x - 5) / 38 * Math.PI), at = (c, r) => { const v = r / 6, x0 = 5 + 38 * c / 8, x = 24 + (x0 - 24) * (1 - .16 * Math.sin(v * Math.PI)); return [x * u, (top(x0) * (1 - v) + foot(x0) * v) * u]; }; g.save(); g.lineCap = g.lineJoin = 'round';
+  const mesh = (col, w) => { g.strokeStyle = col; g.lineWidth = w * u; g.beginPath(); for (let r = 0; r < 6; r++) for (let c = r % 2; c <= 8; c += 2) for (const d of [-1, 1]) if (c + d >= 0 && c + d <= 8) { g.moveTo(...at(c, r)); g.lineTo(...at(c + d, r + 1)); } g.stroke(); };
+  mesh('rgba(30,18,8,.65)', 3.2); mesh('#e6cf98', 1.7); g.fillStyle = '#f6e7bd'; for (let r = 1; r < 6; r++) for (let c = r % 2; c <= 8; c += 2) { const q = at(c, r); g.beginPath(); g.arc(q[0], q[1], 1.5 * u, 0, 7); g.fill(); }
+  const rope = (r, col, w) => { g.strokeStyle = col; g.lineWidth = w * u; g.beginPath(); for (let c = 0; c <= 8; c++) c ? g.lineTo(...at(c, r)) : g.moveTo(...at(c, r)); g.stroke(); }; rope(0, '#5d4220', 4.6); rope(0, '#c39a5a', 2.8); rope(6, '#c39a5a', 2);
+  for (let c = 0; c <= 8; c += 2) { const q = at(c, 6); g.fillStyle = '#4b4a46'; g.beginPath(); g.ellipse(q[0], q[1] + 1.5 * u, 3.4 * u, 2.9 * u, 0, 0, 7); g.fill(); g.fillStyle = '#a9a59a'; g.beginPath(); g.ellipse(q[0] - .4 * u, q[1] + u, 2.6 * u, 2.1 * u, 0, 0, 7); g.fill(); }
+  for (const c of [0, 8]) { const q = at(c, 0), d = c ? 1 : -1; g.strokeStyle = '#c39a5a'; g.lineWidth = 2.6 * u; g.beginPath(); g.moveTo(...q); g.lineTo(q[0] + d * 2.5 * u, q[1] - 5 * u); g.stroke(); } g.restore(); }
 // ------------------------------------------------------------- unfinished ideas on the bench: whose idea it is, and what they say
 // what the idea begins with, and a small question mark
 function idIcon(k, s) { const cv = document.createElement('canvas'), dpr = Math.min(2, devicePixelRatio || 1), W = idWay(k); cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'), u = s / 40; g.scale(dpr * u, dpr * u); g.fillStyle = '#4a3a2a'; g.beginPath(); g.arc(20, 20, 18, 0, 7); g.fill();
@@ -31275,7 +31421,7 @@ function madePot(g, kind, u) { const pot = kind === 'pot', L = Q => { g.beginPat
   g.fillStyle = pot ? '#6a3a20' : '#5a4526'; g.beginPath(); g.ellipse(24 * u, 17 * u, 14 * u, 4.5 * u, 0, 0, 7); g.fill(); g.strokeStyle = pot ? '#d08a5a' : '#dcc083'; g.lineWidth = 2 * u; g.stroke(); return true; }
 // the picture of a made cover on the shelves and in the lists
 function madeIcon(g, k, s) { const c = MADE.cov[k], u = s / 48; if (!c) return !!(MADE.fit[k] && !MADE.fit[k].spec) && madePot(g, MADE.fit[k].kind, u); const pts = (c.kind === 'hide' ? (c.sewn > 1 ? [[4, 11], [44, 9], [45, 39], [3, 40]] : [[9, 9], [39, 8], [41, 40], [7, 40]]) : [[5, 9], [43, 9], [43, 39], [5, 39]]).map(p => p.map(v => v * u));
-  if (c.kind === 'net') { madeNet(g, pts, false); g.strokeStyle = '#d9c38a'; g.lineWidth = 2 * u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
+  if (c.kind === 'net') { netIcon(g, s); return true; }
   coverPaint(g, pts, [k], true); g.strokeStyle = 'rgba(30,18,8,.6)'; g.lineWidth = u; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.stroke(); return true; }
 // what lies inside, drawn in depth. P turns metres into the picture (x, y, z -> x, y, how near); n: how much lies there, 0 leaves the marked spot empty
 const PIT_OPEN = { base: 'open', wall: 'none', top: 'none', tunnels: 0, tubes: 0, bellows: 0 };
@@ -32047,8 +32193,8 @@ function refreshResBar() {
 // the Resources page: daily needs first, then every stored thing by category and tier
 function resPageHtml(b) {
   const N = resNums(b), A = N.A, rate = (v0) => (v => v >= .05 ? fmt(v, v < 1 ? 1 : 0) : v > 0 ? '<0.1' : '0')(v0 * TICKS_PER_DAY);
-  const flowCell = k => { const i = (A.inn || {})[k] || 0, o = (A.out || {})[k] || 0, d = i - o; return `<td class="n rin">${i > .004 ? '+' + rate(i) : ''}</td><td class="n rout">${o > .004 ? '−' + rate(o) : ''}</td><td class="n">${Math.abs(d) < .01 ? '<span class="rst">=</span>' : d > 0 ? '<span class="rup">▲</span>' : '<span class="rdn">▼</span>'}</td>`; };
-  const tier = t => `<span class="tier t${t}" title="${TIER_NAME[t]}">${'●'.repeat(t)}${'○'.repeat(3 - t)}</span>`;
+  const flowCells = L => { const S = w => L.reduce((a, k) => a + ((A[w] || {})[k] || 0), 0), i = S('inn'), o = S('out'), d = i - o; return `<td class="n rin">${i > .004 ? '+' + rate(i) : ''}</td><td class="n rout">${o > .004 ? '−' + rate(o) : ''}</td><td class="n">${Math.abs(d) < .01 ? '<span class="rst">=</span>' : d > 0 ? '<span class="rup">▲</span>' : '<span class="rdn">▼</span>'}</td>`; };
+  const flowCell = k => flowCells([k]), tier = t => `<span class="tier t${t}" title="${TIER_NAME[t]}">${'●'.repeat(t)}${'○'.repeat(3 - t)}</span>`;
   let h = `<div class="rkey"><span>${tier(1)} as found in nature</span><span>${tier(2)} prepared by hand</span><span>${tier(3)} made things</span><span class="note">+ comes in, − goes out, per day (lately)</span></div>`;
   // daily needs
   const por = v => fmt(v / FOOD_PER_DAY, 1);
@@ -32061,8 +32207,10 @@ function resPageHtml(b) {
   for (const C of RES_CATS) {
     let rows = [];
     if (C.k === 'food') rows = Object.keys(FOODS).filter(k => (b.food[k] || 0) > 1e-7).map(k => `<tr><td><i class="sw" style="background:${FOODS[k].col}"></i></td><td>${esc(FOODS[k].name)}</td><td>${tier(k === 'seedmeal' ? 2 : 1)}</td><td class="n">${fmt(b.food[k] / N.P)} portions</td><td colspan="3" class="note">keeps ${esc(dur(1 / Math.max(.01, ((b.keep && b.keep.r) || .1) * FOODS[k].rot)))}</td></tr>`);
-    for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
+    const made = [...keys].filter(k => resOf(b, k)[0] === C.k && b.designs[k]); // things of one sort on one line (shelfui.js)
+    for (const k of [...keys].filter(k => resOf(b, k)[0] === C.k && !b.designs[k]).sort((x, y) => resOf(b, x)[1] - resOf(b, y)[1] || (b.items[y] || 0) - (b.items[x] || 0)))
       rows.push(`<tr><td data-ic="${esc(k)}"></td><td>${esc(itemName(k))}${FUELWOOD[k] && wetN(b, k) >= 1 ? `<small class="wetn">${fmt(wetN(b, k))} wet</small>` : ''}</td><td>${tier(resOf(b, k)[1])}</td><td class="n">${fmt(Math.floor(b.items[k] || 0))}${b.wish && b.wish[k] ? `<small> / ${b.wish[k]}</small>` : ''}</td>${flowCell(k)}</tr>`);
+    rows.push(...sfResRows(b, made, flowCells, tier(C.k === 'made' ? 3 : 2)));
     if (!rows.length) continue;
     h += `<section data-c="${C.k}"><h3>${C.name}</h3><table class="rtab fix"><colgroup><col class="c1"><col><col class="c3"><col class="c4"><col class="c5"><col class="c5"><col class="c7"></colgroup>${rows.join('')}</table></section>`;
   }
@@ -32070,7 +32218,7 @@ function resPageHtml(b) {
 }
 function refreshResPage(b) {
   const el = $('bRes'); if (!el) return; const h = resPageHtml(b); if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h;
-  el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22)));
+  el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22))); sfResWire(el, b);
 }
 // ------------------------------------------------------------- moving on: looking at a place, the walk and the marker on the map
 // The band goes only when the player says so. Whoever picks a place first sees what the people know of it, beside the
