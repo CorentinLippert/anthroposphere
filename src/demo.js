@@ -1,0 +1,13 @@
+// PREVIEW ONLY, never merge: a camp with a small empty roof, stones, reeds and clay. People can already strike a flake, weave a mat and press a simple pot; no workshop stands yet
+{ const go = () => { if (!R || !R.band || R.demoCraft || !$('intro').hidden || $('planet').classList.contains('on')) return; const b = R.band; if (b.gone) return; R.demoCraft = 1; if (R.day > 3) return;
+  for (const [k, n] of [['flint', 14], ['pebble', 20], ['reed', 90], ['grass', 120], ['clay', 60], ['bark', 20], ['stick', 60], ['pole', 30], ['sinew', 12]]) { b.mats[k] = 3; addItem(b, k, n); } b.fire.lit = true; b.fire.fuel = 9; R.rainToday = 0; b.miles = Object.assign(b.miles || {}, { tool: 0, fire: 0 }); b.daysHere = 5 * TICKS_PER_DAY;
+  const Z = (k, x, y, a, o) => Object.assign({ ref: k, x, y, a: a || 0 }, o || {}), zig = (x0, x1, y0, y1, n) => Array.from({ length: n + 1 }, (_, i) => [i % 2 ? x1 : x0, Math.round(y0 + (y1 - y0) * i / n)]);
+  const A = b.people.filter(p => p.age >= 14), learn = (steps, p) => { const t = newTech(b, steps, { place: 'ground' }); for (let i = 0; i < 20 && !(t.okN > 0); i++) { b.tqTries = {}; R.rainToday = 0; const o = tqTry(R, b, t, p.id); if (o.why) { console.log('demo', o.why, o.miss); break; } } for (const q of b.techs) if (q.who) { q.council = 'yes'; q.councilV = JSON.stringify(q.steps); } return t; }, left = b.tries; b.tries = 9;
+  learn([{ objs: [Z('flint', 160, 190), Z('pebble', 134, 100, 0, { mv: { dx: 40, dy: 70 } })] }], A[0]);
+  learn([{ objs: [0, 1, 2, 3, 4].map(i => Z('reed' + (i ? '#' + (i + 1) : ''), 160, 120 + i * 14)), g: [{ k: 'weave', pts: zig(110, 210, 110, 190, 8).map(q => [q[0], q[1]]) }] }], A[1 % A.length]);
+  learn([{ objs: [Z('clay', 160, 190), Z('pebble', 160, 150, 0, { pr: { dx: 0, dy: 70 } })] }], A[2 % A.length]);
+  b.tries = left; b.tqTries = {};
+  const d = shNew(b, shMaker(b), R.day); SV_START.lean[1](d); const F = shFrame({ parts: d.parts, cov: {} }, b.caps).faces.filter(f => !f.over.length).sort((x, y) => x.slope - y.slope)[0]; d.cov[F.key] = ['reed', 'reed', 'reed']; d.name = 'Small roof'; d.council = 'yes'; d.councilV = JSON.stringify([d.parts, d.cov]);
+  const why = shStartBuild(R, b, d); if (why) console.log('demo', why); else { const s = b.shelters[b.shelters.length - 1]; sbTake(R, b, s); for (const t of s.todo.slice()) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; if (it) C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; s.C += C; t.C = C; t.have = true; t.st = 2; sbDone(R, b, s, t, .8, b.people[0]); } sbFinish(R, b, s, [b.people[0]]); }
+  ui.dirty = true; centerOn(b.camp); R.demoOk = 1; };
+  setInterval(go, 400); }
