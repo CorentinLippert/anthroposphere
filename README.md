@@ -18,3 +18,7 @@ The game runs in English, French and Dutch. The language follows the browser, an
 ## Saved methods
 
 The player keeps their own list of bench methods, each with a name and a category, and picks from it in any game (`src/techfile.js`). The list is stored in the browser (localStorage `anthro.methods`), so it belongs to one browser and one web address; a `.json` file moves it elsewhere. Only the drawing of a method is saved. In a new game nobody knows it: the band gathers the materials, someone does it for real, and the council decides as usual. Everything read back is checked field by field.
+
+## Sounds and music
+
+`src/sound.js` plays what is around the view, `src/music.js` the songs of the band, made live from the instruments it has invented. The short recordings in `data/sounds` (free licences, see `CREDITS.md` there) are packed into `sounds.js` by `build.py`; the game still runs without that file.

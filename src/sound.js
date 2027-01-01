@@ -1,25 +1,33 @@
-// ------------------------------------------------------------- sound, made by code (Web Audio, no files)
+// ------------------------------------------------------------- sound (Web Audio): partly made by code, partly real recordings
+// The recordings (data/sounds, packed in sounds.js) are opened after the first click; until then, or without them, code stands in.
 // Ambience follows the view: wind over the land, the river, birds by day and crickets at night, rain;
 // close to camp the fire crackles, people murmur, flint is knapped and wood chopped. Events have their own
 // sounds: a wolf howl when a predator comes near, the council drum, a birth, a death, new wisdom.
 // Browsers only allow sound after a click or a key press, so it starts with the first one.
-const SND = { on: localStorage.getItem('anthro.sound') !== 'off', vol: +(localStorage.getItem('anthro.vol') || .7), ctx: null, beds: {}, next: {}, last: {} };
+const SND = { on: localStorage.getItem('anthro.sound') !== 'off', vol: +(localStorage.getItem('anthro.vol') || .7), ctx: null, beds: {}, next: {}, last: {}, rec: {} };
 function sndInit() {
   if (SND.ctx || !SND.on) return; const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
   const c = SND.ctx = new AC(); SND.master = c.createGain(); SND.master.gain.value = SND.vol * .8; SND.master.connect(c.destination);
   const comp = c.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4; comp.connect(SND.master); SND.out = comp;
+  SND.air = c.createGain(); SND.air.gain.value = 1; SND.air.connect(SND.master); // what sounds on and on goes round the compressor: that one lifts quiet noise into a steady hiss
   // noise sources: white and brown, looped
   const mk = brown => { const n = c.sampleRate * 3, buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0); let l = 0; for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (brown) { l = (l + .02 * w) / 1.02; d[i] = l * 3.5; } else d[i] = w; } return buf; };
   SND.white = mk(false); SND.brown = mk(true);
-  const bed = (buf, type, f, q, extra) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q || .7; const g = c.createGain(); g.gain.value = 0; s.connect(fl); let last = fl; if (extra) { const f2 = c.createBiquadFilter(); f2.type = extra[0]; f2.frequency.value = extra[1]; last.connect(f2); last = f2; } last.connect(g); g.connect(SND.out); s.start(); return { g, fl }; };
+  const bed = (buf, type, f, q, extra) => { const s = c.createBufferSource(); s.buffer = buf; s.loop = true; s.loopStart = Math.random(); const fl = c.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q || .7; const g = c.createGain(); g.gain.value = 0; s.connect(fl); let last = fl; if (extra) { const f2 = c.createBiquadFilter(); f2.type = extra[0]; f2.frequency.value = extra[1]; last.connect(f2); last = f2; } last.connect(g); g.connect(SND.air); s.start(); return { g, fl, s }; };
   SND.beds.wind = bed(SND.brown, 'lowpass', 500, .5);
   SND.beds.river = bed(SND.white, 'bandpass', 900, .4, ['lowpass', 2400]);
   SND.beds.rain = bed(SND.white, 'highpass', 2500, .5, ['lowpass', 7000]);
   SND.beds.fire = bed(SND.brown, 'lowpass', 220, .6);
-  SND.beds.murmur = bed(SND.white, 'bandpass', 500, 2.5);
-  // the murmur of voices: noise shaped by a slow, uneven "syllable" rhythm
-  const lfo = c.createOscillator(), lg = c.createGain(); lfo.frequency.value = 3.7; lg.gain.value = .5; lfo.connect(lg); const mg2 = c.createGain(); mg2.gain.value = .5; lg.connect(mg2.gain); SND.beds.murmur.g.disconnect(); SND.beds.murmur.g.connect(mg2); mg2.connect(SND.out); lfo.start();
+  recOpen();
 }
+// the recordings: { name: { buf, at: where the sound really begins, note: the key it sounds (midi), or how long a loop is } }
+function recOpen() { if (SND.recAsked) return; SND.recAsked = true; const s = document.createElement('script'); s.async = true; s.src = 'sounds.js?v=/*SOUNDS*/'; s.onerror = () => {};
+  s.onload = async () => { const G = window.GAME_SOUNDS || {}; window.GAME_SOUNDS = null; for (const n in G) { try { const raw = atob(G[n][1]), a = new Uint8Array(raw.length); for (let i = 0; i < a.length; i++) a[i] = raw.charCodeAt(i); const buf = await SND.ctx.decodeAudioData(a.buffer), d = buf.getChannelData(0);
+    let pk = 0; for (let i = 0; i < d.length; i++) pk = Math.max(pk, Math.abs(d[i])); let i = 0; while (i < d.length && Math.abs(d[i]) < pk * .04) i++; SND.rec[n] = { buf, at: Math.max(0, i / buf.sampleRate - .003), note: G[n][0] }; } catch (e) { } } recBeds(); };
+  document.head.appendChild(s); }
+function recPlay(name, o = {}) { const S = SND.rec[name]; if (!S) return null; const c = SND.ctx, s = c.createBufferSource(), g = c.createGain(), t = Math.max(c.currentTime, o.t || 0); s.buffer = S.buf; s.playbackRate.value = o.rate || 1; g.gain.value = o.v == null ? 1 : o.v; s.connect(g); g.connect(o.to || pan(o.x || 0)); s.start(t, S.at + (o.from || 0)); return { s, g, t }; }
+// a recorded fire, brook and rain take the place of filtered noise
+function recBeds() { const c = SND.ctx; for (const k of ['fire', 'river', 'rain']) { const S = SND.rec['loop_' + k], B = SND.beds[k]; if (!S || !B || B.rec) continue; const s = c.createBufferSource(), g = c.createGain(); s.buffer = S.buf; s.loop = true; s.loopStart = .1; s.loopEnd = .1 + S.note; g.gain.value = 0; s.connect(g); g.connect(SND.air); s.start(0, .1 + Math.random() * S.note); B.g.gain.setTargetAtTime(0, c.currentTime, .3); B.s.stop(c.currentTime + 2); SND.beds[k] = { g, fl: B.fl, s, rec: true }; } }
 function sndSet(bed, v, t = .6) { const B = SND.beds[bed]; if (!B) return; B.g.gain.setTargetAtTime(Math.max(0, v), SND.ctx.currentTime, t); }
 function env(g, t0, a, peak, d) { g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(peak, t0 + a); g.gain.exponentialRampToValueAtTime(.0001, t0 + a + d); }
 function pan(x) { const c = SND.ctx; if (!c.createStereoPanner) return SND.out; const p = c.createStereoPanner(); p.pan.value = clamp(x, -1, 1); p.connect(SND.out); return p; }
@@ -40,8 +48,8 @@ const SFX = {
       env(g, t, .01, v * .12, d); o.connect(g); g.connect(pan(x)); o.start(t); o.stop(t + d + .05); t += d + .03 + Math.random() * .08; } },
   cricket(x, v) { const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), am = c.createOscillator(), ag = c.createGain(), g = c.createGain(); o.frequency.value = 4300 + Math.random() * 500; am.frequency.value = 28 + Math.random() * 10; ag.gain.value = .5; am.connect(ag); const mid = c.createGain(); mid.gain.value = .5; ag.connect(mid.gain);
     env(g, t, .02, v * .05, .35); o.connect(mid); mid.connect(g); g.connect(pan(x)); o.start(t); am.start(t); o.stop(t + .45); am.stop(t + .45); },
-  growl(x, v) { const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(92, t); o.frequency.linearRampToValueAtTime(70, t + 1); l.frequency.value = 27; lg.gain.value = 22; l.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 520; env(g, t, .12, v * .28, 1); o.connect(f); f.connect(g); g.connect(pan(x)); o.start(t); l.start(t); o.stop(t + 1.3); l.stop(t + 1.3); },
-  howl(x, v) { const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
+  growl(x, v) { if (recPlay(Math.random() < .5 ? 'growl0' : 'growl1', { x, v: v * .8, rate: .94 + Math.random() * .12 })) return; const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), l = c.createOscillator(), lg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain(); o.type = 'sawtooth'; o.frequency.setValueAtTime(92, t); o.frequency.linearRampToValueAtTime(70, t + 1); l.frequency.value = 27; lg.gain.value = 22; l.connect(lg); lg.connect(o.frequency); f.type = 'lowpass'; f.frequency.value = 520; env(g, t, .12, v * .28, 1); o.connect(f); f.connect(g); g.connect(pan(x)); o.start(t); l.start(t); o.stop(t + 1.3); l.stop(t + 1.3); },
+  howl(x, v) { const H = Object.keys(SND.rec).filter(n => n.startsWith('howl') && n !== SND.lastHowl && (n !== 'howlpack' || Math.random() < .35)); if (H.length) { SND.lastHowl = H[Math.floor(Math.random() * H.length)]; recPlay(SND.lastHowl, { x, v: v * .7, rate: .95 + Math.random() * .1 }); return; } const c = SND.ctx, t = c.currentTime, o = c.createOscillator(), o2 = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), f = c.createBiquadFilter(), g = c.createGain();
     o.type = 'sawtooth'; o2.type = 'sine'; for (const q of [o, o2]) { q.frequency.setValueAtTime(330, t); q.frequency.linearRampToValueAtTime(560, t + .9); q.frequency.setValueAtTime(560, t + 1.8); q.frequency.linearRampToValueAtTime(400, t + 3); }
     vib.frequency.value = 5; vg.gain.value = 9; vib.connect(vg); vg.connect(o.frequency); vg.connect(o2.frequency); f.type = 'lowpass'; f.frequency.value = 1100;
     g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v * .16, t + .5); g.gain.setValueAtTime(v * .16, t + 2.2); g.gain.linearRampToValueAtTime(0, t + 3.1);
@@ -80,17 +88,17 @@ function sndTick() {
   // wind comes in gusts: almost still, then a breath that rises and falls
   const G = SND.gust || (SND.gust = { t0: now + 3, len: 4, pk: .1 }); if (now > G.t0 + G.len + 2) { G.t0 = now + 3 + Math.random() * 12; G.len = 2.5 + Math.random() * 5; G.pk = (.05 + Math.random() * .12) * (1.3 - close * .6) * (winter ? 1.6 : 1); }
   const gp = now < G.t0 ? 0 : now > G.t0 + G.len ? 0 : Math.sin(Math.PI * (now - G.t0) / G.len) ** 2;
-  sndSet('wind', .012 + G.pk * gp, .5); SND.beds.wind.fl.frequency.setTargetAtTime(260 + 500 * gp, now, .6);
+  sndSet('wind', G.pk * gp * .8, .5); /* nothing at all between two gusts */ SND.beds.wind.fl.frequency.setTargetAtTime(260 + 500 * gp, now, .6);
   // the river: a low, quiet wash that wobbles, with burbles and drips on top (see below)
   SND.beds.river.fl.frequency.setTargetAtTime(500 + 500 * fall + 350 * Math.sin(now * .7) * Math.sin(now * .23 + 1), now, .3);
-  sndSet('river', clamp(river * .45, 0, .08) * (.6 + .4 * Math.sin(now * .37) * Math.sin(now * 1.1)) * (.5 + .5 * close) + fall * .13 * (.45 + .55 * close), .25);
-  sndSet('rain', rainHere(R) > 1 && R.T >= 0 ? clamp(rainHere(R) / 60, .02, .14) * (.7 + .3 * Math.sin(now * .31) * Math.sin(now * .83)) : 0, 1.2); // rain swells and eases
+  // water is heard where it is seen, near the middle of the view; from afar there is no wash over the whole land
+  const RV = SND.beds.river.rec ? 2.2 : .6, seen = clamp((z - 14) / 50, 0, 1);
+  sndSet('river', (clamp((river - .05) * .5, 0, .09) * (.35 + .65 * Math.sin(now * .21) ** 2) * seen + fall * .09 * (.45 + .55 * close)) * RV, .5);
+  const wetNow = rainHere(R) > 1 && R.T >= 0; sndSet('rain', wetNow ? clamp(rainHere(R) / 90, .01, .07) * (.55 + .45 * Math.sin(now * .31) * Math.sin(now * .83)) * (SND.beds.rain.rec ? 2.2 : .7) : 0, 1.2); // rain swells and eases
   if (rainHere(R) > 1 && R.T >= 0 && due0('patter', .12 / clamp(rainHere(R) / 20, .2, 2))) sfx('crack', Math.random() * 2 - 1, .25);
   // camp sounds by distance from the view centre
   let campNear = 0, campX = 0; if (b && !b.gone) { const [px, py] = iso(b.camp % S + .5, ((b.camp / S) | 0) + .5, b.camp); const d = Math.hypot(px - W / 2, py - H / 2) / Math.max(W, H); campNear = clamp(1 - d * 1.6, 0, 1) * (.3 + .7 * close); campX = (px - W / 2) / (W / 2); }
-  sndSet('fire', b && fbNear(b) ? Math.max(.15, campNear) : b && b.fire.lit ? campNear * .5 : 0);
-  const resting = b ? b.people.filter(p => p.v && p.v.st === 'rest' && p.age >= 12).length : 0;
-  sndSet('murmur', campNear * close * clamp(resting / 6, 0, 1) * .12);
+  const FV = SND.beds.fire.rec ? 1 : .25; sndSet('fire', (b && fbNear(b) ? Math.max(.15, campNear) : b && b.fire.lit ? campNear * close * .5 : 0) * FV);
   if (!run) return;
   const due = (k, gap) => { if ((SND.next[k] || 0) > now) return false; SND.next[k] = now + gap * (.5 + Math.random()); return true; };
   if (b && b.fire.lit && campNear > .05 && due('crack', .25)) sfx('crack', campX, campNear);
@@ -112,7 +120,7 @@ function sndTick() {
 }
 setInterval(sndTick, 120);
 // the council drum when the band sits down (the game pauses for it)
-setInterval(() => { if (!SND.ctx) return; const lab = $('lab').classList.contains('on') || $('dusk').classList.contains('on'); if (lab && !SND.last.lab2) for (let k = 0; k < 4; k++) sfx('drum', 0, .5, k * .55); SND.last.lab2 = lab; }, 300);
+setInterval(() => { if (!SND.ctx) return; const lab = $('lab').classList.contains('on') || $('dusk').classList.contains('on'); if (lab && !SND.last.lab2) callCouncil(); SND.last.lab2 = lab; }, 300);
 const sndWake = () => { if (!SND.on) return; sndInit(); if (SND.ctx && SND.ctx.state === 'suspended') SND.ctx.resume(); };
 addEventListener('pointerdown', sndWake); addEventListener('keydown', sndWake);
 function sndUI() { $('sndBtn').textContent = SND.on ? 'Sound on' : 'Sound off'; $('sndBtn').classList.toggle('on', SND.on); $('sndVol').value = SND.vol; }
