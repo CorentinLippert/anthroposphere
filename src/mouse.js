@@ -87,6 +87,8 @@ map.addEventListener('pointerup', e => { const d = drag; drag = null; clearTimeo
   if (!ui.place && !ui.wkPlace && ((ui.ctxAt || 0) >= d.t0 || (d.touch && performance.now() - d.t0 > 600))) return; // holding still opened the menu: it is not also a tap
   { const x = !ui.place && !ui.wkPlace && !ui.hMove && exitAtScreen(...mapXY(e)); if (x) return askBeyond(x.side); } // a yellow sign at the edge
   const t = spotAt(e); if (d.touch) { srcTipAt(e, t); clearTimeout(ui.heapT); ui.heapT = setTimeout(() => { $('srcTip').style.display = 'none'; }, 3500); } if (villClick(e, t)) return harvestTell(); if (ui.tool === 'inspect') { const H = harvestAt(e); if (H) harvestClick(H, e); else groundClick(t, d.touch); } else if (t >= 0) clickTile(t); });
+// the browser's own menu never opens over the game. On Windows it is asked for after the button is let go, when the game's menu already lies under the pointer, so listening on the map alone is not enough. Text fields keep it, to paste
+addEventListener('contextmenu', e => { if (!(e.target.closest && e.target.closest('input, textarea'))) e.preventDefault(); });
 map.addEventListener('contextmenu', e => { e.preventDefault(); if (lastDown && !lastDown.touch && lastDown.btn === 2) return; openCtx(e); }); // the right button opens it when let go, so that it can also be held to move the view
 
 // ---- the selection box
