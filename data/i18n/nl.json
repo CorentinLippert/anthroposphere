@@ -5936,7 +5936,6 @@
 "From now on they make it whenever something needs it: {}. You can also use it on the bench to work out something new, even with none at camp.": "Vanaf nu maken ze het zodra iets erom vraagt: {}. Je kunt het ook op de werkbank gebruiken om iets nieuws uit te vinden, zelfs als er niets van in het kamp ligt.",
 "Ask for more or fewer": "Vraag er meer of minder",
 "Still missing: {}. It will be gathered or made.": "Ontbreekt nog: {}. Het wordt verzameld of gemaakt.",
-"This one is made with things from another method, and cannot be saved for other games yet.": "Deze gebruikt dingen uit een andere methode en kan nog niet voor andere spellen worden bewaard.",
 "how many they always keep at hand": "hoeveel ze er altijd bij de hand houden",
 "they make it when it is needed; ask for a number if you always want some at hand": "ze maken het als het nodig is; vraag een aantal als je er altijd wat bij de hand wilt",
 "{} uses left in what you hold": "nog {} keer te gebruiken met wat je hebt",
@@ -7254,6 +7253,8 @@
 "The finest hand for stone here:": "De beste steenbewerker hier:",
 "Chip a stone into your own shape": "Een steen in je eigen vorm slaan",
 "A rock wall runs through there.": "Er loopt daar een rotswand.",
+"by a hollow in the rock, where water stays": "bij een holte in de rots, waar water blijft staan",
+"{} let birch bark draw in hot water and drank it. Aches and fever ease: the band has its first medicine.": "{} liet berkenschors trekken in heet water en dronk het. Pijn en koorts nemen af: de groep heeft haar eerste geneesmiddel.",
 "Flint flakes": "Vuursteenafslagen",
 "Cobble flakes": "Keienafslagen",
 "Stone flakes": "Steenafslagen",
@@ -7341,5 +7342,7 @@
 "no way in": "geen ingang",
 "too wide: the roof falls in": "te breed: het plafond stort in",
 "{} came down with its tree.": "{} is met de boom omgevallen.",
-"Dig": "Graven"
+"Dig": "Graven",
+"The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "De methode ligt op de werkbank, samen met de methodes voor de onderdelen. Niemand in de groep kent ze nog: begin met de onderdelen.",
+"Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan."
 }

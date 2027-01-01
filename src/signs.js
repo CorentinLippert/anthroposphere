@@ -23,7 +23,9 @@ function sgApply(R, b, t, out, who) {
   for (const r of out.log) if (r.rub) say(sgFind(R, b, r.rub, 'rub', who));
   const sick = sgHurt(b)[0], treat = () => { if (!sick || sick.tended === tqDay(R)) return; sick.tended = tqDay(R); sick.health = Math.min(1, sick.health + SIGN.heal); xp(p, 'heal', 3); };
   for (const k of out.signs) {
-    if (k === 'brew') { if (!sick) { said.push('The water turned brown and bitter. Nobody is ill, so nobody drinks it.'); continue; } const n = nameOf(R, sick); treat(); sgFind(R, b, 'willow', 'taste', who); const s = sgLearn(R, b, p, 'tea'); say(s); if (!s) said.push(`${n} drank the bitter water and feels a little better.`); continue; }
+    if (k === 'brew' || k === 'brewBirch') { const birch = k === 'brewBirch'; if (sick && sick.tended !== tqDay(R)) { sick.tended = tqDay(R); sick.health = Math.min(1, sick.health + SIGN.heal * (birch ? .6 : 1)); xp(p, 'heal', 3); } if (!birch) sgFind(R, b, 'willow', 'taste', who); // birch is milder than willow
+      const first = !knows(b, 'tea'), s = sgLearn(R, b, p, 'tea'); if (s) say(birch ? `${who} let birch bark draw in hot water and drank it. Aches and fever ease: the band has its first medicine.` : s);
+      if (sick) { if (!first) said.push(`${nameOf(R, sick)} drank the bitter water and feels a little better.`); } else if (!first) said.push('The water turned brown and bitter. Nobody is ill, so nobody drinks it.'); continue; }
     if (k === 'drum') { say(sgLearn(R, b, p, 'rhythm')); continue; }
     if (k === 'bandage' || k === 'poultice') treat();
     const own = (k === 'shapePot' || k === 'weave') && out.log.some(r => r.born.some(q => q.p.vs)), s = sgLearn(R, b, p, k); say(s && own ? k === 'weave' ? `${who} wove the strands round and round into a shape of their own.` : `${who} built wet clay up, round and round, into a shape of their own.` : s); }
