@@ -41,6 +41,7 @@ const L10N = (() => {
       let v = P.exact.get(t);
       if (v === undefined && t[0].toLowerCase() !== t[0].toUpperCase()) { const up = t[0] === t[0].toUpperCase(), w = P.exact.get(flipCase(t, !up)); if (w !== undefined) v = flipCase(w, up); }
       if (v === undefined) { const q = t.match(/^(.*[^.!?:;])([.!?:;]+)$/); if (q) { const w = best(P, q[1], depth + 1); if (w.c >= q[1].length) v = w.t + q[2]; } } // the same phrase with a stop after it
+      if (v === undefined) { const q = t.match(/^\(([^()]+)\)$/); if (q) { const w = best(P, q[1], depth + 1); if (w.c >= q[1].length) v = '(' + w.t + ')'; } } // the same phrase between brackets
       if (v !== undefined) r = { t: a + v + z, c: s.length };
       else if (depth < 9) {
         let tried = 0;

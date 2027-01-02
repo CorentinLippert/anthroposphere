@@ -13,7 +13,7 @@ function knCheck(q) { if (!q || q.k !== 'knap' || !mfRefOk(q.ref) || !Array.isAr
 const MF_MADE = /^tq\d{1,7}_[a-z0-9]{1,60}$/; // a thing that another method makes (tqKey in tech.js)
 function mfRefOk(ref) { if (typeof ref !== 'string') return false; if (ref === 'air' || /^o:\d{1,2}(\.\d{1,2})?$/.test(ref)) return true;
   const m = /^([a-z:]+?|tq\d+_[a-z0-9]+)(#\d{1,3})?$/i.exec(ref); if (!m) return false; const k = m[1];
-  return MF_MADE.test(k) || k === 'fire' || k === 'water' || k === 'arm' || k === 'food:roots' || TQ_HEAPS.includes(k) || (k.startsWith('f:') && Object.prototype.hasOwnProperty.call(FINDS, k.slice(2))); }
+  return MF_MADE.test(k) || k === 'fire' || k === 'water' || k === 'arm' || k === 'food:roots' || (k.startsWith('sd:') && Object.prototype.hasOwnProperty.call(SOW, k.slice(3))) || TQ_HEAPS.includes(k) || (k.startsWith('f:') && Object.prototype.hasOwnProperty.call(FINDS, k.slice(2))); }
 // one picture, rebuilt field by field; null when something in it does not exist in this version of the game
 function mfStep(s) {
   if (!s || !Array.isArray(s.objs) || s.objs.length > MF_MAX.objs) return null; const st = { objs: [] };
@@ -21,7 +21,7 @@ function mfStep(s) {
   for (const o of s.objs) { if (!o || !mfRefOk(o.ref)) return null; const x = mfNum(o.x, 0, TQ_PW), y = mfNum(o.y, 0, TQ_PH); if (x === null || y === null) return null;
     const c = { ref: o.ref, x, y, a: mfNum(o.a, -7, 7) || 0 }, mv = vec(o.mv, 400), pr = vec(o.pr, 90), tn = mfNum(o.tn, -12, 12), sc = vec(o.sc, 160); if (sc) c.sc = Object.assign(sc, { n: Math.round(mfNum(o.sc.n, 2, 12) || 4) }); if (mv) c.mv = mv; if (tn) c.tn = tn; if (pr) c.pr = pr; if (o.hold) c.hold = 1; st.objs.push(c); }
   if (Array.isArray(s.g)) { if (s.g.length > MF_MAX.strokes) return null; const gs = [];
-    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'garment') { const v = gmCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'knap') { const v = knCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
+    for (const q of s.g) { if (q && q.k === 'shape') { const v = vsCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'garment') { const v = gmCheck(q); if (!v) return null; gs.push(v); continue; } if (q && q.k === 'knap') { const v = knCheck(q); if (!v) return null; gs.push(v); continue; } if (!q || !['twist', 'wrap', 'weave', 'sew', 'dig', 'fill'].includes(q.k) || !Array.isArray(q.pts) || q.pts.length < 2 || q.pts.length > MF_MAX.pts) return null;
       const pts = q.pts.map(p => Array.isArray(p) ? [mfNum(p[0], -50, TQ_PW + 50), mfNum(p[1], -50, TQ_PH + 50)] : [null, null]); if (pts.some(p => p[0] === null || p[1] === null)) return null; gs.push({ k: q.k, pts }); }
     if (gs.length) st.g = gs; }
   if (s.dur === 2 || s.dur === 3) st.dur = s.dur;

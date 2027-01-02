@@ -201,6 +201,7 @@ function stepOrder(b, p, v, seat, goTo, walk, moving, dt) {
     return;
   }
   if (o.kind === 'fell') { stepFeller(b, p, v, seat, goTo, sp, dt); return; } // cutting down a tree (forest.js)
+  if (o.kind === 'plant') { stepPlanter(b, p, v, seat, goTo, sp, dt); return; } // putting seed into the ground (sowui.js)
   if (o.kind === 'scout') {
     if (!o.path) o.path = scoutPath(b, p);
     if (o.st === 'start') o.st = 0;

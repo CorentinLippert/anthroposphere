@@ -70,16 +70,16 @@ function stampPic(g, P, H, px, py, o = {}) {
 // A spot that burnt: its black trunks stand for some years, and young ones grow up beside them
 let srcFire = null; // { a: years since the fire, back: years until it is grown again }, while such a spot is drawn
 function stampTree(g, sp, age, vr, px, py, z, sc) {
-  if (srcFire) { const { a, back } = srcFire, L = TREE_LOOK[sp] || TREE_LOOK.oak, full = L.shrub ? .72 + age * .14 : [.3, .56, .92, 1.12][age], k = clamp((a - .3) / back, 0, 1), last = L.shrub ? 1 : 3 + 2 * hash2(vr, age, 765);
+  if (srcFire) { const { a, back, young } = srcFire, L = TREE_LOOK[sp] || TREE_LOOK.oak, full = L.shrub ? .72 + age * .14 : [.3, .56, .92, 1.12][age], k = young != null ? young : clamp((a - .3) / back, 0, 1), last = young != null ? -1 : L.shrub ? 1 : 3 + 2 * hash2(vr, age, 765);
     if (a < last) { const P = treePic(sp, age, vr & 1, a < 4 ? 'x' : 'y', 0); if (P) stampPic(g, P, full * TREE_TALL * L.h * z * sc * (L.shrub ? .75 : 1), px, py, { lean: swayAt(px, py) }); }
     if (a < .3) return; const H = full * (.16 + .84 * k), st = L.shrub ? age : H < .43 ? 0 : H < .74 ? 1 : H < 1 ? 2 : 3, P = treePic(sp, Math.min(age, st), vr & 1, treeWear(sp, hash2(vr, age, 760)), vr % 3); if (P) stampPic(g, P, H * TREE_TALL * L.h * z * sc, px + (a < last ? z * .15 : 0), py + (a < last ? z * .07 : 0), { shrub: L.shrub, lean: swayAt(px, py) }); return; }
   const L = TREE_LOOK[sp] || TREE_LOOK.oak, h = hash2(vr, age, 760), P = treePic(sp, age, vr & 1, treeWear(sp, h), vr % 3); if (P) stampPic(g, P, (L.shrub ? .72 + age * .14 : [.3, .56, .92, 1.12][age]) * TREE_TALL * L.h * z * sc, px, py, { shrub: L.shrub, lean: swayAt(px, py) }); }
 // ------------------------------------------------------------- a tile's stand
 // everything that stands or lies on a tile, back to front: { q, s, sp, st, u, v, h } for the trees, { bush } for the undergrowth
 function standOf(i, bio, spot, clear) {
-  const x = i % R.S, y = (i / R.S) | 0, T = R.tr, out = [], room = spot ? .5 : 1, dry = byWater(i), wall = nearWall(i), add = o => { if (!(dry && wetSpot(x + o.u, y + o.v, 0)) && !(wall && wallSpot(x + o.u, y + o.v))) out.push(o); }; // no trunk stands in the river or on a rock wall
+  const x = i % R.S, y = (i / R.S) | 0, T = R.tr, out = [], held = spot || sowIn(R, i), room = held ? .5 : 1, dry = byWater(i), wall = nearWall(i), add = o => { if (!(dry && wetSpot(x + o.u, y + o.v, 0)) && !(wall && wallSpot(x + o.u, y + o.v))) out.push(o); }; // no trunk stands in the river or on a rock wall
   if (T) for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = T.st[q]; if (!st || pcHeld(R.band, q)) continue; const [u, v] = treeUV(R, i, s); add({ q, s, st, sp: treeKind(R, q), u: u * room, v: v * room, h: treeH(R, q) }); }
-  if (spot && out.length > 4) { out.sort((a, b) => b.h - a.h); out.length = 4; } // room for what the spot offers
+  if (held && out.length > 4) { out.sort((a, b) => b.h - a.h); out.length = 4; } // room for what the spot offers
   // hazel and elder under the trees, most where the wood is half open, few where it is dry
   const cover = clamp(bio / CFG.FOREST_K, 0, 1), n = bio < 3 ? 0 : spot ? 1 : Math.round((cover * (1 - cover) * 7 + cover * 1.4) * (R.woodK ? clamp(R.rainY[i] / 500 - .1, 0, 1) : 1)), mix = n ? woodMix(R, i).filter(([k]) => TREE_LOOK[k] && TREE_LOOK[k].shrub) : [];
   if (mix.length) { const cells = treeSpots(R, i); for (let k = 0; k < Math.min(6, n); k++) { const c = cells[15 - k], hh = hash2(x + k, y, 722); add({ bush: 1, sp: mix[hash2(x, y, k + 760) < mix[0][1] / mix.reduce((a, m) => a + m[1], 0) ? 0 : mix.length - 1][0], u: (((c & 3) + .2 + hash2(x, y, k * 5 + 712) * .6) / 4 * .9 + .05) * room, v: (((c >> 2) + .2 + hash2(y, x, k * 5 + 713) * .6) / 4 * .9 + .05) * room, h: .55 + hh * .5, vr: (hash2(x, y, k + 770) * 6) | 0 }); } }

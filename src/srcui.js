@@ -29,7 +29,9 @@ function roostShift(i) { const M = R._roSh || (R._roSh = new Map()), c = M.get(i
 function srcShift(i, k) { if (k === 'roost') return roostShift(i); if (!byWater(i) || ['gravel', 'reeds', 'willows'].includes(k)) return [0, 0]; const M = R._srcSh || (R._srcSh = new Map()), c = M.get(i); if (c) return c; const x = i % R.S + .5, y = ((i / R.S) | 0) + .5; let best = [0, 0], bn = 1e9;
   for (let q = 0; q < 33; q++) { const r = Math.ceil(q / 8) * .2, a = q * .785, u = Math.cos(a) * r, v = Math.sin(a) * r; let n = r * .1; for (let e = 0; e < 9; e++) n += wetSpot(x + u + (e % 3 - 1) * .3, y + v + (Math.floor(e / 3) - 1) * .3, .05); if (n < bn) { bn = n; best = [u, v]; } } M.set(i, best); return best; }
 function srcGround(g, i, x, y, cx, cy, z) {
-  const s = srcOf(R, i); if (!s || z < 9) return; const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;
+  if (R.sown && R.sown.length) { const w = sowIn(R, i); if (w) sowPatch(g, w, x, y, cx, cy, z); }
+  const s = srcOf(R, i); if (!s || z < 9) return; if (s.planted && srcGrowing(R, s)) { const [qx, qy] = tp(cx, cy, z, .5, .5), k = 1 - (R.day - s.planted) / srcGrowTime(s); softPatch(g, qx, qy, z * .6, z * .3, '112,82,52', .12 + .28 * k, x * 31 + y); } // worked earth, until the plants cover it
+  const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;
   const lie = (name, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { if (wallSpot(x + u + du, y + v + dv) || (s.k !== 'gravel' && byWater(i) && wetSpot(x + u + du, y + v + dv, .05))) continue; const [qx, qy] = P(u, v); stampVar(g, name, 3, sl + k * 7, qx, qy, z, sc); } }; // loose pieces scattered over the patch
   if (s.k === 'roost') return; // feathers: drawn with the things that stand up
   if (RESIM.ready) { const [px, py] = P(.5, .5); switch (s.k) {
@@ -52,9 +54,9 @@ function srcGround(g, i, x, y, cx, cy, z) {
 }
 // the spots that stand up from the ground, from the 3D models; false = this kind has none and is drawn below
 const K0 = s => SRC_KINDS[s.k], seasonFull = (K, q) => foodSeason(K, q) >= .6 || (q === 2 && foodSeason(K, 1) >= .6);
-function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
+function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter, grow }) { const big = grow < 1 ? .3 + .65 * grow : 1; // what was planted starts small
   const cx0 = R.band.camp % R.S, cy0 = (R.band.camp / R.S) | 0, near = Math.hypot(x - cx0, y - cy0) < 4, taken = (u, v) => near && (Math.hypot(x + u - cx0 - .5, y + v - cy0 - .5) < .7 || HEAP_AT.concat(heapOwn(R.band)).some(([a, c]) => Math.hypot(x + u - cx0 - a, y + v - cy0 - c) < .34)); // the hearth and the heaps keep their place free
-  const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const X = x + u + sh[0], Y = y + v + sh[1]; if (n > 1 && (taken(u + sh[0], v + sh[1]) || (!['reeds', 'willows'].includes(s.k) && byWater(y * R.S + x) && wetSpot(X, Y, .05)))) continue; const [qx, qy] = footAt(X, Y); stand(g, X + Y, g => stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc), qx, qy, z * .3, z * .7); } return true; };
+  const many = (name, vars, n, salt, sc, lo, hi) => { for (const [u, v, k] of srcPts(x, y, n, salt, lo, hi)) { const X = x + u + sh[0], Y = y + v + sh[1]; if (n > 1 && (taken(u + sh[0], v + sh[1]) || (!['reeds', 'willows'].includes(s.k) && byWater(y * R.S + x) && wetSpot(X, Y, .05)))) continue; const [qx, qy] = footAt(X, Y); stand(g, X + Y, g => stampVar(g, name, vars, x * 7 + y * 3 + k, qx, qy, z, sc * big), qx, qy, z * .3, z * .7); } return true; };
   const one = (name, u = .5, v = .5, sc = 1) => { const [px, py] = P(u, v); stand(g, x + y + u + v + sh[0] + sh[1], g => stampRes(g, name, px, py, z, sc), px, py, z * .6, z * 1.2); return true; };
   switch (s.k) {
     case 'roost': { for (const [u, v, k] of srcPts(x, y, 2 + Math.round(12 * f), 83, .1, .9)) { let X = x + u + sh[0], Y = y + v + sh[1], ok = false; for (let q = 0; q < 28 && !ok; q++) { const r = q ? .15 + q * .045 : 0, a = q * 2.4 + k, X1 = X + Math.cos(a) * r, Y1 = Y + Math.sin(a) * r; if (X1 > 0 && Y1 > 0 && X1 < R.S && Y1 < R.S && !wetSpot(X1, Y1, .04) && !wallSpot(X1, Y1) && R.type[Math.floor(Y1) * R.S + Math.floor(X1)] === 0) { X = X1; Y = Y1; ok = true; } } if (!ok) continue; // on the dry bank
@@ -69,18 +71,18 @@ function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
     case 'browncap': case 'palecap': return winter || many(s.k, 2, se === 2 ? 2 + Math.round(4 * f) : 1 + Math.round(f), 85, 1.25, .28, .72);
     case 'tubers': return many(winter ? 'tubersdry' : 'tubers', 2, 2 + Math.round(3 * f), 86, 1);
     case 'wheat': case 'millet': case 'rice': case 'sorghum': case 'quinoa': case 'maize': case 'sunflower': case 'lentil': case 'soybean': case 'beans': case 'cowpea': case 'squash': case 'potato':
-      return many(winter ? 'stalksdry' : s.k + (seasonFull(K0(s), se) ? 'ripe' : ''), 2, 2 + Math.round((s.gen ? 6 : 4) * f), 90, 1 + .06 * Math.min(6, s.gen || 0));
+      return many(winter ? 'stalksdry' : s.k + (grow >= 1 && seasonFull(K0(s), se) ? 'ripe' : ''), 2, 2 + Math.round((s.gen ? 6 : 4) * f), 90, 1 + .06 * Math.min(6, s.gen || 0));
     case 'taro': case 'banana': return many(s.k, 2, 1 + Math.round((s.k === 'taro' ? 3 : 1) * f), 90, 1, .25, .75);
     case 'greens': return winter || many(se === 0 ? 'greens' : 'greenslate', 2, 2 + Math.round(4 * f), 87, 1);
   } return false;
 }
 function drawSource(g, i, x, y, cx, cy, z) {
-  const s = srcOf(R, i); if (!s || z < 9) return; const K = SRC_KINDS[s.k], f = clamp(srcFull(R, s), 0, 1), se = seasonOf(R), d = R.day % 360, autumn = d > 200 && d < 270, winter = se === 3;
+  const s = srcOf(R, i); if (!s || z < 9) return; const K = SRC_KINDS[s.k], grow = srcGrowing(R, s) ? clamp((R.day - s.planted) / srcGrowTime(s), 0, 1) : 1, f = clamp(srcFull(R, s), 0, 1), se = seasonOf(R), d = R.day % 360, autumn = d > 200 && d < 270, winter = se === 3;
   const [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, lw = Math.max(1, Z / 40); // drawn a bit larger than life so they read at the usual zoom
   const living = K.cat === 'plant' || K.cat === 'food', since = living ? srcSince(R, s) : 99, back = SRC_BACK[s.k], burnt = back && since < back * 1.6; if (since < .3 && !back) return; // fire took it, new shoots come within a season
-  if (RESIM.ready && drawSourceBaked(g, s, x, y, P, z, f, [du, dv], { se, d, winter })) return;
+  if (RESIM.ready && drawSourceBaked(g, s, x, y, P, z, grow < 1 ? .75 : f, [du, dv], { se, d, winter, grow })) return;
   { const [px, py] = P(.5, .5); stand(g, x + y + 1 + du + dv, g => {
-  g.lineWidth = lw; srcFire = burnt ? { a: since, back: back * 1.5 } : null;
+  g.lineWidth = lw; srcFire = burnt ? { a: since, back: back * 1.5 } : grow < 1 ? { young: grow } : null;
   switch (s.k) {
     case 'flintbed': break; // drawn with the ground (srcGround)
     case 'claybank': break; // drawn with the ground (srcGround)
@@ -115,6 +117,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
 // what the people call a spot, shown when the pointer rests on it
 function srcTipAt(e, t) {
   const el = $('srcTip'); if (!el) return; if (t >= 0 && R) { const q = heapAtScreen(...mapXY(e)); if (q) return q.c ? cacheTip(q) : heapTip(q); const cv = caveAtScreen(...mapXY(e)); if (cv >= 0 && !personAtScreen(...mapXY(e))) return caveTip(...mapXY(e), cv); const pt = pitAtScreen(...mapXY(e)); if (pt && !personAtScreen(...mapXY(e))) return pitTip(pt); } const s = t >= 0 && R && R.srcs ? srcOf(R, t) : null; if (t >= 0 && R && (ui.noFog || fog().explored[t])) { const T = treeAtScreen(...mapXY(e)); if (T && !personAtScreen(...mapXY(e)) && !(s && T.i !== t && T.st < 3)) return treeTip(e, T); }
+  { const w = t >= 0 && R && !s && sowIn(R, t); if (w) { el.innerHTML = `<b>Fresh earth</b><small>${esc(sowSay(R, w))}</small>`; el.style.borderColor = '#a9834f'; const r = map.getBoundingClientRect(); el.style.left = (e.clientX - r.left + 14) + 'px'; el.style.top = (e.clientY - r.top + 12) + 'px'; el.style.display = 'block'; return; } }
   if (!s || !(ui.noFog || fog().explored[t])) { el.style.display = 'none'; return; }
   const b = R.band, K = SRC_KINDS[s.k], known = srcKnown(b, s);
   el.innerHTML = `<b>${esc(srcLabel(R, b, s))}</b><small>${esc(srcState(R, s))}${known ? '' : ' · nobody knows what it is yet'}</small>`;
@@ -122,7 +125,7 @@ function srcTipAt(e, t) {
 }
 // the Land window: what this spot is and what can be taken from it
 function srcTileHtml(i) {
-  const s = srcOf(R, i), b = R.band; if (!s) return `<h3>What could be taken here</h3><p class="note">Nothing in particular. ${R.herbC[i] > .2 ? 'Grass and weeds, like everywhere.' : ''}</p>`;
+  const s = srcOf(R, i), b = R.band; if (!s && sowIn(R, i)) return sowHtml(i); if (!s) return `<h3>What could be taken here</h3><p class="note">Nothing in particular. ${R.herbC[i] > .2 ? 'Grass and weeds, like everywhere.' : ''}</p>`;
   const K = SRC_KINDS[s.k], known = srcKnown(b, s); let h = `<h3>${esc(srcLabel(R, b, s))}</h3><p class="note">${known ? esc(K.look[0].toUpperCase() + K.look.slice(1)) + '. ' : 'Nobody knows what it is yet. Someone has to bring a piece back and look at it with the others. '}${esc(srcState(R, s))[0].toUpperCase() + esc(srcState(R, s)).slice(1)}.</p>`;
   const items = [];
   if (K.food) { const names = { roots: 'roots', greens: 'greens', berries: 'berries', nuts: 'nuts', grain: 'grain', beans: 'beans', squash: 'squash' }, SE = ['spring', 'summer', 'autumn', 'winter']; for (const t in K.food) { const when = SE.filter((_, q) => K.food[t][q] > 0); if (known || K.known) items.push(`<li><b>${FOODS[t].name}</b> <small>${when.join(', ')}</small></li>`); } }

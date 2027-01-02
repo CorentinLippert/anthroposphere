@@ -11,6 +11,7 @@ function partDraw(g, p, s) { if (p.vs) return vsIcon(g, p, s); const P = tqShape
 function partIcon(p, s) { const cv = document.createElement('canvas'), dpr = devicePixelRatio || 1; cv.width = cv.height = s * dpr; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(dpr, dpr); partDraw(g, p, s); return cv; }
 function drawIcon(g, k, s) {
   const part = !R.band.designs[k] && (R.band.tqPcs || {})[k]; if (part) return partDraw(g, part, s);
+  if (k.startsWith('sd:')) return partDraw(g, tqFresh(k, true, () => .5), s);
   const own = vsOf(k); if (own) return vsIcon(g, own, s); // a pot or basket the player drew
   if (((R.band.designs[k] || {}).piece || {}).mat === 'net') return netIcon(g, s);
   if (madeIcon(g, k, s)) return; // what a method makes to cover with

@@ -412,7 +412,7 @@ function stepCache(now, budget) {
   try { withCam(J, () => { const z = J.cz; while (J.pos < J.list.length) { const i = J.list[J.pos++], x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (x + y !== J.row) { J.row = x + y; sceneFlush(J.q, J.row); } drawTileThings(J.g, i, x, y, cx, cy, z, now / 1000); if (J.maskG && J.soft && (byWater(i) || bogNear(i))) drawTileThings(J.maskG, i, x, y, cx, cy, z, now / 1000); if ((J.pos & 15) === 0 && performance.now() - t0 > budget) break; } if (J.pos >= J.list.length) sceneFlush(J.q, 1e9); }); } finally { SCN = null; }
   if (J.pos >= J.list.length) { if (ui.cache) { ui.spare = ui.cache.cv; ui.maskSpare = ui.cache.mask; WIND.spare = ui.cache.wind; } ui.cache = J; ui.job = null; }
 }
-const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R.seed].join('|');
+const cacheKey = () => [ui.overlay, R.crossN || 0, VHseed, R.band ? R.band.camp : 0, ui.staticV || 0, R._sowV || 0, R.seed].join('|');
 function drawIso(now) {
   if (!R) return;
   vertexHeights(); if (typeof villFollow === 'function') villFollow();
@@ -570,7 +570,6 @@ function clickTile(i) {
   if (ui.tool === 'move') { setTool('inspect'); ui.sel = i; askMove(i); }
   else if (ui.tool === 'dig') { if ((b.caps.dig || 0) < 15) toast('You have nothing that digs well enough (15+).'); else { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); } }
   else if (ui.tool === 'cross') { const m = planCrossing(R, b, i); toast(m || 'Your gatherers will build a crossing here.'); if (!m) setTool('inspect'); }
-  else if (ui.tool === 'plant') { const m = plantField(R, b, i); toast(m || 'Seeds planted.'); }
   ui.dirty = true; refreshPanels(true);
 }
 function setTool(t) { ui.tool = t; document.querySelectorAll('#tools [data-t]').forEach(x => x.classList.toggle('on', x.dataset.t === t)); setLegend(); ui.dirty = true; }
@@ -609,6 +608,7 @@ const FIND_NAME = { ochre: 'Red ochre', pyrite: 'Firestone (pyrite)', fungus: 'T
 function itemName(k) {
   if (k === 'made') return 'Things your people made';
   if (k.startsWith('f:')) { const f = k.slice(2), e = R.band.finds[f]; return e && e.known ? FIND_NAME[f] || FINDS[f].look : FINDS[f] ? FINDS[f].look + ' (untested)' : f; }
+  if (k.startsWith('sd:')) return sowName(k);
   if (k.startsWith('food:')) return FOODS[k.slice(5)] ? FOODS[k.slice(5)].name : k.slice(5);
   return RAW[k] ? RAW[k].name : R.band.designs[k] ? R.band.designs[k].name : MADE.cov[k] ? MADE.cov[k].name : (MADE.fit[k] || {}).of || ((R.band.tqPcs || {})[k] ? tqProdName(R.band.tqPcs[k]) : k);
 }
@@ -704,7 +704,7 @@ function refreshTile() {
     h += `<h3>Do something here</h3><div class="acts">`;
     if (i !== b.camp) h += `<button id="aMove">Move camp here</button>`;
     h += `<button id="aDig" ${(b.caps && b.caps.dig >= 15) ? '' : 'disabled'}>Dig a pit${(b.caps && b.caps.dig >= 15) ? '' : ' (needs digging 15+)'}</button>`;
-    h += `<button id="aPlant">Plant seed</button>`;
+    h += sowButtons(i);
     if (R.burn[i]) h += `<button id="aTake" class="primary">Carry fire home</button>`;
     h += `</div>`;
     if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. At the council, talk a stone or a branch over and suggest piling it up to build.</p>`;
@@ -722,7 +722,7 @@ function refreshTile() {
   on('pPlus', () => { ui.placeN = Math.min(99, (ui.placeN || 3) + 1); $('pN').textContent = ui.placeN; });
   on('aMove', () => askMove(i));
   on('aDig', () => { b.orders.push({ kind: 'dig', idx: i }); toast('Gatherers will dig here.'); });
-  on('aPlant', () => { toast(plantField(R, b, i) || 'Seeds planted.'); ui.dirty = true; refreshTile(); });
+  $('pTile').querySelectorAll('[data-sow]').forEach(x => x.onclick = () => sowOrder(i, x.dataset.sow));
   on('aFell', () => fellOrder(...ui.tree));
   on('aTake', () => { const d = dist(R, i, b.camp); if (d > 20) return toast('Too far to carry a burning brand home (20 tiles).'); if ((b.items.stick || 0) < 1) return toast('You need a stick to carry it.'); useItem(b, 'stick', 1); R.co2[airOf(R, i)] += RAW.stick.C; b.fire.lit = true; if (!b.known.fireFound) { b.known.fireFound = 1; msg(R, 'A burning branch carried home from the wildfire. Now it must never go out.', 'good'); } toast('Fire carried home. Keep it fed with wood.'); refreshTile(); });
 }

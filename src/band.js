@@ -520,16 +520,6 @@ function harvestField(R, i) {
   R.litC[i] += R.cropC[i] - got - seedC; R.litN[i] += R.cropN[i];
   b.stats.harvest = (b.stats.harvest || 0) + got;
 }
-function plantField(R, b, i) {
-  if (R.type[i] !== 0 || R.field[i]) return 'Pick open dry land.';
-  if ((b.caps.dig || 0) < 20) return 'Planting needs something that digs (20+).';
-  if ((b.items.seeds || 0) < 4) return 'You need 4 handfuls of seed.';
-  if (dist(R, i, b.camp) > 6) return 'Too far from camp: plant near where you are now, and come back to harvest in late summer.';
-  useItem(b, 'seeds', 4); R.somC[i] += RAW.seeds.C * 4; // the sown seed's carbon goes into the soil
-  R.field[i] = 1; R.reserve[i] = 0; R.herbC[i] *= .2; b.fields.push(i);
-  if (!b.known.planted) { b.known.planted = 1; msg(R, 'Seeds pressed into worked soil. If they grow, there will be grain to harvest in late summer.', 'good'); }
-  return '';
-}
 function itemC(b, k) { const base = RAW[k] ? RAW[k].C : b.designs[k] ? b.designs[k].props.C : 0; return base; }
 // --- predators and snakes: people out working are at risk; fire, caves, numbers and weapons protect them
 function dangerStep(R, b, caps, s) {
@@ -571,7 +561,7 @@ function dangerStep(R, b, caps, s) {
     if (first) msg(R, 'Snakes come out in the warm months. Medicine that dresses wounds (resin, bandages) makes bites less deadly.', 'info');
   }
 }
-if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, plantField, shelterAt, capLine, addItem, useItem };
+if (typeof module !== 'undefined') module.exports = { bandInit, bandStep, GATHER, gatherBlock, tileTags, moveCamp, placeOnTile, shelterAt, capLine, addItem, useItem };
 
 // share of this season's wild food left within a forager's walk of a tile (1 = untouched)
 function landLeft(R, c) { const sp = typeof foodSpots === 'function' ? foodSpots(R, c, 6) : null; if (sp) { const s = seasonOf(R); let a = 0, n = 0; for (const q of sp) if (foodSeason(SRC_KINDS[q.k], s)) { a += 1 - R.picked[q.idx]; n++; } return n ? a / n : 0; }

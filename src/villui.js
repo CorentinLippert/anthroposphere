@@ -65,7 +65,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
     if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
     if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
     { const x = t % R.S, y = (t / R.S) | 0, d = [y, R.S - 1 - x, R.S - 1 - y, x], s = d.indexOf(Math.min(...d)); if (d[s] < 4 && !b.trek) { const E = landExit(R, planet, s, t); if (!E.why) add('Walk on into the next land', () => askBeyond(s, t)); } }
-    if (R.type[t] === 0 && b.know.food.sow) for (const k of plantKinds(R, b)) add(PLANT_KINDS[k].go, () => { toast(transplant(R, b, t, k) || 'Planted. It needs a year to bear.'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; refreshPanels(true); }, plantWhy(R, b, t, k));
+    { const L = sowList(t), q = sowWho(); if (L.length) { head(q ? `${nameOf(R, q)} can plant here` : 'Plant here'); for (const C of L) add(C.w[0].toUpperCase() + C.w.slice(1), () => sowOrder(t, C.k), C.why, true); } } // sowui.js
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing', true); // the river is in the way: say what it takes
     trMenu(b, t, add);
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });
@@ -79,7 +79,7 @@ addEventListener('pointerdown', e => { if (!e.target.closest || !e.target.closes
 addEventListener('keydown', e => { if (e.key === 'Escape') ctxClose(); });
 function orderTo(p, o) { const b = villB(); if (!b) return; const why = giveOrder(R, b, p, o); if (why) return toast(why);
   const nm = nameOf(R, p), stub = (p.traits || []).includes('stubborn') ? ` ${nm} grumbles a little first.` : '';
-  toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'fell' ? `${nm} goes to the tree.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
+  toast((o.kind === 'go' ? `${nm} walks over there.` : o.kind === 'gather' ? `${nm} goes to fetch ${itemName(o.mat).toLowerCase()}.` : o.kind === 'scout' ? `${nm} sets off to scout the land.` : o.kind === 'fell' ? `${nm} goes to the tree.` : o.kind === 'plant' ? `${nm} goes to plant ${sowWord(o.k)}.` : o.kind === 'learn' ? `${nm} will work beside ${nameOf(R, b.people.find(q => q.id === o.master))} for three days.` : `${nm} rests by the fire.`) + stub);
   if (ui.speed === 0) toast(`${nm} will go once time runs again (press 1×).`);
   ui._vSig = null; renderVill(true); renderStrip(); refreshPanels(true); }
 function callBack(p) { const b = villB(), o = p.ord; if (!o) return; if (o.kind === 'fell' && o.load) { o.last = true; } else if ((o.kind === 'go' || o.kind === 'gather') && (o.st !== 'home' || !o.last)) { o.st = 'home'; o.last = true; } else if (o.kind === 'scout' && o.path) o.st = o.path.length; else if (o.kind === 'build') sbDrop(R, b, p); else if (o.kind === 'kiln') kilnDrop(R, b, p); else if (o.kind === 'work') { const P = wkById(b, o.work); if (P) wkPick(b, P, p, false); else endOrder(R, b, p); } else if (o.kind === 'visit') envoyCall(b, o.trip); else { const k = o.kind === 'haul' && o.k; endOrder(R, b, p); if (k && !heapCrew(b, k).length) heapStop(R, b, k); } ui._vSig = null; renderVill(true); }
@@ -96,7 +96,7 @@ function drawVillOverlay(g) { const L = selFolk(); for (const p of L) drawSelOf(
 function drawSelOf(g, p, one) {
   const b = villB(); if (!p || !p.v || !b) return;
   const [px, py, s] = screenOf(p), o = p.ord, z = cam.z;
-  if (o && (o.kind === 'go' || o.kind === 'gather' || o.kind === 'fell') && o.st !== 'home') { const [tx, ty] = o.kind === 'fell' ? footAt(...treeFoot(o.idx, o.s)) : iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
+  if (o && (o.kind === 'go' || o.kind === 'gather' || o.kind === 'fell' || o.kind === 'plant') && o.st !== 'home') { const [tx, ty] = o.kind === 'fell' ? footAt(...treeFoot(o.idx, o.s)) : iso(o.idx % R.S + .5, ((o.idx / R.S) | 0) + .5, o.idx);
     g.setLineDash([6, 6]); g.strokeStyle = 'rgba(243,217,164,.8)'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, py); g.quadraticCurveTo((px + tx) / 2, Math.min(py, ty) - z * .6, tx, ty); g.stroke(); g.setLineDash([]); outline(o.idx, '#f3d9a4'); }
   if (o && o.kind === 'learn') { const m = b.people.find(q => q.id === o.master); if (m && m.v) { const [mx, my] = screenOf(m); g.setLineDash([3, 5]); g.strokeStyle = 'rgba(243,217,164,.7)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(px, py - s * 2); g.lineTo(mx, my - s * 2); g.stroke(); g.setLineDash([]); } }
   if (!one) return; const nm = nameOf(R, p) + (ui.watch ? ' (watching)' : ''); g.font = `600 ${clamp(z / 7, 11, 15)}px Rubik, sans-serif`; const w = g.measureText(nm).width + 12, ly = py - s * 3.6 - 10;
