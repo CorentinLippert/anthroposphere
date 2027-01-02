@@ -9,7 +9,9 @@ const CRAFT = {
   pots: { name: 'Pottery', ic: 'clay', skills: ['shapePot'], made: p => p.mat === 'clay' && p.shape === 'pot', stuff: f => f === 'clay', show: ['clay'],
     needs: 'Clay.', simple: 'Until then: press a stone into soft clay. It becomes a simple pot.', opens: 'any shape of pot that you draw', who: 'Somebody who has made a simple pot' },
   weave: { name: "Weavers' workshop", ic: 'reed', skills: ['weave'], made: p => p.mat === 'mat' || p.mat === 'basket' || p.mat === 'net', stuff: f => vsStuff(f) === 'weave', show: ['reed', 'u:cover'],
-    needs: 'Reeds, grass or bark, and beside them something that was woven.', simple: 'Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.', opens: 'any shape of basket that you draw', who: 'Somebody who has woven a mat' } };
+    needs: 'Reeds, grass or bark, and beside them something that was woven.', simple: 'Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.', opens: 'any shape of basket that you draw', who: 'Somebody who has woven a mat' },
+  farm: { name: 'Farming house', ic: 'sd:wheat', skills: ['sow'], made: () => false, stuff: f => f === 'u:dig', show: ['u:dig', 'seeds', 'food'],
+    needs: 'Something to dig with, and beside it seed or food that can be planted.', simple: 'Until then: send somebody to plant one spot at a time.', opens: 'plots', word: 'From here on you can draw plots, and they open the ground and plant it by themselves.', who: 'Somebody who has found out how to plant' } };
 const CW = { master: .5, talk: .3, gap: 3 }; // how well somebody has to know a craft to look after its workshop; chance a day that struck stones give somebody an idea, and days between two ideas while stones are worked
 const cwCraftOf = gs => gs.k === 'knap' ? 'knap' : gs.k === 'shape' ? gs.m === 'clay' ? 'pots' : 'weave' : null; // what a drawn shape belongs to
 const cwMark = gs => gs.k === 'knap' ? JSON.stringify(gs.pts) : JSON.stringify([gs.m, gs.src, gs.fin || 0, gs.prof, gs.ink || []]); // the drawing itself, wherever it lies in the picture
@@ -34,4 +36,4 @@ function cwFirst(b, t, ps) { const gs = t.steps.flatMap(s => s.g || []).find(cwC
 // once a day: who looks after what, and word of a craft that has found its place
 function cwStep(R, b) { if (R.day % TICKS_PER_DAY !== 13 || b.trek) return; const seen = b.cwSeen = b.cwSeen || {};
   for (const c in CRAFT) { const S = cwState(b, c); if (!S.open) continue; const was = (S.s.cw || {})[c]; cwSet(b, S.s, c, S.who.id); if (was === S.who.id) continue; const n = nameOf(R, S.who); lifeLog(R, S.who, `Began to look after the ${CRAFT[c].name.toLowerCase()}.`);
-    msg(R, seen[c] ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}.` : `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. From here on they can make ${CRAFT[c].opens}.`, 'good'); seen[c] = seen[c] || R.day || 1; } }
+    msg(R, seen[c] ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}.` : CRAFT[c].word ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. ${CRAFT[c].word}` : `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. From here on they can make ${CRAFT[c].opens}.`, 'good'); seen[c] = seen[c] || R.day || 1; } }

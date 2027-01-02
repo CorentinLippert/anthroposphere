@@ -9,7 +9,7 @@ const THEMES = [
   { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A building with nothing in it is a house: people sleep there, dry and warm.', fit: null },
   { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Lay a fire inside a building and it is a fire house. Food kept beside that fire is smoked.', fit: 'fire', roles: ['fire', 'smoke'] },
   { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put dry grass inside and the building is a barn, food makes it a food store. What lies inside stays dry.', fit: 'grass', roles: ['barn', 'wood', 'larder', 'store', 'stone'] },
-  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['knap', 'make', 'pots', 'weave', 'hides', 'hunt'] },
+  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['knap', 'make', 'pots', 'weave', 'hides', 'hunt', 'farm'] },
   { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. Instruments, red ochre or bones, or healing plants kept inside give the evenings a place of their own.', fit: 'bone', roles: ['music', 'spirit', 'heal'] },
 ];
 const themeOfRole = r => (THEMES.find(t => (t.roles || []).includes(r)) || THEMES[0]).k, themeOf = fits => themeOfRole(planRole(fits));

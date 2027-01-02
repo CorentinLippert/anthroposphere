@@ -65,7 +65,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
     if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
     if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
     { const x = t % R.S, y = (t / R.S) | 0, d = [y, R.S - 1 - x, R.S - 1 - y, x], s = d.indexOf(Math.min(...d)); if (d[s] < 4 && !b.trek) { const E = landExit(R, planet, s, t); if (!E.why) add('Walk on into the next land', () => askBeyond(s, t)); } }
-    { const L = sowList(t), q = sowWho(); if (L.length) { head(q ? `${nameOf(R, q)} can plant here` : 'Plant here'); for (const C of L) add(C.w[0].toUpperCase() + C.w.slice(1), () => sowOrder(t, C.k), C.why, true); } } // sowui.js
+    { const L = sowList(t), q = sowWho(); if (L.length) { head(q ? `${nameOf(R, q)} can plant here` : 'Plant here'); for (const C of L) add(C.w[0].toUpperCase() + C.w.slice(1), () => sowOrder(t, C.k), C.why, true); } if (fmMay(R, b, t) && fmHouse(b).open) { const P = fmPlotAt(R, t); add(P ? 'Look at this plot' : 'Plan the plots', () => fmOpenWin(P && P.id)); } } // sowui.js
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing', true); // the river is in the way: say what it takes
     trMenu(b, t, add);
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });

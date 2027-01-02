@@ -23,7 +23,7 @@ function sowPatch(g, w, x, y, cx, cy, z) { if (z < 12) return; const P = (u, v) 
 const sowName = k => { const w = SOW[k.slice(3)] ? sowWord(k.slice(3)) : k; return w[0].toUpperCase() + w.slice(1); };
 const sowWho = () => { const s = selPerson(); return s && s.age >= 12 ? s : sowHand(R.band); };
 const sowList = i => R.type[i] === 0 && i !== R.band.camp && dist(R, i, R.band.camp) <= SOW_NEAR && !R.cave[i] && !srcOf(R, i) && !sowIn(R, i) && !R.field[i] ? sowChoices(R, R.band, i) : [];
-function sowOrder(i, k) { const b = R.band, p = sowWho(); if (!p) return toast('Nobody has their hands free.'); const S = sowChoices(R, b, i).find(c => c.k === k); if (!S || S.why) return toast(S ? `They cannot plant here: ${S.why}.` : 'Nobody knows how to plant that.'); const Q = sowSeed(R, b, k); orderTo(p, { kind: 'plant', idx: i, k, from: null, src: Q.store ? -1 : Q.s.idx }); }
+function sowOrder(i, k) { const b = R.band, p = sowWho(); if (!p) return toast('Nobody has their hands free.'); const S = sowChoices(R, b, i).find(c => c.k === k); if (!S || S.why) return toast(S ? `They cannot plant here: ${S.why}.` : 'Nobody knows how to plant that.'); const Q = sowSeed(R, b, k); orderTo(p, { kind: 'plant', idx: i, k, src: Q.store ? -1 : Q.s.idx }); }
 // for the Land window
 function sowButtons(i) { const L = sowList(i), q = L.length && sowWho(); return L.map(C => `<button data-sow="${C.k}" ${C.why || !q ? 'disabled' : ''}>${esc(`Plant ${C.w}`)}${C.why ? ` (${esc(C.why)})` : q ? ` (${esc(nameOf(R, q))})` : ''}</button>`).join(''); }
 function sowHtml(i) { const w = sowIn(R, i); return w ? `<h3>Fresh earth</h3><p class="note">${esc(sowSay(R, w))}</p>` : ''; }
@@ -33,7 +33,9 @@ function sowNotes(b) { const L = sowKnown(b); if (!L.length) return ''; return `
 // ---- somebody on their way to plant: first to where the seed is, then to the spot; digging, setting it, covering it, and home
 function stepPlanter(b, p, v, seat, goTo, sp, dt) { const o = p.ord, S = R.S, mid = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .4, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .4];
   const leave = text => { if (text) toast(text); endOrder(R, b, p, true); v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; };
-  if (o.st === 'start') { if (b.trek) return leave(''); o.st = 'seed'; }
+  if (o.st === 'start') { if (b.trek) return leave(''); o.st = o.open ? 'out' : 'seed'; }
+  if (o.st === 'out') { v.st = 'ord'; v.opose = 'walk'; const to = mid(o.idx); if (goTo(to[0], to[1], sp)) { o.st = 'open'; o.t = fmWork(b, p, o); } return; }
+  if (o.st === 'open') { v.st = 'work'; v.opose = 'dig'; if ((o.t -= dt) > 0) return; fmOpen(R, b, o.idx); ui.dirty = true; o.st = 'seed'; return; } // first the ground is opened (farm.js)
   if (o.st === 'seed') { v.st = 'ord'; v.opose = 'walk'; const to = o.src >= 0 ? mid(o.src) : seat; if (goTo(to[0], to[1], sp)) { o.st = 'take'; o.t = o.src >= 0 ? 4 : 1.5; } return; }
   if (o.st === 'take') { v.st = 'work'; v.opose = o.src >= 0 && SOW[o.k].form === 'root' ? 'dig' : 'kneel'; if ((o.t -= dt) > 0) return; const why = sowFetch(R, b, p, o); if (why) return leave(`They cannot plant here: ${why}.`); o.st = 'walk'; return; }
   if (o.st === 'walk') { v.st = 'oret'; v.opose = 'walk'; v.carry = 'gather'; p.fetch = SOW[o.k].form === 'twig' ? 'stick' : 'seeds'; const to = mid(o.idx); if (goTo(to[0], to[1], sp * .95)) { v.carry = null; o.st = 'dig'; o.t = o.all = sowWork(b, o.k, p); } return; }

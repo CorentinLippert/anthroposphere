@@ -171,5 +171,5 @@ function pitDigStep(R, b) {
 function keepLost(b) { if (b.skillMax) for (const w in KEEP_WAYS) if (keepKnows(b, w) && !((b.skillMax[w] || 0) >= SKILL_MIN)) { if (w === 'paint') delete b.know.misc.paint; else delete b.know.food[w]; if (w === 'sow') b.plants = {}; } }
 
 // one call from the band's day, after the food of the day is in
-function seasonStep(R, b) { if (R.day % TICKS_PER_DAY === 3) keepLost(b); cropStep(R); sowStep(R, b); placeStep(R, b); keepIdeaStep(R, b); signStep(R, b); idStep(R, b); tasteStep(R, b); pitDigStep(R, b); winterStep(R, b); roundTopicStep(R, b); planStep(R, b); }
+function seasonStep(R, b) { if (R.day % TICKS_PER_DAY === 3) keepLost(b); cropStep(R); sowStep(R, b); fmStep(R, b); placeStep(R, b); keepIdeaStep(R, b); signStep(R, b); idStep(R, b); tasteStep(R, b); pitDigStep(R, b); winterStep(R, b); roundTopicStep(R, b); planStep(R, b); }
 if (typeof module !== 'undefined') module.exports = { seasonStep, placeNear, cDecideRound, cDecideKeep };

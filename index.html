@@ -253,6 +253,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 @media(max-width:900px){.win#wCave{max-height:78%}}
 @media(max-width:900px){.win,.win.dock{left:4px!important;right:4px;width:auto!important;max-width:none;top:auto!important;bottom:4px;max-height:62%}.pgrid,#buildPane.on,#procPane.on{grid-template-columns:1fr}.tools{max-width:calc(100% - 20px)}.legend{display:none}}
 @media(max-width:900px){.roam{position:fixed;left:12px;right:12px;top:auto;bottom:76px;width:auto;z-index:30}.dusk.on~.roam.on{display:none}.dusk{position:fixed;top:auto;bottom:76px;left:12px;right:12px;transform:none;max-width:none;z-index:40}#hLife{white-space:normal}}
+.fmp{display:flex;align-items:stretch;gap:6px;border:1px solid var(--line);border-left:5px solid;border-radius:8px;margin:6px 0}.fmp.on{background:#22322a}.fmp button{background:none;border:0;min-height:46px;min-width:42px}.fmp .fmi{flex:1;display:flex;gap:8px;align-items:center;text-align:left}.fmp b,.fmp small,.fmt b,.fmt small{display:block}.fmk{display:flex;flex-wrap:wrap;gap:6px}.fmk button{display:flex;flex-direction:column;align-items:center;width:92px;min-height:66px}.fmt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}.fmt span{border:1px solid var(--line);border-radius:8px;padding:6px 8px 6px 50px;position:relative;opacity:.62}.fmt span.ok{opacity:1;border-color:#6f9a4a}.fmt canvas{position:absolute;left:5px;top:8px}
 #cw{z-index:43}.cwm b,.cwm small{display:block}#cw .cwbox{box-sizing:border-box;width:min(440px,100%);max-height:100%;overflow:auto;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:14px}.cwtop{display:flex;align-items:center;gap:10px}.cwtop h2{flex:1;margin:0;font-size:19px}.cwtop button{font-size:20px;min-width:46px;min-height:46px}.cwl{display:flex;align-items:center;gap:12px;padding:9px 0;border-top:1px solid #2a352e}.cwl>.cwi{flex:none;width:44px;height:44px;display:grid;place-items:center;background:#1d2620;border-radius:9px}.cwl>span:nth-child(2){flex:1}.cwl b{display:block}.cwl small{display:block;color:#b9b39f}.cwl>i{flex:none;font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:#33302a;color:#a9a48f}.cwl.ok>i{background:#2f5a34;color:#d8f5cf}.cwn{margin:10px 0;color:#cfc8b2}#cw .wide{width:100%;min-height:46px}#tqModes button.shut{position:relative}#tqModes button.shut>canvas:first-child{opacity:.38}#tqModes .cwlock{position:absolute;right:2px;bottom:2px}.cwm{display:flex;gap:10px;align-items:center;margin:6px 0}
 #vs,#gm,#kn{z-index:42}#vs .vsbox,#gm .vsbox,#kn .vsbox{box-sizing:border-box;width:min(960px,100%);max-height:100%;margin:auto;background:#141a16;border:1px solid #34433a;border-radius:14px;color:#efe6d0;padding:12px;display:flex;flex-direction:column;gap:10px;overflow:auto}.vstop,.vsset,.vsend{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.vstop{gap:18px}.vstop .spacer{flex:1}.vsset button{padding:3px;min-width:46px;min-height:46px;display:grid;place-items:center}.vsset button.on{border-color:#f2a43a;background:#3a2c14}#vsAmt output{display:flex;align-items:center;gap:4px;min-width:62px;justify-content:center;font-size:18px}#vsClose,#gmClose,#knClose{font-size:20px;min-width:46px;min-height:46px}
 .vsmain{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}.vsmain canvas{display:block}#vsLine,#vsTurn,#gmFlat,#gmTurn{width:100%;height:auto;aspect-ratio:1;border-radius:10px;touch-action:none;cursor:crosshair;max-height:62vh;object-fit:contain}.vsr{display:flex;flex-direction:column;gap:8px}.vsend{justify-content:space-between;flex-wrap:nowrap}#vsGood,#gmGood,#knGood{flex:1;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center}#vsGood .tqbar,#gmGood .tqbar,#knGood .tqbar{width:200px}.vsb{display:flex}.tqbar .vsb u{display:block;height:100%;background:#7a5a2c}.vswarn{display:flex;align-items:center;gap:4px;padding:2px 8px;border:1px solid #f2a43a;border-radius:8px;font-size:20px;color:#f2a43a;animation:tqpulse 1.6s infinite}#knFlat{display:block;width:min(100%,62vh);aspect-ratio:1;margin:0 auto;border-radius:10px;touch-action:none;cursor:crosshair}#knHand{justify-content:center}#knWho{display:flex;flex-direction:column;align-items:center;gap:4px}#knWho canvas{border-radius:50%}#knWho span{display:flex;gap:3px}#knWho i{width:7px;height:7px;border-radius:50%;background:#34433a}#knWho i.on{background:#f2a43a}#knOk{font-size:28px;min-width:72px;min-height:54px}#vsOk{font-size:28px;min-width:84px;min-height:54px}
@@ -440,6 +441,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
     <div class="win dock mid" id="wStores"><div class="wh"><b>Stores</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pStores"></div></div>
     <div class="win dock " id="wNotes"><div class="wh"><b>Notebook</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pNotes"></div></div>
     <div class="win dock alienwin" id="wLedger"><div class="wh"><b><i class="gi gi-ufo"></i> <span>Observatory · mission log of the watchers</span></b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pLedger"></div></div>
+    <div class="win" id="wFarm" style="left:10px;top:58px;width:430px"><div class="wh"><b>Farming house</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pFarm"></div></div>
     <div class="win" id="wTile" style="left:160px;top:70px"><div class="wh"><b>Land</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pTile"></div></div>
     <div class="win vwin" id="wVill" style="left:10px;top:56px"><div class="wh"><b>Villager</b><button class="wx" aria-label="Close">×</button></div><div class="pane" id="pVill"></div></div>
   </section>
@@ -558,7 +560,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '8bfc4778fa84';
+const BUILD = '6b92646b7030';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -8246,7 +8248,66 @@ const I18N = {"fr":{
 "plant squash seeds": "planter des graines de courge",
 "plant grass seeds": "planter des graines d'herbe",
 "{} goes to plant small roots.": "{} part planter de petites racines.",
-"{} put small roots into the ground here. {}": "{} a mis de petites racines en terre ici. {}"
+"{} put small roots into the ground here. {}": "{} a mis de petites racines en terre ici. {}",
+"A farming house at camp and somebody who knows how to plant: then they work here.": "Il faut une maison des cultures au camp et quelqu'un qui sait planter : alors on travaille ici.",
+"A hoe opens it.": "Une houe l'ouvre.",
+"A new plot for": "Une nouvelle parcelle pour",
+"A pickaxe opens it.": "Une pioche l'ouvre.",
+"A pointed stick makes a hole, but it does not open the ground. And over there are stones, and down there it is all clay. I do not think one tool can do it all.": "Un bâton pointu fait un trou, mais il n'ouvre pas la terre. Et là-bas il y a des pierres, et plus bas tout est argile. Je ne crois pas qu'un seul outil puisse tout faire.",
+"A pointed stick opens it.": "Un bâton pointu l'ouvre.",
+"A shovel opens it.": "Une pelle l'ouvre.",
+"An arm that opens the ground": "Un bras qui ouvre la terre",
+"Bone hoe": "Houe en os",
+"Bone shovel": "Pelle en os",
+"Pickaxe": "Pioche",
+"Hoe": "Houe",
+"Shovel": "Pelle",
+"Choose a plant to begin a plot.": "Choisissez une plante pour commencer une parcelle.",
+"Draw it on the land above.": "Tracez-la sur le terrain ci-dessus.",
+"Draw over the land to put it into the plot, or to take it out again.": "Tracez sur le terrain pour l'ajouter à la parcelle, ou pour l'en retirer.",
+"Everything is planted.": "Tout est planté.",
+"Farming house": "Maison des cultures",
+"farming house": "maison des cultures",
+"First somebody has to find out on the bench how to plant something.": "Quelqu'un doit d'abord découvrir à l'atelier comment planter quelque chose.",
+"From here on you can draw plots, and they open the ground and plant it by themselves.": "Vous pouvez maintenant tracer des parcelles : ils ouvrent la terre et la plantent d'eux-mêmes.",
+"Give up this plot": "Abandonner cette parcelle",
+"How many people work here": "Combien de personnes travaillent ici",
+"I planted on my knees, and the grass fought me for every handful of earth. Its roots hold on to each other.": "J'ai planté à genoux, et l'herbe m'a disputé chaque poignée de terre. Ses racines se tiennent les unes aux autres.",
+"I want to stand up and let a long handle do it. A broad bone laid across the wood would pull the grass off. The same bone in line with it would lift, and something with a point laid across would break stones loose.": "Je veux rester debout et laisser faire un long manche. Un os large posé en travers du bois arracherait l'herbe. Le même os dans l'alignement soulèverait la terre, et une pointe posée en travers détacherait les pierres.",
+"Look at this plot": "Voir cette parcelle",
+"My knees would thank you.": "Mes genoux te remercieraient.",
+"Next time somebody is free, they go on here.": "Dès que quelqu'un est libre, le travail continue ici.",
+"Plan the plots": "Dessiner les parcelles",
+"Somebody who has found out how to plant": "Quelqu'un qui a découvert comment planter",
+"Something to dig with lies beside seed, so it is a farming house. Somebody who knows how to plant can look after it, and plots can be drawn from here.": "De quoi creuser se trouve à côté de graines : c'est donc une maison des cultures. Quelqu'un qui sait planter peut s'en occuper, et on dessine les parcelles d'ici.",
+"Something to dig with, and beside it seed or food that can be planted.": "De quoi creuser, et à côté des graines ou de la nourriture à planter.",
+"The ground here is open.": "Ici, la terre est ouverte.",
+"The ground was here before us. Leave it closed.": "La terre était là avant nous. Laissez-la fermée.",
+"The ground: {}. {}": "La terre : {}. {}",
+"They wait: {}.": "Ils attendent : {}.",
+"Tools that open the ground": "Des outils qui ouvrent la terre",
+"Until then: send somebody to plant one spot at a time.": "En attendant : envoyez quelqu'un planter un endroit à la fois.",
+"What opens the ground": "Ce qui ouvre la terre",
+"Work on a tool at the bench": "Travailler un outil à l'atelier",
+"a hoe": "une houe",
+"a pickaxe": "une pioche",
+"a pointed stick": "un bâton pointu",
+"a shovel": "une pelle",
+"grass, its roots hold together": "de l'herbe, aux racines serrées",
+"heavy clay": "argile lourde",
+"loose earth": "terre meuble",
+"stony ground": "sol pierreux",
+"it takes {}: {}": "il faut {} ({})",
+"looks after the plots": "s'occupe des parcelles",
+"nobody has made one": "pas encore inventé",
+"they have one": "sous la main",
+"something else grows or lies here": "autre chose pousse ou se trouve ici",
+"{} growing": "{} en croissance",
+"{} in the earth": "{} en terre",
+"{} still to plant": "{} à planter",
+"{} is at work here": "{} travaille ici",
+"{} now looks after the {}. {}": "{} s'occupe maintenant de la {}. {}",
+"{} tied a head to a long handle, and the ground opened in one pull. What used to take a morning on the knees is done standing up.": "{} a attaché une tête à un long manche, et la terre s'est ouverte d'un seul coup. Ce qui prenait une matinée à genoux se fait maintenant debout."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15933,7 +15994,66 @@ const I18N = {"fr":{
 "plant beans": "bonen planten",
 "plant cowpeas": "kousenband planten",
 "plant squash seeds": "pompoenpitten planten",
-"plant grass seeds": "graszaden planten"
+"plant grass seeds": "graszaden planten",
+"A farming house at camp and somebody who knows how to plant: then they work here.": "Er is een boerderijhut in het kamp nodig en iemand die kan planten: dan wordt hier gewerkt.",
+"A hoe opens it.": "Een hak maakt die open.",
+"A new plot for": "Een nieuw veldje voor",
+"A pickaxe opens it.": "Een pikhouweel maakt die open.",
+"A pointed stick makes a hole, but it does not open the ground. And over there are stones, and down there it is all clay. I do not think one tool can do it all.": "Een puntige stok maakt een gat, maar opent de grond niet. En daar liggen stenen, en beneden is het allemaal klei. Ik denk niet dat één werktuig alles kan.",
+"A pointed stick opens it.": "Een puntige stok maakt die open.",
+"A shovel opens it.": "Een schop maakt die open.",
+"An arm that opens the ground": "Een arm die de grond opent",
+"Bone hoe": "Benen hak",
+"Bone shovel": "Benen schop",
+"Pickaxe": "Pikhouweel",
+"Hoe": "Hak",
+"Shovel": "Schop",
+"Choose a plant to begin a plot.": "Kies een plant om een veldje te beginnen.",
+"Draw it on the land above.": "Teken het op het land hierboven.",
+"Draw over the land to put it into the plot, or to take it out again.": "Teken over het land om het bij het veldje te doen, of om het er weer uit te halen.",
+"Everything is planted.": "Alles is geplant.",
+"Farming house": "Boerderijhut",
+"farming house": "boerderijhut",
+"First somebody has to find out on the bench how to plant something.": "Eerst moet iemand op de werkbank ontdekken hoe je iets plant.",
+"From here on you can draw plots, and they open the ground and plant it by themselves.": "Vanaf nu kun je veldjes tekenen, en zij openen en beplanten de grond vanzelf.",
+"Give up this plot": "Dit veldje opgeven",
+"How many people work here": "Hoeveel mensen hier werken",
+"I planted on my knees, and the grass fought me for every handful of earth. Its roots hold on to each other.": "Ik plantte op mijn knieën, en het gras vocht om elke hand aarde. De wortels houden elkaar vast.",
+"I want to stand up and let a long handle do it. A broad bone laid across the wood would pull the grass off. The same bone in line with it would lift, and something with a point laid across would break stones loose.": "Ik wil rechtop staan en een lange steel het werk laten doen. Een breed bot dwars op het hout trekt het gras eraf. Hetzelfde bot in het verlengde zou tillen, en iets met een punt dwars erop zou stenen losbreken.",
+"Look at this plot": "Dit veldje bekijken",
+"My knees would thank you.": "Mijn knieën zouden je dankbaar zijn.",
+"Next time somebody is free, they go on here.": "Zodra iemand vrij is, gaat het werk hier verder.",
+"Plan the plots": "De veldjes tekenen",
+"Somebody who has found out how to plant": "Iemand die heeft ontdekt hoe je plant",
+"Something to dig with lies beside seed, so it is a farming house. Somebody who knows how to plant can look after it, and plots can be drawn from here.": "Er ligt iets om mee te graven naast zaad, dus dit is een boerderijhut. Iemand die kan planten kan ervoor zorgen, en van hieruit teken je de veldjes.",
+"Something to dig with, and beside it seed or food that can be planted.": "Iets om mee te graven, en ernaast zaad of eten dat geplant kan worden.",
+"The ground here is open.": "De grond is hier open.",
+"The ground was here before us. Leave it closed.": "De grond was hier vóór ons. Laat hem dicht.",
+"The ground: {}. {}": "De grond: {}. {}",
+"They wait: {}.": "Ze wachten: {}.",
+"Tools that open the ground": "Werktuigen die de grond openen",
+"Until then: send somebody to plant one spot at a time.": "Tot dan: stuur iemand om één plek tegelijk te beplanten.",
+"What opens the ground": "Wat de grond opent",
+"Work on a tool at the bench": "Aan een werktuig werken op de werkbank",
+"a hoe": "een hak",
+"a pickaxe": "een pikhouweel",
+"a pointed stick": "een puntige stok",
+"a shovel": "een schop",
+"grass, its roots hold together": "gras, met wortels die elkaar vasthouden",
+"heavy clay": "zware klei",
+"loose earth": "losse aarde",
+"stony ground": "stenige grond",
+"it takes {}: {}": "er is {} nodig ({})",
+"looks after the plots": "zorgt voor de veldjes",
+"nobody has made one": "niemand heeft er een gemaakt",
+"they have one": "ze hebben er een",
+"something else grows or lies here": "hier groeit of ligt iets anders",
+"{} growing": "{} in de groei",
+"{} in the earth": "{} in de aarde",
+"{} still to plant": "{} nog te planten",
+"{} is at work here": "{} is hier aan het werk",
+"{} now looks after the {}. {}": "{} zorgt nu voor de {}. {}",
+"{} tied a head to a long handle, and the ground opened in one pull. What used to take a morning on the knees is done standing up.": "{} bond een kop aan een lange steel, en de grond ging in één haal open. Wat een ochtend op de knieën kostte, gaat nu staand."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -20450,6 +20570,7 @@ const INSIGHTS = [
   { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
   { k: 'needle', t: 'op', s: '{n} ground a splinter of bone to a point and made an eye in its blunt end. The thread follows the point through the hide, and the seam closes tight.' },
   { k: 'haft', t: 'op', s: '{n} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.' },
+  { k: 'till', t: 'op', s: '{n} tied a head to a long handle, and the ground opened in one pull. What used to take a morning on the knees is done standing up.' },
   { k: 'drag', t: 'op', s: '{n} tied two long poles together and pulled them along by one end. What lay on them came along, without anybody carrying it.' },
   { k: 'fletch', t: 'op', s: '{n} tied feathers to the tail of an arrow. It no longer swims through the air: it flies straight, and it hits where they look.' },
   { k: 'fishtrap', t: 'op', s: '{n} set one basket into the mouth of another and tied them. Whatever swims in finds no way out again: it can lie in the river and wait, while they do other things.' },
@@ -23372,7 +23493,7 @@ function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 ||
         const stemC = feathers.length && things.find(C => C.p === tqStemOf({ parts: things.map(q => q.p) })), dk = stemC && !sheetB(binder) && deck(stemC.p, stemC); if (dk) parts[things.indexOf(stemC)].fl = dk.fl;
         const all = things.concat([binder], pitch ? [pitch] : [], dk ? feathers : []); for (const C of all) goneB(C, f);
         born1({ src: 'tool', mat: 'tool', parts, bind, glue: pitch ? 2 : glue > 0 ? 1 : 0, binder: bm.mat, refs: [].concat(...all.map(C => tqRefs(C.p))), mass: things.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, cx, cy, 0, f + 2);
-        r.res = 'tied'; sign('lash'); if (tqAxed({ mat: 'tool', parts }) && !tqAimed({ mat: 'tool', parts })) sign('haft'); { const T = { mat: 'tool', parts, bind, mass: .1 }; if (dk && tqFletch(T) && tqShot(T)) sign('fletch'); } r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
+        r.res = 'tied'; sign('lash'); if (tqAxed({ mat: 'tool', parts }) && !tqAimed({ mat: 'tool', parts })) sign('haft'); { const T = { mat: 'tool', parts, bind, mass: .1 }; if (fmKind(T)) sign('till'); if (dk && tqFletch(T) && tqShot(T)) sign('fletch'); } r.ev.push({ f: f + 2, k: 'made', x: cx, y: cy }); continue; }
       if (gst.k === 'sew') { // a thread drawn back and forth over the edge where sheets meet makes one bigger sheet of them; something sharp makes the holes
         const binder = live().filter(C => { const M = TQ_MAT[C.p.mat] || {}; return M.fibre && M.soft && !M.sheet; }).map(C => [C, tqInside(pts[0], polyOf(C)) ? 0 : Math.hypot(C.x - pts[0][0], C.y - pts[0][1])]).sort((x, y) => x[1] - y[1]).filter(x => x[1] < 40 || hitsStroke(polyOf(x[0]), pts)).map(x => x[0])[0];
         const bored = live().filter(C => C.p.mat === 'bone' && C.p.shape !== 'splinter' && C.p.holes > 0 && hitsStroke(polyOf(C), pts)); if (binder && bored.length && !live().some(C => (TQ_MAT[C.p.mat] || {}).sheet && hitsStroke(polyOf(C), pts))) { string(binder, bored, f); continue; } // threaded one by one
@@ -23501,7 +23622,8 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
         out.pierce = Math.max(out.pierce || 0, Math.round(95 * light * (h.mat === 'bone' ? tqTip(h) : h.edge || 0) * (h.shape === 'flake' || h.shape === 'splinter' ? 1 : ahead ? 1.05 : .4) * (F ? (.55 + .55 * F.pt) * (1 + .12 * F.barb + .08 * F.foot) : 1) * handle * bind * end)); /* hooks keep a fish or a deer from slipping off */
         out.pound = Math.max(out.pound || 0, Math.round(100 * clamp(h.mass / .6, 0, 1) * (h.shape === 'whole' ? 1 : .6) * handle * bind * (.4 + .6 * end) * (ahead ? .3 : 1))); }
       if (out.pierce > 20) out.throw = Math.round(55 * handle * bind); if (shot) out.shot = shot; }
-    else if (p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).length >= 2) out.build = Math.round(60 * bind); }
+    else if (p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood).length >= 2) out.build = Math.round(60 * bind);
+    if (fmKind(p)) { const firm = .45 + .55 * bind; out.dig = Math.round(95 * firm); delete out.build; for (const c of ['pound', 'pierce', 'chop', 'throw']) if (out[c]) out[c] = Math.round(Math.min(out[c], out.dig * .5)); } } // made for the ground (farm.js)
   return out; }
 const tqTight = p => (p.tar || 0) >= .5; // enough tar on it to keep water out
 function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 'fat') return 'Bone fat'; if (tqTight(p)) return p.mat === 'hide' ? 'Tarred hide' : p.mat === 'mat' ? 'Tarred mat' : 'Tarred basket'; if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
@@ -23511,7 +23633,7 @@ function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool' && p.parts && knOf(p)) { const K = knKind(knOf(p).knf); if (K === 'barb' && tqShot(p)) return 'Barbed arrow' + (tqFletch(p) ? ' with feathers' : ''); if (K === 'barb' && tqGood(p).pierce >= 12) return 'Harpoon'; if (K === 'saw' && !tqShot(p) && !tqAimed(p)) return 'Toothed knife'; }
   if (p.mat === 'tool' && tqShot(p)) return (p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow') + (tqFletch(p) ? ' with feathers' : ''); if (p.mat === 'reed' && p.fl) return 'Feathered shaft'; if ((TQ_MAT[p.mat] || {}).wood && p.fl) return tqShot(p) ? 'Feathered arrow' : 'Feathered staff';
-  if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; if (tqAimed(p)) return 'Tipped spear'; if (tqAxed(p) && g.chop >= 15) return 'Hafted axe'; if (top && top[0] === 'pound' && (p.parts || []).some(q => q.set)) return 'Stone maul'; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
+  if (p.mat === 'tool') { const g = tqGood(p), top = Object.entries(g).sort((x, y) => y[1] - x[1])[0]; const K = fmKind(p); if (K) return { hoe: 'Bone hoe', spade: 'Bone shovel', pick: 'Pickaxe' }[K]; if (tqAimed(p)) return 'Tipped spear'; if (tqAxed(p) && g.chop >= 15) return 'Hafted axe'; if (top && top[0] === 'pound' && (p.parts || []).some(q => q.set)) return 'Stone maul'; return { chop: 'Hafted axe', pierce: 'Tipped spear', pound: 'Hafted hammer', build: 'Tied frame', throw: 'Tipped spear' }[top && top[1] > 0 ? top[0] : ''] || 'Tied bundle'; }
   if ((p.mat === 'stick' || p.mat === 'pole') && p.hardened >= .3 && p.point >= .3) return p.mat === 'pole' ? 'Fire-hardened spear' : 'Fire-hardened point';
   if (p.knf) return knName(p); if (p.shape === 'flake') return p.thin > .7 ? `Thin ${S.toLowerCase()} flake` : `${S} flake`; if (tqAxe(p)) return 'Hand axe'; if (p.shape === 'core') return p.mat === 'cobble' ? 'Cobble chopper' : 'Flint core';
   if (p.shape === 'half' || p.shape === 'chunk') return `Sharp ${S.toLowerCase()} chunk`; if (p.shape === 'pointed') return p.mat === 'pole' ? 'Pointed pole' : 'Pointed stick'; if (p.hardened >= .3) return 'Hardened stick'; return S; }
@@ -23519,7 +23641,7 @@ const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
 const tqLabelOf = p => 'make ' + tqProdName(p).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?( with feathers)?$/, 's$1').replace(/ss$/, 'sses').replace(/torchs$/, 'torches').replace(/knifes$/, 'knives');
 function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? tqLabelOf(ideal.prods[ideal.prods.length - 1]) : 'a method'; }
-const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : p.kind === 'plumes' ? 'pl' + p.n : (q => q && q.fl ? 'fl' + q.fl.n + (tqFletch(p) ? 'w' : '') : '')(tqStemOf(p))) + (q => q ? 'k' + q.kd + { saw: 'a', barb: 'b', point: 'p', shape: 'h' }[knKind(q.knf)] : '')(knOf(p)) + (tqAimed(p) ? 's' : '') + (p.lit ? 'l' : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
+const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : p.kind === 'plumes' ? 'pl' + p.n : (q => q && q.fl ? 'fl' + q.fl.n + (tqFletch(p) ? 'w' : '') : '')(tqStemOf(p))) + (q => q ? 'k' + q.kd + { saw: 'a', barb: 'b', point: 'p', shape: 'h' }[knKind(q.knf)] : '')(knOf(p)) + (tqAimed(p) ? 's' : '') + (p.parts && fmKind(p) ? fmKind(p)[0] + 'g' : '') + (p.lit ? 'l' : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
 function tqApply(R, b, t, out, who) {
@@ -23573,7 +23695,7 @@ function tqTry(R, b, t, pid) {
 // ---------------------------------------------------------------- one invention, one method
 // Whoever strikes a flake on the way to a needle has found two things. Each becomes a method of its own, with its own talk at the council.
 const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
-const tqSort = p => p.kind && p.kind + (p.lit ? ':lit' : '') || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : ''); // what sort of thing came out of a real try, however well it went
+const tqSort = p => p.kind && p.kind + (p.lit ? ':lit' : '') || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : '') + (p.parts && fmKind(p) ? ':' + fmKind(p) : ''); // what sort of thing came out of a real try, however well it went
 const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
 const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe, oldWater: tqAccepted(t) && t.oldWater, oldMat: tqAccepted(t) && t.oldMat }, { ideal: true });
 // all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
@@ -23982,6 +24104,8 @@ const SIGN_WAYS = {
     pitch: 'A good blow on a bone gives a long thin splinter. One of those could slip through a hide and pull a thread after it, and then the hide would stay closed round us.', gap: 'But the thread does not hold on to it. The splinter needs more work, and I do not know what kind.', how: 'Break a bone, and you get a long thin splinter. I want it to pull a thread behind it, so it needs a small hole in the thick end. Only the point of a very sharp stone can bite into bone.' },
   haft: { name: 'A stone with a longer arm', by: ['craft', 'gather'], fan: 'My hands still sting from the last tree.', ready: b => sgSeen(b, 'flint') && sgSeen(b, 'stick', 'pole') && (!!hasCord(b) || sgSeen(b, 'sinew')) && !Object.values(b.designs || {}).some(d => tqAxed(d.piece) && !tqAimed(d.piece)), doubt: ['The stone will fly off and hit someone.'],
     pitch: 'With a sharp stone in my fist I can cut a twig, but a tree only laughs at me. My arm is too short for a real blow.', gap: 'And one flake is too light to bite into wood. It should be the big stone that is sharp, and I do not know how to get it that way, or how to swing it.', how: 'I always keep the flakes and throw the stone away. But when I turn it and strike all round, the stone itself gets an edge. Then it only needs a longer arm than mine, and something that holds the two together. Laid across the wood it would chop, and pointing ahead it would stab.' },
+  till: { name: 'An arm that opens the ground', by: ['gather', 'craft'], fan: 'My knees would thank you.', ready: (b, R) => knows(b, 'sow') && (b.planted || 0) > 0 && sgSeen(b, 'bone') && sgSeen(b, 'stick', 'pole') && (!!hasCord(b) || sgSeen(b, 'sinew')), doubt: ['The ground was here before us. Leave it closed.'],
+    pitch: 'I planted on my knees, and the grass fought me for every handful of earth. Its roots hold on to each other.', gap: 'A pointed stick makes a hole, but it does not open the ground. And over there are stones, and down there it is all clay. I do not think one tool can do it all.', how: 'I want to stand up and let a long handle do it. A broad bone laid across the wood would pull the grass off. The same bone in line with it would lift, and something with a point laid across would break stones loose.' },
   fletch: { name: 'What the birds know about flying', by: ['hunt', 'nature'], fan: 'I have watched them all my life, and never asked how they do it.', ready: b => sgSeen(b, 'feather') && Object.values(b.designs || {}).some(d => d.piece && tqShot(d.piece)), doubt: ['An arrow is not a bird.'],
     pitch: 'My arrow leaves the bow well, and then its tail begins to swing, and it lands beside the deer. A bird never does that.', gap: 'I threw a feather, and it always turned the same way round, quill first. I do not know how to give that to an arrow.', how: 'I want the tail of the arrow to follow its point. Something light should hold it on the air there. The birds leave us enough of it by the water.' },
   plumes: { name: 'To look like more than we are', by: ['spirit', 'story'], fan: 'From behind the grass they will think you are a crane.', ready: b => sgSeen(b, 'feather') && !!hasCord(b), doubt: ['The wind will take it before evening.'],
@@ -24028,7 +24152,7 @@ function signStep(R, b) {
 // about the first fire (FIRE_IDEAS here, kept in b.fireIdeas), which follow from how far the tries really got (idTry reads the scene).
 // Listening costs no topic and nobody has to agree: nothing is known before somebody has done it. Randomness uses hash2, never R.rnd.
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
-const ID_ICON = { sow: 'sd:hazel', bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', drag: 'pole', fletch: 'feather', plumes: 'feather', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', torch: 'stick', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
+const ID_ICON = { sow: 'sd:hazel', till: 'bone', bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', drag: 'pole', fletch: 'feather', plumes: 'feather', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', torch: 'stick', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
 // the first fire. on: when it is open; done: what settles it; say, gap: how far they got, and what is missing; more: what others add later on
 const FIRE_IDEAS = {
   dust: { name: 'Hot dust from two sticks', icon: 'smoke', by: ['craft', 'wood'], on: s => s.smoke, done: s => s.ember, saw: ['handDrill', 'plough'],
@@ -25321,16 +25445,16 @@ function thingKind(f) {
 const ROLES = {
   house: { name: 'House', disc: {} }, barn: { name: 'Barn', disc: { gather: .3 } }, wood: { name: 'Wood store', disc: { gather: .2, fire: .2 } }, larder: { name: 'Food store', disc: { gather: .3 } }, smoke: { name: 'Smokehouse', disc: { fire: .25, gather: .2 } },
   store: { name: 'Store house', disc: { gather: .25 } }, fire: { name: 'Fire house', disc: { fire: .35 } }, stone: { name: 'Stone store', disc: { craft: .15 } }, knap: { name: "Stone knapper's workshop", disc: { craft: .4 } }, make: { name: "Makers' workshop", disc: { craft: .4 } }, weave: { name: "Weavers' workshop", disc: { craft: .35 } }, pots: { name: 'Pottery', disc: { craft: .35, fire: .1 } },
-  hides: { name: 'Hide house', disc: { craft: .3 } }, hunt: { name: "Hunters' lodge", disc: { hunt: .4 } }, music: { name: 'Song house', disc: { music: .4, story: .2 } }, spirit: { name: 'Spirit house', disc: { spirit: .4 } }, heal: { name: "Healers' house", disc: { heal: .4 } } };
+  farm: { name: 'Farming house', disc: { gather: .35 } }, hides: { name: 'Hide house', disc: { craft: .3 } }, hunt: { name: "Hunters' lodge", disc: { hunt: .4 } }, music: { name: 'Song house', disc: { music: .4, story: .2 } }, spirit: { name: 'Spirit house', disc: { spirit: .4 } }, heal: { name: "Healers' house", disc: { heal: .4 } } };
 const beside = (a, c, d) => Math.hypot(a.x - c.x, a.y - c.y) <= (d || FIT_BY);
 // how strongly the things in it make it each of these. much(x) says how full a spot is, 0 .. 1
 const STRUCK = ['u:cut', 'u:scrape', 'u:chop', 'u:pound', 'u:hammer']; // what stones are struck for
 function rolesOf(fits, much, woven) {
-  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k), rock = t => t.k === 'stone' && (RAW[t.x.f] || {}).cls === 'stone', knap = L.some(rock) && L.some(t => STRUCK.includes(t.x.f));
+  const out = {}, add = (r, v) => { if (v > 0) out[r] = (out[r] || 0) + v; }, fires = (fits || []).filter(x => fitIs(x, 'hearth')), L = (fits || []).filter(x => !fitOf(x.f)).map(x => ({ x, k: thingKind(x.f), v: much(x) })).filter(t => t.v > 0), has = k => L.some(t => t.k === k), rock = t => t.k === 'stone' && (RAW[t.x.f] || {}).cls === 'stone', farm = L.some(t => t.x.f === 'u:dig') && has('food'), knap = L.some(rock) && L.some(t => STRUCK.includes(t.x.f));
   for (const { x, k, v } of L) { const hot = fires.some(q => beside(q, x));
-    if (k === 'plant') add('barn', v); else if (k === 'wood') add(has('plant') ? 'barn' : 'wood', v * .8); else if (k === 'food') { add('larder', v); if (hot) add('smoke', v * 1.3); }
+    if (k === 'plant') add('barn', v); else if (k === 'wood') add(has('plant') ? 'barn' : 'wood', v * .8); else if (k === 'food') { add(farm ? 'farm' : 'larder', v); if (hot) add('smoke', v * 1.3); }
     else if (k === 'stone') { if (!(x.f === 'pebble' && hot)) add(knap && rock({ x, k }) ? 'knap' : has('tool') ? 'make' : 'stone', v * .8); } // stones beside a fire are its hearth
-    else if (k === 'tool') add(knap && STRUCK.includes(x.f) ? 'knap' : 'make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
+    else if (x.f === 'u:dig' && farm) add('farm', v * 1.3); else if (k === 'tool') add(knap && STRUCK.includes(x.f) ? 'knap' : 'make', v * 1.2); else if (k === 'clay') add('pots', v * (fires.length ? 1.4 : .9)); else if (k === 'weapon') add('hunt', v * 1.2); else if (k === 'hide') add('hides', v); else if (k === 'bone') add(has('hide') ? 'hides' : 'spirit', v * .7);
     else if (k === 'rite') add('spirit', v * 1.3); else if (k === 'heal') add('heal', v); else if (k === 'music') add('music', v * 1.4); else if (k === 'jar') add('store', v * .7); }
   const reeds = L.filter(t => t.k === 'plant' && vsStuff(t.x.f) === 'weave').map(t => t.v), mats = L.filter(t => t.x.f === 'u:net' || ['u:cover', 'u:contain'].includes(t.x.f) && (!woven || woven(t.x))).map(t => t.v); if (reeds.length && mats.length) add('weave', .9 * Math.max(...reeds) + 1.1 * Math.max(...mats)); // strands beside something woven
   if (fires.length) add('fire', .75 + .1 * (fires.length - 1)); return out; }
@@ -25380,7 +25504,9 @@ const CRAFT = {
   pots: { name: 'Pottery', ic: 'clay', skills: ['shapePot'], made: p => p.mat === 'clay' && p.shape === 'pot', stuff: f => f === 'clay', show: ['clay'],
     needs: 'Clay.', simple: 'Until then: press a stone into soft clay. It becomes a simple pot.', opens: 'any shape of pot that you draw', who: 'Somebody who has made a simple pot' },
   weave: { name: "Weavers' workshop", ic: 'reed', skills: ['weave'], made: p => p.mat === 'mat' || p.mat === 'basket' || p.mat === 'net', stuff: f => vsStuff(f) === 'weave', show: ['reed', 'u:cover'],
-    needs: 'Reeds, grass or bark, and beside them something that was woven.', simple: 'Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.', opens: 'any shape of basket that you draw', who: 'Somebody who has woven a mat' } };
+    needs: 'Reeds, grass or bark, and beside them something that was woven.', simple: 'Until then: lay one mat on another and stitch or tie them together. It becomes a simple basket.', opens: 'any shape of basket that you draw', who: 'Somebody who has woven a mat' },
+  farm: { name: 'Farming house', ic: 'sd:wheat', skills: ['sow'], made: () => false, stuff: f => f === 'u:dig', show: ['u:dig', 'seeds', 'food'],
+    needs: 'Something to dig with, and beside it seed or food that can be planted.', simple: 'Until then: send somebody to plant one spot at a time.', opens: 'plots', word: 'From here on you can draw plots, and they open the ground and plant it by themselves.', who: 'Somebody who has found out how to plant' } };
 const CW = { master: .5, talk: .3, gap: 3 }; // how well somebody has to know a craft to look after its workshop; chance a day that struck stones give somebody an idea, and days between two ideas while stones are worked
 const cwCraftOf = gs => gs.k === 'knap' ? 'knap' : gs.k === 'shape' ? gs.m === 'clay' ? 'pots' : 'weave' : null; // what a drawn shape belongs to
 const cwMark = gs => gs.k === 'knap' ? JSON.stringify(gs.pts) : JSON.stringify([gs.m, gs.src, gs.fin || 0, gs.prof, gs.ink || []]); // the drawing itself, wherever it lies in the picture
@@ -25405,7 +25531,7 @@ function cwFirst(b, t, ps) { const gs = t.steps.flatMap(s => s.g || []).find(cwC
 // once a day: who looks after what, and word of a craft that has found its place
 function cwStep(R, b) { if (R.day % TICKS_PER_DAY !== 13 || b.trek) return; const seen = b.cwSeen = b.cwSeen || {};
   for (const c in CRAFT) { const S = cwState(b, c); if (!S.open) continue; const was = (S.s.cw || {})[c]; cwSet(b, S.s, c, S.who.id); if (was === S.who.id) continue; const n = nameOf(R, S.who); lifeLog(R, S.who, `Began to look after the ${CRAFT[c].name.toLowerCase()}.`);
-    msg(R, seen[c] ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}.` : `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. From here on they can make ${CRAFT[c].opens}.`, 'good'); seen[c] = seen[c] || R.day || 1; } }
+    msg(R, seen[c] ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}.` : CRAFT[c].word ? `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. ${CRAFT[c].word}` : `${n} now looks after the ${CRAFT[c].name.toLowerCase()}. From here on they can make ${CRAFT[c].opens}.`, 'good'); seen[c] = seen[c] || R.day || 1; } }
 // ---------------------------------------------------------------- what the band's own ways of doing things give to a building
 // A method worked out at the bench and accepted at the council is a building material like any other: a woven mat, hides stitched
 // or smoked, a net to hold straw down. The player's own fire pits can go inside too.
@@ -26126,7 +26252,7 @@ function pitDigStep(R, b) {
 function keepLost(b) { if (b.skillMax) for (const w in KEEP_WAYS) if (keepKnows(b, w) && !((b.skillMax[w] || 0) >= SKILL_MIN)) { if (w === 'paint') delete b.know.misc.paint; else delete b.know.food[w]; if (w === 'sow') b.plants = {}; } }
 
 // one call from the band's day, after the food of the day is in
-function seasonStep(R, b) { if (R.day % TICKS_PER_DAY === 3) keepLost(b); cropStep(R); sowStep(R, b); placeStep(R, b); keepIdeaStep(R, b); signStep(R, b); idStep(R, b); tasteStep(R, b); pitDigStep(R, b); winterStep(R, b); roundTopicStep(R, b); planStep(R, b); }
+function seasonStep(R, b) { if (R.day % TICKS_PER_DAY === 3) keepLost(b); cropStep(R); sowStep(R, b); fmStep(R, b); placeStep(R, b); keepIdeaStep(R, b); signStep(R, b); idStep(R, b); tasteStep(R, b); pitDigStep(R, b); winterStep(R, b); roundTopicStep(R, b); planStep(R, b); }
 if (typeof module !== 'undefined') module.exports = { seasonStep, placeNear, cDecideRound, cDecideKeep };
 // ---------------------------------------------------------------- showers, and firewood that gets wet
 // The water model lets rain fall as a steady regional flow. At camp it comes in showers: some days stay dry, others
@@ -27331,7 +27457,7 @@ function sowLay(R, b, x) { x.day = R.day; x.w = 0; (R.sown = R.sown || []).push(
 function sowSpot(R, b, k) { const S = R.S, x0 = b.camp % S, y0 = (b.camp / S) | 0; let best = -1, bd = 1e9; for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, d = Math.hypot(dx, dy) + (R.bioC[i] > 8 ? 3 : 0) + (d0 => d0 < 1.5 ? 2 : 0)(Math.hypot(dx, dy)); if (d < bd && !sowWhy(R, b, i, k, 1)) { bd = d; best = i; } } return best; }
 const wetGround = (R, i) => !!(R.marsh && R.marsh[i]) || nbrs8(R, i).some(j => R.type[j] === 2);
 // why nothing can be planted on this spot
-function sowWhy(R, b, i, k, trial) { const wet = k && sowWet(k); if (R.type[i] !== 0) return 'there is no room here'; if (dist(R, i, b.camp) > SOW_NEAR) return 'too far from camp'; if (sowIn(R, i)) return 'something is in the ground here already'; if (i === b.camp || R.field[i] || R.bld[i] || srcOf(R, i) || (R.marsh && R.marsh[i] && !wet) || (R.cave && R.cave[i])) return 'there is no room here';
+function sowWhy(R, b, i, k, trial) { const wet = k && sowWet(k); if (R.type[i] !== 0) return 'there is no room here'; if (dist(R, i, b.camp) > SOW_NEAR) return 'too far from camp'; if (sowIn(R, i)) return 'something is in the ground here already'; if (srcOf(R, i)) return 'something else grows or lies here'; if (i === b.camp || R.field[i] || R.bld[i] || (R.marsh && R.marsh[i] && !wet) || (R.cave && R.cave[i])) return 'there is no room here';
   if (!reachable(R, i)) return 'nobody can get there'; if (wet && !wetGround(R, i)) return 'it needs wet ground, beside water'; if (!trial && (seasonOf(R) === 3 && R.T < SOW_WARM)) return 'the ground is too cold'; return ''; }
 
 // ---- day after day: what lies in the earth wakes up when it is warm, or does not. It happens also when nobody is there to see it
@@ -27344,14 +27470,14 @@ const SOW_BAD = {
   dry: (w, n) => `The ${w} that ${n} covered came up and withered at once. Where they grow wild, they stand with their feet in the water.`,
 };
 function sowStep(R, b) {
-  sowInit(R, b); if (R.day % TICKS_PER_DAY === 4) sowShelf(R, b); for (const p of b.people) if (p.ord && p.ord.kind === 'plant' && R.day - p.ord.day > TICKS_PER_DAY * 2) { if (!p.ord.done && p.ord.st !== 'home') sowDone(R, b, p, p.ord); endOrder(R, b, p, true); } // never stuck at it
+  sowInit(R, b); if (R.day % TICKS_PER_DAY === 4) sowShelf(R, b); for (const p of b.people) if (p.ord && p.ord.kind === 'plant' && R.day - p.ord.day > TICKS_PER_DAY * 2) { if (p.ord.open && !fmOpened(R, p.ord.idx)) fmOpen(R, b, p.ord.idx); if (!p.ord.done && p.ord.st !== 'home') sowDone(R, b, p, p.ord); endOrder(R, b, p, true); } // never stuck at it
   if (!R.sown || !R.sown.length) return; const warm = R.T > SOW_WARM ? 1 / TICKS_PER_DAY : 0;
   for (const x of R.sown.slice()) { x.w += warm; if (x.w < SOW[x.k].warm) continue; const near = !b.trek && dist(R, x.i, b.camp) <= SOW_FAR;
     if (x.bad) { if (near) { R.sown.splice(R.sown.indexOf(x), 1); R._sowV++; const text = SOW_BAD[x.bad](sowWord(x.k), x.who); msg(R, text, 'warn'); } else if (R.day - x.day > 720) { R.sown.splice(R.sown.indexOf(x), 1); R._sowV++; } continue; }
     if (!x.up) { x.up = 1; R._sowV++; sowSprout(R, b, x); } if (near) { R.sown.splice(R.sown.indexOf(x), 1); R._sowV++; sowSeen(R, b, x); } else if (R.day - x.day > 1440) R.sown.splice(R.sown.indexOf(x), 1); } }
 function sowSprout(R, b, x) { const i = x.i; if (R.type[i] !== 0 || srcOf(R, i) || R.field[i] || R.bld[i]) { x.up = 2; return; }
-  if (x.k === 'seeds') { R.field[i] = 1; R.reserve[i] = 0; R.herbC[i] *= .2; if (!b.fields.includes(i)) b.fields.push(i); return; }
-  R.srcAt[i] = R.srcs.length; R.srcs.push({ k: x.k, idx: i, n: 0, planted: x.day, gen: x.gen || 0, y: SOW[x.k].years || .84, by: x.who }); R.picked[i] = .95; R._foodAround = null; }
+  if (x.k === 'seeds') { R.field[i] = 1; R.reserve[i] = 0; fmTurn(R, i, .8); if (!b.fields.includes(i)) b.fields.push(i); return; }
+  R.srcAt[i] = R.srcs.length; R.srcs.push({ k: x.k, idx: i, n: 0, planted: x.day, gen: x.gen || 0, y: (SOW[x.k].years || .84) * (fmOpened(R, i) ? FM.tidy : 1), by: x.who }); R.picked[i] = .95; R._foodAround = null; }
 function sowSeen(R, b, x) { const w = sowWord(x.k), p = b.people.find(q => q.id === x.pid) || someAdult1(b), first = !b.plants[x.k], K = SRC_KINDS[x.k]; if (x.up === 2) return;
   b.planted = (b.planted || 0) + 1; if (K && K.hearth) b.hearthPlanted = b.hearthPlanted || x.k; const P = placeHere(R, b); if (P) P.sown = (P.sown || 0) + 1;
   if ((x.gen || 0) > ((b.tame = b.tame || {})[x.k] || 0)) { b.tame[x.k] = x.gen; if (x.gen === 1 || x.gen === 3) msg(R, x.gen === 1 ? `They set aside the best of what they had planted, and planted that. ${K.name}: a little fatter than the wild ones.` : `${K.name}: the plants they keep choosing no longer look like the wild ones. They bear much more, and they need people.`, 'good'); }
@@ -27386,6 +27512,59 @@ function sowShape(p) { const f = (SOW[sowOf(p.src || '')] || SOW.hazel).form, E 
 Object.assign(SIGN_WAYS, { sow: { name: KEEP_WAYS.sow.name, by: ['gather', 'nature'], fan: KEEP_WAYS.sow.fan, ready: (b, R) => knowsUse(b, 'dig') && R.day > 120 && seasonOf(R) !== 3 && (b.sd || []).some(k => k !== 'seeds'), doubt: KEEP_WAYS.sow.doubt,
   pitch: 'Where we dropped what we had gathered, at the old camp, new leaves came up. The plants go where we go.', gap: 'But most of it was eaten by mice, or it rotted. I do not know what the few that grew had that the others did not.', how: 'They must not lie open, the mice see everything. I want to try it here beside the camp, and I do not think that all of them like the same bed.' } });
 if (typeof module !== 'undefined') module.exports = { SOW, sowStep, sowGo, sowTry };
+// ---------------------------------------------------------------- farm tools, the ground, and the plots of the farming house
+// A plant wants open earth. What has to happen before that depends on the ground: grass is pulled off in wide slabs with a hoe,
+// stony ground is broken with a pick, and wet heavy clay is lifted out with a shovel; where the earth is loose a pointed
+// stick is enough. These tools are not chosen from a list: what a head does follows from how it is tied to its handle on the bench.
+// Where farm tools lie beside seed in a building, and somebody who knows how to plant looks after it, the band has a farming house.
+// There the player draws the plots (R.plots, they belong to the land) and says which plant goes where. The people of the house do the
+// rest, spot by spot, with the way of planting that was found out on the bench: open the ground, fetch the seed, set it, cover it.
+const FM = { across: Math.PI / 4, end: .35, open: 24, keep: 360, hands: 4, fed: .6, tidy: .85 }; // hands: most people who may work at the plots; keep: days until grass has closed opened ground again; tidy: on opened ground no grass takes the light, and a plant bears that much sooner
+const FM_TOOL = { stick: 'a pointed stick', hoe: 'a hoe', pick: 'a pickaxe', spade: 'a shovel' };
+// which tool opens which ground, best first; the number says how much longer it takes than with the best one
+const FM_GROUND = {
+  loose: { name: 'loose earth', by: { spade: 1, hoe: 1, stick: 1.2, pick: 1.4 } },
+  grass: { name: 'grass, its roots hold together', by: { hoe: 1, pick: 1.8, spade: 1.8 } },
+  heavy: { name: 'heavy clay', by: { spade: 1, pick: 2 } },
+  stony: { name: 'stony ground', by: { pick: 1 } } };
+// what a thing tied to a handle is for the ground: a blunt bone across the handle pulls (hoe), in line with it lifts (shovel); a point across it breaks (pick)
+function fmKind(p) { if (!p || p.mat !== 'tool' || p.kind || !p.parts || p.parts.some(q => q.mat === 'reed')) return ''; const W = p.parts.filter(q => (TQ_MAT[q.mat] || {}).wood && q.len), B = p.parts.filter(q => q.mat === 'bone' && q.shape !== 'splinter' && !q.holes && !q.smash), S = p.parts.filter(q => tqStoneM(q)); if (S.length || B.length > 1 || !W.length) return '';
+  const near = (h, w) => { const half = Math.min(220, w.len * 145) / 2, along = Math.abs(((h.dx || 0) - (w.dx || 0)) * Math.cos(w.a || 0) + ((h.dy || 0) - (w.dy || 0)) * Math.sin(w.a || 0)); return along / half >= FM.end; }, turn = (h, w) => Math.abs(Math.asin(clamp(Math.sin((h.a || 0) - (w.a || 0)), -1, 1)));
+  if (B.length && W.length === 1) { const h = B[0], w = W[0], tip = tqTip(h) > .15; if (!near(h, w)) return ''; return turn(h, w) >= FM.across ? tip ? 'pick' : 'hoe' : tip ? '' : 'spade'; }
+  if (!B.length && W.length === 2) for (const [h, w] of [[W[0], W[1]], [W[1], W[0]]]) if (h.point > .3 && near(h, w) && turn(h, w) >= FM.across) return 'pick';
+  return ''; }
+const fmOf = d => !d || !d.piece ? '' : fmKind(d.piece) || ((TQ_MAT[d.piece.mat] || {}).wood && (d.piece.point || 0) > .3 ? 'stick' : '');
+function fmTools(b) { const out = new Set(); for (const k in b.designs) if ((b.items[k] || 0) >= 1) { const t = fmOf(b.designs[k]); if (t) out.add(t); } return out; }
+const fmStones = (R, i) => cliffAt(R, i) > .35 || isStony(R, i) && fbm((i % R.S) / 3.5, ((i / R.S) | 0) / 3.5, R.seed + 131, 2) > .5; // high land has its pockets of earth between the stones
+const fmGround = (R, i) => fmStones(R, i) ? 'stony' : R.clay[i] || (R.marsh && R.marsh[i]) ? 'heavy' : R.herbC[i] > .06 ? 'grass' : 'loose';
+const fmOpened = (R, i) => R.open && R.open[i] != null && R.day - R.open[i] < FM.keep;
+// with what they can open this spot: { t, slow }, or null
+function fmWith(R, b, i, T) { T = T || fmTools(b); const by = FM_GROUND[fmGround(R, i)].by; for (const t in by) if (T.has(t)) return { t, slow: by[t] }; return null; }
+const fmNeed = (R, i) => Object.keys(FM_GROUND[fmGround(R, i)].by)[0];
+// the grass and its roots are turned under: they rot where they stood
+function fmTurn(R, i, part) { const c = R.herbC[i] * part, n = R.herbN[i] * part; R.herbC[i] -= c; R.herbN[i] -= n; R.litC[i] += c; R.litN[i] += n; }
+function fmOpen(R, b, i) { fmTurn(R, i, .9); (R.open = R.open || {})[i] = R.day; R._sowV = (R._sowV || 0) + 1; }
+// ---- the plots
+const fmHouse = b => cwState(b, 'farm');
+const fmPlotAt = (R, i) => (R.plots || []).find(P => P.t.includes(i)) || null;
+// how far a spot is: 'grown', 'sown', 'open' or 'wild'
+function fmSpot(R, i) { const s = srcOf(R, i); return R.field[i] || s && s.planted != null ? 'grown' : sowIn(R, i) ? 'sown' : fmOpened(R, i) ? 'open' : 'wild'; }
+// why nobody can work on this spot now, or ''
+function fmWhy(R, b, P, i, T) { const why = sowWhy(R, b, i, P.k); if (why) return why; if (!fmOpened(R, i) && !fmWith(R, b, i, T)) return `it takes ${FM_TOOL[fmNeed(R, i)]}: ${FM_GROUND[fmGround(R, i)].name}`; return sowSeed(R, b, P.k).why || sowTool(b, P.k); }
+const fmBusy = (b, i) => b.people.some(p => p.ord && p.ord.kind === 'plant' && p.ord.idx === i);
+// the next spot of a plot that can be worked on: { i }, or { why } if none can, or null when everything in it is planted
+function fmNext(R, b, P, T) { let why = null; for (const i of P.t) { const st = fmSpot(R, i); if (st === 'grown' || st === 'sown' || fmBusy(b, i)) continue; const w = fmWhy(R, b, P, i, T); if (!w) return { i }; why = why || w; } return why ? { why } : null; }
+function fmPlot(R, k) { const L = R.plots = R.plots || [], P = { id: L.reduce((m, q) => Math.max(m, q.id), 0) + 1, k, t: [] }; L.push(P); return P; }
+const fmMay = (R, b, i) => R.type[i] === 0 && i !== b.camp && !R.bld[i] && !(R.cave && R.cave[i]) && dist(R, i, b.camp) <= SOW_NEAR && !(s => s && s.planted == null)(srcOf(R, i));
+function fmSet(R, b, P, i, on) { const at = P.t.indexOf(i); if (!on) { if (at >= 0) P.t.splice(at, 1); return true; } if (!fmMay(R, b, i)) return false; for (const Q of R.plots) if (Q !== P && Q.t.includes(i)) Q.t.splice(Q.t.indexOf(i), 1); if (at < 0) P.t.push(i); return true; }
+// twice a day: whoever looks after the house goes out, or sends somebody, as long as there is something to do and nobody starves
+function fmStep(R, b) { const tick = R.day % TICKS_PER_DAY; if (b.trek || tick !== 1 && tick !== 5 || !(R.plots || []).some(P => P.t.length)) return; const S = fmHouse(b); if (!S.open || (b.fed != null && b.fed < FM.fed)) return;
+  let free = clamp(b.farmN || 1, 1, FM.hands) - b.people.filter(p => p.ord && p.ord.plot).length; const T = fmTools(b);
+  for (const P of R.plots) while (free > 0) { const N = P.t.length && fmNext(R, b, P, T); if (!N || N.i == null) break; const p = !S.who.ord && S.who.health > .5 ? S.who : sowHand(b); if (!p) return; const Q = sowSeed(R, b, P.k), w = fmOpened(R, N.i) ? null : fmWith(R, b, N.i, T);
+      if (giveOrder(R, b, p, { kind: 'plant', idx: N.i, k: P.k, plot: P.id, open: w ? w.slow : 0, src: Q.store ? -1 : Q.s.idx })) break; free--; } }
+// seconds of work to open one spot
+const fmWork = (b, p, o) => FM.open * o.open * (1.25 - .35 * skillOf(p, 'sow')) * 30 / clamp((b.caps || {}).dig || 0, 20, 60);
+if (typeof module !== 'undefined') module.exports = { fmKind, fmStep, fmNext };
 
 </script>
 <script>
@@ -27941,7 +28120,7 @@ function drawIso(now) {
   if (typeof drawWorkAreas === 'function') drawWorkAreas(g, t); // work areas lie over the fog: the player planned them
   drawTribeLand(g, z, t); drawRoam(g, z, t);
   drawRain(g, W, H, t); drawStorm(g, W, H, t); drawPlacing(g, z, t); drawHeapPick(g, z); drawWorkPlacing(g, z);
-  if (ui.sel >= 0) outline(ui.sel, '#ffffff');
+  fmRims(); if (ui.sel >= 0) outline(ui.sel, '#ffffff');
   if (typeof drawVillOverlay === 'function') drawVillOverlay(g);
   if (typeof drawThoughts === 'function') drawThoughts(g);
   drawMeets(g); drawFloats(g, now);
@@ -28197,7 +28376,7 @@ function refreshTile() {
     h += `<h3>Do something here</h3><div class="acts">`;
     if (i !== b.camp) h += `<button id="aMove">Move camp here</button>`;
     h += `<button id="aDig" ${(b.caps && b.caps.dig >= 15) ? '' : 'disabled'}>Dig a pit${(b.caps && b.caps.dig >= 15) ? '' : ' (needs digging 15+)'}</button>`;
-    h += sowButtons(i);
+    h += fmTile(i) + sowButtons(i);
     if (R.burn[i]) h += `<button id="aTake" class="primary">Carry fire home</button>`;
     h += `</div>`;
     if (placeable.length && dist(R, i, b.camp) <= 3 && !knowsUse(b, 'build')) h += `<h3>Put things down here</h3><p class="note">Nobody has thought of building with things yet. At the council, talk a stone or a branch over and suggest piling it up to build.</p>`;
@@ -28265,7 +28444,7 @@ function refreshFinds(force) {
   el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
   icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', drag: 'Dragging loads on poles', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', perchTree: 'Build in trees', perchRock: 'Dig homes into cliffs', perchWater: 'Build on the water', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', torch: 'Torches', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', till: 'Tools that open the ground', drag: 'Dragging loads on poles', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', perchTree: 'Build in trees', perchRock: 'Dig homes into cliffs', perchWater: 'Build on the water', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', torch: 'Torches', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -29513,6 +29692,7 @@ function roostShift(i) { const M = R._roSh || (R._roSh = new Map()), c = M.get(i
 function srcShift(i, k) { if (k === 'roost') return roostShift(i); if (!byWater(i) || ['gravel', 'reeds', 'willows'].includes(k)) return [0, 0]; const M = R._srcSh || (R._srcSh = new Map()), c = M.get(i); if (c) return c; const x = i % R.S + .5, y = ((i / R.S) | 0) + .5; let best = [0, 0], bn = 1e9;
   for (let q = 0; q < 33; q++) { const r = Math.ceil(q / 8) * .2, a = q * .785, u = Math.cos(a) * r, v = Math.sin(a) * r; let n = r * .1; for (let e = 0; e < 9; e++) n += wetSpot(x + u + (e % 3 - 1) * .3, y + v + (Math.floor(e / 3) - 1) * .3, .05); if (n < bn) { bn = n; best = [u, v]; } } M.set(i, best); return best; }
 function srcGround(g, i, x, y, cx, cy, z) {
+  if (R.open) fmEarth(g, i, x, y, cx, cy, z);
   if (R.sown && R.sown.length) { const w = sowIn(R, i); if (w) sowPatch(g, w, x, y, cx, cy, z); }
   const s = srcOf(R, i); if (!s || z < 9) return; if (s.planted && srcGrowing(R, s)) { const [qx, qy] = tp(cx, cy, z, .5, .5), k = 1 - (R.day - s.planted) / srcGrowTime(s); softPatch(g, qx, qy, z * .6, z * .3, '112,82,52', .12 + .28 * k, x * 31 + y); } // worked earth, until the plants cover it
   const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;
@@ -30828,7 +31008,7 @@ function openCtx(e) { ui.ctxAt = performance.now(); if (!R || !R.band || R.band.
     if (R.cave[t] && !caveTaken(t)) add('Look inside the cave', () => openCave(t));
     if (R.type[t] === 0 && t !== b.camp) add(R.cave[t] ? 'Move into this cave' : 'Move camp here', () => askMove(t));
     { const x = t % R.S, y = (t / R.S) | 0, d = [y, R.S - 1 - x, R.S - 1 - y, x], s = d.indexOf(Math.min(...d)); if (d[s] < 4 && !b.trek) { const E = landExit(R, planet, s, t); if (!E.why) add('Walk on into the next land', () => askBeyond(s, t)); } }
-    { const L = sowList(t), q = sowWho(); if (L.length) { head(q ? `${nameOf(R, q)} can plant here` : 'Plant here'); for (const C of L) add(C.w[0].toUpperCase() + C.w.slice(1), () => sowOrder(t, C.k), C.why, true); } } // sowui.js
+    { const L = sowList(t), q = sowWho(); if (L.length) { head(q ? `${nameOf(R, q)} can plant here` : 'Plant here'); for (const C of L) add(C.w[0].toUpperCase() + C.w.slice(1), () => sowOrder(t, C.k), C.why, true); } if (fmMay(R, b, t) && fmHouse(b).open) { const P = fmPlotAt(R, t); add(P ? 'Look at this plot' : 'Plan the plots', () => fmOpenWin(P && P.id)); } } // sowui.js
     if (R.type[t] === 2 && !(typeof isFord === 'function' && isFord(R, t)) && !(R.cross && R.cross[t])) add('Build a crossing here', () => { const m = planCrossing(R, b, t); toast(m || 'Your gatherers will build a crossing here.'); }, crossingNeeds(R, b) ? '' : 'needs 2 logs, or 6 poles and lashing', true); // the river is in the way: say what it takes
     trMenu(b, t, add);
     if (R.burn[t]) add('Carry fire home from here', () => { ui.sel = t; openWin('wTile', true); refreshTile(); const x = $('aTake'); if (x) x.click(); });
@@ -32799,8 +32979,8 @@ window.addEventListener('keydown', e => { if (e.key === 'Escape' && $('cw').clas
 // ---- in the window of a building: who looks after it
 const cwHere = (b, s) => { const r = shopRoles(b, s); return Object.keys(CRAFT).filter(c => r[c] > 0); };
 const cwSig = (b, s) => s.here && !s.isNew && !s.strip ? cwHere(b, s).map(c => { const p = cwMaster(b, s, c); return c + (p ? p.id : '') + cwAble(b, c).length; }).join() : '';
-function cwHtml(b, s) { return cwHere(b, s).map((c, i) => { const p = cwMaster(b, s, c), L = cwAble(b, c); return `${i ? '' : '<h3>Who looks after it</h3>'}<div class="cwm"><span data-cwf="${p ? p.id : ''}"></span><span><b>${p ? esc(nameOf(R, p)) : 'Nobody yet'}</b><small class="note">${CRAFT[c].name}</small></span></div><p class="note">${p ? `On the bench they can now draw ${CRAFT[c].opens}.` : `${CRAFT[c].who} can look after it.`}</p>${L.length > 1 ? `<label class="vrow">Somebody else <select data-cws="${c}">${L.map(q => `<option value="${q.id}"${q === p ? ' selected' : ''}>${esc(nameOf(R, q))}</option>`).join('')}</select></label>` : ''}`; }).join(''); }
-function cwWire(b, s, el, again) { el.querySelectorAll('[data-cwf]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.cwf); if (p && x.dataset.cwf) { x.appendChild(faceCanvas(p, 44)); x.onclick = () => selectVillager(p); } });
+function cwHtml(b, s) { return cwHere(b, s).map((c, i) => { const p = cwMaster(b, s, c), L = cwAble(b, c); return `${i ? '' : '<h3>Who looks after it</h3>'}<div class="cwm"><span data-cwf="${p ? p.id : ''}"></span><span><b>${p ? esc(nameOf(R, p)) : 'Nobody yet'}</b><small class="note">${CRAFT[c].name}</small></span></div><p class="note">${p ? CRAFT[c].word || `On the bench they can now draw ${CRAFT[c].opens}.` : `${CRAFT[c].who} can look after it.`}</p>${L.length > 1 ? `<label class="vrow">Somebody else <select data-cws="${c}">${L.map(q => `<option value="${q.id}"${q === p ? ' selected' : ''}>${esc(nameOf(R, q))}</option>`).join('')}</select></label>` : ''}${c === 'farm' && p ? '<button class="primary wide" data-fm>Plan the plots</button>' : ''}`; }).join(''); }
+function cwWire(b, s, el, again) { el.querySelectorAll('[data-fm]').forEach(x => x.onclick = () => fmOpenWin()); el.querySelectorAll('[data-cwf]').forEach(x => { const p = b.people.find(p => p.id === +x.dataset.cwf); if (p && x.dataset.cwf) { x.appendChild(faceCanvas(p, 44)); x.onclick = () => selectVillager(p); } });
   el.querySelectorAll('[data-cws]').forEach(x => x.onchange = () => { cwSet(b, s, x.dataset.cws, +x.value); x.blur(); again(); }); }
 if (window.__game) Object.assign(window.__game, { cwState, cwAsk, cwWaits, cwStep, cwAble, cwSkill, cwOfTech, shopRoles, shopRole, keptSpots, rolesOf, newTech, SIGN_WAYS, addItem: (...a) => addItem(...a), giveSkill, tqApply, knows }); // for tests
 // ------------------------------------------------------------- saved methods: carried from one game to another
@@ -35097,7 +35277,7 @@ const THEMES = [
   { k: 'home', ic: 'hut', name: 'Shelters', none: 'No plan yet. A building with nothing in it is a house: people sleep there, dry and warm.', fit: null },
   { k: 'fire', ic: 'flame', name: 'Fire and heat', none: 'No plan yet. Lay a fire inside a building and it is a fire house. Food kept beside that fire is smoked.', fit: 'fire', roles: ['fire', 'smoke'] },
   { k: 'store', ic: 'basket', name: 'Stores', none: 'No plan yet. Put dry grass inside and the building is a barn, food makes it a food store. What lies inside stays dry.', fit: 'grass', roles: ['barn', 'wood', 'larder', 'store', 'stone'] },
-  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['knap', 'make', 'pots', 'weave', 'hides', 'hunt'] },
+  { k: 'work', ic: 'hammer', name: 'Workshops', none: 'No plan yet. Tools, clay, hides or weapons kept inside make a building the place for that work, and it goes faster there.', fit: 'flint', roles: ['knap', 'make', 'pots', 'weave', 'hides', 'hunt', 'farm'] },
   { k: 'cult', ic: 'drum', name: 'Culture', none: 'No plan yet. Instruments, red ochre or bones, or healing plants kept inside give the evenings a place of their own.', fit: 'bone', roles: ['music', 'spirit', 'heal'] },
 ];
 const themeOfRole = r => (THEMES.find(t => (t.roles || []).includes(r)) || THEMES[0]).k, themeOf = fits => themeOfRole(planRole(fits));
@@ -35203,6 +35383,7 @@ const BUILT_SAYS = {
   stone: 'Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.',
   make: 'Tools lie inside, so it is a workshop. The makers work better here.',
   pots: 'Clay lies inside, so it is a pottery. Those who shape it work better here.',
+  farm: 'Something to dig with lies beside seed, so it is a farming house. Somebody who knows how to plant can look after it, and plots can be drawn from here.',
   hides: 'Hides lie inside, so it is a hide house. Those who work on them do it better here.',
   hunt: 'Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.',
   music: 'Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.',
@@ -35428,7 +35609,7 @@ function sowPatch(g, w, x, y, cx, cy, z) { if (z < 12) return; const P = (u, v) 
 const sowName = k => { const w = SOW[k.slice(3)] ? sowWord(k.slice(3)) : k; return w[0].toUpperCase() + w.slice(1); };
 const sowWho = () => { const s = selPerson(); return s && s.age >= 12 ? s : sowHand(R.band); };
 const sowList = i => R.type[i] === 0 && i !== R.band.camp && dist(R, i, R.band.camp) <= SOW_NEAR && !R.cave[i] && !srcOf(R, i) && !sowIn(R, i) && !R.field[i] ? sowChoices(R, R.band, i) : [];
-function sowOrder(i, k) { const b = R.band, p = sowWho(); if (!p) return toast('Nobody has their hands free.'); const S = sowChoices(R, b, i).find(c => c.k === k); if (!S || S.why) return toast(S ? `They cannot plant here: ${S.why}.` : 'Nobody knows how to plant that.'); const Q = sowSeed(R, b, k); orderTo(p, { kind: 'plant', idx: i, k, from: null, src: Q.store ? -1 : Q.s.idx }); }
+function sowOrder(i, k) { const b = R.band, p = sowWho(); if (!p) return toast('Nobody has their hands free.'); const S = sowChoices(R, b, i).find(c => c.k === k); if (!S || S.why) return toast(S ? `They cannot plant here: ${S.why}.` : 'Nobody knows how to plant that.'); const Q = sowSeed(R, b, k); orderTo(p, { kind: 'plant', idx: i, k, src: Q.store ? -1 : Q.s.idx }); }
 // for the Land window
 function sowButtons(i) { const L = sowList(i), q = L.length && sowWho(); return L.map(C => `<button data-sow="${C.k}" ${C.why || !q ? 'disabled' : ''}>${esc(`Plant ${C.w}`)}${C.why ? ` (${esc(C.why)})` : q ? ` (${esc(nameOf(R, q))})` : ''}</button>`).join(''); }
 function sowHtml(i) { const w = sowIn(R, i); return w ? `<h3>Fresh earth</h3><p class="note">${esc(sowSay(R, w))}</p>` : ''; }
@@ -35438,7 +35619,9 @@ function sowNotes(b) { const L = sowKnown(b); if (!L.length) return ''; return `
 // ---- somebody on their way to plant: first to where the seed is, then to the spot; digging, setting it, covering it, and home
 function stepPlanter(b, p, v, seat, goTo, sp, dt) { const o = p.ord, S = R.S, mid = i => [i % S + .5 + (hash2(p.id, i, 3) - .5) * .4, ((i / S) | 0) + .5 + (hash2(p.id, i, 4) - .5) * .4];
   const leave = text => { if (text) toast(text); endOrder(R, b, p, true); v.st = 'rest'; v.t = 2; v.opose = null; v.carry = null; };
-  if (o.st === 'start') { if (b.trek) return leave(''); o.st = 'seed'; }
+  if (o.st === 'start') { if (b.trek) return leave(''); o.st = o.open ? 'out' : 'seed'; }
+  if (o.st === 'out') { v.st = 'ord'; v.opose = 'walk'; const to = mid(o.idx); if (goTo(to[0], to[1], sp)) { o.st = 'open'; o.t = fmWork(b, p, o); } return; }
+  if (o.st === 'open') { v.st = 'work'; v.opose = 'dig'; if ((o.t -= dt) > 0) return; fmOpen(R, b, o.idx); ui.dirty = true; o.st = 'seed'; return; } // first the ground is opened (farm.js)
   if (o.st === 'seed') { v.st = 'ord'; v.opose = 'walk'; const to = o.src >= 0 ? mid(o.src) : seat; if (goTo(to[0], to[1], sp)) { o.st = 'take'; o.t = o.src >= 0 ? 4 : 1.5; } return; }
   if (o.st === 'take') { v.st = 'work'; v.opose = o.src >= 0 && SOW[o.k].form === 'root' ? 'dig' : 'kneel'; if ((o.t -= dt) > 0) return; const why = sowFetch(R, b, p, o); if (why) return leave(`They cannot plant here: ${why}.`); o.st = 'walk'; return; }
   if (o.st === 'walk') { v.st = 'oret'; v.opose = 'walk'; v.carry = 'gather'; p.fetch = SOW[o.k].form === 'twig' ? 'stick' : 'seeds'; const to = mid(o.idx); if (goTo(to[0], to[1], sp * .95)) { v.carry = null; o.st = 'dig'; o.t = o.all = sowWork(b, o.k, p); } return; }
@@ -35447,6 +35630,58 @@ function stepPlanter(b, p, v, seat, goTo, sp, dt) { const o = p.ord, S = R.S, mi
   if (o.st === 'cover') { v.st = 'work'; v.opose = 'pick'; if ((o.t -= dt) > 0) return; const ok = sowDone(R, b, p, o); ui.dirty = true; if (ok) { const text = `${nameOf(R, p)} has planted ${sowWord(o.k)}. Now it takes warm days until something shows.`; msg(R, text, 'info'); } o.st = 'home'; return; }
   v.st = 'oret'; v.opose = 'walk'; if (goTo(seat[0], seat[1], sp * .9)) leave(''); }
 if (window.__game) Object.assign(window.__game, { SOW, sowSeed, sowChoices, sowGo, sowStep, sowLearn, sowShelf, sowKnown, sowIn, sowOrder, sowList, srcGrowing, SRC_KINDS }); // for tests
+// ---------------------------------------------------------------- the farming house, as it is seen: the plan of the plots, and opened ground on the map
+const FM_COL = ['#f2a43a', '#7fc4e8', '#e58ab0', '#b8e08a', '#c9a0f0', '#f0e070'], fmCol = P => FM_COL[(P.id - 1) % FM_COL.length];
+const FMU = { sel: 0, on: null }; // the plot that is being drawn, and what a stroke does: put in or take out
+// the land round the camp, seen as on the map, a little from above. [x, y] of the middle of a tile, and back
+const fmU = W => W / (2.83 * SOW_NEAR + 2.8);
+function fmXY(dx, dy, W) { const u = fmU(W); return [W / 2 + (dx - dy) * u, W * .375 + (dx + dy) * u * .78]; }
+function fmAt(x, y, W) { const u = fmU(W), a = (x - W / 2) / u, c = (y - W * .375) / (u * .78), S = R.S, cx = R.band.camp % S, cy = (R.band.camp / S) | 0, X = cx + Math.round((a + c) / 2), Y = cy + Math.round((c - a) / 2); return X < 0 || Y < 0 || X >= S || Y >= S ? -1 : Y * S + X; }
+function fmDraw(cv) { const b = R.band, W = cv.clientWidth || 340, H = Math.round(W * .75), d = Math.min(2, devicePixelRatio || 1); if (cv.width !== Math.round(W * d) || cv.height !== Math.round(H * d)) { cv.width = Math.round(W * d); cv.height = Math.round(H * d); cv.style.height = H + 'px'; } const g = cv.getContext('2d'); g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, W, H);
+  const S = R.S, cx = b.camp % S, cy = (b.camp / S) | 0, u = fmU(W), v = u * .78, dia = (x, y, k = 1) => { g.beginPath(); g.moveTo(x, y - v * k); g.lineTo(x + u * k, y); g.lineTo(x, y + v * k); g.lineTo(x - u * k, y); g.closePath(); };
+  const cells = []; for (let dy = -SOW_NEAR; dy <= SOW_NEAR; dy++) for (let dx = -SOW_NEAR; dx <= SOW_NEAR; dx++) { const x = cx + dx, y = cy + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x; if (i !== b.camp && dist(R, i, b.camp) > SOW_NEAR) continue; cells.push([i, ...fmXY(dx, dy, W)]); }
+  for (const [i, x, y] of cells) { const gr = fmGround(R, i); dia(x, y, 1.02); g.fillStyle = R.type[i] ? '#3f7f96' : fmOpened(R, i) || R.field[i] ? '#7a5836' : gr === 'stony' ? '#8d887a' : gr === 'heavy' ? '#a3664a' : shadeRGB(groundCol(i, true), .92); g.fill(); if (R.type[i]) continue;
+    if (!fmOpened(R, i) && !R.field[i]) { if (gr === 'grass') { g.strokeStyle = 'rgba(40,70,24,.55)'; g.lineWidth = 1; g.beginPath(); for (const [p, q] of [[-.35, .1], [.1, -.2], [.3, .25]]) { g.moveTo(x + p * u, y + q * v); g.lineTo(x + p * u - 1.5, y + q * v - 4); g.moveTo(x + p * u, y + q * v); g.lineTo(x + p * u + 1.5, y + q * v - 4); } g.stroke(); }
+      else if (gr === 'stony') for (const [p, q] of [[-.35, .05], [.15, -.3], [.25, .3]]) { g.fillStyle = '#c4bfb0'; g.beginPath(); g.ellipse(x + p * u, y + q * v, 2.4, 1.7, 0, 0, 7); g.fill(); } } }
+  for (const P of R.plots || []) { const on = new Set(P.t), c = fmCol(P); for (const [i, x, y] of cells) { if (!on.has(i)) continue; dia(x, y); g.globalAlpha = P.id === FMU.sel ? .42 : .24; g.fillStyle = c; g.fill(); g.globalAlpha = 1; g.strokeStyle = c; g.lineWidth = P.id === FMU.sel ? 2.4 : 1.4; g.beginPath(); // only the rim of the plot
+      for (const [j, p, q] of [[i - S, [0, -v], [u, 0]], [i + 1, [u, 0], [0, v]], [i + S, [0, v], [-u, 0]], [i - 1, [-u, 0], [0, -v]]]) if (!on.has(j)) { g.moveTo(x + p[0], y + p[1]); g.lineTo(x + q[0], y + q[1]); } g.stroke(); } }
+  for (const [i, x, y] of cells) { const st = R.type[i] === 0 && fmSpot(R, i); if (st === 'sown') { g.fillStyle = '#2f2013'; for (const p of [-.35, 0, .35]) { g.beginPath(); g.ellipse(x + p * u, y, 2.3, 1.6, 0, 0, 7); g.fill(); } } else if (st === 'grown') { g.strokeStyle = '#2f5f1c'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x, y + 4); g.lineTo(x, y - 3); g.stroke(); g.fillStyle = '#9ade62'; for (const s of [-1, 1]) { g.beginPath(); g.ellipse(x + s * 3, y - 3, 3.4, 1.9, s * -.5, 0, 7); g.fill(); } }
+    if (R.bioC[i] > 4) { const r = u * clamp(.35 + R.bioC[i] / 40, .35, .8); g.fillStyle = 'rgba(18,34,12,.4)'; g.beginPath(); g.ellipse(x, y + 2, r, r * .5, 0, 0, 7); g.fill(); g.fillStyle = '#3f6a2c'; g.beginPath(); g.arc(x, y - r * .5, r * .8, 0, 7); g.fill(); g.fillStyle = '#5c8f3c'; g.beginPath(); g.arc(x - r * .2, y - r * .7, r * .45, 0, 7); g.fill(); }
+    if (i === b.camp) { g.fillStyle = '#2a1c10'; g.beginPath(); g.ellipse(x, y, u * .7, v * .6, 0, 0, 7); g.fill(); g.fillStyle = '#f08a2c'; g.beginPath(); g.moveTo(x - 4, y + 2); g.quadraticCurveTo(x - 3, y - 5, x, y - 9); g.quadraticCurveTo(x + 4, y - 4, x + 4, y + 2); g.fill(); } } }
+const FM_KINDS = ['stick', 'hoe', 'spade', 'pick'], FM_NAME = { stick: 'Pointed stick', hoe: 'Hoe', spade: 'Shovel', pick: 'Pickaxe' }, FM_FOR = { stick: 'loose earth', hoe: 'grass', spade: 'heavy clay', pick: 'stony ground' };
+// the tool as it would lie on the bench
+function fmToolPic(k, s) { const cv = document.createElement('canvas'), d = Math.min(2, devicePixelRatio || 1); cv.width = cv.height = s * d; cv.style.width = cv.style.height = s + 'px'; const g = cv.getContext('2d'); g.scale(d * s / 40, d * s / 40); g.lineCap = 'round'; const L = (a, c, w, col) => { g.strokeStyle = col; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(...c); g.stroke(); };
+  L([8, 35], k === 'stick' ? [30, 8] : [28, 11], 3.6, '#6f4b2a'); L([8, 34], [27, 11], 1.2, '#a67a48'); if (k === 'stick') { g.fillStyle = '#d8b88a'; g.beginPath(); g.moveTo(27, 9); g.lineTo(34, 3); g.lineTo(31, 12); g.fill(); return cv; }
+  g.fillStyle = '#eadfc4'; g.strokeStyle = '#8f8166'; g.lineWidth = 1; g.beginPath(); if (k === 'hoe') { g.moveTo(22, 7); g.lineTo(30, 9); g.lineTo(38, 20); g.lineTo(31, 24); g.lineTo(25, 15); } else if (k === 'spade') { g.moveTo(24, 11); g.quadraticCurveTo(25, 2, 36, 2); g.quadraticCurveTo(38, 12, 29, 16); } else { g.moveTo(13, 5); g.quadraticCurveTo(27, 4, 38, 23); g.quadraticCurveTo(28, 15, 13, 5); } g.closePath(); g.fill(); g.stroke();
+  L([24, 11], [31, 15], 1.8, '#c9a56a'); L([25, 15], [30, 9], 1.8, '#c9a56a'); return cv; }
+function fmOpenWin(k) { const L = R.plots || []; if (k) FMU.sel = k; if (!L.some(P => P.id === FMU.sel)) FMU.sel = L.length ? L[0].id : 0; closeWins('wFarm'); openWin('wFarm', true); FMU.sig = null; fmRefresh(); }
+// what goes on in a plot, in words
+function fmSay(b, P) { const n = { grown: 0, sown: 0, open: 0, wild: 0 }; for (const i of P.t) n[fmSpot(R, i)]++; if (!P.t.length) return ['Draw it on the land above.']; const out = []; if (n.grown) out.push(`${n.grown} growing`); if (n.sown) out.push(`${n.sown} in the earth`); if (n.open + n.wild) out.push(`${n.open + n.wild} still to plant`);
+  const at = b.people.find(p => p.ord && p.ord.plot === P.id), N = fmNext(R, b, P); return [out.join(' · '), at ? `${nameOf(R, at)} is at work here` : N && N.why ? `They wait: ${N.why}.` : N ? 'Next time somebody is free, they go on here.' : 'Everything is planted.']; }
+function fmRefresh() { const w = $('wFarm'); if (!w.classList.contains('on') || !R || !R.band) return; const b = R.band, el = $('pFarm'), S = fmHouse(b), K = sowKnown(b), T = fmTools(b), L = R.plots || [], n = clamp(b.farmN || 1, 1, FM.hands), cur = L.find(P => P.id === FMU.sel);
+  const sig = [b.camp, S.open, S.who && S.who.id, n, FMU.sel, K.join(), [...T].join(), L.map(P => P.id + P.k + fmSay(b, P).join()).join(), R._sowV, LANG_SIG()].join('|'); if (sig === FMU.sig) { const cv = $('fmMap'); if (cv) fmDraw(cv); return; } if (el.contains(document.activeElement) && document.activeElement.tagName === 'SELECT') return; FMU.sig = sig;
+  const top = el.scrollTop; el.innerHTML = `<div class="cwm"><span id="fmFace"></span><span><b>${S.who ? esc(nameOf(R, S.who)) : 'Nobody yet'}</b><small class="note">${S.open ? 'looks after the plots' : 'A farming house at camp and somebody who knows how to plant: then they work here.'}</small></span></div>
+  <canvas id="fmMap" style="display:block;width:100%;touch-action:none;cursor:crosshair;border-radius:8px;background:#101712"></canvas>
+  <p class="note">${cur ? 'Draw over the land to put it into the plot, or to take it out again.' : 'Choose a plant to begin a plot.'}</p>
+  <div id="fmL">${L.map(P => `<div class="fmp${P === cur ? ' on' : ''}" data-p="${P.id}" style="border-left-color:${fmCol(P)}"><button class="fmi" data-sel="${P.id}"><span data-ic="sd:${P.k}"></span><span><b>${esc(sowName('sd:' + P.k))}</b>${fmSay(b, P).map(s => `<small>${esc(s)}</small>`).join('')}</span></button><button data-del="${P.id}" title="Give up this plot" aria-label="Give up this plot">×</button></div>`).join('')}</div>
+  <h3>A new plot for</h3><div class="fmk">${K.map(k => `<button data-new="${k}"><span data-ic="sd:${k}"></span><small>${esc(sowName('sd:' + k))}</small></button>`).join('') || '<p class="note">First somebody has to find out on the bench how to plant something.</p>'}</div>
+  <label class="vrow">How many people work here <select id="fmN">${[1, 2, 3, 4].map(k => `<option${k === n ? ' selected' : ''}>${k}</option>`).join('')}</select></label>
+  <h3>What opens the ground</h3><div class="fmk fmt">${FM_KINDS.map(k => `<span class="${T.has(k) ? 'ok' : ''}" data-t="${k}"><b>${FM_NAME[k]}</b><small>${FM_FOR[k]}</small><small>${T.has(k) ? 'they have one' : 'nobody has made one'}</small></span>`).join('')}</div><button class="wide" id="fmB">Work on a tool at the bench</button>`;
+  el.scrollTop = top; if (S.who) $('fmFace').appendChild(faceCanvas(S.who, 44)); el.querySelectorAll('[data-ic]').forEach(x => x.appendChild(iconCanvas(x.dataset.ic, 34))); el.querySelectorAll('[data-t]').forEach(x => x.prepend(fmToolPic(x.dataset.t, 40)));
+  const again = () => { FMU.sig = null; ui.dirty = true; fmRefresh(); }, cv = $('fmMap'); fmDraw(cv);
+  el.querySelectorAll('[data-sel]').forEach(x => x.onclick = () => { FMU.sel = +x.dataset.sel; again(); }); el.querySelectorAll('[data-new]').forEach(x => x.onclick = () => { const e = (R.plots || []).find(P => !P.t.length); if (e) e.k = x.dataset.new; FMU.sel = (e || fmPlot(R, x.dataset.new)).id; again(); el.scrollTop = 0; });
+  el.querySelectorAll('[data-del]').forEach(x => x.onclick = () => { R.plots = R.plots.filter(P => P.id !== +x.dataset.del); if (FMU.sel === +x.dataset.del) FMU.sel = (R.plots[0] || {}).id || 0; again(); });
+  $('fmN').onchange = e => { b.farmN = +e.target.value; e.target.blur(); again(); }; $('fmB').onclick = () => { openWin('wFarm', false); openTech(null, workPlace(R, b)); };
+  const draw = e => { const r = cv.getBoundingClientRect(), i = fmAt(e.clientX - r.left, e.clientY - r.top, r.width), P = (R.plots || []).find(P => P.id === FMU.sel); if (i < 0 || i === FMU.was) return; FMU.was = i; if (!P) return toast('Choose a plant to begin a plot.'); if (FMU.on == null) { if (!P.t.includes(i) && !fmMay(R, b, i)) { FMU.was = -1; return; } FMU.on = !P.t.includes(i); } fmSet(R, b, P, i, FMU.on); fmDraw(cv); };
+  cv.onpointerdown = e => { e.preventDefault(); FMU.on = null; FMU.was = -1; FMU.down = 1; try { cv.setPointerCapture(e.pointerId); } catch (x) { } draw(e); }; cv.onpointermove = e => { if (FMU.down) draw(e); }; cv.onpointerup = cv.onpointercancel = () => { if (!FMU.down) return; FMU.down = 0; again(); }; }
+const LANG_SIG = () => document.documentElement.lang;
+setInterval(() => { if (!FMU.down) fmRefresh(); }, 900);
+// ---- on the map: earth that was opened, in rows, until something stands on it; and the rims of the plots while the plan is open
+function fmEarth(g, i, x, y, cx, cy, z) { if (!fmOpened(R, i) || R.field[i]) return; const P = (u, v) => tp(cx, cy, z, u, v), [mx, my] = P(.5, .5), s = srcOf(R, i), k = s && s.planted != null && !srcGrowing(R, s) ? .4 : 1; softPatch(g, mx, my, z * .82, z * .41, '104,74,46', .62 * k, x * 31 + y); if (z < 20 || k < 1) return;
+  for (let r = 0; r < 4; r++) { const v = .2 + r * .2; for (const [o, c, w] of [[.018, 'rgba(52,34,18,.55)', .05], [-.018, 'rgba(150,112,72,.5)', .035]]) { g.strokeStyle = c; g.lineWidth = Math.max(1, z * w); g.lineCap = 'round'; g.beginPath(); for (let q = 0; q <= 6; q++) { const p = P(.14 + q * .12, v + o + (hash2(i, r * 7 + q, 77) - .5) * .03); q ? g.lineTo(...p) : g.moveTo(...p); } g.stroke(); } } }
+function fmTile(i) { const b = R.band; if (!fmMay(R, b, i) || !sowKnown(b).length || R.field[i] || srcOf(R, i) || sowIn(R, i)) return ''; const k = fmGround(R, i); return `<p class="note">${fmOpened(R, i) ? 'The ground here is open.' : `The ground: ${FM_GROUND[k].name}. ${{ loose: 'A pointed stick opens it.', grass: 'A hoe opens it.', heavy: 'A shovel opens it.', stony: 'A pickaxe opens it.' }[k]}`}</p>`; }
+function fmRims() { if (!$('wFarm').classList.contains('on')) return; for (const P of R.plots || []) for (const i of P.t) outline(i, fmCol(P)); }
+if (window.__game) Object.assign(window.__game, { fmKind, fmStep, fmNext, fmPlot, fmSet, fmOpenWin, fmHouse, fmTools, fmGround }); // for tests
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 

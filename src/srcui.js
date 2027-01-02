@@ -29,6 +29,7 @@ function roostShift(i) { const M = R._roSh || (R._roSh = new Map()), c = M.get(i
 function srcShift(i, k) { if (k === 'roost') return roostShift(i); if (!byWater(i) || ['gravel', 'reeds', 'willows'].includes(k)) return [0, 0]; const M = R._srcSh || (R._srcSh = new Map()), c = M.get(i); if (c) return c; const x = i % R.S + .5, y = ((i / R.S) | 0) + .5; let best = [0, 0], bn = 1e9;
   for (let q = 0; q < 33; q++) { const r = Math.ceil(q / 8) * .2, a = q * .785, u = Math.cos(a) * r, v = Math.sin(a) * r; let n = r * .1; for (let e = 0; e < 9; e++) n += wetSpot(x + u + (e % 3 - 1) * .3, y + v + (Math.floor(e / 3) - 1) * .3, .05); if (n < bn) { bn = n; best = [u, v]; } } M.set(i, best); return best; }
 function srcGround(g, i, x, y, cx, cy, z) {
+  if (R.open) fmEarth(g, i, x, y, cx, cy, z);
   if (R.sown && R.sown.length) { const w = sowIn(R, i); if (w) sowPatch(g, w, x, y, cx, cy, z); }
   const s = srcOf(R, i); if (!s || z < 9) return; if (s.planted && srcGrowing(R, s)) { const [qx, qy] = tp(cx, cy, z, .5, .5), k = 1 - (R.day - s.planted) / srcGrowTime(s); softPatch(g, qx, qy, z * .6, z * .3, '112,82,52', .12 + .28 * k, x * 31 + y); } // worked earth, until the plants cover it
   const f = clamp(srcFull(R, s), 0, 1), [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, sl = x * 31 + y;

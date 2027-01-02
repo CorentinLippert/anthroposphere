@@ -47,6 +47,7 @@ const INSIGHTS = [
   { k: 'bore', t: 'op', s: '{n} twisted a sharp point into a hollow bone until it went through. Blowing across it, the note changes with every hole covered.' },
   { k: 'needle', t: 'op', s: '{n} ground a splinter of bone to a point and made an eye in its blunt end. The thread follows the point through the hide, and the seam closes tight.' },
   { k: 'haft', t: 'op', s: '{n} tied a stone with a long keen edge to the end of a stick. The arm is longer now, and the blow lands much harder: an axe.' },
+  { k: 'till', t: 'op', s: '{n} tied a head to a long handle, and the ground opened in one pull. What used to take a morning on the knees is done standing up.' },
   { k: 'drag', t: 'op', s: '{n} tied two long poles together and pulled them along by one end. What lay on them came along, without anybody carrying it.' },
   { k: 'fletch', t: 'op', s: '{n} tied feathers to the tail of an arrow. It no longer swims through the air: it flies straight, and it hits where they look.' },
   { k: 'fishtrap', t: 'op', s: '{n} set one basket into the mouth of another and tied them. Whatever swims in finds no way out again: it can lie in the river and wait, while they do other things.' },

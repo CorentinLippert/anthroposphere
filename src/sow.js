@@ -81,7 +81,7 @@ function sowLay(R, b, x) { x.day = R.day; x.w = 0; (R.sown = R.sown || []).push(
 function sowSpot(R, b, k) { const S = R.S, x0 = b.camp % S, y0 = (b.camp / S) | 0; let best = -1, bd = 1e9; for (let dy = -5; dy <= 5; dy++) for (let dx = -5; dx <= 5; dx++) { const x = x0 + dx, y = y0 + dy; if (x < 0 || y < 0 || x >= S || y >= S) continue; const i = y * S + x, d = Math.hypot(dx, dy) + (R.bioC[i] > 8 ? 3 : 0) + (d0 => d0 < 1.5 ? 2 : 0)(Math.hypot(dx, dy)); if (d < bd && !sowWhy(R, b, i, k, 1)) { bd = d; best = i; } } return best; }
 const wetGround = (R, i) => !!(R.marsh && R.marsh[i]) || nbrs8(R, i).some(j => R.type[j] === 2);
 // why nothing can be planted on this spot
-function sowWhy(R, b, i, k, trial) { const wet = k && sowWet(k); if (R.type[i] !== 0) return 'there is no room here'; if (dist(R, i, b.camp) > SOW_NEAR) return 'too far from camp'; if (sowIn(R, i)) return 'something is in the ground here already'; if (i === b.camp || R.field[i] || R.bld[i] || srcOf(R, i) || (R.marsh && R.marsh[i] && !wet) || (R.cave && R.cave[i])) return 'there is no room here';
+function sowWhy(R, b, i, k, trial) { const wet = k && sowWet(k); if (R.type[i] !== 0) return 'there is no room here'; if (dist(R, i, b.camp) > SOW_NEAR) return 'too far from camp'; if (sowIn(R, i)) return 'something is in the ground here already'; if (srcOf(R, i)) return 'something else grows or lies here'; if (i === b.camp || R.field[i] || R.bld[i] || (R.marsh && R.marsh[i] && !wet) || (R.cave && R.cave[i])) return 'there is no room here';
   if (!reachable(R, i)) return 'nobody can get there'; if (wet && !wetGround(R, i)) return 'it needs wet ground, beside water'; if (!trial && (seasonOf(R) === 3 && R.T < SOW_WARM)) return 'the ground is too cold'; return ''; }
 
 // ---- day after day: what lies in the earth wakes up when it is warm, or does not. It happens also when nobody is there to see it
@@ -94,14 +94,14 @@ const SOW_BAD = {
   dry: (w, n) => `The ${w} that ${n} covered came up and withered at once. Where they grow wild, they stand with their feet in the water.`,
 };
 function sowStep(R, b) {
-  sowInit(R, b); if (R.day % TICKS_PER_DAY === 4) sowShelf(R, b); for (const p of b.people) if (p.ord && p.ord.kind === 'plant' && R.day - p.ord.day > TICKS_PER_DAY * 2) { if (!p.ord.done && p.ord.st !== 'home') sowDone(R, b, p, p.ord); endOrder(R, b, p, true); } // never stuck at it
+  sowInit(R, b); if (R.day % TICKS_PER_DAY === 4) sowShelf(R, b); for (const p of b.people) if (p.ord && p.ord.kind === 'plant' && R.day - p.ord.day > TICKS_PER_DAY * 2) { if (p.ord.open && !fmOpened(R, p.ord.idx)) fmOpen(R, b, p.ord.idx); if (!p.ord.done && p.ord.st !== 'home') sowDone(R, b, p, p.ord); endOrder(R, b, p, true); } // never stuck at it
   if (!R.sown || !R.sown.length) return; const warm = R.T > SOW_WARM ? 1 / TICKS_PER_DAY : 0;
   for (const x of R.sown.slice()) { x.w += warm; if (x.w < SOW[x.k].warm) continue; const near = !b.trek && dist(R, x.i, b.camp) <= SOW_FAR;
     if (x.bad) { if (near) { R.sown.splice(R.sown.indexOf(x), 1); R._sowV++; const text = SOW_BAD[x.bad](sowWord(x.k), x.who); msg(R, text, 'warn'); } else if (R.day - x.day > 720) { R.sown.splice(R.sown.indexOf(x), 1); R._sowV++; } continue; }
     if (!x.up) { x.up = 1; R._sowV++; sowSprout(R, b, x); } if (near) { R.sown.splice(R.sown.indexOf(x), 1); R._sowV++; sowSeen(R, b, x); } else if (R.day - x.day > 1440) R.sown.splice(R.sown.indexOf(x), 1); } }
 function sowSprout(R, b, x) { const i = x.i; if (R.type[i] !== 0 || srcOf(R, i) || R.field[i] || R.bld[i]) { x.up = 2; return; }
-  if (x.k === 'seeds') { R.field[i] = 1; R.reserve[i] = 0; R.herbC[i] *= .2; if (!b.fields.includes(i)) b.fields.push(i); return; }
-  R.srcAt[i] = R.srcs.length; R.srcs.push({ k: x.k, idx: i, n: 0, planted: x.day, gen: x.gen || 0, y: SOW[x.k].years || .84, by: x.who }); R.picked[i] = .95; R._foodAround = null; }
+  if (x.k === 'seeds') { R.field[i] = 1; R.reserve[i] = 0; fmTurn(R, i, .8); if (!b.fields.includes(i)) b.fields.push(i); return; }
+  R.srcAt[i] = R.srcs.length; R.srcs.push({ k: x.k, idx: i, n: 0, planted: x.day, gen: x.gen || 0, y: (SOW[x.k].years || .84) * (fmOpened(R, i) ? FM.tidy : 1), by: x.who }); R.picked[i] = .95; R._foodAround = null; }
 function sowSeen(R, b, x) { const w = sowWord(x.k), p = b.people.find(q => q.id === x.pid) || someAdult1(b), first = !b.plants[x.k], K = SRC_KINDS[x.k]; if (x.up === 2) return;
   b.planted = (b.planted || 0) + 1; if (K && K.hearth) b.hearthPlanted = b.hearthPlanted || x.k; const P = placeHere(R, b); if (P) P.sown = (P.sown || 0) + 1;
   if ((x.gen || 0) > ((b.tame = b.tame || {})[x.k] || 0)) { b.tame[x.k] = x.gen; if (x.gen === 1 || x.gen === 3) msg(R, x.gen === 1 ? `They set aside the best of what they had planted, and planted that. ${K.name}: a little fatter than the wild ones.` : `${K.name}: the plants they keep choosing no longer look like the wild ones. They bear much more, and they need people.`, 'good'); }

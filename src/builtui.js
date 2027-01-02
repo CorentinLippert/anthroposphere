@@ -12,6 +12,7 @@ const BUILT_SAYS = {
   stone: 'Stones lie inside, so it is a stone store. They are at hand for whoever makes tools.',
   make: 'Tools lie inside, so it is a workshop. The makers work better here.',
   pots: 'Clay lies inside, so it is a pottery. Those who shape it work better here.',
+  farm: 'Something to dig with lies beside seed, so it is a farming house. Somebody who knows how to plant can look after it, and plots can be drawn from here.',
   hides: 'Hides lie inside, so it is a hide house. Those who work on them do it better here.',
   hunt: 'Weapons lie inside, so it is a lodge for the hunters. They hunt better when their weapons are kept dry.',
   music: 'Things that make music lie inside, so it is a song house. On evenings here, people learn songs and stories.',
