@@ -9,3 +9,10 @@ function watchers(R, b) { // the same people all night long
   const last = b.watchLast = b.watchLast || {}, v = p => (last[p.id] == null ? -30 : last[p.id]) - ((p.traits || []).includes('bold') ? 1.5 : 0) + hash2(p.id, n0, 91); const ids = L.sort((x, y) => v(x) - v(y)).slice(0, n).map(p => p.id); // whose turn is longest ago
   for (const id of ids) last[id] = n0; for (const id in last) if (!b.people.some(p => p.id === +id)) delete last[id]; b.watch = { n: n0, camp: b.camp, ids }; return ids; }
 const watchGuard = (R, b) => b.trek || !nightTick(R) ? 1 : [1, .7, .55, .45][Math.min(3, watchers(R, b).length)]; // how much of the danger from thieving animals is left
+// A torch has to be made first, at the bench or by the makers. At dusk the watch takes one from the things at camp and lights it
+// at the fire; it lasts a few nights, a good one longer. b.torch: { n: the night it burns, left: nights still in it }
+const torchItem = b => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1 && ((b.designs[k].props.caps || {}).light || 0) > 0).sort((x, y) => b.designs[y].props.caps.light - b.designs[x].props.caps.light)[0] || null;
+const torchLit = (R, b) => !!(b.fire.lit && b.torch && b.torch.n === Math.floor(R.day / TICKS_PER_DAY));
+function torchStep(R, b) { const n0 = Math.floor(R.day / TICKS_PER_DAY); let T = b.torch; if (!nightTick(R) || T && T.n === n0 || b.trek || !b.fire.lit || !watchers(R, b).length) return;
+  if (!T || !(T.left > 0)) { const k = torchItem(b); if (!k) return; const c = itemC(b, k), l = b.designs[k].props.caps.light; useItem(b, k, 1); R.co2[airOf(R, b.camp)] += c; T = b.torch = { left: 2 + Math.round(l / 25) }; }
+  T.left--; T.n = n0; }
