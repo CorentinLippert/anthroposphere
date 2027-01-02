@@ -78,7 +78,7 @@ function mfLib() { return mfRaw().map(x => { const m = mfMethod(x); if (m) m.id 
 const mfNewId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const mfTwin = (name, cat) => mfLib().find(m => m.cat === cat && m.name.toLowerCase() === name.toLowerCase());
 // a first guess at the category, from what comes out of the method; the player can change it
-function mfGuess(t, b) { const o = tqSim(b || t.band || null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire) return 'fire'; if (!p) return 'other';
+function mfGuess(t, b) { const o = tqSim(b || t.band || null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire || p && p.kind === 'torch') return 'fire'; if (!p) return 'other';
   if (p.mat === 'cord' || p.mat === 'mat') return 'cord'; if (p.mat === 'net' || p.kind === 'fishtrap') return 'hunt'; if (p.mat === 'fat') return 'food'; if (p.mat === 'basket' || p.mat === 'clay') return 'pot'; if (p.mat === 'hide') return 'hide';
   const top = Object.entries(tqGood(p)).sort((x, y) => y[1] - x[1])[0]; return !top || !top[1] ? 'other' : top[0] === 'pierce' || top[0] === 'throw' || top[0] === 'launch' || top[0] === 'shot' ? 'hunt' : top[0] === 'sew' || top[0] === 'wear' ? 'hide' : top[0] === 'build' ? 'build' : 'tool'; }
 // ---------------------------------------------------------------- the window: saving one method, or choosing from the list

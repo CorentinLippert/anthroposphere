@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- the evening, the night and the morning, for the eye
 // In the last light everybody comes home, puts down what they carry and sits by the fire. After the talk they go to their own
 // beds: in the building where they live (its covers turn see-through from close by), beside the fire, or in the cave. The
-// watchers (watch.js) walk round the camp, stand and look out; one of them carries a burning branch. v.nl says what somebody
+// watchers (watch.js) walk round the camp, stand and look out; one of them carries a torch, once the band has made one. v.nl says what somebody
 // does: 'eve', 'bed' (walking there), 'sleep', 'watch'; v.inn: they lie inside, a building's uid or 'cave'.
 const NL = { eve: .59, bed: .752, up: .925, torchR: 1.5 };
 const nlDark = () => ui.speed < 3 ? darkness(dayPhase()) : 0; // at the fastest speed there are no nights to see
@@ -42,7 +42,7 @@ function nightStep(b, p, v, k, seat, goTo, walk, moving, dt) {
   if (goTo(to[0], to[1], hurry)) { v.nl = 'sleep'; v.st = 'sleep'; v.lay = 0; v.inn = B.inn || null; v.door = B.door || null; v.x = B.x; v.y = B.y; } return true; }
 // keeping watch: from post to post round the camp, standing still to listen in between
 function nlWatch(b, p, v, seat, goTo, walk, dt) {
-  const ids = watchers(R, b), k = ids.indexOf(p.id), next = d => { for (let n = 0; n < 12; n++) { v.post += d; d = .55; if (nlPost(b, v.post)) return; } }; if (v.nl !== 'watch') { v.nl = 'watch'; v.carry = null; v.post = k / ids.length * 6.283 + .6; if (!nlPost(b, v.post)) next(.55); v.pt = 0; v.wd = 0; v.st = 'ord'; v.sitA = 0; } v.torch = k === 0 && b.fire.lit ? 1 : 0;
+  const ids = watchers(R, b), k = ids.indexOf(p.id), next = d => { for (let n = 0; n < 12; n++) { v.post += d; d = .55; if (nlPost(b, v.post)) return; } }; if (v.nl !== 'watch') { v.nl = 'watch'; v.carry = null; v.post = k / ids.length * 6.283 + .6; if (!nlPost(b, v.post)) next(.55); v.pt = 0; v.wd = 0; v.st = 'ord'; v.sitA = 0; } v.torch = k === 0 && torchLit(R, b) ? 1 : 0;
   if (v.pt > 0) { v.st = 'watch'; v.pt -= dt; const c = Math.cos(v.post) - Math.sin(v.post); if (Math.abs(c) > .1) v.dir = c > 0 ? 1 : -1; if (v.pt <= 0) { next(.75 + hash2(p.id, Math.floor(ACT_T), 83) * .5); v.wd = 0; } return; }
   v.st = 'ord'; v.wd += dt; const P = nlPost(b, v.post) || seat; if (goTo(P[0], P[1], walk * .8) || v.wd > 9) { v.pt = 3 + hash2(p.id, Math.floor(ACT_T), 84) * 3; v.st = 'watch'; } } // 9 seconds on the way: something is in it, they stand here
 function nlPost(b, a) { const [fx, fy] = firePos(), S = R.S; let r = 1.25; for (const s of b.shelters || []) if (s.here) r = Math.max(r, Math.min(2, Math.hypot(s.x - fx, s.y - fy) + .35)); for (; r > .7; r -= .15) { const x = fx + Math.cos(a) * r, y = fy + Math.sin(a) * r; if (x < 0 || y < 0 || x >= S || y >= S || R.type[tileUnder({ x, y })] !== 0 || wetSpot(x, y, .08)) continue; if (inCave(b) && caveBlocks(x - b.camp % S, y - ((b.camp / S) | 0))) continue; if ((b.shelters || []).some(s => Math.hypot(s.x - x, s.y - y) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .08)) continue; return [x, y]; } return null; }

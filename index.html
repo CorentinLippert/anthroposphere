@@ -192,7 +192,7 @@ table{border-collapse:collapse;width:100%;font-size:13.5px}td,th{padding:4px 4px
 .hero{display:block;width:100%;height:150px;border-bottom:1px solid var(--line)}
 .xland{position:fixed;inset:0;z-index:80;background:rgba(12,10,20,.93);display:none;align-items:center;justify-content:center;padding:16px;box-sizing:border-box;overflow:auto}.xland.on{display:flex}.xland>div{width:min(640px,100%);text-align:center}.xland h2{color:var(--fire);margin:0 0 10px}.xland canvas{width:100%;height:min(46vh,360px);border-radius:14px;border:1px solid var(--fire);display:block}.xland p{font-size:17px;margin:14px 0}.xland button{min-height:44px;padding:8px 22px;font-size:16px}.pjour{width:100%;height:210px;border-radius:12px;display:block;margin:6px 0}.plands{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0}.plands button{text-align:left;padding:8px 10px}.plands small{display:block;color:var(--mute)}
 .roam{position:absolute;left:10px;top:58px;background:rgba(20,18,30,.92);border:1px solid var(--fire);border-radius:14px;padding:10px 14px;display:none;z-index:5;width:270px;box-sizing:border-box;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.5)}.roam.on{display:block}.roam .note{margin:4px 0}.mvt{font-size:13px;margin:4px 0}.mvt td,.mvt th{padding:2px 5px 2px 0;border:0}.mvt th{color:var(--mute);font-weight:500}.mvt .gi{width:18px;height:18px;vertical-align:middle}.mvt .up{color:var(--good)}.mvt .dn{color:#f0a090}.yrw{display:block;width:100%;max-width:340px;margin:4px auto}.wild{display:flex;gap:10px;align-items:center;margin:6px 0}.wild .gi{width:34px;height:34px;flex:none}.wild b,.wild small{display:block}.wild small{color:var(--mute)}.hearth{display:flex;flex-wrap:wrap;gap:6px 12px;margin:8px 0}.hearth small{flex-basis:100%;color:var(--mute)}.hearth span{display:flex;align-items:center;gap:6px}.hearth .gi{width:30px;height:30px}.plrow{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin:8px 0}.plrow b{display:block}.plrow small{color:var(--mute);display:block}.plq{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0}.plq div{text-align:center;background:rgba(255,255,255,.04);border-radius:8px;padding:4px 2px;font-size:12px;color:var(--mute)}.plq div.now{outline:1px solid var(--fire)}.plq i{display:block;height:26px;font-style:normal}.plq i canvas{margin:0 auto;display:block}.plq em{font-style:normal;letter-spacing:1px;color:var(--fire)}.roam .acts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
-.pkleft{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0;font-size:13px;color:var(--fire)}.pkleft span{flex-basis:100%}
+.pkleft{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:6px 0;font-size:13px;color:var(--fire)}.pkleft span{flex-basis:100%}.pkleft em{font-style:normal;font-weight:600;margin-right:6px}.hutrow{margin:8px 0}.huts{display:flex;gap:6px;overflow-x:auto;margin:5px 0;padding-bottom:3px}.huts button{flex:none;width:74px;padding:4px 2px;text-align:center;border-width:2px;opacity:.75}.huts button.on{border-color:var(--good);opacity:1}.huts button.no{border-color:var(--fire);opacity:1}.huts canvas,.huts small{display:block;margin:0 auto}.huts small{font-size:11px;line-height:1.2;position:relative}.huts button{overflow:hidden}.huts canvas{margin:-26px -7px -12px}.roam>.acts{position:sticky;bottom:-10px;background:#14121e;padding:6px 0 8px;margin-bottom:-8px}.hutrow .note{margin:3px 0}.hutrow .pkleft{margin:3px 0}.hutrow .pkleft span{flex-basis:auto;margin-right:4px}.roam{max-height:calc(100% - 70px);overflow-y:auto}@media(max-width:900px){.roam{max-height:calc(100dvh - 96px)}}
 .pkbox{max-width:980px;max-height:100%;margin:0 auto;box-sizing:border-box;background:#141a16;border:1px solid #34433a;border-radius:14px;display:flex;flex-direction:column;overflow:hidden;padding:14px 16px}.pkbox .mftop{display:flex;justify-content:space-between;align-items:center}.pkbox h2{margin:0}#packBody{overflow:auto;min-height:0;flex:1}.pkbar{height:8px;background:#0c110e;border-radius:4px;overflow:hidden;margin:6px 0}.pkbar i{display:block;height:100%}
 .pkfolk{display:flex;gap:8px;overflow-x:auto;padding:6px 0 10px}.pkp{flex:0 0 92px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px;text-align:center}.pkp b,.pkp small{display:block}.pkp small{color:var(--mute);font-size:12px;line-height:1.25}.pkl{display:flex;justify-content:center;gap:2px;height:26px}
 .pkcols{display:grid;grid-template-columns:1fr 1fr;gap:14px}.pkc{display:flex;align-items:center;gap:8px;width:100%;margin:0 0 6px;text-align:left;padding:5px 9px;min-height:48px}.pkc span{flex:1;min-width:0}.pkc b,.pkc small{display:block}.pkc small{color:var(--mute);font-size:12px}.pkc em{font-style:normal;font-weight:600;font-size:17px}.pkc.pin{border-color:var(--fire)}.pkbot{display:flex;gap:8px;align-items:center;padding-top:10px;flex-wrap:wrap}
@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'd4cf592004ab';
+const BUILD = '3b6d7d7417ed';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7834,6 +7834,20 @@ const I18N = {"fr":{
 "best for music first": "les meilleurs pour la musique d'abord",
 "best for ornament first": "les plus beaux pour se parer d'abord",
 "best for catching fish first": "les meilleurs pour pêcher d'abord",
+"Torch": "Torche",
+"Unlit torch": "Torche pas encore allumée",
+"Torches": "Les torches",
+"make torches": "fabriquer des torches",
+"make unlit torches": "fabriquer des torches pas encore allumées",
+"Giving light": "Éclairer",
+"best for light first": "celles qui éclairent le mieux d'abord",
+"{} held a stick with a wrapped head in the fire and lifted it out again. The flame came along: now light can walk through the night.": "{} a tenu dans le feu un bâton à la tête enveloppée, puis l'a ressorti. La flamme est venue avec : la lumière peut maintenant marcher dans la nuit.",
+"Fire that walks with us": "Un feu qui marche avec nous",
+"I would not be afraid of the dark any more.": "Je n'aurais plus peur du noir.",
+"You will set the whole camp on fire.": "Tu vas mettre le feu à tout le camp.",
+"When I keep watch, I see nothing beyond the fire. I took a burning branch with me, and for a few steps the night drew back.": "Quand je monte la garde, je ne vois rien au-delà du feu. J'ai emporté une branche enflammée, et pendant quelques pas la nuit a reculé.",
+"But the branch went out at once, and I stood in the dark. I do not know how to make the flame stay on it.": "Mais la branche s'est éteinte aussitôt, et il a fait noir tout autour de moi. Je ne sais pas comment faire pour que la flamme y reste.",
+"I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.": "Je veux une flamme que je puisse porter. Le bois nu s'éteint. Il faudrait au bout du bâton quelque chose qui brûle longtemps et lentement, bien attaché, avant de le mettre au feu.",
 "The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "La méthode est sur l'établi, avec celles qui fabriquent ses pièces. Personne dans la bande ne les connaît encore : commencez par les pièces.",
 "Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez.",
 "{} died in the flames.": "{} a péri dans les flammes.",
@@ -7849,7 +7863,26 @@ const I18N = {"fr":{
 "Has burns that are healing.": "A des brûlures qui guérissent.",
 "Coughing from the smoke.": "Tousse à cause de la fumée.",
 "I cannot breathe…": "Je ne peux plus respirer…",
-"Run!": "Fuyez !"
+"Run!": "Fuyez !",
+"Everything is packed. They leave at first light.": "Tout est prêt. Ils partent aux premières lueurs.",
+"Take the huts along": "Emporter les huttes",
+"stays here": "reste ici",
+"They take them down first: {}.": "Ils les démontent d'abord : {}.",
+"The other huts stay behind.": "Les autres huttes restent sur place.",
+"There is not enough good ground near the fire for all the huts. What they carried for them lies on the heaps.": "Il n'y a pas assez de bon terrain près du feu pour toutes les huttes. Ce qu'ils ont apporté pour elles est sur les tas.",
+"They are taking the huts down to carry them along.": "Ils démontent les huttes pour les emporter.",
+"They cannot carry it. Leave other things here, or find better ways to carry.": "Ils ne peuvent pas la porter. Laissez d'autres choses ici, ou trouvez de meilleures façons de porter.",
+"They cannot leave, and put the huts up again. {}": "Ils ne peuvent pas partir et remontent les huttes. {}",
+"They put their hut up again, as it stood at the old camp.": "Ils remontent leur hutte, comme elle était à l'ancien camp.",
+"They put their {} huts up again, as they stood at the old camp.": "Ils remontent leurs {} huttes, comme elles étaient à l'ancien camp.",
+"They stay, and put the huts up again.": "Ils restent et remontent les huttes.",
+"They take the huts down first, and leave when everything is packed.": "Ils démontent d'abord les huttes, et partent quand tout est prêt.",
+"To be found again there:": "À retrouver là-bas :",
+"Your people take the hut down to carry it along. They leave when everything is packed.": "Vos gens démontent la hutte pour l'emporter. Ils partent quand tout est prêt.",
+"Your people take {} huts down to carry them along. They leave when everything is packed.": "Vos gens démontent {} huttes pour les emporter. Ils partent quand tout est prêt.",
+"comes along": "on l'emporte",
+"too heavy": "trop lourd",
+"{} of {} pieces are down. They leave when it is done.": "{} pièces démontées sur {}. Ils partent quand c'est fini."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15140,6 +15173,20 @@ const I18N = {"fr":{
 "best for music first": "beste voor muziek eerst",
 "best for ornament first": "mooiste om te dragen eerst",
 "best for catching fish first": "beste om vis te vangen eerst",
+"Torch": "Fakkel",
+"Unlit torch": "Fakkel die nog niet brandt",
+"Torches": "Fakkels",
+"make torches": "fakkels maken",
+"make unlit torches": "fakkels maken die nog niet branden",
+"Giving light": "Licht geven",
+"best for light first": "beste om licht te geven eerst",
+"{} held a stick with a wrapped head in the fire and lifted it out again. The flame came along: now light can walk through the night.": "{} hield een stok met een omwikkelde kop in het vuur en haalde hem er weer uit. De vlam kwam mee: nu kan het licht door de nacht lopen.",
+"Fire that walks with us": "Vuur dat met ons meeloopt",
+"I would not be afraid of the dark any more.": "Dan was ik niet meer bang in het donker.",
+"You will set the whole camp on fire.": "Je steekt nog het hele kamp in brand.",
+"When I keep watch, I see nothing beyond the fire. I took a burning branch with me, and for a few steps the night drew back.": "Als ik de wacht houd, zie ik niets voorbij het vuur. Ik nam een brandende tak mee, en een paar stappen lang week de nacht terug.",
+"But the branch went out at once, and I stood in the dark. I do not know how to make the flame stay on it.": "Maar de tak ging meteen uit, en ik stond in het donker. Ik weet niet hoe ik de vlam erop kan houden.",
+"I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.": "Ik wil een vlam die ik kan dragen. Kaal hout gaat uit. Aan het eind van de stok moet iets zitten dat lang en langzaam brandt, stevig vastgemaakt, voordat hij het vuur in gaat.",
 "The method is on the bench, and so are the ones that make its parts. Nobody in the band knows them yet: start with the parts.": "De methode ligt op de werkbank, samen met de methodes voor de onderdelen. Niemand in de groep kent ze nog: begin met de onderdelen.",
 "Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan.",
 "{} died in the flames.": "{} is omgekomen in de vlammen.",
@@ -15155,7 +15202,26 @@ const I18N = {"fr":{
 "Has burns that are healing.": "Heeft brandwonden die genezen.",
 "Coughing from the smoke.": "Hoest door de rook.",
 "I cannot breathe…": "Ik krijg geen lucht…",
-"Run!": "Rennen!"
+"Run!": "Rennen!",
+"Everything is packed. They leave at first light.": "Alles is ingepakt. Ze vertrekken bij het eerste licht.",
+"Take the huts along": "De hutten meenemen",
+"stays here": "blijft hier",
+"They take them down first: {}.": "Ze breken ze eerst af: {}.",
+"The other huts stay behind.": "De andere hutten blijven achter.",
+"There is not enough good ground near the fire for all the huts. What they carried for them lies on the heaps.": "Er is bij het vuur niet genoeg goede grond voor alle hutten. Wat ze ervoor meebrachten, ligt op de stapels.",
+"They are taking the huts down to carry them along.": "Ze breken de hutten af om ze mee te nemen.",
+"They cannot carry it. Leave other things here, or find better ways to carry.": "Ze kunnen het niet dragen. Laat andere dingen hier, of vind betere manieren om te dragen.",
+"They cannot leave, and put the huts up again. {}": "Ze kunnen niet vertrekken en zetten de hutten weer op. {}",
+"They put their hut up again, as it stood at the old camp.": "Ze zetten hun hut weer op, zoals die in het oude kamp stond.",
+"They put their {} huts up again, as they stood at the old camp.": "Ze zetten hun {} hutten weer op, zoals die in het oude kamp stonden.",
+"They stay, and put the huts up again.": "Ze blijven en zetten de hutten weer op.",
+"They take the huts down first, and leave when everything is packed.": "Ze breken eerst de hutten af en vertrekken als alles is ingepakt.",
+"To be found again there:": "Daar opnieuw te vinden:",
+"Your people take the hut down to carry it along. They leave when everything is packed.": "Je mensen breken de hut af om hem mee te nemen. Ze vertrekken als alles is ingepakt.",
+"Your people take {} huts down to carry them along. They leave when everything is packed.": "Je mensen breken {} hutten af om ze mee te nemen. Ze vertrekken als alles is ingepakt.",
+"comes along": "gaat mee",
+"too heavy": "te zwaar",
+"{} of {} pieces are down. They leave when it is done.": "{} van {} delen zijn afgebroken. Ze vertrekken als het klaar is."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -18913,7 +18979,7 @@ const JOINTS = {
   rub:   { name: 'Rub against each other (spin)', s: 0 },
 };
 const CAPS = {
-  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Dragging loads', trap: 'Catching fish by itself',
+  cut: 'Cutting', chop: 'Chopping', dig: 'Digging', pierce: 'Thrusting', throw: 'Throwing', launch: 'Launching', pound: 'Pounding', scrape: 'Scraping', fire: 'Making fire', contain: 'Carrying and holding', bind: 'Binding', net: 'Catching in mesh', cover: 'Covering', hammer: 'Knapping other stones', music: 'Making music', blow: 'Feeding a fire with air', adorn: 'Adorning people', keep: 'Keeping food', serve: 'Eating from', shot: 'Shooting with a bow', sew: 'Sewing', wear: 'Wearing', haul: 'Dragging loads', light: 'Giving light', trap: 'Catching fish by itself',
 };
 function itemProps(band, key) {
   if (RAW[key]) return Object.assign({ key, raw: true }, RAW[key]);
@@ -19037,7 +19103,7 @@ function lifeOf(dur) { return 15 + 150 * Math.pow(Math.max(.05, dur), 1.5); }
 // how many uses (one person working with it for a day) a thing survives
 function usesOf(props) { return Math.round(lifeOf(props.dur != null ? props.dur : props.tough || .5)); }
 function bestCaps(band) {
-  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0, shot: 0, sew: 0, wear: 0, haul: 0, trap: 0 };
+  const b = { cut: 0, chop: 0, dig: 0, pierce: 0, throw: 0, launch: 0, pound: 0, scrape: 0, fire: 0, contain: 0, bind: 0, net: 0, cover: 0, hammer: 0, music: 0, keep: 0, serve: 0, shot: 0, sew: 0, wear: 0, haul: 0, trap: 0, light: 0 };
   const src = {};
   // an object only counts for a use the band has thought of (see USES in mind.js)
   const ok = cap => typeof knowsUse !== 'function' || knowsUse(band, cap);
@@ -19402,6 +19468,7 @@ function bandStep(R, planet) {
     if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006 + (run ? .0004 : 0)) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); haulAdd(R, b, 'fish', 'food:fish', c); b.stats.fished += c;
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
+  torchStep(R, b); // a torch for the watch (watch.js)
   trStep(R, b); // what the traps in the river caught (fishtrap.js)
   // --- gathering: the most wanted things first (gatherList, supply.js)
   let gl = onWay ? 0 : b.jobs.gather + idle * .3;
@@ -19544,6 +19611,9 @@ function moveCamp(R, b, i, beyond) { // beyond: they go on over the edge there, 
   if (i === b.camp && !beyond) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
   const asked = i; if (!beyond) i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp && !beyond) return 'They are already as close to the water as they can camp and stay dry.';
+  if (b.hutPack && !b.hutPack.go) return 'They are taking the huts down to carry them along.';
+  if (!b.hutPack) { const L = hutsGoing(R, b, !beyond && (routeTiles(R, b.camp, i) || []).length <= LOAD.near); if (L.length) return hutsDown(R, b, i, beyond, L); } // the huts come along: first they take them down (hutmove.js)
+  else { b.hutKit = b.hutPack.kit; b.hutPack = null; }
   const from = b.camp, hadFire = b.fire.lit, embers = carriesFire(b), carryFire = beyond ? embers : fireGoes(R, b, i);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
@@ -19679,6 +19749,7 @@ const INSIGHTS = [
   { k: 'fishtrap', t: 'op', s: '{n} set one basket into the mouth of another and tied them. Whatever swims in finds no way out again: it can lie in the river and wait, while they do other things.' },
   { k: 'fatBoil', t: 'op', s: '{n} dropped stones from the fire into the water until it steamed, and a layer of white fat rose out of the broken bones. It is rich food, and it keeps.' },
   { k: 'tar', t: 'op', s: '{n} baked birch bark without letting the air in. It did not burn: a black, thick drop ran out of it, which sticks to everything and lets no water through.' },
+  { k: 'torch', t: 'op', s: '{n} held a stick with a wrapped head in the fire and lifted it out again. The flame came along: now light can walk through the night.' },
   { k: 'shapePot', t: 'op', p: .06, c: (b) => has(b, 'clay'), s: '{n} pinched wet clay up into a little bowl.' },
   { k: 'fireClay', t: 'op', s: '{n} took the shaped clay out of the hot kiln. It rang like stone and no longer softens in water: pottery.' },
   // fire technology: hotter fires come from holding the heat in and pushing more air through
@@ -19751,7 +19822,7 @@ function councilPower(b) { const n = adults(b); return Math.min(1.5, n / 9) * (b
 function spiritCount(b) { return ['paint', 'ornament', 'plumes', 'rhythm'].filter(k => knows(b, k)).length; }
 function medCount(b) { return ['poultice', 'tea', 'bandage'].filter(k => knows(b, k)).length; }
 // what led to a discovery, for the tech tree: materials and techniques it grew from, and the tool that made it possible
-const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'], needle: ['bone', 'hide'], fishtrap: ['weave', '@cord'], fatBoil: ['bone', 'pebble', '@fire'], tar: ['birchbark', '@fire'] };
+const PRE = { knapHeavy: ['pebble'], knapThin: ['knapHeavy', 'flint'], twist: ['grass'], point: ['stick', '@cut'], split: ['@cut'], rub: ['stick'], harden: ['point', '@fire'], lash: ['@cord'], wedge: ['split'], wedgeLash: ['lash', 'wedge'], cross: ['lash'], string: ['@cord', 'pole'], weave: ['reed'], scrape: ['hide', '@cut'], glue: ['resin', '@fire'], grind: ['pebble'], shapePot: ['clay'], fireClay: ['shapePot', '@fire'], smoke: ['@fire'], dry: [], pit: ['stick'], sow: ['stick'], seedmeal: ['seeds', 'pebble'], poultice: ['resin'], tea: ['f:willow'], bandage: ['bark'], paint: ['f:ochre'], ornament: ['bone', '@cord'], rhythm: ['stick'], hollow: ['@fire', '@cut'], bore: ['bone'], needle: ['bone', 'hide'], fishtrap: ['weave', '@cord'], fatBoil: ['bone', 'pebble', '@fire'], tar: ['birchbark', '@fire'], torch: ['stick', '@fire'] };
 function inspiredBy(b, k, caps) {
   return (PRE[k] || []).map(x => x === '@cut' ? (caps.src && caps.src.cut) : x === '@cord' ? hasCord(b) : x === '@fire' ? 'fire' : x).filter(Boolean);
 }
@@ -19921,7 +19992,7 @@ const USES = {
 const USE_OF_VERB = Object.fromEntries(Object.entries(USES).map(([c, u]) => [u.verb, c]));
 // which uses come with other knowledge: fire with the fire drill, launching with the bow, nets with weaving
 const USE_VIA = { music: 'rhythm', blow: 'draft', adorn: 'ornament', fire: 'rub', launch: 'string', shot: 'string', net: 'weave', hammer: 'pound' };
-function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear' || cap === 'haul' || cap === 'trap') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && (d.piece.vs && d.piece.vs.m === 'weave' || d.piece.kind === 'bag'))) return true; /* woven to hold things */ if (cap === 'adorn' && knows(b, 'plumes')) return true; if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
+function knowsUse(b, cap) { if (cap === 'keep' || cap === 'serve' || cap === 'sew' || cap === 'wear' || cap === 'haul' || cap === 'trap' || cap === 'light') return true; /* whoever has made one sees it */ if (cap === 'contain' && Object.values(b.designs).some(d => d.piece && (d.piece.vs && d.piece.vs.m === 'weave' || d.piece.kind === 'bag'))) return true; /* woven to hold things */ if (cap === 'adorn' && knows(b, 'plumes')) return true; if (cap === 'music') return knows(b, 'rhythm') || knows(b, 'bore'); if (USE_VIA[cap]) return cap === 'hammer' ? knowsUse(b, 'pound') : knows(b, USE_VIA[cap]); return !!(b.uses && b.uses[cap]); }
 // what a thing could do if anyone had the idea (a lone, unshaped piece)
 // what an unworked piece is naturally good for, beyond what the workbench physics gives a lone part
 const NATURAL = { pebble: { throw: 30 }, flint: { throw: 25, cut: 15, chop: 10 }, stick: { throw: 12, dig: 20, pierce: 10 }, pole: { dig: 25, pierce: 15 }, bone: { throw: 12, dig: 15, pierce: 12 },
@@ -20311,6 +20382,13 @@ function watchers(R, b) { // the same people all night long
   const last = b.watchLast = b.watchLast || {}, v = p => (last[p.id] == null ? -30 : last[p.id]) - ((p.traits || []).includes('bold') ? 1.5 : 0) + hash2(p.id, n0, 91); const ids = L.sort((x, y) => v(x) - v(y)).slice(0, n).map(p => p.id); // whose turn is longest ago
   for (const id of ids) last[id] = n0; for (const id in last) if (!b.people.some(p => p.id === +id)) delete last[id]; b.watch = { n: n0, camp: b.camp, ids }; return ids; }
 const watchGuard = (R, b) => b.trek || !nightTick(R) ? 1 : [1, .7, .55, .45][Math.min(3, watchers(R, b).length)]; // how much of the danger from thieving animals is left
+// A torch has to be made first, at the bench or by the makers. At dusk the watch takes one from the things at camp and lights it
+// at the fire; it lasts a few nights, a good one longer. b.torch: { n: the night it burns, left: nights still in it }
+const torchItem = b => Object.keys(b.designs).filter(k => (b.items[k] || 0) >= 1 && ((b.designs[k].props.caps || {}).light || 0) > 0).sort((x, y) => b.designs[y].props.caps.light - b.designs[x].props.caps.light)[0] || null;
+const torchLit = (R, b) => !!(b.fire.lit && b.torch && b.torch.n === Math.floor(R.day / TICKS_PER_DAY));
+function torchStep(R, b) { const n0 = Math.floor(R.day / TICKS_PER_DAY); let T = b.torch; if (!nightTick(R) || T && T.n === n0 || b.trek || !b.fire.lit || !watchers(R, b).length) return;
+  if (!T || !(T.left > 0)) { const k = torchItem(b); if (!k) return; const c = itemC(b, k), l = b.designs[k].props.caps.light; useItem(b, k, 1); R.co2[airOf(R, b.camp)] += c; T = b.torch = { left: 2 + Math.round(l / 25) }; }
+  T.left--; T.n = n0; }
 // ---------------------------------------------------------------- trees: every one of them lives, dies and falls
 // The world model keeps the carbon of all the wood on a tile (R.bioC). Here that wood stands in up to eight trees, each with a kind,
 // a weight and an age. The two always agree: what the model lets a tile grow is shared out among its trees (the tall ones take the
@@ -21908,6 +21986,9 @@ const TQ_MAT = {
   cord: { hard: 0, tough: .6, soft: 1, fibre: 1, absorb: .5, tinder: .3 }, mat: { hard: 0, tough: .5, soft: 1, sheet: 1, absorb: .5, tinder: .3 }, basket: { hard: 1, tough: .5, absorb: .3, tinder: .2 },
   net: { hard: 0, tough: .6, soft: 1, sheet: 1 }, tool: { hard: 3, tough: .6 },
 };
+// what goes on burning for a while on the end of a stick, and how well: dry grass only flares up
+const TQ_WICK = { resin: 1, tar: 1, fat: .8, birchbark: .8, bark: .5 };
+const tqTorchHead = (p, x, y, a) => tqRot([[p.s * (tqHalf(p) - 8), 0]], a, x, y)[0];
 // plant fibres: soft strands; the bark of hemp, nettle, flax and lime peels off in long strips that hold well as they are; soaked a long time, then beaten, it gives the best threads of all
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k]; TQ_MAT[k] = { hard: 1, tough: F.tough, soft: 1, fibre: F.fibre, ret: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .35, fuel: .15, absorb: .6, plant: 1 }; }
 const TQ_HEAPS = ['pebble', 'flint', 'stick', 'pole', 'grass', 'bark', 'birchbark', 'reed', 'sinew', 'hide', 'clay', 'resin', 'bone', 'feather', 'charcoal'].concat(Object.keys(FIBRE_PLANTS));
@@ -21937,7 +22018,7 @@ const TQ_BUSY = new Set();
 function tqMadePiece(b, k) { const d = b && b.designs && b.designs[k]; if (!d) return b && b.tqPcs && b.tqPcs[k] || null; /* from a saved method, and nobody here has made one yet */ if (d.tq == null) return null; if (d.piece) return d.piece; const t = (b.techs || []).find(t => t.id === d.tq); if (!t || TQ_BUSY.has(k)) return null;
   TQ_BUSY.add(k); try { const p = tqSim(b, t, { ideal: true }).prods.find(p => tqKey(t, p) === k); if (p) d.piece = tqPlain(p); } finally { TQ_BUSY.delete(k); } return d.piece || null; }
 const tqPlain = p => { const q = JSON.parse(JSON.stringify(p)); for (const k of ['id', 'refs', 'from', 'was', 'wet', 'heat', 'hot', 'ember', 'flame', 'fit']) delete q[k]; return q; };
-const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0].concat(p.tar ? [p.tar] : [], p.fl ? ['fl' + p.fl.n + p.fl.s] : [], p.kd ? ['kn' + p.kd] : [], (p.parts || []).filter(q => q.fl).map(q => 'fl' + q.fl.n + q.fl.s))); // has it been worked on?
+const tqLook = p => JSON.stringify([p.mat, p.shape, +(p.mass || 0).toFixed(3), +(p.edge || 0).toFixed(2), +(p.point || 0).toFixed(2), p.hardened || 0, p.smoked || 0, p.sewn || 0, p.fired || 0, (p.scars || []).length, p.holes || 0].concat(p.lit ? ['lit'] : [], p.tar ? [p.tar] : [], p.fl ? ['fl' + p.fl.n + p.fl.s] : [], p.kd ? ['kn' + p.kd] : [], (p.parts || []).filter(q => q.fl).map(q => 'fl' + q.fl.n + q.fl.s))); // has it been worked on?
 function tqNeeds(b, k, id, n = 0) { const d = b.designs[k]; if (!d || d.tq == null) return false; if (d.tq === id || n > 6) return true; const t = (b.techs || []).find(t => t.id === d.tq); return !!t && t.steps.some(s => s.objs.some(o => tqNeeds(b, tqBase(o.ref), id, n + 1))); }
 function tqMadeList(b, t) { return Object.keys(b.designs || {}).filter(k => { const d = b.designs[k], q = d.tq != null && (b.techs || []).find(q => q.id === d.tq); return d.tq != null && ((b.items[k] || 0) >= 1 || (q && tqAccepted(q) && tqMain(b, q)[0] === k)) && !(t && tqNeeds(b, k, t.id)) && tqMadePiece(b, k); }); }
 function tqShelf(b, t) { const out = []; for (const k of TQ_HEAPS) if ((b.items[k] || 0) >= 1 || matState(b, k) >= 1 || k === 'pebble' || k === 'stick') out.push(k); // seen once is enough to think with
@@ -22008,6 +22089,7 @@ function tqShape0(p) {
   if (p.kind === 'bellows') return [[-34, -4], [-26, -13], [-8, -14], [8, -8], [46, -3], [46, 3], [8, 8], [-8, 13], [-26, 13], [-34, 4]];
   if (p.kind === 'travois') { const L = tqHalf(p), h = p.lay === 'side' ? 14 : 20, e = p.lay === 'joined' ? 5 : h; return [[-L, -h], [L, -e], [L, e], [-L, h]]; }
   if (p.kind === 'drum') return [[-22, -17], [22, -17], [24, -10], [16, 15], [-16, 15], [-24, -10]];
+  if (p.kind === 'torch') { const L = tqHalf(p), s = p.s; return [[-L, -4], [L - 24, -4], [L - 20, -9], [L + 4, -8], [L + 4, 8], [L - 20, 9], [L - 24, 4], [-L, 4]].map(([u, v]) => [u * s, v]); }
   if (p.kind === 'fishtrap') return [[-44, -15], [-36, -17], [10, -15], [44, -5], [44, 5], [10, 15], [-36, 17], [-44, 15]];
   if (p.kind === 'beads') return ell(24, 9, 14, 0); if (p.kind === 'plumes') return p.n > 2 ? [[-25, 8], [-30, -8], [-16, -27], [0, -32], [16, -27], [30, -8], [25, 8], [0, 14]] : [[-14, -20], [14, -20], [9, 26], [-9, 26]];
   if (p.kind === 'bow') { const L = Math.min(220, p.len * 145) / 2 * .93, d = tqBowD(p); return [[-L, -d], [L, -d], [L * .86, 0], [L * .5, d * .75], [0, d], [-L * .5, d * .75], [-L * .86, 0]]; }
@@ -22400,6 +22482,12 @@ function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 ||
           arm.p.bound = binder.p.mat; goneB(binder, f); spent.push(...tqRefs(binder.p)); r.res = 'bandage'; r.ev.push({ f: f + 2, k: 'made', x: arm.x, y: arm.y }); r.ev.push({ f: f + 2, k: 'bound', on: arm.p.id }); sign('bandage'); continue; }
         // bone with a hole through it, strung on a cord
         // the end of a springy stick: a string tied there hangs from it; tied to the other end too while the wood is held bent, it stays tight
+        // something that burns well, tied to the end of one stick: a torch, once a fire has lit it. A strip of bark wound round the end does both
+        if (binder && !sheetB(binder) && !inHull(C => C.p.mat === 'feather').length) { const hard = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed), wood = hard.filter(C => (TQ_MAT[C.p.mat] || {}).wood && !C.p.fl && !C.p.tie), heads = inHull(C => C !== binder && !C.fixed && TQ_WICK[C.p.mat] && !(C.p.wet > .3)), dryB = binder.p.mat in TQ_WICK && !(binder.p.wet > .3), reach = C => { const xs = binder.shape.map(q => q[0]); return Math.max(...xs) - Math.min(...xs) >= tqHalf(C.p) * 1.1; } /* long enough for the string of a bow */;
+          if (wood.length === 1 && hard.every(C => C === wood[0] || heads.includes(C)) && (heads.length || dryB && !reach(wood[0]))) { const W = wood[0], [hx, hy] = heads.length ? centre(heads) : centre(hull.map(q => ({ x: q[0], y: q[1] }))), lx = tqRot([[hx - W.x, hy - W.y]], -W.a, 0, 0)[0][0];
+            if (Math.abs(lx) > tqHalf(W.p) * .4) { if (turnsW < .8) { loose('fewTurns'); continue; } const used = [W, binder].concat(heads), best = Math.max(...heads.map(C => TQ_WICK[C.p.mat]), dryB ? TQ_WICK[binder.p.mat] : 0), over = (heads.slice().sort((x, y) => TQ_WICK[y.p.mat] - TQ_WICK[x.p.mat])[0] || binder).p.mat; for (const C of used) goneB(C, f);
+              born1({ src: 'tool', mat: 'tool', kind: 'torch', over, wood: W.p.mat, len: W.p.len, s: lx < 0 ? -1 : 1, q: clamp(best * (.7 + .3 * steady), .05, 1), bind: .5, binder: binder.p.mat, refs: [].concat(...used.map(C => tqRefs(C.p))), mass: used.reduce((a, C) => a + C.p.mass, 0), shape: 'whole', scars: [] }, W.x, W.y, W.a, f + 2);
+              r.res = 'torch'; r.ev.push({ f: f + 2, k: 'made', x: hx, y: hy }); continue; } } }
         const hardIn = inHull(C => C !== binder && !tqSoftM(C.p) && !C.fixed), stave = hardIn.length === 1 && !inHull(C => C.p.mat === 'feather').length && (TQ_MAT[hardIn[0].p.mat] || {}).wood ? hardIn[0] : null;
         if (stave && stave.p.len >= .45) { const [hx, hy] = centre(hull.map(q => ({ x: q[0], y: q[1] }))), lx = tqRot([[hx - stave.x, hy - stave.y]], -stave.a, 0, 0)[0][0], half = Math.min(220, stave.p.len * 145) / 2, s = Math.sign(lx) || 1, w = stave.p;
           if (Math.abs(lx) > half * .45 && turnsW >= .8) {
@@ -22503,6 +22591,8 @@ function tqSim(b, t, ctx) { if (b && (!b.tipRule || !b.endRule || !b.axeRule2 ||
       for (const S of srcs) { if (S === C) continue; const SP = polyOf(S), sx = SP.map(q => q[0]), sy = SP.map(q => q[1]), pow = (S.p.mat === 'fire' ? 1 : .5) * (S.p.mat === 'fire' && S.y > TQ_GY + 4 ? 1.3 : 1);
         if (tqSAT(tqRot(C.shape, C.a, C.x, C.y + 3), SP)) { if (3 * T * pow > X) { X = 3 * T * pow; inn = true; } }
         else if (Math.max(...xs) > Math.min(...sx) - 8 && Math.min(...xs) < Math.max(...sx) + 8 && Math.max(...ys) < Math.min(...sy) + 4 && Math.max(...ys) > Math.min(...sy) - 70 && T * pow > X) { X = T * pow; inn = false; } }
+      if (p.kind === 'torch') { const h = tqTorchHead(p, C.x, C.y, C.a), S = srcs.find(S => { const e = ext(S); return S !== C && h[0] > e[0] - 8 && h[0] < e[1] + 8 && h[1] > e[2] - 26 && h[1] < e[3] + 8; }); // only its head takes the fire
+        if (S && !p.flame) { p.flame = p.lit = p.fromFire = 1; r.res = 'catch'; r.ev.push({ f: FE + 8, k: 'flame', on: p.id }); sign('torch'); } continue; }
       if (X <= 0) continue; const fh = FE + Math.round(Math.min(20, 3 * X)), at = [(Math.min(...xs) + Math.max(...xs)) / 2, Math.min(...ys)];
       if (M.clay && inn && (p.wet || 0) > .4 && !p.fired) { p.cracked = 1; p.shape = 'cracked'; r.res = 'crack'; r.ev.push({ f: fh, k: 'crack', on: p.id, x: at[0], y: at[1] }); continue; } // wet clay bursts in the fire
       if (p.wet > 0) { const dry = Math.min(p.wet, X * .35); p.wet -= dry; X -= dry / .35; r.ev.push({ f: FE, k: 'steam', x: at[0], y: at[1] }); if (X <= 0) { r.res = r.res || 'steam'; continue; } }
@@ -22563,7 +22653,7 @@ function tqGood(p) { const out = {}, M = TQ_MAT[p.mat] || {}; if (p.vs) return p
   if (p.shape === 'splinter') return { sew: Math.round(p.holes ? 55 + 45 * p.point : 45 * p.point), pierce: Math.round(12 * p.point) };
   if (p.kind === 'bow') return { launch: Math.round(100 * p.q) }; if (p.kind === 'clothes' || p.kind === 'bag') return gmGood(p);
   if (p.mat === 'bone' && p.holes >= 2) return { music: Math.min(85, 45 + 12 * p.holes) }; // each hole is one more note
-  if (p.kind === 'fishtrap') return { trap: Math.round(100 * p.q) }; if (p.mat === 'tar') return { bind: Math.round(Math.min(80, 100 * p.amt)) }; if (p.mat === 'fat') return { feed: Math.round(70 * p.q) };
+  if (p.kind === 'torch') return { light: p.lit ? Math.round(100 * p.q) : 0 }; if (p.kind === 'fishtrap') return { trap: Math.round(100 * p.q) }; if (p.mat === 'tar') return { bind: Math.round(Math.min(80, 100 * p.amt)) }; if (p.mat === 'fat') return { feed: Math.round(70 * p.q) };
   if (p.kind === 'travois') return { haul: Math.round(100 * p.q) }; if (p.kind === 'drum') return { music: Math.round(45 + 45 * p.q) }; if (p.kind === 'beads') return { adorn: Math.round(80 * p.q) }; if (p.kind === 'plumes') return { adorn: Math.round(90 * p.q) }; if (p.kind === 'bellows') return { blow: Math.round(40 + 55 * p.q) }; if (p.mat === 'clay' && p.shape === 'tube') return { blow: p.fired ? 45 : 30 };
   if (M.stone) { const hand = clamp(1 - Math.abs(p.mass - .45) / .6, 0, 1), round = p.shape === 'whole' ? 1 : .4;
     out.cut = Math.round(100 * p.edge * clamp(p.mass / .03, .3, 1)); out.scrape = Math.round(85 * p.edge); out.pound = Math.round(100 * hand * round * M.tough);
@@ -22586,7 +22676,7 @@ const tqTight = p => (p.tar || 0) >= .5; // enough tar on it to keep water out
 function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 'fat') return 'Bone fat'; if (tqTight(p)) return p.mat === 'hide' ? 'Tarred hide' : p.mat === 'mat' ? 'Tarred mat' : 'Tarred basket'; if (p.vs) return vsName(p); const S = p.mat === 'flint' ? 'Flint' : p.mat === 'cobble' ? 'Cobble' : 'Stone';
   if (p.mat === 'cord') return (p.ply || 1) >= 3 ? 'Three-ply rope' : (p.ply || 1) === 2 ? 'Two-ply cord' : (p.strength || 0) > .5 ? 'Strong cord' : (p.strength || 0) > .25 || p.good ? 'Cord' : 'Weak cord'; if (p.mat === 'mat') return p.sewn > 1 ? 'Stitched mat' : 'Woven mat'; if (p.mat === 'net') return 'Net'; if (p.mat === 'basket') return 'Basket';
   if (p.shape === 'splinter') return p.holes ? 'Bone needle' : 'Bone awl'; if (p.kind === 'bow') return p.over === 'pole' ? 'Long bow' : 'Short bow'; if (p.kind === 'clothes' || p.kind === 'bag') return gmName(p);
-  if (p.kind) return { travois: 'Dragged frame', fishtrap: 'Fish trap', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', plumes: p.n > 2 ? 'Feather headdress' : 'Feather pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
+  if (p.kind) return { torch: p.lit ? 'Torch' : 'Unlit torch', travois: 'Dragged frame', fishtrap: 'Fish trap', drum: 'Hide drum', beads: p.n > 1 ? 'String of bone beads' : 'Bone pendant', plumes: p.n > 2 ? 'Feather headdress' : 'Feather pendant', bellows: 'Hide bellows' }[p.kind]; if (p.mat === 'bone' && p.holes >= 2) return 'Bone flute';
   if (p.mat === 'clay' && p.shape === 'tube') return p.fired ? 'Fired clay pipe' : 'Clay pipe'; if (p.mat === 'clay') return p.fired ? 'Fired pot' : 'Clay pot'; if (p.mat === 'resin') return 'Melted resin'; if (p.mat === 'hide') return p.sewn > 1 ? 'Stitched hide' : 'Smoked hide';
   if (p.mat === 'tool' && p.parts && knOf(p)) { const K = knKind(knOf(p).knf); if (K === 'barb' && tqShot(p)) return 'Barbed arrow' + (tqFletch(p) ? ' with feathers' : ''); if (K === 'barb' && tqGood(p).pierce >= 12) return 'Harpoon'; if (K === 'saw' && !tqShot(p) && !tqAimed(p)) return 'Toothed knife'; }
   if (p.mat === 'tool' && tqShot(p)) return (p.parts.some(q => q.mat === 'bone') ? 'Bone-tipped arrow' : 'Stone-tipped arrow') + (tqFletch(p) ? ' with feathers' : ''); if (p.mat === 'reed' && p.fl) return 'Feathered shaft'; if ((TQ_MAT[p.mat] || {}).wood && p.fl) return tqShot(p) ? 'Feathered arrow' : 'Feathered staff';
@@ -22596,9 +22686,9 @@ function tqProdName(p) { if (p.mat === 'tar') return 'Birch tar'; if (p.mat === 
   if (p.shape === 'half' || p.shape === 'chunk') return `Sharp ${S.toLowerCase()} chunk`; if (p.shape === 'pointed') return p.mat === 'pole' ? 'Pointed pole' : 'Pointed stick'; if (p.hardened >= .3) return 'Hardened stick'; return S; }
 const TQ_NAMES = {}; // skill key -> what the method does, for messages
 function tqName(k) { return TQ_NAMES[k] || 'work a method'; }
-const tqLabelOf = p => 'make ' + tqProdName(p).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?( with feathers)?$/, 's$1').replace(/ss$/, 'sses').replace(/knifes$/, 'knives');
+const tqLabelOf = p => 'make ' + tqProdName(p).toLowerCase().replace(/^(thin |sharp )/, '').replace(/s?( with feathers)?$/, 's$1').replace(/ss$/, 'sses').replace(/torchs$/, 'torches').replace(/knifes$/, 'knives');
 function tqLabel(b, t) { const ideal = tqSim(b, t, { ideal: true }); return ideal.fire ? 'make fire' : ideal.prods.length ? tqLabelOf(ideal.prods[ideal.prods.length - 1]) : 'a method'; }
-const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : p.kind === 'plumes' ? 'pl' + p.n : (q => q && q.fl ? 'fl' + q.fl.n + (tqFletch(p) ? 'w' : '') : '')(tqStemOf(p))) + (q => q ? 'k' + q.kd + { saw: 'a', barb: 'b', point: 'p', shape: 'h' }[knKind(q.knf)] : '')(knOf(p)) + (tqAimed(p) ? 's' : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
+const tqKey = (t, p) => 'tq' + t.id + '_' + String(p.id).replace(/[^a-z0-9]/gi, '') + (p.vs ? 'v' + tqSeedOf(JSON.stringify([p.vs, p.n])).toString(36) + (p.fired ? 'f' : '') + (tqTight(p) ? 't' : '') : p.gm ? 'g' + tqSeedOf(JSON.stringify(p.gm)).toString(36) : p.kind === 'plumes' ? 'pl' + p.n : (q => q && q.fl ? 'fl' + q.fl.n + (tqFletch(p) ? 'w' : '') : '')(tqStemOf(p))) + (q => q ? 'k' + q.kd + { saw: 'a', barb: 'b', point: 'p', shape: 'h' }[knKind(q.knf)] : '')(knOf(p)) + (tqAimed(p) ? 's' : '') + (p.lit ? 'l' : ''); // every drawn shape is a thing of its own, also when the drawing is changed later
 // ---------------------------------------------------------------- doing it for real: pieces are taken from the heaps, things come out
 function tqMissing(b, t) { const u = tqSim(b, t, { ideal: true }).uses; return Object.keys(u).filter(k => tqHave(b, k) < u[k]); }
 function tqApply(R, b, t, out, who) {
@@ -22652,7 +22742,7 @@ function tqTry(R, b, t, pid) {
 // ---------------------------------------------------------------- one invention, one method
 // Whoever strikes a flake on the way to a needle has found two things. Each becomes a method of its own, with its own talk at the council.
 const tqIdOf = n => String(n).toLowerCase().replace(/^make /, '').replace(/s$/, '').replace(/^(thin|sharp|weak|strong|two-ply) /, '');
-const tqSort = p => p.kind || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : ''); // what sort of thing came out of a real try, however well it went
+const tqSort = p => p.kind && p.kind + (p.lit ? ':lit' : '') || (p.vs ? 'vs' : [p.mat, p.mat === 'tool' || p.mat === 'cord' ? '' : p.mat === 'stick' || p.mat === 'pole' ? 'wood' : tqAxe(p) ? 'axe' : p.shape || '', p.mat === 'bone' && p.holes ? 'hole' : ''].join(':')) + (knOf(p) ? ':' + knKind(knOf(p).knf) : '') + (tqAimed(p) ? ':aimed' : ''); // what sort of thing came out of a real try, however well it went
 const tqWorth = p => Math.max(0, ...Object.values(tqGood(p)));
 const tqRunOf = (b, t, steps) => tqSim(b, { id: t.id, steps, place: t.place, who: t.who, flat: t.flat, oldEnd: tqAccepted(t) && t.oldEnd, oldAxe: tqAccepted(t) && t.oldAxe, oldWater: tqAccepted(t) && t.oldWater }, { ideal: true });
 // all that comes to be on the way, by name, with the first picture that shows it; not the earlier shapes of the thing it ends with
@@ -22696,7 +22786,7 @@ function tqHas(b, t) { return tqMain(b, t).reduce((n, k) => n + (b.items[k] || 0
 const TQ_BONES = 3; // so many bones are kept back for awls and needles
 const TQ_STORE = 3, TQ_HANDS = 4, TQ_MANY = { shot: 12, wear: 60, contain: 6 }; // the reserve of a workshop; at most so many tools for one kind of work, but a quiver holds more, and everybody wants clothes
 const coldWinters = R => !R.climate || R.climate.baseT - (R.climate.amp || 0) < 8;
-function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage + J.gather, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, haul: Math.min(2, b.people.filter(p => strengthOf(p) >= .7).length), trap: trWant(R, b), launch: J.hunt, shot: (b.caps || {}).launch ? 3 * J.hunt : 0, wear: coldWinters(R) ? b.people.length : 0, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
+function tqUsers(R, b) { const J = b.jobs, n = { dig: J.forage, contain: J.forage + J.gather, throw: J.hunt, pierce: Math.max(J.hunt, J.fish), net: J.fish, music: b.fire.lit ? 2 : 0, adorn: 3, haul: Math.min(2, b.people.filter(p => strengthOf(p) >= .7).length), trap: trWant(R, b), light: b.fire.lit ? 1 : 0, launch: J.hunt, shot: (b.caps || {}).launch ? 3 * J.hunt : 0, wear: coldWinters(R) ? b.people.length : 0, keep: foodPortions(b) > 6 ? 3 : 0, serve: Math.ceil(b.people.length / 3) };
   for (const k in b.wish) if (b.wish[k] > (b.items[k] || 0) && GATHER[k] && GATHER[k].need && matState(b, k) >= 3 && growsHere(R, k)) for (const c in GATHER[k].need) n[c] = Math.max(n[c] || 0, 1); return n; }
 function tqDaily(R, b, t) { const I = supTech(b, t), m = I.prods[I.prods.length - 1], U = tqUsers(R, b); let n = 0; if (!m) return 0; if (m.fat) return b.fire.lit && (b.items.bone || 0) >= (I.uses.bone || 1) + TQ_BONES ? 1 : 0; /* bones that nobody needs for tools */ if (m.water && waterWalk(R, b) > 3 && !holdsWater(b)) return 2; // the water is far: something that holds it saves a lot of walking
   for (const c in U) { const v = m.caps[c] || 0; if (!(U[c] > 0) || v < 15 || !knowsUse(b, c)) continue;
@@ -23071,6 +23161,8 @@ const SIGN_WAYS = {
     pitch: 'We throw the bones away, and there is fat in every one of them. I dropped a stone from the fire into the water, and the water jumped. Hot water could draw that fat out.', gap: 'But one stone cools down too soon, and a whole bone gives almost nothing. I have not found the right way yet.', how: 'Stones from the fire make water hot. I want it so hot that the fat floats out of the bones. That takes more than one stone, and the bones have to be open.' },
   tar: { name: 'Black drops from white bark', by: ['craft', 'nature'], fan: 'It is still on my thumb. It has been there for three days.', ready: b => b.fire.lit && sgSeen(b, 'birchbark'), doubt: ['Without air a fire dies.'],
     pitch: 'Birch bark sweats black drops just before it burns, and they stick like nothing else.', gap: 'But then the flame eats them. The bark has to get very hot without ever burning, and I do not know how.', how: 'I want birch bark to sweat without burning. If the fire were above and the bark shut in below the ground, no flame could reach it.' },
+  torch: { name: 'Fire that walks with us', by: ['nature', 'hunt', 'gather'], fan: 'I would not be afraid of the dark any more.', ready: b => b.fire.lit && sgSeen(b, 'stick', 'pole') && sgSeen(b, 'resin', 'birchbark', 'bark'), doubt: ['You will set the whole camp on fire.'],
+    pitch: 'When I keep watch, I see nothing beyond the fire. I took a burning branch with me, and for a few steps the night drew back.', gap: 'But the branch went out at once, and I stood in the dark. I do not know how to make the flame stay on it.', how: 'I want a flame that I can carry. Bare wood goes out. Something that burns long and slowly should sit at the end of the stick, held on tightly, before it goes into the fire.' },
   green: { name: 'The stone that leaves its colour', by: ['nature', 'gather'], fan: 'I have never seen a stone with the colour of leaves.', ready: b => !!(b.finds.malachite && b.finds.malachite.n >= 1), doubt: ['Stones are heavy enough already.'],
     pitch: 'I carried this green stone all day, and the colour stayed on my hand. No other stone does that.', gap: 'I want to know what is in it. We should try it on other things and look closely.', how: 'I want to see the colour that sleeps in the green stone. It should leave a mark on something harder than itself.' },
   draft: { name: 'White embers', by: ['build'], fan: 'I saw it glow white. I had to step back.', ready: b => b.fire.lit && (sgSeen(b, 'clay') || !!(b.finds.malachite && b.finds.malachite.n >= 1)), doubt: ['Sparks will fly into the beds.'],
@@ -23100,7 +23192,7 @@ function signStep(R, b) {
 // about the first fire (FIRE_IDEAS here, kept in b.fireIdeas), which follow from how far the tries really got (idTry reads the scene).
 // Listening costs no topic and nobody has to agree: nothing is known before somebody has done it. Randomness uses hash2, never R.rnd.
 const ID = { days: 6, tries: 3, look: .22 }; // somebody adds to a fire idea after so many days, or so many tries in vain; chance a day that foragers bring what an idea speaks of
-const ID_ICON = { bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', fletch: 'feather', plumes: 'feather', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
+const ID_ICON = { bandage: 'arm', poultice: 'arm', tea: 'f:willow', rhythm: 'stick', bore: 'bone', ornament: 'bone', string: 'pole', needle: 'bone', haft: 'flint', fletch: 'feather', plumes: 'feather', fishtrap: 'reed', fatBoil: 'bone', tar: 'birchbark', torch: 'stick', green: 'f:malachite', draft: 'fire', blowpipe: 'fire', tube: 'clay', bellows: 'hide' }; // the thing that each idea of SIGN_WAYS is about
 // the first fire. on: when it is open; done: what settles it; say, gap: how far they got, and what is missing; more: what others add later on
 const FIRE_IDEAS = {
   dust: { name: 'Hot dust from two sticks', icon: 'smoke', by: ['craft', 'wood'], on: s => s.smoke, done: s => s.ember, saw: ['handDrill', 'plough'],
@@ -23937,11 +24029,13 @@ function shStartBuild(R, b, d, at) {
   if (d.ext) return sbExtend(R, b, d);
   at = at || sbBest(R, b, d); if (!at) return 'There is no good ground for it near the fire.';
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
-  const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
-  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true, fw: 1 };
+  const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), s = sbFound(R, b, d, plan, at, site); if (!s) return 'There is nothing to build yet.';
+  const todo = s.todo, lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
+// the work on a new building begins: plan is the design d as it is turned on the ground
+function sbFound(R, b, d, plan, at, site = sbSite(R, at.x, at.y)) { const todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return null;
+  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), want: JSON.parse(JSON.stringify({ parts: plan.parts, cov: plan.cov, fits: plan.fits })), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true, fw: 1 };
   if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
-  (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
-  const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
+  (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s); return s; }
 function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That shelter is gone.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.todo && s.todo.length) return 'They have to finish the work on it first.';
   if (s.burn) return 'It is burning!'; if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
   s.todo = todo; s.tot = todo.length; s.isNew = false; s.ext = true; if (d.name) s.name = d.name; b.shDesigns = shDesigns(b).filter(x => x !== d); sbQueue(R, b, s); msg(R, `Your people start adding on to ${sbName(s)}.`, 'info'); return ''; }
@@ -23967,7 +24061,7 @@ function sbDrop(R, b, p) { const B = b.shBuild; if (B) { B.own = true; sbLetGo(R
 function sbLetGo(R, b, p) { sbBring(R, b, p.id); const B = b.shBuild, h = B && B.hand[p.id]; if (!h) return; const s = sbById(b, B.uid), t = s && s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[p.id]; }
 // left to themselves, whoever has nothing else to do comes to help; if nobody is free, the best builder among the gatherers does it
 function sbAutoCrew(R, b, s) {
-  const B = b.shBuild; if (B.own) return; const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, can = sbCanWork(b, s), out = Object.keys(sbGets(b)).length > 0, want = !can && !out && !sbWanted(R, b, s).length ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up and nothing to fetch: they go back to their day
+  const B = b.shBuild; if (B.own) return; if (b.hutPack && s.strip) return hutCrew(R, b); if (s.moved && s.isNew && b.fed > .5 && sbCanWork(b, s)) return hutCrew(R, b, .5); /* a roof first: half the camp helps to put up what they brought */ const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, can = sbCanWork(b, s), out = Object.keys(sbGets(b)).length > 0, want = !can && !out && !sbWanted(R, b, s).length ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up and nothing to fetch: they go back to their day
   if (making) team.sort((x, y) => (y.id === B.maker) - (x.id === B.maker)); while (team.length > want) { const p = team.pop(); sbLetGo(R, b, p); endOrder(R, b, p, true); }
   if (team.length >= want) return; assignRoles(b); const fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
   for (const p of b.people.filter(p => fit(p) && p.role === 'idle').sort(by).slice(0, want - team.length)) { sbAdd(R, b, p, true); team.push(p); }
@@ -24048,7 +24142,8 @@ function sbWork(R, b) {
   { const T = s.todo.filter(t => t.st === 0), ph = Math.min(...T.map(t => sbPh(b, s, t))), more = T.some(t => sbPh(b, s, t) === ph && sbReady(b, t)), m = supReady(b); if (!more) for (const p of team) if (!B.hand[p.id] && !(B.hold && B.hold.pid === p.id) && !(m && B.maker === p.id)) sbSend(R, b, s, p); }
   if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !crew.length ? 'hands' : ''; }
   const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
-  if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, crew); }
+  if (s.todo.every(t => t.st === 2)) return sbFinish(R, b, s, crew);
+  if (s.moved && B.wait === 'stuff' && !B.own) { const n = shHere(R, b).find(x => x !== s && x.moved && !x.strip && x.todo && x.todo.length && sbCanWork(b, x)); if (n) sbTake(R, b, n); } } // huts they brought along: first the one they have everything for
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
@@ -24058,7 +24153,7 @@ function sbDone(R, b, s, t, q, p) {
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
   if (s.strip) return tdFinish(R, b, s);
-  const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
+  const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; delete s.want; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
   const role = shopRole(b, s), shop = role === 'house' ? '' : ROLES[role].name; if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
   msg(R, `${who} finished ${sbName(s)}${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${s.places} to sleep dry`}.`, 'good');
   if (wasNew) for (const p of team) { lifeLog(R, p, `Helped to build ${sbName(s)}.`); moodFx(R, p, .12, TICKS_PER_DAY * 3, 'built'); } }
@@ -24086,7 +24181,7 @@ function sbStorm(R, b, W) {
 function shStep(R, b) {
   madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
-  supStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); fhStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
+  supStep(R, b); hutStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); fhStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
@@ -24142,12 +24237,12 @@ function tdExpect(b, s) { const n = {}, add = (k, v) => { n[k] = (n[k] || 0) + v
 function tdGive(R, b, s, k, n, all) { const c = itemC(b, k); n = RAW[k] || b.designs[k] ? Math.floor(n) : 0; if (c > 0) n = Math.min(n, Math.floor(s.C / c + 1e-6)); if (n > 0) { const C = Math.min(s.C, n * c); s.C -= C; b.C -= C; addItem(b, k, n); if (s.strip) s.strip.back[k] = (s.strip.back[k] || 0) + n; } tdRot(R, b, s, Math.max(0, all - n) * c); }
 function tdRot(R, b, s, C) { C = Math.min(C, s.C); if (!(C > 0)) return; s.C -= C; b.C -= C; R.litC[s.tile] += C; }
 const tdWhyNot = (R, b, s) => !shNear(R, s, b.camp) || b.trek ? 'That shelter stands at another camp.' : s.burn ? 'It is burning!' : s.strip ? 'They are already taking it down.' : '';
-function shTakeDown(R, b, s) {
+function shTakeDown(R, b, s, quiet) { // quiet: they pack the camp (hutmove.js)
   const why = tdWhyNot(R, b, s); if (why) return why; const nm = sbName(s), fresh = s.isNew; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b);
   const extra = tdBrought(s); s.strip = { day: R.day, was: fresh ? null : JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits })), back: {} }; for (const [k, n] of extra) tdGive(R, b, s, k, n, n);
   b.shDesigns = shDesigns(b).filter(d => d.ext !== s.uid); s.isNew = s.ext = false; s.plan = s.bring = null; s.todo = tdSteps(s, b.caps); s.tot = s.todo.length; s.v = (s.v || 0) + 1;
-  if (!s.todo.length) { tdGone(R, b, s); msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
-  sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
+  if (!s.todo.length) { tdGone(R, b, s); if (!quiet) msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
+  sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ if (!quiet) msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
 // they put back what they took off
 function tdUndo(R, b, s) { const T = s.strip; if (!T || !T.was) return 'It was never finished.'; if (s.burn) return 'It is burning!'; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); delete s.strip;
   const D = T.was, gone = D.fits.filter(x => fitOf(x.f) && !s.fits.some(y => y.f === x.f && y.x === x.x && y.y === x.y)).map(x => { x = Object.assign({}, x); delete x.kiln; return x; }); s.todo = sbSteps(s, { parts: D.parts, cov: D.cov, fits: s.fits.concat(gone) }, b.caps, null); s.tot = s.todo.length; s.v = (s.v || 0) + 1; sbRefresh(b, s); homesStep(R, b); if (s.todo.length) sbQueue(R, b, s); return ''; }
@@ -24157,9 +24252,64 @@ function tdDone(R, b, s, t) {
   else if (t.t === 'unfit') { const x = s.fits.find(x => x.f === t.x.f && x.x === t.x.x && x.y === t.x.y); for (const [k, n] of Object.entries(tdStones(t.x))) tdGive(R, b, s, k, n, n); if (x) { s.fits = s.fits.filter(q => q !== x); if (x.kiln) b.kilns = b.kilns.filter(k => k.id !== x.kiln); } }
   s.v = (s.v || 0) + 1; sbRefresh(b, s); }
 function tdGone(R, b, s) { tdRot(R, b, s, s.C); b.shelters = b.shelters.filter(x => x !== s); homesStep(R, b); }
-function tdFinish(R, b, s) { const T = s.strip, L = Object.entries(T.back).map(([k, n]) => `${Math.round(n)} × ${itemName0(b, k).toLowerCase()}`).join(', '); sbStop(R, b); tdGone(R, b, s);
+function tdFinish(R, b, s) { const T = s.strip, L = Object.entries(T.back).map(([k, n]) => `${Math.round(n)} × ${itemName0(b, k).toLowerCase()}`).join(', '); sbStop(R, b); tdGone(R, b, s); if (b.hutPack && b.hutPack.uids.includes(s.uid)) return;
   msg(R, `${sbCapit(sbName(s))} is taken down.${L ? ` Back on the heaps: ${L}.` : ''}`, 'good'); }
 if (typeof module !== 'undefined') module.exports = { homesStep, shTakeDown, tdUndo };
+// ---------------------------------------------------------------- the huts come along
+// Nomads take their homes with them. Before a move the player says which huts come (b.hutGo {uid: 1}, kept for the next moves).
+// They are really taken down first (homes.js), the whole camp lending a hand; what is still good is carried like everything else
+// (load.js), and at the new camp the same huts are raised again on the same side of the fire. What wore out, and the
+// lashings that were cut, has to be found again there. A hut of which less than half could be carried is left standing.
+// b.hutPack: they are taking them down { to, beyond, uids, kit, tot, day, go }; b.hutKit: the huts they carry, as they stood
+const HUT = { least: .5, crew: 8 }; // least: how much of a hut must fit in their arms; crew: how many help at most to take them down
+const hutPlan = s => s.isNew ? s.want : s; // how it is, or how it will be once finished
+const hutCan = s => s.here && !!hutPlan(s) && !s.strip && !s.burn;
+const hutsHere = b => b.trek ? [] : (b.shelters || []).filter(hutCan);
+const hutsTicked = b => hutsHere(b).filter(s => (b.hutGo || {})[s.uid]);
+function hutNeed(b, d) { const n = sbNeed(sbSteps({}, d, b.caps, null)); return n; }
+const hutCarried = k => k !== 'tie' && !(RAW[k] && (RAW[k].cls === 'stone' || RAW[k].cls === 'clay')); // stones and clay lie everywhere, nobody drags them along
+// what the load has to make room for: [{ uid, need, give }], give: what comes free when it is taken down. now: they leave this moment
+function hutLoads(b, now) {
+  const own = d => { const o = {}, n = hutNeed(b, d); for (const k in n) if (hutCarried(k)) o[k] = n[k]; return o; };
+  if (now || b.trek) return (b.hutKit || []).map(d => ({ uid: d.uid, need: own(d), give: {} }));
+  if (b.hutPack) return b.hutPack.kit.map(d => { const s = sbById(b, d.uid); return { uid: d.uid, need: own(d), give: s && s.strip ? tdExpect(b, s) : {}, down: 1 }; });
+  return hutsTicked(b).map(s => ({ uid: s.uid, need: own(hutPlan(s)), give: tdExpect(b, s) })); }
+// which huts really come: on a short move they walk several times, else what they can carry decides
+function hutsGoing(R, b, near) { const L = hutsTicked(b); if (near || !L.length) return L; const H = packPlan(R, b).huts; return L.filter(s => H.some(h => h.uid === s.uid)); }
+const hutKitOf = (R, b, s) => Object.assign(JSON.parse(JSON.stringify((({ parts, cov, fits }) => ({ parts, cov, fits }))(hutPlan(s)))), { uid: s.uid, sid: s.sid, name: s.name, rot: s.rot || 0, dx: s.x - b.camp % R.S, dy: s.y - ((b.camp / R.S) | 0) });
+function hutsDown(R, b, to, beyond, L) {
+  b.hutPack = { to, beyond: beyond || null, uids: L.map(s => s.uid), kit: L.map(s => hutKitOf(R, b, s)), tot: 0, day: R.day };
+  for (const d of b.hutPack.kit) for (const x of d.fits) { delete x.kiln; delete x.out; }
+  for (const s of L) { shTakeDown(R, b, s, true); b.hutPack.tot += s.tot; } if (hutsStill(b)[0]) sbTake(R, b, hutsStill(b)[0]); // one that was only begun has nothing to take down
+  msg(R, L.length === 1 ? 'Your people take the hut down to carry it along. They leave when everything is packed.' : `Your people take ${L.length} huts down to carry them along. They leave when everything is packed.`, 'info');
+  return 'They take the huts down first, and leave when everything is packed.'; }
+const hutsStill = b => (b.shelters || []).filter(s => s.strip && b.hutPack.uids.includes(s.uid));
+const hutPieces = b => hutsStill(b).reduce((n, s) => n + s.todo.filter(t => t.st !== 2).length, 0);
+// about how long it takes, in ticks: the hands there are, and only by daylight
+const hutHands = b => Math.max(1, Math.min(HUT.crew, b.people.filter(p => p.age >= 12 && p.health > .4).length));
+function hutTime(b, L) { let w = 0; for (const s of L) w += tdSteps(s, b.caps).reduce((a, t) => a + t.w, 0); return w / (hutHands(b) * .7 * SB.pace * WORK_DAY / TICKS_PER_DAY) * TICKS_PER_DAY / DUSK_TICK; }
+function hutCrew(R, b, part = 1) { const team = sbBuilders(b); let n = Math.ceil(hutHands(b) * part) - team.length; for (const p of b.people) if (n > 0 && p.age >= 12 && p.health > .4 && p.mode !== 'order' && !sbAdd(R, b, p, true)) n--; }
+// called before the builders' tick
+function hutStep(R, b) {
+  if (b.trek) return; if (b.hutKit) { const K = b.hutKit; b.hutKit = null; hutsRaise(R, b, K, true); }
+  const P = b.hutPack; if (!P) return; const L = hutsStill(b);
+  if (L.length) { if (!b.shBuild || !L.some(s => s.uid === b.shBuild.uid)) sbTake(R, b, L[0]); return; }
+  if (!nightTick(R)) hutsLeave(R, b); } // nobody sets off in the dark
+function hutsLeave(R, b) { const P = b.hutPack; if (!P) return ''; 
+  for (const s of hutsStill(b)) { const begun = s.todo.some(t => t.st === 2); if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); if (begun) P.kit.find(d => d.uid === s.uid).half = 1; delete s.strip; s.todo = []; s.tot = 0; s.v = (s.v || 0) + 1; sbRefresh(b, s); } // in a hurry: what still stands stays
+  P.kit = P.kit.filter(d => d.half || !sbById(b, d.uid)); P.go = 1; const t = moveCamp(R, b, P.to, P.beyond || undefined); if (b.trek) return t;
+  b.hutPack = null; hutsRaise(R, b, P.kit, false); msg(R, `They cannot leave, and put the huts up again. ${t}`, 'warn'); return t; }
+function hutsStay(R, b) { const P = b.hutPack; if (!P) return; for (const s of hutsStill(b)) if (s.strip.was) tdUndo(R, b, s); else { if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); delete s.strip; s.isNew = true; s.plan = s.want.parts; s.todo = sbSteps(s, s.want, b.caps, null); s.tot = s.todo.length; s.v = (s.v || 0) + 1; sbRefresh(b, s); } /* it was not finished yet: they go on building */ b.hutPack = null; hutsRaise(R, b, P.kit.filter(d => !sbById(b, d.uid)), false); }
+// the same huts again, where they stood around the fire; if the ground is no good there, on the best spot left
+function hutsRaise(R, b, K, moved) {
+  const cx = b.camp % R.S, cy = (b.camp / R.S) | 0, wait = [], up = []; b.hutGo = b.hutGo || {};
+  const set = (d, plan, at) => { const s = sbFound(R, b, { id: d.sid, name: d.name, parts: plan.parts }, plan, at); delete b.hutGo[d.uid]; if (!s) return; s.moved = 1; b.hutGo[s.uid] = 1; up.push(s); };
+  for (const d of K) { const x = cx + d.dx, y = cy + d.dy; if (sbWhyNot(R, b, d, x, y)) wait.push(d); else set(d, d, { x, y, rot: d.rot }); }
+  for (const d of wait) { const at = sbBest(R, b, d); if (at) set(d, sbTurn(d, at.rot), { x: at.x, y: at.y, rot: d.rot + at.rot }); }
+  for (const k in b.hutGo) if (!sbById(b, +k)) delete b.hutGo[k];
+  if (moved && up.length) msg(R, up.length === 1 ? 'They put their hut up again, as it stood at the old camp.' : `They put their ${up.length} huts up again, as they stood at the old camp.`, 'good');
+  if (up.length < K.length) msg(R, 'There is not enough good ground near the fire for all the huts. What they carried for them lies on the heaps.', 'warn'); }
+if (typeof module !== 'undefined') module.exports = { hutStep, hutsStay, hutsLeave };
 // ---------------------------------------------------------------- what is inside decides what a building is
 // There is no list of building types to choose from. The player puts real things on the floor of a building: straw, firewood,
 // food, stones, hides, weapons, instruments, a fire. Such a spot is where the band keeps that thing from then on, and what lies
@@ -25057,11 +25207,14 @@ function carriers(b) {
 // what goes first when nobody says otherwise: food for the way, tools, wood to keep the embers alive, light and useful things, then the heavy rest
 const PACK_ORDER = ['cord', 'grass', 'sinew', 'feather', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
 const PACK_LAST = ['stick', 'pebble', 'pole', 'clay', 'log'];
-function packPlan(R, b) {
+// the huts that come along (hutmove.js) ask for room too; the last one that does not fit for at least half stays standing
+function packPlan(R, b, now) { const H = hutLoads(b, now); for (;;) { const P = packOnce(R, b, H), no = H.filter((h, i) => !h.down && !now && !b.trek && P.huts[i].share < HUT.least).pop(); if (!no) return P; H.splice(H.indexOf(no), 1); } }
+function packOnce(R, b, H) {
   const W = carriers(b).concat(typeof herdCarriers === 'function' ? herdCarriers(R, b) : []), want = b.pack || {}, all = {}, take = {};
   for (const k in b.items) if (b.items[k] > 1e-6) all[k] = b.items[k]; for (const k in b.food) if (b.food[k] > 1e-9) all['food:' + k] = b.food[k] / PORTION_C;
+  for (const h of H) for (const k in h.give) all[k] = (all[k] || 0) + h.give[k];
   let kg = 0, total = 0; for (const k in all) total += all[k] * kgOf(b, k);
-  const gear = carryGear(b, W, total), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
+  const gear = carryGear(b, W, total, H.reduce((n, h) => n + (h.give.pole || 0), 0)), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
   if (gear.pole) take.pole = gear.pole; if (gear.cord) take[gear.key] = gear.cord; for (const k in gear.own) take[k] = gear.own[k]; const held = Object.assign({}, take);
   const whole = k => !k.startsWith('food:'), pin = k => want[whole(k) ? k : 'food'] || 0;
   const put = (k, max) => { const kg = kgOf(b, k), left = Math.min(all[k] - (take[k] || 0), max == null ? 1e9 : max); let n = Math.min(left, free / kg); if (whole(k) && n < left) n = Math.floor(n + 1e-9); if (n > 0) { take[k] = (take[k] || 0) + n; free -= n * kg; } };
@@ -25071,18 +25224,19 @@ function packPlan(R, b) {
   if (!(want.food < 0)) { let days = 2 * b.people.length; for (const k of foods) { const was = take[k] || 0; put(k, days); days -= (take[k] || 0) - was; } }
   for (const k of goods) if (ok(k) && b.designs[k]) put(k);
   if (carriesFire(b) && ok('stick') && all.stick) put('stick', Math.max(0, 12 - (take.stick || 0)));
+  const used = {}, huts = H.map(h => { let got = 0, want = 0; for (const k of Object.keys(h.need).sort((x, y) => kgOf(b, x) - kgOf(b, y))) { if (!all[k] || !ok(k)) continue; const u = used[k] || 0, n = Math.min(h.need[k], all[k] - u); if (n <= 0) continue; put(k, Math.max(0, u + n - (take[k] || 0))); const g = Math.min(n, (take[k] || 0) - u); used[k] = u + g; got += g * kgOf(b, k); want += n * kgOf(b, k); } return { uid: h.uid, share: want ? got / want : 0 }; }); // covers and poles of the huts, before the other goods
   if (!(want.food < 0)) for (const k of foods) put(k, 2 * b.people.length);
   for (const k of goods) if (ok(k)) put(k); if (!(want.food < 0)) for (const k of foods) put(k);
   // hand it out: the heaviest things to those with the most room, a log on two shoulders
   const L = Object.keys(take).sort((x, y) => kgOf(b, y) - kgOf(b, x));
   for (const k of L) { const u = kgOf(b, k); let n = take[k] - (held[k] || 0); kg += n * u; while (n > 1e-6) { const c = W.reduce((a, q) => (q.cap - q.kg > (a ? a.cap - a.kg : 1e-6) ? q : a), null); if (!c) break; const m = Math.min(n, Math.max(1e-3, Math.min((c.cap - c.kg) / u, Math.max(1, take[k] / W.length)))); c.it[k] = (c.it[k] || 0) + m; c.kg += m * u; n -= m; } }
   const stay = {}; for (const k in all) { const n = all[k] - (take[k] || 0); if (n > (whole(k) ? .5 : .1)) stay[k] = n; }
-  return { W, gear, cap, kg, total, take, stay, left: Object.keys(stay).reduce((a, k) => a + stay[k] * kgOf(b, k), 0) };
+  return { W, huts, gear, cap, kg, total, take, stay, left: Object.keys(stay).reduce((a, k) => a + stay[k] * kgOf(b, k), 0) };
 }
 function cacheAt(b, i) { return (b.caches || []).find(c => c.i === i); }
 // the moment they set off: what is not carried is laid down here. It still counts as the band's matter until it rots
 function packUp(R, b, from) {
-  const P = packPlan(R, b), out = P.stay; b.leftShare = P.total > 0 ? P.left / P.total : 0; if (P.gear.pole) b.know.poleMoved = 1; if (!Object.keys(out).length) return null;
+  const P = packPlan(R, b, true), out = P.stay; b.leftShare = P.total > 0 ? P.left / P.total : 0; if (P.gear.pole) b.know.poleMoved = 1; if (!Object.keys(out).length) return null;
   const roof = !!(R.cave && R.cave[from]) || (b.shelters || []).some(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5);
   let c = cacheAt(b, from); if (!c) (b.caches = b.caches || []).push(c = { i: from, day: R.day, it: {}, roof }); c.day = R.day; c.roof = roof; c.pit = !!pitAt(b, from); c.lost = 0;
   for (const k in out) { let n = out[k];
@@ -25153,7 +25307,7 @@ function cDecideCarry(R, b, T, v) {
   cEnd(R, b, T, v); return { ok: true };
 }
 // hand out poles until everything fits or the poles, the cord or the strong people run out. W: from carriers()
-function carryGear(b, W, total) {
+function carryGear(b, W, total, more = 0) { // more: poles that come free when the huts are taken down
   const use = { pole: 0, cord: 0, own: {} }, tie = hasCord(b); let cap = W.reduce((a, c) => a + c.cap, 0);
   const free = () => W.filter(c => c.s >= .7 && !c.gear).sort((x, y) => x.cap - y.cap || x.p.id - y.p.id); // those with the least in their hands first
   // frames made on the bench need no council and no loose poles: somebody drags one as soon as there is too much for their arms
@@ -25161,7 +25315,7 @@ function carryGear(b, W, total) {
   for (const k of mats) for (let n = Math.floor(b.items[k]); n > 0 && cap < total; n--) { const c = free()[0], now = c ? LOAD.travois * c.s * clamp(.5 + .01 * haulOf(b, k), .5, 1) : 0; if (!c || now <= c.cap) break;
     use.own[k] = (use.own[k] || 0) + 1; cap += now - c.cap; c.gear = c.way = 'travois'; c.lay = (b.designs[k].piece || {}).lay; c.cap = now; }
   if (!tie || (b.pack || {}).pole < 0) return use;
-  let poles = Math.floor(b.items.pole || 0), cords = Math.floor(b.items[tie] || 0); use.key = tie;
+  let poles = Math.floor((b.items.pole || 0) + more), cords = Math.floor(b.items[tie] || 0); use.key = tie;
   const take = w => { const G = CARRY_GEAR[w], F = free(); if (!carryKnows(b, w) || poles < G.poles || cords < 1 || F.length < G.hands) return false;
     const T = F.slice(0, G.hands), was = T.reduce((a, c) => a + c.cap, 0), s = Math.min(...T.map(c => c.s)), now = LOAD[w] * s * G.hands; if (now <= was) return false;
     poles -= G.poles; cords--; use.pole += G.poles; use.cord++; cap += now - was; for (const c of T) { c.gear = c.way = w; c.cap = LOAD[w] * s; } if (T[1]) { T[0].mate = T[1].p.id; T[1].mate = T[0].p.id; } return true; };
@@ -25403,7 +25557,7 @@ function birdsStep(R) {
 const birdsC = R => (R.birds || []).reduce((a, f) => a + f.C, 0);
 // hunters who can reach far take one now and then, beside the big game. reach: how far and hard their weapons go, 0..100
 function birdHunt(R, b, hunters, reach) {
-  for (const p of hunters) { const A = workArea(b, p), from = A ? A.c : b.camp; let f = null, fd = 13; for (const q of R.birds || []) { const d = dist(R, q.idx, from); if (d < fd && birdsIn(q) > 2) { fd = d; f = q; } } if (!f) continue;
+  for (const p of hunters) { if (!p) continue; /* more hunters are counted than are free today */ const A = workArea(b, p), from = A ? A.c : b.camp; let f = null, fd = 13; for (const q of R.birds || []) { const d = dist(R, q.idx, from); if (d < fd && birdsIn(q) > 2) { fd = d; f = q; } } if (!f) continue;
     if (hash2(R.day, p.id, R.seed + 791) >= (.004 + reach / 100 * .06) * (fd < 6 ? 1 : .6) * workerSkill(p, 'hunt')) continue;
     const c = Math.min(f.C, BIRD_C), n = Math.min(BIRD_FEATHERS, Math.floor(c / 2 / RAW.feather.C)); f.C -= c; addItem(b, 'feather', n); const left = c - n * RAW.feather.C, meat = left * .8; addFood(b, 'meat', meat); R.litC[f.land] += left - meat;
     haulAdd(R, b, 'hunt', 'food:meat', meat); haulAdd(R, b, 'hunt', 'feather', n); b.stats.birds = (b.stats.birds || 0) + 1; if (b.stats.birds === 1) msg(R, 'The hunters brought back a bird: a little meat, and a handful of feathers.', 'good'); noticeSample(R, b, 'feather', nameOf(R, p)); }
@@ -25603,7 +25757,7 @@ function fightOf(p) { return (p.age < 14 ? 0 : p.age > 55 ? .5 : 1) * (.3 + .7 *
 const weaponsOf = b => 1 + Math.min(1, Math.max((b.caps || {}).pierce || 0, (b.caps || {}).throw || 0, (b.caps || {}).launch || 0) / 90);
 const awayWith = p => p.ord && p.ord.kind === 'visit';
 const envoysFree = b => b.people.filter(p => p.age >= 15 && p.age < 65 && p.health > .5 && !awayWith(p));
-function tripWhy(R, b, o) { if (b.trek) return 'They are on the move.'; if (!o.found) return 'Nobody knows where they live.'; if ((b.trips || []).some(t => t.o === o.id)) return 'Somebody is already on the way there.'; if (envoysFree(b).length < 3) return 'Too few grown people are at camp.'; return ''; }
+function tripWhy(R, b, o) { if (b.trek || b.hutPack) return 'They are on the move.'; if (!o.found) return 'Nobody knows where they live.'; if ((b.trips || []).some(t => t.o === o.id)) return 'Somebody is already on the way there.'; if (envoysFree(b).length < 3) return 'Too few grown people are at camp.'; return ''; }
 // what: gift, trade, watch, teach, marryin, marryout, help, peace, ally, raid
 function tripStart(R, b, o, what, x = {}) {
   const why = tripWhy(R, b, o); if (why) return { why }; const F = envoysFree(b), n = what === 'raid' ? Math.max(2, Math.min(F.length - 2, 6)) : F.length > 4 || what === 'marryout' ? 2 : 1, path = tribeRoute(R, b.camp, o.camp); if (!path) return { why: 'A river is in the way. Find a ford, or build a crossing.' };
@@ -26914,7 +27068,7 @@ function refreshFinds(force) {
   el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
   icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', torch: 'Torches', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -27517,7 +27671,7 @@ setTimeout(() => { const s = document.createElement('script'); s.async = true; s
 // ---------------------------------------------------------------- the evening, the night and the morning, for the eye
 // In the last light everybody comes home, puts down what they carry and sits by the fire. After the talk they go to their own
 // beds: in the building where they live (its covers turn see-through from close by), beside the fire, or in the cave. The
-// watchers (watch.js) walk round the camp, stand and look out; one of them carries a burning branch. v.nl says what somebody
+// watchers (watch.js) walk round the camp, stand and look out; one of them carries a torch, once the band has made one. v.nl says what somebody
 // does: 'eve', 'bed' (walking there), 'sleep', 'watch'; v.inn: they lie inside, a building's uid or 'cave'.
 const NL = { eve: .59, bed: .752, up: .925, torchR: 1.5 };
 const nlDark = () => ui.speed < 3 ? darkness(dayPhase()) : 0; // at the fastest speed there are no nights to see
@@ -27558,7 +27712,7 @@ function nightStep(b, p, v, k, seat, goTo, walk, moving, dt) {
   if (goTo(to[0], to[1], hurry)) { v.nl = 'sleep'; v.st = 'sleep'; v.lay = 0; v.inn = B.inn || null; v.door = B.door || null; v.x = B.x; v.y = B.y; } return true; }
 // keeping watch: from post to post round the camp, standing still to listen in between
 function nlWatch(b, p, v, seat, goTo, walk, dt) {
-  const ids = watchers(R, b), k = ids.indexOf(p.id), next = d => { for (let n = 0; n < 12; n++) { v.post += d; d = .55; if (nlPost(b, v.post)) return; } }; if (v.nl !== 'watch') { v.nl = 'watch'; v.carry = null; v.post = k / ids.length * 6.283 + .6; if (!nlPost(b, v.post)) next(.55); v.pt = 0; v.wd = 0; v.st = 'ord'; v.sitA = 0; } v.torch = k === 0 && b.fire.lit ? 1 : 0;
+  const ids = watchers(R, b), k = ids.indexOf(p.id), next = d => { for (let n = 0; n < 12; n++) { v.post += d; d = .55; if (nlPost(b, v.post)) return; } }; if (v.nl !== 'watch') { v.nl = 'watch'; v.carry = null; v.post = k / ids.length * 6.283 + .6; if (!nlPost(b, v.post)) next(.55); v.pt = 0; v.wd = 0; v.st = 'ord'; v.sitA = 0; } v.torch = k === 0 && torchLit(R, b) ? 1 : 0;
   if (v.pt > 0) { v.st = 'watch'; v.pt -= dt; const c = Math.cos(v.post) - Math.sin(v.post); if (Math.abs(c) > .1) v.dir = c > 0 ? 1 : -1; if (v.pt <= 0) { next(.75 + hash2(p.id, Math.floor(ACT_T), 83) * .5); v.wd = 0; } return; }
   v.st = 'ord'; v.wd += dt; const P = nlPost(b, v.post) || seat; if (goTo(P[0], P[1], walk * .8) || v.wd > 9) { v.pt = 3 + hash2(p.id, Math.floor(ACT_T), 84) * 3; v.st = 'watch'; } } // 9 seconds on the way: something is in it, they stand here
 function nlPost(b, a) { const [fx, fy] = firePos(), S = R.S; let r = 1.25; for (const s of b.shelters || []) if (s.here) r = Math.max(r, Math.min(2, Math.hypot(s.x - fx, s.y - fy) + .35)); for (; r > .7; r -= .15) { const x = fx + Math.cos(a) * r, y = fy + Math.sin(a) * r; if (x < 0 || y < 0 || x >= S || y >= S || R.type[tileUnder({ x, y })] !== 0 || wetSpot(x, y, .08)) continue; if (inCave(b) && caveBlocks(x - b.camp % S, y - ((b.camp / S) | 0))) continue; if ((b.shelters || []).some(s => Math.hypot(s.x - x, s.y - y) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .08)) continue; return [x, y]; } return null; }
@@ -30347,6 +30501,7 @@ function tqResIcon(g, res, x, y, s) { g.save(); g.translate(x, y); g.scale(s, s)
     case 'travois': g.save(); g.translate(-15, -15); drawCarryWay(g, 'travois', .75); g.restore(); break;
     case 'knock': case 'rhythm': g.strokeStyle = '#c9a06a'; g.lineWidth = 3; g.beginPath(); g.moveTo(-12, 10); g.lineTo(4, -2); g.moveTo(12, 10); g.lineTo(-4, -2); g.stroke(); g.strokeStyle = '#ffe0a0'; g.lineWidth = 1.8; for (let k = 0; k < (res === 'rhythm' ? 3 : 1); k++) { g.beginPath(); g.arc(0, -2, 5 + k * 4, -2.3, -.85); g.stroke(); } break;
     case 'hole': case 'flute': g.fillStyle = '#e8e0cc'; g.beginPath(); g.roundRect(-13, -4, 26, 8, 4); g.fill(); g.fillStyle = '#3a2a1a'; for (const k of res === 'flute' ? [-6, 0, 6] : [0]) { g.beginPath(); g.arc(k, 0, 1.9, 0, 7); g.fill(); } break;
+    case 'torch': g.save(); g.rotate(-.9); g.scale(.22, .3); tqBody(g, { mat: 'tool', kind: res, id: res, len: .9, s: 1, over: 'resin' }, 0, 0, 0); g.restore(); break;
     case 'fishtrap': g.save(); g.scale(.3, .3); tqBody(g, { mat: 'tool', kind: res, id: res }, 0, 0, 0); g.restore(); break;
     case 'tar': case 'fat': g.fillStyle = res === 'tar' ? '#17110d' : '#f3ead0'; g.strokeStyle = res === 'tar' ? 'rgba(255,240,215,.75)' : '#c9b98c'; g.lineWidth = 1.4; g.beginPath(); g.moveTo(0, -11); g.quadraticCurveTo(9, 2, 0, 9); g.quadraticCurveTo(-9, 2, 0, -11); g.fill(); g.stroke(); break;
     case 'tarred': g.fillStyle = '#2a1e16'; g.fillRect(-12, -2, 24, 7); g.strokeStyle = 'rgba(255,240,215,.6)'; g.lineWidth = 1; g.strokeRect(-12, -2, 24, 7); g.fillStyle = '#8cc8ec'; for (const k of [-7, 0, 7]) { g.beginPath(); g.moveTo(k, -12); g.quadraticCurveTo(k + 3.4, -6.5, k, -5.5); g.quadraticCurveTo(k - 3.4, -6.5, k, -12); g.fill(); } break; // drops of water stay on top
@@ -30478,7 +30633,7 @@ function tqBody(g, p, x, y, a, drape) { if (p.fit) { g.save(); g.translate(x, y)
   if (p.treat && m === 'flint') { g.fillStyle = `rgba(150,60,40,${.25 * p.treat})`; path(); g.fill(); }
   if (p.hot > .6 && tqStoneM(p)) { const h = clamp(p.hot / 6, .2, 1), cx = (Math.min(...xs) + Math.max(...xs)) / 2, cy = (Math.min(...ys) + Math.max(...ys)) / 2, R0 = (Math.max(...xs) - Math.min(...xs)) / 2, w = .92 + .08 * Math.sin(performance.now() / 380), halo = g.createRadialGradient(cx, cy, R0 * .5, cx, cy, R0 * 1.7); halo.addColorStop(0, `rgba(255,110,30,${.42 * h * w})`); halo.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = halo; g.beginPath(); g.arc(cx, cy, R0 * 1.7, 0, 7); g.fill();
     g.save(); path(); g.clip(); const q = g.createRadialGradient(cx, cy + 5, 1, cx, cy, R0 * 1.05); q.addColorStop(0, `rgba(255,${Math.round(110 + 100 * h)},${Math.round(40 + 50 * h)},${(.45 + .5 * h) * w})`); q.addColorStop(.55, `rgba(236,76,22,${(.4 + .45 * h) * w})`); q.addColorStop(1, `rgba(120,26,10,${.35 + .3 * h})`); g.fillStyle = q; g.fillRect(cx - R0 * 1.2, cy - R0 * 1.2, R0 * 2.4, R0 * 2.4); g.restore(); } // out of the fire: it glows by itself
-  if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if ((p.heat || 0) > .15 || p.ember) { const h = p.heat || (p.ember ? 1.2 : 0); g.save(); g.globalAlpha = clamp(h / 2, .12, 1); g.translate(x, (Math.min(...ys) + Math.max(...ys)) / 2); g.scale(.45 + .35 * Math.min(1.5, h), .45 + .35 * Math.min(1.5, h)); tqGlow(g, 0, 0, h >= 1 ? 1 : .3); g.restore(); }
+  if (p.flame && p.kind === 'torch') { const h = tqTorchHead(p, x, y, a); tqFlame(g, h[0], h[1] + 4, .8); } else if (p.flame) tqFlame(g, x, Math.min(...ys) + 4, .8); else if ((p.heat || 0) > .15 || p.ember) { const h = p.heat || (p.ember ? 1.2 : 0); g.save(); g.globalAlpha = clamp(h / 2, .12, 1); g.translate(x, (Math.min(...ys) + Math.max(...ys)) / 2); g.scale(.45 + .35 * Math.min(1.5, h), .45 + .35 * Math.min(1.5, h)); tqGlow(g, 0, 0, h >= 1 ? 1 : .3); g.restore(); }
   g.restore(); }
 // an arm held out, with a wound on it: what lies on the wound, or is wound round it, shows
 function tqArm(g, p, x, y, a) { g.save(); g.translate(x, y); g.rotate(a); const sk = g.createLinearGradient(0, -10, 0, 10); sk.addColorStop(0, '#c98f64'); sk.addColorStop(.5, '#a86e48'); sk.addColorStop(1, '#6f4229'); g.fillStyle = sk; g.strokeStyle = 'rgba(50,26,14,.5)'; g.lineWidth = 1;
@@ -30495,6 +30650,9 @@ function tqKind(g, p, x, y, a) { g.save(); g.translate(x, y); g.rotate(a); g.lin
     g.strokeStyle = bind; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-l, -d); g.lineTo(0, -d - pull); g.lineTo(l, -d); g.stroke(); g.lineWidth = 1.6; for (const s of [-1, 1]) for (const k of [0, 2.6]) { g.beginPath(); g.moveTo(s * (l - k) - 1, -d - 4 + k); g.lineTo(s * (l - k) + 1, -d + 3 + k); g.stroke(); }
     for (let k = -2; k <= 2; k++) { g.beginPath(); g.moveTo(k * 3 - 1, d - w / 2); g.lineTo(k * 3 + 1, d + w / 2); g.stroke(); } g.restore(); return; } // a grip wound round the middle
   if (p.kind === 'plumes') { drawPlumes(g, p, bind); g.restore(); return; }
+  if (p.kind === 'torch') { const L = tqHalf(p); g.scale(p.s, 1); const wd = g.createLinearGradient(0, -5, 0, 5); wd.addColorStop(0, '#96714a'); wd.addColorStop(1, '#553a22'); g.fillStyle = wd; g.strokeStyle = 'rgba(30,18,8,.55)'; g.lineWidth = 1; g.beginPath(); g.roundRect(-L, -4, 2 * L - 4, 8, 3); g.fill(); g.stroke();
+    g.fillStyle = p.lit ? '#2b2019' : { resin: '#c98a34', tar: '#17110d', fat: '#f3ead0', birchbark: '#e6dfcd' }[p.over] || '#8a6242'; g.beginPath(); g.moveTo(L - 25, -5); g.quadraticCurveTo(L - 14, -11, L + 1, -8); g.quadraticCurveTo(L + 7, 0, L + 1, 8); g.quadraticCurveTo(L - 14, 11, L - 25, 5); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = bind; g.lineWidth = 1.7; for (const u of [23, 19, 14, 9]) { g.beginPath(); g.moveTo(L - u, -7.5); g.lineTo(L - u + 3, 7.5); g.stroke(); } g.restore(); return; }
   if (p.kind === 'fishtrap') { const body = () => { g.beginPath(); g.moveTo(-42, -16); g.quadraticCurveTo(4, -20, 44, -4.5); g.lineTo(44, 4.5); g.quadraticCurveTo(4, 20, -42, 16); g.closePath(); }, gr = g.createLinearGradient(0, -17, 0, 17); gr.addColorStop(0, '#d6ba7c'); gr.addColorStop(.5, '#a78a50'); gr.addColorStop(1, '#5a4627'); body(); g.fillStyle = gr; g.fill(); g.save(); body(); g.clip(); // the smaller basket shows through the withies
     g.fillStyle = 'rgba(40,26,12,.4)'; g.beginPath(); g.moveTo(-42, -13); g.lineTo(-4, -4); g.lineTo(-4, 4); g.lineTo(-42, 13); g.fill(); g.lineWidth = 1; for (let k = 0; k < 15; k++) { g.strokeStyle = 'rgba(50,34,16,.6)'; g.beginPath(); g.ellipse(-44 + k * 6.4, 0, 5, 19, 0, -1.5, 1.5); g.stroke(); } g.strokeStyle = 'rgba(248,228,176,.45)'; for (const v of [-11, -5, 1, 7, 12]) { g.beginPath(); g.moveTo(-42, v); g.quadraticCurveTo(4, v * 1.15, 44, v * .28); g.stroke(); } g.restore();
     g.fillStyle = '#24190e'; g.beginPath(); g.ellipse(-42, 0, 5.5, 15.5, 0, 0, 7); g.fill(); g.strokeStyle = '#cbaa68'; g.lineWidth = 2.4; g.stroke(); g.strokeStyle = '#94794a'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(-40, 0, 2.4, 6, 0, 0, 7); g.stroke(); g.strokeStyle = bind; g.lineWidth = 1.6; for (const v of [-13, -6, 6, 13]) { g.beginPath(); g.moveTo(-46, v - 1.5); g.lineTo(-37, v + 1.5); g.stroke(); } g.restore(); return; }
@@ -30762,7 +30920,7 @@ function renderTech() {
   const ideal = tqSim(b, t, { ideal: true }); Q.ideal = ideal; const seen = tqSeen(t); const run = Q.run && Q.run.id === t.id && Q.run.v === JSON.stringify(t.steps) ? Q.run.out : null;
   const list = $('tqList'); list.innerHTML = '';
   for (const m of b.techs) { const bt = document.createElement('button'); bt.className = 'tqm' + (m.id === t.id ? ' on' : '') + ((m.draft || m.idea) && !m.who ? ' seen' : ''); const cv = document.createElement('canvas'); cv.width = cv.height = 44 * (devicePixelRatio || 1); cv.style.width = cv.style.height = '44px';
-    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); if (!tqHeadIcon(g, p, 20)) { { const z = p.kind === 'travois' ? 20 / Math.max(...tqShape(p).map(q => q[0])) : .5; g.scale(z, z); } tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); } g.restore(); } else { const lr = tqAllSeenBefore(sn, m.steps.length) && o.log.filter(r => r.sg.length || r.rub).pop(); if (lr) tqResIcon(g, lr.res, 22, 22, 1.3); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); } }
+    const g = cv.getContext('2d'); g.scale(devicePixelRatio || 1, devicePixelRatio || 1); const o = tqSim(b, m, { ideal: true }), sn = tqSeen(m); if (!tqAllSeenBefore(sn, m.steps.length) || !m.steps.length) o.fire = 0, o.prods = []; if (o.fire) tqFlame(g, 22, 38, .7); else if (o.prods.length) { const p = o.prods[o.prods.length - 1]; g.save(); g.translate(22, 22); if (!tqHeadIcon(g, p, 20)) { { const z = p.kind === 'travois' || p.kind === 'torch' ? 20 / Math.max(...tqShape(p).map(q => Math.abs(q[0]))) : .5; g.scale(z, z); } tqBody(g, p, 0, 0, p.mat === 'stick' || p.mat === 'pole' ? -.6 : 0); } g.restore(); } else { const lr = tqAllSeenBefore(sn, m.steps.length) && o.log.filter(r => r.sg.length || r.rub).pop(); if (lr) tqResIcon(g, lr.res, 22, 22, 1.3); else { g.fillStyle = '#a9a48f'; g.font = 'bold 22px system-ui'; g.textAlign = 'center'; g.fillText('?', 22, 30); } }
     const kn = tqKnowers(b, m).length; bt.appendChild(cv); if (kn) bt.insertAdjacentHTML('beforeend', `<i>${'●'.repeat(Math.min(5, kn))}</i>`); bt.title = m.who ? `${m.name || 'a method'}, first done by ${m.who}` : m.idea ? `An unfinished idea of ${m.seenBy}` : m.seenBy ? `${m.seenBy} saw this happen at work` : m.from === 'file' ? 'From another game: nobody here has done it yet' : 'Not done yet';
     bt.onclick = () => { ui.tq.id = m.id; ui.tq.run = null; tqTidy(b, m.id); renderTech(); }; list.appendChild(bt); }
   const nb = document.createElement('button'); nb.className = 'tqm add'; nb.textContent = '+'; nb.title = 'A new method'; nb.onclick = () => { tqTidy(b); ui.tq.id = newTech(b, [tqStep()], { place: workPlace(R, b) }).id; ui.tq.run = null; renderTech(); }; list.appendChild(nb);
@@ -30860,8 +31018,8 @@ function renderTech() {
   $('tqTry').classList.toggle('miss', !!miss.length); $('tqTry').onclick = () => { if (miss.includes('arm')) return toast('Nobody is hurt or ill right now. That is good.'); if (miss.length) { t.want = R.day + 4 * TICKS_PER_DAY; return toast(`Still missing: ${miss.map(k => itemName(k).toLowerCase()).join(', ')}. It will be gathered or made.`); } const out = tqTry(R, b, t, Q.pid); if (out.why) return renderTech(); Q.run = { id: t.id, v: JSON.stringify(t.steps), out }; tqPlay(t, out, null, () => { $('tqRest').scrollTop = 0; /* what came of it */ if ((out.found || []).length) toast(out.found.join(' ')); }); };
   const prod = $('tqProd'); prod.innerHTML = ''; const known = tqAllSeenBefore(seen, t.steps.length), pr = known ? ideal.prods[ideal.prods.length - 1] : null;
   if (known && ideal.fire) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); tqFlame(g, 24, 44, .9); prod.appendChild(c); }
-  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); if (!tqHeadIcon(g, pr, 24)) { { const z = pr.kind === 'travois' ? 22 / Math.max(...tqShape(pr).map(q => q[0])) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); } prod.appendChild(c);
-    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['haul', 'carry'], ['trap', 'fishtrap'], ['feed', 'fatBoil'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow'], ['launch', 'bend'], ['shot', 'arrow'], ['sew', 'needle'], ['wear', 'clothes'], ['keep', 'keep'], ['serve', 'serve']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
+  else if (pr) { const c = document.createElement('canvas'); c.width = c.height = 96; c.style.width = c.style.height = '48px'; const g = c.getContext('2d'); g.scale(2, 2); g.translate(24, 24); if (!tqHeadIcon(g, pr, 24)) { { const z = pr.kind === 'travois' || pr.kind === 'torch' ? 22 / Math.max(...tqShape(pr).map(q => Math.abs(q[0]))) : .6; g.scale(z, z); } tqBody(g, pr, 0, 0, pr.mat === 'stick' || pr.mat === 'pole' ? -.6 : 0); } prod.appendChild(c);
+    const gd = tqGood(pr); for (const [cap, sym] of [['cut', 'flake'], ['scrape', 'scrape'], ['chop', 'chop'], ['pound', 'strike'], ['dig', 'dig'], ['pierce', 'point'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['haul', 'carry'], ['trap', 'fishtrap'], ['light', 'fire'], ['feed', 'fatBoil'], ['net', 'weave'], ['build', 'build'], ['music', 'music'], ['adorn', 'thread'], ['blow', 'blow'], ['launch', 'bend'], ['shot', 'arrow'], ['sew', 'needle'], ['wear', 'clothes'], ['keep', 'keep'], ['serve', 'serve']]) if (gd[cap] > 0) { const r = document.createElement('div'); r.className = 'tqbar'; r.title = cap; r.appendChild(symCanvas(sym, 18)); r.insertAdjacentHTML('beforeend', `<span><i style="width:${Math.min(100, gd[cap])}%"></i></span>`); prod.appendChild(r); }
     if (!tqAccepted(t)) prod.appendChild(tqCouncilBtn(t)); else {
     const k = document.createElement('div'); k.className = 'tqkeep'; k.innerHTML = `<button data-k="-1" title="fewer">−</button><output title="they make it when it is needed; ask for a number if you always want some at hand">${Math.floor(tqHas(b, t))} · ${tqKeepWord(t)}</output><button data-k="1" title="more">+</button>`;
     k.querySelectorAll('[data-k]').forEach(x => x.onclick = () => { tqAsk(t, +x.dataset.k); renderTech(); }); prod.appendChild(k); prod.appendChild(tqCouncilBtn(t)); } }
@@ -30955,8 +31113,8 @@ function tqZig(g, p, pos, n) { const P = tqShape(p); let L = 6; for (const q of 
 // Resources page the same sort of thing is one entry. Opened, it shows every piece from the best to the worst, for whatever
 // use the player picks, and pieces that are no good can be thrown away.
 // What cannot be undone is only done to what really lies at camp, one piece at a time; the rest is a matter of what the list shows.
-const SF_USES = [['cut', 'flake'], ['pierce', 'point'], ['chop', 'chop'], ['scrape', 'scrape'], ['pound', 'strike'], ['throw', 'throw'], ['dig', 'dig'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['shot', 'arrow'], ['launch', 'bend'], ['sew', 'needle'], ['wear', 'clothes'], ['music', 'music'], ['adorn', 'thread'], ['trap', 'fishtrap']];
-const SF_WORD = { cut: 'cutting', pierce: 'piercing', chop: 'chopping', scrape: 'scraping', pound: 'pounding', throw: 'throwing', dig: 'digging', bind: 'tying', cover: 'covering', contain: 'carrying', net: 'catching', shot: 'shooting', launch: 'shooting', sew: 'sewing', wear: 'warmth', music: 'music', adorn: 'ornament', trap: 'catching fish' };
+const SF_USES = [['cut', 'flake'], ['pierce', 'point'], ['chop', 'chop'], ['scrape', 'scrape'], ['pound', 'strike'], ['throw', 'throw'], ['dig', 'dig'], ['bind', 'wrap'], ['cover', 'cover'], ['contain', 'carry'], ['net', 'weave'], ['shot', 'arrow'], ['launch', 'bend'], ['sew', 'needle'], ['wear', 'clothes'], ['music', 'music'], ['adorn', 'thread'], ['trap', 'fishtrap'], ['light', 'fire']];
+const SF_WORD = { cut: 'cutting', pierce: 'piercing', chop: 'chopping', scrape: 'scraping', pound: 'pounding', throw: 'throwing', dig: 'digging', bind: 'tying', cover: 'covering', contain: 'carrying', net: 'catching', shot: 'shooting', launch: 'shooting', sew: 'sewing', wear: 'warmth', music: 'music', adorn: 'ornament', trap: 'catching fish', light: 'light' };
 // what sort of thing a name stands for: how well it came out does not count, only what it is
 const SF_SORTS = [[/^(thin |sharp )?(\w+) (flake|chunk)$/i, m => `${m[2][0].toUpperCase() + m[2].slice(1).toLowerCase()} flakes`], [/\b(cord|rope)$/i, () => 'Cords'], [/\barrow( with feathers)?$/i, () => 'Arrows'], [/\b(mat)$/i, () => 'Mats'], [/^(tipped|fire-hardened) spear$/i, () => 'Spears']];
 function sfSort(name) { for (const [re, f] of SF_SORTS) { const m = re.exec(name); if (m) return f(m); } return name; }
@@ -31439,7 +31597,7 @@ function mfLib() { return mfRaw().map(x => { const m = mfMethod(x); if (m) m.id 
 const mfNewId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const mfTwin = (name, cat) => mfLib().find(m => m.cat === cat && m.name.toLowerCase() === name.toLowerCase());
 // a first guess at the category, from what comes out of the method; the player can change it
-function mfGuess(t, b) { const o = tqSim(b || t.band || null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire) return 'fire'; if (!p) return 'other';
+function mfGuess(t, b) { const o = tqSim(b || t.band || null, t, { ideal: true }), p = o.prods[o.prods.length - 1]; if (o.fire || p && p.kind === 'torch') return 'fire'; if (!p) return 'other';
   if (p.mat === 'cord' || p.mat === 'mat') return 'cord'; if (p.mat === 'net' || p.kind === 'fishtrap') return 'hunt'; if (p.mat === 'fat') return 'food'; if (p.mat === 'basket' || p.mat === 'clay') return 'pot'; if (p.mat === 'hide') return 'hide';
   const top = Object.entries(tqGood(p)).sort((x, y) => y[1] - x[1])[0]; return !top || !top[1] ? 'other' : top[0] === 'pierce' || top[0] === 'throw' || top[0] === 'launch' || top[0] === 'shot' ? 'hunt' : top[0] === 'sew' || top[0] === 'wear' ? 'hide' : top[0] === 'build' ? 'build' : 'tool'; }
 // ---------------------------------------------------------------- the window: saving one method, or choosing from the list
@@ -32468,39 +32626,52 @@ function refreshResPage(b) {
   const el = $('bRes'); if (!el) return; const h = resPageHtml(b); if (el.dataset.h === h) return; el.dataset.h = h; el.innerHTML = h;
   el.querySelectorAll('[data-ic]').forEach(td => td.appendChild(iconCanvas(td.dataset.ic, 22))); sfResWire(el, b);
 }
+// ------------------------------------------------------------- the huts come along: choosing them, and the box while they are taken down
+// Each standing hut is a button with its picture. Lit means: take it down and raise it again at the new camp. The rules are in hutmove.js.
+const hutSig = b => hutsHere(b).map(s => s.uid + ((b.hutGo || {})[s.uid] ? '+' : '-') + (s.v || 0)).join();
+function hutRow(b, near) { const H = hutsHere(b); if (!H.length) return ''; const go = hutsGoing(R, b, near), want = b.hutGo || {}, lack = {};
+  for (const s of go) { const n = hutNeed(b, hutPlan(s)), e = tdExpect(b, s); for (const k in n) lack[k] = (lack[k] || 0) + n[k]; for (const k in e) lack[k] = (lack[k] || 0) - e[k]; }
+  const find = Object.keys(lack).filter(k => lack[k] - (k === 'tie' ? 0 : b.items[k] || 0) >= 1).map(k => [k === 'tie' ? shTieItem(b) || 'cord' : k, Math.ceil(lack[k] - (k === 'tie' ? 0 : b.items[k] || 0))]);
+  return `<div class="hutrow"><b>Take the huts along</b><div class="huts">${H.map(s => `<button data-hut="${s.uid}" aria-pressed="${!!want[s.uid]}" class="${go.includes(s) ? 'on' : want[s.uid] ? 'no' : ''}"><canvas></canvas><small>${go.includes(s) ? 'comes along' : want[s.uid] ? 'too heavy' : 'stays here'}</small></button>`).join('')}</div>${go.length ? `<p class="note">They take them down first: ${dur(hutTime(b, go))}.</p>${find.length ? `<div class="pkleft"><span>To be found again there:</span>${find.slice(0, 6).map(([k, n]) => `<i data-ic="${esc(k)}" data-s="24" title="${esc(itemName(k))}"></i><em>${n}</em>`).join('')}</div>` : ''}` : H.some(s => want[s.uid]) ? '<p class="note">They cannot carry it. Leave other things here, or find better ways to carry.</p>' : ''}</div>`; }
+function hutWire(b, el, again) { el.querySelectorAll('[data-hut]').forEach(x => { const s = sbById(b, +x.dataset.hut); if (s) shThumb(x.querySelector('canvas'), { parts: hutPlan(s).parts, cov: hutPlan(s).cov }, 84); x.onclick = () => { b.hutGo = b.hutGo || {}; if (b.hutGo[s.uid]) delete b.hutGo[s.uid]; else b.hutGo[s.uid] = 1; again(); }; }); }
+// while they pack: how far they are, leave now or stay
+function hutBox(b) { const P = b.hutPack, n = hutPieces(b), el = $('roam'), sig = 'H' + n; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.add('on');
+  $('roamT').textContent = 'They are taking the huts down to carry them along.'; $('roamN').textContent = n ? `${Math.max(0, P.tot - n)} of ${P.tot} pieces are down. They leave when it is done.` : 'Everything is packed. They leave at first light.';
+  $('roamD').innerHTML = `<div class="pkbar"><i style="width:${pct(P.tot ? 1 - n / P.tot : 1)}%;background:var(--good)"></i></div>`; $('roamLeft').style.display = 'none'; for (const k of ['roamPick', 'roamPack', 'roamOut']) $(k).style.display = 'none'; for (const k of ['roamGo', 'roamStay']) $(k).style.display = ''; $('roamGo').textContent = 'Leave now'; }
+if (window.__game) Object.assign(window.__game, { hutsGoing, hutsHere, hutsLeave, hutsStay, hutTime, packPlan, moveCamp, shTakeDown }); // for tests
 // ------------------------------------------------------------- moving on: looking at a place, the walk and the marker on the map
 // The band goes only when the player says so. Whoever picks a place first sees what the people know of it, beside the
 // camp they have now: food, water, wood, a roof, and what they left there. Then the player decides.
-function moveTarget(b) { if (!b || b.gone || b.trek) return -1; if (ui.mvBand !== b) { ui.mvBand = b; ui.mv = -1; } if (ui.mv >= 0 && ui.mv !== b.camp) return ui.mv; const L = b.plan; return L && L.ready && !L.hush ? L.i : -1; }
-function askMove(i) { const b = R.band, why = R.type[i] !== 0 ? 'Pick dry land.' : b.trek ? 'They are still walking. Wait until they have made camp.' : i === b.camp ? 'They are already there.' : !reachable(R, i) && R.tall && R.elev[i] - R.elev[b.camp] > .6 ? 'Your people cannot get there: walls of rock are in the way.' : !reachable(R, i) ? 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).' : '';
+function moveTarget(b) { if (!b || b.gone || b.trek || b.hutPack) return -1; if (ui.mvBand !== b) { ui.mvBand = b; ui.mv = -1; } if (ui.mv >= 0 && ui.mv !== b.camp) return ui.mv; const L = b.plan; return L && L.ready && !L.hush ? L.i : -1; }
+function askMove(i) { const b = R.band, why = b.hutPack ? 'They are taking the huts down to carry them along.' : R.type[i] !== 0 ? 'Pick dry land.' : b.trek ? 'They are still walking. Wait until they have made camp.' : i === b.camp ? 'They are already there.' : !reachable(R, i) && R.tall && R.elev[i] - R.elev[b.camp] > .6 ? 'Your people cannot get there: walls of rock are in the way.' : !reachable(R, i) ? 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).' : '';
   if (why) return toast(why); ui.beyond = null; ui.mv = i; if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
-function setOff(to) { const b = R.band; toast(moveCamp(R, b, to)); if (b.trek) { ui.mv = -1; if (b.plan && (b.plan.ready || b.plan.i === to)) b.plan = null; } ui.dirty = true; roamBox(); }
+function setOff(to) { const b = R.band; toast(moveCamp(R, b, to)); if (b.trek || b.hutPack) { ui.mv = -1; if (b.plan && (b.plan.ready || b.plan.i === to)) b.plan = null; } ui.dirty = true; roamBox(); }
 const FOOD_SAY = d => d < .5 ? 'nothing' : dur(d * TICKS_PER_DAY), WATER_SAY = d => d <= 3 ? 'close by' : d <= 6 ? 'a walk' : 'none near', WOOD_SAY = v => v > .7 ? 'close by' : v > 0 ? 'a walk' : 'none known';
 function moveTable(b, i) {
   const A = placeFacts(R, b, b.camp), B = placeFacts(R, b, i), seen = !b.seen || !!b.seen[i], n = SEASONS[(seasonOf(R) + 1) % 4], here = A.food, row = (ic, l, x, y, up) => `<tr><td>${gi(ic)}</td><td>${l}</td><td>${x}</td><td class="${up > 0 ? 'up' : up < 0 ? 'dn' : ''}">${y}</td></tr>`, sg = (a, c) => Math.abs(a - c) < .6 ? 0 : c > a ? 1 : -1, q = v => seen ? v : '?';
   return `<table class="mvt"><tr><th></th><th></th><th>Here</th><th>There</th></tr>${row('leaf', 'Food around', FOOD_SAY(here), q(FOOD_SAY(B.food)), seen ? sg(here, B.food) : 0)}${row('leaf', `In ${n.toLowerCase()}`, FOOD_SAY(A.next), q(FOOD_SAY(B.next)), seen ? sg(A.next, B.next) : 0)}${row('drop', 'Water', WATER_SAY(A.water), q(WATER_SAY(B.water)), seen ? (B.water > 6) * -1 : 0)}${row('logs', 'Dead wood', WOOD_SAY(A.wood), q(WOOD_SAY(B.wood)), seen ? sg(A.wood * 2, B.wood * 2) : 0)}${row('hut', 'A roof', A.cave ? 'a cave' : A.roof ? 'yes' : 'no roof', q(B.cave ? 'a cave' : B.roof ? 'yes' : 'no roof'), 0)}</table>${B.left.length ? `<div class="pkleft"><span>Left there, if nobody took it:</span>${leftIcons(b, B.left)}</div>` : ''}`; }
 function leftIcons(b, L) { const all = {}; for (const c of L) for (const k in c.it) all[k] = (all[k] || 0) + c.it[k]; return Object.keys(all).filter(k => all[k] >= .5).sort((x, y) => (y.startsWith('food:') - x.startsWith('food:')) || all[y] * kgOf(b, y) - all[x] * kgOf(b, x)).slice(0, 6).map(k => `<i data-ic="${esc(k)}" data-s="24" title="${esc(itemName(k))}"></i>`).join(''); }
 function roamBox() {
-  const b = R && R.band, el = $('roam'); if (!el) return; const X = beyondHere(b);
-  if (X) { const s = 'X' + X.side + X.i + ':' + Math.floor(R.day / 6) + JSON.stringify(b.pack || 0) + b.fire.lit; if (el.dataset.sig === s) return; el.dataset.sig = s; el.classList.add('on'); beyondBox(b, X); for (const k of ['roamGo', 'roamPack', 'roamStay']) $(k).style.display = ''; for (const k of ['roamPick', 'roamOut']) $(k).style.display = 'none'; return; } // over the edge into the next land (landui.js)
+  const b = R && R.band, el = $('roam'); if (!el) return; if (b && !b.gone && b.hutPack) return hutBox(b); $('roamGo').textContent = 'Set off'; const X = beyondHere(b);
+  if (X) { const s = 'X' + X.side + X.i + ':' + Math.floor(R.day / 6) + JSON.stringify(b.pack || 0) + b.fire.lit + hutSig(b); if (el.dataset.sig === s) return; el.dataset.sig = s; el.classList.add('on'); beyondBox(b, X); for (const k of ['roamGo', 'roamPack', 'roamStay']) $(k).style.display = ''; for (const k of ['roamPick', 'roamOut']) $(k).style.display = 'none'; return; } // over the edge into the next land (landui.js)
   const T = b && !b.gone && b.trek, to = b ? moveTarget(b) : -1, h6 = Math.floor(R ? R.day / 6 : 0);
-  const pk = to >= 0 ? (b._pk && b._pk.h === h6 && b._pk.to === to && b._pk.pack === JSON.stringify(b.pack || 0) ? b._pk : (b._pk = Object.assign(packLine(b), { h: h6, to, pack: JSON.stringify(b.pack || 0) }))) : null;
-  const sig = to >= 0 ? 'L' + to + ':' + h6 + pk.sig + (b.plan ? b.plan.go : '') + (b.douse ? 'd' : '') + wfRisky(R, b) : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
+  const pk = to >= 0 ? (b._pk && b._pk.h === h6 && b._pk.to === to && b._pk.pack === JSON.stringify(b.pack || 0) + hutSig(b) ? b._pk : (b._pk = Object.assign(packLine(b), { h: h6, to, pack: JSON.stringify(b.pack || 0) + hutSig(b) }))) : null;
+  const sig = to >= 0 ? 'L' + to + ':' + h6 + pk.pack + pk.sig + (b.plan ? b.plan.go : '') + (b.douse ? 'd' : '') + wfRisky(R, b) : T ? 'T' + T.day : ''; if (el.dataset.sig === sig) return; el.dataset.sig = sig; el.classList.toggle('on', !!sig); if (!sig) return;
   if (to >= 0) { const P = placeNear(b, to, R), wait = ui.mv !== to && b.plan, L = placeFacts(R, b, to).walk, near = (routeTiles(R, b.camp, to) || []).length <= LOAD.near;
     $('roamT').textContent = wait ? `They are ready to go back to ${planWord(R, b, b.plan)}, and wait for your word.` : P && P.i !== b.camp && dist(R, P.i, b.camp) > ROUND.near ? `Move camp to ${placeWord(P)}?` : 'Move camp to this place?';
-    $('roamN').textContent = `To the ${dirName(R, b.camp, to)}, ${dur(L)} of walking.${b.fire.lit && !fireGoes(R, b, to) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).some(s => s.here && s.isNew && !shNear(R, s, to)) ? ' The unfinished shelter will stay behind.' : ''}${wfRisky(R, b) ? b.douse ? ' They put the fire out before they go.' : ' The land is dry: embers left behind can set it alight.' : ''}`; $('roamOut').textContent = b.douse ? 'Leave the fire burning' : 'Put the fire out first';
-    $('roamD').innerHTML = moveTable(b, to); icons($('roamD')); renderPackLine(b, near ? [] : pk.S); }
+    $('roamN').textContent = `To the ${dirName(R, b.camp, to)}, ${dur(L)} of walking.${b.fire.lit && !fireGoes(R, b, to) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).some(s => s.here && s.isNew && !shNear(R, s, to) && !(b.hutGo || {})[s.uid]) ? ' The unfinished shelter will stay behind.' : ''}${wfRisky(R, b) ? b.douse ? ' They put the fire out before they go.' : ' The land is dry: embers left behind can set it alight.' : ''}`; $('roamOut').textContent = b.douse ? 'Leave the fire burning' : 'Put the fire out first';
+    $('roamD').innerHTML = moveTable(b, to) + hutRow(b, near); hutWire(b, $('roamD'), roamBox); icons($('roamD')); renderPackLine(b, near ? [] : pk.S); }
   else { $('roamT').textContent = T.beyond ? 'The band is walking out of this land.' : 'The band is walking to a new camp.'; $('roamN').textContent = 'They pick what grows along the way.'; $('roamD').innerHTML = ''; $('roamLeft').style.display = 'none'; }
   for (const k of ['roamGo', 'roamPack', 'roamPick', 'roamStay']) $(k).style.display = to >= 0 ? '' : 'none'; $('roamOut').style.display = to >= 0 && wfRisky(R, b) ? '' : 'none';
 }
-$('roamGo').onclick = () => { if (ui.beyond) return beyondGo(); const i = moveTarget(R.band); if (i >= 0) setOff(i); };
+$('roamGo').onclick = () => { if (R.band.hutPack) { toast(hutsLeave(R, R.band)); ui.dirty = true; return roamBox(); } if (ui.beyond) return beyondGo(); const i = moveTarget(R.band); if (i >= 0) setOff(i); };
 $('roamPick').onclick = () => { ui.mv = -1; if (R.band.plan && R.band.plan.ready) R.band.plan.hush = 1; setTool('move'); toast('Click the place where the band should make camp.'); roamBox(); };
 $('roamOut').onclick = () => { R.band.douse = !R.band.douse; roamBox(); };
-$('roamStay').onclick = () => { const b = R.band; if (ui.beyond) ui.beyond = null; else if (ui.mv >= 0) ui.mv = -1; else if (b.plan) b.plan.hush = 1; ui.dirty = true; roamBox(); };
-$('roamSee').onclick = () => { const b = R.band, i = ui.beyond ? ui.beyond.i : moveTarget(b); centerOn(i >= 0 ? i : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
+$('roamStay').onclick = () => { const b = R.band; if (b.hutPack) { hutsStay(R, b); toast('They stay, and put the huts up again.'); } else if (ui.beyond) ui.beyond = null; else if (ui.mv >= 0) ui.mv = -1; else if (b.plan) b.plan.hush = 1; ui.dirty = true; roamBox(); };
+$('roamSee').onclick = () => { const b = R.band, i = b.hutPack ? b.hutPack.to : ui.beyond ? ui.beyond.i : moveTarget(b); centerOn(i >= 0 ? i : b.trek ? trekTile(R, b) : b.camp); ui.dirty = true; };
 // where they are going: a ring and a dotted line, drawn over the land; and the names of the places they know, while the player is choosing
 function drawRoam(g, z, t) {
-  const b = R.band; if (!b || b.gone) return; drawExits(g, z); const S = R.S, T = b.trek, to = T ? T.to : ui.beyond ? ui.beyond.i : moveTarget(b), at = i => iso(i % S + .5, ((i / S) | 0) + .5, i);
+  const b = R.band; if (!b || b.gone) return; drawExits(g, z); const S = R.S, T = b.trek, to = T ? T.to : b.hutPack ? b.hutPack.to : ui.beyond ? ui.beyond.i : moveTarget(b), at = i => iso(i % S + .5, ((i / S) | 0) + .5, i);
   if (!T && (ui.tool === 'move' || to >= 0 || $('wNotes').classList.contains('on'))) for (const P of b.places || []) { if (dist(R, P.i, b.camp) <= ROUND.near) continue; const [x, y] = at(P.i), s = clamp(z * .26, 11, 15); g.save(); g.font = `500 ${s}px Rubik, sans-serif`; g.textAlign = 'center'; const w = g.measureText(placeWord(P)).width / 2 + 7, yy = y - z * .7 - s; g.fillStyle = 'rgba(20,18,30,.82)'; g.beginPath(); g.roundRect(x - w, yy - s, w * 2, s * 1.55, 7); g.fill(); g.fillStyle = '#ffe3a6'; g.fillText(placeWord(P), x, yy + s * .15); g.restore(); }
   if (to < 0) return; let P; if (T) P = T.path.slice(Math.floor(T.k)); else { if (!ui.mvPath || ui.mvPath.a !== b.camp || ui.mvPath.b !== to) ui.mvPath = { a: b.camp, b: to, p: routeTiles(R, b.camp, to) || [b.camp, to] }; P = ui.mvPath.p; }
   g.save(); g.setLineDash([z * .14, z * .16]); g.lineDashOffset = -t * z * .15; g.lineWidth = Math.max(1.5, z * .05); g.strokeStyle = 'rgba(255,226,150,.75)'; g.beginPath(); P.forEach((i, k) => { const [x, y] = at(i); k ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke(); g.setLineDash([]);
@@ -32538,15 +32709,15 @@ function drawExits(g, z) {
     ui.exitHits.push({ x0: cx - w / 2 - 6, x1: cx + w / 2 + 6, y0: cy - Math.max(h / 2, 20), y1: cy + Math.max(h / 2, 20), side: E.side }); } }
 function exitAtScreen(mx, my) { return (ui.exitHits || []).find(h => mx >= h.x0 && mx <= h.x1 && my >= h.y0 && my <= h.y1) || null; }
 // ---- the question
-function askBeyond(side, near) { const b = R.band, E = landExit(R, planet, side, near); if (b.trek) return toast('They are still walking. Wait until they have made camp.'); if (E.why) return toast(moveBeyond(R, planet, side, near)); ui.mv = -1; ui.beyond = E; ui.mvPath = null; if (ui.tool === 'move') setTool('inspect'); if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
-function beyondHere(b) { if (ui.beyond && (!b || b.gone || b.trek || ui.beyondOf !== undefined && ui.beyondOf !== R.ci)) ui.beyond = null; ui.beyondOf = R ? R.ci : undefined; return ui.beyond || null; }
+function askBeyond(side, near) { const b = R.band, E = landExit(R, planet, side, near); if (b.trek) return toast('They are still walking. Wait until they have made camp.'); if (b.hutPack) return toast('They are taking the huts down to carry them along.'); if (E.why) return toast(moveBeyond(R, planet, side, near)); ui.mv = -1; ui.beyond = E; ui.mvPath = null; if (ui.tool === 'move') setTool('inspect'); if (smallScreen()) closeWins(); ui.dirty = true; roamBox(); }
+function beyondHere(b) { if (ui.beyond && (!b || b.gone || b.trek || b.hutPack || ui.beyondOf !== undefined && ui.beyondOf !== R.ci)) ui.beyond = null; ui.beyondOf = R ? R.ci : undefined; return ui.beyond || null; }
 function beyondBox(b, E) { // fills the box that also asks about a new camp (roamui.js)
-  const c = planet.cells[E.ci], L = landKept(planet, E.ci), pk = packLine(b), walk = (routeTiles(R, b.camp, E.i) || [1]).length, wild = hearthPlants(hearthOf({ baseT: c.temp, wet: c.wet }, c)), a = planet.cells[R.ci], row = (ic, l, x, y) => `<tr><td>${ic ? gi(ic) : ''}</td><td>${l}</td><td>${x}</td><td>${y}</td></tr>`, heat = q => q.temp < 0 ? 'icy' : q.temp < 6 ? 'cold' : q.temp < 13 ? 'cool' : q.temp < 20 ? 'mild' : 'hot', rain = q => q.rain < 250 ? 'hardly any' : q.rain < 550 ? 'little' : q.rain < 1000 ? 'enough' : 'plenty';
+  const go = hutsGoing(R, b, false), c = planet.cells[E.ci], L = landKept(planet, E.ci), pk = packLine(b), walk = (routeTiles(R, b.camp, E.i) || [1]).length, wild = hearthPlants(hearthOf({ baseT: c.temp, wet: c.wet }, c)), a = planet.cells[R.ci], row = (ic, l, x, y) => `<tr><td>${ic ? gi(ic) : ''}</td><td>${l}</td><td>${x}</td><td>${y}</td></tr>`, heat = q => q.temp < 0 ? 'icy' : q.temp < 6 ? 'cold' : q.temp < 13 ? 'cool' : q.temp < 20 ? 'mild' : 'hot', rain = q => q.rain < 250 ? 'hardly any' : q.rain < 550 ? 'little' : q.rain < 1000 ? 'enough' : 'plenty';
   $('roamT').textContent = L ? 'Go back to a land they left?' : 'Leave this land and walk into the next?';
-  $('roamN').textContent = `The edge of this land is ${dur(walk / Math.max(1, Math.min(1.5, walk / 16)))} of walking away. ${L ? `They left that land ${dur(R.day - L.left.day)} ago.` : 'None of them has ever been beyond it.'}${b.fire.lit && !carriesFire(b) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(b.shelters || []).length ? ' The huts stay behind.' : ''}`;
-  $('roamD').innerHTML = `<table class="mvt"><tr><th></th><th></th><th>Here</th><th>There</th></tr>${row('view', 'The land', landShort(a), landShort(c))}${row('flame', 'Warmth', heat(a), heat(c))}${row('drop', 'Rain', rain(a), rain(c))}${row('', 'Mountains', a.mount > .15 ? 'yes' : 'no', c.mount > .15 ? 'yes' : 'no')}</table>${c.temp < 0 || c.tundra > .6 ? '<p class="note" style="color:#ff9f80">Long, hard winters. Without fire and warm clothes few would live through them.</p>' : c.desert > .55 ? '<p class="note" style="color:#ff9f80">Almost no water. People can only live along a river there.</p>' : ''}`;
+  $('roamN').textContent = `The edge of this land is ${dur(walk / Math.max(1, Math.min(1.5, walk / 16)))} of walking away. ${L ? `They left that land ${dur(R.day - L.left.day)} ago.` : 'None of them has ever been beyond it.'}${b.fire.lit && !carriesFire(b) ? ' They cannot carry embers: the fire will stay behind.' : ''}${(n => n <= 0 ? '' : go.length ? ' The other huts stay behind.' : ' The huts stay behind.')((b.shelters || []).filter(s => s.here).length - go.length)}`;
+  $('roamD').innerHTML = `<table class="mvt"><tr><th></th><th></th><th>Here</th><th>There</th></tr>${row('view', 'The land', landShort(a), landShort(c))}${row('flame', 'Warmth', heat(a), heat(c))}${row('drop', 'Rain', rain(a), rain(c))}${row('', 'Mountains', a.mount > .15 ? 'yes' : 'no', c.mount > .15 ? 'yes' : 'no')}</table>${c.temp < 0 || c.tundra > .6 ? '<p class="note" style="color:#ff9f80">Long, hard winters. Without fire and warm clothes few would live through them.</p>' : c.desert > .55 ? '<p class="note" style="color:#ff9f80">Almost no water. People can only live along a river there.</p>' : ''}${hutRow(b, false)}`; hutWire(b, $('roamD'), roamBox);
   icons($('roamD')); renderPackLine(b, pk.S); }
-function beyondGo() { const b = R.band, E = ui.beyond; if (!E) return; const t = moveBeyond(R, planet, E.side, E.i); toast(t); if (b.trek) ui.beyond = null; ui.dirty = true; roamBox(); }
+function beyondGo() { const b = R.band, E = ui.beyond; if (!E) return; const t = moveBeyond(R, planet, E.side, E.i); toast(t); if (b.trek || b.hutPack) ui.beyond = null; ui.dirty = true; roamBox(); }
 // ---- they stand at the edge: time holds its breath, the arrow grows on the world map, and the next land opens
 function landWatch() { const b = R && R.band; if (!b || b.gone || !b.trek || !b.trek.edge || ui.crossing) return false; ui.crossing = { t: performance.now(), speed: ui.speed || 1, was: R.ci }; setSpeed(0); ui.acc = 0;
   const c = planet.cells[b.trek.beyond.ci], L = landKept(planet, c.i), from = landMark(R, planet, b.places && b.places.length && !b.trail ? b.places[0].i : b.camp, R.day), to = L ? { x: c.x + .5, y: c.y + .5 } : { x: c.x + .5, y: c.y + .5 }, T = (b.trail || [from]).concat([to]);
@@ -32609,9 +32780,9 @@ function renderPack() {
     return `<button class="pkc${mark ? ' pin' : ''}" data-k="${esc(k)}" data-s="${side}"><i data-ic="${esc(k)}" data-s="40"></i><span><b>${esc(itemName(k))}</b><small>${heftWord(kgOf(b, k))}</small></span><em>${packN(n)}</em></button>`; };
   const order = o => Object.keys(o).sort((x, y) => (y.startsWith('food:') - x.startsWith('food:')) || o[y] * kgOf(b, y) - o[x] * kgOf(b, x)), T = order(P.take).filter(k => P.take[k] > (k.startsWith('food:') ? .05 : .5)), S = order(P.stay);
   $('packNote').textContent = S.length ? 'They cannot carry everything, or you asked them to leave something. Tap a thing to change its place.' : 'Everything fits. Tap a thing if it should stay here.';
-  el.innerHTML = `<div class="pkbar" role="img" aria-label="How full their arms are"><i style="width:${pct(full)}%;background:${full > .95 ? 'var(--fire)' : 'var(--good)'}"></i></div><div class="pkfolk">${L.map(c => { const it = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x)).slice(0, 3); return `<div class="pkp"><i ${c.p.ani ? 'data-beast' : 'data-face'}="${c.p.id}"></i><b>${esc(nameOf(R, c.p))}</b><div class="pkl">${it.map(k => `<i data-ic="${esc(k)}" data-s="24"></i>`).join('')}</div>${c.way === 'none' ? '' : `<div class="pkbar"><i style="width:${pct(c.cap ? c.kg / c.cap : 0)}%;background:${c.kg > c.cap * .95 ? 'var(--fire)' : 'var(--good)'}"></i></div>`}<small>${loadWord(c)}</small>${c.way === 'none' ? '' : `<small>${WAY_WORD[c.way]}</small>`}</div>`; }).join('')}</div>
+  el.innerHTML = `${hutRow(b, false)}<div class="pkbar" role="img" aria-label="How full their arms are"><i style="width:${pct(full)}%;background:${full > .95 ? 'var(--fire)' : 'var(--good)'}"></i></div><div class="pkfolk">${L.map(c => { const it = Object.keys(c.it).sort((x, y) => c.it[y] * kgOf(b, y) - c.it[x] * kgOf(b, x)).slice(0, 3); return `<div class="pkp"><i ${c.p.ani ? 'data-beast' : 'data-face'}="${c.p.id}"></i><b>${esc(nameOf(R, c.p))}</b><div class="pkl">${it.map(k => `<i data-ic="${esc(k)}" data-s="24"></i>`).join('')}</div>${c.way === 'none' ? '' : `<div class="pkbar"><i style="width:${pct(c.cap ? c.kg / c.cap : 0)}%;background:${c.kg > c.cap * .95 ? 'var(--fire)' : 'var(--good)'}"></i></div>`}<small>${loadWord(c)}</small>${c.way === 'none' ? '' : `<small>${WAY_WORD[c.way]}</small>`}</div>`; }).join('')}</div>
   <div class="pkcols"><section><h3>Comes along</h3>${T.map(k => card(k, P.take[k], 'take')).join('') || '<p class="note">Nothing yet.</p>'}</section><section><h3>Stays here</h3>${S.map(k => card(k, P.stay[k], 'stay')).join('') || '<p class="note">Nothing stays behind.</p>'}${S.length ? '<p class="note">It waits at the old camp. Stones last; straw and food do not. If the band comes back, they find what is left.</p>' : ''}</section></div>`;
-  icons(el); el.querySelectorAll('[data-face]').forEach(x => { const p = b.people.find(q => q.id == x.dataset.face); if (p) x.appendChild(faceCanvas(p, 44)); }); el.querySelectorAll('[data-beast]').forEach(x => { const c = L.find(q => q.p.id == x.dataset.beast); if (c) x.appendChild(aniCanvas(c.p.ani, 44)); });
+  hutWire(b, el, renderPack); icons(el); el.querySelectorAll('[data-face]').forEach(x => { const p = b.people.find(q => q.id == x.dataset.face); if (p) x.appendChild(faceCanvas(p, 44)); }); el.querySelectorAll('[data-beast]').forEach(x => { const c = L.find(q => q.p.id == x.dataset.beast); if (c) x.appendChild(aniCanvas(c.p.ani, 44)); });
   el.querySelectorAll('.pkc').forEach(x => x.onclick = () => packSwap(x.dataset.k, x.dataset.s)); el.scrollTop = keep;
   $('packAuto').style.display = Object.values(b.pack || {}).some(v => v) ? '' : 'none'; $('packGo').textContent = 'Set off'; $('packDone').textContent = 'Done';
 }

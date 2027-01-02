@@ -350,6 +350,7 @@ function bandStep(R, planet) {
     if (riv < 0 || onWay) break; const c = Math.min(R.fishC * .004, (.00004 + fishCap / 100 * .0006 + (run ? .0004 : 0)) * (typeof hasWise === 'function' && hasWise(b, 'fish') ? 1.2 : 1)); R.fishC -= c; addFood(b, 'fish', c); haulAdd(R, b, 'fish', 'food:fish', c); b.stats.fished += c;
   }
   if (b.jobs.fish && !onWay) { wearOut('net', b.jobs.fish); wearOut('pierce', b.jobs.fish); }
+  torchStep(R, b); // a torch for the watch (watch.js)
   trStep(R, b); // what the traps in the river caught (fishtrap.js)
   // --- gathering: the most wanted things first (gatherList, supply.js)
   let gl = onWay ? 0 : b.jobs.gather + idle * .3;
@@ -492,6 +493,9 @@ function moveCamp(R, b, i, beyond) { // beyond: they go on over the edge there, 
   if (i === b.camp && !beyond) return 'They are already there.';
   if (typeof reachable === 'function' && !reachable(R, i)) return 'Your people cannot get there: a river is in the way. Find a shallow ford, or build a crossing (right-click the river).';
   const asked = i; if (!beyond) i = campDrySpot(R, i); if (i < 0) return 'The ground is too wet to camp there. Pick a drier place.'; if (i === b.camp && !beyond) return 'They are already as close to the water as they can camp and stay dry.';
+  if (b.hutPack && !b.hutPack.go) return 'They are taking the huts down to carry them along.';
+  if (!b.hutPack) { const L = hutsGoing(R, b, !beyond && (routeTiles(R, b.camp, i) || []).length <= LOAD.near); if (L.length) return hutsDown(R, b, i, beyond, L); } // the huts come along: first they take them down (hutmove.js)
+  else { b.hutKit = b.hutPack.kit; b.hutPack = null; }
   const from = b.camp, hadFire = b.fire.lit, embers = carriesFire(b), carryFire = beyond ? embers : fireGoes(R, b, i);
   // what was built stays behind and slowly rots into the soil
   const t = b.tiles[b.camp]; if (t && t.C) { R.litC[b.camp] += t.C; b.C -= t.C; t.C = 0; }
