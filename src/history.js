@@ -56,6 +56,26 @@ const GREAT_MORE = { // these may come more than once
   land: { k: 'land', ic: 'wave', title: 'Into another land', text: () => 'They walked over the edge of everything they knew. Other plants, other animals, another sky. What they had learned came along.' },
   loss: { k: 'loss', ic: 'moon', title: 'The great dying', text: e => `In a single season they lost ${e.x} of their own. Those who remained had to remember for everyone.` } };
 const greatOf = k => GREAT.find(g => g.k === k) || GREAT_MORE[k];
+// ---- what happened in our own past: checked against museum and research pages (January 2027). One true thing, and a story if there is one
+const REAL = {
+  fire: ["The oldest known traces of people making fire themselves were found at Barnham, in England. They are about 400,000 years old, and were probably left by early Neanderthals.", "Two small pieces of pyrite lay there, a stone that gives sparks when struck on flint. It is rare in that area, so somebody must have carried it there on purpose."],
+  seeds: ["Farming began more than 11,000 years ago in the Fertile Crescent, in the Near East. People in China, New Guinea, Mexico and the Andes invented it too, without knowing about each other.", "On the shore of the Sea of Galilee, a camp 23,000 years old held wild cereals together with the weeds that grow in fields. People may have tried it once, and then left it for 11,000 years."],
+  herd: ["Sheep and goats were among the first animals people kept for food. At Aşıklı Höyük, in Turkey, they lived inside the village more than 10,000 years ago.", "We know it from their pee. The salts it left in the ground rose to as much as a thousand times what they were before the village."],
+  settle: ["In the Near East, people called the Natufians already lived in houses of stone about 14,000 years ago, before anybody farmed. Settling down sometimes came before the fields.", "At Çatalhöyük, in Turkey, about 9,000 years ago, the houses stood wall to wall. People came in through a hole in the roof, down a ladder, and buried their dead under the floor."],
+  clay: ["The oldest known pots come from Xianrendong Cave, in China. They are about 20,000 years old. Hunters and gatherers made them, some 9,000 years before farming.", "Before pots there were figures. On the Venus of Dolní Věstonice, a small woman of fired clay more than 25,000 years old, a child left a fingerprint."],
+  stones: ["At Göbekli Tepe, in Turkey, people raised carved pillars about 11,000 years ago. They still lived from hunting and gathering. Stonehenge came some 6,000 years later.", "The Altar Stone in the middle of Stonehenge weighs six tonnes and comes from the north of Scotland, at least 700 kilometres away. Nobody knows for certain how it got there."],
+  copper: ["The oldest well dated traces of copper smelting come from Belovode, in Serbia. They are about 7,000 years old.", "Ötzi, the man found frozen in the Alps, carried a copper axe 5,300 years ago. Its metal came from Tuscany, some 500 kilometres from there."],
+  tool: ["The oldest known stone tools lay at Lomekwi, in Kenya. They are about 3.3 million years old, older than any human we know of.", "The researchers found the place by accident: they had taken a wrong turn."],
+  music: ["The oldest known flutes come from caves in the south of Germany. They are about 40,000 years old, made of bird bone and mammoth ivory.", "One of them is the wing bone of a vulture, with five holes for the fingers."],
+  paint: ["The oldest known picture on a rock is the outline of a hand, in a cave on Muna Island, in Indonesia. It is about 67,800 years old."],
+  burial: ["In Qafzeh Cave, in Israel, people buried their dead about 100,000 years ago. Seventy-one pieces of red ochre lay near the bones."],
+  dog: ["In Bonn, in Germany, a man and a woman were buried with two dogs about 14,000 years ago.", "The younger one had probably been very ill for weeks as a puppy. It can only have lived on because somebody kept it warm and fed it, long before it could be of any use."],
+  trade: ["In Kenya, people made blades of obsidian, a black volcanic glass, more than 300,000 years ago. There was none where they lived. It came from far away, perhaps from hand to hand."],
+  marry: ["Four people buried at Sunghir, in Russia, about 34,000 years ago were no closer kin than second cousins. Small bands already looked for partners in other bands."],
+  war: ["In the cemetery of Jebel Sahaba, in Sudan, more than 13,000 years old, many of the dead had been wounded, and some bore old wounds that had healed. It was probably not one battle, but years of raids."],
+  sun: ["At Newgrange, in Ireland, built about 5,200 years ago, the rising sun lights the chamber deep inside only in the days around midwinter. It is older than the pyramids of Giza."],
+  land: ["People reached Australia more than 50,000 years ago. Even then there was open sea in between, so they must have built something that floats."],
+};
 const histText = (b, e) => { const g = greatOf(e.k); return g.text(GREAT_MORE[e.k] ? e : b); };
 const HIST_LOSS = { share: .3, least: 3, gap: 360 }; // so many gone within a season is something a people never forgets
 // A game from before this was kept: the day comes from what it did write down. Where nothing did, only "before now" is known (old).

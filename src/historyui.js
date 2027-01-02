@@ -1,6 +1,7 @@
 // ------------------------------------------------------------- the great history, painted along a cave wall
 // One strip, from the first day to today. Each time has its own earth colour and flows into the next; on it hang the great
-// events, as many as have happened. Nothing shows how many could still come.
+// events, as many as have happened. It is no list of goals: it opens by itself the day a people enters a new time, tells what
+// that was like in our own past, and shows nothing of what could still come. Before the first new time there is nothing to see.
 const HU = { on: false, sel: 0, t0: 0, speed: 1, edit: null };
 // pictures for what the game has no icon of yet
 const HIST_PIC = {
@@ -16,26 +17,33 @@ const HIST_PIC = {
 const histIc = g => HIST_PIC[g.ic] ? `<svg class="gi" viewBox="0 0 48 48" aria-hidden="true">${HIST_PIC[g.ic]}</svg>` : gi(g.ic);
 const eraNameHtml = (b, k) => eraOwn(b, k) ? `<span translate="no">${esc(eraOwn(b, k))}</span>` : `<span>${ERAS[k].name}</span>`;
 const histWhen = e => e.old ? `Before year ${Math.floor(e.day / 360) + 2}` : sgWhen(e.day);
-function openHist(sel) {
-  const b = R && R.band; if (!b) return; histStep(R, b); const n = b.hist.e.length; if (!HU.on) { HU.speed = ui.speed; setSpeed(0); } HU.on = true; HU.edit = null; HU.sel = sel == null ? n - 1 : Math.min(sel, n - 1); HU.t0 = performance.now();
-  if (smallScreen()) closeWins(); $('hi').classList.add('on'); renderHist(); const w = $('hiStrip'), o = w.querySelector('.hiev.on'); if (o) w.scrollLeft += o.getBoundingClientRect().left - w.getBoundingClientRect().left - w.clientWidth / (sel == null && w.clientWidth > 700 ? 1.6 : 2.6); histAnim(); }
+const histReady = b => !!b && !!eraNow(b) && eraNow(b) !== 'wander'; // a people has entered a time of its own
+function openHist(sel, fresh) { // fresh: they have just entered this time
+  const b = R && R.band; if (!b) return; histStep(R, b); const n = b.hist.e.length; if (!HU.on) { HU.speed = ui.speed; setSpeed(0); } HU.on = true; HU.edit = null; HU.fresh = fresh ? sel : -1; HU.sel = sel == null ? n - 1 : Math.min(sel, n - 1); HU.t0 = performance.now();
+  if (smallScreen()) closeWins(); $('hi').classList.add('on'); renderHist(); document.querySelector('#hi .hidet').scrollTop = 0; histShow(sel == null); requestAnimationFrame(() => histShow(sel == null)); // again once the words are translated: they change the widths
+  histAnim(); }
+function histShow(end) { // bring the chosen event into sight, with the name of its time whole
+  const w = $('hiStrip'), o = w.querySelector('.hiev.on'); if (!o) return; const v = w.getBoundingClientRect();
+  w.scrollLeft += o.getBoundingClientRect().left - v.left - v.width / (end && v.width > 700 ? 1.6 : 2.6);
+  const q = o.closest('.hiera').getBoundingClientRect(); if (o === o.parentNode.firstElementChild) w.scrollLeft += Math.max(0, q.left + Math.min(q.width, 300, v.width) - v.right); }
 function closeHist() { if (!HU.on) return; HU.on = false; $('hi').classList.remove('on'); setSpeed(HU.speed); refreshEra(); }
 function renderHist() {
   const b = R.band, L = b.hist.e, E = erasOf(b); let i = 0;
-  $('hiNow').innerHTML = E.length ? `${eraNameHtml(b, E[E.length - 1].k)}` : '';
+  const E1 = E[E.length - 1]; $('hi').classList.toggle('fresh', HU.fresh >= 0); $('hiT').innerHTML = HU.fresh >= 0 ? eraNameHtml(b, greatOf(L[HU.fresh].k).era) : 'The great history'; $('hiNow').innerHTML = HU.fresh >= 0 ? '<span>A new time begins</span>' : `<span>Their time now</span> <b>${eraNameHtml(b, E1.k)}</b>`; $('hiOk').hidden = HU.fresh < 0;
   $('hiStrip').innerHTML = E.map((T, q) => { const c = ERAS[T.k].col, nx = E[q + 1] ? ERAS[E[q + 1].k].col : c;
-    return `<section class="hiera" style="--c:${c};--n:${nx}"><header>${HU.edit === q ? `<input id="hiName" maxlength="40" aria-label="Name of this time" value="${esc(eraOwn(b, T.k) || L10N.tr(ERAS[T.k].name))}">` : `<button class="hiname" data-era="${q}" title="Give this time another name"><b>${eraNameHtml(b, T.k)}</b> <i aria-hidden="true">✎</i></button>`}<small>${histWhen(T)}</small></header><div class="hirow">${T.e.map(e => { const g = greatOf(e.k), n = i++; return `<button class="hiev ${g.era ? 'big' : ''} ${n === HU.sel ? 'on' : ''}" data-e="${n}"><span class="himed">${histIc(g)}</span><b>${g.title}</b><small>${histWhen(e)}</small></button>`; }).join('')}</div></section>`; }).join('') + '<section class="hiera hinext"><div class="hirow"><p>What comes next, nobody knows yet.</p></div></section>';
+    return `<section class="hiera" style="--c:${c};--n:${nx}"><header>${HU.edit === q ? `<input id="hiName" maxlength="40" aria-label="Name of this time" value="${esc(eraOwn(b, T.k) || L10N.tr(ERAS[T.k].name))}">` : `<button class="hiname" data-era="${q}" title="Give this time another name"><b>${eraNameHtml(b, T.k)}</b> <i aria-hidden="true">✎</i></button>`}<small>${histWhen(T)}</small></header><div class="hirow">${T.e.map(e => { const g = greatOf(e.k), n = i++; return `<button class="hiev ${g.era ? 'big' : ''} ${n === HU.sel ? 'on' : ''}" data-e="${n}"><span class="himed">${histIc(g)}</span><b>${g.title}</b><small>${histWhen(e)}</small></button>`; }).join('')}</div></section>`; }).join('');
   const w = $('hiStrip'); w.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { HU.sel = +x.dataset.e; HU.t0 = performance.now(); const at = w.scrollLeft; renderHist(); w.scrollLeft = at; });
   w.querySelectorAll('[data-era]').forEach(x => x.onclick = () => { HU.edit = +x.dataset.era; const at = w.scrollLeft; renderHist(); w.scrollLeft = at; $('hiName').focus({ preventScroll: true }); $('hiName').select(); });
   const nm = $('hiName'); if (nm) { const k = E[HU.edit].k, done = keep => { if (HU.edit == null) return; HU.edit = null; const v = mfName(nm.value).slice(0, 40); if (keep) { if (v && v !== L10N.tr(ERAS[k].name)) b.hist.names[k] = v; else delete b.hist.names[k]; } const at = w.scrollLeft; renderHist(); w.scrollLeft = at; }; nm.onblur = () => done(true); nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); }; }
   const e = L[HU.sel], g = greatOf(e.k), T = E.find(T => T.e.includes(e));
-  $('hiD').innerHTML = `<h3>${g.title}</h3><p class="note"><span>${histWhen(e)}</span>${e.n ? ` · <span>${e.n} people lived then</span>` : ''}${e.who ? ` · <span>Thanks to ${esc(e.who)}</span>` : ''}</p><p>${esc(histText(b, e))}</p>${g.era ? `<p class="hiopen" style="--c:${ERAS[g.era].col}"><span>${e.k === 'start' ? 'This is where it starts.' : 'A new time begins here.'}</span> <b>${eraNameHtml(b, g.era)}</b></p>` : ''}<p class="note">In our own history books: <span>${T.age}</span>.</p>`; }
+  $('hiD').innerHTML = `<h3>${g.title}</h3><p class="note"><span>${histWhen(e)}</span>${e.n ? ` · <span>${e.n} people lived then</span>` : ''}${e.who ? ` · <span>Thanks to ${esc(e.who)}</span>` : ''}</p><p>${esc(HU.fresh === HU.sel && HU.say ? HU.say : histText(b, e))}</p>`;
+  const Q = REAL[e.k]; $('hiR').hidden = !Q; $('hiR').innerHTML = Q ? `<h3>In real history</h3><p>${Q[0]}</p>${Q[1] ? `<p><b>Did you know?</b> <span>${Q[1]}</span></p>` : ''}${g.era ? `<p class="note">Our history books call this ${T.age}.</p>` : ''}` : ''; }
 function histAnim() { if (!HU.on) return; requestAnimationFrame(histAnim); const e = R.band.hist.e[HU.sel], cv = $('hiC'); drawScene(cv.getContext('2d'), cv.width, cv.height, (performance.now() - HU.t0) / 1000, HIST_SCENE[e.k] || e.k, e.k === 'loss' ? false : e.lit !== 0); }
 const HIST_SCENE = { found: 'fire', fire: 'firemade', seeds: 'planted', clay: 'pottery', stones: 'monument', sun: 'sunstone' };
 // the name of the present time: in the top bar and at the top of the Notebook
-function refreshEra() { const b = R && R.band, k = b && eraNow(b), el = $('hEra'); el.hidden = !k; if (!k) return; htmlIf(el, `${histIc(GREAT.find(g => g.era === k))}<span>${eraNameHtml(b, k)}</span>`); el.style.setProperty('--c', ERAS[k].col); }
-function eraHtml(b) { const k = eraNow(b); if (!k) return ''; const L = b.hist.e.slice(-4); return `<button class="hicard" data-hi="1" style="--c:${ERAS[k].col}"><small>Their time now</small><b>${eraNameHtml(b, k)}</b><span>${L.map(e => histIc(greatOf(e.k))).join('')}</span><em>See the great history</em></button>`; }
-$('hEra').onclick = () => openHist(); $('hiX').onclick = closeHist; $('hi').addEventListener('pointerdown', e => { if (e.target === $('hi')) closeHist(); });
+function refreshEra() { const b = R && R.band, k = b && eraNow(b), el = $('hEra'); el.hidden = !histReady(b); if (el.hidden) return; htmlIf(el, `${histIc(GREAT.find(g => g.era === k))}<span>${eraNameHtml(b, k)}</span>`); el.style.setProperty('--c', ERAS[k].col); }
+function eraHtml(b) { const k = eraNow(b); if (!histReady(b)) return ''; const L = b.hist.e.slice(-4); return `<button class="hicard" data-hi="1" style="--c:${ERAS[k].col}"><small>Their time now</small><b>${eraNameHtml(b, k)}</b><span>${L.map(e => histIc(greatOf(e.k))).join('')}</span><em>See the great history</em></button>`; }
+$('hEra').onclick = () => openHist(); $('hiX').onclick = $('hiOk').onclick = closeHist; $('hi').addEventListener('pointerdown', e => { if (e.target === $('hi')) closeHist(); });
 $('mileH').onclick = () => { const k = ui.mile && ui.mile.k; closeMile(); const i = R.band.hist.e.findIndex(e => (HIST_SCENE[e.k] || e.k) === k); openHist(i < 0 ? undefined : i); };
 addEventListener('keydown', e => { if (!HU.on || e.target.tagName === 'INPUT') return; const n = R.band.hist.e.length; if (e.key === 'Escape') { e.stopImmediatePropagation(); closeHist(); } else if (e.code === 'Space') { if (e.target.tagName !== 'BUTTON') e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); HU.sel = Math.max(0, Math.min(n - 1, HU.sel + (e.key === 'ArrowLeft' ? -1 : 1))); HU.t0 = performance.now(); const at = $('hiStrip').scrollLeft; renderHist(); $('hiStrip').scrollLeft = at; $('hiStrip').querySelector('.hiev.on').scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, true);
 if (window.__game) Object.assign(window.__game, { openHist, closeHist, histStep, erasOf });

@@ -387,10 +387,10 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
 .histrip{display:flex;flex:none;overflow-x:auto;position:relative;overscroll-behavior-x:contain;scrollbar-color:#6b543b #1a1510}.hiera{flex:none;min-width:250px;display:flex;flex-direction:column;background:radial-gradient(circle at 20% 15%,rgba(255,235,200,.10),transparent 45%),radial-gradient(circle at 80% 90%,rgba(0,0,0,.28),transparent 55%),linear-gradient(90deg,var(--c) 0 72%,color-mix(in srgb,var(--c),var(--n)));box-shadow:inset 0 0 50px rgba(20,10,5,.45)}
 .hiera header{position:sticky;left:0;align-self:flex-start;display:block;background:none;border:0;padding:12px 14px 4px;z-index:auto}.hiname{background:none;border-color:transparent;padding:2px 4px;margin-left:-5px;min-height:34px;text-align:left}.hiname b{font:700 20px/1.1 'Pixelify Sans',Rubik,sans-serif;color:#fff6e2;text-shadow:0 1px 3px rgba(0,0,0,.6)}.hiname i{font-style:normal;color:#fff6e2;opacity:.75}.hiera header small{display:block;font-size:13px;color:#fff6e2;text-shadow:0 1px 2px rgba(0,0,0,.7)}#hiName{width:220px;background:#1a1510}
 .hirow{display:flex;flex:1;padding:10px 6px 16px;position:relative}.hirow::before{content:'';position:absolute;left:0;right:0;top:46px;height:6px;border-radius:3px;background:rgba(122,36,20,.75)}.hiev{position:relative;flex:none;width:122px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border-color:transparent;padding:4px 5px;text-align:center}.hiev:hover,.hiev.on{border-color:transparent;background:none}.himed{display:grid;place-items:center;width:58px;height:58px;margin:7px;border-radius:50%;background:#2a1d14;border:3px solid #e0c79a;box-shadow:0 3px 9px rgba(0,0,0,.5)}.hiev.big .himed{width:72px;height:72px;margin:0;border-color:#ffe0a0}.himed .gi{width:34px;height:34px;vertical-align:0}.big .himed .gi{width:46px;height:46px}.hiev.on .himed{border-color:var(--fire);box-shadow:0 0 0 4px rgba(242,164,58,.55)}.hiev b{font-size:14px;line-height:1.2;color:#fffaf0;text-shadow:0 1px 3px #000,0 0 2px #000}.hiev small{font-size:12px;line-height:1.2;color:#fff1d6;text-shadow:0 1px 2px #000,0 0 2px #000}
-.hinext{--c:#1f1913;--n:#1a1510;min-width:200px;flex:1}.hinext .hirow{align-items:center;padding:20px}.hinext .hirow::before{top:50%;background:repeating-linear-gradient(90deg,rgba(122,36,20,.6) 0 10px,transparent 10px 22px)}.hinext p{position:relative;margin:0 auto;max-width:180px;padding:6px 10px;background:#1f1913;color:#cdbd9f;text-align:center}
-.hidet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:16px;overflow:auto}.hidet canvas{width:100%;height:auto;border-radius:10px;display:block}.hidet h3{font-size:24px;color:#ffe0a0}.hidet p{margin:8px 0;font-size:15.5px;line-height:1.5}.hidet .note{font-size:13.5px;color:#cdbd9f}.hiopen{border-left:5px solid var(--c);padding:3px 0 3px 10px}
+.hiera:last-child{flex:1 0 auto}.hireal{grid-column:1/-1;background:#2a2118;border:1px solid #57432e;border-radius:10px;padding:12px 16px}#hi [hidden]{display:none}#hi .hireal h3{font-size:19px;color:var(--fire);margin:0}.hireal p{max-width:95ch}.hifoot{padding:0 16px 14px;text-align:right}.hifoot:has([hidden]){display:none}.hifoot button{min-width:160px;min-height:46px}.fresh .hihead h2{font-size:34px}.fresh .hihead{flex-direction:row}.fresh #hiNow{color:#ffe0a0;font-size:16px}
+.hidet{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px;padding:16px;overflow:auto}.hidet canvas{width:100%;height:auto;border-radius:10px;display:block}.hidet h3{font-size:24px;color:#ffe0a0}.hidet p{margin:8px 0;font-size:15.5px;line-height:1.5}.hidet .note{font-size:13.5px;color:#cdbd9f}
 .hicard{display:grid;grid-template-columns:1fr auto;gap:2px 10px;width:100%;text-align:left;margin-bottom:14px;padding:10px 12px;border-left:6px solid var(--c)}.hicard b{font-size:18px}.hicard small{grid-column:1/-1;color:var(--mute)}.hicard em{grid-column:1/-1;font-style:normal;color:var(--fire)}
-@media(min-width:901px) and (max-width:1250px){#hEra{max-width:130px;font-size:12.5px}}@media(max-width:900px){#hEra{min-height:38px;padding:2px 6px}#hEra>span{display:none}#hi{padding:0}.hibox{height:100%;border:0;border-radius:0}.hihead{padding:8px 12px}.hihead h2{font-size:23px}.hidet{display:block;flex:1;padding:12px}.hidet h3{margin-top:12px}.hiera{min-width:190px}.hiev{width:108px}}
+@media(min-width:901px) and (max-width:1250px){#hEra{max-width:130px;font-size:12.5px}}@media(max-width:900px){#hEra{min-height:38px;padding:2px 6px}#hEra>span{display:none}#hi{padding:0}.hibox{height:100%;border:0;border-radius:0}.hihead{padding:8px 12px}.hihead h2{font-size:23px}.hidet{display:block;flex:1;padding:12px}.hidet h3{margin-top:12px}.hireal{margin-top:12px}.hifoot{padding:8px 12px}.hifoot button{width:100%}.fresh .hihead h2{font-size:26px}.hiera{min-width:190px}.hiev{width:108px}}
 </style>
 </head>
 <body>
@@ -542,8 +542,8 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   <div class="pj2" id="pj_plan"><div><div class="pjseg" id="pjView"></div><canvas id="pjC"></canvas></div><div id="pjSide"></div></div>
   <div class="pj2" id="pj_move"><div><div class="pjseg" id="pjMMode"></div><canvas id="pjMC"></canvas></div><div id="pjMSide"></div></div>
   <div id="pj_folk"></div></div></div>
-<div class="modal" id="hi" role="dialog" aria-modal="true" aria-labelledby="hiT"><div class="hibox"><div class="hihead"><div><h2 id="hiT">The great history</h2><small><span>Their time now</span> <b id="hiNow"></b></small></div><button id="hiX" aria-label="Close">×</button></div><div id="hiStrip" class="histrip"></div><div class="hidet"><canvas id="hiC" width="720" height="300"></canvas><div id="hiD"></div></div></div></div>
-<div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><p class="hiopen" id="mileE" hidden></p><button class="primary" id="mileOk">Carry on</button> <button id="mileH" hidden>See the great history</button></div></div>
+<div class="modal" id="hi" role="dialog" aria-modal="true" aria-labelledby="hiT"><div class="hibox"><div class="hihead"><div><h2 id="hiT">The great history</h2><small id="hiNow"></small></div><button id="hiX" aria-label="Close">×</button></div><div id="hiStrip" class="histrip"></div><div class="hidet"><canvas id="hiC" width="720" height="300"></canvas><div id="hiD"></div><div id="hiR" class="hireal"></div></div><div class="hifoot"><button class="primary" id="hiOk">Carry on</button></div></div></div>
+<div class="modal" id="mile"><div class="sheet mile"><canvas id="mileC" width="720" height="300"></canvas><h2 id="mileT"></h2><p id="mileP"></p><button class="primary" id="mileOk">Carry on</button> <button id="mileH" hidden>See the great history</button></div></div>
 
 <div class="modal" id="built" role="dialog" aria-modal="true" aria-labelledby="builtT"><div class="sheet built"><div class="builtc"><canvas id="builtC"></canvas></div><div class="builtb"><p class="note" id="builtS"></p><h2><span id="builtT"></span> <small id="builtK"></small></h2><ul id="builtL"></ul><p class="note">What it takes</p><div class="shneed" id="builtN"></div><div id="builtF" class="builtf"><b>From real prehistory</b><p id="builtFT"></p></div><div class="builta"><button class="primary" id="builtGo">Choose where to build it</button><button id="builtNo">Later</button></div></div></div></div>
 
@@ -558,7 +558,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'adb5dd21fc20';
+const BUILD = '5a860d67194c';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -8065,12 +8065,8 @@ const I18N = {"fr":{
 "The time of clay": "Le temps de l'argile",
 "The time of great stones": "Le temps des grandes pierres",
 "The time of copper": "Le temps du cuivre",
-"A new time begins here.": "Une nouvelle époque commence ici.",
-"This is where it starts.": "C'est ici que tout commence.",
 "Give this time another name": "Donner un autre nom à cette époque",
 "Name of this time": "Nom de cette époque",
-"What comes next, nobody knows yet.": "La suite, personne ne la connaît encore.",
-"In our own history books:": "Dans nos propres livres d'histoire :",
 "Before year {}": "Avant l'an {}",
 "Thanks to {}": "Grâce à {}",
 "{} people lived then": "Ils étaient alors {}",
@@ -8115,7 +8111,38 @@ const I18N = {"fr":{
 "Into another land": "Vers une autre terre",
 "They walked over the edge of everything they knew. Other plants, other animals, another sky. What they had learned came along.": "Ils ont franchi le bord de tout ce qu'ils connaissaient. D'autres plantes, d'autres animaux, un autre ciel. Ce qu'ils avaient appris est venu avec eux.",
 "The great dying": "La grande mortalité",
-"In a single season they lost {} of their own. Those who remained had to remember for everyone.": "En une seule saison, ils ont perdu {} des leurs. Ceux qui restaient ont dû se souvenir pour tous."
+"In a single season they lost {} of their own. Those who remained had to remember for everyone.": "En une seule saison, ils ont perdu {} des leurs. Ceux qui restaient ont dû se souvenir pour tous.",
+"The oldest known traces of people making fire themselves were found at Barnham, in England. They are about 400,000 years old, and were probably left by early Neanderthals.": "Les plus anciennes traces connues de feu allumé par des humains ont été trouvées à Barnham, en Angleterre. Elles ont environ 400 000 ans et viennent sans doute des premiers Néandertaliens.",
+"Two small pieces of pyrite lay there, a stone that gives sparks when struck on flint. It is rare in that area, so somebody must have carried it there on purpose.": "On y a retrouvé deux petits morceaux de pyrite, une pierre qui fait des étincelles quand on la frappe sur du silex. Elle est rare dans cette région : quelqu'un a donc dû l'apporter exprès.",
+"Farming began more than 11,000 years ago in the Fertile Crescent, in the Near East. People in China, New Guinea, Mexico and the Andes invented it too, without knowing about each other.": "L'agriculture est née il y a plus de 11 000 ans dans le Croissant fertile, au Proche-Orient. En Chine, en Nouvelle-Guinée, au Mexique et dans les Andes, d'autres l'ont inventée aussi, sans se connaître.",
+"On the shore of the Sea of Galilee, a camp 23,000 years old held wild cereals together with the weeds that grow in fields. People may have tried it once, and then left it for 11,000 years.": "Au bord du lac de Tibériade, un camp vieux de 23 000 ans contenait des céréales sauvages et les mauvaises herbes qui poussent dans les champs. On a peut-être essayé une première fois, puis laissé l'idée dormir 11 000 ans.",
+"Sheep and goats were among the first animals people kept for food. At Aşıklı Höyük, in Turkey, they lived inside the village more than 10,000 years ago.": "Les moutons et les chèvres sont parmi les premiers animaux élevés pour se nourrir. À Aşıklı Höyük, en Turquie, ils vivaient au milieu du village il y a plus de 10 000 ans.",
+"We know it from their pee. The salts it left in the ground rose to as much as a thousand times what they were before the village.": "On le sait grâce à leur urine : les sels qu'elle a laissés dans le sol sont montés jusqu'à mille fois leur niveau d'avant le village.",
+"In the Near East, people called the Natufians already lived in houses of stone about 14,000 years ago, before anybody farmed. Settling down sometimes came before the fields.": "Au Proche-Orient, les Natoufiens habitaient déjà des maisons de pierre il y a environ 14 000 ans, avant toute agriculture. On s'est parfois fixé avant d'avoir des champs.",
+"At Çatalhöyük, in Turkey, about 9,000 years ago, the houses stood wall to wall. People came in through a hole in the roof, down a ladder, and buried their dead under the floor.": "À Çatalhöyük, en Turquie, il y a environ 9 000 ans, les maisons étaient collées les unes aux autres. On y entrait par un trou dans le toit, avec une échelle, et on enterrait les morts sous le sol.",
+"The oldest known pots come from Xianrendong Cave, in China. They are about 20,000 years old. Hunters and gatherers made them, some 9,000 years before farming.": "Les plus anciens pots connus viennent de la grotte de Xianrendong, en Chine. Ils ont environ 20 000 ans. Ce sont des chasseurs-cueilleurs qui les ont faits, quelque 9 000 ans avant l'agriculture.",
+"Before pots there were figures. On the Venus of Dolní Věstonice, a small woman of fired clay more than 25,000 years old, a child left a fingerprint.": "Avant les pots, il y a eu des figurines. Sur la Vénus de Dolní Věstonice, une petite femme en terre cuite de plus de 25 000 ans, un enfant a laissé l'empreinte de son doigt.",
+"At Göbekli Tepe, in Turkey, people raised carved pillars about 11,000 years ago. They still lived from hunting and gathering. Stonehenge came some 6,000 years later.": "À Göbekli Tepe, en Turquie, on a dressé des piliers sculptés il y a environ 11 000 ans. Ces gens vivaient encore de chasse et de cueillette. Stonehenge est venu quelque 6 000 ans après.",
+"The Altar Stone in the middle of Stonehenge weighs six tonnes and comes from the north of Scotland, at least 700 kilometres away. Nobody knows for certain how it got there.": "La pierre d'autel, au centre de Stonehenge, pèse six tonnes et vient du nord de l'Écosse, à 700 kilomètres au moins. Personne ne sait avec certitude comment elle est arrivée là.",
+"The oldest well dated traces of copper smelting come from Belovode, in Serbia. They are about 7,000 years old.": "Les plus anciennes traces bien datées de fonte du cuivre viennent de Belovode, en Serbie. Elles ont environ 7 000 ans.",
+"Ötzi, the man found frozen in the Alps, carried a copper axe 5,300 years ago. Its metal came from Tuscany, some 500 kilometres from there.": "Ötzi, l'homme retrouvé gelé dans les Alpes, portait une hache de cuivre il y a 5 300 ans. Son métal venait de Toscane, à quelque 500 kilomètres de là.",
+"The oldest known stone tools lay at Lomekwi, in Kenya. They are about 3.3 million years old, older than any human we know of.": "Les plus anciens outils de pierre connus se trouvaient à Lomekwi, au Kenya. Ils ont environ 3,3 millions d'années, plus que tous les humains que nous connaissons.",
+"The researchers found the place by accident: they had taken a wrong turn.": "Les chercheurs ont trouvé l'endroit par hasard : ils s'étaient trompés de chemin.",
+"The oldest known flutes come from caves in the south of Germany. They are about 40,000 years old, made of bird bone and mammoth ivory.": "Les plus anciennes flûtes connues viennent de grottes du sud de l'Allemagne. Elles ont environ 40 000 ans et sont en os d'oiseau et en ivoire de mammouth.",
+"One of them is the wing bone of a vulture, with five holes for the fingers.": "L'une d'elles est un os d'aile de vautour, percé de cinq trous pour les doigts.",
+"The oldest known picture on a rock is the outline of a hand, in a cave on Muna Island, in Indonesia. It is about 67,800 years old.": "La plus ancienne image connue sur une paroi est le contour d'une main, dans une grotte de l'île de Muna, en Indonésie. Elle a environ 67 800 ans.",
+"In Qafzeh Cave, in Israel, people buried their dead about 100,000 years ago. Seventy-one pieces of red ochre lay near the bones.": "Dans la grotte de Qafzeh, en Israël, on enterrait déjà les morts il y a environ 100 000 ans. Soixante et onze morceaux d'ocre rouge se trouvaient près des os.",
+"In Bonn, in Germany, a man and a woman were buried with two dogs about 14,000 years ago.": "À Bonn, en Allemagne, un homme et une femme ont été enterrés avec deux chiens il y a environ 14 000 ans.",
+"The younger one had probably been very ill for weeks as a puppy. It can only have lived on because somebody kept it warm and fed it, long before it could be of any use.": "Le plus jeune avait sans doute été très malade pendant des semaines. Il n'a pu survivre que parce que quelqu'un l'a tenu au chaud et nourri, bien avant qu'il puisse servir à quoi que ce soit.",
+"In Kenya, people made blades of obsidian, a black volcanic glass, more than 300,000 years ago. There was none where they lived. It came from far away, perhaps from hand to hand.": "Au Kenya, on taillait des lames en obsidienne, un verre noir de volcan, il y a plus de 300 000 ans. Il n'y en avait pas sur place. Elle venait de loin, peut-être de main en main.",
+"Four people buried at Sunghir, in Russia, about 34,000 years ago were no closer kin than second cousins. Small bands already looked for partners in other bands.": "Quatre personnes enterrées à Sungir, en Russie, il y a environ 34 000 ans n'étaient pas plus proches que des petits-cousins. Les petites bandes cherchaient déjà leurs partenaires ailleurs.",
+"In the cemetery of Jebel Sahaba, in Sudan, more than 13,000 years old, many of the dead had been wounded, and some bore old wounds that had healed. It was probably not one battle, but years of raids.": "Dans le cimetière de Jebel Sahaba, au Soudan, vieux de plus de 13 000 ans, beaucoup de morts avaient été blessés, et certains portaient d'anciennes blessures guéries. Ce n'était sans doute pas une seule bataille, mais des années d'attaques.",
+"At Newgrange, in Ireland, built about 5,200 years ago, the rising sun lights the chamber deep inside only in the days around midwinter. It is older than the pyramids of Giza.": "À Newgrange, en Irlande, construit il y a environ 5 200 ans, le soleil levant n'éclaire la chambre du fond que pendant les jours du solstice d'hiver. C'est plus ancien que les pyramides de Gizeh.",
+"People reached Australia more than 50,000 years ago. Even then there was open sea in between, so they must have built something that floats.": "Des humains ont atteint l'Australie il y a plus de 50 000 ans. La mer l'en séparait déjà : il leur a donc fallu construire quelque chose qui flotte.",
+"In real history": "Dans la vraie Histoire",
+"Did you know?": "Le saviez-vous ?",
+"A new time begins": "Une nouvelle époque commence",
+"Our history books call this {}.": "Nos livres d'histoire appellent cela {}."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15623,12 +15650,8 @@ const I18N = {"fr":{
 "The time of clay": "De tijd van de klei",
 "The time of great stones": "De tijd van de grote stenen",
 "The time of copper": "De tijd van het koper",
-"A new time begins here.": "Hier begint een nieuwe tijd.",
-"This is where it starts.": "Hier begint het.",
 "Give this time another name": "Geef deze tijd een andere naam",
 "Name of this time": "Naam van deze tijd",
-"What comes next, nobody knows yet.": "Wat er nog komt, weet niemand.",
-"In our own history books:": "In onze eigen geschiedenisboeken:",
 "Before year {}": "Voor jaar {}",
 "Thanks to {}": "Dankzij {}",
 "{} people lived then": "Ze waren toen met {}",
@@ -15673,7 +15696,38 @@ const I18N = {"fr":{
 "Into another land": "Naar een ander land",
 "They walked over the edge of everything they knew. Other plants, other animals, another sky. What they had learned came along.": "Ze liepen over de rand van alles wat ze kenden. Andere planten, andere dieren, een andere hemel. Wat ze geleerd hadden, ging mee.",
 "The great dying": "De grote sterfte",
-"In a single season they lost {} of their own. Those who remained had to remember for everyone.": "In één seizoen verloren ze {} van hun mensen. Wie overbleef, moest voor iedereen onthouden."
+"In a single season they lost {} of their own. Those who remained had to remember for everyone.": "In één seizoen verloren ze {} van hun mensen. Wie overbleef, moest voor iedereen onthouden.",
+"The oldest known traces of people making fire themselves were found at Barnham, in England. They are about 400,000 years old, and were probably left by early Neanderthals.": "De oudste bekende sporen van mensen die zelf vuur maakten, zijn gevonden in Barnham, in Engeland. Ze zijn ongeveer 400.000 jaar oud en komen waarschijnlijk van vroege neanderthalers.",
+"Two small pieces of pyrite lay there, a stone that gives sparks when struck on flint. It is rare in that area, so somebody must have carried it there on purpose.": "Er lagen twee kleine stukjes pyriet, een steen die vonken geeft als je hem op vuursteen slaat. Die is daar zeldzaam, dus iemand moet hem er met opzet naartoe hebben gebracht.",
+"Farming began more than 11,000 years ago in the Fertile Crescent, in the Near East. People in China, New Guinea, Mexico and the Andes invented it too, without knowing about each other.": "De landbouw begon meer dan 11.000 jaar geleden in de Vruchtbare Halvemaan, in het Nabije Oosten. Mensen in China, Nieuw-Guinea, Mexico en de Andes vonden haar ook uit, zonder van elkaar te weten.",
+"On the shore of the Sea of Galilee, a camp 23,000 years old held wild cereals together with the weeds that grow in fields. People may have tried it once, and then left it for 11,000 years.": "Aan het Meer van Galilea lagen in een kamp van 23.000 jaar oud wilde granen samen met het onkruid dat op akkers groeit. Misschien probeerde men het één keer, en bleef het idee daarna 11.000 jaar liggen.",
+"Sheep and goats were among the first animals people kept for food. At Aşıklı Höyük, in Turkey, they lived inside the village more than 10,000 years ago.": "Schapen en geiten behoorden tot de eerste dieren die mensen hielden om te eten. In Aşıklı Höyük, in Turkije, leefden ze meer dan 10.000 jaar geleden midden in het dorp.",
+"We know it from their pee. The salts it left in the ground rose to as much as a thousand times what they were before the village.": "We weten het door hun plas. De zouten die daarvan in de grond achterbleven, stegen tot wel duizend keer het niveau van vóór het dorp.",
+"In the Near East, people called the Natufians already lived in houses of stone about 14,000 years ago, before anybody farmed. Settling down sometimes came before the fields.": "In het Nabije Oosten woonden de Natufiërs ongeveer 14.000 jaar geleden al in stenen huizen, voordat iemand aan landbouw deed. Soms bleven mensen ergens wonen voordat er akkers waren.",
+"At Çatalhöyük, in Turkey, about 9,000 years ago, the houses stood wall to wall. People came in through a hole in the roof, down a ladder, and buried their dead under the floor.": "In Çatalhöyük, in Turkije, stonden de huizen ongeveer 9.000 jaar geleden muur aan muur. Je kwam binnen door een gat in het dak, via een ladder, en de doden werden onder de vloer begraven.",
+"The oldest known pots come from Xianrendong Cave, in China. They are about 20,000 years old. Hunters and gatherers made them, some 9,000 years before farming.": "De oudste bekende potten komen uit de grot van Xianrendong, in China. Ze zijn ongeveer 20.000 jaar oud. Jagers en verzamelaars maakten ze, zo'n 9.000 jaar vóór de landbouw.",
+"Before pots there were figures. On the Venus of Dolní Věstonice, a small woman of fired clay more than 25,000 years old, a child left a fingerprint.": "Vóór de potten waren er beeldjes. Op de Venus van Dolní Věstonice, een vrouwtje van gebakken klei van meer dan 25.000 jaar oud, liet een kind een vingerafdruk achter.",
+"At Göbekli Tepe, in Turkey, people raised carved pillars about 11,000 years ago. They still lived from hunting and gathering. Stonehenge came some 6,000 years later.": "In Göbekli Tepe, in Turkije, richtten mensen ongeveer 11.000 jaar geleden bewerkte pilaren op. Ze leefden nog van jagen en verzamelen. Stonehenge kwam zo'n 6.000 jaar later.",
+"The Altar Stone in the middle of Stonehenge weighs six tonnes and comes from the north of Scotland, at least 700 kilometres away. Nobody knows for certain how it got there.": "De Altaarsteen midden in Stonehenge weegt zes ton en komt uit het noorden van Schotland, minstens 700 kilometer verderop. Niemand weet zeker hoe hij daar gekomen is.",
+"The oldest well dated traces of copper smelting come from Belovode, in Serbia. They are about 7,000 years old.": "De oudste goed gedateerde sporen van het smelten van koper komen uit Belovode, in Servië. Ze zijn ongeveer 7.000 jaar oud.",
+"Ötzi, the man found frozen in the Alps, carried a copper axe 5,300 years ago. Its metal came from Tuscany, some 500 kilometres from there.": "Ötzi, de man die bevroren in de Alpen werd gevonden, droeg 5.300 jaar geleden een koperen bijl. Het metaal kwam uit Toscane, zo'n 500 kilometer verderop.",
+"The oldest known stone tools lay at Lomekwi, in Kenya. They are about 3.3 million years old, older than any human we know of.": "De oudste bekende stenen werktuigen lagen in Lomekwi, in Kenia. Ze zijn ongeveer 3,3 miljoen jaar oud, ouder dan alle mensen die we kennen.",
+"The researchers found the place by accident: they had taken a wrong turn.": "De onderzoekers vonden de plek bij toeval: ze waren verkeerd afgeslagen.",
+"The oldest known flutes come from caves in the south of Germany. They are about 40,000 years old, made of bird bone and mammoth ivory.": "De oudste bekende fluiten komen uit grotten in het zuiden van Duitsland. Ze zijn ongeveer 40.000 jaar oud, gemaakt van vogelbot en mammoetivoor.",
+"One of them is the wing bone of a vulture, with five holes for the fingers.": "Een ervan is een vleugelbot van een gier, met vijf gaten voor de vingers.",
+"The oldest known picture on a rock is the outline of a hand, in a cave on Muna Island, in Indonesia. It is about 67,800 years old.": "De oudste bekende afbeelding op een rots is de omtrek van een hand, in een grot op het eiland Muna, in Indonesië. Ze is ongeveer 67.800 jaar oud.",
+"In Qafzeh Cave, in Israel, people buried their dead about 100,000 years ago. Seventy-one pieces of red ochre lay near the bones.": "In de grot van Qafzeh, in Israël, begroeven mensen hun doden ongeveer 100.000 jaar geleden. Bij de botten lagen eenenzeventig stukken rode oker.",
+"In Bonn, in Germany, a man and a woman were buried with two dogs about 14,000 years ago.": "In Bonn, in Duitsland, werden een man en een vrouw ongeveer 14.000 jaar geleden met twee honden begraven.",
+"The younger one had probably been very ill for weeks as a puppy. It can only have lived on because somebody kept it warm and fed it, long before it could be of any use.": "De jongste was als pup waarschijnlijk wekenlang erg ziek. Hij kan alleen zijn blijven leven doordat iemand hem warm hield en voerde, lang voordat hij ergens nuttig voor was.",
+"In Kenya, people made blades of obsidian, a black volcanic glass, more than 300,000 years ago. There was none where they lived. It came from far away, perhaps from hand to hand.": "In Kenia maakten mensen meer dan 300.000 jaar geleden klingen van obsidiaan, een zwart vulkaanglas. Waar zij woonden was dat er niet. Het kwam van ver, misschien van hand tot hand.",
+"Four people buried at Sunghir, in Russia, about 34,000 years ago were no closer kin than second cousins. Small bands already looked for partners in other bands.": "Vier mensen die ongeveer 34.000 jaar geleden in Soengir, in Rusland, werden begraven, waren niet nauwer verwant dan achterneven. Kleine groepen zochten toen al partners bij andere groepen.",
+"In the cemetery of Jebel Sahaba, in Sudan, more than 13,000 years old, many of the dead had been wounded, and some bore old wounds that had healed. It was probably not one battle, but years of raids.": "Op de begraafplaats van Jebel Sahaba, in Soedan, meer dan 13.000 jaar oud, waren veel doden gewond geraakt, en sommigen hadden oude, genezen wonden. Het was waarschijnlijk niet één veldslag, maar jaren van overvallen.",
+"At Newgrange, in Ireland, built about 5,200 years ago, the rising sun lights the chamber deep inside only in the days around midwinter. It is older than the pyramids of Giza.": "In Newgrange, in Ierland, ongeveer 5.200 jaar geleden gebouwd, verlicht de opkomende zon de kamer diep binnenin alleen in de dagen rond midwinter. Het is ouder dan de piramides van Gizeh.",
+"People reached Australia more than 50,000 years ago. Even then there was open sea in between, so they must have built something that floats.": "Mensen bereikten Australië meer dan 50.000 jaar geleden. Ook toen lag er open zee tussen, dus ze moeten iets gebouwd hebben dat drijft.",
+"In real history": "In de echte geschiedenis",
+"Did you know?": "Wist je dat?",
+"A new time begins": "Een nieuwe tijd begint",
+"Our history books call this {}.": "Onze geschiedenisboeken noemen dit {}."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -22046,6 +22100,26 @@ const GREAT_MORE = { // these may come more than once
   land: { k: 'land', ic: 'wave', title: 'Into another land', text: () => 'They walked over the edge of everything they knew. Other plants, other animals, another sky. What they had learned came along.' },
   loss: { k: 'loss', ic: 'moon', title: 'The great dying', text: e => `In a single season they lost ${e.x} of their own. Those who remained had to remember for everyone.` } };
 const greatOf = k => GREAT.find(g => g.k === k) || GREAT_MORE[k];
+// ---- what happened in our own past: checked against museum and research pages (January 2027). One true thing, and a story if there is one
+const REAL = {
+  fire: ["The oldest known traces of people making fire themselves were found at Barnham, in England. They are about 400,000 years old, and were probably left by early Neanderthals.", "Two small pieces of pyrite lay there, a stone that gives sparks when struck on flint. It is rare in that area, so somebody must have carried it there on purpose."],
+  seeds: ["Farming began more than 11,000 years ago in the Fertile Crescent, in the Near East. People in China, New Guinea, Mexico and the Andes invented it too, without knowing about each other.", "On the shore of the Sea of Galilee, a camp 23,000 years old held wild cereals together with the weeds that grow in fields. People may have tried it once, and then left it for 11,000 years."],
+  herd: ["Sheep and goats were among the first animals people kept for food. At Aşıklı Höyük, in Turkey, they lived inside the village more than 10,000 years ago.", "We know it from their pee. The salts it left in the ground rose to as much as a thousand times what they were before the village."],
+  settle: ["In the Near East, people called the Natufians already lived in houses of stone about 14,000 years ago, before anybody farmed. Settling down sometimes came before the fields.", "At Çatalhöyük, in Turkey, about 9,000 years ago, the houses stood wall to wall. People came in through a hole in the roof, down a ladder, and buried their dead under the floor."],
+  clay: ["The oldest known pots come from Xianrendong Cave, in China. They are about 20,000 years old. Hunters and gatherers made them, some 9,000 years before farming.", "Before pots there were figures. On the Venus of Dolní Věstonice, a small woman of fired clay more than 25,000 years old, a child left a fingerprint."],
+  stones: ["At Göbekli Tepe, in Turkey, people raised carved pillars about 11,000 years ago. They still lived from hunting and gathering. Stonehenge came some 6,000 years later.", "The Altar Stone in the middle of Stonehenge weighs six tonnes and comes from the north of Scotland, at least 700 kilometres away. Nobody knows for certain how it got there."],
+  copper: ["The oldest well dated traces of copper smelting come from Belovode, in Serbia. They are about 7,000 years old.", "Ötzi, the man found frozen in the Alps, carried a copper axe 5,300 years ago. Its metal came from Tuscany, some 500 kilometres from there."],
+  tool: ["The oldest known stone tools lay at Lomekwi, in Kenya. They are about 3.3 million years old, older than any human we know of.", "The researchers found the place by accident: they had taken a wrong turn."],
+  music: ["The oldest known flutes come from caves in the south of Germany. They are about 40,000 years old, made of bird bone and mammoth ivory.", "One of them is the wing bone of a vulture, with five holes for the fingers."],
+  paint: ["The oldest known picture on a rock is the outline of a hand, in a cave on Muna Island, in Indonesia. It is about 67,800 years old."],
+  burial: ["In Qafzeh Cave, in Israel, people buried their dead about 100,000 years ago. Seventy-one pieces of red ochre lay near the bones."],
+  dog: ["In Bonn, in Germany, a man and a woman were buried with two dogs about 14,000 years ago.", "The younger one had probably been very ill for weeks as a puppy. It can only have lived on because somebody kept it warm and fed it, long before it could be of any use."],
+  trade: ["In Kenya, people made blades of obsidian, a black volcanic glass, more than 300,000 years ago. There was none where they lived. It came from far away, perhaps from hand to hand."],
+  marry: ["Four people buried at Sunghir, in Russia, about 34,000 years ago were no closer kin than second cousins. Small bands already looked for partners in other bands."],
+  war: ["In the cemetery of Jebel Sahaba, in Sudan, more than 13,000 years old, many of the dead had been wounded, and some bore old wounds that had healed. It was probably not one battle, but years of raids."],
+  sun: ["At Newgrange, in Ireland, built about 5,200 years ago, the rising sun lights the chamber deep inside only in the days around midwinter. It is older than the pyramids of Giza."],
+  land: ["People reached Australia more than 50,000 years ago. Even then there was open sea in between, so they must have built something that floats."],
+};
 const histText = (b, e) => { const g = greatOf(e.k); return g.text(GREAT_MORE[e.k] ? e : b); };
 const HIST_LOSS = { share: .3, least: 3, gap: 360 }; // so many gone within a season is something a people never forgets
 // A game from before this was kept: the day comes from what it did write down. Where nothing did, only "before now" is known (old).
@@ -29989,7 +30063,9 @@ function mileWatch() {
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
   ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0); if (m.at) { const i = m.at(); if (i != null) centerOn(i); }
-  histStep(R, R.band); const ge = ((R.band.hist || {}).e || []).find(e => (HIST_SCENE[e.k] || e.k) === k), gk = ge && greatOf(ge.k).era; $('mileH').hidden = !ge; $('mileE').hidden = !gk; $('mileE').innerHTML = gk ? `<span>A new time begins here.</span> <b>${eraNameHtml(R.band, gk)}</b>` : ''; if (gk) $('mileE').style.setProperty('--c', ERAS[gk].col);
+  histStep(R, R.band); const gi0 = R.band.hist.e.findIndex(e => (HIST_SCENE[e.k] || e.k) === k), ge = R.band.hist.e[gi0];
+  if (ge && greatOf(ge.k).era) { const fast = ui.wasSpeedM; ui.mile = null; HU.say = m.text(R.band); openHist(gi0, true); HU.speed = fast; return; } // a new time: the whole history so far opens instead (historyui.js)
+  $('mileH').hidden = !ge || !histReady(R.band);
   $('mileT').textContent = m.title; $('mileP').textContent = m.text(R.band);
   $('mile').classList.add('on'); mileAnim();
 }
@@ -34948,7 +35024,8 @@ function sgInit() {
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
 // ------------------------------------------------------------- the great history, painted along a cave wall
 // One strip, from the first day to today. Each time has its own earth colour and flows into the next; on it hang the great
-// events, as many as have happened. Nothing shows how many could still come.
+// events, as many as have happened. It is no list of goals: it opens by itself the day a people enters a new time, tells what
+// that was like in our own past, and shows nothing of what could still come. Before the first new time there is nothing to see.
 const HU = { on: false, sel: 0, t0: 0, speed: 1, edit: null };
 // pictures for what the game has no icon of yet
 const HIST_PIC = {
@@ -34964,26 +35041,33 @@ const HIST_PIC = {
 const histIc = g => HIST_PIC[g.ic] ? `<svg class="gi" viewBox="0 0 48 48" aria-hidden="true">${HIST_PIC[g.ic]}</svg>` : gi(g.ic);
 const eraNameHtml = (b, k) => eraOwn(b, k) ? `<span translate="no">${esc(eraOwn(b, k))}</span>` : `<span>${ERAS[k].name}</span>`;
 const histWhen = e => e.old ? `Before year ${Math.floor(e.day / 360) + 2}` : sgWhen(e.day);
-function openHist(sel) {
-  const b = R && R.band; if (!b) return; histStep(R, b); const n = b.hist.e.length; if (!HU.on) { HU.speed = ui.speed; setSpeed(0); } HU.on = true; HU.edit = null; HU.sel = sel == null ? n - 1 : Math.min(sel, n - 1); HU.t0 = performance.now();
-  if (smallScreen()) closeWins(); $('hi').classList.add('on'); renderHist(); const w = $('hiStrip'), o = w.querySelector('.hiev.on'); if (o) w.scrollLeft += o.getBoundingClientRect().left - w.getBoundingClientRect().left - w.clientWidth / (sel == null && w.clientWidth > 700 ? 1.6 : 2.6); histAnim(); }
+const histReady = b => !!b && !!eraNow(b) && eraNow(b) !== 'wander'; // a people has entered a time of its own
+function openHist(sel, fresh) { // fresh: they have just entered this time
+  const b = R && R.band; if (!b) return; histStep(R, b); const n = b.hist.e.length; if (!HU.on) { HU.speed = ui.speed; setSpeed(0); } HU.on = true; HU.edit = null; HU.fresh = fresh ? sel : -1; HU.sel = sel == null ? n - 1 : Math.min(sel, n - 1); HU.t0 = performance.now();
+  if (smallScreen()) closeWins(); $('hi').classList.add('on'); renderHist(); document.querySelector('#hi .hidet').scrollTop = 0; histShow(sel == null); requestAnimationFrame(() => histShow(sel == null)); // again once the words are translated: they change the widths
+  histAnim(); }
+function histShow(end) { // bring the chosen event into sight, with the name of its time whole
+  const w = $('hiStrip'), o = w.querySelector('.hiev.on'); if (!o) return; const v = w.getBoundingClientRect();
+  w.scrollLeft += o.getBoundingClientRect().left - v.left - v.width / (end && v.width > 700 ? 1.6 : 2.6);
+  const q = o.closest('.hiera').getBoundingClientRect(); if (o === o.parentNode.firstElementChild) w.scrollLeft += Math.max(0, q.left + Math.min(q.width, 300, v.width) - v.right); }
 function closeHist() { if (!HU.on) return; HU.on = false; $('hi').classList.remove('on'); setSpeed(HU.speed); refreshEra(); }
 function renderHist() {
   const b = R.band, L = b.hist.e, E = erasOf(b); let i = 0;
-  $('hiNow').innerHTML = E.length ? `${eraNameHtml(b, E[E.length - 1].k)}` : '';
+  const E1 = E[E.length - 1]; $('hi').classList.toggle('fresh', HU.fresh >= 0); $('hiT').innerHTML = HU.fresh >= 0 ? eraNameHtml(b, greatOf(L[HU.fresh].k).era) : 'The great history'; $('hiNow').innerHTML = HU.fresh >= 0 ? '<span>A new time begins</span>' : `<span>Their time now</span> <b>${eraNameHtml(b, E1.k)}</b>`; $('hiOk').hidden = HU.fresh < 0;
   $('hiStrip').innerHTML = E.map((T, q) => { const c = ERAS[T.k].col, nx = E[q + 1] ? ERAS[E[q + 1].k].col : c;
-    return `<section class="hiera" style="--c:${c};--n:${nx}"><header>${HU.edit === q ? `<input id="hiName" maxlength="40" aria-label="Name of this time" value="${esc(eraOwn(b, T.k) || L10N.tr(ERAS[T.k].name))}">` : `<button class="hiname" data-era="${q}" title="Give this time another name"><b>${eraNameHtml(b, T.k)}</b> <i aria-hidden="true">✎</i></button>`}<small>${histWhen(T)}</small></header><div class="hirow">${T.e.map(e => { const g = greatOf(e.k), n = i++; return `<button class="hiev ${g.era ? 'big' : ''} ${n === HU.sel ? 'on' : ''}" data-e="${n}"><span class="himed">${histIc(g)}</span><b>${g.title}</b><small>${histWhen(e)}</small></button>`; }).join('')}</div></section>`; }).join('') + '<section class="hiera hinext"><div class="hirow"><p>What comes next, nobody knows yet.</p></div></section>';
+    return `<section class="hiera" style="--c:${c};--n:${nx}"><header>${HU.edit === q ? `<input id="hiName" maxlength="40" aria-label="Name of this time" value="${esc(eraOwn(b, T.k) || L10N.tr(ERAS[T.k].name))}">` : `<button class="hiname" data-era="${q}" title="Give this time another name"><b>${eraNameHtml(b, T.k)}</b> <i aria-hidden="true">✎</i></button>`}<small>${histWhen(T)}</small></header><div class="hirow">${T.e.map(e => { const g = greatOf(e.k), n = i++; return `<button class="hiev ${g.era ? 'big' : ''} ${n === HU.sel ? 'on' : ''}" data-e="${n}"><span class="himed">${histIc(g)}</span><b>${g.title}</b><small>${histWhen(e)}</small></button>`; }).join('')}</div></section>`; }).join('');
   const w = $('hiStrip'); w.querySelectorAll('[data-e]').forEach(x => x.onclick = () => { HU.sel = +x.dataset.e; HU.t0 = performance.now(); const at = w.scrollLeft; renderHist(); w.scrollLeft = at; });
   w.querySelectorAll('[data-era]').forEach(x => x.onclick = () => { HU.edit = +x.dataset.era; const at = w.scrollLeft; renderHist(); w.scrollLeft = at; $('hiName').focus({ preventScroll: true }); $('hiName').select(); });
   const nm = $('hiName'); if (nm) { const k = E[HU.edit].k, done = keep => { if (HU.edit == null) return; HU.edit = null; const v = mfName(nm.value).slice(0, 40); if (keep) { if (v && v !== L10N.tr(ERAS[k].name)) b.hist.names[k] = v; else delete b.hist.names[k]; } const at = w.scrollLeft; renderHist(); w.scrollLeft = at; }; nm.onblur = () => done(true); nm.onkeydown = e => { e.stopPropagation(); if (e.key === 'Enter') done(true); if (e.key === 'Escape') done(false); }; }
   const e = L[HU.sel], g = greatOf(e.k), T = E.find(T => T.e.includes(e));
-  $('hiD').innerHTML = `<h3>${g.title}</h3><p class="note"><span>${histWhen(e)}</span>${e.n ? ` · <span>${e.n} people lived then</span>` : ''}${e.who ? ` · <span>Thanks to ${esc(e.who)}</span>` : ''}</p><p>${esc(histText(b, e))}</p>${g.era ? `<p class="hiopen" style="--c:${ERAS[g.era].col}"><span>${e.k === 'start' ? 'This is where it starts.' : 'A new time begins here.'}</span> <b>${eraNameHtml(b, g.era)}</b></p>` : ''}<p class="note">In our own history books: <span>${T.age}</span>.</p>`; }
+  $('hiD').innerHTML = `<h3>${g.title}</h3><p class="note"><span>${histWhen(e)}</span>${e.n ? ` · <span>${e.n} people lived then</span>` : ''}${e.who ? ` · <span>Thanks to ${esc(e.who)}</span>` : ''}</p><p>${esc(HU.fresh === HU.sel && HU.say ? HU.say : histText(b, e))}</p>`;
+  const Q = REAL[e.k]; $('hiR').hidden = !Q; $('hiR').innerHTML = Q ? `<h3>In real history</h3><p>${Q[0]}</p>${Q[1] ? `<p><b>Did you know?</b> <span>${Q[1]}</span></p>` : ''}${g.era ? `<p class="note">Our history books call this ${T.age}.</p>` : ''}` : ''; }
 function histAnim() { if (!HU.on) return; requestAnimationFrame(histAnim); const e = R.band.hist.e[HU.sel], cv = $('hiC'); drawScene(cv.getContext('2d'), cv.width, cv.height, (performance.now() - HU.t0) / 1000, HIST_SCENE[e.k] || e.k, e.k === 'loss' ? false : e.lit !== 0); }
 const HIST_SCENE = { found: 'fire', fire: 'firemade', seeds: 'planted', clay: 'pottery', stones: 'monument', sun: 'sunstone' };
 // the name of the present time: in the top bar and at the top of the Notebook
-function refreshEra() { const b = R && R.band, k = b && eraNow(b), el = $('hEra'); el.hidden = !k; if (!k) return; htmlIf(el, `${histIc(GREAT.find(g => g.era === k))}<span>${eraNameHtml(b, k)}</span>`); el.style.setProperty('--c', ERAS[k].col); }
-function eraHtml(b) { const k = eraNow(b); if (!k) return ''; const L = b.hist.e.slice(-4); return `<button class="hicard" data-hi="1" style="--c:${ERAS[k].col}"><small>Their time now</small><b>${eraNameHtml(b, k)}</b><span>${L.map(e => histIc(greatOf(e.k))).join('')}</span><em>See the great history</em></button>`; }
-$('hEra').onclick = () => openHist(); $('hiX').onclick = closeHist; $('hi').addEventListener('pointerdown', e => { if (e.target === $('hi')) closeHist(); });
+function refreshEra() { const b = R && R.band, k = b && eraNow(b), el = $('hEra'); el.hidden = !histReady(b); if (el.hidden) return; htmlIf(el, `${histIc(GREAT.find(g => g.era === k))}<span>${eraNameHtml(b, k)}</span>`); el.style.setProperty('--c', ERAS[k].col); }
+function eraHtml(b) { const k = eraNow(b); if (!histReady(b)) return ''; const L = b.hist.e.slice(-4); return `<button class="hicard" data-hi="1" style="--c:${ERAS[k].col}"><small>Their time now</small><b>${eraNameHtml(b, k)}</b><span>${L.map(e => histIc(greatOf(e.k))).join('')}</span><em>See the great history</em></button>`; }
+$('hEra').onclick = () => openHist(); $('hiX').onclick = $('hiOk').onclick = closeHist; $('hi').addEventListener('pointerdown', e => { if (e.target === $('hi')) closeHist(); });
 $('mileH').onclick = () => { const k = ui.mile && ui.mile.k; closeMile(); const i = R.band.hist.e.findIndex(e => (HIST_SCENE[e.k] || e.k) === k); openHist(i < 0 ? undefined : i); };
 addEventListener('keydown', e => { if (!HU.on || e.target.tagName === 'INPUT') return; const n = R.band.hist.e.length; if (e.key === 'Escape') { e.stopImmediatePropagation(); closeHist(); } else if (e.code === 'Space') { if (e.target.tagName !== 'BUTTON') e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); HU.sel = Math.max(0, Math.min(n - 1, HU.sel + (e.key === 'ArrowLeft' ? -1 : 1))); HU.t0 = performance.now(); const at = $('hiStrip').scrollLeft; renderHist(); $('hiStrip').scrollLeft = at; $('hiStrip').querySelector('.hiev.on').scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, true);
 if (window.__game) Object.assign(window.__game, { openHist, closeHist, histStep, erasOf });

@@ -50,7 +50,9 @@ function mileWatch() {
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
   ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0); if (m.at) { const i = m.at(); if (i != null) centerOn(i); }
-  histStep(R, R.band); const ge = ((R.band.hist || {}).e || []).find(e => (HIST_SCENE[e.k] || e.k) === k), gk = ge && greatOf(ge.k).era; $('mileH').hidden = !ge; $('mileE').hidden = !gk; $('mileE').innerHTML = gk ? `<span>A new time begins here.</span> <b>${eraNameHtml(R.band, gk)}</b>` : ''; if (gk) $('mileE').style.setProperty('--c', ERAS[gk].col);
+  histStep(R, R.band); const gi0 = R.band.hist.e.findIndex(e => (HIST_SCENE[e.k] || e.k) === k), ge = R.band.hist.e[gi0];
+  if (ge && greatOf(ge.k).era) { const fast = ui.wasSpeedM; ui.mile = null; HU.say = m.text(R.band); openHist(gi0, true); HU.speed = fast; return; } // a new time: the whole history so far opens instead (historyui.js)
+  $('mileH').hidden = !ge || !histReady(R.band);
   $('mileT').textContent = m.title; $('mileP').textContent = m.text(R.band);
   $('mile').classList.add('on'); mileAnim();
 }
