@@ -77,9 +77,10 @@ function drawSourceBaked(g, s, x, y, P, z, f, sh, { se, d, winter }) {
 function drawSource(g, i, x, y, cx, cy, z) {
   const s = srcOf(R, i); if (!s || z < 9) return; const K = SRC_KINDS[s.k], f = clamp(srcFull(R, s), 0, 1), se = seasonOf(R), d = R.day % 360, autumn = d > 200 && d < 270, winter = se === 3;
   const [du, dv] = srcShift(i, s.k), P = (u, v) => tp(cx, cy, z, u + du, v + dv), Z = z * 1.6, lw = Math.max(1, Z / 40); // drawn a bit larger than life so they read at the usual zoom
+  const living = K.cat === 'plant' || K.cat === 'food', since = living ? srcSince(R, s) : 99, back = SRC_BACK[s.k], burnt = back && since < back * 1.6; if (since < .3 && !back) return; // fire took it, new shoots come within a season
   if (RESIM.ready && drawSourceBaked(g, s, x, y, P, z, f, [du, dv], { se, d, winter })) return;
   { const [px, py] = P(.5, .5); stand(g, x + y + 1 + du + dv, g => {
-  g.lineWidth = lw;
+  g.lineWidth = lw; srcFire = burnt ? { a: since, back: back * 1.5 } : null;
   switch (s.k) {
     case 'flintbed': break; // drawn with the ground (srcGround)
     case 'claybank': break; // drawn with the ground (srcGround)
@@ -99,7 +100,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
       g.strokeStyle = '#7b5a36'; g.lineWidth = Math.max(1, Z * .02); g.beginPath(); for (const [u, v, k] of srcPts(x, y, 1 + Math.round(5 * f), 74)) { const [qx, qy] = P(u, v), a = hash2(k, y, 75) * 3; g.moveTo(qx - Math.cos(a) * Z * .1, qy - Math.sin(a) * Z * .04); g.lineTo(qx + Math.cos(a) * Z * .1, qy + Math.sin(a) * Z * .04); } g.stroke(); break; }
     case 'saplings': { for (const [u, v, k] of srcPts(x, y, 1 + Math.round(5 * f), 76)) { const [qx, qy] = P(u, v); stampTree(g, k % 2 ? 'ash' : 'hazel', 0, k + x, qx, qy, z, .9); } break; }
     case 'birches': { for (const [u, v, k] of srcPts(x, y, 2, 78, .25, .75)) { const [qx, qy] = P(u, v); stampTree(g, 'birch', 2 + (k & 1), k + x, qx, qy, z, 1); if (k === 0 && f > .2) ell(g, qx + z * .02, qy - z * .3, z * .025, z * .04, '#8a6a4a'); } break; } // a strip of bark taken
-    case 'pines': { const [px, py] = P(.45, .55); stampTree(g, 'pine', 3, x, px, py, z, 1); for (let k = 0; k < 1 + Math.round(4 * f); k++) dot(g, px + (hash2(k, x, 79) - .5) * z * .04, py - z * (.05 + hash2(y, k, 80) * .3), Math.max(1.1, z * .014), 'rgba(232,160,40,.95)'); break; } // resin weeping from wounds
+    case 'pines': { const [px, py] = P(.45, .55); stampTree(g, 'pine', 3, x, px, py, z, 1); if (!burnt || f > .1) for (let k = 0; k < 1 + Math.round(4 * f); k++) dot(g, px + (hash2(k, x, 79) - .5) * z * .04, py - z * (.05 + hash2(y, k, 80) * .3), Math.max(1.1, z * .014), 'rgba(232,160,40,.95)'); break; } // resin weeping from wounds
     case 'limes': { const [px, py] = P(.6, .62); stampTree(g, 'lime', 3, y, px, py, z, 1); if (f > .3) { g.fillStyle = '#e0d0a8'; g.fillRect(px - z * .012, py - z * .32, z * .024, z * .18); } break; } // pale stripe: where the bast was peeled
     case 'palms': { for (const [u, v, k] of srcPts(x, y, 2, 81, .3, .7)) { const [qx, qy] = P(u, v); stampTree(g, 'palm', 2 + (k & 1), k, qx, qy, z, .9 + .2 * f); } break; }
     // food
@@ -109,7 +110,7 @@ function drawSource(g, i, x, y, cx, cy, z) {
     case 'tubers': { for (const [u, v, k] of srcPts(x, y, 1 + Math.round(3 * f), 86)) { const [qx, qy] = P(u, v); g.strokeStyle = winter ? '#8a7a4a' : '#6a9a3a'; g.lineWidth = Math.max(1, Z * .015); g.beginPath(); for (let j = 0; j < 6; j++) { const a = j / 6 * 6.28; g.moveTo(qx, qy); g.lineTo(qx + Math.cos(a) * Z * .09, qy - Z * .05 + Math.sin(a) * Z * .03); } g.stroke(); if (!winter) dot(g, qx, qy - Z * .1, Z * .02, '#f0ecd8'); } break; } // feathery rosettes with a white umbel
     case 'greens': { if (winter) break; for (const [u, v, k] of srcPts(x, y, 1 + Math.round(4 * f), 87)) { const [qx, qy] = P(u, v); for (let j = 0; j < 3; j++) ell(g, qx + (j - 1) * Z * .035, qy - Z * .03, Z * .035, Z * .018, se === 0 ? '#9ad05a' : '#78b048', (j - 1) * .6); } break; }
   }
-  }, px, py + z * .4, z * 1.1, z * 2); }
+  srcFire = null; }, px, py + z * .4, z * (back ? 1.9 : 1.1), z * (back ? 3 : 2)); }
 }
 // what the people call a spot, shown when the pointer rests on it
 function srcTipAt(e, t) {

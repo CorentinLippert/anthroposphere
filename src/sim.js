@@ -489,7 +489,8 @@ function stepDay(R, planet, spinup) {
       if (b < K) {
         let nb = 0; for (const j of [i - 1, i + 1, i - S, i + S]) if (j >= 0 && j < N) nb += R.bioC[j];
         const seedRain = .0006 + .004 * clamp(nb / (4 * CFG.FOREST_K), 0, 1);
-        g = ((.15 / 360) * b * (1 - b / K) + seedRain) * tl * wl;
+        const back = R.scar && R.scar[i] > .25 && R.day - R.char[i] < 7200 ? R.scar[i] * clamp(1 - b / (K * .5), 0, 1) : 0; // burnt land: living roots shoot again, and young trees stand in full sun on fresh ash
+        g = ((.15 / 360) * b * (1 - b / K) * (1 + back) + seedRain + .0035 * back) * tl * wl;
         const need = g * 1000 / CFG.CN_BIO, availN = R.minN[i] * .2;
         if (need > availN) g = availN * CFG.CN_BIO / 1000;
         R.bioC[i] += g; R.bioN[i] += g * 1000 / CFG.CN_BIO; R.minN[i] -= g * 1000 / CFG.CN_BIO; R.co2[a] -= g;
@@ -506,7 +507,7 @@ function stepDay(R, planet, spinup) {
     }
     R.fGrow[i] = g;
     const wf = .3 + .7 * soil / cap, till = R.field[i] ? 1.6 : 1;
-    const kl = .35 / 360 * dtl * wf * till, dl = R.litC[i] * kl, dln = R.litN[i] * kl;
+    const kl = .35 / 360 * dtl * wf * till * (R.snag && R.snag[i] ? 1 - .75 * clamp(R.snag[i] / Math.max(.1, R.litC[i]), 0, 1) : 1), dl = R.litC[i] * kl, dln = R.litN[i] * kl;
     R.litC[i] -= dl; R.somC[i] += .35 * dl; R.co2[a] += .65 * dl; R.litN[i] -= dln; R.somN[i] += dln;
     const ks = .012 / 360 * dtl * wf * till, ds = R.somC[i] * ks, dsn = R.somN[i] * ks;
     R.somC[i] -= ds; R.co2[a] += ds; R.somN[i] -= dsn; R.minN[i] += dsn;
@@ -808,7 +809,8 @@ function prehistoryStep(R, T, doy) {
   R.fishC += fg; R.co2[0] -= fg;
   // lightning: on hot summer days a strike may set a forest alight, unless it is too wet to burn (the same limit puts wildfires out below)
   if (T > 17 && R.rainToday < 3 && R.rnd() < .006) {
-    for (let t = 0; t < 50; t++) { const i = Math.floor(R.rnd() * R.N); if (R.type[i] === 0 && R.bioC[i] > 15) { R.fires.push({ idx: i, days: 3 + Math.floor(R.rnd() * 4) }); R.burn[i] = 1; msg(R, 'Lightning set a forest alight. Fire can be carried home from a wildfire.', 'warn'); R.lastStrike = i; break; } }
+    const rare = wfParch(R) > .7 && R.band && R.band.know.sawFire || !R.band && wfParch(R) > .7; // lightning mostly comes with rain; a dry storm is rare, but then whole forests go. A band that has never seen fire gets its chance
+    for (let t = 0; t < 50; t++) { const i = Math.floor(R.rnd() * R.N); if (R.type[i] === 0 && R.bioC[i] > 15) { if (rare && hash2(R.day, 747, R.seed) > .3) break; R.fires.push({ idx: i, days: 3 + Math.floor(R.rnd() * 4) }); R.burn[i] = 1; msg(R, 'Lightning set a forest alight. Fire can be carried home from a wildfire.', 'warn'); R.lastStrike = i; break; } }
   }
   wfStep(R); // how fire runs through grass and forests (burn.js)
 }
