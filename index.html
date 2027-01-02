@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '5a660651a06d';
+const BUILD = '43748272fcfe';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -32354,13 +32354,14 @@ function pcCliffMap(g, s, ox, oy, k) { if (s.x == null || !R.tall || groundH(s.x
   const spot = (u, e) => { const id = Math.round(u * 50) * 1000 + Math.round(e * 50); let q = K.P.get(id); if (!q) { const a = pcWorld(st, u, 0), X = s.x + a[0] * m, Y = s.y + a[1] * m, t = pcWallAt(st.ty > st.tx ? 'n' : 'w', s.x, s.y, K.h, u, e); K.P.set(id, q = [X + In[0] * t - s.x, Y + In[1] * t - s.y, t]); } return q; };
   const P = (u, e, v = 0) => { const q = spot(u, e), x = q[0] + In[0] * v * m, y = q[1] + In[1] * v * m; return [ox + (x - y) * z, oy + (x + y) * z * .5 - e * k]; }, rects = L => L.map(p => pcRect(p, st)).filter(r => r[2] < .05), done = rects(pcDigs(s)), rough = (i, j) => hash2(i, (s.uid || 3) * 7, j);
   const arch = (u0, u1, h, v = 0) => { const w = u1 - u0, r = Math.min(.45, w / 2), o = []; for (let i = 0; i <= 4; i++) o.push(P(u0, (h - r) * i / 4, v)); for (let i = 1; i < 8; i++) { const a = Math.PI * (1 - i / 8), c = Math.cos(a); o.push(P(c < 0 ? u0 + r + c * r : u1 - r + c * r, h - r + Math.sin(a) * r, v)); } for (let i = 4; i >= 0; i--) o.push(P(u1, (h - r) * i / 4, v)); return o; };
+  const Al = pcWorld(st, 1, 0), before = (r, u, d) => { const c = clamp(u, r[0], r[1]), q = spot(c, 0); return [ox + (q[0] + (Al[0] * (u - c) - In[0] * d) * m - q[1] - (Al[1] * (u - c) - In[1] * d) * m) * z, oy + (q[0] + (Al[0] * (u - c) - In[0] * d) * m + q[1] + (Al[1] * (u - c) - In[1] * d) * m) * z * .5]; }; // the ground d metres before a doorway
   g.save(); g.lineJoin = 'round';
-  for (const r of done) { const h = PC.tall * (r[3] - r[2] < .3 ? .6 : 1), A = arch(r[0], r[1], h), ground = (u, d) => { const q = spot(u, 0), x = q[0] - In[0] * d * m, y = q[1] - In[1] * d * m; return [ox + (x - y) * z, oy + (x + y) * z * .5]; };
+  for (const r of done) { const h = PC.tall * (r[3] - r[2] < .3 ? .6 : 1), A = arch(r[0], r[1], h), ground = (u, d) => before(r, u, d);
     g.fillStyle = 'rgba(226,210,172,.4)'; pcPath(g, [ground(r[0], -.1), ground(r[1], -.1), ground(r[1] + .15, .75), ground(r[0] - .15, .75)]); g.fill(); // the trodden floor before it
     g.fillStyle = 'rgba(236,222,190,.32)'; pcPath(g, arch(r[0] - .12, r[1] + .12, h + .12)); g.fill(); g.fillStyle = '#8c7c60'; pcPath(g, A); g.fill(); // fresh stone round the opening, and the thickness of the wall
     g.save(); pcPath(g, A); g.clip(); const B = arch(r[0], r[1], h, .55), ys = B.map(q => q[1]), G = g.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys)); G.addColorStop(0, '#0f0a07'); G.addColorStop(.75, '#21170e'); G.addColorStop(1, '#3d2e1d'); g.fillStyle = G; pcPath(g, B); g.fill(); g.restore(); g.strokeStyle = 'rgba(40,30,18,.55)'; g.lineWidth = Math.max(.7, k * .04); pcPath(g, A); g.stroke(); }
   if (s.todo && s.todo.length || !done.length) { g.setLineDash([z * .04, z * .05]); g.strokeStyle = 'rgba(255,240,205,.8)'; g.lineWidth = Math.max(1, z * .012); for (const r of rects(pcDigs({ parts: plan }).map(p => Object.assign({}, p, { f: null })))) if (!done.some(q => Math.abs(q[0] - r[0]) < .05 && Math.abs(q[1] - r[1]) < .05)) { pcPath(g, arch(r[0], r[1], PC.tall)); g.stroke(); } g.setLineDash([]); } // what is still to be dug
-  const dug = pcDigs(s).map(p => pcRect(p, st)).reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0), w = Math.min(1, dug / 9); if (w > .05 && done.length) { const u = Math.max(...done.map(r => r[1])) + .75; for (let i = 0; i < 18 * w + 4; i++) { const du = (rough(i, 41) - .5) * .9 * w, q = spot(u + du, 0), v = .25 + rough(i, 42) * .35, x = q[0] - In[0] * v * m, y = q[1] - In[1] * v * m; g.fillStyle = ['#b3a98f', '#938a73', '#cbc1a8'][i % 3]; g.beginPath(); g.ellipse(ox + (x - y) * z, oy + (x + y) * z * .5 - k * .28 * w * (1 - Math.abs(rough(i, 41) - .5) * 2) * rough(i, 43), k * (.06 + .05 * rough(i, 44)), k * .05, 0, 0, 7); g.fill(); } } // what they dug out lies beside it
+  const dug = pcDigs(s).map(p => pcRect(p, st)).reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0), w = Math.min(1, dug / 9); if (w > .05 && done.length) { const last = done.slice().sort((a, b) => b[1] - a[1])[0], u = last[1] + .75; for (let i = 0; i < 18 * w + 4; i++) { const du = (rough(i, 41) - .5) * .9 * w, q = before(last, u + du, .35 + rough(i, 42) * .35); g.fillStyle = ['#b3a98f', '#938a73', '#cbc1a8'][i % 3]; g.beginPath(); g.ellipse(q[0], q[1] - k * .28 * w * (1 - Math.abs(rough(i, 41) - .5) * 2) * rough(i, 43), k * (.06 + .05 * rough(i, 44)), k * .05, 0, 0, 7); g.fill(); } } // what they dug out lies beside it
   g.restore(); return true; }
 // the feet of the cliffs where they can dig, while the player chooses the place
 function pcFeetMarks(g, z) { g.fillStyle = 'rgba(255,232,160,.85)'; for (const f of pcFeet(R, R.band)) { if (f.far) continue; const [x, y] = footAt(f.x, f.y); g.beginPath(); g.ellipse(x, y, z * .035, z * .02, 0, 0, 7); g.fill(); } }
