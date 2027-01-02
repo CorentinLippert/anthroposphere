@@ -101,7 +101,7 @@ function fightOf(p) { return (p.age < 14 ? 0 : p.age > 55 ? .5 : 1) * (.3 + .7 *
 const weaponsOf = b => 1 + Math.min(1, Math.max((b.caps || {}).pierce || 0, (b.caps || {}).throw || 0, (b.caps || {}).launch || 0) / 90);
 const awayWith = p => p.ord && p.ord.kind === 'visit';
 const envoysFree = b => b.people.filter(p => p.age >= 15 && p.age < 65 && p.health > .5 && !awayWith(p));
-function tripWhy(R, b, o) { if (b.trek) return 'They are on the move.'; if (!o.found) return 'Nobody knows where they live.'; if ((b.trips || []).some(t => t.o === o.id)) return 'Somebody is already on the way there.'; if (envoysFree(b).length < 3) return 'Too few grown people are at camp.'; return ''; }
+function tripWhy(R, b, o) { if (b.trek || b.hutPack) return 'They are on the move.'; if (!o.found) return 'Nobody knows where they live.'; if ((b.trips || []).some(t => t.o === o.id)) return 'Somebody is already on the way there.'; if (envoysFree(b).length < 3) return 'Too few grown people are at camp.'; return ''; }
 // what: gift, trade, watch, teach, marryin, marryout, help, peace, ally, raid
 function tripStart(R, b, o, what, x = {}) {
   const why = tripWhy(R, b, o); if (why) return { why }; const F = envoysFree(b), n = what === 'raid' ? Math.max(2, Math.min(F.length - 2, 6)) : F.length > 4 || what === 'marryout' ? 2 : 1, path = tribeRoute(R, b.camp, o.camp); if (!path) return { why: 'A river is in the way. Find a ford, or build a crossing.' };

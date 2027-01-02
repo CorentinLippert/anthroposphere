@@ -104,11 +104,13 @@ function shStartBuild(R, b, d, at) {
   if (d.ext) return sbExtend(R, b, d);
   at = at || sbBest(R, b, d); if (!at) return 'There is no good ground for it near the fire.';
   const why = sbWhyNot(R, b, d, at.x, at.y); if (why) return why;
-  const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return 'There is nothing to build yet.';
-  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true, fw: 1 };
+  const plan = sbTurn(d, at.rot || 0), site = sbSite(R, at.x, at.y), s = sbFound(R, b, d, plan, at, site); if (!s) return 'There is nothing to build yet.';
+  const todo = s.todo, lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
+// the work on a new building begins: plan is the design d as it is turned on the ground
+function sbFound(R, b, d, plan, at, site = sbSite(R, at.x, at.y)) { const todo = sbSteps({}, plan, b.caps, site); if (!todo.length) return null;
+  const s = { uid: (b.shUid = (b.shUid || 0) + 1), sid: d.id, name: d.name || '', x: at.x, y: at.y, tile: sbTile(R, at.x, at.y), rot: at.rot || 0, day: R.day, parts: [], cov: {}, fits: [], fc: {}, down: {}, q: 0, qn: 0, site, todo, tot: todo.length, areas: 1, plan: plan.parts, bring: plan.fits.filter(x => !fitOf(x.f)), want: JSON.parse(JSON.stringify({ parts: plan.parts, cov: plan.cov, fits: plan.fits })), C: 0, frame: 1, cond: 1, places: 0, warm: 0, rain: 0, isNew: true, here: true, fw: 1 };
   if (d.parts.some(p => p.k === 'tie')) s.loose = shJudge({ parts: plan.parts.filter(p => p.k !== 'tie'), cov: plan.cov }, b.caps).stands;
-  (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s);
-  const lack = sbLack(b, todo); msg(R, `Your people start raising ${sbName(s)}, ${todo.length} pieces in all.${Object.keys(lack).length ? ' The gatherers fetch what is missing.' : ''}`, 'info'); return ''; }
+  (b.shelters = b.shelters || []).push(s); sbQueue(R, b, s); return s; }
 function sbExtend(R, b, d) { const s = sbById(b, d.ext); if (!s) return 'That shelter is gone.'; if (!shNear(R, s, b.camp)) return 'That shelter stands at another camp.'; if (s.todo && s.todo.length) return 'They have to finish the work on it first.';
   if (s.burn) return 'It is burning!'; if (!shJudge(d, b.caps).stands) return 'It would not stand like this.'; const todo = sbSteps(s, d, b.caps, null); if (!todo.length) return 'There is nothing new to build on it.';
   s.todo = todo; s.tot = todo.length; s.isNew = false; s.ext = true; if (d.name) s.name = d.name; b.shDesigns = shDesigns(b).filter(x => x !== d); sbQueue(R, b, s); msg(R, `Your people start adding on to ${sbName(s)}.`, 'info'); return ''; }
@@ -134,7 +136,7 @@ function sbDrop(R, b, p) { const B = b.shBuild; if (B) { B.own = true; sbLetGo(R
 function sbLetGo(R, b, p) { sbBring(R, b, p.id); const B = b.shBuild, h = B && B.hand[p.id]; if (!h) return; const s = sbById(b, B.uid), t = s && s.todo[h.i]; if (t && t.st === 1) { t.st = 0; t.left = h.left; } delete B.hand[p.id]; }
 // left to themselves, whoever has nothing else to do comes to help; if nobody is free, the best builder among the gatherers does it
 function sbAutoCrew(R, b, s) {
-  const B = b.shBuild; if (B.own) return; const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, can = sbCanWork(b, s), out = Object.keys(sbGets(b)).length > 0, want = !can && !out && !sbWanted(R, b, s).length ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up and nothing to fetch: they go back to their day
+  const B = b.shBuild; if (B.own) return; if (b.hutPack && s.strip) return hutCrew(R, b); if (s.moved && s.isNew && b.fed > .5 && sbCanWork(b, s)) return hutCrew(R, b, .5); /* a roof first: half the camp helps to put up what they brought */ const team = sbBuilders(b), open = s.todo.filter(t => t.st !== 2).length, making = !!supReady(b) && B.maker != null, can = sbCanWork(b, s), out = Object.keys(sbGets(b)).length > 0, want = !can && !out && !sbWanted(R, b, s).length ? (making ? 1 : 0) : b.fed < .8 ? 1 : Math.min(SB.auto, 1 + Math.ceil(open / 5)); // nothing to put up and nothing to fetch: they go back to their day
   if (making) team.sort((x, y) => (y.id === B.maker) - (x.id === B.maker)); while (team.length > want) { const p = team.pop(); sbLetGo(R, b, p); endOrder(R, b, p, true); }
   if (team.length >= want) return; assignRoles(b); const fit = p => p.age >= 12 && p.health > .4 && p.mode !== 'order' && p.mode !== 'pin', by = (x, y) => sbXp(y) + aptScore(y, 'build') * 3 - sbXp(x) - aptScore(x, 'build') * 3;
   for (const p of b.people.filter(p => fit(p) && p.role === 'idle').sort(by).slice(0, want - team.length)) { sbAdd(R, b, p, true); team.push(p); }
@@ -215,7 +217,8 @@ function sbWork(R, b) {
   { const T = s.todo.filter(t => t.st === 0), ph = Math.min(...T.map(t => sbPh(b, s, t))), more = T.some(t => sbPh(b, s, t) === ph && sbReady(b, t)), m = supReady(b); if (!more) for (const p of team) if (!B.hand[p.id] && !(B.hold && B.hold.pid === p.id) && !(m && B.maker === p.id)) sbSend(R, b, s, p); }
   if (!busy) { const open = s.todo.filter(t => t.st !== 2), l = sbLack(b, open), k = Object.keys(l)[0]; B.wait = k && !sbCanWork(b, s) ? 'stuff' : !crew.length ? 'hands' : ''; }
   const left = s.todo.filter(t => t.st !== 2); if (left.length && left.every(t => sbPh(b, s, t) === 99) && b.sup && b.sup.top.tie && b.sup.top.tie.how === 'no') { s.todo = s.todo.filter(t => t.st === 2); msg(R, `There is no cord to lash the tops of ${sbName(s)}. It stands, but it will sway in a storm.`, 'warn'); }
-  if (s.todo.every(t => t.st === 2)) sbFinish(R, b, s, crew); }
+  if (s.todo.every(t => t.st === 2)) return sbFinish(R, b, s, crew);
+  if (s.moved && B.wait === 'stuff' && !B.own) { const n = shHere(R, b).find(x => x !== s && x.moved && !x.strip && x.todo && x.todo.length && sbCanWork(b, x)); if (n) sbTake(R, b, n); } } // huts they brought along: first the one they have everything for
 // fresh covers go on a worn face: the worn ones rot into the ground (after a storm there is nothing left to take off)
 function sbSwap(R, b, s, t) { const c = sbHeld(s, t.key); if (c > 0) { const out = Math.min(t.C, s.C); s.C += t.C - out; R.litC[s.tile] += out; b.C -= out; } else s.C += t.C; }
 function sbDone(R, b, s, t, q, p) {
@@ -225,7 +228,7 @@ function sbDone(R, b, s, t, q, p) {
   s.q = (s.q * s.qn + q) / (s.qn + 1); s.qn++; s.v = (s.v || 0) + 1; s.by = s.by || {}; s.by[p.id] = (s.by[p.id] || 0) + 1; if (t.t !== 'level') sbRefresh(b, s); }
 function sbFinish(R, b, s, team) {
   if (s.strip) return tdFinish(R, b, s);
-  const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
+  const wasNew = s.isNew, ext = s.ext; s.todo = []; s.tot = 0; s.isNew = s.ext = false; s.plan = null; delete s.want; if (s.bring) { s.fits.push(...s.bring); s.bring = null; } sbRefresh(b, s); sbStop(R, b); const names = team.map(p => nameOf(R, p)), who = names.length > 1 ? names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1] : names[0] || 'Your people';
   const role = shopRole(b, s), shop = role === 'house' ? '' : ROLES[role].name; if (!wasNew && !ext) { msg(R, `${who} mended ${sbName(s)}.`, 'good'); return; }
   msg(R, `${who} finished ${sbName(s)}${shop ? `: a ${shop.toLowerCase()}. Those who work at it there work faster and better, and learn more` : `: room for ${s.places} to sleep dry`}.`, 'good');
   if (wasNew) for (const p of team) { lifeLog(R, p, `Helped to build ${sbName(s)}.`); moodFx(R, p, .12, TICKS_PER_DAY * 3, 'built'); } }
@@ -253,7 +256,7 @@ function sbStorm(R, b, W) {
 function shStep(R, b) {
   madeOf(b); if (R.day % TICKS_PER_DAY === 1) madeLearn(b);
   for (const s of b.shelters || []) s.here = !b.trek && shNear(R, s, b.camp); // can it be used from today's camp
-  supStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
+  supStep(R, b); hutStep(R, b); sbWork(R, b); wfBand(R, b); fbStep(R, b); const tick = R.day % TICKS_PER_DAY, W = b.storm;
   // storms come from the west, most often in autumn and winter
   if (tick === 9 && hash2(R.day, 501, R.seed) < SB.storm[seasonOf(R)]) { b.storm = { day: R.day, w: .45 + .6 * hash2(R.day, 502, R.seed) }; msg(R, b.storm.w > .8 ? 'A heavy storm comes in from the west.' : 'The wind picks up: a storm from the west.', 'warn'); }
   if (W && R.day === W.day + 4) sbStorm(R, b, W.w); if (W && R.day > W.day + SB.stormT) b.storm = null;
