@@ -35,7 +35,7 @@ function birdsStep(R) {
 const birdsC = R => (R.birds || []).reduce((a, f) => a + f.C, 0);
 // hunters who can reach far take one now and then, beside the big game. reach: how far and hard their weapons go, 0..100
 function birdHunt(R, b, hunters, reach) {
-  for (const p of hunters) { const A = workArea(b, p), from = A ? A.c : b.camp; let f = null, fd = 13; for (const q of R.birds || []) { const d = dist(R, q.idx, from); if (d < fd && birdsIn(q) > 2) { fd = d; f = q; } } if (!f) continue;
+  for (const p of hunters) { if (!p) continue; /* more hunters are counted than are free today */ const A = workArea(b, p), from = A ? A.c : b.camp; let f = null, fd = 13; for (const q of R.birds || []) { const d = dist(R, q.idx, from); if (d < fd && birdsIn(q) > 2) { fd = d; f = q; } } if (!f) continue;
     if (hash2(R.day, p.id, R.seed + 791) >= (.004 + reach / 100 * .06) * (fd < 6 ? 1 : .6) * workerSkill(p, 'hunt')) continue;
     const c = Math.min(f.C, BIRD_C), n = Math.min(BIRD_FEATHERS, Math.floor(c / 2 / RAW.feather.C)); f.C -= c; addItem(b, 'feather', n); const left = c - n * RAW.feather.C, meat = left * .8; addFood(b, 'meat', meat); R.litC[f.land] += left - meat;
     haulAdd(R, b, 'hunt', 'food:meat', meat); haulAdd(R, b, 'hunt', 'feather', n); b.stats.birds = (b.stats.birds || 0) + 1; if (b.stats.birds === 1) msg(R, 'The hunters brought back a bird: a little meat, and a handful of feathers.', 'good'); noticeSample(R, b, 'feather', nameOf(R, p)); }

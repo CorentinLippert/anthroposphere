@@ -21,11 +21,14 @@ function carriers(b) {
 // what goes first when nobody says otherwise: food for the way, tools, wood to keep the embers alive, light and useful things, then the heavy rest
 const PACK_ORDER = ['cord', 'grass', 'sinew', 'feather', 'hide', 'seeds', 'resin', 'flint', 'charcoal', 'copper', 'bark', 'bone'];
 const PACK_LAST = ['stick', 'pebble', 'pole', 'clay', 'log'];
-function packPlan(R, b) {
+// the huts that come along (hutmove.js) ask for room too; the last one that does not fit for at least half stays standing
+function packPlan(R, b, now) { const H = hutLoads(b, now); for (;;) { const P = packOnce(R, b, H), no = H.filter((h, i) => !h.down && !now && !b.trek && P.huts[i].share < HUT.least).pop(); if (!no) return P; H.splice(H.indexOf(no), 1); } }
+function packOnce(R, b, H) {
   const W = carriers(b).concat(typeof herdCarriers === 'function' ? herdCarriers(R, b) : []), want = b.pack || {}, all = {}, take = {};
   for (const k in b.items) if (b.items[k] > 1e-6) all[k] = b.items[k]; for (const k in b.food) if (b.food[k] > 1e-9) all['food:' + k] = b.food[k] / PORTION_C;
+  for (const h of H) for (const k in h.give) all[k] = (all[k] || 0) + h.give[k];
   let kg = 0, total = 0; for (const k in all) total += all[k] * kgOf(b, k);
-  const gear = carryGear(b, W, total), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
+  const gear = carryGear(b, W, total, H.reduce((n, h) => n + (h.give.pole || 0), 0)), cap = W.reduce((a, c) => a + c.cap, 0); let free = cap; // the poles and cords in use carry themselves
   if (gear.pole) take.pole = gear.pole; if (gear.cord) take[gear.key] = gear.cord; for (const k in gear.own) take[k] = gear.own[k]; const held = Object.assign({}, take);
   const whole = k => !k.startsWith('food:'), pin = k => want[whole(k) ? k : 'food'] || 0;
   const put = (k, max) => { const kg = kgOf(b, k), left = Math.min(all[k] - (take[k] || 0), max == null ? 1e9 : max); let n = Math.min(left, free / kg); if (whole(k) && n < left) n = Math.floor(n + 1e-9); if (n > 0) { take[k] = (take[k] || 0) + n; free -= n * kg; } };
@@ -35,18 +38,19 @@ function packPlan(R, b) {
   if (!(want.food < 0)) { let days = 2 * b.people.length; for (const k of foods) { const was = take[k] || 0; put(k, days); days -= (take[k] || 0) - was; } }
   for (const k of goods) if (ok(k) && b.designs[k]) put(k);
   if (carriesFire(b) && ok('stick') && all.stick) put('stick', Math.max(0, 12 - (take.stick || 0)));
+  const used = {}, huts = H.map(h => { let got = 0, want = 0; for (const k of Object.keys(h.need).sort((x, y) => kgOf(b, x) - kgOf(b, y))) { if (!all[k] || !ok(k)) continue; const u = used[k] || 0, n = Math.min(h.need[k], all[k] - u); if (n <= 0) continue; put(k, Math.max(0, u + n - (take[k] || 0))); const g = Math.min(n, (take[k] || 0) - u); used[k] = u + g; got += g * kgOf(b, k); want += n * kgOf(b, k); } return { uid: h.uid, share: want ? got / want : 0 }; }); // covers and poles of the huts, before the other goods
   if (!(want.food < 0)) for (const k of foods) put(k, 2 * b.people.length);
   for (const k of goods) if (ok(k)) put(k); if (!(want.food < 0)) for (const k of foods) put(k);
   // hand it out: the heaviest things to those with the most room, a log on two shoulders
   const L = Object.keys(take).sort((x, y) => kgOf(b, y) - kgOf(b, x));
   for (const k of L) { const u = kgOf(b, k); let n = take[k] - (held[k] || 0); kg += n * u; while (n > 1e-6) { const c = W.reduce((a, q) => (q.cap - q.kg > (a ? a.cap - a.kg : 1e-6) ? q : a), null); if (!c) break; const m = Math.min(n, Math.max(1e-3, Math.min((c.cap - c.kg) / u, Math.max(1, take[k] / W.length)))); c.it[k] = (c.it[k] || 0) + m; c.kg += m * u; n -= m; } }
   const stay = {}; for (const k in all) { const n = all[k] - (take[k] || 0); if (n > (whole(k) ? .5 : .1)) stay[k] = n; }
-  return { W, gear, cap, kg, total, take, stay, left: Object.keys(stay).reduce((a, k) => a + stay[k] * kgOf(b, k), 0) };
+  return { W, huts, gear, cap, kg, total, take, stay, left: Object.keys(stay).reduce((a, k) => a + stay[k] * kgOf(b, k), 0) };
 }
 function cacheAt(b, i) { return (b.caches || []).find(c => c.i === i); }
 // the moment they set off: what is not carried is laid down here. It still counts as the band's matter until it rots
 function packUp(R, b, from) {
-  const P = packPlan(R, b), out = P.stay; b.leftShare = P.total > 0 ? P.left / P.total : 0; if (P.gear.pole) b.know.poleMoved = 1; if (!Object.keys(out).length) return null;
+  const P = packPlan(R, b, true), out = P.stay; b.leftShare = P.total > 0 ? P.left / P.total : 0; if (P.gear.pole) b.know.poleMoved = 1; if (!Object.keys(out).length) return null;
   const roof = !!(R.cave && R.cave[from]) || (b.shelters || []).some(s => s.here && !s.isNew && s.cond > .4 && s.rain >= .5);
   let c = cacheAt(b, from); if (!c) (b.caches = b.caches || []).push(c = { i: from, day: R.day, it: {}, roof }); c.day = R.day; c.roof = roof; c.pit = !!pitAt(b, from); c.lost = 0;
   for (const k in out) { let n = out[k];
