@@ -9,7 +9,7 @@ const nlHome = (b, p) => { const s = homeOf(b, p); return s && s.here && !s.stri
 // where the beds outside lie: at the back, away from the smoke. [u, v on the camp's tile, which way]
 function campBeds(b) {
   const nb = Math.ceil(sleepersOut(b).length / BED_FOR), x = b.camp % R.S, y = (b.camp / R.S) | 0, key = [b.camp, nb, riverFlow().toFixed(2)].join(), K = b._beds; if (K && K.key === key) return K.L;
-  const dry1 = (u, v) => !wetSpot(x + u, y + v), land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3), step = Math.min(.55, 2.6 / Math.max(1, nb)), L = [];
+  const dry1 = (u, v) => !wetSpot(x + u, y + v) && campLevel(b, x + u, y + v), land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3), step = Math.min(.55, 2.6 / Math.max(1, nb)), L = [];
   for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = .55 + Math.cos(a) * rr, v = .45 + Math.sin(a) * rr; if (L.length >= nb) break; if (land(u, v)) L.push([u, v, a]); }
   Object.defineProperty(b, '_beds', { value: { key, L }, configurable: true, writable: true, enumerable: false }); return L; }
 // the bed of one person: { x, y on the map, hx, hy: which way the head lies, hide, inn, door }
