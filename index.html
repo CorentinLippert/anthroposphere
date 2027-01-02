@@ -558,7 +558,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '5a860d67194c';
+const BUILD = '080fa8221e42';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -35071,6 +35071,9 @@ $('hEra').onclick = () => openHist(); $('hiX').onclick = $('hiOk').onclick = clo
 $('mileH').onclick = () => { const k = ui.mile && ui.mile.k; closeMile(); const i = R.band.hist.e.findIndex(e => (HIST_SCENE[e.k] || e.k) === k); openHist(i < 0 ? undefined : i); };
 addEventListener('keydown', e => { if (!HU.on || e.target.tagName === 'INPUT') return; const n = R.band.hist.e.length; if (e.key === 'Escape') { e.stopImmediatePropagation(); closeHist(); } else if (e.code === 'Space') { if (e.target.tagName !== 'BUTTON') e.preventDefault(); e.stopImmediatePropagation(); } else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); e.stopImmediatePropagation(); HU.sel = Math.max(0, Math.min(n - 1, HU.sel + (e.key === 'ArrowLeft' ? -1 : 1))); HU.t0 = performance.now(); const at = $('hiStrip').scrollLeft; renderHist(); $('hiStrip').scrollLeft = at; $('hiStrip').querySelector('.hiev.on').scrollIntoView({ block: 'nearest', inline: 'nearest' }); } }, true);
 if (window.__game) Object.assign(window.__game, { openHist, closeHist, histStep, erasOf });
+// preview only, never merge: a new time opens every 15 seconds of play, so the window can be seen without years of play
+{ const next = [b => { b.known.fireMade = true; b.known.fireMadeBy = Object.keys(CONCEPTS)[0]; }, b => { b.planted = 1; }, b => { b.settled = true; }]; let t = 0;
+  setInterval(() => { const b = R && R.band; if (!b || b.gone || !next.length || HU.on || !ui.speed) return; if (++t < 15) return; t = 0; next.shift()(b); }, 1000); }
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
