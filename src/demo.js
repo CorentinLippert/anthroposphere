@@ -1,0 +1,7 @@
+// PREVIEW ONLY, never merge: three huts already stand at camp, to try taking them along on a move
+{ const go = () => { if (!R || !R.band || R.demoHuts || !$('intro').hidden || $('planet').classList.contains('on')) return; const b = R.band; if (b.gone || !b.caps) return; R.demoHuts = 1; if (R.day > 40 || (b.shelters || []).length) return;
+  const M = [['pole', 40], ['grass', 220], ['reed', 90], ['hide', 30], ['sinew', 20]]; for (const [k, n] of M) { b.mats[k] = 3; addItem(b, k, n); } b.know.ops.lash = 1;
+  for (const [k, m, nm] of [['tent', 'hide', 'Hide tent'], ['cone', 'hide', 'Round tent'], ['cone', 'reed', 'Reed hut']]) { const d = shNew(b, shMaker(b), R.day); SV_START[k][1](d); d.fits = []; for (const f of shFrame({ parts: d.parts, cov: {} }, b.caps).faces) if (!f.over.length) d.cov[f.key] = m === 'hide' ? [m] : [m, m]; d.name = nm; d.council = 'yes'; d.councilV = JSON.stringify([d.parts, d.cov]);
+    const why = shStartBuild(R, b, d); if (why) { console.log(nm, why); continue; } const s = b.shelters[b.shelters.length - 1]; sbTake(R, b, s); for (const t of s.todo) { let C = 0; for (const q in t.need) { const it = q === 'tie' ? shTieItem(b) : q; if (it) C += itemC(b, it) * useItem(b, it, t.need[q]); } b.C += C; s.C += C; t.C = C; t.have = true; t.st = 2; sbDone(R, b, s, t, .8, b.people[0]); } sbFinish(R, b, s, [b.people[0]]); }
+  for (const [k] of M) useItem(b, k, Math.max(0, (b.items[k] || 0) - (k === 'sinew' ? 6 : 0))); homesStep(R, b); ui.dirty = true; centerOn(b.camp); };
+  setInterval(go, 400); }
