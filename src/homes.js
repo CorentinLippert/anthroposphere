@@ -23,7 +23,7 @@ const sleepersIn = (b, s) => b.people.filter(p => p.home === s.uid);
 const sleepersOut = b => b.people.filter(p => !homeOf(b, p) || !homeOf(b, p).here);
 // ------------------------------------------------------------------ taking it down
 const TD_STEP = { strip: 1, pull: 1, unfit: 1 };
-const TD_KEEP = { hide: .9, bark: .6, reed: .5, grass: .5, stick: .7 }; // how much of a whole cover can be used again; made things hold together better
+const TD_KEEP = { hide: .9, bark: .6, reed: .5, grass: .5, stick: .7, pole: .95 }; // how much of a whole cover can be used again; made things hold together better
 const tdKeep = m => TD_KEEP[m] || .85;
 const tdItem = p => p.k === 'log' ? 'log' : p.k === 'ridge' ? p.m || 'pole' : 'pole';
 function tdSteps(s, caps) { const out = [];
@@ -43,7 +43,7 @@ function shTakeDown(R, b, s, quiet) { // quiet: they pack the camp (hutmove.js)
   const why = tdWhyNot(R, b, s); if (why) return why; const nm = sbName(s), fresh = s.isNew; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b);
   const extra = tdBrought(s); s.strip = { day: R.day, was: fresh ? null : JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits })), back: {} }; for (const [k, n] of extra) tdGive(R, b, s, k, n, n);
   b.shDesigns = shDesigns(b).filter(d => d.ext !== s.uid); s.isNew = s.ext = false; s.plan = s.bring = null; s.todo = tdSteps(s, b.caps); s.tot = s.todo.length; s.v = (s.v || 0) + 1;
-  if (!s.todo.length) { tdGone(R, b, s); if (!quiet) msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
+  if (!s.todo.length) { tdGone(R, b, s); if (!quiet) msg(R, !fresh && pcOn(s) === 'rock' ? `Your people fill in ${nm}.` : `Your people gave up building ${nm}.`, 'info'); return ''; }
   sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ if (!quiet) msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
 // they put back what they took off
 function tdUndo(R, b, s) { const T = s.strip; if (!T || !T.was) return 'It was never finished.'; if (s.burn) return 'It is burning!'; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); delete s.strip;
