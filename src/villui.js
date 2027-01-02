@@ -22,7 +22,7 @@ function selectVillager(p) {
 }
 // called by the map's click handler first; true means the click was used here
 function villClick(e, t) {
-  const b = villB(); if (!b) return false; if (ui.wkPlace) { wkPlaceTo(...groundAt(e)); return true; } if (ui.hMove) { heapClick(e); return true; } if (ui.place) { const [x, y] = groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
+  const b = villB(); if (!b) return false; if (ui.wkPlace) { wkPlaceTo(...groundAt(e)); return true; } if (ui.hMove) { heapClick(e); return true; } if (ui.place) { const [x, y] = pcAim(e) || groundAt(e); ui.place.pin = true; placeTo(x, y); return true; } const p = selPerson();
   if (ui.vPick && p) { if (t < 0) return true; const k = ui.vPick; ui.vPick = null;
     if (k === 'go') orderTo(p, { kind: 'go', idx: t });
     if (k === 'gather') { ui.vGather = t; ui._vSig = null; renderVill(true); }

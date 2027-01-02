@@ -9,7 +9,7 @@ const nlHome = (b, p) => { const s = homeOf(b, p); return s && s.here && !s.stri
 // where the beds outside lie: at the back, away from the smoke. [u, v on the camp's tile, which way]
 function campBeds(b) {
   const nb = Math.ceil(sleepersOut(b).length / BED_FOR), x = b.camp % R.S, y = (b.camp / R.S) | 0, key = [b.camp, nb, riverFlow().toFixed(2)].join(), K = b._beds; if (K && K.key === key) return K.L;
-  const dry1 = (u, v) => !wetSpot(x + u, y + v), land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3), step = Math.min(.55, 2.6 / Math.max(1, nb)), L = [];
+  const dry1 = (u, v) => !wetSpot(x + u, y + v) && campLevel(b, x + u, y + v), land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3), step = Math.min(.55, 2.6 / Math.max(1, nb)), L = [];
   for (let q = 0; q < 24; q++) { const a = 3.93 + (q % 2 ? 1 : -1) * Math.ceil(q / 2) * step + (nb % 2 ? 0 : step / 2), rr = .6 + (q % 2) * .08, u = .55 + Math.cos(a) * rr, v = .45 + Math.sin(a) * rr; if (L.length >= nb) break; if (land(u, v)) L.push([u, v, a]); }
   Object.defineProperty(b, '_beds', { value: { key, L }, configurable: true, writable: true, enumerable: false }); return L; }
 // the bed of one person: { x, y on the map, hx, hy: which way the head lies, hide, inn, door }
@@ -21,7 +21,7 @@ function bedOf(b, p) {
   if (!c) { const [x, y] = seatOf(p, b.people.indexOf(p), b.people.length), [fx, fy] = firePos(), q = Math.atan2(y - fy, x - fx); return { x: fx + Math.cos(q) * .5, y: fy + Math.sin(q) * .5, hx: -Math.sin(q), hy: Math.cos(q) }; } // no room for a bed: on the ground by the fire
   const a = c[2] + 1.57, hx = Math.cos(a), hy = Math.sin(a), [ox, oy] = i === L.length - 1 && !(i % 2) ? [0, 0] : side(i, hx, hy, .055); return { x: X + c[0] + ox, y: Y + c[1] + oy, hx, hy, hide: i >> 1 < bedHidesFor(b, null) }; }
 // the way in: through the open side if there is one, else the side nearest to the fire
-function nlDoor(b, s) { const r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .1, [fx, fy] = firePos(); let q = Math.atan2(fy - s.y, fx - s.x); const O = shFrameOf(s).faces.filter(f => !(s.cov[f.key] || []).length && f.mid && Math.hypot(f.mid[0], f.mid[1]) > .2).sort((f, h) => f.mid[2] - h.mid[2])[0]; if (O) q = Math.atan2(O.mid[1], O.mid[0]); const x = s.x + Math.cos(q) * r, y = s.y + Math.sin(q) * r; return wetSpot(x, y, 0) ? [s.x, s.y] : [x, y]; }
+function nlDoor(b, s) { const at = pcDoor(s); if (at) return at; const r = sbRadius({ parts: s.plan || s.parts }) * SB.m + .1, [fx, fy] = firePos(); let q = Math.atan2(fy - s.y, fx - s.x); const O = shFrameOf(s).faces.filter(f => !(s.cov[f.key] || []).length && f.mid && Math.hypot(f.mid[0], f.mid[1]) > .2).sort((f, h) => f.mid[2] - h.mid[2])[0]; if (O) q = Math.atan2(O.mid[1], O.mid[0]); const x = s.x + Math.cos(q) * r, y = s.y + Math.sin(q) * r; return wetSpot(x, y, 0) ? [s.x, s.y] : [x, y]; }
 function nlUp(b, v) { if (!v.nl) return; if (v.inn && v.door) { v.x = v.door[0]; v.y = v.door[1]; } v.nl = v.inn = v.bed = v.door = null; v.lay = 0; if (v.st === 'sleep' || v.st === 'watch' || v.st === 'ord') { v.st = 'rest'; v.t = 1; } v._cp = null; v.torch = 0; }
 // one person in the evening and the night; false when it is day for them
 const NL_RUN = Date.now() % 1e9; // a saved game opened again: nobody goes on with half a movement of last time

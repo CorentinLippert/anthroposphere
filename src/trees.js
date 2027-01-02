@@ -80,7 +80,7 @@ const woodRoomC = (R, i) => CFG.FOREST_K * (R.stone[i] ? .6 : 1) * (R.woodK ? R.
 // ---- people and trees. A tree is cut (T.job[q].cut 0..1), comes down, is cleared of its branches and cut up (.limb 0..1), and carried home in loads
 const FELL = { chop: 30, cut: 15 };
 const treeOk = (R, i, s) => R.tr && R.tr.st[treeAt(i, s)];
-function fellWhy(R, b, i, s) { const q = treeAt(i, s), st = R.tr.st[q], c = b.caps || {}, h = treeH(R, q); if (st !== 1 && st !== 2) return 'it is already down';
+function fellWhy(R, b, i, s) { const q = treeAt(i, s), st = R.tr.st[q], c = b.caps || {}, h = treeH(R, q); if (st !== 1 && st !== 2) return 'it is already down'; if (pcHeld(b, q)) return 'a house hangs in it';
   if ((c.chop || 0) >= FELL.chop || h < .45 && (c.cut || 0) >= FELL.cut) return ''; return h < .45 ? `needs something sharp (cutting ${FELL.cut}+)` : `needs something that chops (${FELL.chop}+)`; }
 // seconds of work at normal speed, before skill: the thicker, the longer, and hard wood is slower
 const fellWork = (R, q) => { const h = treeH(R, q), W = WOODS[treeKind(R, q)]; return (2.5 + 20 * h * h * h) * (.55 + .13 * (W ? W.hard : 3.5)); };
@@ -100,7 +100,7 @@ function fellAuto(R, b) {
   for (const p of b.people) if (p.ord && p.ord.kind === 'fell' && R.day - p.ord.day > TICKS_PER_DAY * 4) endOrder(R, b, p, true); // never stuck at it
   if (!R.tr || b.trek || R.day % 6 !== 3 || (b.caps && b.caps.chop || 0) < FELL.chop) return; const want = (b.wish.log || 0) - (b.items.log || 0); if (want < .5 || matState(b, 'log') < 3 || matNear(R, b.camp, 'log', 9)[0] >= 0 || b.people.some(p => p.ord && p.ord.kind === 'fell')) return;
   const half = Object.keys(R.tr.job).map(Number).find(q => R.tr.st[q] >= 1 && R.tr.st[q] <= 3 && dist(R, (q / TREE_N) | 0, b.camp) < 10); let best = half == null ? -1 : half, bs = 1e9;
-  if (best < 0) for (let i = 0; i < R.N; i++) { const d = dist(R, i, b.camp); if (d < 1.8 || d > 9 || R.bioC[i] < 3 || !seenBy(R, i) || !reachable(R, i, 14)) continue; for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = R.tr.st[q]; if (st !== 1 && st !== 2) continue; const h = treeH(R, q); if (h < .55 || treeKind(R, q) === 'palm') continue; const c = d + Math.abs(h - .8) * 6 - (st === 2 ? 2 : 0); if (c < bs) { bs = c; best = q; } } }
+  if (best < 0) for (let i = 0; i < R.N; i++) { const d = dist(R, i, b.camp); if (d < 1.8 || d > 9 || R.bioC[i] < 3 || !seenBy(R, i) || !reachable(R, i, 14)) continue; for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), st = R.tr.st[q]; if (st !== 1 && st !== 2 || pcHeld(b, q)) continue; const h = treeH(R, q); if (h < .55 || treeKind(R, q) === 'palm') continue; const c = d + Math.abs(h - .8) * 6 - (st === 2 ? 2 : 0); if (c < bs) { bs = c; best = q; } } }
   if (best < 0) return; const p = b.people.filter(p => p.role === 'gather' && p.mode === 'auto' && !p.ord && p.health > .5).sort((x, y) => aptScore(y, 'wood') - aptScore(x, 'wood'))[0]; if (p) giveOrder(R, b, p, { kind: 'fell', idx: (best / TREE_N) | 0, s: best % TREE_N });
 }
 // ---- in words

@@ -21,7 +21,7 @@ function sceneHits(x0, y0, x1, y1) { let out = null; for (let y = Math.floor(y0 
 function drawStanding(g, vis, z, t) {
   const S = R.S, L = [], boxes = [], b = R.band; SCN = { L, boxes };
   try {
-    for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); drawPeopleOn(g, i, t); } // people wading a river are drawn too
+    for (const i of vis) { const x = i % S, y = (i / S) | 0, [cx, cy] = iso(x + .5, y + .5, i); if (R.type[i] === 0) drawTileDyn(g, i, x, y, cx, cy, z, t); else pcHuts(g, i, z); drawPeopleOn(g, i, t); } // people wading a river are drawn too
     treesMoving(g, z, t); // a tree being cut, or coming down (forest.js)
     drawShots(g, z); drawSpray(g, cam.vw || 1e5, cam.vh || 1e5, z, t);
     if (z > 9 && boxes.length) { SCN = { L, still: true, grid: sceneBoxes(boxes) }; // the trees and plants of the landscape that reach into those places

@@ -81,7 +81,7 @@ function skillStep(R, b) {
   }
   b.skillMax = now;
 }
-const techName0 = k => k.startsWith('f:') && TASTE[k.slice(2)] ? TASTE[k.slice(2)].know : k.startsWith('tq:') && typeof tqName === 'function' ? tqName(k) : (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
+const techName0 = k => k.startsWith('f:') && TASTE[k.slice(2)] ? TASTE[k.slice(2)].know : k.startsWith('tq:') && typeof tqName === 'function' ? tqName(k) : (typeof SIGN_WAYS !== 'undefined' && SIGN_WAYS[k] && SIGN_WAYS[k].can) || (typeof TECH_EXTRA !== 'undefined' && TECH_EXTRA[k]) || (OPS[k] || JOINTS[k] || { name: k }).name;
 // how well basic needs are met (0..1) and what that does to thinking and learning
 function needsOf(R, b) {
   const pop = Math.max(1, b.people.length), health = b.people.reduce((a, p) => a + clamp(p.health, 0, 1), 0) / pop;

@@ -15,7 +15,7 @@ const THEMES = [
 const themeOfRole = r => (THEMES.find(t => (t.roles || []).includes(r)) || THEMES[0]).k, themeOf = fits => themeOfRole(planRole(fits));
 const planName = d => d.name || ROLES[planRole(d.fits)].name, roleName = s => ROLES[shopRole(R.band, s)].name;
 const kilnMaster = b => { for (const p of b.people) for (const d in p.enl || {}) if (DISC[d].opens && DISC[d].opens !== 'bench') return p; return null; };
-function drawPlan(theme) { const b = R.band, d = shDesigns(b).find(x => !x.parts.length && shState(x) === 'draft') || shNew(b, shMaker(b), R.day), T = THEMES.find(t => t.k === theme); openShelter(d.id); ui.sh.fit = T && T.fit || ui.sh.fit; renderShelter(); }
+function drawPlan(theme) { const b = R.band, d = shDesigns(b).find(x => !shBare(x).length && shState(x) === 'draft') || shNew(b, shMaker(b), R.day), T = THEMES.find(t => t.k === theme); openShelter(d.id); ui.sh.fit = T && T.fit || ui.sh.fit; renderShelter(); }
 function planCard(b, d) {
   const st = shState(d), { need } = shCost(d, b.caps), J = shJudge(d, b.caps), miss = Object.keys(shMissing(b, d)).length;
   const cost = Object.keys(need).filter(k => need[k] > 0).map(k => { const it = k === 'tie' ? shTieItem(b) : k, n = k === 'tie' ? Math.ceil(need.tie / 3) : Math.ceil(need[k]), have = Math.floor(it ? b.items[it] || 0 : 0); return `<span class="cst ${have >= n ? 'ok' : ''}" title="${esc(sbItemWord(b, k))}"><i data-ic="${esc(it || 'sinew')}"></i>${Math.min(have, 999)}/${n}</span>`; }).join('');
@@ -23,7 +23,7 @@ function planCard(b, d) {
   const n = (b.shelters || []).filter(s => s.here && s.name === d.name && d.name).length;
   return `<div class="bcard ${st}"><canvas data-th="${d.id}"></canvas><div class="bc"><b>${esc(planName(d))}</b><small>${J.places} sleeping places${(d.fits || []).length ? ' · ' + d.fits.map(f => esc(thingName(f.f))).filter((x, i, a) => a.indexOf(x) === i).join(', ') : ''}</small><div class="csts">${cost}</div><small class="bst">${state}</small></div><div class="ba">${st === 'yes' ? `<button class="primary" data-bd="${d.id}">Build</button>` : st === 'new' && d.ready ? '<button class="primary" data-cl="1">Council</button>' : st === 'new' || st === 'draft' ? `<button class="primary" data-br="${d.id}">Bring to the council</button>` : ''}<button data-ed="${d.id}">Plan</button></div></div>`; }
 function refreshBuildTab() {
-  const b = R.band, el = $('pBuild'); if (b.gone) return; ui.theme = ui.theme || 'home'; const plans = shDesigns(b).filter(d => d.parts.length && !d.ext && shState(d) !== 'aside'), here = (b.shelters || []).filter(s => s.here), T = THEMES.find(t => t.k === ui.theme), kl = b.kilns || [];
+  const b = R.band, el = $('pBuild'); if (b.gone) return; ui.theme = ui.theme || 'home'; const plans = shDesigns(b).filter(d => shBare(d).length && !d.ext && shState(d) !== 'aside'), here = (b.shelters || []).filter(s => s.here), T = THEMES.find(t => t.k === ui.theme), kl = b.kilns || [];
   const cnt = k => plans.filter(d => themeOf(d.fits) === k).length + (k === 'fire' ? kl.length : 0);
   let h = `<div class="themes">${THEMES.map(t => `<button data-t="${t.k}" class="${t.k === ui.theme ? 'on' : ''}">${gi(t.ic)}<span>${t.name}</span>${cnt(t.k) ? `<b>${cnt(t.k)}</b>` : ''}</button>`).join('')}</div>`;
   const mine = plans.filter(d => themeOf(d.fits) === ui.theme), up = here.filter(s => themeOfRole(shopRole(b, s)) === ui.theme);
@@ -78,7 +78,7 @@ function refreshPeople() {
   fe.querySelectorAll('.prow').forEach(bt => { const p = b.people.find(q => q.id == bt.dataset.p); if (!p) return; const t = b.trek ? 'Walking with the band' : doingText(b, p), s = bt.querySelector('small'); if (s.dataset.t !== t) { s.dataset.t = t; s.textContent = t; } }); }
 // ---- what to look at first: one thing at a time, never a list
 function focusNow(b) {
-  if (b.gone || b.trek || moveTarget(b) >= 0 || ui.place || ui.wkPlace) return null; const out = [], day = R.day / TICKS_PER_DAY, T = typeof cTopics === 'function' ? cTopics(R, b) : [], mine = shDesigns(b).filter(d => d.parts.length && !d.ext), fireKnown = b.people.some(p => skillOf(p, 'fire') >= .1) || (b.techs || []).some(t => t.who && tqAccepted(t) && /fire/i.test(tqTitle(b, t)));
+  if (b.gone || b.trek || moveTarget(b) >= 0 || ui.place || ui.wkPlace) return null; const out = [], day = R.day / TICKS_PER_DAY, T = typeof cTopics === 'function' ? cTopics(R, b) : [], mine = shDesigns(b).filter(d => shBare(d).length && !d.ext), fireKnown = b.people.some(p => skillOf(p, 'fire') >= .1) || (b.techs || []).some(t => t.who && tqAccepted(t) && /fire/i.test(tqTitle(b, t)));
   if (b.fed < .75) out.push(['hungry', 'meat', 'People are hungry', 'More hands on foraging would help.', 'People', () => openWin('wPeople', true)]);
   if (day < 1.5) out.push(['start', 'view', 'Take your time and look around', 'Your people already gather food, branches and stones by themselves. Tap one of them to follow what they do.', 'See the people', () => openWin('wPeople', true)]);
   { const G = (R.guests || []).find(G => G.st === 'wait'), q = G && guestText(R, b, G); if (G) out.unshift(['guest' + G.id, 'two', q[0], 'They wait for an answer. If nobody says anything, they go again, or do as they please.', 'Neighbours', () => openTribe(tribeById(R, G.o))]); }
