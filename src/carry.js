@@ -36,7 +36,7 @@ function cDecideCarry(R, b, T, v) {
   cEnd(R, b, T, v); return { ok: true };
 }
 // hand out poles until everything fits or the poles, the cord or the strong people run out. W: from carriers()
-function carryGear(b, W, total) {
+function carryGear(b, W, total, more = 0) { // more: poles that come free when the huts are taken down
   const use = { pole: 0, cord: 0, own: {} }, tie = hasCord(b); let cap = W.reduce((a, c) => a + c.cap, 0);
   const free = () => W.filter(c => c.s >= .7 && !c.gear).sort((x, y) => x.cap - y.cap || x.p.id - y.p.id); // those with the least in their hands first
   // frames made on the bench need no council and no loose poles: somebody drags one as soon as there is too much for their arms
@@ -44,7 +44,7 @@ function carryGear(b, W, total) {
   for (const k of mats) for (let n = Math.floor(b.items[k]); n > 0 && cap < total; n--) { const c = free()[0], now = c ? LOAD.travois * c.s * clamp(.5 + .01 * haulOf(b, k), .5, 1) : 0; if (!c || now <= c.cap) break;
     use.own[k] = (use.own[k] || 0) + 1; cap += now - c.cap; c.gear = c.way = 'travois'; c.lay = (b.designs[k].piece || {}).lay; c.cap = now; }
   if (!tie || (b.pack || {}).pole < 0) return use;
-  let poles = Math.floor(b.items.pole || 0), cords = Math.floor(b.items[tie] || 0); use.key = tie;
+  let poles = Math.floor((b.items.pole || 0) + more), cords = Math.floor(b.items[tie] || 0); use.key = tie;
   const take = w => { const G = CARRY_GEAR[w], F = free(); if (!carryKnows(b, w) || poles < G.poles || cords < 1 || F.length < G.hands) return false;
     const T = F.slice(0, G.hands), was = T.reduce((a, c) => a + c.cap, 0), s = Math.min(...T.map(c => c.s)), now = LOAD[w] * s * G.hands; if (now <= was) return false;
     poles -= G.poles; cords--; use.pole += G.poles; use.cord++; cap += now - was; for (const c of T) { c.gear = c.way = w; c.cap = LOAD[w] * s; } if (T[1]) { T[0].mate = T[1].p.id; T[1].mate = T[0].p.id; } return true; };
