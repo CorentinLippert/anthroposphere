@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = 'cc472f8fdc6b';
+const BUILD = '002f9f77bde5';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -33784,6 +33784,19 @@ function sgInit() {
   let go = null; try { go = sessionStorage.getItem('anthro.open'); sessionStorage.removeItem('anthro.open'); } catch (e) { } if (go) $('inStart').hidden = true;
   sgAll().then(L => { SG.list = L; sgStart(L); if (go) { sgLoad(go).then(ok => { if (!ok) $('inStart').hidden = false; }); } }).catch(e => console.error(e)); }
 if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgLoad, sgPack, sgFill, sgShape, game: () => GAME }); // for tests
+// PREVIEW ONLY, never merge: buttons to set the forest beside the camp alight and to let years pass over it
+{ const bar = document.createElement('div'); bar.style.cssText = 'position:fixed;left:10px;bottom:170px;z-index:50;display:none;flex-direction:column;gap:6px;max-width:190px'; document.body.appendChild(bar); let busy = false, spot = -1;
+  const note = document.createElement('div'); note.style.cssText = 'font-size:12px;background:#101a17e6;color:#e9f0e6;padding:6px 8px;border-radius:6px'; note.setAttribute('translate', 'no'); note.textContent = 'Aperçu : essayez le feu'; bar.appendChild(note);
+  const btn = (t, f) => { const b = document.createElement('button'); b.setAttribute('translate', 'no'); b.textContent = t; b.style.cssText = 'padding:9px 10px;text-align:left'; b.onclick = () => { if (!busy) f(); }; bar.appendChild(b); };
+  const find = () => { let st = -1, bs = -1; for (let i = 0; i < R.N; i++) { const d = dist(R, i, R.band.camp); if (R.type[i] !== 0 || d < 7 || d > 22 || Math.min(i % R.S, R.S - 1 - i % R.S, (i / R.S) | 0, R.S - 1 - ((i / R.S) | 0)) < 12) continue; let v = 0; for (const j of nbrs8(R, i)) for (const k of nbrs8(R, j)) v += R.type[k] === 0 ? Math.min(25, R.bioC[k]) : 0; v -= d * 12; if (v > bs) { bs = v; st = i; } } return st; };
+  // only the land lives on meanwhile: the people wait, so nobody starves while the years are skipped
+  const run = (n, each, say, end) => { busy = true; const go = () => { const b = R.band; R.band = null; try { for (let k = 0; k < 15 && n > 0; k++, n--) { each(); stepDay(R, planet); } } finally { R.band = b; } note.textContent = say(n); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; if (n > 0) setTimeout(go, 16); else { busy = false; end && end(); } }; go(); };
+  const summer = f => { setSpeed(0); const n = (150 - R.day % 360 + 360) % 360; if (!n) return f(); run(n, () => { R.shower = Math.max(.6, showerAt(R, R.day)); }, () => 'On attend l’été…', f); };
+  const light = wet => summer(() => { const s0 = find(); if (s0 < 0) return; spot = s0; setSpeed(0); centerOn(spot); ui.noFog = true; let left = 45; busy = true; if (!wet) { R.tinder = 1; R.rain30 = 0; } else { R.tinder = .1; R.rain30 = 6; } wfLight(R, spot, '');
+    const go = () => { const b = R.band; R.band = null; R.shower = wet ? 2 : 0; if (!wet) { R.tinder = 1; R.rain30 = 0; } try { stepDay(R, planet); } finally { R.band = b; } ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; note.textContent = wet ? 'Saison des pluies : le feu s’éteint vite' : 'Saison sèche : le feu court'; if (--left > 0 && R.fires.length) setTimeout(go, 260); else { R.fires = []; R.burn.fill(0); run((150 - R.day % 18 + 180) % 18 || 18, () => { R.shower = showerAt(R, R.day); }, () => 'Le feu est passé'); } }; go(); });
+  const years = y => { setSpeed(0); const to = (Math.floor(R.day / 360) + y) * 360 + 150; if (spot >= 0) centerOn(spot); run(to - R.day, () => { R.shower = Math.max(.6, showerAt(R, R.day)); }, n => n > 0 ? `Encore ${Math.ceil(n / 360)} an(s)…` : 'Été, les années ont passé'); };
+  btn('🔥 Feu en saison sèche', () => light(false)); btn('🌧 Feu en saison des pluies', () => light(true)); btn('+ 1 an', () => years(1)); btn('+ 5 ans', () => years(5));
+  setInterval(() => { bar.style.display = R && R.band && $('intro').hidden && !$('planet').classList.contains('on') ? 'flex' : 'none'; }, 500); }
 
 $('mileOk').onclick = closeMile; $('pjClose').onclick = closeProj; $('tqClose').onclick = closeTech; mfInit(); vsInit(); pfInit(); sgInit(); shTopInput(); $('skipMeet').onclick = () => { if (!R || !R.band) return; ui.skip = true; if (!ui.speed) setSpeed(1); toast('Time runs on to the next council, ' + meetWhen(R, R.band) + '.'); }; $('tqShel').onclick = () => { closeTech(); openShelter(); };
 
