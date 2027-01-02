@@ -39,12 +39,12 @@ function tdExpect(b, s) { const n = {}, add = (k, v) => { n[k] = (n[k] || 0) + v
 function tdGive(R, b, s, k, n, all) { const c = itemC(b, k); n = RAW[k] || b.designs[k] ? Math.floor(n) : 0; if (c > 0) n = Math.min(n, Math.floor(s.C / c + 1e-6)); if (n > 0) { const C = Math.min(s.C, n * c); s.C -= C; b.C -= C; addItem(b, k, n); if (s.strip) s.strip.back[k] = (s.strip.back[k] || 0) + n; } tdRot(R, b, s, Math.max(0, all - n) * c); }
 function tdRot(R, b, s, C) { C = Math.min(C, s.C); if (!(C > 0)) return; s.C -= C; b.C -= C; R.litC[s.tile] += C; }
 const tdWhyNot = (R, b, s) => !shNear(R, s, b.camp) || b.trek ? 'That shelter stands at another camp.' : s.burn ? 'It is burning!' : s.strip ? 'They are already taking it down.' : '';
-function shTakeDown(R, b, s) {
+function shTakeDown(R, b, s, quiet) { // quiet: they pack the camp (hutmove.js)
   const why = tdWhyNot(R, b, s); if (why) return why; const nm = sbName(s), fresh = s.isNew; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b);
   const extra = tdBrought(s); s.strip = { day: R.day, was: fresh ? null : JSON.parse(JSON.stringify({ parts: s.parts, cov: s.cov, fits: s.fits })), back: {} }; for (const [k, n] of extra) tdGive(R, b, s, k, n, n);
   b.shDesigns = shDesigns(b).filter(d => d.ext !== s.uid); s.isNew = s.ext = false; s.plan = s.bring = null; s.todo = tdSteps(s, b.caps); s.tot = s.todo.length; s.v = (s.v || 0) + 1;
-  if (!s.todo.length) { tdGone(R, b, s); msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
-  sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
+  if (!s.todo.length) { tdGone(R, b, s); if (!quiet) msg(R, `Your people gave up building ${nm}.`, 'info'); return ''; }
+  sbRefresh(b, s); homesStep(R, b); sbTake(R, b, s); /* what else is being built waits, and may use what comes free */ if (!quiet) msg(R, `Your people start taking down ${nm}, the covers first.`, 'info'); return ''; }
 // they put back what they took off
 function tdUndo(R, b, s) { const T = s.strip; if (!T || !T.was) return 'It was never finished.'; if (s.burn) return 'It is burning!'; if (b.shBuild && b.shBuild.uid === s.uid) sbStop(R, b); delete s.strip;
   const D = T.was, gone = D.fits.filter(x => fitOf(x.f) && !s.fits.some(y => y.f === x.f && y.x === x.x && y.y === x.y)).map(x => { x = Object.assign({}, x); delete x.kiln; return x; }); s.todo = sbSteps(s, { parts: D.parts, cov: D.cov, fits: s.fits.concat(gone) }, b.caps, null); s.tot = s.todo.length; s.v = (s.v || 0) + 1; sbRefresh(b, s); homesStep(R, b); if (s.todo.length) sbQueue(R, b, s); return ''; }
@@ -54,6 +54,6 @@ function tdDone(R, b, s, t) {
   else if (t.t === 'unfit') { const x = s.fits.find(x => x.f === t.x.f && x.x === t.x.x && x.y === t.x.y); for (const [k, n] of Object.entries(tdStones(t.x))) tdGive(R, b, s, k, n, n); if (x) { s.fits = s.fits.filter(q => q !== x); if (x.kiln) b.kilns = b.kilns.filter(k => k.id !== x.kiln); } }
   s.v = (s.v || 0) + 1; sbRefresh(b, s); }
 function tdGone(R, b, s) { tdRot(R, b, s, s.C); b.shelters = b.shelters.filter(x => x !== s); homesStep(R, b); }
-function tdFinish(R, b, s) { const T = s.strip, L = Object.entries(T.back).map(([k, n]) => `${Math.round(n)} × ${itemName0(b, k).toLowerCase()}`).join(', '); sbStop(R, b); tdGone(R, b, s);
+function tdFinish(R, b, s) { const T = s.strip, L = Object.entries(T.back).map(([k, n]) => `${Math.round(n)} × ${itemName0(b, k).toLowerCase()}`).join(', '); sbStop(R, b); tdGone(R, b, s); if (b.hutPack && b.hutPack.uids.includes(s.uid)) return;
   msg(R, `${sbCapit(sbName(s))} is taken down.${L ? ` Back on the heaps: ${L}.` : ''}`, 'good'); }
 if (typeof module !== 'undefined') module.exports = { homesStep, shTakeDown, tdUndo };

@@ -23,7 +23,9 @@ function sgApply(R, b, t, out, who) {
   for (const r of out.log) if (r.rub) say(sgFind(R, b, r.rub, 'rub', who));
   const sick = sgHurt(b)[0], treat = () => { if (!sick || sick.tended === tqDay(R)) return; sick.tended = tqDay(R); sick.health = Math.min(1, sick.health + SIGN.heal); xp(p, 'heal', 3); };
   for (const k of out.signs) {
-    if (k === 'brew') { if (!sick) { said.push('The water turned brown and bitter. Nobody is ill, so nobody drinks it.'); continue; } const n = nameOf(R, sick); treat(); sgFind(R, b, 'willow', 'taste', who); const s = sgLearn(R, b, p, 'tea'); say(s); if (!s) said.push(`${n} drank the bitter water and feels a little better.`); continue; }
+    if (k === 'brew') { if (sick && sick.tended !== tqDay(R)) { sick.tended = tqDay(R); sick.health = Math.min(1, sick.health + SIGN.heal); xp(p, 'heal', 3); } sgFind(R, b, 'willow', 'taste', who);
+      const first = !knows(b, 'tea'), s = sgLearn(R, b, p, 'tea'); if (s) say(s);
+      if (sick) { if (!first) said.push(`${nameOf(R, sick)} drank the bitter water and feels a little better.`); } else if (!first) said.push('The water turned brown and bitter. Nobody is ill, so nobody drinks it.'); continue; }
     if (k === 'drum') { say(sgLearn(R, b, p, 'rhythm')); continue; }
     if (k === 'bandage' || k === 'poultice') treat();
     const own = (k === 'shapePot' || k === 'weave') && out.log.some(r => r.born.some(q => q.p.vs)), s = sgLearn(R, b, p, k); say(s && own ? k === 'weave' ? `${who} wove the strands round and round into a shape of their own.` : `${who} built wet clay up, round and round, into a shape of their own.` : s); }
@@ -39,8 +41,8 @@ const SIGN_WAYS = {
     pitch: 'When I press my hand on a cut, it stops bleeding.', gap: 'But I cannot sit there all night. Something else should do the pressing, and stay where it is when they move.', how: 'I want to close that arm like I close a bag. Something soft and wide has to go all round it, and hold.' },
   poultice: { name: 'Close a cut like a tree does', by: ['heal', 'gather'], hurt: 1, fan: 'The trees do know how to heal.', ready: b => sgSeen(b, 'resin'), doubt: ['We are not trees.'],
     pitch: 'When a pine is cut, it closes the cut by itself, and nothing rots under it. Our skin just stays open.', gap: 'I want to close this wound the way the pine does, but I have not found out how.', how: 'The pine closes its own cuts with something sticky. I want to give the hurt arm the same.' },
-  tea: { name: 'The bark that stills pain', by: ['heal', 'nature'], hurt: 1, fan: 'If it takes the pain away, let it be bitter.', ready: b => !!(b.finds.willow && b.finds.willow.n >= 1), doubt: ['Bitter things are poison.'],
-    pitch: 'I chewed this bark from the riverside, and my tooth went quiet.', gap: 'But the sick are too weak to chew, and the children spit it out. There must be an easier way to get what is in it.', how: 'I want to drink the willow bark, not chew it. What is in it has to come out first, and that will take time.' },
+  tea: { name: 'The willow bark that stills pain', by: ['heal', 'nature'], hurt: 1, fan: 'If it takes the pain away, let it be bitter.', ready: b => !!(b.finds.willow && b.finds.willow.n >= 1), doubt: ['Bitter things are poison.'],
+    pitch: 'I chewed the bark of the willows by the river, and my tooth went quiet.', gap: 'But the sick are too weak to chew, and the children spit it out. There must be an easier way to get what is in it.', how: 'I want to drink the willow bark, not chew it. What is in it has to come out first, and that will take time.' },
   rhythm: { name: 'The sound of two sticks', by: ['story', 'music'], fan: 'My feet moved before I knew it.', ready: (b, R) => b.fire.lit && b.fed > .85 && R.day > 12 * TICKS_PER_DAY, doubt: ['It will bring the wolves.'],
     pitch: 'Last night one stick fell on another, and everyone looked up. There is something in that sound.', gap: 'But it was over at once. A single knock is only a noise. I want it to become something that we can all feel.', how: 'One stick on another gives one knock, and that is nothing. I want it to come back, again and again, like steps when we walk.' },
   bore: { name: 'A bone that sings', by: ['music', 'craft'], fan: 'It sounded like a bird that knows us.', ready: b => knows(b, 'rhythm') && sgSeen(b, 'bone') && sgSeen(b, 'flint'), doubt: ['It wails like a ghost.'],

@@ -502,7 +502,7 @@ function aspectsOf(b, k) { // what the band notices by looking, weighing, bendin
   if (p.point) o.push('It ends in a point.');
   if ((p.len || 0) >= 1.3) o.push('It is long, longer than an arm.');
   if ((p.flex || 0) >= .5) o.push('It bends and springs back.'); else if ((p.flex || 0) >= .25) o.push('It bends a little before it would break.');
-  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
+  if ((p.cord || 0) >= .5 || p.isCord) o.push('It pulls into long, strong strands.'); else if (p.strips) o.push('It has long threads that are hard to tear, but they cling to the stem.'); else if ((p.cord || 0) > 0) o.push('It has fibres, but they tear easily.');
   if ((p.cover || 0) >= .5) o.push('It is wide enough to wrap around a body.');
   if ((p.contain || 0) >= .4) o.push('It is hollow: things could sit inside it.');
   if ((p.tinder || 0) >= .5) o.push('It is very dry and would catch a spark.');
