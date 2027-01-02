@@ -9,7 +9,7 @@
 const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
-const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_roSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_face', '_exits', '_falls', '_bt', '_btk', 'img']);
+const SG_DROP = new Set(['_fw', '_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_roSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_face', '_exits', '_falls', '_bt', '_btk', 'img']);
 // a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
 function sgCopy(o, seen = new Map()) {
   if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;

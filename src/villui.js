@@ -233,7 +233,7 @@ function renderVill(force) {
 function updVill(b, p) {
   const el = $('vDo'); if (!el) return; el.textContent = doingText(b, p); $('vCarry').textContent = 'In ' + pronoun(p, 'their') + ' hands: ' + carryText(b, p);
   const mood = p.mood == null ? clamp(((b.needs || {}).m || 1) / 1.25, 0, 1) : p.mood;
-  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('') + (moodLine(p) ? `<p class="note vmood">${moodLine(p)}</p>` : '');
+  $('vNeeds').innerHTML = [['Food', b.fed], ['Warmth', b.warm], ['Health', p.health], ['Mood', mood]].map(([n, v]) => `<div><span>${n}</span>${bar(v, needCol(v))}</div>`).join('') + (fhWord(p) ? `<p class="note">${fhWord(p)}</p>` : '') + (moodLine(p) ? `<p class="note vmood">${moodLine(p)}</p>` : '');
 }
 // ---- the strip of faces at the bottom of the close-up
 function renderStrip() { } // the People window lists everyone; click a name there
@@ -256,7 +256,7 @@ const THINK_TR = { curious: ['What is that, over there?', 'I have never seen tha
 function thoughtFor(b, p) {
   const nm = q => nameOf(R, q), o = p.v && p.v.nl ? null : p.ord, r = Math.random(), tr = p.traits || [];
   if (p.v && p.v.nl === 'watch') return ['All quiet.', 'What was that sound?', 'Sleep well, all of you.', 'So many stars tonight.'][Math.floor(r * (rainHere(R) > .3 ? 3 : 4))]; 
-  if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
+  if (p.smoke > .6) return 'I cannot breathe…'; if (p.v && p.v.ff && p.v.fl) return 'Run!'; if (p.v && p.v.ff) return (p.age < 12 ? ['It is burning!', 'I am scared!'] : ['Water! Bring water!', 'Get everybody out!', 'Save what you can!', 'Beat it down!'])[Math.floor(r * (p.age < 12 ? 2 : 4))];
   if (p.thanks && R.day - p.thanks < TICKS_PER_DAY) return 'Thank you!';
   const grief = (p.moodFx || []).find(f => f.why.startsWith('grief:')); if (grief && r < .5) return `I miss ${grief.why.slice(6)}…`;
   if (p.wish && r < .45) return { job: 'I want to ' + wishText(R, b, p).replace(/^wants to |^would like to |^would rather /, '') + '.', learn: 'If only ' + (personById(b, p.wish.master) ? nm(personById(b, p.wish.master)) : 'the master') + ' would teach me…', scout: 'What lies beyond those hills?', rest: 'I need to lie down…' }[p.wish.kind];

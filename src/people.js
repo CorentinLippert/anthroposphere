@@ -33,28 +33,31 @@ function workSpot(b, p) {
 const SIT_T = .7; // seconds to sit down or get up
 const WALK = .32, HURRY = [0, 1, 3, 8], STRIDE = 22; // tiles a second at 1x; how much faster at each speed; leg swing per tile, so feet do not slide
 function stepPeople(dt) {
-  const b = R.band; if (!b || b.gone) return; actTick(dt); assignRoles(b); fbWatch(b); if (ui.speed > 0) stepShots(dt * (HURRY[ui.speed] || 0));
+  const b = R.band; if (!b || b.gone) return; actTick(dt); assignRoles(b); fbWatch(b); if (ui.speed > 0 && !ui.skip) R.fireEyes = R.day; if (ui.speed > 0) stepShots(dt * (HURRY[ui.speed] || 0));
   const moving = ui.speed > 0, rush = HURRY[ui.speed] || 0;
   if (b._lastCamp !== b.camp) { b._lastCamp = b.camp; for (const p of b.people) if (p.v) { p.v.st = 'back'; p.v.t = 0; } }
   const n = b.people.length;
   b.people.forEach((p, k) => {
     if (!p.v) p.v = { x: p.x || b.camp % R.S + .5, y: p.y || ((b.camp / R.S) | 0) + .5, st: 'rest', t: Math.random() * 3, ph: Math.random() * 6, dir: 1 };
-    const v = p.v, seat = seatOf(p, k, n), sick = p.health < .4 ? .55 : 1;
+    const v = p.v, seat = seatOf(p, k, n), sick = (p.health < .4 ? .55 : 1) * (p.smoke > .6 ? .75 : 1);
     const walk = WALK * rush * (.9 + hash2(p.id, 28, 1) * .2); // everybody has a pace of their own
     v.t -= dt * rush; bkTake(b, p);
     if (moving) v.mv = v.up = false; // mv: really walking this moment; up: getting to their feet first
+    if (moving && !ui.skip) fhFeel(b, p, v, dt * SPEEDS[ui.speed]); let inFire = false; // scorchui.js
     const goRaw = (gx, gy, sp) => { if (Math.hypot(gx - v.x, gy - v.y) < .05) return true; if (!(sp > 0)) return false; if (v.sitA > 0) { v.sitA -= dt * rush / SIT_T; v.up = true; return false; }
-      const [cx, cy] = b.trek || inWay(b, v.x, v.y) && inWay(b, gx, gy) ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), [tx, ty] = b.trek ? [gx, gy] : goRound(b, v, cx, cy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
-    if (b.trek) { if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
+      const [cx, cy] = b.trek || inWay(b, v.x, v.y) && inWay(b, gx, gy) ? [gx, gy] : caveRound(b, v.x, v.y, gx, gy), [tx, ty] = b.trek ? [gx, gy] : goRound(b, v, cx, cy), dx = tx - v.x, dy = ty - v.y, d = Math.hypot(dx, dy) || 1e-6; v.mv = true; const m = Math.min(d, sp * dt * sick); if (!inFire && R.fires.length) { const n = fhTile(v.x + dx / d * m, v.y + dy / d * m); if (R.burn[n] && n !== fhTile(v.x, v.y)) { v.mv = false; return false; } } v.x += dx / d * m; v.y += dy / d * m; v.ph += m * STRIDE; const sx = dx - dy; if (Math.abs(sx) > .01) v.dir = sx > 0 ? 1 : -1; return false; };
+    const run = (x, y, sp) => { inFire = true; const r = goRaw(x, y, sp); inFire = false; return r; };
+    if (b.trek) { if (moving && fhMove(b, p, v, null, run, walk, moving)) return; if (v.ff) { v.ff = 0; v.opose = null; } if (moving) trekWalk(b, p, k, dt, goRaw); return; } // the whole band is on the move
     const S = R.S, tIdx = (x, y) => clamp(Math.floor(y), 0, S - 1) * S + clamp(Math.floor(x), 0, S - 1);
     const goTo = (tx, ty, sp) => { // walk around water: along a route over land, fords and crossings
-      const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y); if (ti === cur || typeof routeTiles !== 'function' || inWay(b, v.x, v.y) && inWay(b, tx, ty)) return goRaw(tx, ty, sp); // inside the camp the finer way of goRound serves, square by square they would turn back at every border
+      const ti = tIdx(tx, ty), cur = tIdx(v.x, v.y), fw = fhWay(v, cur, ti); if (fw === -1) return false; if (fw != null) { goRaw(fw % S + .5, ((fw / S) | 0) + .5, sp); return false; } if (ti === cur || typeof routeTiles !== 'function' || inWay(b, v.x, v.y) && inWay(b, tx, ty)) return goRaw(tx, ty, sp); // inside the camp the finer way of goRound serves, square by square they would turn back at every border
       if (v._rt !== ti) { v._rt = ti; v._path = routeTiles(R, cur, ti); v._pk = 0; }
       const P = v._path; if (!P || !P.length) return goRaw(tx, ty, sp);
       const k = P.indexOf(cur); if (k >= v._pk) v._pk = k + 1;
       if (v._pk >= P.length) return goRaw(tx, ty, sp);
       let m = v._pk; if (inWay(b, v.x, v.y)) while (m + 1 < P.length && inWay(b, P[m + 1] % S + .5, ((P[m + 1] / S) | 0) + .5)) m++; // out of the camp in one go
       const n = P[m]; goRaw(n % S + .5, ((n / S) | 0) + .5, sp); return false; };
+    if (fhMove(b, p, v, goTo, run, walk, moving)) { nlUp(b, v); return; } // too close to the flames (scorchui.js)
     if (fbPeople(b, p, v, goTo, walk, moving)) { nlUp(b, v); return; } // something burns (burnui.js)
     if (v.mt) nlUp(b, v); if (v.mt && meetPerson(b, p, v, goTo, goRaw, walk, moving, dt * rush)) return; // face to face with wolves (wolvesui.js)
     if (nightStep(b, p, v, k, seat, goTo, walk, moving, dt * rush)) return; // the evening and the night (nightui.js)
@@ -170,7 +173,7 @@ function drawPerson(g, p, t) {
   if (v.nl === 'watch' && pose !== 'walk' || v.torch && v.nl) { const X1 = fr === 'look' ? bx2 : fx2, Y1 = fr === 'look' ? by2 : fy2; // a burning branch, or a spear or staff to lean on
     if (v.torch) { const x = X1 + s * .3 * d, y = Y1 - s * .95; limb(X1 - s * .08 * d, Y1 + s * .3, x, y, Math.max(1.4, s * .11), '#6b4a2c'); v.tip = [x, y]; g.fillStyle = '#2a1a10'; g.beginPath(); g.arc(x, y, Math.max(1.4, s * .13), 0, 7); g.fill(); if (z > 14) flame(g, x, y + z * .02, z * .16, t + p.id, {}); }
     else { limb(X1, py + s * .05, X1 + s * .06 * d, Math.min(Y1 - s * .8, py - s * 3.3), tw, '#8a5c33'); if (src.throw || src.pierce) { g.fillStyle = '#a9a59a'; g.beginPath(); g.arc(X1 + s * .06 * d, Math.min(Y1 - s * .8, py - s * 3.3), tw, 0, 7); g.fill(); } } }
-  if (tilt) g.restore(); if (!p.str && ui.speed > 0) workBits(g, p, C, pose, px, py, fx2, fy2, s, d, z);
+  if (tilt) g.restore(); if (!p.str) fhMarks(g, p, px, py, hx, hy, s, z, t); if (!p.str && ui.speed > 0) workBits(g, p, C, pose, px, py, fx2, fy2, s, d, z);
 }
 function hexRGB(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
 

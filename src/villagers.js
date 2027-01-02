@@ -247,9 +247,9 @@ function walkDist(R, i) { const m = reachMap(R); if (!m) return 0; let d = m[i];
 // lim: how far people will walk for daily work (in steps); without it, anywhere they can get to at all
 function reachable(R, i, lim) { return walkDist(R, i) <= (lim == null ? 65000 : lim); }
 // a walking route over passable tiles (breadth first, 8 neighbours without cutting corners), as tile centres
-function routeTiles(R, from, to) {
+function routeTiles(R, from, to, noFire) { // noFire: a map of tiles to keep out of (fhHot in scorch.js)
   if (from === to) return [to]; const S = R.S, prev = new Int32Array(R.N).fill(-1), q = [from]; prev[from] = from; let h = 0;
-  const ok = j => passable(R, j) || j === to;
+  const ok = j => (passable(R, j) || j === to) && !(noFire && noFire[j]);
   while (h < q.length) { const i = q[h++]; if (i === to) break; const x = i % S, y = (i / S) | 0;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [1, -1], [-1, 1], [-1, -1]]) { const nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= S || ny >= S) continue; const j = ny * S + nx; if (prev[j] >= 0 || !ok(j) || !stepOk(R, i, j)) continue;
       if (dx && dy && (!ok(y * S + nx) || !ok(ny * S + x))) continue; prev[j] = i; q.push(j); } }

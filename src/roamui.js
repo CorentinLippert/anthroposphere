@@ -38,9 +38,10 @@ function drawRoam(g, z, t) {
 }
 // the walkers in a long line along the route, the oldest who knows the way in front
 function trekWalk(b, p, k, dt, goRaw) {
-  const T = b.trek; trekLoads(b); if (T.rank) k = T.rank[p.id] == null ? k : T.rank[p.id]; const S = R.S, f = clamp(T.k + (ui.acc % 1) * T.v - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i; { const wx = (c % S - a % S) - (((c / S) | 0) - ((a / S) | 0)), wy = ((c % S - a % S) + (((c / S) | 0) - ((a / S) | 0))) * .5, l = Math.hypot(wx, wy); if (l) { p.v.wx = wx / l; p.v.wy = wy / l; } }
+  const T = b.trek; trekLoads(b); if (T.rank) k = T.rank[p.id] == null ? k : T.rank[p.id]; const S = R.S, f = clamp(T.k + (T.hold ? 0 : (ui.acc % 1) * T.v) - k * .32, 0, T.path.length - 1), i = Math.floor(f), a = T.path[i], c = T.path[Math.min(T.path.length - 1, i + 1)], u = f - i; { const wx = (c % S - a % S) - (((c / S) | 0) - ((a / S) | 0)), wy = ((c % S - a % S) + (((c / S) | 0) - ((a / S) | 0))) * .5, l = Math.hypot(wx, wy); if (l) { p.v.wx = wx / l; p.v.wy = wy / l; } }
   const tx = (a % S) * (1 - u) + (c % S) * u + .5 + (hash2(p.id, 71, 1) - .5) * .2, ty = ((a / S) | 0) * (1 - u) + ((c / S) | 0) * u + .5 + (hash2(p.id, 72, 1) - .5) * .2;
-  p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; goRaw(tx, ty, Math.max(.4, Math.hypot(tx - p.v.x, ty - p.v.y) * 2.5));
+  p.v.st = 'go'; p.v.carry = strengthOf(p) > 0 ? trekLoad(b, p) : null; p.v.tx = tx; p.v.ty = ty; const v = p.v, d = Math.hypot(tx - v.x, ty - v.y), w = fhWay(v, fhTile(v.x, v.y), fhTile(tx, ty)); if (d < .4) v.late = 0; const sp = Math.max(.4, v.late ? Math.min(d * 2.5, 1.1 * HURRY[ui.speed]) : d * 2.5); // who had to run from a fire catches up on foot
+  if (w === -1) return; if (w != null) goRaw(w % S + .5, ((w / S) | 0) + .5, sp); else goRaw(tx, ty, sp);
 }
 // what each walker has on their back: worked out once, when they set off
 function trekLoads(b) { const T = b.trek; if (T.loads) return T.loads; T.loads = {}; T.rank = {}; let n = 0; const W = packPlan(R, b).W, put = p => { if (p && T.rank[p.id] == null) { T.rank[p.id] = n; const c = W.find(q => q.p === p); n += c && c.way === 'travois' && T.loads[p.id] ? 3.4 : 1; } }; // a dragged frame needs room behind it
