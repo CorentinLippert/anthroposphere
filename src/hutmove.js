@@ -6,7 +6,7 @@
 // b.hutPack: they are taking them down { to, beyond, uids, kit, tot, day, go }; b.hutKit: the huts they carry, as they stood
 const HUT = { least: .5, crew: 8 }; // least: how much of a hut must fit in their arms; crew: how many help at most to take them down
 const hutPlan = s => s.isNew ? s.want : s; // how it is, or how it will be once finished
-const hutCan = s => s.here && !!hutPlan(s) && !s.strip && !s.burn;
+const hutCan = s => s.here && !!hutPlan(s) && !s.strip && !s.burn && !pcOn(hutPlan(s)); // a house in the water, in a tree or in the rock belongs to its place and stays
 const hutsHere = b => b.trek ? [] : (b.shelters || []).filter(hutCan);
 const hutsTicked = b => hutsHere(b).filter(s => (b.hutGo || {})[s.uid]);
 function hutNeed(b, d) { const n = sbNeed(sbSteps({}, d, b.caps, null)); return n; }

@@ -57,12 +57,14 @@ function campWater(i) {
   return best;
 }
 const campRing = b => ((b.tiles[b.camp] || {}).pebble || 0) >= 6; // six stones make a ring round the fire
+// nothing of the camp lies on a cliff beside it, or on top of it
+const campLevel = (b, x, y) => !WALL.k || !wallSpot(x, y) && Math.abs(groundH(x, y) - groundH(b.camp % R.S + .55, ((b.camp / R.S) | 0) + .45)) < .3;
 // the camp itself, drawn every frame (the fire flickers, the woodpile shrinks): everything sorted back to front
 function drawCamp(g, cx, cy, z, t) {
   const b = R.band, site = b.tiles[b.camp] || {}, life = campLife(b), n = b.people.length, it = b.items, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const P = (u, v) => footAt(x + u, y + v), FU = .55, FV = .45;
   const add = (u, v, f, w = .3, h = .5) => { const [px, py] = P(u, v); stand(g, x + u + y + v, f, px, py, z * w, z * h); }, flat = (u, v, f) => stand(g, FLAT + x + u + y + v, f, ...P(u, v), 0, 0); // flat: people step on it, never behind it
-  const dry1 = (u, v) => !wetSpot(x + u, y + v); // ground.js: the water as it is drawn
+  const dry1 = (u, v) => !wetSpot(x + u, y + v) && campLevel(b, x + u, y + v); // ground.js: the water as it is drawn
   const land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3); // shores are drawn rounded: keep clear of them
   const spot = (...c) => c.find(([u, v]) => land(u, v)); // the first of these places that is dry ground
   // hearth: ash bed, charred wood, a stone ring if there are stones, the flame
@@ -102,14 +104,14 @@ function drawCamp(g, cx, cy, z, t) {
   });
 }
 // where the drying rack stands, clear of the seats and the heaps; null when there is nothing to hang on it
-function campRack(b) { const it = b.items; if (!((b.food.meat || 0) + (b.food.fish || 0) > .02 || (it.hide || 0) > 0) || campLife(b) <= .2 || inCave(b)) return null; const x = b.camp % R.S, y = (b.camp / R.S) | 0; return [[.98, -.08, .92, .07, 1.04, -.23], [-.12, .42, -.18, .27, -.06, .57], [.42, 1.02, .27, .96, .57, 1.08]].find(([u, v]) => !wetSpot(x + u, y + v, .15) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .2)) || null; }
+function campRack(b) { const it = b.items; if (!((b.food.meat || 0) + (b.food.fish || 0) > .02 || (it.hide || 0) > 0) || campLife(b) <= .2 || inCave(b)) return null; const x = b.camp % R.S, y = (b.camp / R.S) | 0; return [[.98, -.08, .92, .07, 1.04, -.23], [-.12, .42, -.18, .27, -.06, .57], [.42, 1.02, .27, .96, .57, 1.08]].find(([u, v]) => !wetSpot(x + u, y + v, .15) && campLevel(b, x + u, y + v) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .2)) || null; }
 // shelters the band built, drawn from their own parts (same scale as people: 1.6 m is a person's height)
-function shFrameOf(s) { const k = (s.v || 0) + '|' + s.parts.length; if (s._fk !== k) { s._fk = k; s._F = shFrame({ parts: s.parts, cov: s.cov }, R.band.caps); } return s._F; } // worked out again only when something changed
+function shFrameOf(s) { const k = (s.v || 0) + '|' + s.parts.length; if (s._fk !== k) { s._fk = k; s._F = shFrame({ parts: s.parts, cov: s.cov }, R.band.caps); if (pcOn(s) && pcOn(s) !== 'rock') s._F.fz = pcFloors(s, s._F).z; } return s._F; } // worked out again only when something changed
 function drawShelterAt(g, s, ox, oy, z, ghost) {
   const F = shFrameOf(s), k = z * SB.m, down = s.down || {}, items = [], see = ghost ? 0 : nlSee(s) * .8, hands = (s.todo || []).filter(t => t.st === 1); // a person (about 2.75 s tall, s = .135 z) is 1.6 m
-  const P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - q[2] * k, q[0] + q[1]], fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
+  const on = pcOn(s), lift = on === 'water' ? PC.water : 0, fz = F.fz || 0, P = q => [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - (q[2] - lift) * k, q[0] + q[1]], Pz = fz ? q => P([q[0], q[1], q[2] + fz]) : P, fallen = s.frame < .5 ? 1 - s.frame * 2 : 0;
   const poly = pts => { g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); };
-  const line = (a, c, w, col) => { const A = P(a), C = P(c); items.push([cvPoleDepth((A[2] + C[2]) / 2 - .01, [0, 1, 2].map(i => (a[i] + c[i]) / 2), sides), () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
+  const line = (a, c, w, col) => { if (lift) { const e = pcAbove(a, c); if (!e) return; [a, c] = e; } const A = P(a), C = P(c); items.push([cvPoleDepth((A[2] + C[2]) / 2 - .01, [0, 1, 2].map(i => (a[i] + c[i]) / 2), sides), () => { g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }]); };
   const char = p => down[p.id] === 2 || (s.burn && s.burn.p[p.id] > .45);
   const part = (p, up) => { // up: 0 lies on the ground .. 1 stands in its place
     const w = Math.max(1, z * (p.k === 'log' || p.m === 'log' ? .022 : .013)), col = char(p) ? '#1b1310' : p.k === 'log' || p.m === 'log' ? '#6b4a2c' : '#8a6238';
@@ -117,7 +119,8 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
     else if (p.k === 'ridge') line([p.a[0], p.a[1], p.a[2] * up], [p.b[0], p.b[1], p.b[2] * up], w, col);
     else if (p.k === 'hoop') for (let q = 0; q < 6; q++) { const A = shHoopPt(p, q / 6), C = shHoopPt(p, (q + 1) / 6); A[2] *= up; C[2] *= up; line(A, C, w, char(p) ? '#1b1310' : '#7d8a4e'); }
     else if (p.k === 'tie' && z >= 40) { const A = P([p.x, p.y, p.z]); items.push([A[2] + .02, () => { g.strokeStyle = '#e6c27a'; g.lineWidth = Math.max(1, z * .016); g.beginPath(); g.ellipse(A[0], A[1], z * .03, z * .016, 0, 0, 7); g.stroke(); }]); } };
-  { const r = sbRadius({ parts: s.plan || s.parts }); g.fillStyle = s.todo && s.todo.length ? 'rgba(120,92,60,.35)' : 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(ox, oy, r * k * 1.35, r * k * .68, 0, 0, 7); g.fill(); }
+  if (on === 'rock') pcRockMap(g, s, ox, oy, k); else if (on !== 'tree') { const r = sbRadius({ parts: s.plan || s.parts }); g.fillStyle = s.todo && s.todo.length ? 'rgba(120,92,60,.35)' : 'rgba(40,30,20,.18)'; g.beginPath(); g.ellipse(ox, oy, r * k * 1.35, r * k * .68, 0, 0, 7); g.fill(); }
+  if (on === 'tree') { if (!ghost && !drawShelterAt.card) pcHost(g, s, ox, oy, z); items.push(...pcTreeItems(g, P, k, s, false, !drawShelterAt.card)); } if (s.bank) { const t = s.walk ? 1 : sbDoneShare(s, (s.todo || []).find(t => t.t === 'walk')); if (t > .05) pcWalk(g, s, ox, oy, k, t); }
   // what is still to come, as thin dashes on the ground and in the air
   if (s.todo && s.todo.length && z >= 26) { g.save(); g.setLineDash([z * .04, z * .05]); g.strokeStyle = 'rgba(255,240,205,.42)'; g.lineWidth = Math.max(1, z * .008); g.beginPath();
     for (const t of s.todo) if (t.st === 0 && t.t === 'part' && t.p.k !== 'tie') { const p = t.p; if (p.k === 'hoop') { for (let q = 0; q <= 8; q++) { const A = P(shHoopPt(p, q / 8)); q ? g.lineTo(A[0], A[1]) : g.moveTo(A[0], A[1]); } continue; } const A = P(p.k === 'ridge' ? p.a : [p.x, p.y, 0]), C = P(p.k === 'ridge' ? p.b : shTip(p)); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); }
@@ -125,14 +128,14 @@ function drawShelterAt(g, s, ox, oy, z, ghost) {
   // the covers, laid piece by piece (covers.js); each side is a kept picture
   const sides = [], mid = F.faces.length ? cvMid(F.faces) : [0, 0, 0];
   const cover = (f, L, c, grow) => { const S = cvSide(f, mid), back = cvDot(S.n, CV_EYE) < 0, d = cvDepth(f, q => q[0] + q[1]), q = Math.round(c * 10) / 10, gr = Math.ceil(grow * 10) / 10, seed = Math.round(Math.abs(f.mid[0] * 131 + f.mid[1] * 57 + f.mid[2] * 17)) + (s.uid || 0) * 13;
-    sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); if (see && !back) g.globalAlpha *= 1 - see; g.translate(ox, oy); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
+    sides.push({ pts: f.pts, back, d, f, L, full: grow >= 1 }); if (gr <= 0) return; items.push([d, () => { g.save(); if (see && !back) g.globalAlpha *= 1 - see; g.translate(ox, oy + lift * k); cvKept(g, [cvSig(f.pts), cvSig([mid]), cvId(L), q, gr, seed].join('/'), cvBox(f.pts, .6), k, (c, t) => cvLay(c, cvIso(t), f, L, { eye: CV_EYE, held: q, grow: gr, seed, mid })); g.restore(); }]); };
   const leaks = []; F.faces.forEach(f => { const L = s.cov[f.key] || []; if (!L.length) return; const c = sbHeld(s, f.key), mend = hands.find(t => t.t === 'patch' && t.key === f.key);
     if (mend) { cover(f, L, 1, sbDoneShare(s, mend)); return; } const off = hands.find(t => t.t === 'strip' && t.key === f.key); if (c > .05) cover(f, L, c, off && L.length < 2 ? 1 - sbDoneShare(s, off) : 1); if (c < .45 && !ghost && !s.burn && !s.strip) leaks.push(f); });
   for (const t of hands) if (t.t === 'cov') { const f = F.faces.find(f => f.key === t.key); if (f && !(s.cov[t.key] || []).length) cover(f, [t.m], 1, sbDoneShare(s, t)); } else if (t.t === 'part') part(t.p, sbDoneShare(s, t));
-  for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); if (see) g.globalAlpha *= 1 - see; g.translate(ox, oy); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
-  for (const p of s.parts) { const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); const dn = up && hands.find(t => t.t === 'pull' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : dn ? 1 - sbDoneShare(s, dn) : up); }
-  if (z >= 30 && !ghost) items.push(...bedItems(g, s, P, z)); // the beds of those who sleep in it (homesui.js)
-  if (z >= 30) if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = P([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, P, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
+  for (const t of cvTops(sides.filter(q => q.full).map(q => q.f), f => sides.find(q => q.f === f).L, { eye: CV_EYE })) items.push([Math.max(...sides.filter(q => t.F.includes(q.f)).map(q => q.d)) + .02, () => { g.save(); if (see) g.globalAlpha *= 1 - see; g.translate(ox, oy + lift * k); cvKept(g, 'top' + cvSig([t.at, ...t.F.flatMap(f => f.pts)]) + cvId(t.F.flatMap(f => s.cov[f.key] || [])), cvBox(t.F.flatMap(f => f.pts.filter(q => q[2] > t.at[2] - .1)), .5), k, (c, z) => t.draw(c, cvIso(z))); g.restore(); }]);
+  for (const p of s.parts) { if (p.k === 'site' || p.k === 'dig') continue; const up = down[p.id] || (fallen && hash2(p.id, s.uid || 0, 33) < fallen) ? 0 : 1, rs = !up && hands.find(t => t.t === 'raise' && t.id === p.id); const dn = up && hands.find(t => t.t === 'pull' && t.id === p.id); part(p, rs ? sbDoneShare(s, rs) : dn ? 1 - sbDoneShare(s, dn) : up); }
+  if (z >= 30 && !ghost) items.push(...(on === 'rock' ? [] : bedItems(g, s, Pz, z))); // the beds of those who sleep in it (homesui.js)
+  if (z >= 30 && on !== 'rock') if ((s.fits || []).length) { const N = new Map(ghost ? [] : keptSpots(R.band).map(p => [p.x, p.n])); for (const x of s.fits) { const A = Pz([x.x, x.y, 0]); items.push([A[2] - .3, () => fitDraw(g, Pz, x, performance.now() / 1000, ghost ? 12 : N.get(x) || 0, z)]); } } // what is inside, seen through the open side
   items.sort((a, c) => a[0] - c[0]); for (const [, f] of items) f();
   if (s.burn && !ghost) fbDraw(g, s, F, P, k, performance.now() / 1000);
   if (z >= 26) for (const f of leaks) { const [x, y] = P(f.mid), q = clamp(z * .05, 3, 8); g.setLineDash([3, 3]); g.strokeStyle = 'rgba(150,205,240,.9)'; g.lineWidth = 1.5; poly(f.pts.map(P)); g.stroke(); g.setLineDash([]); // rain comes in here

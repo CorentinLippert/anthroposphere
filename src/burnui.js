@@ -13,7 +13,7 @@ function fbSmoke(g, x, y, k, t, a, n = 11) { const I = fbPuffs(), a0 = g.globalA
 // everything that burns on a building of the map
 function fbDraw(g, s, F, P, k, t) { const B = s.burn; if (!B) return; let hot = 0, top = 0;
   for (const f of F.faces.slice().sort((a, b) => (a.mid[0] + a.mid[1]) - (b.mid[0] + b.mid[1]))) { const v = B.f[f.key] || 0; if (v > 0 && v < 1 && !B.by[f.key]) { fbFlames(g, P, f, v, k, t, Math.round(Math.abs(f.mid[0] * 7 + f.mid[1] * 3))); hot += f.area * Math.min(1, v * 3); } top = Math.max(top, f.mid[2]); }
-  for (const p of s.parts) { const v = B.p[p.id] || 0; if (!(v > .3 && v < 1) || s.down[p.id]) continue; const E = p.k === 'hoop' ? [shHoopPt(p, .3), shHoopPt(p, .7)] : p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, .2], shTip(p)]; for (const q of [.3, .75]) { const A = P([0, 1, 2].map(j => E[0][j] + (E[1][j] - E[0][j]) * q)); flame(g, A[0], A[1], k * .5, t + p.id + q); } hot += .4; }
+  for (const p of s.parts) { const v = B.p[p.id] || 0; if (!(v > .3 && v < 1) || s.down[p.id] || !shWood(p)) continue; const E = p.k === 'hoop' ? [shHoopPt(p, .3), shHoopPt(p, .7)] : p.k === 'ridge' ? [p.a, p.b] : [[p.x, p.y, .2], shTip(p)]; for (const q of [.3, .75]) { const A = P([0, 1, 2].map(j => E[0][j] + (E[1][j] - E[0][j]) * q)); flame(g, A[0], A[1], k * .5, t + p.id + q); } hot += .4; }
   if (B.in > .4 && B.in < 1) { const A = P([0, 0, .1]); flame(g, A[0], A[1], k * 1.7, t * 1.1); hot += 2; }
   const A = P([0, 0, top]); if (hot) fbSmoke(g, A[0], A[1], k, t, clamp(.4 + hot / 8, 0, 1)); }
 // black ground where a building stood, with what is left of its poles. It fades in the course of a year
