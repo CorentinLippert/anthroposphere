@@ -74,6 +74,7 @@ function wonderStep(R, b) {
       msg(R, `${t.name} answers what ${q.who} kept asking: "${needQuestion(q.need)}"`, 'good');
     }
   }
+  if (typeof histStep === 'function') histStep(R, b); // the great history (history.js)
   if (R.day % TICKS_PER_DAY === 0) epochStep(R, b);
 }
 // an open question makes the band think harder at the gathering
@@ -96,7 +97,7 @@ function epochOf(R, b) {
   const keeps = !!(b.know.food.smoke || b.know.food.dry || b.know.food.seedmeal || knownFind(b, 'salt'));
   const signs = [keeps, !!b.known.fireMade, (b.shelter || 0) >= b.people.length / 2, !!(knows(b, 'paint') || knows(b, 'rhythm') || knows(b, 'ornament') || b.burials), (b.clothed || 0) > .5, (b.winters || 0) > 0, (b.returns || 0) >= 2].filter(Boolean).length;
   const stage = b.settled ? 2 : signs >= 3 ? 1 : 0;
-  const age = knowsFlag(b, 'smelt') ? 'the copper age' : (knowsFlag(b, 'fireClay') || b.fields.length) ? 'the new stone age' : 'the old stone age';
+  const age = b.hist ? ageNow(b) : knowsFlag(b, 'smelt') ? 'the copper age' : (knowsFlag(b, 'fireClay') || b.fields.length) ? 'the new stone age' : 'the old stone age';
   const top = Object.entries(P).sort((x, y) => y[1] - x[1])[0];
   const line = `Your people: ${STAGE_NAME[stage]} of ${age}${top[1] >= 3 ? ', mostly ' + PILLAR_WORD[top[0]] : ''}.`;
   return { stage, age, P, line };
@@ -104,7 +105,6 @@ function epochOf(R, b) {
 function epochStep(R, b) {
   const e = epochOf(R, b), old = b.epoch;
   if (old && e.stage > old.stage) msg(R, `A new way of life: your people now live as ${STAGE_NAME[e.stage]}.`, 'good');
-  if (old && e.age !== old.age) msg(R, `Looking back, the old ones say a new age has begun: ${e.age}.`, 'good');
   b.epoch = e;
 }
 if (typeof module !== 'undefined') module.exports = { feltNeeds, wonderStep, wonderTries, wonderTargets, epochOf, techKnown };

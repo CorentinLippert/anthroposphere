@@ -615,7 +615,7 @@ function itemName(k) {
 function refreshPanels(force) {
   if (!R) return;
   const b = R.band, doy = R.day % 360;
-  $('hDate').title = 'A season lasts five days, a year twenty.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, day ${Math.floor((doy % 90) / TICKS_PER_DAY) + 1} of 5 · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
+  refreshEra(); $('hDate').title = 'A season lasts five days, a year twenty.'; $('hDate').textContent = `Year ${Math.floor(R.day / 360) + 1} · ${SEASONS[Math.floor(doy / 90)]}, day ${Math.floor((doy % 90) / TICKS_PER_DAY) + 1} of 5 · ${(() => { const ph = dayPhase(); return ph < .3 ? 'morning' : ph < .55 ? 'midday' : ph < .7 ? 'evening' : ph < .93 ? 'night' : 'dawn'; })()}`;
   if (b) { const left = b.landLeft == null ? 1 : b.landLeft, el = $('hLife'); el.textContent = b.settled ? 'Settled' : b.trek ? 'Nomads · walking to a new camp' : `Nomads · ${((d) => d === 1 ? '1 day' : d + ' days')(Math.floor((b.daysHere || 0) / TICKS_PER_DAY))} at this camp · ${fmt(left * 100)}% of the food around is left`; el.classList.toggle('warn', !b.settled && left < .5); }
   $('hWeather').textContent = weatherWords(R); $('hWeather').title = `Observer instruments: ${fmt(R.T, 0)} °C · rain ${fmt(R.rainToday, 1)} mm${R.climate.drought ? ' · drought' : ''}`; syncOverlays(); if (typeof refreshResBar === 'function') refreshResBar(); roamBox(); refreshBuild();
   const on = id => { const w = $(id).closest('.win'); const s = $(id).closest('.sub'); return (!w || w.classList.contains('on')) && (!s || s.classList.contains('on')); };

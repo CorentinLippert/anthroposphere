@@ -30,6 +30,10 @@ const MILES = [
     text: b => (b.hearthPlanted && HEARTHS[R.hearth] ? `${SRC_KINDS[b.hearthPlanted].name}. In ${HEARTHS[R.hearth].where}, about ${HEARTHS[R.hearth].years} years ago, people began with the same plant. ` : '') + 'Every animal takes from the ground. Today, for the first time, someone put food back in and walked away hungry, trusting next year. In a few places on Earth, after the ice, this small thing changed everything. Come back when the plants bear, or the birds will eat for you.' },
   { k: 'winter', test: b => (b.winters || 0) > 0, title: 'A whole winter in one place',
     text: () => 'The cold came and the band did not walk. It stayed in its camp and lived on what it had carried in while the days were long. Now it knows that this can be done. A camp to return to every winter is almost a home.' },
+  { k: 'settle', test: b => !!b.settled, title: 'They stopped walking',
+    text: () => 'Nobody decided it on one day. There were fields to tend, and roofs to keep, and when the others used to pack, nobody did. Now the same people wake up on the same ground every morning. They can own more than they can carry, and the land around them will feel it.' },
+  { k: 'herd', test: b => !!(b.know.herd && b.know.herd.herd), title: 'The first herd',
+    text: () => 'The young ones were born among people, and they do not run. For as long as anyone remembers, meat was something you ran after. Now it walks home in the evening. Animals need grass and care, every day, also when people are tired.' },
   { k: 'pottery', test: b => knowsFlag(b, 'fireClay'), title: 'Pottery',
     text: () => 'Clay that went into the kiln soft came out hard and ringing like stone, and water no longer melts it. Fired pots hold water and food, and keep them safe from mice and damp.' },
   { k: 'copper', test: b => knowsFlag(b, 'smelt'), title: 'Metal',
@@ -37,15 +41,16 @@ const MILES = [
 ];
 function caveSeen() { const F = R._fog; if (!F || !R.cave) return null; for (let i = 0; i < R.N; i++) if (R.cave[i] && F.explored[i]) return i; return null; }
 function mileWatch() {
-  if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {};
+  if (!R || !R.band || R.band.gone) return; const b = R.band; b.miles = b.miles || {}; histStep(R, b);
   ui.mileQ = ui.mileQ || [];
   for (const m of MILES) if (!(m.k in b.miles) && m.test(b)) { b.miles[m.k] = R.day; ui.mileQ.push(m.k); }
-  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj', 'built'].some(id => $(id) && $(id).classList.contains('on'));
+  const busy = ['planet', 'tq', 'lab', 'kiln', 'mile', 'proj', 'built', 'hi'].some(id => $(id) && $(id).classList.contains('on'));
   if (!busy && ui.mileQ.length) openMile(ui.mileQ.shift()); else if (!busy) builtWatch();
 }
 function openMile(k) {
   const m = MILES.find(x => x.k === k); if (!m) return;
   ui.mile = { k, t0: performance.now() }; ui.wasSpeedM = ui.speed; setSpeed(0); if (m.at) { const i = m.at(); if (i != null) centerOn(i); }
+  histStep(R, R.band); const ge = ((R.band.hist || {}).e || []).find(e => (HIST_SCENE[e.k] || e.k) === k), gk = ge && greatOf(ge.k).era; $('mileH').hidden = !ge; $('mileE').hidden = !gk; $('mileE').innerHTML = gk ? `<span>A new time begins here.</span> <b>${eraNameHtml(R.band, gk)}</b>` : ''; if (gk) $('mileE').style.setProperty('--c', ERAS[gk].col);
   $('mileT').textContent = m.title; $('mileP').textContent = m.text(R.band);
   $('mile').classList.add('on'); mileAnim();
 }
@@ -56,7 +61,7 @@ function mileAnim() {
   drawScene(g, W, H, t, ui.mile.k);
 }
 // --- the scene: night, a fire in the middle, figures in silhouette lit from the fire
-function drawScene(g, W, H, t, k) {
+function drawScene(g, W, H, t, k, was) { // was: whether a fire burned on that day, for a day long past
   const sky = g.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, '#0b0f22'); sky.addColorStop(.6, '#2a1a2a'); sky.addColorStop(1, '#3a2418');
   g.fillStyle = sky; g.fillRect(0, 0, W, H);
   for (let i = 0; i < 60; i++) { const x = hash2(i, 1, 7) * W, y = hash2(i, 2, 7) * H * .5, a = .4 + .6 * Math.abs(Math.sin(t * .8 + i)); g.fillStyle = `rgba(255,250,230,${a * .7})`; g.fillRect(x, y, 1.4, 1.4); }
@@ -79,11 +84,12 @@ function drawScene(g, W, H, t, k) {
       if (i % 3 === 0) { blobHand(g, x, y); } else { g.beginPath(); g.ellipse(x, y, 16, 8, 0, 0, 7); g.fill(); g.fillRect(x - 12, y + 4, 3, 12); g.fillRect(x + 9, y + 4, 3, 12); g.fillRect(x + 12, y - 14, 3, 10); g.fillRect(x + 14, y - 16, 8, 3); } }
   }
   // with no fire yet the band sits by a cold hearth under the moon
-  let lit = true; try { lit = k === 'fire' || k === 'firemade' || !R || !R.band || !!R.band.fire.lit; } catch (e) { lit = true; }
+  let lit = true; try { lit = k === 'fire' || k === 'firemade' || !R || !R.band || (was != null ? was : !!R.band.fire.lit); } catch (e) { lit = true; }
   if (!lit && !['pottery', 'copper', 'cave'].includes(k)) {
     g.fillStyle = 'rgba(240,236,214,.95)'; g.beginPath(); g.arc(W * .82, H * .16, 18, 0, 7); g.fill();
     const mg = g.createRadialGradient(fx, fy, 5, fx, fy, 300); mg.addColorStop(0, 'rgba(150,170,210,.22)'); mg.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = mg; g.fillRect(0, 0, W, H);
     const cast = SCENES[k] || SCENES.fire, ring = cast.map((pose, i) => { const a = Math.PI * 2 * i / cast.length + .3, c = Math.cos(a); const front = Math.sin(a) > 0; return { pose, i, x: fx + c * 210 + (front && Math.abs(c) < .45 ? (c < 0 ? -1 : 1) * 110 : 0), y: fy + Math.sin(a) * 40, back: !front }; });
+    sceneBack(g, W, gy, k);
     for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t * .3, f.i);
     g.fillStyle = '#4a4640'; for (let i = 0; i < 7; i++) { const a = Math.PI * 2 * i / 7; g.beginPath(); g.ellipse(fx + Math.cos(a) * 26, fy + Math.sin(a) * 8, 8, 5, 0, 0, 7); g.fill(); }
     g.fillStyle = '#2a2622'; g.beginPath(); g.ellipse(fx, fy, 18, 5, 0, 0, 7); g.fill();
@@ -91,6 +97,7 @@ function drawScene(g, W, H, t, k) {
     return;
   }
   // the ground lit by the fire
+  sceneBack(g, W, gy, k);
   const glow = 1 + Math.sin(t * 9) * .05 + Math.sin(t * 13.7) * .04;
   const lg = g.createRadialGradient(fx, fy, 5, fx, fy, 260 * glow); lg.addColorStop(0, 'rgba(255,160,60,.55)'); lg.addColorStop(.4, 'rgba(200,90,30,.18)'); lg.addColorStop(1, 'rgba(0,0,0,0)');
   g.fillStyle = lg; g.fillRect(0, 0, W, H);
@@ -99,9 +106,29 @@ function drawScene(g, W, H, t, k) {
   if (k === 'burial') { g.fillStyle = '#5a3a28'; g.beginPath(); g.ellipse(fx + 120, gy + 8, 46, 12, 0, Math.PI, 0); g.fill(); g.fillStyle = 'rgba(179,64,42,.9)'; for (let i = 0; i < 9; i++) g.fillRect(fx + 84 + i * 8, gy + 2 - Math.sin(i / 8 * Math.PI) * 9, 4, 3); }
   for (const f of ring.filter(f => f.back)) fig(g, f.x, f.y, 34, f.pose, t, f.i);
   if (k === 'pottery' || k === 'copper') kilnGlow(g, fx, fy, t, k); else if (k === 'cave') fireAt(g, fx, gy - 4, t * .8, false); else fireAt(g, fx, fy, t, k === 'feast');
+  if (k === 'dog') sceneWolf(g, W, gy);
   for (const f of ring.filter(f => !f.back)) fig(g, f.x, f.y, 44, f.pose, t, f.i);
 }
+// what stands behind the people, in the last light: huts, a herd, young plants
+function sceneBack(g, W, gy, k) {
+  const el = (x, y, a, b) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); g.fill(); };
+  if (k === 'settle') for (const [x, s] of [[.1, 62], [.24, 78], [.77, 80], [.92, 60]]) { const X = W * x, Y = gy - 18; g.fillStyle = '#3b2a1c'; g.beginPath(); g.moveTo(X - s * .8, Y); g.quadraticCurveTo(X - s * .5, Y - s * .8, X, Y - s * 1.1); g.quadraticCurveTo(X + s * .5, Y - s * .8, X + s * .8, Y); g.fill(); g.strokeStyle = 'rgba(255,170,90,.18)'; g.lineWidth = 1.5; for (let q = -3; q <= 3; q++) { g.beginPath(); g.moveTo(X + q * 2, Y - s * 1.08); g.quadraticCurveTo(X + q * s * .14, Y - s * .6, X + q * s * .24, Y); g.stroke(); } g.fillStyle = 'rgba(255,160,70,.8)'; g.beginPath(); g.moveTo(X - s * .16, Y); g.quadraticCurveTo(X, Y - s * .62, X + s * .16, Y); g.fill(); }
+  if (k === 'herd') for (const [x, s, d] of [[.08, 34, 1], [.19, 26, 1], [.3, 38, -1], [.72, 30, 1], [.83, 40, -1], [.94, 28, -1]]) { const X = W * x, Y = gy - 16; g.fillStyle = '#2c2018'; el(X, Y - s * .75, s * .62, s * .34); el(X + s * .72 * d, Y - s * 1.02, s * .24, s * .15); for (const q of [-.42, -.28, .28, .42]) g.fillRect(X + q * s - 1.5, Y - s * .6, s * .09, s * .6); g.strokeStyle = '#2c2018'; g.lineWidth = s * .2; g.beginPath(); g.moveTo(X + s * .45 * d, Y - s * .8); g.lineTo(X + s * .68 * d, Y - s); g.stroke(); g.lineWidth = s * .06; g.beginPath(); g.moveTo(X + s * .66 * d, Y - s * 1.12); g.quadraticCurveTo(X + s * .5 * d, Y - s * 1.5, X + s * .34 * d, Y - s * 1.28); g.stroke(); g.strokeStyle = 'rgba(255,150,60,.4)'; g.lineWidth = 1.2; g.beginPath(); g.ellipse(X, Y - s * .75, s * .62, s * .34, 0, x < .5 ? -1 : 2.2, x < .5 ? .6 : 4); g.stroke(); }
+}
+// a wolf lying down beside the people, its back lit by the fire
+function sceneWolf(g, W, gy) { const X = W * .4, Y = gy + 46, body = new Path2D(); body.moveTo(X - 44, Y); body.quadraticCurveTo(X - 46, Y - 22, X - 20, Y - 22); body.quadraticCurveTo(X + 6, Y - 24, X + 16, Y - 32); body.lineTo(X + 18, Y - 46); body.lineTo(X + 25, Y - 38); body.lineTo(X + 31, Y - 45); body.lineTo(X + 34, Y - 34); body.lineTo(X + 48, Y - 27); body.lineTo(X + 46, Y - 22); body.quadraticCurveTo(X + 32, Y - 20, X + 28, Y - 12); body.lineTo(X + 40, Y); body.closePath();
+  g.fillStyle = '#1c120c'; g.fill(body); g.strokeStyle = '#1c120c'; g.lineWidth = 8; g.beginPath(); g.moveTo(X - 40, Y - 4); g.quadraticCurveTo(X - 62, Y - 2, X - 66, Y - 10); g.stroke(); g.strokeStyle = 'rgba(255,160,70,.75)'; g.lineWidth = 1.6; g.beginPath(); g.moveTo(X - 20, Y - 22); g.quadraticCurveTo(X + 6, Y - 24, X + 16, Y - 32); g.lineTo(X + 18, Y - 46); g.lineTo(X + 25, Y - 38); g.lineTo(X + 31, Y - 45); g.lineTo(X + 34, Y - 34); g.lineTo(X + 48, Y - 27); g.stroke(); }
 const SCENES = {
+  start: ['walk', 'hold', 'walk', 'story', 'walk', 'child', 'walk', 'walk'],
+  settle: ['sit', 'story', 'eat', 'sit', 'dance', 'child', 'child'],
+  herd: ['sit', 'clap', 'story', 'sit', 'child'],
+  dog: ['sit', 'sit', 'story', 'child', 'eat'],
+  trade: ['hold', 'sit', 'story', 'hold', 'sit', 'hold', 'sit'],
+  marry: ['dance', 'clap', 'dance', 'flute', 'dance', 'clap', 'drum', 'child'],
+  ally: ['story', 'eat', 'hold', 'eat', 'story', 'eat', 'sit'],
+  war: ['hunt', 'hunt', 'mourn', 'hunt', 'hunt'],
+  land: ['walk', 'walk', 'hold', 'walk', 'child', 'walk'],
+  loss: ['mourn', 'mourn', 'sit', 'mourn'],
   proposition: ['story', 'sit', 'hold', 'sit', 'sit', 'story', 'child'],
   sunstone: ['mourn', 'story', 'child'],
   monument: ['dance', 'mourn', 'story', 'dance', 'drum', 'mourn', 'child'],
