@@ -544,7 +544,7 @@ header{position:relative;flex-wrap:nowrap;z-index:20}.hd{font-size:13.5px;color:
   </div>
 </div>
 <script>
-const BUILD = '779fd9d90ca9';
+const BUILD = '8cb655a2a71b';
 const I18N = {"fr":{
 "lime tree": "tilleul",
 "spruce": "épicéa",
@@ -7848,7 +7848,7 @@ const I18N = {"fr":{
 "Drag on the floor of the rock, from corner to corner, to dig a room. Begin at its front.": "Glissez sur le sol de la roche, d'un coin à l'autre, pour creuser une pièce. Commencez par l'avant.",
 "High and dry among the boughs": "En hauteur et au sec dans les branches",
 "In a tree": "Dans un arbre",
-"In the rock": "Dans la roche",
+"In a cliff": "Dans une falaise",
 "In the water": "Dans l'eau",
 "On the ground": "Au sol",
 "It holds. Dig another room, or bring it to the council with the button at the bottom.": "Ça tient. Creusez une autre pièce, ou proposez-la au conseil avec le bouton en bas.",
@@ -7873,8 +7873,8 @@ const I18N = {"fr":{
 "The tree that carries {} has died. One day it will fall, and the house with it.": "L'arbre qui porte {} est mort. Un jour il tombera, et la maison avec lui.",
 "The water falls too fast here.": "L'eau tombe trop vite ici.",
 "The water is {} m deep here. Tap to drive a post into the bed, or begin with a sketch.": "L'eau a {} m de profondeur ici. Touchez pour planter un poteau dans le fond, ou commencez par une esquisse.",
-"There is no rock here to dig in. Look for limestone, a wall of rock or a steep hillside.": "Il n'y a pas de roche à creuser ici. Cherchez du calcaire, une paroi rocheuse ou une pente raide.",
-"There is no rock to dig in near the fire. Camp beside limestone, a wall of rock or a steep hillside.": "Il n'y a pas de roche à creuser près du feu. Campez près de calcaire, d'une paroi rocheuse ou d'une pente raide.",
+"Homes in the rock are dug into a cliff. Choose the foot of one.": "Une maison dans la roche se creuse dans une falaise. Choisissez le pied d'une falaise.",
+"There is no cliff near enough to the fire. Camp at the foot of one.": "Il n'y a pas de falaise assez près du feu. Campez au pied d'une falaise.",
 "There is no water near enough to the fire. Camp closer to a river, a lake or a swamp.": "Il n'y a pas d'eau assez près du feu. Campez plus près d'une rivière, d'un lac ou d'un marais.",
 "They need something to dig with: a pointed stick, a bone or an antler.": "Il leur faut de quoi creuser : un bâton pointu, un os ou un bois de cerf.",
 "Things go inside the rooms.": "Les objets se posent dans les pièces.",
@@ -7895,10 +7895,10 @@ const I18N = {"fr":{
 "Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Un objet de cette méthode vient d'une autre méthode qui ne le fabrique plus. Faites de nouveau fonctionner celle-là, puis enregistrez.",
 "Nobody here knows yet how to build in such a place.": "Personne ici ne sait encore construire dans un tel endroit.",
 "Build in trees": "Construire dans les arbres",
-"Dig homes into the rock": "Creuser des maisons dans la roche",
+"Dig homes into cliffs": "Creuser des maisons dans les falaises",
 "Build on the water": "Construire sur l'eau",
 "build in trees": "construire dans les arbres",
-"dig homes into the rock": "creuser des maisons dans la roche",
+"dig homes into cliffs": "creuser des maisons dans les falaises",
 "build on the water": "construire sur l'eau",
 "{} had the idea. Nobody has built one yet, so the first one is slow work.": "{} a eu l'idée. Personne n'en a encore construit, la première avance donc lentement.",
 "Draw it together": "La dessiner ensemble",
@@ -7913,7 +7913,7 @@ const I18N = {"fr":{
 "But a bough is no floor. We would need beams from one bough to the next, something flat to lie on, and a way up. I have not worked that out.": "Mais une branche n'est pas un plancher. Il faudrait des poutres d'une branche à l'autre, quelque chose de plat pour se coucher, et de quoi monter. Je n'ai pas encore trouvé comment.",
 "A cave just where we want it!": "Une grotte juste là où on la veut !",
 "The hill will come down on our heads.": "La colline va nous tomber sur la tête.",
-"I dug into the rock over there, and it comes loose in flakes. Behind the first hand of stone it is dry, and out of the wind. We do not have to look for a cave. We can make one.": "J'ai creusé la roche là-bas, et elle se détache en écailles. Derrière une main de pierre, c'est sec et à l'abri du vent. Pas besoin de chercher une grotte. Nous pouvons en faire une.",
+"I dug into the foot of the cliff, and it comes loose in flakes. Behind the first hand of stone it is dry, and out of the wind. We do not have to look for a cave. We can make one.": "J'ai creusé la roche au pied de la falaise, et elle se détache en écailles. Derrière une main de pierre, c'est sec et à l'abri du vent. Pas besoin de chercher une grotte. Nous pouvons en faire une.",
 "But where I dug too wide, the roof broke off. I do not know how large a room can be before it falls.": "Mais là où j'ai creusé trop large, le plafond s'est cassé. Je ne sais pas quelle taille une pièce peut avoir avant de s'effondrer.",
 "We could fish from our beds.": "On pourrait pêcher depuis nos lits.",
 "The water takes back whatever you put into it.": "L'eau reprend tout ce qu'on y met.",
@@ -7921,7 +7921,9 @@ const I18N = {"fr":{
 "But everything has to stay above the water, the floor too, and nobody has ever built a floor that hangs in the air.": "Mais tout doit rester au-dessus de l'eau, le plancher aussi, et personne n'a jamais construit un plancher suspendu en l'air.",
 "{} finished a house in the boughs of a tree. The night is quiet up there, and nothing that walks on four legs comes near the children.": "{} a terminé une maison dans les branches d'un arbre. La nuit est calme là-haut, et rien de ce qui marche à quatre pattes n'approche des enfants.",
 "{} finished a home inside the rock. No wind gets in, and the walls are as warm in winter as they are cool in summer.": "{} a terminé une maison dans la roche. Le vent n'y entre pas, et les murs sont aussi chauds l'hiver que frais l'été.",
-"{} finished a house that stands in the water. The posts hold, and the floor stays dry above the waves.": "{} a terminé une maison qui se dresse dans l'eau. Les poteaux tiennent, et le plancher reste sec au-dessus des vagues."
+"{} finished a house that stands in the water. The posts hold, and the floor stays dry above the waves.": "{} a terminé une maison qui se dresse dans l'eau. Les poteaux tiennent, et le plancher reste sec au-dessus des vagues.",
+"The cliff turns away here: the doorway needs a straight piece of wall.": "La falaise tourne à cet endroit : la porte demande un pan de mur droit.",
+"There is too little rock above those rooms.": "Il n'y a pas assez de roche au-dessus de ces pièces."
 }
 ,"nl":{
 "lime tree": "linde",
@@ -15226,7 +15228,7 @@ const I18N = {"fr":{
 "Drag on the floor of the rock, from corner to corner, to dig a room. Begin at its front.": "Sleep over de bodem van de rots, van hoek tot hoek, om een kamer uit te graven. Begin aan de voorkant.",
 "High and dry among the boughs": "Hoog en droog tussen de takken",
 "In a tree": "In een boom",
-"In the rock": "In de rots",
+"In a cliff": "In een klif",
 "In the water": "In het water",
 "On the ground": "Op de grond",
 "It holds. Dig another room, or bring it to the council with the button at the bottom.": "Het houdt. Graaf nog een kamer, of leg het voor aan de raad met de knop onderaan.",
@@ -15251,8 +15253,8 @@ const I18N = {"fr":{
 "The tree that carries {} has died. One day it will fall, and the house with it.": "De boom die {} draagt, is dood. Op een dag valt hij om, en het huis mee.",
 "The water falls too fast here.": "Het water valt hier te snel.",
 "The water is {} m deep here. Tap to drive a post into the bed, or begin with a sketch.": "Het water is hier {} m diep. Tik om een paal in de bodem te slaan, of begin met een schets.",
-"There is no rock here to dig in. Look for limestone, a wall of rock or a steep hillside.": "Hier is geen rots om in te graven. Zoek kalksteen, een rotswand of een steile helling.",
-"There is no rock to dig in near the fire. Camp beside limestone, a wall of rock or a steep hillside.": "Er is geen rots om in te graven bij het vuur. Kampeer bij kalksteen, een rotswand of een steile helling.",
+"Homes in the rock are dug into a cliff. Choose the foot of one.": "Een woning in de rots graaf je in een klif. Kies de voet van een klif.",
+"There is no cliff near enough to the fire. Camp at the foot of one.": "Er is geen klif dicht genoeg bij het vuur. Sla je kamp op aan de voet van een klif.",
 "There is no water near enough to the fire. Camp closer to a river, a lake or a swamp.": "Er is geen water dicht genoeg bij het vuur. Kampeer dichter bij een rivier, een meer of een moeras.",
 "They need something to dig with: a pointed stick, a bone or an antler.": "Ze hebben iets nodig om mee te graven: een puntige stok, een bot of een gewei.",
 "Things go inside the rooms.": "Dingen horen in de kamers.",
@@ -15273,10 +15275,10 @@ const I18N = {"fr":{
 "Something in this method comes from another one that no longer makes it. Get that one to work again, then save.": "Iets in deze methode komt uit een andere methode die het niet meer maakt. Zorg dat die weer werkt en bewaar dan.",
 "Nobody here knows yet how to build in such a place.": "Niemand hier weet nog hoe je op zo'n plek bouwt.",
 "Build in trees": "In bomen bouwen",
-"Dig homes into the rock": "Woningen in de rots graven",
+"Dig homes into cliffs": "Woningen in kliffen graven",
 "Build on the water": "Op het water bouwen",
 "build in trees": "in bomen te bouwen",
-"dig homes into the rock": "woningen in de rots te graven",
+"dig homes into cliffs": "woningen in kliffen te graven",
 "build on the water": "op het water te bouwen",
 "{} had the idea. Nobody has built one yet, so the first one is slow work.": "{} kwam op het idee. Niemand heeft er al een gebouwd, dus de eerste gaat traag.",
 "Draw it together": "Het samen tekenen",
@@ -15291,7 +15293,7 @@ const I18N = {"fr":{
 "But a bough is no floor. We would need beams from one bough to the next, something flat to lie on, and a way up. I have not worked that out.": "Maar een tak is geen vloer. Er moeten balken van tak tot tak, iets vlaks om op te liggen, en een weg omhoog. Dat heb ik nog niet uitgezocht.",
 "A cave just where we want it!": "Een grot precies waar wij willen!",
 "The hill will come down on our heads.": "De heuvel valt op ons hoofd.",
-"I dug into the rock over there, and it comes loose in flakes. Behind the first hand of stone it is dry, and out of the wind. We do not have to look for a cave. We can make one.": "Ik heb daar in de rots gegraven, en ze komt los in schilfers. Achter de eerste handbreedte steen is het droog en uit de wind. We hoeven geen grot te zoeken. We kunnen er een maken.",
+"I dug into the foot of the cliff, and it comes loose in flakes. Behind the first hand of stone it is dry, and out of the wind. We do not have to look for a cave. We can make one.": "Ik heb aan de voet van het klif in de rots gegraven, en ze komt los in schilfers. Achter de eerste handbreedte steen is het droog en uit de wind. We hoeven geen grot te zoeken. We kunnen er een maken.",
 "But where I dug too wide, the roof broke off. I do not know how large a room can be before it falls.": "Maar waar ik te breed groef, brak het plafond af. Ik weet niet hoe groot een kamer kan zijn voor ze instort.",
 "We could fish from our beds.": "Dan vissen we vanuit ons bed.",
 "The water takes back whatever you put into it.": "Het water neemt alles terug wat je erin zet.",
@@ -15299,7 +15301,9 @@ const I18N = {"fr":{
 "But everything has to stay above the water, the floor too, and nobody has ever built a floor that hangs in the air.": "Maar alles moet boven het water blijven, ook de vloer, en niemand heeft ooit een vloer gebouwd die in de lucht hangt.",
 "{} finished a house in the boughs of a tree. The night is quiet up there, and nothing that walks on four legs comes near the children.": "{} maakte een huis in de takken van een boom af. De nacht is er stil, en niets op vier poten komt bij de kinderen.",
 "{} finished a home inside the rock. No wind gets in, and the walls are as warm in winter as they are cool in summer.": "{} maakte een woning in de rots af. Er komt geen wind binnen, en de wanden zijn even warm in de winter als koel in de zomer.",
-"{} finished a house that stands in the water. The posts hold, and the floor stays dry above the waves.": "{} maakte een huis af dat in het water staat. De palen houden, en de vloer blijft droog boven de golven."
+"{} finished a house that stands in the water. The posts hold, and the floor stays dry above the waves.": "{} maakte een huis af dat in het water staat. De palen houden, en de vloer blijft droog boven de golven.",
+"The cliff turns away here: the doorway needs a straight piece of wall.": "Het klif buigt hier af: de ingang heeft een recht stuk wand nodig.",
+"There is too little rock above those rooms.": "Er zit te weinig rots boven die kamers."
 }
 };
 // Languages. The game is written in English; this layer translates what the player sees, at the moment it is shown:
@@ -23791,7 +23795,7 @@ function shDur(d) { const L = Object.values(d.cov || {}).flat(); return L.length
 //   rock: rooms are dug into a wall of rock, { k: 'dig', x, y, x2, y2 } with f while it is half dug. The rock carries itself as long as no room is
 //     too wide; (tx, ty) is the way the wall faces. Poles and covers can stand before it and lean on it
 // A floor is a level side covered with laid poles; straw or a hide carries nobody.
-const PC = { water: .7, reach: 3.3, high: .8, bough: 1.56, boughZ: 2.1, trunk: 4.6, big: .72, span: 1.55, tall: 1.9, deep: 3.2, wide: 3, least: .6, day: 1.25, rock: 2.8, chunk: 1.2 }; // day: m³ one person digs in a day; span: how far from a wall the roof may hang (m)
+const PC = { water: .7, reach: 3.3, high: .8, bough: 1.56, boughZ: 2.1, trunk: 4.6, big: .72, span: 1.55, tall: 1.9, deep: 3.2, wide: 3, least: .6, face: .34, crook: .14, day: 1.25, rock: 2.8, chunk: 1.2 }; // day: m³ one person digs in a day; face: how much the ground has to rise within half a tile to be a cliff (heights as drawn, about 3.5 m); span: how far from a wall the roof may hang (m)
 const pcPart = d => (d.parts || []).find(p => p.k === 'site') || null, pcOn = d => { const p = pcPart(d); return p ? p.on : ''; };
 const shWood = p => p.k !== 'tie' && p.k !== 'site' && p.k !== 'dig', shBare = d => d.parts.filter(p => p.k !== 'site'), pcDigs = d => d.parts.filter(p => p.k === 'dig');
 function pcSet(d, on) { d.parts = shBare(d); if (on) d.parts.unshift({ id: ++d.nid, k: 'site', on, x: 0, y: 0, tx: on === 'rock' ? 0 : 1, ty: on === 'rock' ? 1 : 0 }); }
@@ -23852,19 +23856,36 @@ function pcTrees(R, b) { const out = [], S = R.S, cx = b.camp % S + .55, cy = ((
     for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s); if (T.st[q] !== 1 || treeH(R, q) < PC.big || ['palm', 'fig'].includes(treeKind(R, q)) || T.job[q] && T.job[q].cut > 0) continue; const [u, v] = treeUV(R, i, s), X = x + u * room, Y = y + v * room, r = Math.hypot(X - cx, Y - cy); if (r > PC.reach || r < 1 || pcWet(R, X, Y)) continue; out.push({ i, s, q, x: X, y: Y }); } } return out; }
 const pcTreeOf = (R, b, x, y) => pcTrees(R, b).sort((p, q) => Math.hypot(p.x - x, p.y - y) - Math.hypot(q.x - x, q.y - y))[0] || null;
 const pcHeld = (b, q) => !!b && (b.shelters || []).some(s => s.tree === q);
-// rock to dig in: limestone, the foot of a wall of rock, or a steep hillside
-function pcRocky(R, x, y) { const i = sbTile(R, x, y), S = R.S; if (R.lime && R.lime[i] || R.cave && R.cave[i]) return true; if (R.tall && [i - 1, i - S].some(j => j >= 0 && R.elev[j] - R.elev[i] > CLIFF)) return true; return sbSite(R, x, y).slope > .4; }
+// Rock is dug only at the foot of a real cliff (a step nobody walks up, sim.js), from below. The foot is looked up on the ground as it is drawn,
+// so the doorways come exactly where the wall rises. n: the wall goes up behind (north), w: to the left (west): the two ways one sees
+function pcFeet(R, b) { if (!R.tall || typeof groundH !== 'function') return []; const S = R.S, K = pcFeet.k; if (K && K.R === R && K.camp === b.camp) return K.L; vertexHeights(); const L = [], cx = b.camp % S + .55, cy = ((b.camp / S) | 0) + .45, seen = new Set([b.camp]), Q = [b.camp];
+  while (Q.length) { const i = Q.pop(); for (const j of nbrs8(R, i)) if (!seen.has(j) && R.type[j] === 0 && Math.hypot(j % S + .5 - cx, ((j / S) | 0) + .5 - cy) < 5 && stepOk(R, i, j)) { seen.add(j); Q.push(j); } } // what one reaches from the fire without climbing
+  for (const on of ['n', 'w']) for (let c = -4.2; c <= 4.2; c += .1) { const at = t => on === 'n' ? [cx + c, cy - t] : [cx - t, cy + c], h = t => groundH(...at(t)); for (let t = -3.3; t < 3.4; t += .04) { const a = h(t); if (h(t + .5) - a < PC.face || h(t + .1) - a < .035 || a - h(t - .2) > .09) continue;
+    const q = at(t), f = at(t - .14), o = at(t + .5), i = sbTile(R, ...f); if (q[0] > .6 && q[1] > .6 && q[0] < S - .2 && q[1] < S - .2 && seen.has(i) && !(R.marsh && R.marsh[i]) && R.acc[i] < CFG.BROOK_ACC && R.acc[sbTile(R, ...o)] < CFG.BROOK_ACC && !(typeof wetSpot === 'function' && wetSpot(f[0], f[1], .05))) L.push({ x: q[0], y: q[1], on, h: a, far: Math.hypot(q[0] - cx, q[1] - cy) > PC.reach }); t += .6; } }
+  pcFeet.k = { R, camp: b.camp, L }; return L; }
+const pcFootOf = (R, b, x, y) => { let best = null, v = 1e9; for (const f of pcFeet(R, b)) { if (f.far) continue; const l = Math.hypot(f.x - x, f.y - y); if (l < v) { v = l; best = f; } } return best && Object.assign({ l: v }, best); };
+// how far in from the foot (x, y, height h) the wall is e metres high, u metres along it (in tiles)
+function pcWallAt(on, x, y, h, u, e) { const m = SB.m, goal = h + Math.max(.02, e * m / 2.4); let t = -.3; while (t < .9 && (on === 'n' ? groundH(x + u * m, y - t) : groundH(x - t, y - u * m)) < goal) t += .015; return t; }
+// how crooked the wall is at a doorway, in tiles: 0 is a flat wall standing upright. Turning away from the player counts double: one would hardly see the door
+const pcCrook = (f, u0, u1) => { let a = 0, lo = 9, hi = -9; for (const e of [0, .7, 1.3, 1.9]) { const p = pcWallAt(f.on, f.x, f.y, f.h, u0, e), q = pcWallAt(f.on, f.x, f.y, f.h, u1, e); a = Math.max(a, Math.abs(p - q), 2 * (f.on === 'n' ? p - q : q - p)); lo = Math.min(lo, p, q); hi = Math.max(hi, p, q); } return a + Math.max(0, hi - lo - .2) * .6; };
+const pcDoorsOf = d => { const s = pcPart(d); return pcDigs(d).map(p => pcRect(Object.assign({}, p, { f: null }), s)).filter(r => r[2] < .05); };
+// does the drawn home fit into the cliff there: a foot of the wall before every doorway, and rock enough over every room. The rooms follow the wall where it bends a little
+function pcInCliff(R, b, d, f) { const s = pcPart(d), m = SB.m, n = f.on === 'n', L = pcFeet(R, b).filter(q => q.on === f.on), roof = (PC.tall + .5) * m / 2.4, c = n ? f.x : f.y, e = n ? f.y : f.x, foot = (u, far, side) => { const k = n ? c + u * m : c - u * m; let best = null, v = far; for (const q of L) if (Math.abs((n ? q.x : q.y) - k) < side && Math.abs((n ? q.y : q.x) - e) < v) { v = Math.abs((n ? q.y : q.x) - e); best = q; } return best; };
+  for (const p of pcDigs(d)) { const r = pcRect(Object.assign({}, p, { f: null }), s); if (r[2] < .05 && ([r[0], r[1]].some(u => !foot(u, .35, .16)) || pcCrook(f, r[0], r[1]) > PC.crook)) return 'The cliff turns away here: the doorway needs a straight piece of wall.';
+    for (const u of [r[0], r[1]]) { const q = foot(u, .7, .36); if (!q) return 'There is too little rock above those rooms.'; for (const v of [Math.max(r[2], 2.4), r[3]]) if (v <= r[3] && (n ? groundH(q.x, q.y - v * m) : groundH(q.x - v * m, q.y)) - q.h < roof) return 'There is too little rock above those rooms.'; } } return ''; }
 function pcWhyNot(R, b, d, x, y, skip) { return (!pcOpen(b, pcOn(d)) ? 'Nobody here knows yet how to build in such a place.' : '') || pcWhere(R, b, d, x, y, skip) || (pcOn(d) === 'rock' && !((b.caps || {}).dig >= 15) ? 'They need something to dig with: a pointed stick, a bone or an antler.' : ''); }
 function pcWhere(R, b, d, x, y, skip) { const on = pcOn(d), S = R.S, i = sbTile(R, x, y), cx = b.camp % S + .55, cy = ((b.camp / S) | 0) + .45, l = Math.hypot(x - cx, y - cy), r = sbRadius(d) * SB.m; if (x < 0 || y < 0 || x >= S || y >= S) return 'Outside the valley.';
   if (l > PC.reach + .01) return 'Too far from the fire.'; if (l < SB.hearth + r * .5) return 'Too close to the fire: sparks would set it alight.'; for (const s of b.shelters || []) if (s.uid !== skip && Math.hypot(s.x - x, s.y - y) < (r + sbRadius(s) * SB.m) * .85) return 'Another shelter stands there.';
   if (on === 'water') { if (R.type[i] === 1) return 'The sea is too rough for posts.'; if (!pcWet(R, x, y)) return 'This house stands in the water: choose a river, a lake or a swamp.'; if (pcWetRound(R, x, y) < 5) return 'Too little water here. Go further out.'; if (R.tall && nbrs8(R, i).some(j => Math.abs(R.elev[j] - R.elev[i]) > CLIFF)) return 'The water falls too fast here.'; return pcBank(R, b, x, y) ? '' : 'Too far from the bank.'; }
   if (on === 'tree') { const t = pcTreeOf(R, b, x, y); return t && Math.hypot(t.x - x, t.y - y) < .05 ? '' : 'Choose a big living tree: the bright rings show which ones can carry it.'; }
-  if (R.type[i] !== 0 || R.marsh && R.marsh[i] || R.acc[i] >= CFG.BROOK_ACC) return 'The ground is under water.'; return pcRocky(R, x, y) ? '' : 'There is no rock here to dig in. Look for limestone, a wall of rock or a steep hillside.'; }
-const PC_NONE = { water: 'There is no water near enough to the fire. Camp closer to a river, a lake or a swamp.', tree: 'No tree near the fire is big enough. Camp beside an old forest.', rock: 'There is no rock to dig in near the fire. Camp beside limestone, a wall of rock or a steep hillside.' };
+  const f = pcFootOf(R, b, x, y); return !f || f.l > .1 ? 'Homes in the rock are dug into a cliff. Choose the foot of one.' : pcInCliff(R, b, d, f); }
+const PC_NONE = { water: 'There is no water near enough to the fire. Camp closer to a river, a lake or a swamp.', tree: 'No tree near the fire is big enough. Camp beside an old forest.', rock: 'There is no cliff near enough to the fire. Camp at the foot of one.' };
 function pcBest(R, b, d) { const on = pcOn(d), cx = b.camp % R.S + .55, cy = ((b.camp / R.S) | 0) + .45; let best = null, bv = -1e9; const look = (x, y, v) => { if (v > bv && !pcWhere(R, b, d, x, y)) { bv = v; best = { x, y }; } };
-  if (on === 'tree') for (const t of pcTrees(R, b)) look(t.x, t.y, treeH(R, t.q) * 2 - Math.hypot(t.x - cx, t.y - cy)); else for (let y = -3.3; y <= 3.3; y += .15) for (let x = -3.3; x <= 3.3; x += .15) { const l = Math.hypot(x, y); if (l > PC.reach || l < .9) continue; const X = cx + x, Y = cy + y; if (on === 'water' ? !pcWet(R, X, Y) : !pcRocky(R, X, Y)) continue; let v = -l; if (on === 'water') { v += pcWetRound(R, X, Y) * .25; } else v -= y * .3 + x * .1; look(X, Y, v); } // in the water with some of it all round; the rock behind the fire rather than before it
+  if (on === 'rock') { for (const f of pcFeet(R, b)) if (!f.far) look(f.x, f.y, -.3 * Math.hypot(f.x - cx, f.y - cy) - 6 * Math.max(0, ...pcDoorsOf(d).map(r => pcCrook(f, r[0], r[1])))); if (best) best.rot = pcFootRot(R, b, best.x, best.y); return best; }
+  if (on === 'tree') for (const t of pcTrees(R, b)) look(t.x, t.y, treeH(R, t.q) * 2 - Math.hypot(t.x - cx, t.y - cy)); else for (let y = -3.3; y <= 3.3; y += .15) for (let x = -3.3; x <= 3.3; x += .15) { const l = Math.hypot(x, y); if (l > PC.reach || l < .9) continue; const X = cx + x, Y = cy + y; if (!pcWet(R, X, Y)) continue; look(X, Y, pcWetRound(R, X, Y) * .25 - l); } // in the water with some of it all round
   if (best) best.rot = pcTurnTo(on, cx - best.x, cy - best.y); return best; }
 // which way it looks: its front (south in the drawing) to the fire or the bank. A wall of rock can only face the two ways one sees from here
+const pcFootRot = (R, b, x, y) => { const f = pcFootOf(R, b, x, y); return f && f.on === 'w' ? -Math.PI / 2 : 0; };
 function pcTurnTo(on, dx, dy) { return on === 'rock' ? dx > dy ? -Math.PI / 2 : 0 : Math.round(Math.atan2(-dx, dy) / (Math.PI / 4)) * Math.PI / 4; }
 const pcRot = (on, a) => on !== 'rock' ? a : Math.abs(Math.round(a / (Math.PI / 4))) % 2 === 0 ? 0 : -Math.PI / 2; // kept to the two ways
 function pcSite(R, on, x, y) { const g = sbSite(R, x, y); g.slope = 0; if (on === 'water') { g.damp = .1; g.shade *= .4; } else if (on === 'tree') { g.damp = 0; g.shade = Math.max(.4, g.shade); } else if (on === 'rock') { g.shield = 1; g.damp = R.lime && R.lime[sbTile(R, x, y)] ? .05 : .2; g.shade = .2; } g.on = on; return g; }
@@ -23902,8 +23923,8 @@ SIGN_XP.perch = 'build';
 Object.assign(SIGN_WAYS, {
   perchTree: { name: 'To sleep where the birds sleep', can: 'Build in trees', perch: 'tree', by: ['build'], xp: { build: PC_RIPE.tree.xp }, odds: .3, fan: 'Up there I would sleep with both eyes closed.', ready: (b, R) => pcRipe(b, R, 'tree'), doubt: ['And who catches the child that rolls over?'],
     pitch: 'Every night something walks round our huts. Nothing ever walks round the nest in the old tree. Its boughs carry me easily, and they could carry more.', gap: 'But a bough is no floor. We would need beams from one bough to the next, something flat to lie on, and a way up. I have not worked that out.' },
-  perchRock: { name: 'A cave of our own', can: 'Dig homes into the rock', perch: 'rock', by: ['build'], xp: { build: PC_RIPE.rock.xp }, odds: .3, fan: 'A cave just where we want it!', ready: (b, R) => pcRipe(b, R, 'rock'), doubt: ['The hill will come down on our heads.'],
-    pitch: 'I dug into the rock over there, and it comes loose in flakes. Behind the first hand of stone it is dry, and out of the wind. We do not have to look for a cave. We can make one.', gap: 'But where I dug too wide, the roof broke off. I do not know how large a room can be before it falls.' },
+  perchRock: { name: 'A cave of our own', can: 'Dig homes into cliffs', perch: 'rock', by: ['build'], xp: { build: PC_RIPE.rock.xp }, odds: .3, fan: 'A cave just where we want it!', ready: (b, R) => pcRipe(b, R, 'rock'), doubt: ['The hill will come down on our heads.'],
+    pitch: 'I dug into the foot of the cliff, and it comes loose in flakes. Behind the first hand of stone it is dry, and out of the wind. We do not have to look for a cave. We can make one.', gap: 'But where I dug too wide, the roof broke off. I do not know how large a room can be before it falls.' },
   perchWater: { name: 'A house with wet feet', can: 'Build on the water', perch: 'water', by: ['build'], xp: { build: PC_RIPE.water.xp }, odds: .3, fan: 'We could fish from our beds.', ready: (b, R) => pcRipe(b, R, 'water'), doubt: ['The water takes back whatever you put into it.'],
     pitch: 'I pushed a pole into the bed of the water, and I could not pull it out again. If poles hold that well, they can carry a house, and the wolves would have to swim.', gap: 'But everything has to stay above the water, the floor too, and nobody has ever built a floor that hangs in the air.' } });
 // the first one stands: those who built it know how now; those who build a later one get better at it
@@ -27132,7 +27153,7 @@ function refreshFinds(force) {
   el.innerHTML = `<p class="note">Foragers bring back things nobody understands. What grows can be tasted, with care. Stones show what they are when they are struck or rubbed on the workbench.</p>${fk.length ? fk.map(row).join('') : '<p class="note">Nothing strange found yet. Foragers turn up new things now and then.</p>'}`;
   icons(el); el.querySelectorAll('[data-ts]').forEach(x => x.onclick = () => openTaste(x.dataset.ts)); el.querySelectorAll('[data-tb]').forEach(x => x.onclick = () => openTech());
 }
-const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', perchTree: 'Build in trees', perchRock: 'Dig homes into the rock', perchWater: 'Build on the water', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
+const TECH_EXTRA = { string: 'The bow', needle: 'Sewing with a needle', haft: 'The axe on a handle', fletch: 'Feathers on the arrow', plumes: 'Wearing feathers', perchTree: 'Build in trees', perchRock: 'Dig homes into cliffs', perchWater: 'Build on the water', fishtrap: 'Fish traps', fatBoil: 'Boiling fat out of bones', tar: 'Birch tar', cross: 'Mounting a head crosswise', smoke: 'Smoking food', dry: 'Drying food', pit: 'Burying food in pits', sow: 'Planting what they eat', seedmeal: 'Grinding seed into meal', poultice: 'Resin on wounds', tea: 'Willow bark tea', bandage: 'Binding wounds', paint: 'Painting with ochre', ornament: 'Bone ornaments', rhythm: 'Rhythm and song', draft: 'Air makes fire hotter', blowpipe: 'Blowpipes', tube: 'Clay pipes', bellows: 'Hide bellows', charcoal: 'Making charcoal', smelt: 'Smelting copper' };
 function techName(k) { if (k.startsWith('f:')) return techName0(k); if (k.startsWith('use:')) return USES[k.slice(4)].name; return TECH_EXTRA[k] || (OPS[k] || JOINTS[k] || { name: k }).name; }
 // The tech tree builds itself from what happened: each node sits one column right of everything it grew from
 function techGraph(b) {
@@ -32241,7 +32262,7 @@ function shNextTip(b, d, J, S) { const own = pcTip(b, d, J, S); if (own) return 
 // ---------------------------------------------------------------- houses on the water, in a tree and in the rock: what one sees and presses
 // The rules are in perch.js. In the building picture the water, the tree or the rock is drawn around the player's own pieces; on the map a raised
 // house stands on its posts in the real water or hangs in the real tree, and a dug house is a cut wall of rock with dark doorways.
-const PC_SAY = { '': ['On the ground', 'ground'], water: ['In the water', 'water'], tree: ['In a tree', 'tree'], rock: ['In the rock', 'rock'] };
+const PC_SAY = { '': ['On the ground', 'ground'], water: ['In the water', 'water'], tree: ['In a tree', 'tree'], rock: ['In a cliff', 'rock'] };
 const PC_COL = { bark: ['#4a3423', '#6e5138', '#8b6b4a'], rock: ['#6f6a5e', '#a39b88', '#c6bda6'], grass: '#6f8347' };
 // ---- sketches to begin from, in the same list as the others (shelterviews.js): the third word is where they stand
 Object.assign(SV_START, {
@@ -32310,12 +32331,12 @@ function pcTip(b, d, J, S) { const on = pcOn(d), cov = Object.values(d.cov || {}
   if (['part', 'erase', 'move', 'fit', 'tie', 'hoop'].includes(S.mode)) return ''; if (!d.parts.some(shWood)) return on === 'water' ? `The water is ${svFmt(PC.water)} m deep here. Tap to drive a post into the bed, or begin with a sketch.` : 'Drag from a light dot on one bough to another: what rests on the tree is carried.';
   if (!J.stands) return ''; if (J.need === 'floor') return on === 'water' ? 'Join the posts with beams all round, above the water, to carry a floor.' : 'Lay beams all round from bough to bough, to carry a floor.'; if (J.need === 'lay') return 'It needs a floor to stand on: press Cover, then Cover every side, or pick Laid poles and tap the floor.'; if (J.need === 'climb') return 'Nobody can get up there: lean a pole from the ground against the edge of the floor.'; if (cov && J.rain < .3 && S.mode !== 'cover') return 'The floor is there. Now it needs a roof above it: poles first, then a cover.'; return ''; }
 // ------------------------------------------------------------------ choosing the spot on the map
-function pcPlace(P, x, y) { const on = pcOn(P.d), b = R.band; if (on !== 'tree') return [x, y]; const t = pcTreeOf(R, b, x, y); return t && Math.hypot(t.x - x, t.y - y) < 1.3 ? [t.x, t.y] : [x, y]; }
-function pcMarks(g, P, z, t) { const on = pcOn(P.d); if (on !== 'tree') return; for (const q of pcTrees(R, R.band)) { const [x, y] = footAt(q.x, q.y), a = Math.hypot(q.x - P.x, q.y - P.y) < .05; g.strokeStyle = a ? '#a8e08a' : `rgba(255,226,120,${.65 + .25 * Math.sin(t * 3)})`; g.lineWidth = a ? 3 : 2; g.beginPath(); g.ellipse(x, y, z * .24, z * .12, 0, 0, 7); g.stroke(); } }
+function pcPlace(P, x, y) { const on = pcOn(P.d), b = R.band; if (on === 'rock') { const f = pcFootOf(R, b, x, y); return f && f.l < 2 ? [f.x, f.y] : [x, y]; } if (on !== 'tree') return [x, y]; const t = pcTreeOf(R, b, x, y); return t && Math.hypot(t.x - x, t.y - y) < 1.3 ? [t.x, t.y] : [x, y]; }
+function pcMarks(g, P, z, t) { const on = pcOn(P.d); if (on === 'rock') pcFeetMarks(g, z); if (on !== 'tree') return; for (const q of pcTrees(R, R.band)) { const [x, y] = footAt(q.x, q.y), a = Math.hypot(q.x - P.x, q.y - P.y) < .05; g.strokeStyle = a ? '#a8e08a' : `rgba(255,226,120,${.65 + .25 * Math.sin(t * 3)})`; g.lineWidth = a ? 3 : 2; g.beginPath(); g.ellipse(x, y, z * .24, z * .12, 0, 0, 7); g.stroke(); } }
 const PC_FACT = { water: [['rain', 'Above the water: the damp of the ground stays below'], ['warm', 'A forest fire cannot reach it']], tree: [['rain', 'High and dry among the boughs'], ['slope', 'It stands as long as the tree does']], rock: [['rain', 'No rain and no storm gets in'], ['warm', 'The rock keeps the cold out, and it cannot burn']] };
 const pcFacts = on => PC_FACT[on].map(([i, w]) => `<div class="sbf q2"><span data-si="${i}"></span>${w}</div>`).join('');
 // ------------------------------------------------------------------ on the map
-function pcHuts(g, i, z) { const b = R.band; if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) { const on = pcOn(s), [px, py] = footAt(s.x, s.y), d = s.x + s.y + (on === 'tree' ? .06 : 0), up = on === 'tree' ? 2.5 : 1.4; if (on !== 'water' && on !== 'tree') stand(g, FLAT + s.x + s.y, g => drawShelterShadow(g, s, px, py, z), 0, 0, 0, 0); stand(g, d, g => drawShelterAt(g, s, px, py, z), px, py + z * .3, z * (on === 'rock' ? 1.2 : .9), z * up); } }
+function pcHuts(g, i, z) { const b = R.band; if (b && b.shelters) for (const s of b.shelters) if (sbTile(R, s.x, s.y) === i) { const on = pcOn(s), [px, py] = footAt(s.x, s.y), d = s.x + s.y + (on === 'tree' ? .06 : 0), up = on === 'tree' ? 2.5 : 1.4; if (!on) stand(g, FLAT + s.x + s.y, g => drawShelterShadow(g, s, px, py, z), 0, 0, 0, 0); stand(g, d, g => drawShelterAt(g, s, px, py, z), px, py + z * .3, z * (on === 'rock' ? 1.2 : .9), z * up); } }
 // a tap on the crown of a tree means its foot
 function pcAim(e) { const L = pcChoosing(), T = L && treeAtScreen(...mapXY(e)); return T && L.has(T.q) ? treeFoot(T.i, T.s) : null; }
 // while a place is chosen for a tree house, the trees that can carry it are shown, also in the clearing of the camp
@@ -32328,9 +32349,24 @@ function pcWalk(g, s, ox, oy, k, part) { if (!s.bank) return; const B = [(s.bank
   const line = (a, b, c, t) => { const A = P(a), C = P(b); g.strokeStyle = c; g.lineWidth = Math.max(.8, k * t); g.beginPath(); g.moveTo(A[0], A[1]); g.lineTo(C[0], C[1]); g.stroke(); }, side = (q, s) => [q[0] + w[0] * s, q[1] + w[1] * s, q[2]];
   for (let i = 1; i < N * part; i += 4) for (const e of [-1, 1]) { const q = side(at(i / N), e); line([q[0], q[1], 0], q, '#4e361f', .07); } for (const e of [-1, 1]) line(side(at(0), e * .8), side(at(part), e * .8), '#6b4a2c', .09); for (let i = 0; i <= N * part; i++) { const q = at(i / N); line(side(q, -1), side(q, 1), i % 2 ? '#a37a4a' : '#8f683d', .15); } }
 function pcEdge(faces, u) { let m = 0; for (const f of faces) for (let r = 0; r < 3.4; r += .05) if (shInPoly([u[0] * r, u[1] * r], f.pts)) m = Math.max(m, r); return m + .05; }
+// a home in a cliff on the map: every doorway is laid on the wall as it rises there, and one looks through the thickness of the rock
+function pcCliffMap(g, s, ox, oy, k) { if (s.x == null || !R.tall || groundH(s.x, s.y) == null) return false; const plan = s.plan || s.parts, st = pcPart({ parts: plan }), m = SB.m, z = k / m, In = pcWorld(st, 0, 1), K = s._face && s._face.x === s.x && s._face.y === s.y ? s._face : (s._face = { x: s.x, y: s.y, h: groundH(s.x, s.y), P: new Map() });
+  const spot = (u, e) => { const id = Math.round(u * 50) * 1000 + Math.round(e * 50); let q = K.P.get(id); if (!q) { const a = pcWorld(st, u, 0), X = s.x + a[0] * m, Y = s.y + a[1] * m, t = pcWallAt(st.ty > st.tx ? 'n' : 'w', s.x, s.y, K.h, u, e); K.P.set(id, q = [X + In[0] * t - s.x, Y + In[1] * t - s.y, t]); } return q; };
+  const P = (u, e, v = 0) => { const q = spot(u, e), x = q[0] + In[0] * v * m, y = q[1] + In[1] * v * m; return [ox + (x - y) * z, oy + (x + y) * z * .5 - e * k]; }, rects = L => L.map(p => pcRect(p, st)).filter(r => r[2] < .05), done = rects(pcDigs(s)), rough = (i, j) => hash2(i, (s.uid || 3) * 7, j);
+  const arch = (u0, u1, h, v = 0) => { const w = u1 - u0, r = Math.min(.45, w / 2), o = []; for (let i = 0; i <= 4; i++) o.push(P(u0, (h - r) * i / 4, v)); for (let i = 1; i < 8; i++) { const a = Math.PI * (1 - i / 8), c = Math.cos(a); o.push(P(c < 0 ? u0 + r + c * r : u1 - r + c * r, h - r + Math.sin(a) * r, v)); } for (let i = 4; i >= 0; i--) o.push(P(u1, (h - r) * i / 4, v)); return o; };
+  g.save(); g.lineJoin = 'round';
+  for (const r of done) { const h = PC.tall * (r[3] - r[2] < .3 ? .6 : 1), A = arch(r[0], r[1], h), ground = (u, d) => { const q = spot(u, 0), x = q[0] - In[0] * d * m, y = q[1] - In[1] * d * m; return [ox + (x - y) * z, oy + (x + y) * z * .5]; };
+    g.fillStyle = 'rgba(226,210,172,.4)'; pcPath(g, [ground(r[0], -.1), ground(r[1], -.1), ground(r[1] + .15, .75), ground(r[0] - .15, .75)]); g.fill(); // the trodden floor before it
+    g.fillStyle = 'rgba(236,222,190,.32)'; pcPath(g, arch(r[0] - .12, r[1] + .12, h + .12)); g.fill(); g.fillStyle = '#8c7c60'; pcPath(g, A); g.fill(); // fresh stone round the opening, and the thickness of the wall
+    g.save(); pcPath(g, A); g.clip(); const B = arch(r[0], r[1], h, .55), ys = B.map(q => q[1]), G = g.createLinearGradient(0, Math.min(...ys), 0, Math.max(...ys)); G.addColorStop(0, '#0f0a07'); G.addColorStop(.75, '#21170e'); G.addColorStop(1, '#3d2e1d'); g.fillStyle = G; pcPath(g, B); g.fill(); g.restore(); g.strokeStyle = 'rgba(40,30,18,.55)'; g.lineWidth = Math.max(.7, k * .04); pcPath(g, A); g.stroke(); }
+  if (s.todo && s.todo.length || !done.length) { g.setLineDash([z * .04, z * .05]); g.strokeStyle = 'rgba(255,240,205,.8)'; g.lineWidth = Math.max(1, z * .012); for (const r of rects(pcDigs({ parts: plan }).map(p => Object.assign({}, p, { f: null })))) if (!done.some(q => Math.abs(q[0] - r[0]) < .05 && Math.abs(q[1] - r[1]) < .05)) { pcPath(g, arch(r[0], r[1], PC.tall)); g.stroke(); } g.setLineDash([]); } // what is still to be dug
+  const dug = pcDigs(s).map(p => pcRect(p, st)).reduce((a, r) => a + (r[1] - r[0]) * (r[3] - r[2]), 0), w = Math.min(1, dug / 9); if (w > .05 && done.length) { const u = Math.max(...done.map(r => r[1])) + .75; for (let i = 0; i < 18 * w + 4; i++) { const du = (rough(i, 41) - .5) * .9 * w, q = spot(u + du, 0), v = .25 + rough(i, 42) * .35, x = q[0] - In[0] * v * m, y = q[1] - In[1] * v * m; g.fillStyle = ['#b3a98f', '#938a73', '#cbc1a8'][i % 3]; g.beginPath(); g.ellipse(ox + (x - y) * z, oy + (x + y) * z * .5 - k * .28 * w * (1 - Math.abs(rough(i, 41) - .5) * 2) * rough(i, 43), k * (.06 + .05 * rough(i, 44)), k * .05, 0, 0, 7); g.fill(); } } // what they dug out lies beside it
+  g.restore(); return true; }
+// the feet of the cliffs where they can dig, while the player chooses the place
+function pcFeetMarks(g, z) { g.fillStyle = 'rgba(255,232,160,.85)'; for (const f of pcFeet(R, R.band)) { if (f.far) continue; const [x, y] = footAt(f.x, f.y); g.beginPath(); g.ellipse(x, y, z * .035, z * .02, 0, 0, 7); g.fill(); } }
 // a wall of rock with its doorways, and the hill behind it
-function pcRockMap(g, s, ox, oy, k) { const plan = s.plan || s.parts, st = pcPart({ parts: plan }), all = pcDigs({ parts: plan }).map(p => pcRect(Object.assign({}, p, { f: null }), st)), now = pcDigs(s).map(p => pcRect(p, st)), U0 = Math.min(-1.3, ...all.map(r => r[0])) - .7, U1 = Math.max(1.3, ...all.map(r => r[1])) + .7, V = Math.max(1.6, ...all.map(r => r[3])) + .5, seed = (s.uid || 3) * 7, P = (u, v, z) => { const q = pcWorld(st, u, v); return [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - z * k]; }, n = 14, rough = (i, j) => hash2(i, seed, j), left = st.ty > st.tx; // which side one sees
-  const top = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, e = Math.min(t, 1 - t) * 2; return [U0 + (U1 - U0) * t, 2.05 + .75 * Math.min(1, e * 1.7) + (rough(i, 1) - .5) * .28 - (e < .05 ? .5 : 0)]; }), se = left ? 1 : 0, uS = se ? U1 : U0, hS = top[se ? n : 0][1];
+function pcRockMap(g, s, ox, oy, k) { const card = drawShelterAt.card; if (!card && pcCliffMap(g, s, ox, oy, k)) return; const plan = s.plan || s.parts, st = pcPart({ parts: plan }), all = pcDigs({ parts: plan }).map(p => pcRect(Object.assign({}, p, { f: null }), st)), now = pcDigs(s).map(p => pcRect(p, st)), U0 = Math.min(-1.3, ...all.map(r => r[0])) - .7 - (card ? 6 : 0), U1 = Math.max(1.3, ...all.map(r => r[1])) + .7 + (card ? 6 : 0), V = Math.max(1.6, ...all.map(r => r[3])) + .5, seed = (s.uid || 3) * 7, P = (u, v, z) => { const q = pcWorld(st, u, v); return [ox + (q[0] - q[1]) * k, oy + (q[0] + q[1]) * k * .5 - z * k]; }, n = 14, rough = (i, j) => hash2(i, seed, j), left = st.ty > st.tx; // which side one sees
+  const top = Array.from({ length: n + 1 }, (_, i) => { const t = i / n, e = Math.min(t, 1 - t) * 2; return [U0 + (U1 - U0) * t, (card ? 7 : 0) + 2.05 + .75 * Math.min(1, e * 1.7) + (rough(i, 1) - .5) * .28 - (e < .05 ? .5 : 0)]; }), se = left ? 1 : 0, uS = se ? U1 : U0, hS = top[se ? n : 0][1];
   const shade = (c, t) => cvMix(c, '#2a2418', t), C = PC_COL.rock; g.save(); g.lineJoin = 'round';
   g.fillStyle = 'rgba(30,26,16,.25)'; pcPath(g, [P(U0 - .1, -.35, 0), P(U1 + .25, -.35, 0), P(U1 + .25, V, 0), P(U0 - .1, V, 0)]); g.fill();
   const back = top.map(([u, h], i) => P(u * .93, V, h * .34 + rough(i, 2) * .15)), edge = top.map(([u, h]) => P(u, .12, h)), G = g.createLinearGradient(0, Math.min(...back.map(q => q[1])), 0, Math.max(...edge.map(q => q[1]))); G.addColorStop(0, '#5f7440'); G.addColorStop(1, '#8a9c58'); g.fillStyle = G; pcPath(g, back.concat(edge.slice().reverse())); g.fill(); // the grassy back of the hill
@@ -32517,7 +32553,7 @@ function startPlacing(d, x, y) { closeWins(); // the map has to be free to tap
   ui.place = { d, x: x == null ? best.x : x, y: y == null ? best.y : y, rot: best.rot, pin: true, speed: ui.speed || 1 }; ui.staticV = (ui.staticV || 0) + 1; setSpeed(0); setTool('place'); ui.sel = -1;
   if (cam.z < 60) { const r = map.getBoundingClientRect(), f = 80 / cam.z; cam.x = (cam.x + r.width / 2) * f - r.width / 2; cam.y = (cam.y + r.height / 2) * f - r.height / 2; cam.z = 80; ui.zoomT = performance.now(); } centerOn(sure && pcOn(d) ? sbTile(R, best.x, best.y) : b.camp); if (sure || !pcOn(d)) $('toast').style.display = 'none'; $('plc').classList.add('on'); if (innerWidth <= 700) map.scrollIntoView({ block: 'start' }); placeTo(ui.place.x, ui.place.y); }
 function endPlacing() { const p = ui.place; ui.place = null; ui.staticV = (ui.staticV || 0) + 1; $('plc').classList.remove('on'); setTool('inspect'); if (p) setSpeed(p.speed); }
-function placeTo(x, y, rot) { const P = ui.place, b = R.band, on = pcOn(P.d); if (on) [x, y] = pcPlace(P, x, y); P.x = x; P.y = y; if (rot != null) P.rot = pcRot(on, rot); if (on === 'water' && !P.pin && rot == null) P.rot = pcTurnTo(on, b.camp % R.S + .55 - x, ((b.camp / R.S) | 0) + .45 - y); const t = sbTurn(P.d, P.rot); P.why = sbWhyNot(R, b, P.d, x, y); P.site = on ? pcSite(R, on, x, y) : sbSite(R, x, y); P.s = { parts: t.parts, cov: t.cov, fits: t.fits, fc: {}, down: {}, frame: 1, uid: 0 }; const J = shJudge(t, b.caps, P.site); P.J = J; ui.dirty = true;
+function placeTo(x, y, rot) { const P = ui.place, b = R.band, on = pcOn(P.d); if (on) [x, y] = pcPlace(P, x, y); P.x = x; P.y = y; if (rot != null) P.rot = pcRot(on, rot); if (on === 'water' && !P.pin && rot == null) P.rot = pcTurnTo(on, b.camp % R.S + .55 - x, ((b.camp / R.S) | 0) + .45 - y); if (on === 'rock') P.rot = pcFootRot(R, b, x, y); const t = sbTurn(P.d, P.rot); P.why = sbWhyNot(R, b, P.d, x, y); $('plcL').hidden = $('plcR').hidden = on === 'rock'; P.site = on ? pcSite(R, on, x, y) : sbSite(R, x, y); P.s = { parts: t.parts, cov: t.cov, fits: t.fits, fc: {}, down: {}, frame: 1, uid: 0, x, y }; const J = shJudge(t, b.caps, P.site); P.J = J; ui.dirty = true;
   $('plcF').innerHTML = P.why ? `<p class="sbno">${P.why}</p>` : (on ? pcFacts(on) : sbFactsHtml(P.site)) + `<div class="sbf q${J.windIn > .3 ? 0 : 2}"><span data-si="turn"></span>${J.windIn > .3 ? 'The wind blows in at the open side: turn it' : 'The open side is out of the wind'}</div>` + supHtml(b, supLines(R, b, sbNeed(sbSteps({}, t, b.caps, P.site))).filter(l => l.how === 'no').map(l => Object.assign(l, { bench: false }))); sbIcons($('plcF')); $('plcGo').disabled = !!P.why; }
 $('plcL').onclick = () => placeTo(ui.place.x, ui.place.y, ui.place.rot - Math.PI / 4); $('plcR').onclick = () => placeTo(ui.place.x, ui.place.y, ui.place.rot + Math.PI / 4);
 $('plcBest').onclick = () => { const a = sbBest(R, R.band, ui.place.d); if (!a) return toast(PC_NONE[pcOn(ui.place.d)] || 'There is no good ground for it near the fire.'); ui.place.pin = true; placeTo(a.x, a.y, a.rot); };
@@ -32528,7 +32564,7 @@ function groundAt(e) { const [mx, my] = mapXY(e), z = cam.z; let h = 0, x = 0, y
 map.addEventListener('pointermove', e => { if (!R || !ui.place || ui.place.pin || drag) return; const [x, y] = pcAim(e) || groundAt(e); placeTo(x, y); });
 function drawPlacing(g, z, t) { const P = ui.place; if (!P || !P.s) return; const b = R.band, at = (x, y) => [(x - y) * z - cam.x, (x + y) * z * .5 - hAt(x, y) - cam.y], [ox, oy] = at(P.x, P.y), [cx, cy] = at(b.camp % R.S + .55, ((b.camp / R.S) | 0) + .45);
   g.save(); g.setLineDash([z * .1, z * .1]); g.strokeStyle = 'rgba(255,226,150,.45)'; g.lineWidth = 1.5; g.beginPath(); const far = pcOn(P.d) ? PC.reach : SB.reach; g.ellipse(cx, cy, far * z * 1.414, far * z * .707, 0, 0, 7); g.stroke(); g.setLineDash([]); // how far from the fire they will build
-  const r = sbRadius(P.d) * SB.m * z; g.fillStyle = P.why ? 'rgba(224,90,60,.4)' : 'rgba(150,220,130,.3)'; g.strokeStyle = P.why ? '#e0694a' : '#a8e08a'; g.lineWidth = 2; g.beginPath(); g.ellipse(ox, oy, r * 1.5, r * .75, 0, 0, 7); g.fill(); g.stroke(); pcMarks(g, P, z, t);
+  const r = sbRadius(P.d) * SB.m * z; g.fillStyle = P.why ? 'rgba(224,90,60,.4)' : 'rgba(150,220,130,.3)'; g.strokeStyle = P.why ? '#e0694a' : '#a8e08a'; g.lineWidth = 2; g.beginPath(); if (pcOn(P.d) === 'rock') g.ellipse(ox, oy, z * .2, z * .1, 0, 0, 7); else g.ellipse(ox, oy, r * 1.5, r * .75, 0, 0, 7); g.fill(); g.stroke(); pcMarks(g, P, z, t);
   g.globalAlpha = .82; drawShelterAt(g, P.s, ox, oy, z, true); g.globalAlpha = 1;
   g.strokeStyle = `rgba(200,232,250,${.35 + .5 * (1 - P.site.shield)})`; g.lineWidth = 2; g.lineCap = 'round'; for (let k = -1; k <= 1; k++) { const f = (t * .5 + k * .3 + 1) % 1, d = -1.35 + f * .75, [wx, wy] = [ox + (d - k * .3) * z, oy + (d + k * .3) * z * .5 - z * .2], l = z * .22; g.globalAlpha = Math.sin(f * Math.PI); g.beginPath(); g.moveTo(wx - l, wy - l * .5); g.lineTo(wx, wy); g.moveTo(wx - z * .07, wy + z * .015); g.lineTo(wx, wy); g.lineTo(wx - z * .02, wy - z * .065); g.stroke(); } // the west wind
   g.restore(); }
@@ -33977,7 +34013,7 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && ui.built) { e.stopI
 const SG = { v: 1, db: null, every: 15000, autos: 5, last: 0, busy: false, mode: null, list: [], del: null, off: false };
 let GAME = null; // { id, base } of the game being played
 // worked out again when needed: pictures, distances and paths that follow from the rest
-const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_roSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_exits', '_falls', '_bt', '_btk', 'img']);
+const SG_DROP = new Set(['_fog', '_rl', '_rlSeed', '_chains', '_chainsSeed', '_seaD', '_seaDSeed', '_seaS', '_seaSSeed', '_lakeD', '_lakeDSeed', '_byW', '_byWSeed', '_srcSh', '_roSh', '_wet', '_wetK', '_up', '_fordLim', '_reach', '_reachKey', '_rank', '_buckets', '_anis', '_pk', '_rt', '_path', '_cp', '_wd', '_look', '_lookT', '_F', '_fk', '_cliff', '_face', '_exits', '_falls', '_bt', '_btk', 'img']);
 // a copy of plain data; what is shared stays shared, functions and pictures are left out. Number arrays are not copied: the browser does that when it keeps them
 function sgCopy(o, seen = new Map()) {
   if (typeof o === 'function') return undefined; if (!o || typeof o !== 'object') return o; if (ArrayBuffer.isView(o)) return o; if (seen.has(o)) return seen.get(o); let q;
@@ -34072,7 +34108,7 @@ if (window.__game) Object.assign(window.__game, { SG, sgKeep, sgAuto, sgAll, sgL
   const stock = () => { for (const [k, n] of [['pole', 160], ['grass', 420], ['reed', 90], ['hide', 6], ['bark', 40], ['stick', 160], ['log', 6], ['pebble', 12]]) { b.mats[k] = 3; if ((b.items[k] || 0) < n / 3) addItem(b, k, n); } };
   const bring = on => { const k = PC_KEY[on], p = b.people.filter(p => p.age >= 14).sort((p, q) => ((q.xp || {}).build || 0) - ((p.xp || {}).build || 0))[0]; if (!p || knows(b, k) || (b.signIdeas || []).some(x => x.w === k)) return; p.xp = p.xp || {}; p.xp.build = Math.max(p.xp.build || 0, PC_RIPE[on].xp + 5); (b.signIdeas = b.signIdeas || []).push({ w: k, who: nameOf(R, p), pid: p.id, day: R.day }); msg(R, `${nameOf(R, p)} has an idea, but it is not finished: "${SIGN_WAYS[k].name}". Hear it at the council.`, 'good'); };
   if (!R.demoPerch) { R.demoPerch = 1; stock(); b.fire.lit = true; b.daysHere = 2 * TICKS_PER_DAY; b.miles = Object.assign(b.miles || {}, { tool: 0, fire: 0 });
-    const S0 = ['water', 'tree', 'rock'], c0 = b.camp, near = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 0 && dist(R, i, c0) < 26 && !srcOf(R, i) && !(R.cave && R.cave[i])) near.push(i); near.sort((x, y) => dist(R, x, c0) - dist(R, y, c0)); let best = c0, bn = -1; for (const i of near) { b.camp = i; const n = S0.reduce((a, on) => a + (pcNear(R, b, on) ? 1 : 0), 0); if (n > bn) { bn = n; best = i; } if (n === 3) break; } b.camp = best; ui.noFog = true;
+    const S0 = ['water', 'tree', 'rock'], c0 = b.camp, near = []; for (let i = 0; i < R.N; i++) if (R.type[i] === 0 && dist(R, i, c0) < 50 && !srcOf(R, i) && !(R.cave && R.cave[i])) near.push(i); near.sort((x, y) => dist(R, x, c0) - dist(R, y, c0)); let best = c0, bn = -1; for (const i of near) { b.camp = i; const wall = R.tall && [1, 2, 3].some(k => [i - k, i - k * R.S].some(j => j >= 0 && R.elev[j] - R.elev[i] > .3)); if (R.tall && !wall && bn >= 0) continue; const n = (pcNear(R, b, 'water') ? 1 : 0) + (pcNear(R, b, 'tree') ? 1 : 0) + (wall && pcNear(R, b, 'rock') ? 1.5 : 0); if (n > bn) { bn = n; best = i; } if (n === 3.5) break; } b.camp = best; ui.noFog = true;
     const d = shNew(b, shMaker(b), R.day); SV_START.house[1](d); d.fits = []; shWrap(d, shFrame(d, b.caps).faces, 'grass'); d.name = 'Maison'; d.council = 'yes'; d.councilV = JSON.stringify([d.parts, d.cov]); const why = shStartBuild(R, b, d);
     if (why) console.log('demo', why); else { const s = b.shelters[b.shelters.length - 1]; sbTake(R, b, s); for (const t of s.todo.slice()) { let C = 0; for (const k in t.need) { const it = k === 'tie' ? shTieItem(b) : k; if (it) C += itemC(b, it) * useItem(b, it, t.need[k]); } b.C += C; s.C += C; t.C = C; t.have = true; t.st = 2; sbDone(R, b, s, t, .8, b.people[0]); } sbFinish(R, b, s, [b.people[0]]); }
     homesStep(R, b); bring('tree'); ui.staticV = (ui.staticV || 0) + 1; ui.dirty = true; centerOn(b.camp); }
