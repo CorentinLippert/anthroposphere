@@ -65,7 +65,7 @@ const SAMPLE = {
 };
 // Plant fibres: which grow in a valley depends on its climate (mean temperature t and wetness w ranges).
 // ret: the stems must rot in water for a long while (retting) before the fibre comes free; then they are beaten.
-// Without that, they give only a weak, stiff strand. Leaves like yucca are beaten or scraped, no soaking needed.
+// Without that, the bark peeled off in strips makes a rougher cord, which still holds well. Leaves like yucca are beaten or scraped, no soaking needed.
 const FIBRE_PLANTS = {
   nettle: { name: 'Nettle stems', look: 'a bundle of tall stinging stems', saw: 'They sting, but the skin of the stem is stringy and hard to tear.', src: 'wet', t: [1, 20], w: [.35, 1.3], fibre: .8, tough: .7, ret: 1, col: '#6f8a48' },
   hemp: { name: 'Wild hemp stems', look: 'tall stems with hand-shaped leaves', saw: 'The stems are hollow and their skin pulls off in long threads.', src: 'open', t: [6, 28], w: [.2, 1.1], fibre: .9, tough: .85, ret: 1, col: '#8aa050' },
@@ -78,7 +78,7 @@ const FIBRE_PLANTS = {
   cattail: { name: 'Cattail leaves', look: 'long flat leaves from the reed bed', saw: 'Soft, long and flat, easy to fold over each other.', src: 'wet', t: [0, 32], w: [.3, 1.3], fibre: .2, tough: .35, weave: .9, col: '#9aa860' },
 };
 for (const k in FIBRE_PLANTS) { const F = FIBRE_PLANTS[k];
-  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
+  RAW[k] = { name: F.name, cls: 'fiber', len: 1, mass: .1, hard: 1, tough: F.tough, cord: F.ret ? F.fibre * .4 : F.fibre * .8, strips: F.ret ? 1 : 0, weave: F.weave || 0, tinder: .4, cover: .4, C: .00005, note: F.saw };
   GATHER[k] = { rate: 6, src: F.src, need: F.need || null, slow: F.need ? .4 : 0, clim: { t: F.t, w: F.w } };
   SAMPLE[k] = { look: F.look, saw: F.saw, hint: F.ret ? 'Left a long time in water, the stems might give up their threads.' : 'Twisted together, the strands could make a cord.' }; }
 // does it grow in this valley at all
