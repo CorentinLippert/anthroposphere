@@ -57,12 +57,14 @@ function campWater(i) {
   return best;
 }
 const campRing = b => ((b.tiles[b.camp] || {}).pebble || 0) >= 6; // six stones make a ring round the fire
+// nothing of the camp lies on a cliff beside it, or on top of it
+const campLevel = (b, x, y) => !WALL.k || !wallSpot(x, y) && Math.abs(groundH(x, y) - groundH(b.camp % R.S + .55, ((b.camp / R.S) | 0) + .45)) < .3;
 // the camp itself, drawn every frame (the fire flickers, the woodpile shrinks): everything sorted back to front
 function drawCamp(g, cx, cy, z, t) {
   const b = R.band, site = b.tiles[b.camp] || {}, life = campLife(b), n = b.people.length, it = b.items, x = b.camp % R.S, y = (b.camp / R.S) | 0;
   const P = (u, v) => footAt(x + u, y + v), FU = .55, FV = .45;
   const add = (u, v, f, w = .3, h = .5) => { const [px, py] = P(u, v); stand(g, x + u + y + v, f, px, py, z * w, z * h); }, flat = (u, v, f) => stand(g, FLAT + x + u + y + v, f, ...P(u, v), 0, 0); // flat: people step on it, never behind it
-  const dry1 = (u, v) => !wetSpot(x + u, y + v); // ground.js: the water as it is drawn
+  const dry1 = (u, v) => !wetSpot(x + u, y + v) && campLevel(b, x + u, y + v); // ground.js: the water as it is drawn
   const land = (u, v) => dry1(u, v) && dry1(u + .3, v) && dry1(u - .3, v) && dry1(u, v + .3) && dry1(u, v - .3); // shores are drawn rounded: keep clear of them
   const spot = (...c) => c.find(([u, v]) => land(u, v)); // the first of these places that is dry ground
   // hearth: ash bed, charred wood, a stone ring if there are stones, the flame
@@ -102,7 +104,7 @@ function drawCamp(g, cx, cy, z, t) {
   });
 }
 // where the drying rack stands, clear of the seats and the heaps; null when there is nothing to hang on it
-function campRack(b) { const it = b.items; if (!((b.food.meat || 0) + (b.food.fish || 0) > .02 || (it.hide || 0) > 0) || campLife(b) <= .2 || inCave(b)) return null; const x = b.camp % R.S, y = (b.camp / R.S) | 0; return [[.98, -.08, .92, .07, 1.04, -.23], [-.12, .42, -.18, .27, -.06, .57], [.42, 1.02, .27, .96, .57, 1.08]].find(([u, v]) => !wetSpot(x + u, y + v, .15) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .2)) || null; }
+function campRack(b) { const it = b.items; if (!((b.food.meat || 0) + (b.food.fish || 0) > .02 || (it.hide || 0) > 0) || campLife(b) <= .2 || inCave(b)) return null; const x = b.camp % R.S, y = (b.camp / R.S) | 0; return [[.98, -.08, .92, .07, 1.04, -.23], [-.12, .42, -.18, .27, -.06, .57], [.42, 1.02, .27, .96, .57, 1.08]].find(([u, v]) => !wetSpot(x + u, y + v, .15) && campLevel(b, x + u, y + v) && !(b.shelters || []).some(s => Math.hypot(s.x - x - u, s.y - y - v) < sbRadius({ parts: s.plan || s.parts }) * SB.m + .2)) || null; }
 // shelters the band built, drawn from their own parts (same scale as people: 1.6 m is a person's height)
 function shFrameOf(s) { const k = (s.v || 0) + '|' + s.parts.length; if (s._fk !== k) { s._fk = k; s._F = shFrame({ parts: s.parts, cov: s.cov }, R.band.caps); if (pcOn(s) && pcOn(s) !== 'rock') s._F.fz = pcFloors(s, s._F).z; } return s._F; } // worked out again only when something changed
 function drawShelterAt(g, s, ox, oy, z, ghost) {

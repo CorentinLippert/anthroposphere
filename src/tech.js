@@ -196,7 +196,7 @@ function tqPool(x, holes, place, xs, polys, bowls) { const w = tqBowlAt(x, bowls
 // how well the water stays where it was poured. hold: rock, a pot, or earth smeared with clay. seep: bare earth, it sinks away within a good while. flat: it runs off at once
 const tqKeeps = W => W.pot || (W.hole && (W.hole.rock || W.hole.lined)) ? 'hold' : W.hole ? 'seep' : 'flat';
 // what hot water draws out of a bark. cold: it also comes out in cold water, if that takes long enough
-const tqBitter = p => p.src === 'f:willow' ? { cold: 1, k: 'brew' } : p.mat === 'birchbark' ? { cold: 0, k: 'brewBirch' } : null;
+const tqBitter = p => p.src === 'f:willow' ? { cold: 1, k: 'brew' } : null; // willow heals; birch bark gives tar, not medicine
 // a stone that took up the heat of a fire
 const tqStoneM = p => !!(p && p.mat !== 'bone' && (TQ_MAT[p.mat] || {}).stone);
 const tqInFire = (P, F) => !!tqSAT(P.map(q => [q[0], q[1] + 3]), F);
