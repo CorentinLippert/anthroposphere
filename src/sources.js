@@ -60,8 +60,15 @@ function srcLay(R, k, salt, tags) { // the spots of one kind
 function srcOf(R, i) { return R.srcAt && i >= 0 && R.srcAt[i] >= 0 ? R.srcs[R.srcAt[i]] : null; }
 // how full a spot is, 0..1 (food spots: what foragers have not picked)
 function srcFull(R, s) { const K = SRC_KINDS[s.k]; return K.food ? 1 - R.picked[s.idx] : K.max ? s.n / K.max : 1; }
+// fire empties every spot where something grows. Reeds, grass and roots are back within a season; trees and bushes killed by it start again
+// small (SRC_BACK: years until they bear as before). s.fire = the day it burnt
+const SRC_BACK = { blueberry: 1.5, redberry: 2, banana: 1.5, hazel: 3, saplings: 3, willows: 4, palms: 5, birches: 6, limes: 10, pines: 10 };
+function srcBurn(R, i, hot) { const s = srcOf(R, i); if (!s) return; const K = SRC_KINDS[s.k]; if (K.cat !== 'plant' && K.cat !== 'food') return; const tall = SRC_BACK[s.k] > 3;
+  if (tall && !hot) { s.n *= .5; return; } if (K.max) s.n = 0; else R.picked[i] = .95; s.fire = R.day; }
+const srcSince = (R, s) => s.fire == null ? 99 : (R.day - s.fire) / 360; // years since it burnt
+const srcYoung = (R, s) => s.fire != null && SRC_BACK[s.k] && srcSince(R, s) < SRC_BACK[s.k] * .6; // too small to bear anything yet
 // stock comes back: plants regrow, floods bring gravel, frost cracks out flint
-function srcStep(R) { if (!R.srcs) return; for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (K.max && K.regen && s.n < K.max) s.n = Math.min(K.max, s.n + K.regen / 360); } }
+function srcStep(R) { if (!R.srcs) return; for (const s of R.srcs) { const K = SRC_KINDS[s.k]; if (s.fire != null && srcYoung(R, s)) { if (K.food) R.picked[s.idx] = Math.max(R.picked[s.idx], .95); continue; } if (K.max && K.regen && s.n < K.max) s.n = Math.min(K.max, s.n + K.regen / 360); } }
 // how many of k can still be taken from tile i (Infinity when the tile is not a spot, so old saves and orders still work)
 function srcRoom(R, i, k) { const lie = treeRoom(R, i, k); if (lie >= 1) return lie; const s = srcOf(R, i); if (!s) return R.srcs ? 0 : Infinity; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (!c) return 0; return K.max ? s.n / c : Infinity; }
 function srcUse(R, i, k, got) { const s = srcOf(R, i); if (!s) return; const K = SRC_KINDS[s.k], c = K.gives && K.gives[k]; if (c && K.max) s.n = Math.max(0, s.n - got * c); }
@@ -90,6 +97,7 @@ function srcKnown(b, s) { const K = SRC_KINDS[s.k]; if (K.known || !b) return tr
 function srcLabel(R, b, s) { const K = SRC_KINDS[s.k]; return srcKnown(b, s) ? K.name : K.look[0].toUpperCase() + K.look.slice(1); }
 function srcState(R, s) { const K = SRC_KINDS[s.k], f = srcFull(R, s), se = seasonOf(R);
   if (s.planted && R.day - s.planted < 300) return 'planted by the band, still young';
+  if (srcYoung(R, s)) return srcSince(R, s) < .3 ? 'burnt by the fire' : 'burnt, young shoots are coming up';
   if (K.food && !foodSeason(K, se)) return { spring: 'nothing to pick in spring', summer: 'nothing to pick in summer', autumn: 'nothing to pick in autumn', winter: 'bare in winter' }[['spring', 'summer', 'autumn', 'winter'][se]];
   if (!K.food && !K.max) return 'plenty';
   if (K.food && !s.planted && tiredOf(R)[s.idx] > .35) return f > .4 ? 'thin, picked too often' : 'worn out, it needs a year or two of rest';

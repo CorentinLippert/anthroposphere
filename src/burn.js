@@ -148,25 +148,34 @@ function heapBurn(R, b, h, seen) { seen = seen || new Set(); if (seen.has(h.i)) 
 // uphill; rivers, lakes, bogs, bare rock and ground that burnt lately stop it, and rain puts it out. Lightning starts some fires. The others
 // come from people: an open campfire without stones, embers left behind at an old camp, a burning building.
 const WF = { max: 500, dry: .38 };
-function wfInit(R) { if (R.tinder == null) R.tinder = .3; if (!R.char) R.char = new Float32Array(R.N).fill(-1e6); }
+function wfInit(R) { if (R.tinder == null) R.tinder = .3; if (!R.char) R.char = new Float32Array(R.N).fill(-1e6); if (!R.scar) { R.scar = new Float32Array(R.N); R.snag = new Float32Array(R.N); } }
 const wfRing = (R, b, i) => !!((R.cave && R.cave[i]) || ((b.tiles[i] || {}).pebble || 0) >= 6); // stones around it, or bare rock: sparks find nothing to burn
 const wfOpen = (R, b) => b.fire.lit && !b.trek && !wfRing(R, b, b.camp) && !fireInside(b);
 function wfStones(R, b) { const have = (b.tiles[b.camp] || {}).pebble || 0; if (have >= 6) return 'There are already stones around the fire.'; const n = Math.ceil(6 - have); if ((b.items.pebble || 0) < n) return `It takes ${n} river stones.`; placeOnTile(R, b, b.camp, 'pebble', n); return ''; }
 // how readily tile i burns: 0 not at all .. 1 like tinder
 function wfFuel(R, i) { if (R.type[i] !== 0 || (R.marsh && R.marsh[i]) || R.field[i]) return 0; const b = R.band, camp = b && !b.trek && i === b.camp ? .4 : 1; // trampled bare around the hearth
   return clamp(R.bioC[i] / 22, 0, 1) * .6 + clamp(R.herbC[i] / .9, 0, 1) * .55 > .12 ? clamp((clamp(R.bioC[i] / 22, 0, 1) * .6 + clamp(R.herbC[i] / .9, 0, 1) * .55) * clamp((R.day - R.char[i]) / 270, 0, 1), 0, 1) * camp : 0; }
-const wfDry = (R, i) => R.tinder * clamp((R.T + 2) / 18, .1, 1) * (.35 + .65 * clamp(1.25 - R.soilW[i] / (CFG.SOIL_CAP * .7), 0, 1));
+// how dry the plants themselves are: litter dries in a week or two (R.tinder), leaves and wood follow the rain of the last month against what the
+// warmth could dry up (R.rain30). In the dry season a whole forest is fuel, in the rains even a week of sun does not make it burn
+const wfParch = R => { if (R.rain30 == null) return .5; const mean = ((R.climate && R.climate.rain) || 500) / 360; return clamp(1.1 - .9 * R.rain30 / Math.max(.35, R.E0 || 2), 0, 1) * clamp(1.75 - R.rain30 / mean, .1, 1); };
+// under the closed roof of a rainforest the ground hardly ever dries
+function wfDamp(R, i) { if (!R.woodK || !(R.climate.baseT > 18)) return 1; const m = R.rainY[i] / dryYear(tileT(R, i, R.climate.baseT), R.climate.amp); return 1 - .45 * clamp((m - .5) / .25, 0, 1) * clamp(R.bioC[i] / 25, 0, 1); }
+const wfDry = (R, i) => R.tinder * clamp((R.T + 2) / 18, .1, 1) * (.35 + .65 * clamp(1.25 - R.soilW[i] / (CFG.SOIL_CAP * .7), 0, 1)) * (.25 + .85 * wfParch(R)) * wfDamp(R, i);
+// 0: the fire creeps through the litter and only kills what is small or thin in the bark; 1: it runs from crown to crown and takes every tree
+const wfCrown = (R, i) => clamp((wfDry(R, i) - .48) / .22, 0, 1);
 const wfWood = (R, i) => R.bioC[i] > 6;
 function wfLight(R, i, by) { if (R.burn[i] || R.type[i] !== 0) return false; wfInit(R); R.burn[i] = 1; const h = hash2(i, R.day, 961); R.fires.push({ idx: i, days: wfWood(R, i) ? 3 + Math.floor(h * 3) : 1 + Math.floor(h * 2), by }); return true; }
 function wfStep(R) {
-  wfInit(R); const mm = R.shower == null ? R.rainToday : R.shower, b = R.band, S = R.S; R.tinder = clamp(R.tinder + (mm > .5 ? -mm * .09 : .011 * clamp((R.T + 2) / 16, 0, 1.6)), 0, 1);
+  wfInit(R); const mm = R.shower == null ? R.rainToday : R.shower, b = R.band, S = R.S; R.rain30 = R.rain30 == null ? R.rainToday : R.rain30 + (mm - R.rain30) / 40; R.tinder = clamp(R.tinder + (mm > .5 ? -mm * .09 : .011 * clamp((R.T + 2) / 16, 0, 1.6)), 0, 1);
   if (!R.fires.length) return; const next = [], wind = b && b.storm && b.storm.w || .35;
-  for (const f of R.fires) { const i = f.idx, a = airOf(R, i), hard = .2 + .25 * clamp(wfDry(R, i), 0, 1), b0 = R.bioC[i] * hard, l = R.litC[i] * .4, hb = R.herbC[i] * .5;
-    R.bioC[i] -= b0; R.litN[i] += R.bioN[i] * hard; R.bioN[i] *= 1 - hard; R.litC[i] -= l; R.herbC[i] -= hb; R.minN[i] += R.herbN[i] * .5; R.herbN[i] *= .5; R.co2[a] += b0 + l + hb; if (b0 > .5) R.stump[i] = 1; // the ash feeds the soil
-    R.char[i] = R.day; f.days--; if (f.by && b && !f.n) { b.wild = b.wild || { n: 0 }; b.wild.n++; f.n = 1; }
+  for (const f of R.fires) { const i = f.idx, a = airOf(R, i), hb = R.herbC[i] * .5; let b0, l;
+    if (R.tr) { l = Math.max(0, R.litC[i] - (f.keep || 0)) * .4; b0 = burnTrees(R, i, f); } else { const hard = .2 + .25 * clamp(wfDry(R, i), 0, 1); b0 = R.bioC[i] * hard; l = R.litC[i] * .4; R.bioC[i] -= b0; R.litN[i] += R.bioN[i] * hard; R.bioN[i] *= 1 - hard; }
+    if (!f.src) { f.src = 1; if (typeof srcBurn === 'function') srcBurn(R, i, (f.c0 > 6 || f.hot) && wfCrown(R, i) > .3); }
+    R.litC[i] -= l; R.herbC[i] -= hb; R.minN[i] += R.herbN[i] * .5; R.herbN[i] *= .5; R.co2[a] += b0 + l + hb; if (b0 > .5) R.stump[i] = 1; // the ash feeds the soil
+    R.char[i] = R.day; f.days -= wfDry(R, i) < .2 ? 2 : 1; if (f.by && b && !f.n) { b.wild = b.wild || { n: 0 }; b.wild.n++; f.n = 1; }
     if (f.days > 0 && mm < 3 + 5 * hash2(i, R.day, 962)) next.push(f); else R.burn[i] = 0;
-    if (mm > .8) continue; const x = i % S, y = (i / S) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= S || v >= S) continue; const j = v * S + u; if (R.burn[j]) continue; const q = wfFuel(R, j); if (!q) continue; const D = wfDry(R, j) - WF.dry; if (D <= 0) continue;
-      if (hash2(j + R.day * 5, i, 963) < clamp(.75 * D * q * (dx && dy ? .6 : 1) * (1 + dx * (.35 + .5 * wind)) * clamp(1 + (R.elev[j] - R.elev[i]) * 6, .5, 1.8), 0, .8)) { R.burn[j] = 1; next.push({ idx: j, days: wfWood(R, j) ? 2 + Math.floor(hash2(j, R.day, 964) * 3) : 1 + Math.floor(hash2(j, R.day, 965) * 2), by: f.by }); } } }
+    if (mm > .8) continue; const x = i % S, y = (i / S) | 0; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const u = x + dx, v = y + dy; if (u < 0 || v < 0 || u >= S || v >= S) continue; const j = v * S + u; if (R.burn[j]) continue; let q = wfFuel(R, j); const D = wfDry(R, j) - WF.dry; if (D <= 0) continue; if (f.c0 > 6 && R.bioC[j] > .5 && R.type[j] === 0 && R.day - R.char[j] > 90 && !(R.marsh && R.marsh[j]) && nbrs8(R, j).filter(n => R.day - R.char[n] < 20).length > 3) q = Math.max(q, .7 * wfCrown(R, j)); /* the heat of a burning forest takes the few trees in its clearings too */ if (!q) continue;
+      if (hash2(j + R.day * 5, i, 963) < clamp(.75 * D * (1 + .4 * wfCrown(R, j)) * q * (dx && dy ? .6 : 1) * (1 + dx * (.35 + .5 * wind)) * clamp(1 + (R.elev[j] - R.elev[i]) * 6, .5, 1.8), 0, .8)) { R.burn[j] = 1; next.push({ idx: j, days: wfWood(R, j) ? 2 + Math.floor(hash2(j, R.day, 964) * 3) : 1 + Math.floor(hash2(j, R.day, 965) * 2), hot: f.c0 > 6, by: f.by }); } } }
   R.fires = next.slice(0, WF.max); for (const f of next.slice(WF.max)) R.burn[f.idx] = 0;
   for (const h of R.herds) if (R.burn[h.idx]) { const j = nbrs8(R, h.idx).filter(j => R.type[j] === 0 && !R.burn[j]).sort((p, q) => R.char[p] - R.char[q])[0]; if (j != null) h.idx = j; } } // the animals run
 // a burning building throws sparks into the grass around it

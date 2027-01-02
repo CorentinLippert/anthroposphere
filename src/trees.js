@@ -5,6 +5,7 @@
 // litter, where it rots, feeds the soil and gives its carbon back to the air. So the forest follows rain, warmth and use by itself.
 // R.tr: { sp, st, m, t, b, dir } with TREE_N places per tile. st: 0 free, 1 alive, 2 dead but standing, 3 lying, 4 a stump.
 // m: tonnes of carbon (for the dead: what it weighed), t: the day it got into this state, b: the day it sprouted.
+// dir: which way a lying one points, 0..3; 8 more when fire has burnt it black (burnTree in regrow.js).
 // R.tr.down: the lying trees there is still something to take from; R.tr.job: how far people have got with a tree.
 const TREE_N = 8, TREE_KINDS = ['pine', 'birch', 'oak', 'lime', 'ash', 'willow', 'spruce', 'holmoak', 'stonepine', 'fig', 'palm']; // only ever add at the end: saved games count on the order
 const TREE_FULL = { pine: 6, birch: 4, oak: 8, lime: 7, ash: 6, willow: 5.5, spruce: 6, holmoak: 6.5, stonepine: 5.5, fig: 8, palm: 3.5 }; // tC of a fully grown one
@@ -19,10 +20,15 @@ function treeUV(R, i, s) { const x = i % R.S, y = (i / R.S) | 0, W = R._trC || (
   if (!c) { c = []; for (let k = 0; k < 16; k++) c.push([hash2(x, y, k + 700), k]); c.sort((a, b) => a[0] - b[0]); c = c.map(q => q[1]); W.set(i, c); }
   const k = c[s]; return [((k & 3) + .15 + hash2(x, y, s * 5 + 710) * .7) / 4 * .9 + .05, (((k >> 2) & 3) + .15 + hash2(y, x, s * 5 + 711) * .7) / 4 * .9 + .05]; }
 const treeSpots = (R, i) => { treeUV(R, i, 0); return R._trC.get(i); }; // the grid cells in the order they are used; the last eight are left for bushes
-// a kind for a new tree: mostly the child of one that stands here or next door, else what the ground and climate favour
-function treePick(R, i, dice) { const T = R.tr, near = []; if (dice(1) < .6) for (const j of [i, i - 1, i + 1, i - R.S, i + R.S]) if (j >= 0 && j < R.N) for (let s = 0; s < TREE_N; s++) if (T.st[treeAt(j, s)] === 1 && T.m[treeAt(j, s)] > 1) near.push(T.sp[treeAt(j, s)]);
-  const mix = woodMix(R, i).filter(([k]) => TREE_KINDS.includes(k)); if (near.length) { const k = near[Math.floor(dice(2) * near.length)]; if (mix.some(([n]) => n === TREE_KINDS[k])) return k; }
-  if (!mix.length) return TREE_KINDS.indexOf('willow'); let tot = 0; for (const [, f] of mix) tot += f; let r = dice(3) * tot; for (const [k, f] of mix) { r -= f; if (r <= 0) return TREE_KINDS.indexOf(k); } return TREE_KINDS.indexOf(mix[0][0]); }
+const treeBurnt = (R, q) => R.tr.dir[q] >= 8, treeGrow = k => (WOODS[k] || WOODS.oak).grow;
+// a kind for a new tree. The climate and the ground say which kinds can live here at all (woodMix). Among those it is a race for the light:
+// where the sky is open, after a fire, a storm or an axe, birch and willow come first, for their seed flies far and their seedlings love
+// the sun; under a closed roof only kinds that bear shade come up, and they take over as the first ones grow old. Heavy seeds, acorns and
+// hazelnuts, need a parent close by. Roots that outlived a fire shoot again, and the heat opens the cones of pines.
+function treePick(R, i, dice) { const T = R.tr, S = R.S, x = i % S, y = (i / S) | 0, mix = woodMix(R, i).filter(([k]) => TREE_KINDS.includes(k)); if (!mix.length) return TREE_KINDS.indexOf('willow'); const near = {}, home = {}, shade = clamp(R.bioC[i] / Math.max(.5, woodRoomC(R, i)) * 1.4, 0, 1);
+  for (let v = Math.max(0, y - 2); v <= Math.min(S - 1, y + 2); v++) for (let u = Math.max(0, x - 2); u <= Math.min(S - 1, x + 2); u++) { const j = v * S + u, w = Math.abs(u - x) < 2 && Math.abs(v - y) < 2 ? 1 : .35; for (let s = 0; s < TREE_N; s++) { const q = treeAt(j, s), k = TREE_KINDS[T.sp[q]]; if (T.st[q] === 1 && T.m[q] > 1) near[k] = (near[k] || 0) + w; else if (j === i && T.st[q] === 2 && treeBurnt(R, q) && R.day - T.t[q] < 1440) home[k] = 1; } }
+  let tot = 0; const L = mix.map(([k, f]) => { const g = treeGrow(k), v = f * ((1 - shade) * (.05 + .95 * g.light * g.light) + shade * Math.pow(g.shade, 1.5)) * (.04 + g.far * 1.1 + Math.min(1.6, (near[k] || 0) * .35) + (home[k] ? g.sprout * 1.6 + g.cones * .7 : 0)); tot += v; return [k, v]; });
+  let r = dice(3) * tot; for (const [k, v] of L) { r -= v; if (r <= 0) return TREE_KINDS.indexOf(k); } return TREE_KINDS.indexOf(L[0][0]); }
 function treeInit(R) {
   const n = R.N * TREE_N; R.tr = { sp: new Uint8Array(n), st: new Uint8Array(n), m: new Float32Array(n), t: new Float32Array(n), b: new Float32Array(n), dir: new Uint8Array(n), down: [], job: {} };
   for (let i = 0; i < R.N; i++) { if (R.type[i] !== 0 || !(R.bioC[i] > .05)) continue; const x = i % R.S, y = (i / R.S) | 0, bio = R.bioC[i], k = clamp(Math.round(bio / 6 + hash2(x, y, 701) * 1.6), 1, TREE_N), w = []; let tot = 0;
@@ -35,9 +41,9 @@ function treePick0(R, i, s) { const mix = woodMix(R, i).filter(([k]) => TREE_KIN
 // something the map should show as it happens (forest.js); never saved
 function treeEvent(R, e) { if (!R._trEv) Object.defineProperty(R, '_trEv', { value: [], configurable: true, writable: true, enumerable: false }); if (R._trEv.length < 60) R._trEv.push(e); }
 // a living tree dies. Its carbon and nitrogen go from the living wood to the litter; on the map it stands dead for a while
-function treeDie(R, i, s, standing) { const T = R.tr, q = treeAt(i, s), m = Math.min(T.m[q], R.bioC[i]); if (m > 0) { const n = R.bioN[i] * m / R.bioC[i]; R.bioC[i] -= m; R.bioN[i] -= n; R.litC[i] += m; R.litN[i] += n; } T.st[q] = 2; T.t[q] = R.day; if (!standing) treeDown(R, i, s, 0); }
+function treeDie(R, i, s, standing) { const T = R.tr, q = treeAt(i, s), m = Math.min(T.m[q], R.bioC[i]); if (m > 0) { const n = R.bioN[i] * m / R.bioC[i]; R.bioC[i] -= m; R.bioN[i] -= n; R.litC[i] += m; R.litN[i] += n; } T.st[q] = 2; T.t[q] = R.day; T.dir[q] = 0; if (!standing) treeDown(R, i, s, 0); }
 // it comes down: dir 0..3 = along the four sides of the tile. What can be had from it lies there for the taking
-function treeDown(R, i, s, dir, quiet) { const T = R.tr, q = treeAt(i, s), h = treeH(R, q); T.st[q] = 3; T.dir[q] = dir == null ? Math.floor(hash2(q, R.day, 741) * 4) : dir; if (!quiet) { T.t[q] = R.day; treeEvent(R, { k: 'fall', i, s }); }
+function treeDown(R, i, s, dir, quiet) { const T = R.tr, q = treeAt(i, s), h = treeH(R, q), black = T.st[q] === 2 && treeBurnt(R, q) ? 8 : 0; T.st[q] = 3; T.dir[q] = (dir == null ? Math.floor(hash2(q, R.day, 741) * 4) : dir % 4) + black; if (!quiet) { T.t[q] = R.day; treeEvent(R, { k: 'fall', i, s }); }
   const D = { i, s, log: T.sp[q] === 10 ? 0 : Math.round(9 * h * h * h), pole: 0, stick: Math.round(5 * h), raw: 0 }; if (D.log + D.stick > 0) T.down.push(D); return D; }
 const treeLying = (R, i) => R.tr ? R.tr.down.filter(d => d.i === i) : [];
 // how much of k can be taken from the trees lying on tile i, and taking it: it comes out of the litter the tree became
@@ -55,23 +61,24 @@ function treeStep(R) {
     if (R.field[i] || R.bld[i] || now <= 0) { for (const s of L) { const q = treeAt(i, s); T.st[q] = 4; T.t[q] = R.day; } if (R.field[i]) for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s); if (T.st[q] !== 3) T.st[q] = 0; } continue; } // cleared for a field or a house
     let d = now - sum;
     if (d < 0 && sum > 0) { // some of the wood is gone: a fire kills whole trees, small losses thin all alike
-      if (R.burn[i] || now < sum * .85) { for (const s of L.slice().sort((a, b) => treeH(R, treeAt(i, a)) - treeH(R, treeAt(i, b)) + (dice(a) - dice(b)) * .5)) { if (sum - T.m[treeAt(i, s)] < now * .97 || L.length < 2) break; const q = treeAt(i, s); sum -= T.m[q]; T.st[q] = 2; T.t[q] = R.day; T.dir[q] = 9; L.splice(L.indexOf(s), 1); } } // dir 9: burnt black
+      if (now < sum * .85) { const black = R.char && R.day - R.char[i] < 30; for (const s of L.slice().sort((a, b) => treeH(R, treeAt(i, a)) - treeH(R, treeAt(i, b)) + (dice(a) - dice(b)) * .5)) { if (sum - T.m[treeAt(i, s)] < now * .97 || L.length < 2) break; const q = treeAt(i, s); sum -= T.m[q]; T.st[q] = 2; T.t[q] = R.day; T.dir[q] = black ? 8 : 0; L.splice(L.indexOf(s), 1); } }
       const f = now / sum; for (const s of L) T.m[treeAt(i, s)] *= f; d = 0; sum = now; }
     if (d > 0) { // growth goes to those who reach the light
-      let w = 0; const W = L.map(s => { const q = treeAt(i, s), h = treeH(R, q), v = Math.pow(T.m[q], .67) * (.15 + .85 * h / (tall || 1)) * Math.max(.02, 1.28 - h); w += v; return v; });
+      let w = 0; const W = L.map(s => { const q = treeAt(i, s), h = treeH(R, q), v = Math.pow(T.m[q], .67) * (.15 + .85 * h / (tall || 1)) * Math.max(.02, 1.28 - h) * (h < .65 ? .7 + .9 * treeGrow(treeKind(R, q)).light : 1); w += v; return v; });
       if (w > 0) L.forEach((s, k) => { T.m[treeAt(i, s)] += d * W[k] / w; }); }
     // seedlings where there is light (and all of a clearing's first growth)
-    if (warm && n < TREE_N && now > .02 && dice(20) < (n ? .10 * clamp(1.15 - now / K, .04, 1) : 1)) { let s = -1; for (let k = 0; k < TREE_N; k++) if (T.st[treeAt(i, k)] === 0) { s = k; break; }
-      if (s >= 0) { const q = treeAt(i, s), give = n ? Math.min(.03, now * .02) : now; T.sp[q] = treePick(R, i, k => dice(20 + k)); for (const o of L) T.m[treeAt(i, o)] *= 1 - give / now; T.m[q] = give; T.st[q] = 1; T.t[q] = T.b[q] = R.day; } }
+    if (warm && n < TREE_N && now > .02 && dice(20) < (n ? (R.scar && R.scar[i] > .25 && R.day - R.char[i] < 1800 ? .3 : .10) * clamp(1.15 - now / K, .04, 1) : 1)) { let s = -1; for (let k = 0; k < TREE_N; k++) if (T.st[treeAt(i, k)] === 0) { s = k; break; }
+      if (s >= 0) { const q = treeAt(i, s), give = n ? Math.min(.03, now * .02) : now; T.sp[q] = treePick(R, i, k => dice(20 + k)); for (const o of L) T.m[treeAt(i, o)] *= 1 - give / now; T.m[q] = give; T.st[q] = 1; T.dir[q] = 0; T.t[q] = T.b[q] = R.day; } }
     // death: age, too deep a shade, and a climate that no longer carries so many
     const over = now > K ? 1 - K / now : 0, yr = TREE_DAY / 360;
-    for (const s of L) { const q = treeAt(i, s), h = treeH(R, q), old = clamp((h - .72) / .4, 0, 1), dark = clamp(1 - h / (tall || 1) - .25, 0, 1) * clamp(now / 25, 0, 1);
-      if (dice(40 + s) < (.004 + .015 * old * old + .05 * dark + .25 * over) * yr) treeDie(R, i, s, true); }
-    // the dead: they stand for a year or three, then fall; trunks and stumps rot away in the time their carbon needs
-    for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), a = (R.day - T.t[q]) / 360, h = hash2(q, 11, 744); if (T.st[q] === 2 && a > .8 + 2 * h) { const burnt = T.dir[q] === 9; treeDown(R, i, s, burnt ? 1 : null); }
+    for (const s of L) { const q = treeAt(i, s), h = treeH(R, q), g = treeGrow(treeKind(R, q)), old = clamp((h - .72) / .4, 0, 1), dark = clamp(1 - h / (tall || 1) - .25, 0, 1) * clamp(now / 25, 0, 1);
+      if (dice(40 + s) < (.004 + .015 * old * old * g.age + .05 * dark * (1.6 - 1.2 * g.shade) + .25 * over) * yr) treeDie(R, i, s, true); }
+    // the dead: they stand for a year or three, those a fire killed far longer (the heat has dried and hardened them), then fall; trunks and stumps rot away in the time their carbon needs
+    let black = 0; for (let s = 0; s < TREE_N; s++) { const q = treeAt(i, s), a = (R.day - T.t[q]) / 360, h = hash2(q, 11, 744); if (T.st[q] === 2 && a > (treeBurnt(R, q) ? 1.5 + (2.5 + 8 * Math.min(1, treeH(R, q))) * h : .8 + 2 * h)) treeDown(R, i, s, null); else if (T.st[q] === 2 && treeBurnt(R, q)) black += T.m[q];
       else if (T.st[q] === 3 && a > 2.5 + 3 * h * treeH(R, q)) { T.st[q] = 0; T.down = T.down.filter(x => x.i !== i || x.s !== s); }
-      else if (T.st[q] === 4) { const k = treeKind(R, q); if (k !== 'pine' && k !== 'spruce' && k !== 'stonepine' && k !== 'palm' && warm && a > .25 && a < 1.2 && now > .1 && dice(60 + s) < .2) { T.st[q] = 1; T.b[q] = T.t[q] = R.day; T.m[q] = Math.min(.06, now * .05); for (const o of L) T.m[treeAt(i, o)] *= 1 - T.m[q] / now; } // new shoots from the old stump
+      else if (T.st[q] === 4) { const k = treeKind(R, q); if (!treeBurnt(R, q) && k !== 'pine' && k !== 'spruce' && k !== 'stonepine' && k !== 'palm' && warm && a > .25 && a < 1.2 && now > .1 && dice(60 + s) < .2) { T.st[q] = 1; T.dir[q] = 0; T.b[q] = T.t[q] = R.day; T.m[q] = Math.min(.06, now * .05); for (const o of L) T.m[treeAt(i, o)] *= 1 - T.m[q] / now; } // new shoots from the old stump
         else if (a > 3 + 2 * h) T.st[q] = 0; } }
+    if (R.snag) R.snag[i] = black * .74;
   }
   for (const k in T.job) if (R.day - T.job[k].day > 360) delete T.job[k];
 }
@@ -108,6 +115,6 @@ const TREE_WORD = { pine: 'pine', birch: 'birch', oak: 'oak', lime: 'lime tree',
 const treeName = (R, q) => TREE_WORD[treeKind(R, q)];
 function treeSays(R, q) { const st = R.tr.st[q], h = treeH(R, q), i = (q / TREE_N) | 0, J = R.tr.job[q], y = treeAgeYears(R, q);
   if (st === 4) return 'A stump.'; if (st === 3) { const D = R.tr.down.find(d => treeAt(d.i, d.s) === q); if (!D) return 'It is rotting away. The soil takes it back.'; if (D.raw) return 'It lies as it fell, with all its branches.'; const L = [['log', 'logs'], ['pole', 'poles'], ['stick', 'branches']].filter(([k]) => D[k] >= 1).map(([k, w]) => `${Math.round(D[k])} ${D[k] < 1.5 ? itemName(k).toLowerCase() : w}`); return `Lying on the ground. Still to be had: ${L.join(', ')}.`; }
-  if (st === 2) return R.tr.dir[q] === 9 ? 'Burnt and dead. It will fall.' : 'Dead, and drying where it stands. It will fall some day.';
+  if (st === 2) return treeBurnt(R, q) ? 'Burnt and dead. It will fall.' : 'Dead, and drying where it stands. It will fall some day.';
   const cut = J && J.cut > 0 ? ' Somebody has begun to cut it.' : ''; return (h < .36 ? `Young, ${y} ${y === 1 ? 'year' : 'years'} old.` : h < .7 ? `Still growing, about ${y} years old.` : h < .97 ? `Full grown, about ${y} years old.` : `Very old, about ${y} years.`) + cut; }
 if (typeof module !== 'undefined') module.exports = { treeInit, treeStep, treeRoom, treeTake };
